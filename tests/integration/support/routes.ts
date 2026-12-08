@@ -1,0 +1,56 @@
+import { NextRequest } from "next/server";
+import { vi } from "vitest";
+
+/** Every route handler under app/api, loaded on demand. `routes.integration.test.ts` fails when a route is missing here. */
+export const ROUTE_LOADERS = {
+  gauge: () => import("@/app/api/gauge/route"),
+  health: () => import("@/app/api/health/route"),
+  "headline/arm": () => import("@/app/api/headline/arm/route"),
+  "headline/backtest": () => import("@/app/api/headline/backtest/route"),
+  "headline/guard": () => import("@/app/api/headline/guard/route"),
+  "headline/replay": () => import("@/app/api/headline/replay/route"),
+  "pretrade/pool": () => import("@/app/api/pretrade/pool/route"),
+  "pretrade/prices": () => import("@/app/api/pretrade/prices/route"),
+  "report/[wallet]": () => import("@/app/api/report/[wallet]/route"),
+  "spot/candles": () => import("@/app/api/spot/candles/route"),
+  "spot/pools": () => import("@/app/api/spot/pools/route"),
+  "spot/search": () => import("@/app/api/spot/search/route"),
+  "swap/quote": () => import("@/app/api/swap/quote/route"),
+  "swap/transaction": () => import("@/app/api/swap/transaction/route"),
+};
+
+export type RouteName = keyof typeof ROUTE_LOADERS;
+
+/** A fresh copy of the route and everything it imports: `getConfig()` and the report and gauge caches live at module level. */
+export async function loadRoute<K extends RouteName>(name: K): Promise<Awaited<ReturnType<(typeof ROUTE_LOADERS)[K]>>> {
+  vi.resetModules();
+  return (await ROUTE_LOADERS[name]()) as Awaited<ReturnType<(typeof ROUTE_LOADERS)[K]>>;
+}
+
+const ORIGIN = "http://localhost:3000";
+
+export function getRequest(path: string, query: Record<string, string> = {}): NextRequest {
+  return new NextRequest(`${ORIGIN}${path}?${new URLSearchParams(query)}`);
+}
+
+export function postRequest(path: string, body: unknown): NextRequest {
+  const text = typeof body === "string" ? body : JSON.stringify(body);
+  return new NextRequest(`${ORIGIN}${path}`, {
+    method: "POST",
+    body: text,
+    headers: { "content-type": "application/json" },
+  });
+}
+
+export type Answer = { status: number; text: string; body: unknown };
+
+export async function answerOf(response: Response): Promise<Answer> {
+  const text = await response.text();
+  let body: unknown;
+  try {
+    body = JSON.parse(text);
+  } catch {
+    body = undefined;
+  }
+  return { status: response.status, text, body };
+}
