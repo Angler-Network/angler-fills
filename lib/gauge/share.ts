@@ -1,8 +1,8 @@
 import type Decimal from "decimal.js";
 import { firstCandleOpeningAtOrAfter, type OpenCandle } from "@/lib/headline/entry-exit";
 import { BPS_SCALE, Money, parseDecimal } from "@/lib/money";
-import { SECONDS_PER_MINUTE } from "@/lib/report/market-price";
 import type { GaugeParams, SampleItem } from "./types";
+import { SECONDS_PER_MINUTE } from "@/lib/time";
 
 export type PastMove =
   | { status: "priced"; item: Omit<SampleItem, "newsId" | "mint" | "symbol" | "ingestedAt"> }

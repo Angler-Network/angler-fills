@@ -3,6 +3,7 @@ import { type EntryInput, latencyEntry as entryWith, type TradedToken } from "..
 import { computeLatencyTotals } from "../latency-totals";
 import type { Latency } from "../ingest/latency-schema";
 import type { SwapCost } from "../swap-cost";
+import { MS_PER_SECOND } from "@/lib/time";
 import { TOKEN_A, TOKEN_B } from "../test-helpers";
 
 const MAX_LOOKBACK_HOURS = 24;
@@ -33,7 +34,7 @@ function article(id: number, title: string, publishedAt: string, ingestedAt: str
 }
 
 function iso(unixSeconds: number): string {
-  return new Date(unixSeconds * 1000).toISOString();
+  return new Date(unixSeconds * MS_PER_SECOND).toISOString();
 }
 
 /** A latency section for the rows of `sampleReport`, built with the real join math: one row of every status that a sample can have. */

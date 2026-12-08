@@ -1,7 +1,5 @@
 import { WALLET_WINDOW_DAYS } from "@/lib/coingecko/report-requests";
-
-const MS_PER_DAY = 86_400_000;
-const MS_PER_MINUTE = 60_000;
+import { MS_PER_DAY, MS_PER_MINUTE } from "@/lib/time";
 
 export type HeadlineWindow = { from: Date; to: Date };
 

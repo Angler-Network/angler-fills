@@ -1,7 +1,6 @@
 import { parseDecimal } from "../money";
 import type { MinuteCandle } from "./types";
-
-export const SECONDS_PER_MINUTE = 60;
+import { SECONDS_PER_MINUTE } from "@/lib/time";
 
 type MarketPriceRule = "prev_close" | "own_open" | "nearest";
 

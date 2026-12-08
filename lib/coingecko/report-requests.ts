@@ -4,11 +4,11 @@ import { poolOhlcvRequest } from "./pool-ohlcv";
 import type { CoingeckoRequest } from "./request";
 import { tokenPoolsRequest } from "./token-pools";
 import { walletTradesRequest } from "./wallet-trades";
+import { MS_PER_DAY } from "@/lib/time";
 
 // The report reads these requests in demo mode and the fixture recorder writes them. Both must build them
 // with the functions in this file, because the request decides the fixture file name.
 
-const MS_PER_DAY = 86_400_000;
 const ISO_MINUTE_LENGTH = "YYYY-MM-DDTHH:MM".length;
 const MAX_WALLET_WINDOW_DAYS = 30;
 /** One day under the endpoint maximum avoids a boundary error. */

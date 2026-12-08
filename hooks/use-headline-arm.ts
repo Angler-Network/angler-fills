@@ -9,6 +9,7 @@ import type { Rule } from "@/lib/headline/types";
 import { useNewsPoll, type NewsPollState } from "./use-news-poll";
 import { useSolanaWallet } from "./use-solana-wallet";
 import { type SubmitState, useSwapSubmit } from "./use-swap-submit";
+import { MS_PER_SECOND } from "@/lib/time";
 
 export type TriggerState =
   | { status: "idle" }
@@ -40,7 +41,6 @@ export type HeadlineArm = {
   retry: () => void;
 };
 
-const MS_PER_SECOND = 1000;
 const CONNECT_WALLET = "Connect a wallet to arm the rule: it asks that wallet to sign.";
 const GUARD_FAILED = "The guard could not run, so nothing was traded.";
 const NOT_CONNECTED = "wallet not connected";

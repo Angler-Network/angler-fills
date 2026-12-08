@@ -10,6 +10,7 @@ import { getOrNull } from "@/lib/report/ingest/get-or-null";
 import { rankSolFeePools } from "@/lib/report/ingest/sol-fee-pool";
 import { parseDecimal } from "@/lib/money";
 import { defaultPool, tokenSide } from "@/lib/spot/pools";
+import { MS_PER_SECOND } from "@/lib/time";
 import { type CandleSpan, collectCandlePages } from "./candle-pages";
 import { candlePageRequest } from "./requests";
 import type { HeadlineWindow } from "./window";
@@ -40,7 +41,6 @@ export type HeadlineMarket = {
   sol: SolPrice | null;
 };
 
-const SECONDS_PER_MS = 1000;
 const NEWEST_ONLY = 1;
 
 /** The close of the newest minute candle of the first ranked SOL pool that has one, as the report ranks the pools. */
@@ -98,8 +98,8 @@ export async function readHeadlineMarket(
   const { pool } = found;
   const network = config.coingecko.network;
   const side = tokenSide(pool, tokenAddress);
-  const end = Math.floor(window.to.getTime() / SECONDS_PER_MS);
-  const start = Math.floor(window.from.getTime() / SECONDS_PER_MS);
+  const end = Math.floor(window.to.getTime() / MS_PER_SECOND);
+  const start = Math.floor(window.from.getTime() / MS_PER_SECOND);
 
   const candles = await collectCandlePages(end, start, config.headline.candlePages, (before) =>
     getOrNull(get(candlePageRequest(network, { poolAddress: pool.address, side, before }), ohlcvSchema)),

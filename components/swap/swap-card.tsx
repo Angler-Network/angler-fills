@@ -12,6 +12,7 @@ import { PreTradePanel } from "./pre-trade-panel";
 import { QuoteDetails } from "./quote-details";
 import { SlippageSettings } from "./slippage-settings";
 import { SwapResult } from "./swap-result";
+import { MS_PER_SECOND } from "@/lib/time";
 
 type SwapCardProps = {
   /** The token to buy. */
@@ -25,8 +26,6 @@ type SwapCardProps = {
   /** Addresses of the quote assets (stablecoins, SOL), from the server's configuration. */
   quoteAssets: readonly string[];
 };
-
-const MS_PER_SECOND = 1000;
 
 const primaryButton =
   "h-10 w-full rounded-cta bg-app-brand text-title text-app-on-brand disabled:cursor-not-allowed disabled:opacity-50";

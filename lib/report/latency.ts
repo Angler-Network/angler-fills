@@ -7,8 +7,7 @@ import type { LatencyArticle, LatencyEntry, LatencyToken } from "./ingest/latenc
 import type { SwapCost } from "./swap-cost";
 import { tokenOf } from "./totals";
 import type { Swap } from "./types";
-
-const MS_PER_SECOND = 1000;
+import { MS_PER_SECOND, SECONDS_PER_HOUR } from "@/lib/time";
 
 /**
  * The item a trader could have acted on: not `late`, and ingested strictly before the swap (an item ingested in the
@@ -37,8 +36,6 @@ export function delaySeconds(ingestedAt: string, swapTimestamp: number): string 
   const ms = parseDecimal(String(swapTimestamp * MS_PER_SECOND - Date.parse(ingestedAt)));
   return toDecimalString(ms.div(MS_PER_SECOND));
 }
-
-const SECONDS_PER_HOUR = 3600;
 
 /** Whether an article is recent enough for the swap to count it: its age at the swap, from ingest, is at most `maxHours`. */
 export function withinLookback(item: NewsItem, swapTimestamp: number, maxHours: number): boolean {

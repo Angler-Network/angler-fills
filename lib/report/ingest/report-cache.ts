@@ -2,8 +2,7 @@ import "server-only";
 import { type AppConfig, getConfig } from "@/lib/config";
 import { buildWalletReport } from "./build-report";
 import type { WalletReport } from "./report-schema";
-
-const MS_PER_SECOND = 1000;
+import { MS_PER_SECOND } from "@/lib/time";
 
 type Entry = { expiresAt: number; report: Promise<WalletReport> };
 

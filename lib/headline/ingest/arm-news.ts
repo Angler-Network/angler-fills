@@ -11,8 +11,8 @@ import { HeadlineDataError } from "./data-error";
 import { missingCoin, newsOfToken, readHeadlineNews } from "./read-news";
 import { readTokenCoin, type TokenRead } from "./read-market";
 import { headlineWindow } from "./window";
+import { MS_PER_MINUTE } from "@/lib/time";
 
-const MS_PER_MINUTE = 60_000;
 const NO_SEEN: ReadonlySet<number> = new Set();
 
 function toArmNews(item: NewsItem): ArmNews {

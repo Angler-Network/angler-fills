@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { solanaSignatureSchema } from "@/lib/solana/signature";
+import { MS_PER_SECOND } from "@/lib/time";
 
 /** The swap did not land, or it is not known whether it did. `signature` is the one to look up in an explorer. */
 export class SwapFailure extends Error {
@@ -11,7 +12,6 @@ export class SwapFailure extends Error {
   }
 }
 
-const MS_PER_SECOND = 1000;
 const UNKNOWN_OUTCOME =
   "The answer did not come back, so the swap may have been sent. Check the signature before you try again.";
 

@@ -1,11 +1,11 @@
-const MILLISECONDS_PER_SECOND = 1000;
+import { MS_PER_SECOND } from "@/lib/time";
 const SECOND_END = "yyyy-mm-dd hh:mm:ss".length;
 const TIME_START = "yyyy-mm-dd ".length;
 const MINUTE_END = "yyyy-mm-dd hh:mm".length;
 
 /** UTC and fixed, so the server and the browser print the same text whatever the locale or time zone. */
 function utcText(unixSeconds: number, end: number): string {
-  return `${new Date(unixSeconds * MILLISECONDS_PER_SECOND).toISOString().replace("T", " ").slice(0, end)} UTC`;
+  return `${new Date(unixSeconds * MS_PER_SECOND).toISOString().replace("T", " ").slice(0, end)} UTC`;
 }
 
 export function formatUtcSecond(unixSeconds: number): string {

@@ -8,8 +8,7 @@ import { ArmPanel } from "./arm-panel";
 import { BacktestPanel } from "./backtest-panel";
 import { RuleForm, type TokenOption } from "./rule-form";
 import { TriggerResult } from "./trigger-result";
-
-const MS_PER_SECOND = 1000;
+import { MS_PER_SECOND } from "@/lib/time";
 
 type HeadlineScreenProps = {
   /** The form's start values, from configuration. The page runs them once. */

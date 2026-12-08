@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { SECONDS_PER_MINUTE } from "@/lib/time";
 
 /** Documented maximum of `limit`: https://docs.coingecko.com/reference/pool-ohlcv-contract-address */
 export const OHLCV_MAX_LIMIT = 1000;
@@ -22,8 +23,6 @@ export type Candle = {
 };
 
 export type Ohlcv = { candles: Candle[] };
-
-const SECONDS_PER_MINUTE = 60;
 
 /** Minute candles from `gapMinutes` before to `gapMinutes` after the minute of `timestamp` (unix seconds). */
 export function minuteWindowAround(timestamp: number, gapMinutes: number): { beforeTimestamp: number; limit: number } {

@@ -9,8 +9,7 @@ import type { AppConfig } from "@/lib/config";
 import { toSwap } from "@/lib/report/ingest/swap-mapper";
 import { isListed, type ListedToken, newsBeforeSwap, tradedToken, withinLookback } from "@/lib/report/latency";
 import type { Recorder } from "./recorder";
-
-const MS_PER_SECOND = 1000;
+import { MS_PER_SECOND } from "@/lib/time";
 
 type LatencyTrade = { trade: WalletTrade; token: ListedToken };
 
