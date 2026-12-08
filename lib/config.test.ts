@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { parseConfig } from "./config";
 
@@ -25,5 +27,23 @@ describe("parseConfig", () => {
   it("names the invalid fields without printing their values", () => {
     expect(() => parseConfig({ ...base, SOLANA_RPC_URL: "secret-not-a-url" })).toThrowError(/SOLANA_RPC_URL/);
     expect(() => parseConfig({ ...base, SOLANA_RPC_URL: "secret-not-a-url" })).not.toThrowError(/secret/);
+  });
+});
+
+describe(".env.example", () => {
+  it("parses with the config schema", () => {
+    const text = readFileSync(fileURLToPath(new URL("../.env.example", import.meta.url)), "utf8");
+    const env = Object.fromEntries(
+      text
+        .split("\n")
+        .filter((line) => /^[A-Z_]+=/.test(line))
+        .map((line) => [line.slice(0, line.indexOf("=")), line.slice(line.indexOf("=") + 1)]),
+    );
+    expect(() => parseConfig(env)).not.toThrow();
+  });
+
+  it("rejects a zero thin-liquidity share and a non-https RPC URL", () => {
+    expect(() => parseConfig({ ...base, THIN_LIQUIDITY_TRADE_SHARE: "0.0" })).toThrowError(/THIN_LIQUIDITY/);
+    expect(() => parseConfig({ ...base, SOLANA_RPC_URL: "http://rpc.example.test" })).toThrowError(/SOLANA_RPC_URL/);
   });
 });

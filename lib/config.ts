@@ -11,16 +11,18 @@ const optionalSecret = z
   .optional()
   .transform((value) => (value && value.trim() !== "" ? value.trim() : undefined));
 
+const httpsUrl = z.url({ protocol: /^https$/ });
+
 const envSchema = z.object({
   COINGECKO_API_KEY: optionalSecret,
-  COINGECKO_PRO_BASE_URL: z.url({ protocol: /^https$/ }),
+  COINGECKO_PRO_BASE_URL: httpsUrl,
   COINGECKO_NETWORK: z.string().min(1),
   COINGECKO_CACHE_SECONDS: z.coerce.number().int().nonnegative(),
   DEMO_MODE: booleanFromEnv,
   DEMO_WALLET_ADDRESS: z.string().min(32).max(44),
-  SOLANA_RPC_URL: z.url(),
-  JUPITER_API_BASE_URL: z.url(),
-  THIN_LIQUIDITY_TRADE_SHARE: z.string().regex(/^0?\.\d+$|^1(\.0+)?$/, "a decimal share between 0 and 1"),
+  SOLANA_RPC_URL: httpsUrl,
+  JUPITER_API_BASE_URL: httpsUrl,
+  THIN_LIQUIDITY_TRADE_SHARE: z.string().regex(/^(0?\.\d*[1-9]\d*|1(\.0+)?)$/, "a decimal share above 0 and at most 1"),
   MARKET_PRICE_MAX_GAP_MINUTES: z.coerce.number().int().positive(),
 });
 

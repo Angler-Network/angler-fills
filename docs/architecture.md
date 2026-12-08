@@ -47,15 +47,16 @@ scripts/                fixture recorder
 
 Coingecko onchain API. The network id comes from `COINGECKO_NETWORK` (`solana`):
 
-| Use                     | Endpoint                                                           |
-| ----------------------- | ------------------------------------------------------------------ |
-| Token search            | `/onchain/search/pools?query=&network=solana`                      |
-| Pools of a token        | `/onchain/networks/solana/tokens/{token}/pools`                    |
-| Pool details, liquidity | `/onchain/networks/solana/pools/{pool}` (`reserve_in_usd`)         |
-| Chart and market price  | `/onchain/networks/solana/pools/{pool}/ohlcv/{minute\|hour\|day}`  |
-| Pool trades             | `/onchain/networks/solana/pools/{pool}/trades`                     |
-| Wallet swaps            | `/onchain/networks/solana/wallets/{address}/trades` (Analyst plan) |
-| Token USD price         | `/onchain/simple/networks/solana/token_price/{addresses}`          |
+| Use                     | Endpoint                                                                                                  |
+| ----------------------- | --------------------------------------------------------------------------------------------------------- |
+| Token search            | `/onchain/search/pools?query=&network={network}`                                                          |
+| Pools of a token        | `/onchain/networks/{network}/tokens/{token}/pools`                                                        |
+| Pool details, liquidity | `/onchain/networks/{network}/pools/{pool}` (`reserve_in_usd`)                                             |
+| Chart and market price  | `/onchain/networks/{network}/pools/{pool}/ohlcv/{minute\|hour\|day}`                                      |
+| Pool trades             | `/onchain/networks/{network}/pools/{pool}/trades`                                                         |
+| Wallet swaps            | `/onchain/networks/{network}/wallets/{address}/trades` (Analyst plan)                                     |
+| Token USD price now     | `/onchain/simple/networks/{network}/token_price/{addresses}` (spot screen only, never a report benchmark) |
+| SOL price at a minute   | `/onchain/networks/{network}/tokens/{SOL mint}/ohlcv/minute` (network fee in USD)                         |
 
 With `COINGECKO_API_KEY` the client calls `COINGECKO_PRO_BASE_URL` with the `x-cg-pro-api-key` header. Without a key the app is in demo mode. Responses are cached on the server for `COINGECKO_CACHE_SECONDS` (minutes, not days, per the Coingecko terms).
 
@@ -74,7 +75,7 @@ This is the data flow the report must follow. Do not change it without updating 
 1. **Swaps.** Read the wallet's trades from Coingecko wallet trades (`from`/`to` windows of at most 30 days, `cursor` pagination). Each trade names its `tx_hash`, `pool_address`, `pool_dex`, `block_timestamp`, the two token addresses and the two amounts. Anomalous trades are excluded (the default) and the report shows how many were excluded.
 2. **Fill price.** From the trade's own amounts only: `fill = from_token_amount / to_token_amount` in the sold token per bought token. The trade's `price_*_in_usd` fields are the executed prices: they are shown, but never used as the benchmark.
 3. **Market price (benchmark), fetched independently.** For each swap, the minute OHLCV candle of the same pool (`pool_address`) for each side of the trade (`token=base` and `token=quote`, `currency=usd`). The benchmark for a token is the **close of the last full minute before the swap's minute** (the swap's own minute contains the swap). If that candle is missing, use the open of the swap's own minute. If both are missing, use the nearest candle within `MARKET_PRICE_MAX_GAP_MINUTES`; past that, the swap has no benchmark and is shown as "no market price", left out of the totals and counted. Each row records which rule gave its price (`prev_close`, `own_open`, `nearest`) and the candle timestamp.
-4. **Cost per swap in USD.** `value_in = from_amount × benchmark(from)`, `value_out = to_amount × benchmark(to)`. `price_cost = value_in − value_out` (positive means the swap cost the wallet money; it contains price impact, slippage and the pool's LP fee). `network_fee = meta.fee lamports / 1e9 × benchmark(SOL)`. `total_cost = price_cost + network_fee`. `cost_bps = total_cost / value_in × 10000`. All in `decimal.js`.
+4. **Cost per swap in USD.** `value_in = from_amount × benchmark(from)`, `value_out = to_amount × benchmark(to)`. `price_cost = value_in − value_out` (positive means the swap cost the wallet money; it contains price impact, slippage and the pool's LP fee). `network_fee = meta.fee lamports / 1e9 × benchmark(SOL)`, where `benchmark(SOL)` applies the same rule to the minute candles of the SOL token itself (Token OHLCV, `/onchain/networks/{network}/tokens/{SOL mint}/ohlcv/minute`), so it does not depend on the swap's pool. `total_cost = price_cost + network_fee`. `cost_bps = total_cost / value_in × 10000`. All in `decimal.js`.
 5. **Thin liquidity.** Flag a swap when `value_in / pool reserve_in_usd ≥ THIN_LIQUIDITY_TRADE_SHARE`. Coingecko gives the pool's current liquidity, not its liquidity at the swap's time; the row says so.
 6. **Totals.** Sum `total_cost` and `value_in` by token (the non-stable side), by venue (`pool_dex`) and by day. Totals are sums of the per-swap decimals, never recomputed from averages.
 
