@@ -53,7 +53,7 @@ To pin a release, use `sha-<short commit>` instead of `main`.
 | `REPORT_CACHE_MAX_WALLETS`         | no                        | yes      | `50` (at most 500)                                                 |
 | `SOL_FEE_POOL_FALLBACKS`           | no                        | yes      | `2` (at most 5)                                                    |
 | `HEADLINE_CANDLE_PAGES`            | no                        | yes      | `3` (at most 6)                                                    |
-| `HEADLINE_DEFAULT_MIN_IMPORTANCE`  | no                        | yes      | `40` (0 to 100)                                                    |
+| `HEADLINE_DEFAULT_MIN_IMPORTANCE`  | no                        | yes      | `30` (0 to 100)                                                    |
 | `HEADLINE_DEFAULT_SIZE_USD`        | no                        | yes      | `1000`                                                             |
 | `HEADLINE_DEFAULT_HOLDING_MINUTES` | no                        | yes      | `60`                                                               |
 | `HEADLINE_DEFAULT_MAX_COST_BPS`    | no                        | yes      | `50`                                                               |
