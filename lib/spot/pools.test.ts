@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { sampleAddress } from "@/lib/test/solana-samples";
 import type { PoolView } from "./api";
-import { defaultPool, poolHasToken, selectPool, tokenPriceUsd, tokenSide } from "./pools";
+import { defaultPool, isThinPool, poolHasToken, selectPool, tokenPriceUsd, tokenSide } from "./pools";
 
 const SCREEN = sampleAddress(1);
 const OTHER = sampleAddress(2);
@@ -98,5 +98,17 @@ describe("defaultPool", () => {
 
   it("has no pool and no notice for an empty list", () => {
     expect(defaultPool([], SCREEN)).toEqual({ pool: undefined, notice: undefined });
+  });
+});
+
+describe("isThinPool", () => {
+  it.each([
+    ["999.99", true],
+    ["0", true],
+    ["1000", false],
+    ["1363412.5", false],
+    [null, false],
+  ])("a pool with %s of liquidity against a limit of 1000 is thin: %s", (reserveInUsd, thin) => {
+    expect(isThinPool({ reserveInUsd }, "1000")).toBe(thin);
   });
 });

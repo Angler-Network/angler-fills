@@ -197,9 +197,9 @@ describe("the live path and the demo path", () => {
       const { calls } = installUpstreams({ [HOSTS.coingecko]: coingeckoFromFixtures(COINGECKO_BASE_PATH) });
       const fromCoingecko = await answerOf(await (await route.load())(getRequest(route.path, route.query)));
 
-      const withoutTime = ({ asOf: _asOf, ...rest }: Record<string, unknown>) => rest;
-      const same = (answer: { body: unknown }) =>
-        Array.isArray(answer.body) ? answer.body : withoutTime(answer.body as Record<string, unknown>);
+      // The time of the read, and where it came from, differ between the two paths: they have their own test below.
+      const withoutTime = ({ asOf: _asOf, provenance: _provenance, ...rest }: Record<string, unknown>) => rest;
+      const same = (answer: { body: unknown }) => withoutTime(answer.body as Record<string, unknown>);
       expect(fromCoingecko.status).toBe(200);
       expect(same(fromCoingecko)).toEqual(same(fromFixtures));
       expect(calls.length).toBeGreaterThan(0);

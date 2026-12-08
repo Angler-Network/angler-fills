@@ -1,13 +1,16 @@
 import type { QueryState } from "@/hooks/use-api-query";
-import { CoingeckoAttribution } from "@/components/ui/attribution";
-import { type PoolView, SEARCH_MIN_LENGTH } from "@/lib/spot/api";
+import { Badge } from "@/components/ui/badge";
+import { SourceLine } from "@/components/ui/source-line";
+import { PROVIDERS } from "@/lib/links";
+import { type PoolsAnswer, type PoolView, SEARCH_MIN_LENGTH } from "@/lib/spot/api";
 import { formatUsdCompact } from "@/lib/spot/format";
+import { isThinPool } from "@/lib/spot/pools";
 import { QueryNote } from "./query-note";
 
 type TokenSearchProps = {
   text: string;
   onTextChange: (text: string) => void;
-  results: QueryState<PoolView[]>;
+  results: QueryState<PoolsAnswer>;
   onSelect: (pool: PoolView) => void;
 };
 
@@ -32,10 +35,10 @@ export function TokenSearch({ text, onTextChange, results, onSelect }: TokenSear
         <div className="absolute z-10 mt-2 flex w-full max-w-md flex-col gap-2 rounded-card border border-app-hairline-strong bg-app-dialog p-2 shadow-lg">
           {results.status === "error" && <QueryNote tone="error">{results.message}</QueryNote>}
           {(results.status === "loading" || results.status === "idle") && <QueryNote>Searching…</QueryNote>}
-          {results.status === "ready" && results.data.length === 0 && <QueryNote>No pools found.</QueryNote>}
-          {results.status === "ready" && results.data.length > 0 && (
+          {results.status === "ready" && results.data.pools.length === 0 && <QueryNote>No pools found.</QueryNote>}
+          {results.status === "ready" && results.data.pools.length > 0 && (
             <ul className="max-h-80 overflow-y-auto">
-              {results.data.map((pool) => (
+              {results.data.pools.map((pool) => (
                 <li key={pool.address}>
                   <button
                     type="button"
@@ -45,7 +48,8 @@ export function TokenSearch({ text, onTextChange, results, onSelect }: TokenSear
                     <span className="text-body text-app-ink">
                       {pool.name} <span className="text-app-muted">{pool.dex?.name}</span>
                     </span>
-                    <span className="text-label tabular-nums text-app-muted">
+                    <span className="flex items-center gap-2 text-label tabular-nums text-app-muted">
+                      {isThinPool(pool, results.data.thinPoolLiquidityUsd) && <Badge tone="warn">Thin</Badge>}
                       {formatUsdCompact(pool.reserveInUsd)} liquidity
                     </span>
                   </button>
@@ -53,7 +57,14 @@ export function TokenSearch({ text, onTextChange, results, onSelect }: TokenSear
               ))}
             </ul>
           )}
-          <CoingeckoAttribution subject="Search results" />
+          {results.status === "ready" && (
+            <SourceLine
+              subject="Search results"
+              provider={PROVIDERS.coingecko}
+              provenance={results.data.provenance}
+              detail="liquidity is today's value"
+            />
+          )}
         </div>
       )}
     </div>

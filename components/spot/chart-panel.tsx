@@ -1,35 +1,41 @@
 "use client";
 
 import { useMemo } from "react";
-import { CoingeckoAttribution } from "@/components/ui/attribution";
+import { Badge } from "@/components/ui/badge";
+import { SourceLine } from "@/components/ui/source-line";
 import { PoolChart } from "@/components/chart/pool-chart";
 import type { QueryState } from "@/hooks/use-api-query";
-import type { Candle, OhlcvTimeframe } from "@/lib/coingecko/ohlcv";
-import type { PoolView } from "@/lib/spot/api";
+import type { OhlcvTimeframe } from "@/lib/coingecko/ohlcv";
+import { PROVIDERS } from "@/lib/links";
+import type { Provenance } from "@/lib/provenance";
+import { formatUtcMinute } from "@/lib/report/view/format-time";
+import type { CandlesAnswer, PoolsAnswer, PoolView } from "@/lib/spot/api";
 import { type ChartCandle, toChartCandles } from "@/lib/spot/chart-data";
 import { formatTokenPrice } from "@/lib/spot/format";
 import { SPOT_INTERVALS } from "@/lib/spot/intervals";
-import { tokenPriceUsd } from "@/lib/spot/pools";
+import { isThinPool, tokenPriceUsd } from "@/lib/spot/pools";
 import { IntervalButtons } from "./interval-buttons";
 import { QueryNote } from "./query-note";
 
 type ChartPanelProps = {
   /** The pool the candles belong to. */
   pool: PoolView | undefined;
-  /** The pools request, to say why there is no pool to draw. */
-  pools: QueryState<PoolView[]>;
+  /** The pools request, to say why there is no pool to draw and where the price was read. */
+  pools: QueryState<PoolsAnswer>;
+  /** Where and when the shown pool's price was read: the answer the pool came from (the pool list or a search). */
+  priceProvenance: Provenance | undefined;
   /** The token on screen: the chart shows its side of the pool. */
   token: { mint: string; symbol: string };
   /** Says why the shown pool is not the one asked for. */
   notice: string | undefined;
   timeframe: OhlcvTimeframe;
   onTimeframeChange: (timeframe: OhlcvTimeframe) => void;
-  candles: QueryState<Candle[]>;
+  candles: QueryState<CandlesAnswer>;
 };
 
 const NO_CANDLES: readonly ChartCandle[] = [];
 
-function NoPoolNote({ pools }: { pools: QueryState<PoolView[]> }) {
+function NoPoolNote({ pools }: { pools: QueryState<PoolsAnswer> }) {
   if (pools.status === "error") return <QueryNote tone="error">{pools.message}</QueryNote>;
   if (pools.status === "ready")
     return <QueryNote>Coingecko lists no pool for this token, so there is no chart.</QueryNote>;
@@ -39,8 +45,8 @@ function NoPoolNote({ pools }: { pools: QueryState<PoolView[]> }) {
 /** Why the chart cannot be shown right now: a note that covers it. `null` when it can, or while it loads. */
 function blockingNote(
   pool: PoolView | undefined,
-  pools: QueryState<PoolView[]>,
-  candles: QueryState<Candle[]>,
+  pools: QueryState<PoolsAnswer>,
+  candles: QueryState<CandlesAnswer>,
   candleCount: number,
 ) {
   if (!pool) return <NoPoolNote pools={pools} />;
@@ -49,9 +55,25 @@ function blockingNote(
   return null;
 }
 
-export function ChartPanel({ pool, pools, token, notice, timeframe, onTimeframeChange, candles }: ChartPanelProps) {
+/** What the candles are: how many, of which width, and the time of the last one, which is the price tag of the chart. */
+function candleDetail(candles: readonly ChartCandle[], intervalLabel: string): string | undefined {
+  const last = candles.at(-1);
+  if (last === undefined) return undefined;
+  return `${candles.length} ${intervalLabel} candles, last ${formatUtcMinute(last.time)}`;
+}
+
+export function ChartPanel({
+  pool,
+  pools,
+  priceProvenance,
+  token,
+  notice,
+  timeframe,
+  onTimeframeChange,
+  candles,
+}: ChartPanelProps) {
   const chartCandles = useMemo(
-    () => (candles.status === "ready" ? toChartCandles(candles.data) : NO_CANDLES),
+    () => (candles.status === "ready" ? toChartCandles(candles.data.candles) : NO_CANDLES),
     [candles],
   );
   const intervalLabel = SPOT_INTERVALS.find((interval) => interval.timeframe === timeframe)?.label ?? timeframe;
@@ -59,6 +81,7 @@ export function ChartPanel({ pool, pools, token, notice, timeframe, onTimeframeC
   // Mounted while pools load too, so a token change keeps the widget. Not drawn when the token has no pool to draw.
   const poolsPending = pools.status === "idle" || pools.status === "loading";
   const loading = pool && !blocking && (candles.status === "loading" || candles.status === "idle");
+  const thin = pool !== undefined && pools.status === "ready" && isThinPool(pool, pools.data.thinPoolLiquidityUsd);
 
   return (
     <section className="flex flex-col gap-3 rounded-card bg-app-card p-4" aria-label="Price chart">
@@ -66,9 +89,22 @@ export function ChartPanel({ pool, pools, token, notice, timeframe, onTimeframeC
         <div>
           <h2 className="text-title text-app-ink">{pool?.name ?? "Price"}</h2>
           {pool && (
-            <p className="text-label text-app-muted">
-              {pool.dex?.name ?? "Unknown venue"} · {token.symbol} {formatTokenPrice(tokenPriceUsd(pool, token.mint))}
+            <p className="flex flex-wrap items-center gap-2 text-label text-app-muted">
+              <span>
+                {pool.dex?.name ?? "Unknown venue"} · {token.symbol} {formatTokenPrice(tokenPriceUsd(pool, token.mint))}
+              </span>
+              {thin && (
+                <Badge
+                  tone="warn"
+                  title="Coingecko lists less liquidity in this pool than the limit: its price moves with a small trade."
+                >
+                  Thin pool
+                </Badge>
+              )}
             </p>
+          )}
+          {pool && priceProvenance !== undefined && (
+            <SourceLine subject="Price" provider={PROVIDERS.coingecko} provenance={priceProvenance} />
           )}
         </div>
         <IntervalButtons intervals={SPOT_INTERVALS} value={timeframe} onChange={onTimeframeChange} />
@@ -83,7 +119,14 @@ export function ChartPanel({ pool, pools, token, notice, timeframe, onTimeframeC
           </div>
         )}
       </div>
-      <CoingeckoAttribution subject="Pool candles" />
+      {candles.status === "ready" && (
+        <SourceLine
+          subject="Candles"
+          provider={PROVIDERS.coingecko}
+          provenance={candles.data.provenance}
+          detail={candleDetail(chartCandles, intervalLabel)}
+        />
+      )}
     </section>
   );
 }

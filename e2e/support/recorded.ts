@@ -31,6 +31,7 @@ export function recordedPrices(mints: readonly string[]): Record<string, string>
 }
 
 const manifestSchema = z.object({
+  recordedAt: z.iso.datetime(),
   wallet: z.object({ address: z.string(), swaps: z.number().int() }),
 });
 
@@ -50,4 +51,12 @@ export function firstPoolReserveUsd(mint: string): string {
   const [first] = poolsEnvelope.parse(readJson(path.join(dir, name))).body.data;
   if (first === undefined) throw new Error(`The recorded pools of ${mint} are empty.`);
   return first.attributes.reserve_in_usd;
+}
+
+const UTC_SECOND_END = "yyyy-mm-dd hh:mm:ss".length;
+
+/** When the fixtures were recorded, as the pages print it in demo mode: `2026-12-08 13:06:35 UTC`. */
+export function recordedAtText(): string {
+  const { recordedAt } = manifestSchema.parse(readJson(path.join(FIXTURES, "manifest.json")));
+  return `${recordedAt.replace("T", " ").slice(0, UTC_SECOND_END)} UTC`;
 }

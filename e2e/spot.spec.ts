@@ -59,10 +59,19 @@ const POOLS_ROUTE = "**/api/spot/pools?**";
 const SEARCH_ROUTE = "**/api/spot/search?**";
 const COINGECKO_DOWN = { error: "Coingecko could not be read. Try again in a moment." };
 
+const PROVENANCE = {
+  source: "CG token pools",
+  endpoint: "/onchain/networks/{network}/tokens/{token}/pools",
+  readAt: "2026-12-08T15:03:15.000Z",
+  mode: "demo",
+  cacheSeconds: null,
+};
+const poolsAnswer = (pools: unknown[]) => ({ provenance: PROVENANCE, thinPoolLiquidityUsd: "1000", pools });
+
 const emptyAndErrorStates = [
   {
     name: "a token with no pool",
-    answer: { status: 200, json: [] },
+    answer: { status: 200, json: poolsAnswer([]) },
     expected: [
       "Coingecko lists no pool for this token, so there is no chart.",
       "Coingecko lists no pools for this token.",
@@ -89,7 +98,7 @@ for (const { name, answer, expected } of emptyAndErrorStates) {
 }
 
 test("a search with no match says no pools were found", async ({ page }) => {
-  await page.route(SEARCH_ROUTE, (route) => route.fulfill({ json: [] }));
+  await page.route(SEARCH_ROUTE, (route) => route.fulfill({ json: poolsAnswer([]) }));
   await page.goto("/");
 
   await page.getByLabel("Search a token or pool").fill("zzzzzz");

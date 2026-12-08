@@ -1,16 +1,10 @@
 import "server-only";
-import { readRecordedManifest } from "@/lib/coingecko/manifest";
+import { readTime } from "@/lib/coingecko/provenance";
 import { getTokenPrices } from "@/lib/coingecko/token-price";
 import { tokenPools } from "@/lib/coingecko/token-pools";
 import { type AppConfig, getConfig } from "@/lib/config";
 import { defaultPool } from "@/lib/spot/pools";
 import type { MainPool, TradePrices } from "./api";
-
-/** When the data was read. In demo mode: when the fixtures were recorded. */
-async function dataAsOf(config: AppConfig, now: Date): Promise<string> {
-  if (!config.demoMode) return now.toISOString();
-  return (await readRecordedManifest()).recordedAt;
-}
 
 /** One Coingecko call for the input token, the output token and SOL. The set is sorted, so it names one fixture. */
 export async function readTradePrices(
@@ -21,7 +15,7 @@ export async function readTradePrices(
 ): Promise<TradePrices> {
   const prices = await getTokenPrices([inputMint, outputMint, config.solMint], config);
   return {
-    asOf: await dataAsOf(config, now),
+    asOf: await readTime(config, now),
     inputPriceUsd: prices[inputMint] ?? null,
     outputPriceUsd: prices[outputMint] ?? null,
     solPriceUsd: prices[config.solMint] ?? null,
@@ -38,7 +32,7 @@ export async function readMainPool(
   const pools = await tokenPools({ tokenAddress: token }, config);
   const main = defaultPool(pools, token).pool;
   return {
-    asOf: await dataAsOf(config, now),
+    asOf: await readTime(config, now),
     thinLiquidityTradeShare: config.thinLiquidityTradeShare,
     pool:
       main === undefined

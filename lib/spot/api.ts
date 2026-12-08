@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { solanaAddress } from "@/lib/address-list";
 import type { Candle, OhlcvTimeframe } from "@/lib/coingecko/ohlcv";
+import { provenanceSchema } from "@/lib/provenance";
 import { timeframeSchema } from "./intervals";
 
 /** The contract between the /api/spot routes and the hooks that call them. Imported on both sides. */
@@ -49,9 +50,19 @@ const poolViewSchema = z.object({
 
 export type PoolView = z.infer<typeof poolViewSchema>;
 
-export const poolsResponseSchema = z.array(poolViewSchema);
+export const poolListSchema = z.array(poolViewSchema);
 
-export const candlesResponseSchema = z.array(
+/** What the pools and search routes answer: the pools, where they come from, and when a pool counts as thin. */
+export const poolsResponseSchema = z.object({
+  provenance: provenanceSchema,
+  /** A pool whose liquidity is below this (USD, decimal string) holds too little for its price to be trusted. */
+  thinPoolLiquidityUsd: z.string(),
+  pools: poolListSchema,
+});
+
+export type PoolsAnswer = z.infer<typeof poolsResponseSchema>;
+
+export const candleListSchema = z.array(
   z.object({
     time: z.number().int(),
     open: z.string(),
@@ -61,3 +72,8 @@ export const candlesResponseSchema = z.array(
     volume: z.string(),
   }),
 ) satisfies z.ZodType<Candle[]>;
+
+/** What the candles route answers. */
+export const candlesResponseSchema = z.object({ provenance: provenanceSchema, candles: candleListSchema });
+
+export type CandlesAnswer = z.infer<typeof candlesResponseSchema>;

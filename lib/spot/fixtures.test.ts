@@ -7,7 +7,7 @@ import { poolOhlcvRequest } from "@/lib/coingecko/pool-ohlcv";
 import { searchPoolsRequest, searchPoolsSchema } from "@/lib/coingecko/search-pools";
 import { tokenPoolsRequest, tokenPoolsSchema } from "@/lib/coingecko/token-pools";
 import { readEnvExample } from "@/lib/test/env-example";
-import { candlesResponseSchema, poolsResponseSchema } from "./api";
+import { candleListSchema, poolListSchema } from "./api";
 import { tokenSide } from "./pools";
 
 const { DEFAULT_TOKEN_MINT: DEFAULT_TOKEN = "" } = readEnvExample();
@@ -27,11 +27,11 @@ describe("committed spot fixtures", () => {
 
     const searchRequest = searchPoolsRequest(network, { query: token?.symbol ?? "" });
     const search = parseResponse(searchRequest, searchPoolsSchema, await readFixture(searchRequest));
-    expect(poolsResponseSchema.parse(JSON.parse(JSON.stringify(search)))).toHaveLength(search.length);
+    expect(poolListSchema.parse(JSON.parse(JSON.stringify(search)))).toHaveLength(search.length);
 
     const poolsRequest = tokenPoolsRequest(network, { tokenAddress: DEFAULT_TOKEN });
     const pools = parseResponse(poolsRequest, tokenPoolsSchema, await readFixture(poolsRequest));
-    expect(poolsResponseSchema.parse(JSON.parse(JSON.stringify(pools)))).toHaveLength(pools.length);
+    expect(poolListSchema.parse(JSON.parse(JSON.stringify(pools)))).toHaveLength(pools.length);
 
     const [top] = pools;
     expect(top).toBeDefined();
@@ -40,7 +40,7 @@ describe("committed spot fixtures", () => {
       const request = poolOhlcvRequest(network, { poolAddress: top?.address ?? "", timeframe, token: side });
       const { candles } = parseResponse(request, ohlcvSchema, await readFixture(request));
       expect(candles.length).toBeGreaterThan(0);
-      expect(candlesResponseSchema.parse(JSON.parse(JSON.stringify(candles)))).toEqual(candles);
+      expect(candleListSchema.parse(JSON.parse(JSON.stringify(candles)))).toEqual(candles);
     }
   });
 });

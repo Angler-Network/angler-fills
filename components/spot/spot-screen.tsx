@@ -3,10 +3,12 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { SwapCard } from "@/components/swap/swap-card";
+import { ModeBadge } from "@/components/ui/mode-badge";
 import { usePoolCandles } from "@/hooks/use-pool-candles";
 import { useTokenPools } from "@/hooks/use-token-pools";
 import { useTokenSearch } from "@/hooks/use-token-search";
 import type { OhlcvTimeframe } from "@/lib/coingecko/ohlcv";
+import type { Provenance } from "@/lib/provenance";
 import type { PoolView } from "@/lib/spot/api";
 import { DEFAULT_TIMEFRAME } from "@/lib/spot/intervals";
 import { poolHasToken, selectPool, tokenSide, tokenSymbol } from "@/lib/spot/pools";
@@ -40,11 +42,14 @@ export function SpotScreen({
   const router = useRouter();
   const search = useTokenSearch();
   const pools = useTokenPools(token.mint);
-  const [pickedPool, setPickedPool] = useState<PoolView>();
+  // The pool the user picked, with the provenance of the answer it came from: a search result is not a pool-list row.
+  const [picked, setPicked] = useState<{ pool: PoolView; provenance: Provenance }>();
   const [timeframe, setTimeframe] = useState<OhlcvTimeframe>(DEFAULT_TIMEFRAME);
 
-  const poolList = pools.status === "ready" ? pools.data : [];
-  const { pool, notice } = selectPool(poolList, token.mint, pickedPool, initialPoolAddress);
+  const poolList = pools.status === "ready" ? pools.data.pools : [];
+  const { pool, notice } = selectPool(poolList, token.mint, picked?.pool, initialPoolAddress);
+  const poolsProvenance = pools.status === "ready" ? pools.data.provenance : undefined;
+  const priceProvenance = picked?.provenance ?? poolsProvenance;
   const candles = usePoolCandles({
     poolAddress: pool?.address,
     timeframe,
@@ -56,7 +61,7 @@ export function SpotScreen({
     search.setText("");
     // A pool of this token is charted even when the list did not load it. Another token's pool opens that token.
     if (poolHasToken(result, token.mint)) {
-      setPickedPool(result);
+      if (search.results.status === "ready") setPicked({ pool: result, provenance: search.results.data.provenance });
       return;
     }
     router.push(`/?${new URLSearchParams({ token: result.baseToken.address, pool: result.address })}`);
@@ -64,6 +69,10 @@ export function SpotScreen({
 
   return (
     <div className="flex flex-col gap-4">
+      <div className="flex items-center gap-2">
+        <h1 className="text-title text-app-ink">Spot</h1>
+        <ModeBadge demoMode={demoMode} />
+      </div>
       <TokenSearch
         text={search.text}
         onTextChange={search.setText}
@@ -76,6 +85,7 @@ export function SpotScreen({
           <ChartPanel
             pool={pool}
             pools={pools}
+            priceProvenance={priceProvenance}
             token={{ mint: token.mint, symbol }}
             notice={notice}
             timeframe={timeframe}
@@ -86,7 +96,7 @@ export function SpotScreen({
             pools={pools}
             selectedAddress={pool?.address}
             tokenAddress={token.mint}
-            onSelect={setPickedPool}
+            onSelect={(poolRow) => poolsProvenance && setPicked({ pool: poolRow, provenance: poolsProvenance })}
           />
         </div>
         <SwapCard
