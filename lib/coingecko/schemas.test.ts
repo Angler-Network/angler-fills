@@ -1,5 +1,5 @@
-import Decimal from "decimal.js";
 import { describe, expect, it } from "vitest";
+import { parseDecimal, toDecimalString } from "@/lib/money";
 import { sampleAddress, sampleSignature } from "@/lib/test/solana-samples";
 import { networkPoolsSchema } from "./network-pools";
 import { tokenOhlcvSchema } from "./token-ohlcv";
@@ -114,14 +114,14 @@ describe("pool ohlcv schema", () => {
 });
 
 describe("ohlcv numbers", () => {
-  it("turns a tiny price in the 1e-7 form into text that decimal.js reads exactly", () => {
+  it("turns a tiny price in the 1e-7 form into text that parseDecimal reads exactly", () => {
     const body = {
       data: { attributes: { ohlcv_list: [[1779926400, 1e-7, 2.5e-7, 1e-7, 1.2e-7, 4200]] } },
     };
     const [candle] = poolOhlcvSchema.parse(body).candles;
     expect(candle?.open).toBe("1e-7");
     expect(candle?.close).toBe("1.2e-7");
-    expect(new Decimal(candle?.close ?? "").toFixed()).toBe("0.00000012");
+    expect(toDecimalString(parseDecimal(candle?.close ?? ""))).toBe("0.00000012");
   });
 });
 

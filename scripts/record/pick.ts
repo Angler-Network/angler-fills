@@ -1,4 +1,4 @@
-import Decimal from "decimal.js";
+import { parseDecimal } from "@/lib/money";
 import { networkPoolsRequest, networkPoolsSchema } from "@/lib/coingecko/network-pools";
 import type { Pool } from "@/lib/coingecko/pool";
 import { poolTradesRequest, poolTradesSchema } from "@/lib/coingecko/pool-trades";
@@ -31,7 +31,7 @@ export async function pickPools(recorder: Recorder, config: AppConfig): Promise<
   const request = networkPoolsRequest(config.coingecko.network, { sort: POOL_RANK_SORT });
   const pools = await recorder.record(request, networkPoolsSchema);
   const deep = pools.filter(
-    (pool) => pool.reserveInUsd !== null && new Decimal(pool.reserveInUsd).gte(MIN_POOL_LIQUIDITY_USD),
+    (pool) => pool.reserveInUsd !== null && parseDecimal(pool.reserveInUsd).gte(MIN_POOL_LIQUIDITY_USD),
   );
   if (deep.length === 0)
     throw new Error(`No ${config.coingecko.network} pool has ${MIN_POOL_LIQUIDITY_USD} USD of liquidity.`);
