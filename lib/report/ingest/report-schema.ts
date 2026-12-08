@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { provenanceSchema } from "@/lib/provenance";
 import { latencySchema } from "./latency-schema";
 
 // The JSON of GET /api/report/[wallet]. The page parses it with this schema and takes its types from here.
@@ -141,8 +142,10 @@ export const walletReportSchema = z.object({
   mode: z.enum(["live", "demo"]),
   /** UTC minutes, `YYYY-MM-DDTHH:MM`, as sent to Coingecko. */
   window: z.object({ from: z.string(), to: z.string() }),
-  /** ISO time the market prices and the pool liquidity were read. In demo mode: when the fixtures were recorded. */
+  /** The same time as `provenance.coingecko.readAt`. Kept for the swap card's own-cost line, which reads it. */
   dataAsOf: z.string(),
+  /** Where each kind of figure was read and when: the page says it next to the figures. */
+  provenance: z.object({ coingecko: provenanceSchema, solana: provenanceSchema, angler: provenanceSchema }),
   counts: z.object({
     tradesRead: z.number().int(),
     /** Trades that are not anomalous: the rows of the report. Anomalous ones are counted in `totals`. */

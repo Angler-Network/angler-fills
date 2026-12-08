@@ -93,6 +93,29 @@ export function sampleReport(): WalletReport {
     mode: "demo",
     window: { from: "2026-11-09T12:00", to: "2026-12-08T12:00" },
     dataAsOf: "2026-12-08T12:00:00.000Z",
+    provenance: {
+      coingecko: {
+        source: "CG wallet trades + pool OHLCV + pools",
+        endpoint: "/onchain/networks/solana/wallets/{wallet}/trades",
+        readAt: "2026-12-08T12:00:00.000Z",
+        mode: "demo",
+        cacheSeconds: null,
+      },
+      solana: {
+        source: "RPC getTransaction",
+        endpoint: "getTransaction: meta.fee",
+        readAt: "2026-12-08T12:00:00.000Z",
+        mode: "demo",
+        cacheSeconds: null,
+      },
+      angler: {
+        source: "news /v1/news",
+        endpoint: "/v1/news",
+        readAt: "2026-12-08T12:00:00.000Z",
+        mode: "demo",
+        cacheSeconds: null,
+      },
+    },
     counts: { tradesRead: rows.length + 1, swaps: rows.length, truncated: false },
     rows,
     totals: computeTotals(rows, { quoteAssets: new Set([USDC]), excludedAnomalous: 1 }),
@@ -117,7 +140,7 @@ export function sampleReport(): WalletReport {
       poolLiquidity: {
         provider: "coingecko",
         endpoint: "/onchain/networks/solana/pools/{pool}",
-        note: "reserve_in_usd as read at dataAsOf. It is the current liquidity of the pool, not its liquidity at the swap's time.",
+        note: "reserve_in_usd as read at the Coingecko read time shown with the figures. It is the current liquidity of the pool, not its liquidity at the swap's time.",
       },
       executedPrice: {
         provider: "coingecko",

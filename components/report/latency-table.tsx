@@ -12,13 +12,13 @@ type LatencyTableProps = {
 };
 
 const HEADINGS = [
-  "Transaction",
+  "Transaction (UTC)",
   "Token",
-  "News before the swap",
-  "Delay",
-  "Price at publication",
-  "Fill price",
-  "Delay cost",
+  "News before the swap (Angler ingest time, UTC)",
+  "Delay (ingest to swap)",
+  "Price at publication (USD)",
+  "Fill price (USD)",
+  "Delay cost (USD)",
 ];
 const COLUMNS = HEADINGS.length;
 const TRANSACTION_COLUMNS = 1;

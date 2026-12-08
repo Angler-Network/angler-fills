@@ -1,3 +1,4 @@
+import { Badge } from "@/components/ui/badge";
 import { formatBps, formatDecimal, formatUsd, formatUsdPrice, USD_PLACES } from "@/lib/money";
 import { marketRatio } from "@/lib/report/view/exact-values";
 import { shortAddress } from "@/lib/solana/tokens";
@@ -19,7 +20,7 @@ function NetworkFee({ fee, swapTimestamp }: { fee: CostRow["networkFee"]; swapTi
   if (fee.status === "unavailable") {
     return (
       <>
-        <div className="text-app-muted">Unavailable</div>
+        <Badge tone="warn">No fee</Badge>
         <div className="text-label text-app-faint">
           {fee.reason === "rpc_limited"
             ? "The Solana RPC limited the read; not in the cost. Reload the report to retry"
@@ -31,7 +32,7 @@ function NetworkFee({ fee, swapTimestamp }: { fee: CostRow["networkFee"]; swapTi
   if (fee.status === "counted_on_another_swap") {
     return (
       <>
-        <div className="text-app-muted">Counted on another swap</div>
+        <Badge tone="neutral">Fee on another swap</Badge>
         <div className="text-label text-app-faint tabular-nums">
           This transaction paid {fee.lamports} lamports once; its first swap carries the fee
         </div>
@@ -90,7 +91,10 @@ export function PricedCells({ row }: PricedCellsProps) {
           {formatBps(row.costBps)}
         </div>
         {row.status === "unreliable_market_price" && (
-          <div className="text-label text-app-down">Not in totals: market price unreliable</div>
+          <div className="mt-1">
+            <Badge tone="warn">Unreliable price</Badge>
+            <div className="text-label text-app-down">Not in totals: market price unreliable</div>
+          </div>
         )}
         {row.deviation.flagged && (
           <div className="text-label text-app-down tabular-nums" title={row.deviation.bps}>

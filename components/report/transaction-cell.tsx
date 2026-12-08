@@ -1,4 +1,4 @@
-import { explorerTxUrl } from "@/lib/links";
+import { explorerTxUrl, poolPageUrl } from "@/lib/links";
 import { formatUtcSecond } from "@/lib/report/view/format-time";
 import type { RowSwap } from "@/lib/report/view/row-types";
 import { shortAddress } from "@/lib/solana/tokens";
@@ -24,7 +24,16 @@ export function TransactionCell({ swap, mostExpensive = false }: TransactionCell
       </a>
       <div className="text-label text-app-muted">{formatUtcSecond(swap.timestamp)}</div>
       <div className="text-label text-app-faint" title={swap.poolAddress}>
-        {swap.dex} pool {shortAddress(swap.poolAddress)}
+        {swap.dex} pool{" "}
+        <a
+          href={poolPageUrl(swap.poolAddress)}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`${swap.dex} pool ${shortAddress(swap.poolAddress)}, open its candles and liquidity at GeckoTerminal (new tab)`}
+          className="text-app-muted underline underline-offset-2"
+        >
+          {shortAddress(swap.poolAddress)}
+        </a>
       </div>
     </th>
   );

@@ -1,10 +1,13 @@
 import { formatBps, formatUsd, parseDecimal, USD_PLACES } from "@/lib/money";
 import type { WalletReport } from "@/lib/report/ingest/report-schema";
+import { SourceLine } from "@/components/ui/source-line";
+import { PROVIDERS } from "@/lib/links";
 import { costTextClass } from "./cost-tone";
 import { StatTile } from "./stat-tile";
 
 type ReportSummaryProps = {
   totals: WalletReport["totals"];
+  provenance: WalletReport["provenance"];
 };
 
 function unreliableHint(totals: ReportSummaryProps["totals"]): string {
@@ -15,7 +18,7 @@ function unreliableHint(totals: ReportSummaryProps["totals"]): string {
 }
 
 /** The overall figures and the counts of swaps that are not in them. */
-export function ReportSummary({ totals }: ReportSummaryProps) {
+export function ReportSummary({ totals, provenance }: ReportSummaryProps) {
   const { overall } = totals;
   const tone = costTextClass(overall.totalCost);
   return (
@@ -72,6 +75,18 @@ export function ReportSummary({ totals }: ReportSummaryProps) {
           hint="Trades Coingecko flags as anomalous: not in the report"
         />
       </dl>
+      <div className="mt-3 flex flex-col gap-0.5">
+        <SourceLine
+          subject="Market prices and pool liquidity"
+          provider={PROVIDERS.coingecko}
+          provenance={provenance.coingecko}
+          detail="liquidity is today's value"
+        />
+        <SourceLine subject="Network fees" provider={{ name: "Solana" }} provenance={provenance.solana} />
+        <p className="text-label text-app-faint">
+          The figures are computed by this app from the swaps below. Each row shows its own inputs.
+        </p>
+      </div>
     </section>
   );
 }

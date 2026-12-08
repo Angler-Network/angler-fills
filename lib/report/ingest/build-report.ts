@@ -1,5 +1,6 @@
 import "server-only";
-import { reportWalletTradesRequest } from "@/lib/coingecko/report-requests";
+import { collectReadTime } from "@/lib/coingecko/read-time";
+import { reportWalletTradesRequest, type WalletWindow } from "@/lib/coingecko/report-requests";
 import { walletTradesSchema } from "@/lib/coingecko/wallet-trades";
 import { type AppConfig, getConfig } from "@/lib/config";
 import { readNetworkFee } from "@/lib/solana/transaction-fee";
@@ -17,6 +18,7 @@ import { networkFeesByTrade } from "./network-fees";
 import { readWalletTrades } from "./read-trades";
 import { cachedGet, type ReadCache } from "./request-cache";
 import type { WalletReport } from "./report-schema";
+import { reportProvenance } from "./report-provenance";
 import { reportSources } from "./report-sources";
 import { reportWindow } from "./report-window";
 import { toSwap } from "./swap-mapper";
@@ -63,7 +65,17 @@ export async function buildWalletReport(
   config: AppConfig = getConfig(),
   now: Date = new Date(),
 ): Promise<WalletReport> {
-  const { window, dataAsOf } = await reportWindow(config, now);
+  const window = await reportWindow(config, now);
+  const { value: report, upstreamReadAt } = await collectReadTime(() => readReport(address, window, config));
+  const provenance = await reportProvenance(config, now, upstreamReadAt);
+  return { ...report, dataAsOf: provenance.coingecko.readAt, provenance };
+}
+
+async function readReport(
+  address: string,
+  window: WalletWindow,
+  config: AppConfig,
+): Promise<Omit<WalletReport, "dataAsOf" | "provenance">> {
   const cache: ReadCache = new Map();
   const read = await readWalletTrades(
     (cursor) =>
@@ -116,7 +128,6 @@ export async function buildWalletReport(
     wallet: address,
     mode: config.demoMode ? "demo" : "live",
     window,
-    dataAsOf,
     counts: { tradesRead: read.tradesRead, swaps: swaps.length, truncated: read.truncated },
     rows,
     totals: computeTotals(rows, {

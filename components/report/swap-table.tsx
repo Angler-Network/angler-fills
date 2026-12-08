@@ -1,7 +1,9 @@
 "use client";
 
 import { Fragment, useState } from "react";
-import type { ReportRow } from "@/lib/report/ingest/report-schema";
+import { SourceLine } from "@/components/ui/source-line";
+import { PROVIDERS } from "@/lib/links";
+import type { ReportRow, WalletReport } from "@/lib/report/ingest/report-schema";
 import { ScrollTable } from "@/components/ui/scroll-table";
 import { pageSwapRows, SWAP_PAGE_SIZE } from "@/lib/report/view/paging";
 import { AmountCell } from "./amount-cell";
@@ -14,21 +16,22 @@ type SwapTableProps = {
   /** Sorted by the caller. */
   rows: readonly ReportRow[];
   mostExpensive: ReportRow | null;
+  provenance: WalletReport["provenance"];
 };
 
 const HEADINGS = [
-  "Transaction",
-  "Sold",
-  "Bought",
-  "Fill price",
-  "Market price used",
-  "Network fee",
-  "Cost",
-  "Thin liquidity",
+  "Transaction (UTC)",
+  "Sold (amount)",
+  "Bought (amount)",
+  "Fill price (sold per bought)",
+  "Market price used (USD)",
+  "Network fee (USD)",
+  "Cost (USD, bps)",
+  "Thin liquidity (share of pool)",
 ] as const;
 
 /** Every swap with the inputs of its cost, so a reader can redo the figure from the row. */
-export function SwapTable({ rows, mostExpensive }: SwapTableProps) {
+export function SwapTable({ rows, mostExpensive, provenance }: SwapTableProps) {
   const [shown, setShown] = useState(SWAP_PAGE_SIZE);
   const page = pageSwapRows(rows, shown);
   return (
@@ -36,6 +39,14 @@ export function SwapTable({ rows, mostExpensive }: SwapTableProps) {
       <h2 id="swaps-title" className="mb-3 text-title">
         Swaps, most expensive first
       </h2>
+      <div className="mb-3 flex flex-col gap-0.5">
+        <SourceLine
+          subject="Fill, market price and pool liquidity"
+          provider={PROVIDERS.coingecko}
+          provenance={provenance.coingecko}
+        />
+        <SourceLine subject="Network fee" provider={{ name: "Solana" }} provenance={provenance.solana} />
+      </div>
       <ScrollTable label="Swap table, scrolls sideways">
         <table aria-labelledby="swaps-title" className="w-full min-w-[72rem] text-left text-body">
           <thead>

@@ -4,16 +4,10 @@ import { NO_RECORDED_WALLET, readRecordedManifest } from "@/lib/coingecko/manife
 import { type WalletWindow, walletWindow } from "@/lib/coingecko/report-requests";
 import type { AppConfig } from "@/lib/config";
 
-export type ReportWindow = {
-  window: WalletWindow;
-  /** When the prices and the pool liquidity were read. In demo mode: when the fixtures were recorded. */
-  dataAsOf: string;
-};
-
 /** Demo mode reads the window the fixtures were recorded for, because the window is part of the request that names a fixture. */
-export async function reportWindow(config: AppConfig, now: Date): Promise<ReportWindow> {
-  if (!config.demoMode) return { window: walletWindow(now), dataAsOf: now.toISOString() };
+export async function reportWindow(config: AppConfig, now: Date): Promise<WalletWindow> {
+  if (!config.demoMode) return walletWindow(now);
   const manifest = await readRecordedManifest();
   if (manifest.wallet === null) throw new CoingeckoError("fixture", "fixtures/manifest.json", NO_RECORDED_WALLET);
-  return { window: manifest.wallet.window, dataAsOf: manifest.recordedAt };
+  return manifest.wallet.window;
 }

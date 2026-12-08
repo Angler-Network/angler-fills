@@ -1,3 +1,4 @@
+import { Badge } from "@/components/ui/badge";
 import { formatPercent, formatUsd, LIQUIDITY_USD_PLACES } from "@/lib/money";
 import type { CostRow } from "@/lib/report/view/row-types";
 
@@ -5,19 +6,17 @@ type ThinLiquidityCellProps = {
   thin: CostRow["thinLiquidity"];
 };
 
-function verdict(flagged: boolean | null): { text: string; className: string } {
-  if (flagged === null) return { text: "Liquidity unknown", className: "text-app-muted" };
-  return flagged
-    ? { text: "Thin liquidity", className: "text-app-down" }
-    : { text: "Not thin", className: "text-app-muted" };
+function verdict(flagged: boolean | null): { text: string; tone: "neutral" | "warn" } {
+  if (flagged === null) return { text: "Liquidity unknown", tone: "neutral" };
+  return flagged ? { text: "Thin", tone: "warn" } : { text: "Not thin", tone: "neutral" };
 }
 
 /** The flag with its inputs. Coingecko gives the pool's liquidity now, so the cell says so. */
 export function ThinLiquidityCell({ thin }: ThinLiquidityCellProps) {
-  const { text, className } = verdict(thin.flagged);
+  const { text, tone } = verdict(thin.flagged);
   return (
     <td className="px-3 py-2">
-      <div className={className}>{text}</div>
+      <Badge tone={tone}>{text}</Badge>
       {thin.tradeShare !== null && (
         <div className="text-label text-app-muted tabular-nums" title={thin.tradeShare}>
           {formatPercent(thin.tradeShare)} of the pool, flag from {formatPercent(thin.threshold)}

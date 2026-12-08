@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { BPS, Dec } from "./support/decimal";
-import { recordedWallet } from "./support/recorded";
+import { recordedAtText, recordedWallet } from "./support/recorded";
 import { savePageScreenshot } from "./support/screenshot";
 
 const TOLERANCE = new Dec("1e-12");
@@ -71,4 +71,51 @@ test("a row's exact values add up: the total is the price cost plus the network 
   ).toBe(true);
   expect(value("Fill price, sold per bought").gt(0)).toBe(true);
   expect(value("Market price, sold per bought").gt(0)).toBe(true);
+});
+
+test("each group of figures of the report names its source and when it was read, and the page says it shows a recording", async ({
+  page,
+}) => {
+  const wallet = recordedWallet();
+  await page.goto(`/report/${wallet.address}`);
+  const recorded = `recorded ${recordedAtText()}`;
+
+  await expect(page.getByRole("heading", { name: "Execution report", level: 1 })).toBeVisible();
+  await expect(page.getByText("Demo: recorded", { exact: true }).first()).toBeVisible();
+
+  const summary = page.getByRole("region", { name: "What your swaps cost" });
+  await expect(
+    summary.getByText(
+      `Market prices and pool liquidity: CoinGecko CG wallet trades + pool OHLCV + pools · ${recorded} · liquidity is today's value`,
+    ),
+  ).toBeVisible();
+  await expect(summary.getByText(`Network fees: Solana RPC getTransaction · ${recorded}`)).toBeVisible();
+
+  for (const title of ["Cost by token", "Cost by venue", "Cost by day (UTC)"]) {
+    await expect(
+      page
+        .getByRole("region", { name: title })
+        .getByText(`Sums of the priced swaps; prices: CoinGecko CG wallet trades + pool OHLCV + pools · ${recorded}`),
+    ).toBeVisible();
+  }
+
+  const swaps = page.getByRole("region", { name: "Swaps, most expensive first" });
+  await expect(swaps.getByText(`Network fee: Solana RPC getTransaction · ${recorded}`)).toBeVisible();
+  for (const header of [
+    "Fill price (sold per bought)",
+    "Market price used (USD)",
+    "Network fee (USD)",
+    "Cost (USD, bps)",
+  ]) {
+    await expect(swaps.getByRole("columnheader", { name: header })).toBeVisible();
+  }
+  const first = swaps.locator("tbody tr").first();
+  await expect(first.getByText(/^(Thin|Not thin|Liquidity unknown)$/)).toBeVisible();
+  await expect(first.getByRole("link", { name: /open its candles and liquidity at GeckoTerminal/ })).toHaveAttribute(
+    "href",
+    /^https:\/\/www\.geckoterminal\.com\/solana\/pools\/\w+$/,
+  );
+
+  const latency = page.getByRole("region", { name: "Latency tax" });
+  await expect(latency.getByText(`News: Angler news /v1/news · ${recorded}`)).toBeVisible();
 });

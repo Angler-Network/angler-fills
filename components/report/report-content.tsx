@@ -31,19 +31,20 @@ export function ReportContent({ report }: ReportContentProps) {
   return (
     <div className="flex flex-col gap-4">
       <ReportHeader report={report} />
-      <ReportSummary totals={report.totals} />
+      <ReportSummary totals={report.totals} provenance={report.provenance} />
       <div className="grid gap-4 lg:grid-cols-3">
         <TotalsBars
           title="Cost by token"
           groups={report.totals.byToken}
           labelOf={(address) => tokenLabel(address, report.tokenSymbols)}
+          provenance={report.provenance.coingecko}
           limit={TOP_TOKENS}
         />
-        <TotalsBars title="Cost by venue" groups={report.totals.byVenue} />
-        <TotalsBars title="Cost by day (UTC)" groups={report.totals.byDay} />
+        <TotalsBars title="Cost by venue" groups={report.totals.byVenue} provenance={report.provenance.coingecko} />
+        <TotalsBars title="Cost by day (UTC)" groups={report.totals.byDay} provenance={report.provenance.coingecko} />
       </div>
-      <SwapTable rows={rows} mostExpensive={mostExpensiveRow(rows)} />
-      <LatencySection latency={report.latency} />
+      <SwapTable rows={rows} mostExpensive={mostExpensiveRow(rows)} provenance={report.provenance} />
+      <LatencySection latency={report.latency} provenance={report.provenance} />
       <ReportSources sources={report.sources} />
     </div>
   );
