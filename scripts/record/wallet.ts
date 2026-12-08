@@ -6,6 +6,7 @@ import {
   MAX_SWAPS,
   MAX_WALLET_CANDIDATES,
   MIN_DEXES,
+  MIN_LONG_TAIL_SWAPS,
   MIN_SWAPS,
   MIN_TOKENS,
 } from "./criteria";
@@ -76,4 +77,19 @@ export function rankCandidates(samples: { trades: PoolTrade[] }[]): string[] {
     .sort((a, b) => a[1].trades - b[1].trades || b[1].pools - a[1].pools)
     .slice(0, MAX_WALLET_CANDIDATES)
     .map(([address]) => address);
+}
+
+/** A pool listed in both the top and the trending lists is sampled once. */
+export function uniquePools<T extends { address: string }>(pools: readonly T[]): T[] {
+  return [...new Map(pools.map((pool) => [pool.address, pool])).values()];
+}
+
+export function hasLongTailSwap(fit: { longTailSwaps: number }): boolean {
+  return fit.longTailSwaps >= MIN_LONG_TAIL_SWAPS;
+}
+
+/** The first fit wins, unless a later one has a long-tail swap and the best so far has none. */
+export function preferFit<T extends { longTailSwaps: number }>(best: T | undefined, next: T): T {
+  if (best === undefined) return next;
+  return !hasLongTailSwap(best) && hasLongTailSwap(next) ? next : best;
 }

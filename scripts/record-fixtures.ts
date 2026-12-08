@@ -82,6 +82,7 @@ async function record(config: AppConfig, fixturesDir: string): Promise<void> {
   const recorder = createRecorder(config, fixturesDir);
   const now = new Date();
   const withReport = recorder.source === "coingecko-pro";
+  if (PICK_ONLY && !withReport) throw new Error("--pick-only needs COINGECKO_API_KEY.");
   if (!withReport) {
     console.log("COINGECKO_API_KEY is empty: recording the spot screen only, from the keyless GeckoTerminal API.");
   }
@@ -89,7 +90,6 @@ async function record(config: AppConfig, fixturesDir: string): Promise<void> {
   console.log(`Picking top ${config.coingecko.network} pools by volume and liquidity`);
   const pools = await pickPools(recorder, config);
   if (PICK_ONLY) {
-    if (!withReport) throw new Error("--pick-only needs COINGECKO_API_KEY.");
     await pickDemoWallet(recorder, config, pools, now);
     console.log(`Dry run: ${recorder.requestCount()} requests, nothing written.`);
     return;

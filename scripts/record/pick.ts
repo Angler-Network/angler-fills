@@ -9,7 +9,6 @@ import type { CoingeckoRequest } from "@/lib/coingecko/request";
 import type { AppConfig } from "@/lib/config";
 import {
   MIN_LONG_TAIL_POOL_LIQUIDITY_USD,
-  MIN_LONG_TAIL_SWAPS,
   MIN_POOL_LIQUIDITY_USD,
   POOL_TRADES_MIN_VOLUME_USD,
   POOL_TRADES_PER_PAGE,
@@ -21,7 +20,16 @@ import {
   WALLET_MAX_PAGES,
 } from "./criteria";
 import type { Recorder } from "./recorder";
-import { countLongTailSwaps, isDemoWallet, rankCandidates, summarizeWallet, type WalletSummary } from "./wallet";
+import {
+  countLongTailSwaps,
+  hasLongTailSwap,
+  isDemoWallet,
+  preferFit,
+  rankCandidates,
+  summarizeWallet,
+  uniquePools,
+  type WalletSummary,
+} from "./wallet";
 
 export type PickedWallet = {
   address: string;
@@ -95,7 +103,7 @@ export async function pickWallet(
 ): Promise<PickedWallet> {
   const samples = [];
   const poolLiquidity = new Map<string, string>();
-  for (const pool of new Map(pools.map((pool) => [pool.address, pool])).values()) {
+  for (const pool of uniquePools(pools)) {
     if (pool.reserveInUsd !== null) poolLiquidity.set(pool.address, pool.reserveInUsd);
     const request = poolTradesRequest(config.coingecko.network, {
       poolAddress: pool.address,
@@ -108,23 +116,19 @@ export async function pickWallet(
   const candidates = rankCandidates(samples);
   const window = walletWindow(now);
   let checked = 0;
-  let firstFit: { address: string; read: WalletRead; longTailSwaps: number; checked: number } | undefined;
+  let best: { address: string; read: WalletRead; longTailSwaps: number } | undefined;
   for (const address of candidates) {
     checked += 1;
     const read = await readWalletPages(recorder, config, address, window, false);
     if (!isDemoWallet(summarizeWallet(read.trades), read.complete)) continue;
     const longTailSwaps = countLongTailSwaps(read.trades, poolLiquidity, config.quoteAssetAddresses);
-    const fit = { address, read, longTailSwaps, checked };
-    firstFit ??= fit;
-    if (longTailSwaps >= MIN_LONG_TAIL_SWAPS) {
-      firstFit = fit;
-      break;
-    }
+    best = preferFit(best, { address, read, longTailSwaps });
+    if (hasLongTailSwap(best)) break;
   }
-  if (firstFit === undefined) {
+  if (best === undefined) {
     throw new Error(`None of ${checked} candidate wallets fits the demo rules (see scripts/record/criteria.ts).`);
   }
-  const { address, read, longTailSwaps } = firstFit;
+  const { address, read, longTailSwaps } = best;
   for (const page of read.pages) await recorder.save(page.request, page.body);
   return {
     address,
@@ -132,7 +136,7 @@ export async function pickWallet(
     trades: read.trades,
     summary: summarizeWallet(read.trades),
     longTailSwaps,
-    candidatesChecked: firstFit.checked,
+    candidatesChecked: checked,
   };
 }
 

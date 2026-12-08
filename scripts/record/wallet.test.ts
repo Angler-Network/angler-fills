@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { PoolTrade } from "@/lib/coingecko/pool-trades";
 import type { WalletTrade } from "@/lib/coingecko/wallet-trades";
-import { countLongTailSwaps, isDemoWallet, rankCandidates, summarizeWallet } from "./wallet";
+import { countLongTailSwaps, isDemoWallet, preferFit, rankCandidates, summarizeWallet, uniquePools } from "./wallet";
 
 function walletTrade(from: string, to: string, poolDex: string, poolAddress = "pool"): WalletTrade {
   return { poolDex, poolAddress, fromTokenAddress: from, toTokenAddress: to } as WalletTrade;
@@ -72,5 +72,33 @@ describe("rankCandidates", () => {
       { trades: [poolTrade("a"), poolTrade("b"), poolTrade("d", true)] },
     ];
     expect(rankCandidates(samples)).toEqual(["c", "a", "b"]);
+  });
+});
+
+describe("wallet selection", () => {
+  const plain = { address: "first", longTailSwaps: 0 };
+  const longTail = { address: "later", longTailSwaps: 2 };
+
+  it("keeps the first fit when no candidate has a long-tail swap", () => {
+    const best = [plain, { address: "second", longTailSwaps: 0 }].reduce<typeof plain | undefined>(
+      preferFit,
+      undefined,
+    );
+    expect(best).toBe(plain);
+  });
+
+  it("lets a later wallet with a long-tail swap beat the first fit", () => {
+    const best = [plain, longTail].reduce<typeof plain | undefined>(preferFit, undefined);
+    expect(best).toBe(longTail);
+  });
+
+  it("keeps the first of two wallets that both have a long-tail swap", () => {
+    const other = { address: "other", longTailSwaps: 5 };
+    expect(preferFit(longTail, other)).toBe(longTail);
+  });
+
+  it("counts a pool listed as top and as trending once", () => {
+    const pool = { address: "p1" };
+    expect(uniquePools([pool, { address: "p2" }, { address: "p1" }])).toEqual([pool, { address: "p2" }]);
   });
 });
