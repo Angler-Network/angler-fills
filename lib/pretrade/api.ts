@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { solanaAddress } from "@/lib/address-list";
+import { provenanceSchema } from "@/lib/provenance";
 
 // Query and answer of our own /api/pretrade routes. The server builds the answer, the browser parses it with the same schema.
 
@@ -10,8 +11,7 @@ export const poolQuerySchema = z.object({ token: solanaAddress });
 
 /** Coingecko USD prices of the trade's tokens and of SOL. A token Coingecko does not know is null. */
 export const tradePricesSchema = z.object({
-  /** ISO time the prices were read. In demo mode: when the fixtures were recorded. */
-  asOf: z.string(),
+  provenance: provenanceSchema,
   inputPriceUsd: decimal.nullable(),
   outputPriceUsd: decimal.nullable(),
   solPriceUsd: decimal.nullable(),
@@ -23,7 +23,7 @@ export type TradePrices = z.infer<typeof tradePricesSchema>;
 
 /** The pool Coingecko ranks first for the token (by 24h volume and liquidity), or null when the token has no pool. */
 export const mainPoolSchema = z.object({
-  asOf: z.string(),
+  provenance: provenanceSchema,
   /** The report's threshold: a trade at this share of the pool's liquidity or more is thin. */
   thinLiquidityTradeShare: decimal,
   pool: z

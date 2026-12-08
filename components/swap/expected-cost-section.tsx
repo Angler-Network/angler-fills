@@ -66,7 +66,7 @@ export function ExpectedCostSection({ prices, cost, sellToken, buyToken, quoteAs
           ? `${usd(routeFees.usd)} + ${routeFees.unpricedLegs} not priced`
           : usd(routeFees.usd)}
       </Row>
-      <SourceNote asOf={prices.data.asOf}>
+      <SourceNote read={prices.data.provenance}>
         amounts from the Jupiter quote; token and SOL prices from Coingecko. The network fee is the base fee of
         {` ${networkFee.lamports} lamports only: a priority fee is not included. `}
         Jupiter&apos;s price impact and route fees are already inside the amount you receive, so they are shown for

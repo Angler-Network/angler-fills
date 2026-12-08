@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { BPS, Dec } from "./support/decimal";
 import { fakeQuotes, quoteAtCost } from "./support/jupiter";
-import { firstPoolReserveUsd, JUP_MINT, recordedPrices, SOL_MINT } from "./support/recorded";
+import { firstPoolReserveUsd, JUP_MINT, recordedAtText, recordedPrices, SOL_MINT } from "./support/recorded";
 import { savePageScreenshot } from "./support/screenshot";
 
 const COST_BPS = 80;
@@ -54,4 +54,50 @@ test("the swap button is disabled in demo mode and says why, even with a quote",
 
   await expect(page.getByRole("button", { name: "Swap", exact: true })).toBeDisabled();
   await expect(page.getByText(/^Swapping is disabled in demo mode\./)).toBeVisible();
+});
+
+// The same card on a phone and on a desktop.
+test("the quote says it is Jupiter's, when it was read, how long it stays valid and its state", async ({ page }) => {
+  await fakeQuotes(page, COST_BPS);
+  await page.goto("/");
+  await page.getByLabel("You pay").fill(AMOUNT_SOL);
+
+  const quote = page.getByRole("region", { name: "Jupiter quote" });
+  await expect(quote.getByRole("heading", { name: "Jupiter quote" })).toBeVisible();
+  await expect(quote.getByText(/^Fresh, \d+ s left$/)).toBeVisible();
+  await expect(quote.getByText("You receive (estimate)")).toBeVisible();
+  await expect(
+    quote.getByText(/^Quote: Jupiter swap API \/quote · read \d\d:\d\d:\d\d UTC \(\d+ s ago\) · valid for 30 s$/),
+  ).toBeVisible();
+});
+
+test("every section of the pre-trade panel says its source and the time it was read, and the checks are badged", async ({
+  page,
+}) => {
+  await fakeQuotes(page, COST_BPS);
+  await page.goto("/");
+  await page.getByLabel("You pay").fill(AMOUNT_SOL);
+
+  const panel = page.getByRole("region", { name: "Swap" });
+  const recorded = `Recorded ${recordedAtText()}`;
+  await expect(
+    panel.getByText(/^Source: amounts from the Jupiter quote; token and SOL prices from Coingecko/),
+  ).toContainText(recorded);
+  await expect(panel.getByText(/^Source: Coingecko pool /)).toContainText(recorded);
+  // The gauge's time is the end of the news window it was recorded for, not the time of the recording.
+  await expect(panel.getByText(/^Source: Angler news and Coingecko minute candles/)).toContainText(
+    /Recorded \d{4}-\d\d-\d\d \d\d:\d\d:\d\d UTC\.$/,
+  );
+
+  const checks = panel.getByLabel("Pre-trade checks");
+  await expect(checks.getByText("Cost priced", { exact: true })).toBeVisible();
+  await expect(checks.getByText(/^(Pool not thin|Thin pool)$/)).toBeVisible();
+});
+
+test("without a wallet the own-cost section says why it has no figure", async ({ page }) => {
+  await fakeQuotes(page, COST_BPS);
+  await page.goto("/");
+  await page.getByLabel("You pay").fill(AMOUNT_SOL);
+
+  await expect(page.getByText("Connect a wallet to see what its past swaps of JUP cost.")).toBeVisible();
 });

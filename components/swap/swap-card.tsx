@@ -10,7 +10,7 @@ import type { SwapToken } from "@/lib/solana/tokens";
 import { isQuoteFresh, quoteMatchesForm } from "@/lib/swap/quote-guard";
 import { MintAddress } from "./mint-address";
 import { PreTradePanel } from "./pre-trade-panel";
-import { QuoteDetails } from "./quote-details";
+import { QuoteBlock } from "./quote-block";
 import { SlippageSettings } from "./slippage-settings";
 import { SwapResult } from "./swap-result";
 import { MS_PER_SECOND } from "@/lib/time";
@@ -128,17 +128,14 @@ export function SwapCard({ buyToken, sellTokens, demoMode, quoteMaxAgeSeconds, q
       />
 
       {amountText !== "" && amount === null && <p className="text-label text-app-down">Enter an amount above zero.</p>}
-      {amount !== null && quoteState.status === "loading" && (
-        <p className="text-label text-app-muted">Getting a quote…</p>
-      )}
-      {quoteState.status === "error" && amount !== null && (
-        <p role="alert" className="text-label text-app-down">
-          {quoteState.message}
-        </p>
-      )}
-      {expired && <p className="text-label text-app-muted">This quote expired. Get a new one before you swap.</p>}
-      {quote && quoteState.status === "ready" && (
-        <QuoteDetails quote={quote} buyToken={buyToken} auto={slippageBps === null} at={quoteState.fetchedAt} />
+      {amount !== null && quoteState.status !== "idle" && (
+        <QuoteBlock
+          state={quoteState}
+          quote={quote}
+          buyToken={buyToken}
+          auto={slippageBps === null}
+          maxAgeSeconds={quoteMaxAgeSeconds}
+        />
       )}
       <PreTradePanel
         quote={quote}

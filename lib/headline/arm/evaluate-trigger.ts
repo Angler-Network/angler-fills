@@ -54,6 +54,9 @@ export async function evaluateTrigger(rule: Rule, demoMode: boolean, signal: Abo
   if (amount === null) throw new Error("The size of the trade is too small to buy with USDC.");
   // Stamped before the request: the quote is at least this old when it arrives.
   const quotedAt = Date.now();
-  const quote = await loadQuote({ inputMint: USDC.mint, outputMint: rule.token, amount, slippageBps: null }, signal);
+  const { quote } = await loadQuote(
+    { inputMint: USDC.mint, outputMint: rule.token, amount, slippageBps: null },
+    signal,
+  );
   return { ...common, guard: runGuard({ ...guardInput, quotePriceImpact: quote.priceImpactPct }), quote, quotedAt };
 }

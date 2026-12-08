@@ -1,10 +1,16 @@
 import "server-only";
-import { readTime } from "@/lib/coingecko/provenance";
+import { coingeckoProvenance } from "@/lib/coingecko/provenance";
 import { getTokenPrices } from "@/lib/coingecko/token-price";
 import { tokenPools } from "@/lib/coingecko/token-pools";
 import { type AppConfig, getConfig } from "@/lib/config";
 import { defaultPool } from "@/lib/spot/pools";
 import type { MainPool, TradePrices } from "./api";
+
+const PRICES_SOURCE = {
+  source: "CG token prices",
+  endpoint: "/onchain/simple/networks/{network}/token_price/{addresses}",
+};
+const POOL_SOURCE = { source: "CG token pools", endpoint: "/onchain/networks/{network}/tokens/{token}/pools" };
 
 /** One Coingecko call for the input token, the output token and SOL. The set is sorted, so it names one fixture. */
 export async function readTradePrices(
@@ -15,7 +21,7 @@ export async function readTradePrices(
 ): Promise<TradePrices> {
   const prices = await getTokenPrices([inputMint, outputMint, config.solMint], config);
   return {
-    asOf: await readTime(config, now),
+    provenance: await coingeckoProvenance(config, PRICES_SOURCE, now),
     inputPriceUsd: prices[inputMint] ?? null,
     outputPriceUsd: prices[outputMint] ?? null,
     solPriceUsd: prices[config.solMint] ?? null,
@@ -32,7 +38,7 @@ export async function readMainPool(
   const pools = await tokenPools({ tokenAddress: token }, config);
   const main = defaultPool(pools, token).pool;
   return {
-    asOf: await readTime(config, now),
+    provenance: await coingeckoProvenance(config, POOL_SOURCE, now),
     thinLiquidityTradeShare: config.thinLiquidityTradeShare,
     pool:
       main === undefined

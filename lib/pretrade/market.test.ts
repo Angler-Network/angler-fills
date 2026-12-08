@@ -56,7 +56,13 @@ describe("readTradePrices", () => {
     });
     const prices = await readTradePrices(REPORT_USDC, UNKNOWN, config, NOW);
     expect(prices).toEqual({
-      asOf: "2026-12-08T12:30:45.000Z",
+      provenance: {
+        source: "CG token prices",
+        endpoint: "/onchain/simple/networks/{network}/token_price/{addresses}",
+        readAt: "2026-12-08T12:30:45.000Z",
+        mode: "live",
+        cacheSeconds: 60,
+      },
       inputPriceUsd: "0.9998",
       outputPriceUsd: null,
       solPriceUsd: "142.5",
@@ -77,7 +83,13 @@ describe("readMainPool", () => {
       ],
     });
     expect(await readMainPool(TOKEN, config, NOW)).toEqual({
-      asOf: "2026-12-08T12:30:45.000Z",
+      provenance: {
+        source: "CG token pools",
+        endpoint: "/onchain/networks/{network}/tokens/{token}/pools",
+        readAt: "2026-12-08T12:30:45.000Z",
+        mode: "live",
+        cacheSeconds: 60,
+      },
       thinLiquidityTradeShare: "0.01",
       pool: { address: sampleAddress(40), name: "TOK / USDC", dex: "Orca", reserveInUsd: "250000.5" },
     });

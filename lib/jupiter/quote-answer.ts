@@ -1,0 +1,11 @@
+import { z } from "zod";
+import { provenanceSchema } from "@/lib/provenance";
+import { quoteSchema } from "./schema";
+
+/**
+ * What our GET /api/swap/quote answers: the Jupiter quote as received (it goes back to Jupiter's /swap unchanged, so
+ * nothing is added inside it) and where and when the server read it. Quotes are live in demo mode too.
+ */
+export const quoteAnswerSchema = z.object({ quote: quoteSchema, provenance: provenanceSchema });
+
+export type QuoteAnswer = z.infer<typeof quoteAnswerSchema>;

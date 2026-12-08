@@ -5,7 +5,7 @@ import { Money } from "@/lib/money";
 import type { Gauge } from "@/lib/gauge/api";
 import type { MainPool, TradePrices } from "@/lib/pretrade/api";
 import { computeExpectedCost, type ExpectedCost } from "@/lib/pretrade/expected-cost";
-import type { OwnTokenCost } from "@/lib/pretrade/own-cost";
+import type { OwnCostState } from "@/lib/pretrade/own-cost";
 import { flagThinLiquidity, type ThinLiquidity } from "@/lib/report/thin-liquidity";
 import type { SwapToken } from "@/lib/solana/tokens";
 import type { QueryState } from "./use-api-query";
@@ -21,7 +21,7 @@ export type PreTrade = {
   cost: ExpectedCost | null;
   /** Null until the cost is priced and the pool is read. `flagged: null` means the pool has no known liquidity. */
   liquidity: ThinLiquidity | null;
-  own: OwnTokenCost | null;
+  own: OwnCostState;
   /** Idle for a quote asset: news on a stablecoin or SOL says nothing about being late. */
   gauge: QueryState<Gauge>;
 };
@@ -42,7 +42,7 @@ export function usePreTrade({ quote, sellToken, buyToken, wallet, quoteAssets }:
   const prices = useTradePrices({ inputMint: sellToken.mint, outputMint: buyToken.mint });
   const pool = useMainPool(buyToken.mint);
   const isQuoteAsset = quoteAssets.includes(buyToken.mint);
-  const own = useOwnTokenCost(isQuoteAsset ? null : wallet, buyToken.mint);
+  const own = useOwnTokenCost(wallet, buyToken.mint, !isQuoteAsset);
   const gauge = useGauge(isQuoteAsset ? null : buyToken.mint);
 
   const cost =

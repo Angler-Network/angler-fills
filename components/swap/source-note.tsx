@@ -1,20 +1,28 @@
+"use client";
+
 import type { ReactNode } from "react";
-import { formatUtcIso } from "@/lib/report/view/format-time";
+import { useNow } from "@/hooks/use-now";
+import { cacheText, readTimeText } from "@/lib/format-read-time";
+import type { Provenance } from "@/lib/provenance";
+import { MS_PER_SECOND } from "@/lib/time";
+
+const AGE_TICK_MS = 5 * MS_PER_SECOND;
 
 type SourceNoteProps = {
-  /** ISO time of the Coingecko read, when the note names one. */
-  asOf?: string;
-  /** The time is the one of a recording, not of a read: it is named "as of" and marked, so it is never taken for now. */
-  recorded?: boolean;
+  /** When and how the figures were read. A recording is named so, and is never taken for now. */
+  read?: Pick<Provenance, "readAt" | "mode"> & { cacheSeconds?: number | null };
   children: ReactNode;
 };
 
-export function SourceNote({ asOf, recorded = false, children }: SourceNoteProps) {
-  const time = asOf === undefined ? undefined : formatUtcIso(asOf);
+/** The sources of a section of the swap card, in words, with the time it was read to the second and its age. */
+export function SourceNote({ read, children }: SourceNoteProps) {
+  const now = useNow(AGE_TICK_MS);
+  const time = read === undefined ? null : readTimeText(read, now);
+  const cache = read === undefined ? null : cacheText(read.cacheSeconds ?? null);
   return (
-    <p className="text-label text-app-faint">
+    <p className="text-label text-app-faint tabular-nums">
       Source: {children}
-      {time === undefined ? "" : recorded ? ` As of ${time} (recorded).` : ` Read at ${time}.`}
+      {time === null ? "" : ` ${time[0]?.toUpperCase()}${time.slice(1)}${cache === null ? "" : `, ${cache}`}.`}
     </p>
   );
 }

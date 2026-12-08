@@ -4,6 +4,7 @@ import { usePreTrade } from "@/hooks/use-pre-trade";
 import type { JupiterQuote } from "@/lib/jupiter/schema";
 import type { SwapToken } from "@/lib/solana/tokens";
 import { ExpectedCostSection } from "./expected-cost-section";
+import { GuardBadges } from "./guard-badges";
 import { GaugeSection } from "./gauge-section";
 import { LiquiditySection } from "./liquidity-section";
 import { OwnCostSection } from "./own-cost-section";
@@ -35,6 +36,7 @@ export function PreTradePanel({ quote, quoteLoading, sellToken, buyToken, wallet
       className={`flex flex-col gap-3 rounded-inset border border-app-hairline p-2.5 ${quote === null ? "opacity-60" : ""}`}
       aria-busy={quote === null}
     >
+      <GuardBadges cost={preTrade.cost} liquidity={preTrade.liquidity} />
       <ExpectedCostSection
         prices={preTrade.prices}
         cost={preTrade.cost}

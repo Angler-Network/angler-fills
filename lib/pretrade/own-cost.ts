@@ -1,3 +1,4 @@
+import type { Provenance } from "@/lib/provenance";
 import type { WalletReport } from "@/lib/report/ingest/report-schema";
 
 export type OwnTokenCost = {
@@ -6,8 +7,30 @@ export type OwnTokenCost = {
   swaps: number;
 };
 
+type ReportRead = Pick<Provenance, "readAt" | "mode">;
+
+/** Why the card has, or has not, the wallet's own cost on the token. Every state says what it is. */
+export type OwnCostState =
+  | { status: "not_applicable" }
+  | { status: "no_wallet" }
+  | { status: "loading" }
+  | { status: "error"; message: string }
+  /** The report holds no priced swap of this token. `window` is the span of the report. */
+  | { status: "none"; window: { from: string; to: string }; read: ReportRead }
+  | { status: "ready"; own: OwnTokenCost; read: ReportRead };
+
 /** The wallet's own past cost on one token, or null when its report has no priced swap in that token. */
 export function ownTokenCost(byToken: WalletReport["totals"]["byToken"], tokenMint: string): OwnTokenCost | null {
   const totals = byToken.find((entry) => entry.key === tokenMint);
   return totals === undefined || totals.swaps === 0 ? null : { costBps: totals.costBps, swaps: totals.swaps };
+}
+
+/** What a loaded report says about one token: its average cost, or that it holds no priced swap of it. */
+export function ownCostFromReport(
+  report: Pick<WalletReport, "dataAsOf" | "mode" | "window"> & { totals: Pick<WalletReport["totals"], "byToken"> },
+  tokenMint: string,
+): OwnCostState {
+  const read = { readAt: report.dataAsOf, mode: report.mode };
+  const own = ownTokenCost(report.totals.byToken, tokenMint);
+  return own === null ? { status: "none", window: report.window, read } : { status: "ready", own, read };
 }
