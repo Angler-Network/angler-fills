@@ -29,6 +29,7 @@ Reused from Angler Terminal (our private trading app):
 Built from 8 December 2026 for the hackathon:
 
 - The project setup: Next.js app, strict TypeScript, lint, tests, CI with a secret scan, typed configuration, demo mode design.
+- The report math in `lib/report/` and `lib/money.ts`: market price per swap from minute candles, cost per swap in USD with its inputs, thin-liquidity flag, and totals by token, venue and day. Pure functions on decimal.js, with tests.
 - The execution-quality report, and everything else not listed above. Each pull request adds its line here.
 
 ## Setup

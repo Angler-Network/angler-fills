@@ -1,0 +1,93 @@
+import type Decimal from "decimal.js";
+import { Money, parseDecimal, ratioToBps, toDecimalString } from "../money";
+import type { PricedSwap, SwapCost } from "./swap-cost";
+import type { Swap } from "./types";
+
+export type CostTotals = {
+  swaps: number;
+  valueIn: string;
+  priceCost: string;
+  networkFee: string;
+  totalCost: string;
+  /** total_cost / value_in x 10000 of the sums, not an average of the rows' bps. */
+  costBps: string;
+};
+
+export type KeyedTotals = CostTotals & { key: string };
+
+export type ReportTotals = {
+  overall: CostTotals;
+  byToken: KeyedTotals[];
+  byVenue: KeyedTotals[];
+  byDay: KeyedTotals[];
+  swapsWithoutMarketPrice: number;
+  /** Priced swaps whose total_cost has no network fee, because it was unknown or had no SOL price. */
+  swapsWithoutNetworkFee: number;
+  excludedAnomalous: number;
+};
+
+export type TotalsOptions = {
+  /** Addresses of quote assets (stablecoins, SOL). The set comes from the caller, not from a list in code. */
+  quoteAssets: ReadonlySet<string>;
+  /** Anomalous trades are dropped when the swaps are read, so only the caller knows how many. */
+  excludedAnomalous: number;
+};
+
+/** The non-quote side of a swap. When both or neither side is a quote asset, the bought side. */
+export function tokenOf(swap: Swap, quoteAssets: ReadonlySet<string>): string {
+  const soldIsQuote = quoteAssets.has(swap.sold.address);
+  const boughtIsQuote = quoteAssets.has(swap.bought.address);
+  return boughtIsQuote && !soldIsQuote ? swap.sold.address : swap.bought.address;
+}
+
+export function utcDay(timestamp: number): string {
+  return new Date(timestamp * 1000).toISOString().slice(0, 10);
+}
+
+function sumRows(rows: readonly PricedSwap[]): CostTotals {
+  let valueIn: Decimal = new Money(0);
+  let priceCost: Decimal = new Money(0);
+  let networkFee: Decimal = new Money(0);
+  let totalCost: Decimal = new Money(0);
+  for (const row of rows) {
+    valueIn = valueIn.plus(row.valueIn);
+    priceCost = priceCost.plus(row.priceCost);
+    networkFee = row.networkFee.status === "priced" ? networkFee.plus(row.networkFee.usd) : networkFee;
+    totalCost = totalCost.plus(row.totalCost);
+  }
+  return {
+    swaps: rows.length,
+    valueIn: toDecimalString(valueIn),
+    priceCost: toDecimalString(priceCost),
+    networkFee: toDecimalString(networkFee),
+    totalCost: toDecimalString(totalCost),
+    costBps: valueIn.gt(0) ? toDecimalString(ratioToBps(totalCost, valueIn)) : "0",
+  };
+}
+
+function groupTotals(rows: readonly PricedSwap[], keyOf: (row: PricedSwap) => string): KeyedTotals[] {
+  const groups = new Map<string, PricedSwap[]>();
+  for (const row of rows) {
+    const key = keyOf(row);
+    groups.set(key, [...(groups.get(key) ?? []), row]);
+  }
+  return [...groups].map(([key, group]) => ({ key, ...sumRows(group) }));
+}
+
+function byCostDescending(a: KeyedTotals, b: KeyedTotals): number {
+  return parseDecimal(b.totalCost).cmp(a.totalCost) || a.key.localeCompare(b.key);
+}
+
+/** Totals are sums of the per-swap decimals. Swaps without a market price are counted and left out. */
+export function computeTotals(results: readonly SwapCost[], options: TotalsOptions): ReportTotals {
+  const priced = results.filter((result): result is PricedSwap => result.status === "priced");
+  return {
+    overall: sumRows(priced),
+    byToken: groupTotals(priced, (row) => tokenOf(row.swap, options.quoteAssets)).sort(byCostDescending),
+    byVenue: groupTotals(priced, (row) => row.swap.dex).sort(byCostDescending),
+    byDay: groupTotals(priced, (row) => utcDay(row.swap.timestamp)).sort((a, b) => a.key.localeCompare(b.key)),
+    swapsWithoutMarketPrice: results.length - priced.length,
+    swapsWithoutNetworkFee: priced.filter((row) => row.networkFee.status !== "priced").length,
+    excludedAnomalous: options.excludedAnomalous,
+  };
+}
