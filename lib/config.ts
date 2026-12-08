@@ -73,7 +73,7 @@ export type AppConfig = {
   jupiterApiBaseUrl: string;
   /** Optional: Jupiter serves the quote and swap endpoints without a key at a lower rate limit. */
   jupiterApiKey: string | undefined;
-  /** Sending a signed swap and the priority fee Jupiter builds in. */
+  /** Confirming and sending a swap, and the limits and priority fee of the transaction we build. */
   swap: SwapSettings;
   /** The git commit the image was built from (set by the image build), shown by /api/health. */
   appCommit: string | undefined;

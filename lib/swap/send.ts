@@ -162,3 +162,17 @@ export async function sendSignedSwap(
   await confirm(signature, lastValidBlockHeight, deadline, config);
   return signature;
 }
+
+/**
+ * Waits for a swap the wallet sent itself, on our RPC, for the same time and with the same answers as a swap we sent:
+ * the commitment reached, a failure on the network, expired and never seen, or not confirmed yet. Returns the signature.
+ */
+export async function confirmSentSwap(
+  signature: string,
+  lastValidBlockHeight: number,
+  config: SendConfig,
+): Promise<string> {
+  const deadline = Date.now() + config.swap.confirm.timeoutSeconds * MS_PER_SECOND;
+  await confirm(signature, lastValidBlockHeight, deadline, config);
+  return signature;
+}

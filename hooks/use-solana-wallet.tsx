@@ -12,20 +12,21 @@ import {
 } from "@wallet-standard/features";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { SOLANA_CHAIN } from "@/lib/solana/tokens";
-import { canSignSwap, chooseSendPath, signAndSendSwap, type Relay } from "@/lib/solana/wallet-send";
+import { canSignSwap, chooseSendPath, signAndSendSwap, type Landing } from "@/lib/solana/wallet-send";
 
 type SolanaWalletValue = {
-  /** Installed Solana wallets that can connect and sign a version 0 swap on mainnet. */
+  /** Installed Solana wallets that can connect and sign (and send) a version 0 swap on mainnet. */
   wallets: readonly Wallet[];
   address: string | null;
   connectedName: string | null;
   connect: (wallet: Wallet) => Promise<void>;
   disconnect: () => Promise<void>;
   /**
-   * Has the connected account sign a base64 transaction and sends it: through `relay` (our server) when the wallet only
-   * signs, by the wallet itself otherwise. Returns the base58 signature. Null when no wallet is connected.
+   * Has the connected account sign a base64 transaction and send it: the wallet sends it itself and `landing.confirm`
+   * reads it on our RPC, or, for a wallet that only signs, `landing.relay` has our server send it. Returns the base58
+   * signature. Null when no wallet is connected.
    */
-  sendSwap: ((transactionBase64: string, relay: Relay) => Promise<string>) | null;
+  sendSwap: ((transactionBase64: string, landing: Landing) => Promise<string>) | null;
 };
 
 const SolanaWalletContext = createContext<SolanaWalletValue | null>(null);
@@ -90,7 +91,8 @@ export function SolanaWalletProvider({ children }: { children: ReactNode }) {
 
   const sendSwap = useMemo(() => {
     if (!wallet || !account) return null;
-    return (transactionBase64: string, relay: Relay) => signAndSendSwap({ wallet, account, transactionBase64, relay });
+    return (transactionBase64: string, landing: Landing) =>
+      signAndSendSwap({ wallet, account, transactionBase64, landing });
   }, [wallet, account]);
 
   const value = useMemo<SolanaWalletValue>(

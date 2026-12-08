@@ -1,0 +1,22 @@
+import type { NextRequest } from "next/server";
+import { json } from "@/lib/api/json";
+import { getConfig } from "@/lib/config";
+import { HTTP_BAD_REQUEST } from "@/lib/http-status";
+import { sendErrorResponse } from "@/lib/swap/http";
+import { confirmRequestSchema } from "@/lib/swap/requests";
+import { confirmSentSwap } from "@/lib/swap/send";
+
+export const dynamic = "force-dynamic";
+
+/** Reads a swap's signature on our RPC until it is confirmed, failed or expired. It sends nothing. */
+export async function POST(request: NextRequest) {
+  const body: unknown = await request.json().catch(() => null);
+  const parsed = confirmRequestSchema.safeParse(body);
+  if (!parsed.success) return json({ error: "Invalid confirm request." }, HTTP_BAD_REQUEST);
+  try {
+    const signature = await confirmSentSwap(parsed.data.signature, parsed.data.lastValidBlockHeight, getConfig());
+    return json({ signature });
+  } catch (error) {
+    return sendErrorResponse(error);
+  }
+}

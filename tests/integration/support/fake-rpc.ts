@@ -14,6 +14,13 @@ export function fakeRpc(methods: Record<string, (params: unknown[]) => RpcAnswer
 }
 
 /** What a simulation answers: `err` null is a swap that runs. */
-export function simulation(err: unknown, logs: string[] | null = null): RpcAnswer {
-  return { result: { context: { slot: 1 }, value: { err, logs, unitsConsumed: 120_000 } } };
+export function simulation(
+  err: unknown,
+  logs: string[] | null = null,
+  measured: { unitsConsumed?: number; loadedAccountsDataSize?: number } = {
+    unitsConsumed: 120_000,
+    loadedAccountsDataSize: 500_000,
+  },
+): RpcAnswer {
+  return { result: { context: { slot: 1 }, value: { err, logs, ...measured } } };
 }

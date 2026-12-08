@@ -39,8 +39,15 @@ To pin a release, use `sha-<short commit>` instead of `main`.
 | `SOL_MINT`                         | no                        | yes      | `So11111111111111111111111111111111111111112`                                       |
 | `JUPITER_API_BASE_URL`             | no                        | yes      | `https://api.jup.ag/swap/v1`                                                        |
 | `JUPITER_API_KEY`                  | yes                       | no       | empty (lower Jupiter rate limit)                                                    |
-| `JUPITER_PRIORITY_LEVEL`           | no                        | yes      | `high` (medium, high or veryHigh)                                                   |
-| `JUPITER_PRIORITY_MAX_LAMPORTS`    | no                        | yes      | `100000` (the most the priority fee may cost)                                       |
+| `SWAP_COMPUTE_MARGIN_PERCENT`      | no                        | yes      | `15` (compute limit = simulated units + this share + the units below)               |
+| `SWAP_COMPUTE_MARGIN_UNITS`        | no                        | yes      | `20000`                                                                             |
+| `SWAP_COMPUTE_MIN_UNITS`           | no                        | yes      | `200000` (Phantom's own figure, room for its guard instructions)                    |
+| `SWAP_LOADED_MARGIN_PERCENT`       | no                        | yes      | `25` (loaded account data limit = simulated bytes + this share + the bytes below)   |
+| `SWAP_LOADED_MARGIN_BYTES`         | no                        | yes      | `16384`                                                                             |
+| `SWAP_LOADED_MIN_BYTES`            | no                        | yes      | `1048576` (1 MiB)                                                                   |
+| `SWAP_PRIORITY_PERCENTILE`         | no                        | yes      | `75` (percentile of the recent fees on the swap's writable accounts, 1 to 100)      |
+| `SWAP_PRIORITY_MIN_MICROLAMPORTS`  | no                        | yes      | `20000` (the lowest compute unit price)                                             |
+| `SWAP_PRIORITY_MAX_LAMPORTS`       | no                        | yes      | `500000` (the most the priority fee may cost: 0.0005 SOL)                           |
 | `ANGLER_API_BASE_URL`              | no                        | yes      | `https://api.angler.network`                                                        |
 | `ANGLER_API_KEY`                   | yes                       | no       | empty (news is read from fixtures)                                                  |
 | `APP_COMMIT`                       | no                        | no       | set by the image build to the git commit; `/api/health` reports it                  |

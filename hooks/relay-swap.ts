@@ -18,9 +18,8 @@ const UNKNOWN_OUTCOME =
 const sentSchema = z.object({ signature: solanaSignatureSchema });
 const failureSchema = z.object({ error: z.string() });
 
-type RelayInput = {
-  signedTransactionBase64: string;
-  /** The signature of those bytes, read from them: every failure carries it, whatever the server said. */
+type SwapCall = {
+  /** The signature of the transaction: every failure carries it, whatever the server said. */
   signature: string;
   /** The last block height the build was valid for. */
   lastValidBlockHeight: number;
@@ -28,25 +27,36 @@ type RelayInput = {
   waitSeconds: number;
 };
 
-/** Gives the signed swap to our server, which sends it with the preflight on and waits for the confirmation. */
-export async function relaySwap(input: RelayInput): Promise<string> {
+type RelayInput = SwapCall & {
+  signedTransactionBase64: string;
+};
+
+/** One call to our server that ends with the swap confirmed, failed or unknown; the signature, or the failure that carries it. */
+async function callSwapRoute(path: string, body: Record<string, unknown>, call: SwapCall): Promise<string> {
   let response: Response;
   try {
-    response = await fetch("/api/swap/send", {
+    response = await fetch(path, {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({
-        transaction: input.signedTransactionBase64,
-        lastValidBlockHeight: input.lastValidBlockHeight,
-      }),
-      signal: AbortSignal.timeout(input.waitSeconds * MS_PER_SECOND),
+      body: JSON.stringify({ ...body, lastValidBlockHeight: call.lastValidBlockHeight }),
+      signal: AbortSignal.timeout(call.waitSeconds * MS_PER_SECOND),
     });
   } catch {
-    throw new SwapFailure(UNKNOWN_OUTCOME, input.signature);
+    throw new SwapFailure(UNKNOWN_OUTCOME, call.signature);
   }
-  const body: unknown = await response.json().catch(() => null);
-  const sent = sentSchema.safeParse(body);
+  const answer: unknown = await response.json().catch(() => null);
+  const sent = sentSchema.safeParse(answer);
   if (response.ok && sent.success) return sent.data.signature;
-  const failure = failureSchema.safeParse(body);
-  throw new SwapFailure(failure.success ? failure.data.error : UNKNOWN_OUTCOME, input.signature);
+  const failure = failureSchema.safeParse(answer);
+  throw new SwapFailure(failure.success ? failure.data.error : UNKNOWN_OUTCOME, call.signature);
+}
+
+/** Gives the signed swap of a wallet that only signs to our server, which sends it with the preflight on and waits for the confirmation. */
+export function relaySwap(input: RelayInput): Promise<string> {
+  return callSwapRoute("/api/swap/send", { transaction: input.signedTransactionBase64 }, input);
+}
+
+/** Asks our server to read the swap the wallet sent itself on our RPC until it is confirmed, failed or expired. */
+export function confirmSwap(input: SwapCall): Promise<string> {
+  return callSwapRoute("/api/swap/confirm", { signature: input.signature }, input);
 }

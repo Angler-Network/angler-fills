@@ -1,5 +1,5 @@
 import { getBase58Decoder } from "@solana/kit";
-import { expect, test, type Page, type Request } from "@playwright/test";
+import { expect, test, type Page, type Request, type Route } from "@playwright/test";
 import { unsignedTransaction } from "@/lib/test/signed-transaction";
 import { quoteAtCost } from "./support/jupiter";
 import {
@@ -28,16 +28,21 @@ const SIGNATURE_BYTE_COUNT = SIGNATURE_BYTES.length;
 
 const CANCELLED = "You cancelled in your wallet. Nothing was signed or sent.";
 const bothFeatures = [SIGN_TRANSACTION, SIGN_AND_SEND_TRANSACTION] as const;
+const signOnly = [SIGN_TRANSACTION] as const;
 
 type SendAnswer = "accepted" | "network-down" | "refused";
 const REFUSAL = "Transaction simulation failed: custom program error 0x1771.";
 
-type Swapped = { built: Buffer; sent: Request[] };
+type Swapped = { built: Buffer; sent: Request[]; confirmed: Request[] };
 
-/** Fakes what the swap card asks the server for. `sent` collects the requests that reached /api/swap/send. */
+/**
+ * Fakes what the swap card asks the server for. `sent` collects the requests that reached /api/swap/send (a wallet that
+ * only signs), `confirmed` those that reached /api/swap/confirm (a wallet that sent the swap itself).
+ */
 async function fakeSwapApi(page: Page, send: SendAnswer): Promise<Swapped> {
   const built = Buffer.from(await unsignedTransaction(), "base64");
   const sent: Request[] = [];
+  const confirmed: Request[] = [];
   await page.route("**/api/swap/quote?**", (route) =>
     route.fulfill({ json: quoteAtCost({ inputMint: SOL_MINT, outputMint: JUP_MINT, amount: LAMPORTS }, COST_BPS) }),
   );
@@ -46,13 +51,20 @@ async function fakeSwapApi(page: Page, send: SendAnswer): Promise<Swapped> {
       json: { transaction: built.toString("base64"), lastValidBlockHeight: 123_456, sendTimeoutSeconds: 30 },
     }),
   );
-  await page.route("**/api/swap/send", (route) => {
-    sent.push(route.request());
+  const answer = (route: Route) => {
     if (send === "network-down") return route.abort("connectionreset");
     if (send === "refused") return route.fulfill({ status: 422, json: { error: REFUSAL } });
     return route.fulfill({ json: { signature: SIGNATURE } });
+  };
+  await page.route("**/api/swap/send", (route) => {
+    sent.push(route.request());
+    return answer(route);
   });
-  return { built, sent };
+  await page.route("**/api/swap/confirm", (route) => {
+    confirmed.push(route.request());
+    return answer(route);
+  });
+  return { built, sent, confirmed };
 }
 
 /** Prices, pool liquidity, the gauge, the pools and the wallet's report are not what these flows are about. */
@@ -96,10 +108,10 @@ test("a wallet connects, its address shows, and Disconnect takes it away", async
   await expect(page.getByText(SHORT_ADDRESS)).toHaveCount(0);
 });
 
-test("a wallet that signs sends the swap through the server, which gets the signed bytes unchanged", async ({
+test("a wallet that signs and sends sends the swap itself and the server only reads its signature", async ({
   page,
 }) => {
-  const { built, sent } = await openWithQuote(page, { features: bothFeatures, cancelFirst: 0 }, "accepted");
+  const { sent, confirmed } = await openWithQuote(page, { features: bothFeatures, cancelFirst: 0 }, "accepted");
   await swapButton(page).click();
 
   const result = page.getByText(/^Swap sent\./);
@@ -107,6 +119,22 @@ test("a wallet that signs sends the swap through the server, which gets the sign
   await expect(result.getByRole("link", { name: SHORT_SIGNATURE })).toHaveAttribute("href", new RegExp(SIGNATURE));
   await expect(page.getByLabel("You pay")).toHaveValue("");
   expect(await promptCount(page)).toBe(1);
+
+  expect(sent).toHaveLength(0);
+  expect(confirmed).toHaveLength(1);
+  expect(confirmed[0]?.postDataJSON()).toEqual({ signature: SIGNATURE, lastValidBlockHeight: 123_456 });
+  await savePageScreenshot(page, "swap-sent");
+});
+
+test("a wallet that only signs sends the swap through the server, which gets the signed bytes unchanged", async ({
+  page,
+}) => {
+  const { built, sent, confirmed } = await openWithQuote(page, { features: signOnly, cancelFirst: 0 }, "accepted");
+  await swapButton(page).click();
+
+  await expect(page.getByText(/^Swap sent\./)).toContainText(`Signature ${SHORT_SIGNATURE}`);
+  expect(await promptCount(page)).toBe(1);
+  expect(confirmed).toHaveLength(0);
 
   expect(sent).toHaveLength(1);
   const body = (sent[0]?.postDataJSON() ?? {}) as { transaction: string; lastValidBlockHeight: number };
@@ -116,15 +144,6 @@ test("a wallet that signs sends the swap through the server, which gets the sign
   expect(relayed.equals(expected)).toBe(true);
   expect(relayed.subarray(1 + SIGNATURE_BYTE_COUNT).equals(built.subarray(1 + SIGNATURE_BYTE_COUNT))).toBe(true);
   expect(body.lastValidBlockHeight).toBe(123_456);
-  await savePageScreenshot(page, "swap-sent");
-});
-
-test("a wallet that only signs and sends sends the swap itself and the server is not asked to", async ({ page }) => {
-  const { sent } = await openWithQuote(page, { features: [SIGN_AND_SEND_TRANSACTION], cancelFirst: 0 }, "accepted");
-  await swapButton(page).click();
-
-  await expect(page.getByText(/^Swap sent\./)).toContainText(`Signature ${SHORT_SIGNATURE}`);
-  expect(sent).toHaveLength(0);
 });
 
 const sendFailures = [
@@ -136,28 +155,36 @@ const sendFailures = [
   { name: "the server refuses the swap", send: "refused", message: new RegExp(REFUSAL.replaceAll(".", "\\.")) },
 ] as const;
 
-for (const { name, send, message } of sendFailures) {
-  test(`when ${name}, the page names the signature to check`, async ({ page }) => {
-    await openWithQuote(page, { features: bothFeatures, cancelFirst: 0 }, send);
-    await swapButton(page).click();
+const wallets = [
+  { kind: "signs and sends", features: bothFeatures },
+  { kind: "only signs", features: signOnly },
+] as const;
 
-    const alert = page.getByRole("alert").filter({ hasText: "Signature" });
-    await expect(alert).toContainText(message);
-    await expect(alert.getByRole("link", { name: SHORT_SIGNATURE })).toHaveAttribute("href", new RegExp(SIGNATURE));
-    await expect(page.getByText(/^Swap sent\./)).toHaveCount(0);
-  });
+for (const { kind, features } of wallets) {
+  for (const { name, send, message } of sendFailures) {
+    test(`with a wallet that ${kind}, when ${name}, the page names the signature to check`, async ({ page }) => {
+      await openWithQuote(page, { features, cancelFirst: 0 }, send);
+      await swapButton(page).click();
+
+      const alert = page.getByRole("alert").filter({ hasText: "Signature" });
+      await expect(alert).toContainText(message);
+      await expect(alert.getByRole("link", { name: SHORT_SIGNATURE })).toHaveAttribute("href", new RegExp(SIGNATURE));
+      await expect(page.getByText(/^Swap sent\./)).toHaveCount(0);
+    });
+  }
 }
 
 test("cancelling the wallet prompt says nothing was signed or sent, shows no signature, sends nothing and leaves the swap ready to try again", async ({
   page,
 }) => {
-  const { sent } = await openWithQuote(page, { features: bothFeatures, cancelFirst: 1 }, "accepted");
+  const { sent, confirmed } = await openWithQuote(page, { features: bothFeatures, cancelFirst: 1 }, "accepted");
   await swapButton(page).click();
 
   await expect(page.getByRole("alert").filter({ hasText: CANCELLED })).toHaveText(CANCELLED);
   await expect(page.getByText(USER_REJECTED)).toHaveCount(0);
   await expect(page.getByText("Signature", { exact: false })).toHaveCount(0);
   expect(sent).toHaveLength(0);
+  expect(confirmed).toHaveLength(0);
   expect(await promptCount(page)).toBe(1);
   await savePageScreenshot(page, "swap-cancelled");
 
@@ -165,5 +192,6 @@ test("cancelling the wallet prompt says nothing was signed or sent, shows no sig
   await swapButton(page).click();
   await expect(page.getByText(/^Swap sent\./)).toBeVisible();
   expect(await promptCount(page)).toBe(2);
-  expect(sent).toHaveLength(1);
+  expect(sent).toHaveLength(0);
+  expect(confirmed).toHaveLength(1);
 });
