@@ -73,5 +73,7 @@ export async function readSwapMarketData(swap: Swap, config: AppConfig, cache: R
     solCandles: solFee?.solCandles ?? [],
     solPool: solFee?.solPool ?? null,
     poolLiquidityUsd: pool?.reserveInUsd ?? null,
+    poolTokens:
+      pool === null ? [] : [pool.baseToken, pool.quoteToken].map(({ address, symbol }) => ({ address, symbol })),
   };
 }

@@ -1,7 +1,8 @@
 import type { WalletReport } from "@/lib/report/ingest/report-schema";
 import { emptyReportText } from "@/lib/report/view/empty-report";
 import { mostExpensiveRow, sortRows } from "@/lib/report/view/sort-rows";
-import { shortAddress } from "@/lib/solana/tokens";
+import { TOP_TOKENS } from "@/lib/report/view/paging";
+import { tokenLabel } from "@/lib/report/view/token-label";
 import { LatencySection } from "./latency-section";
 import { ReportHeader } from "./report-header";
 import { ReportSources } from "./report-sources";
@@ -32,7 +33,12 @@ export function ReportContent({ report }: ReportContentProps) {
       <ReportHeader report={report} />
       <ReportSummary totals={report.totals} />
       <div className="grid gap-4 lg:grid-cols-3">
-        <TotalsBars title="Cost by token" groups={report.totals.byToken} labelOf={shortAddress} />
+        <TotalsBars
+          title="Cost by token"
+          groups={report.totals.byToken}
+          labelOf={(address) => tokenLabel(address, report.tokenSymbols)}
+          limit={TOP_TOKENS}
+        />
         <TotalsBars title="Cost by venue" groups={report.totals.byVenue} />
         <TotalsBars title="Cost by day (UTC)" groups={report.totals.byDay} />
       </div>

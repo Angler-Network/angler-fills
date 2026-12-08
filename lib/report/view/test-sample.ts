@@ -21,6 +21,7 @@ function market(timestamp: number, sold: string, bought: string, overrides: Part
     solCandles: prev(timestamp, "150"),
     solPool: SOL_POOL,
     poolLiquidityUsd: "1000000",
+    poolTokens: [],
     ...overrides,
   } satisfies SwapMarketData;
 }
@@ -95,6 +96,7 @@ export function sampleReport(): WalletReport {
     counts: { tradesRead: rows.length + 1, swaps: rows.length, truncated: false },
     rows,
     totals: computeTotals(rows, { quoteAssets: new Set([USDC]), excludedAnomalous: 1 }),
+    tokenSymbols: { [TOKEN_A]: "AAA" },
     latency: sampleLatency(rows),
     sources: {
       marketPrice: {

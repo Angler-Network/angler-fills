@@ -49,6 +49,7 @@ export function marketData(overrides: Partial<SwapMarketData> = {}): SwapMarketD
     solCandles: prevCandle("150"),
     solPool: SOL_POOL,
     poolLiquidityUsd: "1000000",
+    poolTokens: [],
     ...overrides,
   };
 }
