@@ -53,6 +53,21 @@ describe("readTransactionFacts", () => {
     );
   });
 
+  it("keeps the fee when a token balance entry is malformed, and reads no token changes", async () => {
+    const body = rpcTransactionBody(5000);
+    answer({
+      ...body,
+      result: {
+        ...body.result,
+        meta: { fee: 5000, postTokenBalances: [{ mint: "STOCK", uiTokenAmount: { amount: "-1" } }] },
+      },
+    });
+    await expect(readTransactionFacts(signature, live, NO_PAUSE)).resolves.toEqual({
+      feeLamports: "5000",
+      tokenChanges: [],
+    });
+  });
+
   it.each([
     ["a pruned transaction", () => answer(rpcTransactionBody(null))],
     ["a rate limit", () => answer({ error: "slow down" }, 429)],

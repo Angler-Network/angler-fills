@@ -17,17 +17,17 @@ const tokenBalance = z.object({
 });
 
 const getTransactionSchema = z.object({
-  result: z
-    .object({
-      meta: z
-        .object({
-          fee: z.number().int().nonnegative(),
-          preTokenBalances: z.array(tokenBalance).nullish(),
-          postTokenBalances: z.array(tokenBalance).nullish(),
-        })
-        .nullable(),
-    })
-    .nullable(),
+  result: z.object({ meta: z.object({ fee: z.number().int().nonnegative() }).nullable() }).nullable(),
+});
+
+// Parsed apart from the fee: one malformed balance entry must not lose the fee.
+const balancesSchema = z.object({
+  result: z.object({
+    meta: z.object({
+      preTokenBalances: z.array(tokenBalance).nullish(),
+      postTokenBalances: z.array(tokenBalance).nullish(),
+    }),
+  }),
 });
 
 /** What a transaction changed for one owner of one mint, in base units: negative when the owner paid. */
@@ -66,9 +66,15 @@ function factsOf(body: unknown): TransactionFacts | null {
   const parsed = getTransactionSchema.safeParse(body);
   const meta = parsed.success ? parsed.data.result?.meta : undefined;
   if (!meta) return null;
+  const balances = balancesSchema.safeParse(body);
   return {
     feeLamports: String(meta.fee),
-    tokenChanges: tokenChangesOf(meta.preTokenBalances ?? [], meta.postTokenBalances ?? []),
+    tokenChanges: balances.success
+      ? tokenChangesOf(
+          balances.data.result.meta.preTokenBalances ?? [],
+          balances.data.result.meta.postTokenBalances ?? [],
+        )
+      : [],
   };
 }
 

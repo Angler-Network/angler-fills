@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { Money } from "@/lib/money";
-import { amountOfUnits, multiplierAt, type ScaledUi, toUiAmount, toUiPrice } from "./scaled-ui";
+import { amountOfUnits, multiplierAt, multiplierBasis, type ScaledUi, toUiAmount, toUiPrice } from "./scaled-ui";
 
 const EFFECTIVE = 1_800_000_000;
 
@@ -22,6 +22,21 @@ describe("the multiplier in force", () => {
     ],
   ])("%s", (_name, scaledUi, at, expected) => {
     expect(multiplierAt(scaledUi, at)).toBe(expected);
+  });
+});
+
+describe("whether the multiplier is known to have been in force", () => {
+  it.each([
+    ["an effective time of 0: the mint keeps no history", mint("8", "8", 0), EFFECTIVE + 100, "as_read"],
+    ["after the effective time", mint("1", "8"), EFFECTIVE, "in_force"],
+    [
+      "before the effective time: the old multiplier may not be the one in force then",
+      mint("1", "8"),
+      EFFECTIVE - 1,
+      "as_read",
+    ],
+  ])("%s", (_name, scaledUi, at, expected) => {
+    expect(multiplierBasis(scaledUi, at)).toBe(expected);
   });
 });
 

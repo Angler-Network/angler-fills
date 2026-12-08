@@ -27,27 +27,31 @@ export type Swap = {
    * its fee once, so only its first swap adds the fee to its cost. The others show the lamports and add nothing.
    */
   networkFeeCountedOnAnotherSwap: boolean;
-  /** Set when one side is a token whose wallets show the raw amount times a multiplier (Token-2022 scaled UI amount). */
-  scaledUi?: SwapScaledUi;
+  /** One entry for each side that is a token whose wallets show the raw amount times a multiplier (Token-2022 scaled UI amount). */
+  scaledUi?: SwapScaledUi[];
 };
 
-/** How the amounts and prices of a swap of a scaled token relate to what the wallet showed. */
-export type SwapScaledUi = {
-  /** The scaled token's mint. */
-  mint: string;
-  /** The multiplier in force at the swap's time. */
-  multiplier: string;
-  /** When the mint's `scaledUiAmountConfig` was read: the source of the multiplier. */
-  readAt: string;
-  /**
-   * `converted`: the transaction's balance change shows Coingecko reported raw amounts and prices; they are shown here as
-   * amount x multiplier and price / multiplier.
-   * `converted_assumed`: the transaction could not settle the unit (a route that returns to the same token nets to zero),
-   * so Coingecko's amounts are taken as raw, as most of its pools report them, and converted the same way.
-   * `already_ui`: the transaction shows Coingecko reported the wallet's units already, so nothing was changed.
-   */
-  unit: "converted" | "converted_assumed" | "already_ui";
-};
+/** How the amounts and prices of one scaled token of a swap relate to what the wallet showed. */
+export type SwapScaledUi = { mint: string } & (
+  | {
+      /**
+       * `converted`: the transaction's balance change shows Coingecko reported raw amounts and prices; they are shown as
+       * amount x multiplier and price / multiplier.
+       * `converted_assumed`: the transaction could not settle the unit (a route that returns to the same token nets to
+       * zero), so Coingecko's amounts are taken as raw, as most of its pools report them, and converted the same way.
+       * `already_ui`: the transaction shows Coingecko reported the wallet's units already, so nothing was changed.
+       */
+      unit: "converted" | "converted_assumed" | "already_ui";
+      /** The multiplier in force at the swap's time, as the mint says. */
+      multiplier: string;
+      /** When the mint's `scaledUiAmountConfig` was read: the source of the multiplier. */
+      readAt: string;
+      /** `as_read`: the mint keeps no history, so the multiplier is the one read today and may differ at the swap's time. */
+      basis: "in_force" | "as_read";
+    }
+  /** The mint could not be read, so the swap keeps Coingecko's units whatever they are. */
+  | { unit: "not_read" }
+);
 
 /** One minute OHLCV candle in USD. `timestamp` is unix seconds of the minute's start. */
 export type MinuteCandle = {

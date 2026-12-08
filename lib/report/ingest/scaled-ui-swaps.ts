@@ -1,5 +1,6 @@
 import type { TokenChange } from "@/lib/solana/transaction-fee";
-import { multiplierAt, type ScaledUi, toUiAmount, toUiPrice } from "@/lib/solana/scaled-ui";
+import { multiplierAt, multiplierBasis, type ScaledUi, toUiAmount, toUiPrice } from "@/lib/solana/scaled-ui";
+import type { ScaledMints } from "./scaled-mints";
 import type Decimal from "decimal.js";
 import { Money, parseDecimal } from "@/lib/money";
 import type { MinuteCandle, Swap, SwapScaledUi } from "../types";
@@ -37,62 +38,72 @@ export function reportedUnit(
   return raw ? "raw" : "ui";
 }
 
-type ScaledMints = ReadonlyMap<string, ScaledUi>;
+type SideKey = "sold" | "bought";
 
-/** The mint of the swap's scaled token, when it has one. A swap between two scaled tokens keeps the sold side. */
-function scaledMintOf(swap: Swap, scaled: ScaledMints): string | null {
-  if (scaled.has(swap.sold.address)) return swap.sold.address;
-  if (scaled.has(swap.bought.address)) return swap.bought.address;
-  return null;
+/** The two sides of a swap with their mint's entry, converted or not. */
+function convertSide(swap: Swap, side: SideKey, entry: SwapScaledUi): Swap {
+  if (entry.unit === "not_read" || entry.unit === "already_ui") return swap;
+  const priceKey = side === "sold" ? "executedSoldPriceUsd" : "executedBoughtPriceUsd";
+  const price = swap[priceKey];
+  return {
+    ...swap,
+    [side]: { ...swap[side], amount: toUiAmount(swap[side].amount, entry.multiplier) },
+    [priceKey]: price === null ? null : toUiPrice(price, entry.multiplier),
+  };
+}
+
+/** What happened to one scaled token of a swap: its unit, the multiplier and whether the mint's history backs it. */
+function entryFor(
+  swap: Swap,
+  mint: string,
+  mints: ScaledMints,
+  swapsOfTransaction: readonly Swap[],
+  changes: readonly TokenChange[],
+  wallet: string,
+): SwapScaledUi | null {
+  if (mints.notRead.has(mint)) return { mint, unit: "not_read" };
+  const config = mints.scaled.get(mint);
+  if (config === undefined) return null;
+  const multiplier = multiplierAt(config, swap.timestamp);
+  if (parseDecimal(multiplier).eq(1)) return null;
+  const change = changes.find((entry) => entry.owner === wallet && entry.mint === mint);
+  const unit = reportedUnit(swapsOfTransaction, mint, change, multiplier);
+  return {
+    mint,
+    multiplier,
+    readAt: config.readAt,
+    basis: multiplierBasis(config, swap.timestamp),
+    unit: unit === "raw" ? "converted" : unit === "ui" ? "already_ui" : "converted_assumed",
+  };
 }
 
 /**
- * The swaps with the amounts and prices of their scaled token in the wallet's units. USD values do not change: the
- * amount grows by the multiplier and the price falls by it. A swap whose multiplier is 1, or whose amounts the
- * transaction shows are already in the wallet's units, is left as it is. Where the transaction cannot tell, the amounts
- * are taken as raw and the swap says so.
+ * The swaps with the amounts and prices of each scaled token in the wallet's units, every side with its own mint, its
+ * own multiplier and its own unit check. USD values do not change: the amount grows by the multiplier and the price
+ * falls by it. A side whose multiplier is 1, or whose amounts the transaction shows are already in the wallet's units,
+ * is left as it is. Where the transaction cannot tell, the amounts are taken as raw and the swap says so. A token whose
+ * mint could not be read is left as Coingecko reports it and the swap says so.
  */
 export function withScaledUi(
   swaps: readonly Swap[],
   changesByTransaction: ReadonlyMap<string, readonly TokenChange[]>,
   wallet: string,
-  scaled: ScaledMints,
+  mints: ScaledMints,
 ): Swap[] {
   const swapsOf = new Map<string, Swap[]>();
   for (const swap of swaps) swapsOf.set(swap.txSignature, [...(swapsOf.get(swap.txSignature) ?? []), swap]);
   return swaps.map((swap) => {
-    const mint = scaledMintOf(swap, scaled);
-    const config = mint === null ? undefined : scaled.get(mint);
-    if (mint === null || config === undefined) return swap;
-    const multiplier = multiplierAt(config, swap.timestamp);
-    if (parseDecimal(multiplier).eq(1)) return swap;
-    const change = changesByTransaction
-      .get(swap.txSignature)
-      ?.find((entry) => entry.owner === wallet && entry.mint === mint);
-    const unit = reportedUnit(swapsOf.get(swap.txSignature) ?? [swap], mint, change, multiplier);
-    const scaledUi: SwapScaledUi = {
-      mint,
-      multiplier,
-      readAt: config.readAt,
-      unit: unit === "raw" ? "converted" : unit === "ui" ? "already_ui" : "converted_assumed",
-    };
-    if (unit === "ui") return { ...swap, scaledUi };
-    const soldIsScaled = swap.sold.address === mint;
-    const boughtIsScaled = swap.bought.address === mint;
-    return {
-      ...swap,
-      scaledUi,
-      sold: soldIsScaled ? { ...swap.sold, amount: toUiAmount(swap.sold.amount, multiplier) } : swap.sold,
-      bought: boughtIsScaled ? { ...swap.bought, amount: toUiAmount(swap.bought.amount, multiplier) } : swap.bought,
-      executedSoldPriceUsd:
-        soldIsScaled && swap.executedSoldPriceUsd !== null
-          ? toUiPrice(swap.executedSoldPriceUsd, multiplier)
-          : swap.executedSoldPriceUsd,
-      executedBoughtPriceUsd:
-        boughtIsScaled && swap.executedBoughtPriceUsd !== null
-          ? toUiPrice(swap.executedBoughtPriceUsd, multiplier)
-          : swap.executedBoughtPriceUsd,
-    };
+    const siblings = swapsOf.get(swap.txSignature) ?? [swap];
+    const changes = changesByTransaction.get(swap.txSignature) ?? [];
+    const sides: SideKey[] = ["sold", "bought"];
+    const entries = sides.map((side) => ({
+      side,
+      entry: entryFor(swap, swap[side].address, mints, siblings, changes, wallet),
+    }));
+    const found = entries.flatMap(({ side, entry }) => (entry === null ? [] : [{ side, entry }]));
+    if (found.length === 0) return swap;
+    const converted = found.reduce((current, { side, entry }) => convertSide(current, side, entry), swap);
+    return { ...converted, scaledUi: found.map(({ entry }) => entry) };
   });
 }
 

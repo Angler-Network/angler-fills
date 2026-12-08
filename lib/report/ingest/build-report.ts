@@ -30,15 +30,19 @@ function usedSolPools(market: readonly SwapMarketData[]): SolPool[] {
   return [...byAddress.values()];
 }
 
-/** The candles of a swap's scaled token, unless Coingecko already reports it in the wallet's units,, in the wallet's units like its amounts. */
+/** The candles of each scaled token of a swap, unless Coingecko already reports it in the wallet's units or it was not read, in the wallet's units like the amounts. */
 function inUiUnits(swap: Swap, market: SwapMarketData, scaled: ReadonlyMap<string, ScaledUi>): SwapMarketData {
-  const config = swap.scaledUi?.unit === "already_ui" ? undefined : scaled.get(swap.scaledUi?.mint ?? "");
-  if (config === undefined || swap.scaledUi === undefined) return market;
-  const soldIsScaled = swap.sold.address === swap.scaledUi.mint;
+  const convert = (candles: SwapMarketData["soldCandles"], address: string) => {
+    const entry = swap.scaledUi?.find((item) => item.mint === address);
+    const config = scaled.get(address);
+    return entry === undefined || entry.unit === "already_ui" || entry.unit === "not_read" || config === undefined
+      ? candles
+      : candlesInUiUnits(candles, config);
+  };
   return {
     ...market,
-    soldCandles: soldIsScaled ? candlesInUiUnits(market.soldCandles, config) : market.soldCandles,
-    boughtCandles: soldIsScaled ? market.boughtCandles : candlesInUiUnits(market.boughtCandles, config),
+    soldCandles: convert(market.soldCandles, swap.sold.address),
+    boughtCandles: convert(market.boughtCandles, swap.bought.address),
   };
 }
 
@@ -64,12 +68,12 @@ export async function buildWalletReport(
   const concurrency = config.report.concurrency;
   const facts = await byTransaction(read.trades, (signature) => readTransactionFacts(signature, config), concurrency);
   const unscaled = read.trades.map((trade, index) => toSwap(trade, facts[index]?.feeLamports ?? null));
-  const scaled = await readScaledMints(unscaled, config);
+  const mints = await readScaledMints(unscaled, config);
   const swaps = withScaledUi(
     unscaled,
     new Map(read.trades.map((trade, index) => [trade.txHash, facts[index]?.tokenChanges ?? []])),
     address,
-    scaled,
+    mints,
   );
 
   const costParams = {
@@ -77,7 +81,7 @@ export async function buildWalletReport(
     thinLiquidityTradeShare: config.thinLiquidityTradeShare,
   };
   const market = await mapLimit(swaps, concurrency, async (swap) =>
-    inUiUnits(swap, await readSwapMarketData(swap, config, cache), scaled),
+    inUiUnits(swap, await readSwapMarketData(swap, config, cache), mints.scaled),
   );
   const rows = assignFeeCarriers(
     swaps.map((swap, index) => computeSwapCost(swap, market[index] as SwapMarketData, costParams)),

@@ -35,6 +35,16 @@ export function multiplierAt(scaledUi: ScaledUi | null | undefined, timestamp: n
   return timestamp >= scaledUi.newMultiplierEffectiveTimestamp ? scaledUi.newMultiplier : scaledUi.multiplier;
 }
 
+/**
+ * Whether the multiplier at `timestamp` is known to have been in force. The mint keeps only its current and next
+ * multiplier, so a swap before the last update (or any swap, when the effective time is 0) gets a multiplier read today,
+ * which may not be the one the wallet showed then.
+ */
+export function multiplierBasis(scaledUi: ScaledUi, timestamp: number): "in_force" | "as_read" {
+  const { newMultiplierEffectiveTimestamp: effective } = scaledUi;
+  return effective > 0 && timestamp >= effective ? "in_force" : "as_read";
+}
+
 /** A raw token amount as the wallet shows it: raw x multiplier. */
 export function toUiAmount(rawAmount: string, multiplier: string): string {
   return toDecimalString(new Money(rawAmount).mul(parsePositiveDecimal(multiplier)));

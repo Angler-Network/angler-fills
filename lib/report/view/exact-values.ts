@@ -12,17 +12,25 @@ const SCALED_UNIT_TEXT = {
     "The transaction's balance change shows Coingecko already reports this pool in the wallet's units, so nothing was changed.",
 } as const;
 
-/** The multiplier of a scaled token (Token-2022 scaled UI amount), its source, and what was done with the amounts. */
+const AS_READ_TEXT =
+  "The mint keeps no history of its multiplier, so this is the one read today. It may differ from the one the wallet showed at the swap's time.";
+
+const NOT_READ_TEXT =
+  "The mint could not be read, so this swap's amounts and prices are shown as Coingecko reports them. They may be in raw units, not the wallet's.";
+
+/** The multiplier of each scaled token (Token-2022 scaled UI amount), its source, and what was done with the amounts. */
 function scaledUiValues(row: PricedRow): ExactValue[] {
-  const { scaledUi } = row.swap;
-  if (scaledUi === undefined) return [];
-  return [
-    {
-      label: "Token multiplier",
-      value: `${scaledUi.multiplier}, mint ${scaledUi.mint}, scaledUiAmountConfig read ${scaledUi.readAt}`,
-    },
-    { label: "Amounts and prices", value: SCALED_UNIT_TEXT[scaledUi.unit] },
-  ];
+  return (row.swap.scaledUi ?? []).flatMap((entry) =>
+    entry.unit === "not_read"
+      ? [{ label: "Token multiplier", value: `Multiplier not read, mint ${entry.mint}. ${NOT_READ_TEXT}` }]
+      : [
+          {
+            label: "Token multiplier",
+            value: `${entry.multiplier}, mint ${entry.mint}, scaledUiAmountConfig read ${entry.readAt}${entry.basis === "as_read" ? `. ${AS_READ_TEXT}` : ""}`,
+          },
+          { label: "Amounts and prices", value: SCALED_UNIT_TEXT[entry.unit] },
+        ],
+  );
 }
 
 /** Sold token per bought token at the two market prices: the same unit as the fill price, so the two compare directly. */
