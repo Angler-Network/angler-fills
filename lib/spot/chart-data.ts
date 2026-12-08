@@ -16,13 +16,14 @@ export function toChartCandles(candles: readonly Candle[]): ChartCandle[] {
 
 const PRICE_SIGNIFICANT_DIGITS = 4;
 const MIN_PRICE_PRECISION = 2;
-const MAX_PRICE_PRECISION = 12;
+/** `Number.toFixed`, which the chart formats with, accepts at most 100 places. */
+const MAX_PRICE_PRECISION = 100;
 
-/** Decimal places that show the smallest price on the chart with 4 significant digits. */
+/** Decimal places that show the smallest price on the chart with 4 significant digits, however small it is. */
 export function pricePrecision(candles: readonly ChartCandle[]): number {
   const lows = candles.map((candle) => candle.low).filter((low) => low > 0);
   if (lows.length === 0) return MIN_PRICE_PRECISION;
-  const leadingZeros = Math.floor(-Math.log10(Math.min(...lows)));
-  const places = leadingZeros + PRICE_SIGNIFICANT_DIGITS;
+  const zerosAfterPoint = Math.ceil(-Math.log10(Math.min(...lows))) - 1;
+  const places = zerosAfterPoint + PRICE_SIGNIFICANT_DIGITS;
   return Math.min(MAX_PRICE_PRECISION, Math.max(MIN_PRICE_PRECISION, places));
 }

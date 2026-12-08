@@ -10,7 +10,8 @@ export async function GET(request: NextRequest) {
   const parsed = candlesQuerySchema.safeParse(Object.fromEntries(request.nextUrl.searchParams));
   if (!parsed.success) return json({ error: "Invalid candle request." }, 400);
   try {
-    const { candles } = await getPoolOhlcv({ poolAddress: parsed.data.pool, timeframe: parsed.data.timeframe });
+    const { pool: poolAddress, timeframe, token } = parsed.data;
+    const { candles } = await getPoolOhlcv({ poolAddress, timeframe, token });
     return json(candles);
   } catch (error) {
     return errorResponse(error);

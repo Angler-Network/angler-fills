@@ -1,0 +1,98 @@
+{
+  "recordedAt": "2026-12-08T10:13:35.272Z",
+  "network": "solana",
+  "sources": {
+    "spot": "geckoterminal-public",
+    "report": null
+  },
+  "wallet": null,
+  "tokens": [
+    {
+      "address": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
+      "symbol": "JUP",
+      "pickedBy": "The token the spot screen opens with (DEFAULT_TOKEN_MINT)."
+    },
+    {
+      "address": "8dusxw3ypZFFQ8Cv5eSY7QqrcyN3JtyEeeQKS5y3DzFv",
+      "symbol": "ՍЅᎠТ",
+      "pickedBy": "Base token of a top pool, used for the spot screen."
+    },
+    {
+      "address": "So11111111111111111111111111111111111111112",
+      "symbol": "SOL",
+      "pickedBy": "Base token of a top pool, used for the spot screen."
+    },
+    {
+      "address": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
+      "symbol": "USDT",
+      "pickedBy": "Base token of a top pool, used for the spot screen."
+    },
+    {
+      "address": "BcHwWcAq7yLpXjbERHwqgTGy7NAtcyoTLGTNW1xces7H",
+      "symbol": "Poppy",
+      "pickedBy": "Base token of a top pool, used for the spot screen."
+    },
+    {
+      "address": "ANTBTZQ1EUuTxUs3tfeampxdqTWPHmwyJmcWj4xoAyNe",
+      "symbol": "ANT",
+      "pickedBy": "Base token of a top pool, used for the spot screen."
+    }
+  ],
+  "pools": [
+    {
+      "address": "EDJdCNijPJwEL28mHWQteNDoRC1RfZG1iqB5XezW9bp7",
+      "name": "ՍЅᎠТ / ՍЅᎠТ",
+      "dex": "meteora-damm-v2",
+      "pickedBy": "Rank 1 of the network's pools by h24_volume_usd_desc with at least 100000 USD of liquidity."
+    },
+    {
+      "address": "Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE",
+      "name": "SOL / USDC",
+      "dex": "orca",
+      "pickedBy": "Rank 2 of the network's pools by h24_volume_usd_desc with at least 100000 USD of liquidity."
+    },
+    {
+      "address": "5rCf1DM8LjKTw4YqhnoLcngyZYeNnQqztScTogYHAS6",
+      "name": "SOL / USDC",
+      "dex": "meteora",
+      "pickedBy": "Rank 3 of the network's pools by h24_volume_usd_desc with at least 100000 USD of liquidity."
+    },
+    {
+      "address": "23XoPQqGw9WMsLoqTu8HMzJLD6RnXsufbKyWPLJywsCT",
+      "name": "USDT / USDC",
+      "dex": "byreal",
+      "pickedBy": "Rank 4 of the network's pools by h24_volume_usd_desc with at least 100000 USD of liquidity."
+    },
+    {
+      "address": "3P5HyiyUMdu6dXuwEPyZwJPsK57uSuHShdbgCdQtDvDf",
+      "name": "Poppy / SOL",
+      "dex": "pumpswap",
+      "pickedBy": "Rank 5 of the network's pools by h24_volume_usd_desc with at least 100000 USD of liquidity."
+    },
+    {
+      "address": "FJs4LN9SpSUW5gdePMbBitncsLfh7ZvE7r4XaVUQ7LXt",
+      "name": "ANT / USDC",
+      "dex": "meteora",
+      "pickedBy": "Rank 6 of the network's pools by h24_volume_usd_desc with at least 100000 USD of liquidity."
+    },
+    {
+      "address": "8sKQHfjNhvmAw94PhfvfMcytmqW6jmxvwieYyzXCCPu",
+      "name": "SOL / USDC",
+      "dex": "humidifi",
+      "pickedBy": "Rank 7 of the network's pools by h24_volume_usd_desc with at least 100000 USD of liquidity."
+    },
+    {
+      "address": "3ucNos4NbumPLZNWztqGHNFFgkHeRMBQAVemeeomsUxv",
+      "name": "SOL / USDC",
+      "dex": "raydium-clmm",
+      "pickedBy": "Rank 8 of the network's pools by h24_volume_usd_desc with at least 100000 USD of liquidity."
+    },
+    {
+      "address": "HxA6SKW5qA4o12fjVgTpXdq2YnZ5Zv1s7SB4FFomsyLM",
+      "name": "cbBTC / USDC",
+      "dex": "orca",
+      "pickedBy": "Rank 9 of the network's pools by h24_volume_usd_desc with at least 100000 USD of liquidity."
+    }
+  ],
+  "swapTxHashes": []
+}

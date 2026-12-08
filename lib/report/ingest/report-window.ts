@@ -1,6 +1,6 @@
 import "server-only";
 import { CoingeckoError } from "@/lib/coingecko/errors";
-import { readManifest } from "@/lib/coingecko/manifest";
+import { NO_RECORDED_WALLET, readManifest } from "@/lib/coingecko/manifest";
 import { type WalletWindow, walletWindow } from "@/lib/coingecko/report-requests";
 import type { AppConfig } from "@/lib/config";
 
@@ -16,5 +16,6 @@ export async function reportWindow(config: AppConfig, now: Date): Promise<Report
   const manifest = await readManifest().catch(() => {
     throw new CoingeckoError("fixture", "fixtures/manifest.json", "no recorded manifest. Run pnpm fixtures:record.");
   });
+  if (manifest.wallet === null) throw new CoingeckoError("fixture", "fixtures/manifest.json", NO_RECORDED_WALLET);
   return { window: manifest.wallet.window, dataAsOf: manifest.recordedAt };
 }

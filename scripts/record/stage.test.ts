@@ -35,4 +35,16 @@ describe("publishStaged", () => {
     await expect(readFile(path.join(target, "manifest.json"), "utf8")).resolves.toBe("new");
     await expect(readFile(path.join(target, "README.md"), "utf8")).resolves.toBe("keep");
   });
+
+  it("removes a recorded entry the run did not record", async () => {
+    await put(path.join(target, "solana", "old-tx.json"), "old");
+    const staging = stagingDir(target);
+    await put(path.join(staging, "coingecko", "new.json"), "new");
+    await put(path.join(staging, "manifest.json"), "new");
+
+    await publishStaged(staging, target);
+
+    await expect(readFile(path.join(target, "solana", "old-tx.json"), "utf8")).rejects.toThrow();
+    await expect(readFile(path.join(target, "coingecko", "new.json"), "utf8")).resolves.toBe("new");
+  });
 });

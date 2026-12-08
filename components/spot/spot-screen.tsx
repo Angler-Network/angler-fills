@@ -9,7 +9,7 @@ import { useTokenSearch } from "@/hooks/use-token-search";
 import type { OhlcvTimeframe } from "@/lib/coingecko/ohlcv";
 import type { PoolView } from "@/lib/spot/api";
 import { DEFAULT_TIMEFRAME } from "@/lib/spot/intervals";
-import { selectPool, tokenSymbol } from "@/lib/spot/pools";
+import { poolHasToken, selectPool, tokenSide, tokenSymbol } from "@/lib/spot/pools";
 import type { SwapToken } from "@/lib/solana/tokens";
 import { ChartPanel } from "./chart-panel";
 import { PoolsPanel } from "./pools-panel";
@@ -30,18 +30,23 @@ export function SpotScreen({ token, initialPoolAddress, sellTokens, demoMode, qu
   const router = useRouter();
   const search = useTokenSearch();
   const pools = useTokenPools(token.mint);
-  const [chosenPoolAddress, setChosenPoolAddress] = useState<string>();
+  const [pickedPool, setPickedPool] = useState<PoolView>();
   const [timeframe, setTimeframe] = useState<OhlcvTimeframe>(DEFAULT_TIMEFRAME);
 
   const poolList = pools.status === "ready" ? pools.data : [];
-  const pool = selectPool(poolList, chosenPoolAddress, initialPoolAddress);
-  const candles = usePoolCandles(pool?.address, timeframe);
+  const { pool, notice } = selectPool(poolList, pickedPool, initialPoolAddress);
+  const candles = usePoolCandles({
+    poolAddress: pool?.address,
+    timeframe,
+    side: pool ? tokenSide(pool, token.mint) : "base",
+  });
   const symbol = tokenSymbol(poolList, token.mint) ?? token.symbol;
 
   function openFromSearch(result: PoolView) {
     search.setText("");
-    if (result.baseToken.address === token.mint) {
-      setChosenPoolAddress(result.address);
+    // A pool of this token is charted even when the list did not load it. Another token's pool opens that token.
+    if (poolHasToken(result, token.mint)) {
+      setPickedPool(result);
       return;
     }
     router.push(`/?${new URLSearchParams({ token: result.baseToken.address, pool: result.address })}`);
@@ -57,11 +62,20 @@ export function SpotScreen({ token, initialPoolAddress, sellTokens, demoMode, qu
       />
       <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_24rem]">
         <div className="flex min-w-0 flex-col gap-4">
-          <ChartPanel pool={pool} timeframe={timeframe} onTimeframeChange={setTimeframe} candles={candles} />
+          <ChartPanel
+            pool={pool}
+            pools={pools}
+            token={{ mint: token.mint, symbol }}
+            notice={notice}
+            timeframe={timeframe}
+            onTimeframeChange={setTimeframe}
+            candles={candles}
+          />
           <PoolsPanel
             pools={pools}
             selectedAddress={pool?.address}
-            onSelect={(next) => setChosenPoolAddress(next.address)}
+            tokenAddress={token.mint}
+            onSelect={setPickedPool}
           />
         </div>
         <SwapCard

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { type AppConfig, parseConfig } from "@/lib/config";
-import { coingeckoGet } from "./client";
+import { coingeckoGet, fetchPublic } from "./client";
 import { CoingeckoError } from "./errors";
 import { z } from "zod";
 
@@ -8,6 +8,7 @@ const KEY = "fakefakefakefakefake";
 const env = {
   COINGECKO_API_KEY: KEY,
   COINGECKO_PRO_BASE_URL: "https://pro.example.test/api/v3",
+  COINGECKO_PUBLIC_BASE_URL: "https://public.example.test/api/v2",
   COINGECKO_NETWORK: "solana",
   COINGECKO_CACHE_SECONDS: "60",
   COINGECKO_TIMEOUT_MS: "2500",
@@ -104,5 +105,20 @@ describe("coingeckoGet", () => {
     const shape = await failure(() => coingeckoGet(request, schema, config));
     expect(shape.kind).toBe("schema");
     expect(shape.message).not.toContain(KEY);
+  });
+});
+
+describe("fetchPublic", () => {
+  it("calls the public base url without the onchain prefix and sends no key", async () => {
+    respond(200, JSON.stringify({ ok: true }));
+    await expect(fetchPublic(request, config)).resolves.toEqual({ ok: true });
+    const [url, init] = vi.mocked(fetch).mock.calls[0] ?? [];
+    expect(String(url)).toBe(`https://public.example.test/api/v2/networks/solana/pools/${POOL}?include=dex`);
+    expect(init?.headers).toEqual({ accept: "application/json" });
+  });
+
+  it("gives a 429 its own error kind", async () => {
+    respond(429, "{}");
+    expect(await failure(() => fetchPublic(request, config))).toMatchObject({ kind: "rate_limit", status: 429 });
   });
 });

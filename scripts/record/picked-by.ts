@@ -25,3 +25,4 @@ export function poolPickedBy(rank: number): string {
 }
 
 export const SPOT_TOKEN_PICKED_BY = "Base token of a top pool, used for the spot screen.";
+export const SPOT_DEFAULT_TOKEN_PICKED_BY = "The token the spot screen opens with (DEFAULT_TOKEN_MINT).";

@@ -4,6 +4,7 @@ import { envSchema, parseConfig } from "./config";
 
 const base = {
   COINGECKO_PRO_BASE_URL: "https://pro.example.test/api/v3",
+  COINGECKO_PUBLIC_BASE_URL: "https://public.example.test/api/v2",
   COINGECKO_NETWORK: "solana",
   COINGECKO_CACHE_SECONDS: "60",
   COINGECKO_TIMEOUT_MS: "10000",
@@ -59,9 +60,12 @@ describe("parseConfig", () => {
     expect(() => parseConfig({ ...base, SOLANA_RPC_URL: "secret-not-a-url" })).not.toThrowError(/secret/);
   });
 
-  it.each(["COINGECKO_PRO_BASE_URL", "SOLANA_RPC_URL", "JUPITER_API_BASE_URL"])("requires https for %s", (key) => {
-    expect(() => parseConfig({ ...base, [key]: "http://plain.example.test" })).toThrowError(new RegExp(key));
-  });
+  it.each(["COINGECKO_PRO_BASE_URL", "COINGECKO_PUBLIC_BASE_URL", "SOLANA_RPC_URL", "JUPITER_API_BASE_URL"])(
+    "requires https for %s",
+    (key) => {
+      expect(() => parseConfig({ ...base, [key]: "http://plain.example.test" })).toThrowError(new RegExp(key));
+    },
+  );
 
   it.each(["0.01", "0.5", "1", "1.0", ".5"])("accepts the thin-liquidity share %s", (share) => {
     expect(parseConfig({ ...base, THIN_LIQUIDITY_TRADE_SHARE: share }).thinLiquidityTradeShare).toBe(share);

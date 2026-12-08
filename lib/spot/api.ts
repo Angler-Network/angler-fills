@@ -12,12 +12,19 @@ const solanaAddress = z.string().refine((value): boolean => isAddress(value), "a
 
 export const searchQuerySchema = z.object({ q: z.string().trim().min(SEARCH_MIN_LENGTH).max(SEARCH_MAX_LENGTH) });
 export const poolsQuerySchema = z.object({ token: solanaAddress });
-export const candlesQuerySchema = z.object({ pool: solanaAddress, timeframe: timeframeSchema });
+export const tokenSideSchema = z.enum(["base", "quote"]);
+export type TokenSide = z.infer<typeof tokenSideSchema>;
+
+export const candlesQuerySchema = z.object({
+  pool: solanaAddress,
+  timeframe: timeframeSchema,
+  token: tokenSideSchema,
+});
 
 export const searchUrl = (query: string): string => `/api/spot/search?${new URLSearchParams({ q: query })}`;
 export const poolsUrl = (token: string): string => `/api/spot/pools?${new URLSearchParams({ token })}`;
-export const candlesUrl = (pool: string, timeframe: OhlcvTimeframe): string =>
-  `/api/spot/candles?${new URLSearchParams({ pool, timeframe })}`;
+export const candlesUrl = (pool: string, timeframe: OhlcvTimeframe, token: TokenSide): string =>
+  `/api/spot/candles?${new URLSearchParams({ pool, timeframe, token })}`;
 
 const tokenView = z.object({
   address: z.string(),

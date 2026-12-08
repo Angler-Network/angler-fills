@@ -1,12 +1,16 @@
-import { ohlcvSchema } from "@/lib/coingecko/ohlcv";
+import { OHLCV_TIMEFRAMES, ohlcvSchema } from "@/lib/coingecko/ohlcv";
 import type { Pool, PoolToken } from "@/lib/coingecko/pool";
 import { poolOhlcvRequest } from "@/lib/coingecko/pool-ohlcv";
 import { searchPoolsRequest, searchPoolsSchema } from "@/lib/coingecko/search-pools";
 import { tokenPoolsRequest, tokenPoolsSchema } from "@/lib/coingecko/token-pools";
 import { tokenPriceRequests, tokenPriceSchema } from "@/lib/coingecko/token-price";
 import type { AppConfig } from "@/lib/config";
-import { SPOT_CANDLE_TIMEFRAMES, SPOT_POOLS_PER_TOKEN, SPOT_TOKEN_COUNT } from "./criteria";
+import { tokenSide } from "@/lib/spot/pools";
+import { SPOT_POOLS_PER_TOKEN, SPOT_TOKEN_COUNT } from "./criteria";
+import { SPOT_DEFAULT_TOKEN_PICKED_BY, SPOT_TOKEN_PICKED_BY } from "./picked-by";
 import type { Recorder } from "./recorder";
+
+export type ScreenToken = { token: PoolToken; pickedBy: string };
 
 /** The base tokens of the top pools, first come first kept. */
 export function pickSpotTokens(pools: Pool[]): PoolToken[] {
@@ -18,7 +22,31 @@ export function pickSpotTokens(pools: Pool[]): PoolToken[] {
   return [...tokens.values()];
 }
 
-/** What the spot screen reads: search by token symbol, each token's pools, hour and day candles of the top pools, prices. */
+/** DEFAULT_TOKEN_MINT, named by its own pools, so the demo opens on recorded data whatever the top pools are. */
+async function defaultToken(recorder: Recorder, config: AppConfig): Promise<PoolToken> {
+  const request = tokenPoolsRequest(config.coingecko.network, { tokenAddress: config.defaultTokenMint });
+  const pools = await recorder.record(request, tokenPoolsSchema);
+  const sides = pools.flatMap((pool) => [pool.baseToken, pool.quoteToken]);
+  const token = sides.find((side) => side.address === config.defaultTokenMint);
+  if (token === undefined)
+    throw new Error("Coingecko lists no pool for DEFAULT_TOKEN_MINT, so the demo cannot open on it.");
+  return token;
+}
+
+/** The tokens the spot screen is recorded for: the default token first, then the base tokens of the top pools. */
+export async function pickScreenTokens(recorder: Recorder, config: AppConfig, pools: Pool[]): Promise<ScreenToken[]> {
+  const first = await defaultToken(recorder, config);
+  const others = pickSpotTokens(pools).filter((token) => token.address !== first.address);
+  return [
+    { token: first, pickedBy: SPOT_DEFAULT_TOKEN_PICKED_BY },
+    ...others.map((token) => ({ token, pickedBy: SPOT_TOKEN_PICKED_BY })),
+  ];
+}
+
+/**
+ * What the spot screen reads: search by token symbol, each token's pools, every timeframe of the top pools' candles on
+ * the token's own side (the screen asks for the same side), prices.
+ */
 export async function recordSpotScreen(recorder: Recorder, config: AppConfig, tokens: PoolToken[]): Promise<void> {
   const network = config.coingecko.network;
   for (const symbol of new Set(tokens.map((token) => token.symbol))) {
@@ -27,8 +55,12 @@ export async function recordSpotScreen(recorder: Recorder, config: AppConfig, to
   for (const token of tokens) {
     const pools = await recorder.record(tokenPoolsRequest(network, { tokenAddress: token.address }), tokenPoolsSchema);
     for (const pool of pools.slice(0, SPOT_POOLS_PER_TOKEN)) {
-      for (const timeframe of SPOT_CANDLE_TIMEFRAMES) {
-        await recorder.record(poolOhlcvRequest(network, { poolAddress: pool.address, timeframe }), ohlcvSchema);
+      const side = tokenSide(pool, token.address);
+      for (const timeframe of OHLCV_TIMEFRAMES) {
+        await recorder.record(
+          poolOhlcvRequest(network, { poolAddress: pool.address, timeframe, token: side }),
+          ohlcvSchema,
+        );
       }
     }
   }

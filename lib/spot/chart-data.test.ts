@@ -26,12 +26,18 @@ describe("pricePrecision", () => {
 
   it("shows 4 significant digits of the lowest price", () => {
     expect(pricePrecision(at(0.25))).toBe(4);
+    expect(pricePrecision(at(0.0001))).toBe(7);
     expect(pricePrecision(at(0.0000123))).toBe(8);
   });
 
-  it("keeps cents for large prices and a bound for tiny ones", () => {
+  it("follows a long-tail price far below 1e-12", () => {
+    expect(pricePrecision(at(1e-20))).toBe(23);
+    expect(pricePrecision(at(4.2e-30))).toBe(33);
+  });
+
+  it("keeps cents for large prices, and stays within what toFixed accepts", () => {
     expect(pricePrecision(at(3500))).toBe(2);
-    expect(pricePrecision(at(1e-20))).toBe(12);
+    expect(pricePrecision(at(1e-200))).toBe(100);
     expect(pricePrecision([])).toBe(2);
   });
 });
