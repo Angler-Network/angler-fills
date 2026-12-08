@@ -8,7 +8,7 @@ import { type Pool, poolListSchema } from "@/lib/coingecko/pool";
 import type { CoingeckoRequest } from "@/lib/coingecko/request";
 import { tokenPools } from "@/lib/coingecko/token-pools";
 import type { AppConfig } from "@/lib/config";
-import { getOrNull } from "@/lib/report/ingest/get-or-null";
+import { getOrNull } from "@/lib/coingecko/get-or-null";
 import { gaugeNewsRequest, gaugeTopPoolsRequest, gaugeTrendingRequest } from "./requests";
 
 export type NewsWindow = { from: Date; to: Date };

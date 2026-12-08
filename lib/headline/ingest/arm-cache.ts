@@ -1,5 +1,5 @@
 import "server-only";
-import { TtlCache } from "@/lib/gauge/ttl-cache";
+import { TtlCache } from "@/lib/ttl-cache";
 import type { AppConfig } from "@/lib/config";
 import type { GuardInputs } from "@/lib/headline/arm/api";
 import type { TokenRead } from "./read-market";

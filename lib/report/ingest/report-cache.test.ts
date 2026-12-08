@@ -1,50 +1,31 @@
-import { describe, expect, it, vi } from "vitest";
-import { ReportCache } from "./report-cache";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { parseConfig } from "@/lib/config";
+import { reportEnv } from "@/lib/test/report-env";
 import type { WalletReport } from "./report-schema";
 
-const report = (wallet: string) => ({ wallet }) as WalletReport;
-const TTL = 60_000;
+vi.mock("./build-report", () => ({ buildWalletReport: vi.fn(async (wallet: string) => ({ wallet }) as WalletReport) }));
 
-describe("ReportCache", () => {
-  it("builds once per wallet within the time, and again after it", async () => {
-    let now = 0;
-    const cache = new ReportCache(TTL, 5, () => now);
-    const build = vi.fn(async () => report("w"));
-    await cache.get("w", build);
-    now = TTL - 1;
-    await cache.get("w", build);
-    expect(build).toHaveBeenCalledTimes(1);
-    now = TTL;
-    await cache.get("w", build);
-    expect(build).toHaveBeenCalledTimes(2);
-  });
+const configWith = (cacheSeconds: number) =>
+  parseConfig({ ...reportEnv, COINGECKO_API_KEY: "fake-key", COINGECKO_CACHE_SECONDS: String(cacheSeconds) });
 
-  it("gives two requests at the same time one build", async () => {
-    const cache = new ReportCache(TTL, 5);
-    const build = vi.fn(async () => report("w"));
-    await Promise.all([cache.get("w", build), cache.get("w", build)]);
-    expect(build).toHaveBeenCalledTimes(1);
-  });
+async function load() {
+  vi.resetModules();
+  const { cachedWalletReport } = await import("./report-cache");
+  const { buildWalletReport } = await import("./build-report");
+  return { cachedWalletReport, build: vi.mocked(buildWalletReport) };
+}
 
-  it("does not keep a failed build", async () => {
-    const cache = new ReportCache(TTL, 5);
-    await expect(cache.get("w", async () => Promise.reject(new Error("down")))).rejects.toThrowError("down");
-    const build = vi.fn(async () => report("w"));
-    await cache.get("w", build);
-    expect(build).toHaveBeenCalledTimes(1);
-  });
+beforeEach(() => vi.clearAllMocks());
 
-  it("drops the oldest wallet when full, and keeps nothing for a time of zero", async () => {
-    const cache = new ReportCache(TTL, 2);
-    const build = vi.fn(async (wallet: string) => report(wallet));
-    for (const wallet of ["a", "b", "c"]) await cache.get(wallet, () => build(wallet));
-    await cache.get("b", () => build("b"));
-    await cache.get("a", () => build("a"));
-    expect(build.mock.calls.map(([wallet]) => wallet)).toEqual(["a", "b", "c", "a"]);
-
-    const off = new ReportCache(0, 2);
-    await off.get("a", () => build("a"));
-    await off.get("a", () => build("a"));
-    expect(build).toHaveBeenCalledTimes(6);
+describe("cachedWalletReport", () => {
+  it.each([
+    { cacheSeconds: 60, builds: 1 },
+    { cacheSeconds: 0, builds: 2 },
+  ])("builds the report $builds time(s) for two reads with a cache of $cacheSeconds seconds", async (row) => {
+    const { cachedWalletReport, build } = await load();
+    const config = configWith(row.cacheSeconds);
+    await cachedWalletReport("w", config);
+    await cachedWalletReport("w", config);
+    expect(build).toHaveBeenCalledTimes(row.builds);
   });
 });

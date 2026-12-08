@@ -21,10 +21,10 @@ import {
 } from "../latency";
 import { computeLatencyTotals } from "../latency-totals";
 import type { SwapCost } from "../swap-cost";
-import { getOrNull } from "./get-or-null";
+import { getOrNull } from "@/lib/coingecko/get-or-null";
 import type { Latency, LatencyEntry } from "./latency-schema";
 import { type NewsRead, readNews, unavailableReason } from "./latency-news";
-import { mapLimit } from "./map-limit";
+import { mapLimit } from "@/lib/map-limit";
 import { cachedGet, type ReadCache } from "./request-cache";
 import { toMinuteCandles } from "./sol-fee-candles";
 import { MS_PER_SECOND } from "@/lib/time";

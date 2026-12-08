@@ -9,7 +9,7 @@ import type { SolPool, SwapMarketData } from "../types";
 import { assignFeeCarriers } from "./fee-carrier";
 import { buildLatency } from "./latency";
 import { readSwapMarketData } from "./market-data";
-import { mapLimit } from "./map-limit";
+import { mapLimit } from "@/lib/map-limit";
 import { networkFeesByTrade } from "./network-fees";
 import { readWalletTrades } from "./read-trades";
 import { cachedGet, type ReadCache } from "./request-cache";

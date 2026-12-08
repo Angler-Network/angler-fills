@@ -12,7 +12,7 @@ import { assertWithinCandleReach, type DemoToken, pickGaugeTime } from "@/lib/ga
 import type { GaugeReads, NewsWindow } from "@/lib/gauge/reads";
 import { gaugeNewsRequest, gaugeTopPoolsRequest, gaugeTrendingRequest } from "@/lib/gauge/requests";
 import { MS_PER_DAY } from "@/lib/time";
-import { getOrNull } from "@/lib/report/ingest/get-or-null";
+import { getOrNull } from "@/lib/coingecko/get-or-null";
 import { NEWS_REQUEST_INTERVAL_MS } from "./criteria";
 import type { Recorder } from "./recorder";
 import { retryOnRateLimit, sleep } from "./retry";

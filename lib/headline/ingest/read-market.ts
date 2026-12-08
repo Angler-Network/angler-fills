@@ -6,7 +6,7 @@ import { solPoolsRequest } from "@/lib/coingecko/report-requests";
 import type { CoingeckoRequest } from "@/lib/coingecko/request";
 import { tokenPoolsRequest, tokenPoolsSchema } from "@/lib/coingecko/token-pools";
 import type { AppConfig } from "@/lib/config";
-import { getOrNull } from "@/lib/report/ingest/get-or-null";
+import { getOrNull } from "@/lib/coingecko/get-or-null";
 import { rankSolFeePools } from "@/lib/report/ingest/sol-fee-pool";
 import { parseDecimal } from "@/lib/money";
 import { defaultPool, tokenSide } from "@/lib/spot/pools";

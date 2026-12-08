@@ -11,7 +11,7 @@ import type { GaugeReads, NewsWindow } from "./reads";
 import { buildSample, gaugeParams, type Sample } from "./sample";
 import { newestNews } from "./select";
 import { summarize } from "./summary";
-import { TtlCache } from "./ttl-cache";
+import { TtlCache } from "@/lib/ttl-cache";
 
 /** What is read for the card's own token before any sample: its pool, its news and the newest item. */
 export type Prepared =
