@@ -4,7 +4,7 @@ import type { z } from "zod";
 import { describe, expect, it } from "vitest";
 import { newsPageSchema } from "@/lib/angler/news";
 import { coinSchema } from "@/lib/coingecko/coin";
-import { envelopeSchema } from "@/lib/coingecko/fixtures";
+import { envelopeSchema } from "@/lib/upstream/fixtures";
 import { manifestSchema, readManifest } from "@/lib/coingecko/manifest";
 import { networkPoolsSchema } from "@/lib/coingecko/network-pools";
 import { poolSchema } from "@/lib/coingecko/pool-details";
