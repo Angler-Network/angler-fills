@@ -10,10 +10,12 @@ docker run --rm -p 3000:3000 angler-fills
 ```
 
 - The image uses Node 24 and pnpm from corepack. It runs the Next.js standalone server as the non-root user `app` (uid 1001).
-- The server listens on port **3000** (`PORT`) on all interfaces (`HOSTNAME=0.0.0.0`).
+- The server listens on port **3000** (`PORT`) on all interfaces. The start command sets `HOSTNAME=0.0.0.0` itself, so a platform that sets `HOSTNAME` to the container name does not change the bind address. (Tested with `-e HOSTNAME=<name>`.)
 - The health check calls `GET /api/health`. It calls no upstream service. It returns 200 when the environment is valid and 500 when it is not.
 - The image holds `.env.example` and starts Node with `--env-file=.env.example`. Every key has its default. A variable that you set on the container replaces the default.
-- The image holds `fixtures/` as it was at build time. The `.dockerignore` file keeps `.env` files, `fixtures.recording/` and `node_modules` out of the build.
+- The image holds `fixtures/` as it was at build time. The `.dockerignore` file keeps `.env` files, key files, `fixtures.recording/` and `node_modules` out of the build, in every directory. It keeps `.env.example`.
+- The server writes to one directory: `/app/.next/cache`. In live mode, the Coingecko client caches each response there for `COINGECKO_CACHE_SECONDS` (`next.revalidate` in `lib/coingecko/client.ts`). Demo mode did not create it in the test. The directory belongs to `app` (uid 1001).
+- With a read-only root filesystem, mount a writable directory on `/app/.next/cache`. For example: `docker run --read-only --tmpfs /app/.next/cache:uid=1001,gid=1001 ...`. The tmpfs must be owned by uid 1001. The image started, passed its health check and served `/` read-only with and without that tmpfs in demo mode. Live mode was not tested, because it needs a key.
 - Set `COINGECKO_API_KEY` when you run the container, never at build time. A build argument stays in the image history.
 
 ## Environment

@@ -1,20 +1,22 @@
 # Secrets: never in the build context.
-.env
-.env.*
+**/.env
+**/.env.*
 !.env.example
-*.pem
-*.p12
-*.jks
-*.keystore
+!**/.env.example
+**/*.pem
+**/*.p12
+**/*.jks
+**/*.keystore
+**/google-services.json
 
 # Fixture recorder staging directory: partial recordings.
-fixtures.recording/
+**/fixtures.recording/
 
 # Dependencies and builds are made inside the image.
-node_modules/
-.next/
+**/node_modules/
+**/.next/
 coverage/
-*.tsbuildinfo
+**/*.tsbuildinfo
 
 .git/
 .github/
