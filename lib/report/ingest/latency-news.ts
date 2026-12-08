@@ -50,11 +50,15 @@ function representative(failures: readonly AnglerError[]): AnglerError {
   return failures.find((failure) => failure.kind !== "fixture" && failure.kind !== "config") ?? first;
 }
 
+/** The report's Angler calls are spent. */
+class BudgetSpent extends Error {}
+
 /**
  * The news of each distinct symbol, read once, newest page first, for at most `NEWS_MAX_PAGES` pages. A coin that fails
- * does not stop the others: it is listed in `unread`. A coin starts only when the budget of Angler calls still holds
- * its pages (unused pages go back), and after a rate limit no new coin starts. Only when no coin could be read is the
- * failure thrown, so the section says why.
+ * does not stop the others: it is listed in `unread`. Each page call takes one call from the budget, checked before
+ * the call, so what one coin does not use stays for the next. A coin that meets an empty budget is listed as
+ * `over_budget`. After a rate limit no new coin starts. Only when no coin could be read is the failure thrown, so the
+ * section says why.
  */
 export async function readNews(symbols: readonly string[], config: AppConfig, window: WalletWindow): Promise<NewsRead> {
   const distinct = [...new Set(symbols.map(normalizeSymbol))];
@@ -66,25 +70,28 @@ export async function readNews(symbols: readonly string[], config: AppConfig, wi
   let callsLeft = config.report.latencyNewsMaxCalls;
   let rateLimited = false;
   await mapLimit(distinct, config.report.latencyNewsConcurrency, async (coin) => {
-    if (rateLimited) return void unread.set(coin, "rate_limited");
-    if (callsLeft < NEWS_MAX_PAGES) return void unread.set(coin, "over_budget");
-    callsLeft -= NEWS_MAX_PAGES;
-    let calls = 0;
+    if (rateLimited) {
+      unread.set(coin, "rate_limited");
+      return;
+    }
     try {
       byCoin.set(
         coin,
         await collectNews({ coin, ...range }, NEWS_MAX_PAGES, (cursor) => {
-          calls += 1;
+          if (callsLeft < 1) throw new BudgetSpent();
+          callsLeft -= 1;
           return getNews({ coin, ...range, cursor }, config);
         }),
       );
     } catch (error) {
+      if (error instanceof BudgetSpent) {
+        unread.set(coin, "over_budget");
+        return;
+      }
       if (!(error instanceof AnglerError)) throw error;
       rateLimited ||= error.kind === "rate_limit";
       unread.set(coin, unreadReason(error));
       failures.push(error);
-    } finally {
-      callsLeft += NEWS_MAX_PAGES - calls;
     }
   });
   if (byCoin.size === 0 && failures.length > 0) throw representative(failures);

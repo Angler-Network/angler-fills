@@ -15,6 +15,7 @@ import {
   POOL_C,
   stubNetwork,
   SWAP_TIMESTAMP,
+  SYMBOL,
   SYMBOL_B,
   SYMBOL_C,
   urlsOf,
@@ -37,7 +38,7 @@ describe("a wallet with several coins", () => {
   type Case = {
     name: string;
     env: Record<string, string>;
-    news: (coin: string) => Response;
+    news: (coin: string, cursor: string | null) => Response;
     unread: { symbol: string; reason: string }[];
     statuses: string[];
     newsCalls: number;
@@ -53,16 +54,23 @@ describe("a wallet with several coins", () => {
       newsCalls: 3,
     },
     {
-      name: "coins the call budget no longer holds",
-      // The first coin reserves its 3 pages, so the two that start with it find nothing left.
+      name: "a budget of 3 calls when each coin needs one page: a skipped coin is not lost to a reservation",
       env: { LATENCY_NEWS_MAX_CALLS: "3" },
       news: okNews,
-      unread: [
-        { symbol: SYMBOL_B.toUpperCase(), reason: "over_budget" },
-        { symbol: SYMBOL_C.toUpperCase(), reason: "over_budget" },
-      ],
-      statuses: ["matched", "news_not_read", "news_not_read"],
-      newsCalls: 1,
+      unread: [],
+      statuses: ["matched", "matched", "matched"],
+      newsCalls: 3,
+    },
+    {
+      name: "a coin that took two pages leaves one call, and the third coin finds the budget empty",
+      env: { LATENCY_NEWS_MAX_CALLS: "3", LATENCY_NEWS_CONCURRENCY: "1" },
+      news: (coin, cursor) =>
+        coin === SYMBOL.toUpperCase() && cursor === null
+          ? new Response(JSON.stringify({ items: [], next_cursor: "page-2" }))
+          : okNews(coin),
+      unread: [{ symbol: SYMBOL_C.toUpperCase(), reason: "over_budget" }],
+      statuses: ["matched", "matched", "news_not_read"],
+      newsCalls: 3,
     },
     {
       name: "a rate limit, after which no new coin starts",
@@ -84,7 +92,8 @@ describe("a wallet with several coins", () => {
     expect(latency.swaps.map((entry) => entry.status)).toEqual(row.statuses);
     expect(latency.news.unreadCoins).toEqual(row.unread);
     const read = latency.news.coins.map((coin) => coin.symbol);
-    expect(read).toEqual(expect.not.arrayContaining(row.unread.map((coin) => coin.symbol)));
+    expect(read).toHaveLength(rows().length - row.unread.length);
+    expect(read.filter((symbol) => row.unread.some((coin) => coin.symbol === symbol))).toEqual([]);
     expect(latency.totals).toMatchObject({
       swapsNewsNotRead: row.unread.length,
       swapsWithoutNews: 0,

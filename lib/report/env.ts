@@ -23,7 +23,7 @@ export const reportEnvShape = {
   REPORT_MAX_PRICE_DEVIATION_BPS: positiveIntMax(MAX_PRICE_DEVIATION_BPS),
   REPORT_LIMITED_CACHE_SECONDS: nonNegativeInt.max(MAX_LIMITED_CACHE_SECONDS),
   LATENCY_NEWS_CONCURRENCY: positiveIntMax(MAX_LATENCY_NEWS_CONCURRENCY),
-  // A coin reads up to NEWS_MAX_PAGES pages, so a smaller budget could not read even one coin.
+  // A coin reads up to NEWS_MAX_PAGES pages, so a smaller budget could not always read even one coin.
   LATENCY_NEWS_MAX_CALLS: positiveInt.min(NEWS_MAX_PAGES).max(MAX_LATENCY_NEWS_CALLS),
 };
 
@@ -46,7 +46,7 @@ export type ReportSettings = {
   limitedCacheSeconds: number;
   /** Coins whose news is read from Angler at the same time for the latency section. */
   latencyNewsConcurrency: number;
-  /** Angler calls one report may spend on the news of its coins. A coin that cannot get its pages out of what is left is skipped and listed. */
+  /** Angler calls (one per page) one report may spend on the news of its coins. A coin that meets an empty budget is skipped and listed. */
   latencyNewsMaxCalls: number;
 };
 

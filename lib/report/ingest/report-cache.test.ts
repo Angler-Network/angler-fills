@@ -3,8 +3,17 @@ import { parseConfig } from "@/lib/config";
 import { reportEnv } from "@/lib/test/report-env";
 import type { WalletReport } from "./report-schema";
 
-const complete = (wallet: string) => ({ wallet, totals: { transactionsNetworkFeeRpcLimited: 0 } }) as WalletReport;
-const incomplete = (wallet: string) => ({ wallet, totals: { transactionsNetworkFeeRpcLimited: 2 } }) as WalletReport;
+const ready = (unreadCoins: unknown[]) => ({ status: "ready", news: { unreadCoins } });
+const complete = (wallet: string) =>
+  ({ wallet, totals: { transactionsNetworkFeeRpcLimited: 0 }, latency: ready([]) }) as unknown as WalletReport;
+const limitedFees = (wallet: string) =>
+  ({ wallet, totals: { transactionsNetworkFeeRpcLimited: 2 }, latency: ready([]) }) as unknown as WalletReport;
+const unreadNews = (wallet: string) =>
+  ({
+    wallet,
+    totals: { transactionsNetworkFeeRpcLimited: 0 },
+    latency: ready([{ symbol: "AAA", reason: "failed" }]),
+  }) as unknown as WalletReport;
 
 vi.mock("./build-report", () => ({ buildWalletReport: vi.fn(async (wallet: string) => complete(wallet)) }));
 
@@ -38,14 +47,16 @@ describe("cachedWalletReport", () => {
   });
 
   it.each([
-    { limitedSeconds: 15, builds: 1 },
-    { limitedSeconds: 0, builds: 2 },
+    { what: "limited fees", build: limitedFees, limitedSeconds: 15, builds: 1 },
+    { what: "limited fees", build: limitedFees, limitedSeconds: 0, builds: 2 },
+    { what: "unread news", build: unreadNews, limitedSeconds: 15, builds: 1 },
+    { what: "unread news", build: unreadNews, limitedSeconds: 0, builds: 2 },
   ])(
-    "builds a report with RPC limited fees $builds time(s) for two reads with a limited cache of $limitedSeconds seconds",
+    "builds a report with $what $builds time(s) for two reads with a limited cache of $limitedSeconds seconds",
     async (row) => {
       const { cachedWalletReport, build } = await load();
       const config = configWith(60, row.limitedSeconds);
-      build.mockImplementation(async (wallet) => incomplete(wallet));
+      build.mockImplementation(async (wallet) => row.build(wallet));
       await cachedWalletReport("w", config);
       await cachedWalletReport("w", config);
       expect(build).toHaveBeenCalledTimes(row.builds);

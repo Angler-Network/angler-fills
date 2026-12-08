@@ -73,8 +73,12 @@ const articleOf = (id: number, symbol: string) => ({
 });
 export const article = articleOf(7, SYMBOL);
 
-/** `news` gets the coin symbol of the request, as Angler reads it. */
-type Stub = { publicationPrice: number | null; news: (coin: string) => Response; candles?: () => Response };
+/** `news` gets the coin symbol and the cursor of the request, as Angler reads them. */
+type Stub = {
+  publicationPrice: number | null;
+  news: (coin: string, cursor: string | null) => Response;
+  candles?: () => Response;
+};
 const NEWS_BY_COIN: Record<string, ReturnType<typeof articleOf>> = {
   [SYMBOL.toUpperCase()]: article,
   [SYMBOL_B.toUpperCase()]: articleOf(8, SYMBOL_B),
@@ -87,7 +91,7 @@ export function stubNetwork(stub: Stub) {
   const fetchMock = vi.fn(async (input: string | URL | Request) => {
     const url = new URL(String(input));
     if (url.origin === new URL(reportEnv.ANGLER_API_BASE_URL).origin)
-      return stub.news(url.searchParams.get("coin") ?? "");
+      return stub.news(url.searchParams.get("coin") ?? "", url.searchParams.get("cursor"));
     const [before, limit] = [Number(url.searchParams.get("before_timestamp")), Number(url.searchParams.get("limit"))];
     if (url.pathname.includes("/ohlcv/") && stub.candles !== undefined) return stub.candles();
     if (url.pathname.includes("/ohlcv/"))
