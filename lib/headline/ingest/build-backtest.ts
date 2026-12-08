@@ -2,6 +2,7 @@ import "server-only";
 import { anglerProvenance } from "@/lib/angler/provenance";
 import { coingeckoGet } from "@/lib/coingecko/client";
 import { coingeckoProvenance } from "@/lib/coingecko/provenance";
+import { collectReadTime } from "@/lib/coingecko/read-time";
 import { readRecordedManifest } from "@/lib/coingecko/manifest";
 import { type AppConfig, getConfig } from "@/lib/config";
 import type { BacktestResponse } from "@/lib/headline/api";
@@ -37,8 +38,8 @@ export async function buildBacktest(
 ): Promise<BacktestResponse> {
   const asOf = await readTime(config, now);
   const window = headlineWindow(asOf);
-  const market = await readHeadlineMarket(rule.token, window, config, (request, schema) =>
-    coingeckoGet(request, schema, config),
+  const { value: market, upstreamReadAt } = await collectReadTime(() =>
+    readHeadlineMarket(rule.token, window, config, (request, schema) => coingeckoGet(request, schema, config)),
   );
   if (market === null) throw new HeadlineDataError("no_pool", "Coingecko lists no pool for this token.");
   const { pool, poolNotice, token, coin, candles, sol } = market;
@@ -70,7 +71,7 @@ export async function buildBacktest(
     articles[trade.newsId] = { title, url: url ?? null, publishedAt, ingestedAt, importanceScore };
   }
   return {
-    provenance: await coingeckoProvenance(config, BACKTEST_SOURCE, asOf),
+    provenance: await coingeckoProvenance(config, BACKTEST_SOURCE, asOf, upstreamReadAt),
     newsProvenance: anglerProvenance(config, asOf),
     token: { address: token.address, symbol: token.symbol, coinName: coin?.name ?? null },
     pool: { address: pool.address, name: pool.name, dex: pool.dex?.name ?? null, notice: poolNotice ?? null },

@@ -197,6 +197,26 @@ describe("GET /api/headline/backtest", () => {
       });
     });
 
+    it("says the Coingecko figures were read when Coingecko sent the oldest answer, not when the cache served them", async () => {
+      // An HTTP Date has whole seconds.
+      const sentAt = new Date(Math.floor(((await recordedAt()).getTime() - 50_000) / 1000) * 1000);
+      const fromFixtures = coingecko();
+      installUpstreams({
+        [HOSTS.coingecko]: async (call) => {
+          const answer = await fromFixtures(call);
+          return new Response(answer.body, {
+            status: answer.status,
+            headers: { "content-type": "application/json", date: sentAt.toUTCString() },
+          });
+        },
+        [HOSTS.angler]: angler([newsItem(pickNewsTimes())]),
+      });
+      const response = backtestResponseSchema.parse((await backtest()).body);
+      expect(response.provenance).toMatchObject({ mode: "live", readAt: sentAt.toISOString(), cacheSeconds: 60 });
+      // Angler is not cached: its news was read now.
+      expect(response.newsProvenance).toMatchObject({ mode: "live", readAt: (await recordedAt()).toISOString() });
+    });
+
     it("blocks the trade, and counts it in no total, when the expected cost is above the limit", async () => {
       const times = pickNewsTimes();
       installUpstreams({ [HOSTS.coingecko]: coingecko(), [HOSTS.angler]: angler([newsItem(times)]) });
