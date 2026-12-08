@@ -1,6 +1,7 @@
 import { formatBps, formatUsd, parseDecimal } from "@/lib/money";
 import type { WalletReport } from "@/lib/report/ingest/report-schema";
 import { barPercents } from "@/lib/report/view/bar-shares";
+import { USD_PLACES } from "@/lib/report/view/display";
 import { costTextClass } from "./cost-tone";
 
 type TotalsBarsProps = {
@@ -38,7 +39,7 @@ export function TotalsBars({ title, groups, labelOf = identity }: TotalsBarsProp
                   />
                 </span>
                 <span className="text-right tabular-nums">
-                  <span className={costTextClass(group.totalCost)}>{formatUsd(group.totalCost)}</span>
+                  <span className={costTextClass(group.totalCost)}>{formatUsd(group.totalCost, USD_PLACES)}</span>
                   <span className="ml-2 text-label text-app-faint">
                     {formatBps(group.costBps)} · {group.swaps} {group.swaps === 1 ? "swap" : "swaps"}
                   </span>

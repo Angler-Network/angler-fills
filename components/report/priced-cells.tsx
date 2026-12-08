@@ -1,8 +1,11 @@
 import { formatBps, formatDecimal, formatUsd, formatUsdPrice } from "@/lib/money";
-import { ROW_USD_PLACES } from "@/lib/report/view/display";
+import { marketRatio } from "@/lib/report/view/exact-values";
+import { shortAddress } from "@/lib/solana/tokens";
+import { USD_PLACES } from "@/lib/report/view/display";
 import type { PricedRow } from "@/lib/report/view/row-types";
 import { BenchmarkLine } from "./benchmark-line";
 import { costTextClass } from "./cost-tone";
+import { ExactValues } from "./exact-values";
 import { ThinLiquidityCell } from "./thin-liquidity-cell";
 
 export const PRICED_COLUMNS = 5;
@@ -11,7 +14,7 @@ type PricedCellsProps = {
   row: PricedRow;
 };
 
-function NetworkFee({ fee }: { fee: PricedRow["networkFee"] }) {
+function NetworkFee({ fee, swapTimestamp }: { fee: PricedRow["networkFee"]; swapTimestamp: number }) {
   if (fee.status === "unavailable") {
     return (
       <>
@@ -33,10 +36,10 @@ function NetworkFee({ fee }: { fee: PricedRow["networkFee"] }) {
   return (
     <>
       <div className="tabular-nums" title={fee.usd}>
-        {formatUsd(fee.usd, ROW_USD_PLACES)}
+        {formatUsd(fee.usd, USD_PLACES)}
       </div>
       <div className="text-label text-app-muted tabular-nums">{fee.lamports} lamports</div>
-      <BenchmarkLine label="SOL" benchmark={fee.solBenchmark} />
+      <BenchmarkLine label="SOL" benchmark={fee.solBenchmark} swapTimestamp={swapTimestamp} />
     </>
   );
 }
@@ -47,10 +50,14 @@ export function PricedCells({ row }: PricedCellsProps) {
   return (
     <>
       <td className="px-3 py-2">
-        <div className="tabular-nums" title={row.fillPrice}>
-          {formatDecimal(row.fillPrice)}
+        <div className="tabular-nums">
+          <span>{formatDecimal(row.fillPrice)}</span>{" "}
+          <span className="text-label text-app-muted">
+            <span title={swap.sold.address}>{shortAddress(swap.sold.address)}</span> per{" "}
+            <span title={swap.bought.address}>{shortAddress(swap.bought.address)}</span>
+          </span>
         </div>
-        <div className="text-label text-app-muted">sold per bought token</div>
+        <div className="text-label text-app-muted tabular-nums">Market {formatDecimal(marketRatio(row))}</div>
         {swap.executedSoldPriceUsd !== null && swap.executedBoughtPriceUsd !== null && (
           <div className="text-label text-app-faint tabular-nums">
             Executed USD {formatUsdPrice(swap.executedSoldPriceUsd)} / {formatUsdPrice(swap.executedBoughtPriceUsd)},
@@ -60,23 +67,24 @@ export function PricedCells({ row }: PricedCellsProps) {
       </td>
       <td className="px-3 py-2">
         <div className="flex flex-col gap-2">
-          <BenchmarkLine label="Sold token" benchmark={row.soldBenchmark} />
-          <BenchmarkLine label="Bought token" benchmark={row.boughtBenchmark} />
+          <BenchmarkLine label="Sold token" benchmark={row.soldBenchmark} swapTimestamp={swap.timestamp} />
+          <BenchmarkLine label="Bought token" benchmark={row.boughtBenchmark} swapTimestamp={swap.timestamp} />
         </div>
       </td>
       <td className="px-3 py-2">
-        <NetworkFee fee={row.networkFee} />
+        <NetworkFee fee={row.networkFee} swapTimestamp={swap.timestamp} />
       </td>
       <td className="px-3 py-2">
         <div className={`text-title tabular-nums ${costTextClass(row.totalCost)}`} title={row.totalCost}>
-          {formatUsd(row.totalCost, ROW_USD_PLACES)}
+          {formatUsd(row.totalCost, USD_PLACES)}
         </div>
         <div className="text-label text-app-muted tabular-nums" title={row.costBps}>
           {formatBps(row.costBps)}
         </div>
+        <ExactValues row={row} />
         <div className="text-label text-app-faint tabular-nums">
-          Sold worth {formatUsd(row.valueIn, ROW_USD_PLACES)}, bought worth {formatUsd(row.valueOut, ROW_USD_PLACES)},
-          price cost {formatUsd(row.priceCost, ROW_USD_PLACES)}
+          Sold worth {formatUsd(row.valueIn, USD_PLACES)}, bought worth {formatUsd(row.valueOut, USD_PLACES)}, price
+          cost {formatUsd(row.priceCost, USD_PLACES)}
         </div>
       </td>
       <ThinLiquidityCell thin={row.thinLiquidity} />

@@ -1,6 +1,6 @@
 import { formatBps, formatUsd } from "@/lib/money";
 import type { WalletReport } from "@/lib/report/ingest/report-schema";
-import { ROW_USD_PLACES } from "@/lib/report/view/display";
+import { USD_PLACES } from "@/lib/report/view/display";
 import { costTextClass } from "./cost-tone";
 import { StatTile } from "./stat-tile";
 
@@ -20,14 +20,14 @@ export function ReportSummary({ totals }: ReportSummaryProps) {
       <dl className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <StatTile
           label="Total cost"
-          value={formatUsd(overall.totalCost)}
-          hint={`Price cost ${formatUsd(overall.priceCost)} plus network fee ${formatUsd(overall.networkFee, ROW_USD_PLACES)}`}
+          value={formatUsd(overall.totalCost, USD_PLACES)}
+          hint={`Price cost ${formatUsd(overall.priceCost, USD_PLACES)} plus network fee ${formatUsd(overall.networkFee, USD_PLACES)}`}
           valueClassName={tone}
         />
         <StatTile
           label="Cost"
           value={formatBps(overall.costBps)}
-          hint={`Of ${formatUsd(overall.valueIn)} sold at the market price`}
+          hint={`Of ${formatUsd(overall.valueIn, USD_PLACES)} sold at the market price`}
           valueClassName={tone}
         />
         <StatTile label="Swaps priced" value={String(overall.swaps)} hint="In the totals below" />

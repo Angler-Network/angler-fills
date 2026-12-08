@@ -46,5 +46,7 @@ describe("formatters", () => {
     expect(formatUsdPrice("199.5")).toBe("$199.5");
     expect(formatPercent("0.02")).toBe("2%");
     expect(formatPercent("0.0123456")).toBe("1.23%");
+    expect(formatPercent("0.0099999")).toBe("0.999%");
+    expect(formatPercent("0.01")).toBe("1%");
   });
 });

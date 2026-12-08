@@ -60,21 +60,25 @@ export const SIGNIFICANT_DISPLAY_DIGITS = 6;
  * Plain notation with `significantDigits` significant digits and no trailing zeros. The integer part is never cut:
  * 123456789 stays 123456789. For amounts and prices that span many magnitudes; the exact string belongs in a tooltip.
  */
-export function formatDecimal(value: string | Decimal, significantDigits = SIGNIFICANT_DISPLAY_DIGITS): string {
+export function formatDecimal(
+  value: string | Decimal,
+  significantDigits = SIGNIFICANT_DISPLAY_DIGITS,
+  rounding: Decimal.Rounding = Money.ROUND_HALF_UP,
+): string {
   const decimal = typeof value === "string" ? parseDecimal(value) : value;
   if (decimal.isZero()) return "0";
   const places = Math.max(significantDigits - 1 - decimal.e, 0);
-  const fixed = decimal.toFixed(places, Money.ROUND_HALF_UP);
+  const fixed = decimal.toFixed(places, rounding);
   return places === 0 ? fixed : fixed.replace(/0+$/, "").replace(/\.$/, "");
 }
 
 const PERCENT_SCALE = 100;
 const PERCENT_SIGNIFICANT_DIGITS = 3;
 
-/** A share (0.02 is 2%) as a percent. */
+/** A share (0.02 is 2%) as a percent, rounded down: a share just under a threshold must not read as equal to it. */
 export function formatPercent(share: string | Decimal): string {
   const decimal = typeof share === "string" ? parseDecimal(share) : share;
-  return `${formatDecimal(decimal.times(PERCENT_SCALE), PERCENT_SIGNIFICANT_DIGITS)}%`;
+  return `${formatDecimal(decimal.times(PERCENT_SCALE), PERCENT_SIGNIFICANT_DIGITS, Money.ROUND_DOWN)}%`;
 }
 
 /** A USD price per token, which can be far below one cent, so it keeps significant digits instead of cents. */

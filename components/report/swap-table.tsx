@@ -32,7 +32,7 @@ export function SwapTable({ rows, mostExpensive }: SwapTableProps) {
         <p className="text-body text-app-muted">This wallet has no swaps in the window.</p>
       ) : (
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[72rem] text-left text-body">
+          <table aria-labelledby="swaps-title" className="w-full min-w-[72rem] text-left text-body">
             <thead>
               <tr className="text-label text-app-muted">
                 {HEADINGS.map((heading) => (

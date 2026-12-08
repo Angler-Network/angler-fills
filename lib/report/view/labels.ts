@@ -1,11 +1,18 @@
 import type { WalletReport } from "../ingest/report-schema";
+import { minuteStart } from "../market-price";
 import type { PricedRow, UnpricedRow } from "./row-types";
 
-export const RULE_LABELS: Record<PricedRow["soldBenchmark"]["rule"], string> = {
-  prev_close: "Previous minute close",
-  own_open: "Swap minute open",
-  nearest: "Nearest candle",
-};
+/** The rule that chose a benchmark. A nearest candle before the swap gives its close, one after it gives its open. */
+export function ruleLabel(benchmark: PricedRow["soldBenchmark"], swapTimestamp: number): string {
+  switch (benchmark.rule) {
+    case "prev_close":
+      return "Previous minute close";
+    case "own_open":
+      return "Swap minute open";
+    case "nearest":
+      return benchmark.candleTimestamp < minuteStart(swapTimestamp) ? "Nearest candle, close" : "Nearest candle, open";
+  }
+}
 
 export const MISSING_LABELS: Record<UnpricedRow["missing"][number], string> = {
   sold_token: "sold token",
