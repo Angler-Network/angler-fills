@@ -34,6 +34,8 @@ docker run --rm -p 3000:3000 angler-fills
 | `SOL_MINT`                     | no                        | yes      | `So11111111111111111111111111111111111111112`         |
 | `JUPITER_API_BASE_URL`         | no                        | yes      | `https://api.jup.ag/swap/v1`                          |
 | `JUPITER_API_KEY`              | yes                       | no       | empty (lower Jupiter rate limit)                      |
+| `ANGLER_API_BASE_URL`          | no                        | yes      | `https://api.angler.network`                          |
+| `ANGLER_API_KEY`               | yes                       | no       | empty (news is read from fixtures)                    |
 | `SWAP_QUOTE_MAX_AGE_SECONDS`   | no                        | yes      | `30`                                                  |
 | `DEFAULT_TOKEN_MINT`           | no                        | yes      | `JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN`         |
 | `THIN_LIQUIDITY_TRADE_SHARE`   | no                        | yes      | `0.01`                                                |

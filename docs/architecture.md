@@ -1,6 +1,6 @@
 # Architecture
 
-Angler Fills is one Next.js app. The browser never sees an API key: every Coingecko, Solana RPC and Jupiter call goes through a server route handler under `app/api/`.
+Angler Fills is one Next.js app. The browser never sees an API key: every Coingecko, Angler, Solana RPC and Jupiter call goes through a server route handler under `app/api/`.
 
 ## Stack
 
@@ -35,6 +35,7 @@ hooks/                  client data access (fetch our own /api routes)
 lib/
   config.ts             typed env, the only reader of process.env
   coingecko/            server client, zod schemas, one module per endpoint
+  angler/               server client for the Angler news API, zod schemas, fixture reader
   spot/                 spot screen contract shared by routes and hooks (zod schemas, URLs), chart data, formatting
   solana/               RPC client, transaction fee reader, wallet standard helpers
   jupiter/              quote and swap (server)
@@ -70,7 +71,9 @@ With `COINGECKO_API_KEY` the client calls `COINGECKO_PRO_BASE_URL` with the `x-c
 
 Solana RPC (`SOLANA_RPC_URL`): `getTransaction` for each swap, to read the network fee (`meta.fee`) and to confirm the token balance changes of the wallet.
 
-Jupiter Swap API v1 (`JUPITER_API_BASE_URL`, default `https://api.jup.ag/swap/v1`): `GET /quote` and `POST /swap` for the spot screen, through `app/api/swap/quote` and `app/api/swap/transaction`. It works without a key at a low rate limit; `JUPITER_API_KEY` is optional and raises it. No referral account, no platform fee. Max slippage Auto sends no `slippageBps`, so Jupiter's default of 50 bps applies and the card shows it; a fixed value is sent as `slippageBps`. The wallet signs and sends the transaction itself (`solana:signAndSendTransaction`). The browser's quote is not trusted: `/swap` accepts only an `ExactIn` quote whose slippage is in range and whose minimum received matches its output and slippage. A quote older than `SWAP_QUOTE_MAX_AGE_SECONDS` (counted on the client from when it arrived) cannot be signed, and one quote is sent once. Every call to Jupiter and the Solana RPC stops after `UPSTREAM_TIMEOUT_MS`. Jupiter's own error text reaches the browser only for a rejected quote request; a rate limit, a key problem or a server error becomes a fixed text.
+Angler news API (`ANGLER_API_BASE_URL`, default `https://api.angler.network`): see "News (phase 3b)" below.
+
+Jupiter Swap API v1 (`JUPITER_API_BASE_URL`, default `https://api.jup.ag/swap/v1`): `GET /quote` and `POST /swap` for the spot screen, through `app/api/swap/quote` and `app/api/swap/transaction`. It works without a key at a low rate limit; `JUPITER_API_KEY` is optional and raises it. No referral account, no platform fee. Max slippage Auto sends no `slippageBps`, so Jupiter's default of 50 bps applies and the card shows it; a fixed value is sent as `slippageBps`. The wallet signs and sends the transaction itself (`solana:signAndSendTransaction`). The browser's quote is not trusted: `/swap` accepts only an `ExactIn` quote whose slippage is in range and whose minimum received matches its output and slippage. A quote older than `SWAP_QUOTE_MAX_AGE_SECONDS` (counted on the client from when it arrived) cannot be signed, and one quote is sent once. Every call to Jupiter, Angler and the Solana RPC stops after `UPSTREAM_TIMEOUT_MS`. Jupiter's own error text reaches the browser only for a rejected quote request; a rate limit, a key problem or a server error becomes a fixed text.
 
 ## Demo mode
 
@@ -129,6 +132,16 @@ Both new routes read through the Coingecko server client, so demo mode reads fix
 - **Result.** Per trade: the news id, the entry and exit candle times and prices, `gross_return = exit / entry - 1`, `gross_usd = S x gross_return`, the estimate and the realised cost with every input (size, pool liquidity labeled as today's, the size and impact of each swap, fee lamports and SOL price), `net_usd = gross_usd - realised cost`, `net_return = net_usd / S`. Totals: trades taken, blocked, no price, skipped as late or overlapping, items below the importance, repeated ids, gross, cost and net PnL in USD, and the hit rate: taken trades with `net_usd > 0` over taken trades (null with none). Taken trades only are in the PnL and the hit rate. All in `decimal.js`.
 
 What the cost does not know: the liquidity at the time of the news (Coingecko gives only today's `reserve_in_usd`, so a pool that was deeper or thinner then is mispriced), the pool's LP fee, a route through several pools, priority fees, the slippage a fill would have had, and a pool whose liquidity is not split evenly. A backtest covers only the span that Coingecko's minute history reaches; news before it has no entry candle and is listed as "no price".
+
+## News (phase 3b)
+
+Headline Orders read crypto news from the Angler API next to the Coingecko prices. This part is the client only; the backtest and the pages that use it come later.
+
+- **Route.** `GET /v1/news?coin=<symbol>&from=<time>&to=<time>&limit=<n>` with `Authorization: Bearer <ANGLER_API_KEY>`, newest first by `published_at`. `lib/angler/news.ts` builds the request (`newsRequest`, `getNews`) and parses the page with a zod schema. It always sends `coin`, `from`, `to` and `limit` (at most 200), so the recorder and a demo-mode read build the same request. The coin feed route (`/v1/coins/{symbol}/feed`) is not used: it has no time filter and only the first 50 items.
+- **What an item gives us.** `id`, `title`, `importance_score` (0 to 100), `published_at`, `ingested_at`, `late`, and when present `source_id`, `url` (only http or https), `coins` (uppercase symbols; empty when Angler lists none) and `summary_short`. `ingested_at` is when Angler read the item; it is seconds after `published_at` for most items and hours after it for a `late` item. A backtest that asks what a trader could have known at a time must use `ingested_at`, and leave out `late` items, which never reached Angler's live channels. `sentiment` is not on this route, so the schema has no sentiment field.
+- **Empty and partial pages.** An empty page is a valid answer (a plan without coin entities gets one). `next_cursor` is absent on the last page; `getNews` returns one page and its `nextCursor`, and paging is left to the caller. A coin with many items fills the 200 of one page well before the window starts: on 8 December, `SOL` gave 200 items covering 4.7 of 29 days, `JUP` gave 63 items covering the whole window.
+- **Key and mode.** The key is read in `lib/config.ts` (`ANGLER_API_KEY`, optional) and sent only from the server. In demo mode (`DEMO_MODE=true` or no `COINGECKO_API_KEY`) the client reads `fixtures/angler/` and never calls Angler, with or without an Angler key. Outside demo mode a missing key fails with a `config` error. Failures are `AnglerError` with a kind (`http`, `rate_limit`, `timeout`, `network`, `schema`, `fixture`, `config`, `input`); the message holds the path and status, never the key, and a response that echoes the key is dropped.
+- **Fixtures.** `fixtures/angler/<path>.<hash>.json` uses the same `{ request, body }` envelope and file name function as the Coingecko fixtures. `pnpm fixtures:record` records one page per distinct demo-token symbol after the Coingecko data, for the 29 days before the run (`WALLET_WINDOW_DAYS`), and writes that window and the symbols into `manifest.json` (`news`, null when the run had no `ANGLER_API_KEY`). A demo-mode reader rebuilds the request from the manifest's window. The recorder stores each page cut to the fields the schema reads (`newsPageWireSchema`), so no article text (`content`, `translations`) is committed. A run without `ANGLER_API_KEY` records no news and removes `fixtures/angler/`, as for the Solana transactions of a keyless run.
 
 ## Rules that apply to every module
 

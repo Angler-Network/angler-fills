@@ -21,6 +21,9 @@ export const MIN_DEXES = 2;
 export const SPOT_TOKEN_COUNT = 5;
 export const SPOT_POOLS_PER_TOKEN = 3;
 
+/** The recorder reads the news of each demo token over the last WALLET_WINDOW_DAYS days. */
+export const NEWS_REQUEST_INTERVAL_MS = 500;
+
 export const REQUEST_INTERVAL_MS = 150;
 /** The keyless GeckoTerminal API allows about 30 calls a minute. */
 export const PUBLIC_REQUEST_INTERVAL_MS = 2500;

@@ -21,6 +21,7 @@ const env = {
   SOLANA_RPC_URL: "https://rpc.example.test",
   SOL_MINT: SOL,
   JUPITER_API_BASE_URL: "https://jup.example.test/swap/v1",
+  ANGLER_API_BASE_URL: "https://angler.example.test",
   JUPITER_API_KEY: "fake-key",
   DEFAULT_TOKEN_MINT: "DemoToken1111111111111111111111111111111111",
   SWAP_QUOTE_MAX_AGE_SECONDS: "30",

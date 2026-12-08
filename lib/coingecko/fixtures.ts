@@ -8,7 +8,7 @@ import { type CoingeckoRequest, fixtureName, requestKey } from "./request";
 
 export const COINGECKO_SUBDIR = "coingecko";
 
-const envelopeSchema = z.object({
+export const envelopeSchema = z.object({
   request: z.object({
     path: z.string(),
     query: z.record(z.string(), z.union([z.string(), z.number(), z.boolean()])).optional(),

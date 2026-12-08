@@ -31,6 +31,11 @@ export const manifestSchema = z.object({
   tokens: z.array(picked.extend({ address: z.string(), symbol: z.string() })),
   pools: z.array(picked.extend({ address: z.string(), name: z.string(), dex: z.string().nullable() })),
   swapTxHashes: z.array(z.string()),
+  /** The Angler news recorded for the demo tokens. Null when the run had no ANGLER_API_KEY. */
+  news: z
+    .object({ window: z.object({ from: z.iso.datetime(), to: z.iso.datetime() }), coins: z.array(z.string()) })
+    .nullable()
+    .default(null),
 });
 
 export type FixtureManifest = z.infer<typeof manifestSchema>;
