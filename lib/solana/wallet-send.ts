@@ -6,14 +6,18 @@ import {
   type SolanaSignTransactionFeature,
 } from "@solana/wallet-standard-features";
 import type { Wallet, WalletAccount } from "@wallet-standard/base";
+import { signatureOfTransaction } from "./signature";
 import { SOLANA_CHAIN } from "./tokens";
 
 // Jupiter returns version 0 transactions (address lookup tables), which a legacy-only wallet cannot sign.
 const REQUIRED_TRANSACTION_VERSION = 0;
 const SEND_COMMITMENT = "confirmed";
 
-/** Sends the bytes a wallet signed through our own server and returns the signature. */
-export type Relay = (signedTransactionBase64: string) => Promise<string>;
+/**
+ * Sends the bytes a wallet signed through our own server and returns the signature. It gets the signature of those bytes
+ * too: the page holds them, so it can name the transaction whatever the server's answer turns out to be.
+ */
+export type Relay = (signedTransactionBase64: string, signature: string) => Promise<string>;
 
 type SendFeatureName = typeof SolanaSignTransaction | typeof SolanaSignAndSendTransaction;
 
@@ -68,7 +72,13 @@ export async function signAndSendSwap({
     const feature = (wallet.features as SolanaSignTransactionFeature)[SolanaSignTransaction];
     const [output] = await feature.signTransaction({ account, chain: SOLANA_CHAIN, transaction });
     if (!output) throw new Error("The wallet returned no signed transaction.");
-    return relay(getBase64Decoder().decode(output.signedTransaction));
+    let signature: string;
+    try {
+      signature = signatureOfTransaction(output.signedTransaction);
+    } catch {
+      throw new Error("The wallet returned a transaction it did not sign.");
+    }
+    return relay(getBase64Decoder().decode(output.signedTransaction), signature);
   }
   if (path === "signAndSendTransaction") {
     const feature = (wallet.features as SolanaSignAndSendTransactionFeature)[SolanaSignAndSendTransaction];

@@ -9,6 +9,7 @@ import { transactionRequestSchema } from "@/lib/jupiter/requests";
 import { rpcCall } from "@/lib/solana/rpc";
 import { shortAddress, USDC } from "@/lib/solana/tokens";
 import { defaultPool } from "@/lib/spot/pools";
+import { topLevelPrograms, unlistedPrograms } from "@/lib/swap/programs";
 import { simulateSwap } from "@/lib/swap/simulate";
 
 // Run with `COINGECKO_API_KEY=... pnpm simulate:swap [token mint] [size in USDC]`. It proves the swap of an armed rule
@@ -120,11 +121,16 @@ async function main(): Promise<void> {
   console.log(
     `Compute budget: limit ${budget.limit ?? "missing"} units, price ${budget.microLamportsPerUnit ?? "missing"} micro-lamports per unit`,
   );
+  const programs = topLevelPrograms(new Uint8Array(getBase64Encoder().encode(transaction))) ?? [];
+  const unlisted = unlistedPrograms(programs, config.swap.allowedPrograms);
+  console.log(
+    `Programs: ${[...new Set(programs)].map(shortAddress).join(", ")}; not on SWAP_ALLOWED_PROGRAMS: ${unlisted.length === 0 ? "none" : unlisted.join(", ")}`,
+  );
   liveCalls.rpc += 1;
   const result = await simulateSwap(transaction, config);
   console.log(`Simulation: ${result.ok ? "err=null" : `err, ${result.reason}`}`);
   console.log(`Live calls: ${JSON.stringify(liveCalls)}`);
-  if (!result.ok) process.exitCode = 1;
+  if (!result.ok || unlisted.length > 0) process.exitCode = 1;
 }
 
 main().catch((error: unknown) => {

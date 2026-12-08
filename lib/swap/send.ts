@@ -1,9 +1,12 @@
 import "server-only";
 import { setTimeout as sleep } from "node:timers/promises";
-import { getBase64Encoder, getSignatureFromTransaction, getTransactionDecoder } from "@solana/kit";
+import { getBase64Encoder } from "@solana/kit";
 import { z } from "zod";
 import type { AppConfig } from "@/lib/config";
 import { RpcError, rpcCall } from "@/lib/solana/rpc";
+import { signatureOfTransaction } from "@/lib/solana/signature";
+import { topLevelPrograms, unlistedPrograms } from "./programs";
+import { PREFLIGHT_COMMITMENT } from "./simulate";
 import { describeTransactionError, transactionErrorSchema } from "./transaction-error";
 
 type SendConfig = Pick<AppConfig, "solanaRpcUrl" | "upstreamTimeoutMs" | "swap">;
@@ -19,12 +22,16 @@ export class SwapSendError extends Error {
   }
 }
 
+const UNREADABLE = "The signed transaction could not be read, or it carries no signature.";
+const NOT_A_SWAP = "This app sends swaps only. The transaction calls a program that is not part of one.";
 const UNCERTAIN =
-  "The network did not answer in time, so it is not known whether the swap was sent. Check the signature before you try again.";
+  "The network did not answer clearly, so the swap may have been sent. Check the signature before you try again.";
 const NOT_CONFIRMED =
   "The swap was sent but is not confirmed yet. It may still land. Check the signature before you try again.";
+const EXPIRED = "The swap expired before it landed. It was not executed, so it is safe to try again with a new quote.";
 
 const PREFLIGHT_FAILED = -32002;
+const MS_PER_SECOND = 1000;
 const RANK = { processed: 0, confirmed: 1, finalized: 2 } as const;
 
 const preflightDataSchema = z.object({
@@ -43,66 +50,114 @@ const statusSchema = z.object({
   ),
 });
 
-/** The first signature of the signed transaction: the fee payer's, and the id the explorer knows it by. */
-function signatureOf(signedBase64: string): string {
-  try {
-    return getSignatureFromTransaction(getTransactionDecoder().decode(getBase64Encoder().encode(signedBase64)));
-  } catch {
-    throw new SwapSendError("The signed transaction could not be read, or it carries no signature.", 400);
-  }
+type Status = z.infer<typeof statusSchema>["value"][number];
+
+/** The config with the timeout of one call cut to what is left of the deadline, so no wait runs past it. */
+function within(config: SendConfig, deadline: number): SendConfig {
+  return { ...config, upstreamTimeoutMs: Math.max(1, Math.min(config.upstreamTimeoutMs, deadline - Date.now())) };
 }
 
+/** The signature of the signed bytes, once they are a transaction of a swap: nothing else is sent. */
+function checkedSignature(signedBase64: string, config: SendConfig): string {
+  const bytes = new Uint8Array(getBase64Encoder().encode(signedBase64));
+  let signature: string;
+  let programs: string[] | null;
+  try {
+    signature = signatureOfTransaction(bytes);
+    programs = topLevelPrograms(bytes);
+  } catch {
+    throw new SwapSendError(UNREADABLE, 400);
+  }
+  if (programs === null || unlistedPrograms(programs, config.swap.allowedPrograms).length > 0) {
+    throw new SwapSendError(NOT_A_SWAP, 400);
+  }
+  return signature;
+}
+
+/**
+ * Only a failed preflight proves the transaction was not forwarded. Any other failure (an HTTP error, a timeout, an
+ * answer with no code) can come after the node took it, so it is the uncertain outcome and never "not sent".
+ */
 async function broadcast(signedBase64: string, signature: string, config: SendConfig): Promise<void> {
   try {
     await rpcCall(
       "sendTransaction",
-      [signedBase64, { encoding: "base64", skipPreflight: false, preflightCommitment: config.swap.commitment }],
+      [signedBase64, { encoding: "base64", skipPreflight: false, preflightCommitment: PREFLIGHT_COMMITMENT }],
       z.string(),
       config,
     );
   } catch (error) {
-    if (!(error instanceof RpcError)) throw new SwapSendError(UNCERTAIN, 504, signature);
-    const preflight = error.code === PREFLIGHT_FAILED ? preflightDataSchema.safeParse(error.data) : undefined;
+    const preflight =
+      error instanceof RpcError && error.code === PREFLIGHT_FAILED
+        ? preflightDataSchema.safeParse(error.data)
+        : undefined;
     if (preflight?.success) {
       const reason = describeTransactionError(preflight.data.err, preflight.data.logs ?? null);
       throw new SwapSendError(`${reason} The transaction was not sent.`, 422, signature);
     }
-    throw new SwapSendError("The network did not accept the transaction. It was not sent.", 502, signature);
+    throw new SwapSendError(UNCERTAIN, error instanceof RpcError ? 502 : 504, signature);
   }
 }
 
-async function readStatus(signature: string, config: SendConfig) {
-  const { value } = await rpcCall("getSignatureStatuses", [[signature]], statusSchema, config).catch(() => ({
-    value: [],
-  }));
-  return value[0] ?? null;
+/** The status of the signature: null when the network has not seen it, undefined when the RPC could not say. */
+async function readStatus(signature: string, config: SendConfig): Promise<Status | undefined> {
+  try {
+    const { value } = await rpcCall("getSignatureStatuses", [[signature]], statusSchema, config);
+    return value[0] ?? null;
+  } catch {
+    return undefined;
+  }
 }
 
-async function confirm(signature: string, config: SendConfig): Promise<void> {
-  const deadline = Date.now() + config.swap.confirm.timeoutSeconds * 1000;
+async function chainPassed(lastValidBlockHeight: number, config: SendConfig): Promise<boolean> {
+  try {
+    const height = await rpcCall("getBlockHeight", [{ commitment: PREFLIGHT_COMMITMENT }], z.number(), config);
+    return height > lastValidBlockHeight;
+  } catch {
+    return false;
+  }
+}
+
+/** True once the swap reached the commitment. A swap that failed on the network throws. */
+function reached(status: Status | null | undefined, signature: string, config: SendConfig): boolean {
+  if (status?.err) {
+    const reason = describeTransactionError(status.err, null);
+    throw new SwapSendError(`${reason} The swap failed on the network.`, 422, signature);
+  }
+  return status?.confirmationStatus != null && RANK[status.confirmationStatus] >= RANK[config.swap.commitment];
+}
+
+async function confirm(signature: string, lastValidBlockHeight: number, deadline: number, config: SendConfig) {
   for (;;) {
-    const status = await readStatus(signature, config);
-    if (status?.err) {
-      throw new SwapSendError(
-        `${describeTransactionError(status.err, null)} The swap failed on the network.`,
-        422,
-        signature,
-      );
+    const status = await readStatus(signature, within(config, deadline));
+    if (reached(status, signature, config)) return;
+    if (status === null && (await chainPassed(lastValidBlockHeight, within(config, deadline)))) {
+      // The last block the transaction could land in has passed. One more read closes the race with its landing.
+      const last = await readStatus(signature, within(config, deadline));
+      if (reached(last, signature, config)) return;
+      if (last === null) throw new SwapSendError(EXPIRED, 422, signature);
     }
-    if (status?.confirmationStatus && RANK[status.confirmationStatus] >= RANK[config.swap.commitment]) return;
-    if (Date.now() >= deadline) throw new SwapSendError(NOT_CONFIRMED, 504, signature);
-    await sleep(config.swap.confirm.pollMs);
+    const left = deadline - Date.now();
+    if (left <= 0) throw new SwapSendError(NOT_CONFIRMED, 504, signature);
+    await sleep(Math.min(config.swap.confirm.pollMs, left));
   }
 }
 
 /**
  * Sends the transaction the wallet signed, byte for byte, through our RPC with the preflight on, and waits until it
- * reaches the configured commitment. Returns the signature. Phantom may add instructions of its own before it signs, so the
- * bytes are not compared with the ones we built.
+ * reaches the configured commitment, for at most `SWAP_CONFIRM_TIMEOUT_SECONDS` in all. Returns the signature. Phantom
+ * may add instructions of its own before it signs (Lighthouse), so the bytes are not compared with the ones we built;
+ * the programs they call must still all be on the list. `lastValidBlockHeight` is the build's: past it the swap can no
+ * longer land.
  */
-export async function sendSignedSwap(signedBase64: string, config: SendConfig): Promise<string> {
-  const signature = signatureOf(signedBase64);
-  await broadcast(signedBase64, signature, config);
-  await confirm(signature, config);
+export async function sendSignedSwap(
+  signedBase64: string,
+  lastValidBlockHeight: number,
+  config: SendConfig,
+): Promise<string> {
+  const deadline = Date.now() + config.swap.confirm.timeoutSeconds * MS_PER_SECOND;
+  const signature = checkedSignature(signedBase64, config);
+  await broadcast(signedBase64, signature, within(config, deadline));
+  await confirm(signature, lastValidBlockHeight, deadline, config);
   return signature;
 }

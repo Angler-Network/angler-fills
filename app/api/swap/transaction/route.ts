@@ -18,9 +18,10 @@ export async function POST(request: NextRequest) {
   if (!parsed.success) return json({ error: "Invalid swap request." }, 400);
   try {
     const swap = await fetchSwapTransaction(parsed.data.quote, parsed.data.userPublicKey);
-    const simulation = await simulateSwap(swap.transaction, getConfig());
+    const config = getConfig();
+    const simulation = await simulateSwap(swap.transaction, config);
     if (!simulation.ok) return json({ error: `${simulation.reason} Nothing was signed.` }, 422);
-    return json(swap);
+    return json({ ...swap, sendTimeoutSeconds: config.swap.confirm.clientWaitSeconds });
   } catch (error) {
     return swapErrorResponse(error);
   }

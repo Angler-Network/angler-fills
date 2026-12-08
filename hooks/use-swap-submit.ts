@@ -15,9 +15,15 @@ export type SubmitState =
 
 const QUOTE_EXPIRED = "The quote expired before the wallet could be asked. Nothing was signed.";
 
-const transactionResponseSchema = z.object({ transaction: z.string().min(1) });
+const transactionResponseSchema = z.object({
+  transaction: z.string().min(1),
+  lastValidBlockHeight: z.number().int().nonnegative(),
+  sendTimeoutSeconds: z.number().positive(),
+});
 
-async function requestTransaction(quote: JupiterQuote, userPublicKey: string): Promise<string> {
+type BuiltSwap = z.infer<typeof transactionResponseSchema>;
+
+async function requestTransaction(quote: JupiterQuote, userPublicKey: string): Promise<BuiltSwap> {
   const response = await fetch("/api/swap/transaction", {
     method: "POST",
     headers: { "content-type": "application/json" },
@@ -25,7 +31,7 @@ async function requestTransaction(quote: JupiterQuote, userPublicKey: string): P
   });
   const parsed = transactionResponseSchema.safeParse(await readApiJson(response, "Could not build the swap."));
   if (!parsed.success) throw new Error("The swap came back in a format this app does not understand.");
-  return parsed.data.transaction;
+  return parsed.data;
 }
 
 /**
@@ -51,9 +57,16 @@ export function useSwapSubmit() {
       const mine = attempt.current;
       setState({ status: "signing" });
       try {
-        const transaction = await requestTransaction(quote, address);
+        const built = await requestTransaction(quote, address);
         if (validUntil !== undefined && Date.now() >= validUntil) throw new Error(QUOTE_EXPIRED);
-        const signature = await sendSwap(transaction, relaySwap);
+        const signature = await sendSwap(built.transaction, (signedTransactionBase64, signed) =>
+          relaySwap({
+            signedTransactionBase64,
+            signature: signed,
+            lastValidBlockHeight: built.lastValidBlockHeight,
+            waitSeconds: built.sendTimeoutSeconds,
+          }),
+        );
         if (attempt.current !== mine) return false;
         setState({ status: "sent", signature });
         return true;

@@ -1,6 +1,6 @@
-import { isAddress } from "@solana/kit";
 import "server-only";
 import { z } from "zod";
+import { addressList, solanaAddress } from "@/lib/address-list";
 import { MAX_WINDOW_GAP_MINUTES, OHLCV_MAX_LIMIT } from "@/lib/coingecko/ohlcv";
 import { ruleSchema } from "@/lib/headline/rule";
 import { rateLimitEnvShape, rateLimitSettings } from "@/lib/rate-limit/env";
@@ -20,18 +20,6 @@ const optionalSecret = z
   .transform((value) => (value && value.trim() !== "" ? value.trim() : undefined));
 
 const httpsUrl = z.url({ protocol: /^https$/ });
-
-const solanaAddress = z.string().refine((value): boolean => isAddress(value), "a Solana address");
-
-const addressList = z
-  .string()
-  .transform((value) =>
-    value
-      .split(",")
-      .map((item) => item.trim())
-      .filter((item) => item !== ""),
-  )
-  .pipe(z.array(solanaAddress).min(1));
 
 /** Upper bounds: a typo in the env must not turn one report into thousands of Coingecko calls. */
 const MAX_REPORT_TRADES = 2000;

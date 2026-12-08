@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import quoteExample from "@/lib/jupiter/quote.example.json";
 import { sampleAddress } from "@/lib/test/solana-samples";
 import { SOL, USDC } from "./support/addresses";
@@ -111,6 +111,7 @@ describe("POST /api/swap/transaction", () => {
       body: {
         transaction: SWAP_TRANSACTION.swapTransaction,
         lastValidBlockHeight: SWAP_TRANSACTION.lastValidBlockHeight,
+        sendTimeoutSeconds: 65,
       },
     });
     const sent: Record<string, unknown> = JSON.parse(calls[0]?.body ?? "{}");
@@ -146,7 +147,8 @@ describe("POST /api/swap/transaction", () => {
     expect(calls).toEqual([]);
   });
 
-  it("simulates the exact bytes it hands back, without checking a signature nobody gave yet", async () => {
+  it("simulates the exact bytes it hands back, at confirmed whatever level a sent swap must reach, without checking a signature nobody gave yet", async () => {
+    vi.stubEnv("SOLANA_COMMITMENT", "finalized");
     const { calls } = installUpstreams({ [HOSTS.jupiter]: jupiter(), [HOSTS.solanaRpc]: RUNS });
     await (await loadRoute("swap/transaction")).POST(postRequest(TRANSACTION_PATH, body));
 

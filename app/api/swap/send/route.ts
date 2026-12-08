@@ -12,7 +12,7 @@ export async function POST(request: NextRequest) {
   const parsed = sendRequestSchema.safeParse(body);
   if (!parsed.success) return json({ error: "Invalid send request." }, 400);
   try {
-    const signature = await sendSignedSwap(parsed.data.transaction, getConfig());
+    const signature = await sendSignedSwap(parsed.data.transaction, parsed.data.lastValidBlockHeight, getConfig());
     return json({ signature });
   } catch (error) {
     return sendErrorResponse(error);

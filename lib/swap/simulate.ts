@@ -12,6 +12,12 @@ const simulationSchema = z.object({
   }),
 });
 
+/**
+ * The commitment of the simulation and of the preflight, whatever level a swap must reach to count as confirmed: a wallet
+ * funded seconds ago is at `confirmed` before it is at `finalized`, and must not be refused for it.
+ */
+export const PREFLIGHT_COMMITMENT = "confirmed";
+
 export type Simulation = { ok: true } | { ok: false; reason: string };
 
 /**
@@ -20,13 +26,13 @@ export type Simulation = { ok: true } | { ok: false; reason: string };
  */
 export async function simulateSwap(
   transactionBase64: string,
-  config: Pick<AppConfig, "solanaRpcUrl" | "upstreamTimeoutMs" | "swap">,
+  config: Pick<AppConfig, "solanaRpcUrl" | "upstreamTimeoutMs">,
 ): Promise<Simulation> {
   const { value } = await rpcCall(
     "simulateTransaction",
     [
       transactionBase64,
-      { encoding: "base64", sigVerify: false, replaceRecentBlockhash: true, commitment: config.swap.commitment },
+      { encoding: "base64", sigVerify: false, replaceRecentBlockhash: true, commitment: PREFLIGHT_COMMITMENT },
     ],
     simulationSchema,
     config,
