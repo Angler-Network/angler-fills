@@ -1,8 +1,10 @@
 # Angler Fills
 
-See what your Solana swaps really cost you.
+Trade the headline, not the candle.
 
-Angler Fills is a Solana spot trading screen with an execution-quality report. Connect a wallet and see every swap's fill price against the market price at that minute, the hidden cost of slippage and fees, and where you traded into thin liquidity.
+**Headline Orders** (in progress) are orders whose trigger is a news event, not a price. Write a rule (token, news importance, direction, size, holding time, maximum cost) and backtest it on past news against Coingecko minute candles, with an estimated cost for each trade. Then arm it: while the page is open, a matching story makes the app prepare the swap, and your wallet signs. A cost guard blocks the trade when the market is too thin for your limit.
+
+Built and working today: a Solana spot screen, a pre-trade cost check on every swap, and an execution-quality report that shows how your fills went. The "Features" list below names only what is built; Headline Orders joins it as each part lands.
 
 > Built for the [Long Tail hackathon](https://superteam.fun/earn/hackathon/long-tail) (Coingecko API x Superteam), Trading & Financial Markets track. Work in progress.
 
@@ -26,6 +28,8 @@ Reused from Angler Terminal (our private trading app):
 
 - Wallet connect and swap card: the Wallet Standard connection logic (`hooks/use-solana-wallet.tsx`, from `solana-wallet-provider.tsx`) and the Max slippage control and swap card layout (`components/swap/`, from `swap-card.tsx`), rewritten on Jupiter Swap API v1 with decimal base-unit math. No other chains, venues, fees, referral or points code.
 - Design tokens: the colors of its "deepnavy" theme, the radius and type scale, and the Sora font files (SIL OFL 1.1), in `app/globals.css` and `public/fonts/`.
+
+Used as a service, not as code: the Angler API, our hosted news API (built before 1 December 2026). This repository only calls it from server routes for news items with importance, coins, sentiment and ingest time. No Angler API code is in this repository. The demo fixtures hold a small set of its news items, recorded by the fixture script.
 
 Built from 8 December 2026 for the hackathon:
 
