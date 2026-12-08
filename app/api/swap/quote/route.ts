@@ -1,6 +1,7 @@
 import type { NextRequest } from "next/server";
 import { fetchQuote } from "@/lib/jupiter/client";
-import { errorResponse, json } from "@/lib/jupiter/http";
+import { json } from "@/lib/api/json";
+import { errorResponse } from "@/lib/jupiter/http";
 import { quoteRequestSchema } from "@/lib/jupiter/requests";
 
 export const dynamic = "force-dynamic";

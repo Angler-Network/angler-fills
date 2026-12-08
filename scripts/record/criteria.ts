@@ -20,8 +20,9 @@ export const MIN_DEXES = 2;
 
 export const SPOT_TOKEN_COUNT = 5;
 export const SPOT_POOLS_PER_TOKEN = 3;
-export const SPOT_CANDLE_TIMEFRAMES = ["hour", "day"] as const;
 
 export const REQUEST_INTERVAL_MS = 150;
+/** The keyless GeckoTerminal API allows about 30 calls a minute. */
+export const PUBLIC_REQUEST_INTERVAL_MS = 2500;
 export const RATE_LIMIT_RETRIES = 3;
 export const RATE_LIMIT_WAIT_MS = 10_000;

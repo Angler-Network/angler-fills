@@ -24,4 +24,6 @@ export function poolPickedBy(rank: number): string {
   return `Rank ${rank} of the network's pools by ${POOL_RANK_SORT} with at least ${MIN_POOL_LIQUIDITY_USD} USD of liquidity.`;
 }
 
-export const SPOT_TOKEN_PICKED_BY = "Base token of a top pool, used for the spot screen.";
+export const SPOT_TOKEN_PICKED_BY =
+  "Base token of a top pool that Coingecko links to a listed coin (coingecko_coin_id), used for the spot screen.";
+export const SPOT_DEFAULT_TOKEN_PICKED_BY = "The token the spot screen opens with (DEFAULT_TOKEN_MINT).";

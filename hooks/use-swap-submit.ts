@@ -3,7 +3,7 @@
 import { useCallback, useRef, useState } from "react";
 import { z } from "zod";
 import type { JupiterQuote } from "@/lib/jupiter/schema";
-import { readApiJson } from "@/lib/swap/api-response";
+import { readApiJson } from "@/lib/api/read-json";
 import { useSolanaWallet } from "./use-solana-wallet";
 
 export type SubmitState =

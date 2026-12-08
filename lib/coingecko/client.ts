@@ -3,7 +3,7 @@ import { z } from "zod";
 import { type AppConfig, getConfig } from "@/lib/config";
 import { CoingeckoError } from "./errors";
 import { readFixture } from "./fixtures";
-import { type CoingeckoRequest, requestUrl } from "./request";
+import { type CoingeckoRequest, publicRequestUrl, requestUrl } from "./request";
 
 const API_KEY_HEADER = "x-cg-pro-api-key";
 const HTTP_TOO_MANY_REQUESTS = 429;
@@ -14,7 +14,7 @@ function redact(text: string, secret: string | undefined): string {
   return secret ? text.split(secret).join("[redacted]") : text;
 }
 
-async function describeFailure(response: Response, apiKey: string): Promise<string> {
+async function describeFailure(response: Response, apiKey: string | undefined): Promise<string> {
   const parsed = apiErrorSchema.safeParse(await response.json().catch(() => undefined));
   return redact(parsed.success ? parsed.data.status.error_message : response.statusText, apiKey);
 }
@@ -25,11 +25,27 @@ export async function fetchLive(request: CoingeckoRequest, config: AppConfig): P
   if (apiKey === undefined) {
     throw new CoingeckoError("config", request.path, "COINGECKO_API_KEY is not set");
   }
+  return fetchJson(request, requestUrl(config.coingecko.proBaseUrl, request), config, apiKey);
+}
+
+/** The keyless GeckoTerminal API, same payloads as the pro onchain endpoints. Only the fixture recorder calls it. */
+export function fetchPublic(request: CoingeckoRequest, config: AppConfig): Promise<unknown> {
+  return fetchJson(request, publicRequestUrl(config.coingecko.publicBaseUrl, request), config, undefined);
+}
+
+async function fetchJson(
+  request: CoingeckoRequest,
+  url: string,
+  config: AppConfig,
+  apiKey: string | undefined,
+): Promise<unknown> {
   const timeoutMs = config.coingecko.timeoutMs;
+  const headers: Record<string, string> = { accept: "application/json" };
+  if (apiKey !== undefined) headers[API_KEY_HEADER] = apiKey;
   let response: Response;
   try {
-    response = await fetch(requestUrl(config.coingecko.proBaseUrl, request), {
-      headers: { [API_KEY_HEADER]: apiKey, accept: "application/json" },
+    response = await fetch(url, {
+      headers,
       next: { revalidate: config.coingecko.cacheSeconds },
       signal: AbortSignal.timeout(timeoutMs),
     });
@@ -53,7 +69,7 @@ function transportFailure(request: CoingeckoRequest, error: unknown, timeoutMs: 
 async function redactedJson(
   response: Response,
   request: CoingeckoRequest,
-  apiKey: string,
+  apiKey: string | undefined,
   timeoutMs: number,
 ): Promise<unknown> {
   let text: string;
@@ -62,7 +78,7 @@ async function redactedJson(
   } catch (error) {
     throw transportFailure(request, error, timeoutMs);
   }
-  if (text.includes(apiKey)) {
+  if (apiKey !== undefined && text.includes(apiKey)) {
     throw new CoingeckoError("http", request.path, "the response echoed the API key and was dropped", response.status);
   }
   try {

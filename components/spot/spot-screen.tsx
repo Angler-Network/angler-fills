@@ -1,0 +1,90 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { SwapCard } from "@/components/swap/swap-card";
+import { usePoolCandles } from "@/hooks/use-pool-candles";
+import { useTokenPools } from "@/hooks/use-token-pools";
+import { useTokenSearch } from "@/hooks/use-token-search";
+import type { OhlcvTimeframe } from "@/lib/coingecko/ohlcv";
+import type { PoolView } from "@/lib/spot/api";
+import { DEFAULT_TIMEFRAME } from "@/lib/spot/intervals";
+import { poolHasToken, selectPool, tokenSide, tokenSymbol } from "@/lib/spot/pools";
+import type { SwapToken } from "@/lib/solana/tokens";
+import { ChartPanel } from "./chart-panel";
+import { PoolsPanel } from "./pools-panel";
+import { TokenSearch } from "./token-search";
+
+type SpotScreenProps = {
+  /** The token on screen, from the URL. The page remounts this component when it changes. */
+  token: SwapToken;
+  /** The pool named in the URL, shown first when the token has it. */
+  initialPoolAddress: string | undefined;
+  sellTokens: readonly SwapToken[];
+  demoMode: boolean;
+  quoteMaxAgeSeconds: number;
+};
+
+/** The spot screen: search, the token's pools, one pool's candles and the swap card. */
+export function SpotScreen({ token, initialPoolAddress, sellTokens, demoMode, quoteMaxAgeSeconds }: SpotScreenProps) {
+  const router = useRouter();
+  const search = useTokenSearch();
+  const pools = useTokenPools(token.mint);
+  const [pickedPool, setPickedPool] = useState<PoolView>();
+  const [timeframe, setTimeframe] = useState<OhlcvTimeframe>(DEFAULT_TIMEFRAME);
+
+  const poolList = pools.status === "ready" ? pools.data : [];
+  const { pool, notice } = selectPool(poolList, pickedPool, initialPoolAddress);
+  const candles = usePoolCandles({
+    poolAddress: pool?.address,
+    timeframe,
+    side: pool ? tokenSide(pool, token.mint) : "base",
+  });
+  const symbol = tokenSymbol(poolList, token.mint) ?? token.symbol;
+
+  function openFromSearch(result: PoolView) {
+    search.setText("");
+    // A pool of this token is charted even when the list did not load it. Another token's pool opens that token.
+    if (poolHasToken(result, token.mint)) {
+      setPickedPool(result);
+      return;
+    }
+    router.push(`/?${new URLSearchParams({ token: result.baseToken.address, pool: result.address })}`);
+  }
+
+  return (
+    <div className="flex flex-col gap-4">
+      <TokenSearch
+        text={search.text}
+        onTextChange={search.setText}
+        results={search.results}
+        onSelect={openFromSearch}
+      />
+      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_24rem]">
+        <div className="flex min-w-0 flex-col gap-4">
+          <ChartPanel
+            pool={pool}
+            pools={pools}
+            token={{ mint: token.mint, symbol }}
+            notice={notice}
+            timeframe={timeframe}
+            onTimeframeChange={setTimeframe}
+            candles={candles}
+          />
+          <PoolsPanel
+            pools={pools}
+            selectedAddress={pool?.address}
+            tokenAddress={token.mint}
+            onSelect={setPickedPool}
+          />
+        </div>
+        <SwapCard
+          buyToken={{ ...token, symbol }}
+          sellTokens={sellTokens}
+          demoMode={demoMode}
+          quoteMaxAgeSeconds={quoteMaxAgeSeconds}
+        />
+      </div>
+    </div>
+  );
+}

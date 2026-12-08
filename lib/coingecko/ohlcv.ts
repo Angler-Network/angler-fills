@@ -6,7 +6,10 @@ export const OHLCV_MAX_LIMIT = 1000;
 /** Largest gap for which a window of `2 x gap + 1` minute candles fits in one OHLCV call. */
 export const MAX_WINDOW_GAP_MINUTES = Math.floor((OHLCV_MAX_LIMIT - 1) / 2);
 
-export type OhlcvTimeframe = "minute" | "hour" | "day";
+/** The documented OHLCV timeframes. The type, the zod enum and the chart buttons all derive from this one tuple. */
+export const OHLCV_TIMEFRAMES = ["minute", "hour", "day"] as const;
+
+export type OhlcvTimeframe = (typeof OHLCV_TIMEFRAMES)[number];
 
 export type Candle = {
   /** Unix seconds of the candle start. */

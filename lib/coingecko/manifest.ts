@@ -9,16 +9,24 @@ export const MANIFEST_FILE = "manifest.json";
 
 const picked = z.object({ pickedBy: z.string() });
 
+/** Where a recorded part came from: the pro API with a key, or the keyless GeckoTerminal API. */
+export const RECORDING_SOURCES = ["coingecko-pro", "geckoterminal-public"] as const;
+export type RecordingSource = (typeof RECORDING_SOURCES)[number];
+
 export const manifestSchema = z.object({
   recordedAt: z.iso.datetime(),
   network: z.string(),
-  wallet: picked.extend({
-    address: z.string(),
-    window: z.object({ from: z.string(), to: z.string() }),
-    swaps: z.number().int(),
-    tokens: z.number().int(),
-    dexes: z.number().int(),
-  }),
+  /** Which API recorded each part. `report` (wallet swaps, candles, transactions) is null when it was not recorded. */
+  sources: z.object({ spot: z.enum(RECORDING_SOURCES), report: z.enum(RECORDING_SOURCES).nullable() }),
+  wallet: picked
+    .extend({
+      address: z.string(),
+      window: z.object({ from: z.string(), to: z.string() }),
+      swaps: z.number().int(),
+      tokens: z.number().int(),
+      dexes: z.number().int(),
+    })
+    .nullable(),
   tokens: z.array(picked.extend({ address: z.string(), symbol: z.string() })),
   pools: z.array(picked.extend({ address: z.string(), name: z.string(), dex: z.string().nullable() })),
   swapTxHashes: z.array(z.string()),
@@ -31,7 +39,13 @@ export async function readManifest(fixturesDir = FIXTURES_DIR): Promise<FixtureM
   return manifestSchema.parse(JSON.parse(text));
 }
 
+export const NO_RECORDED_WALLET =
+  "The fixtures hold no demo wallet. Set DEMO_WALLET_ADDRESS or run pnpm fixtures:record with COINGECKO_API_KEY.";
+
 /** DEMO_WALLET_ADDRESS wins; when it is empty the demo opens the wallet the recorder picked. */
 export async function resolveDemoWallet(config: AppConfig, fixturesDir = FIXTURES_DIR): Promise<string> {
-  return config.demoWalletAddress ?? (await readManifest(fixturesDir)).wallet.address;
+  if (config.demoWalletAddress !== undefined) return config.demoWalletAddress;
+  const wallet = (await readManifest(fixturesDir)).wallet;
+  if (wallet === null) throw new Error(NO_RECORDED_WALLET);
+  return wallet.address;
 }

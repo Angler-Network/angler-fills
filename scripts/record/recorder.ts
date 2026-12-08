@@ -1,10 +1,11 @@
 import type { z } from "zod";
-import { fetchLive, parseResponse } from "@/lib/coingecko/client";
+import { fetchLive, fetchPublic, parseResponse } from "@/lib/coingecko/client";
 import { CoingeckoError } from "@/lib/coingecko/errors";
 import { writeFixture } from "@/lib/coingecko/fixtures";
+import type { RecordingSource } from "@/lib/coingecko/manifest";
 import { type CoingeckoRequest, requestKey } from "@/lib/coingecko/request";
 import type { AppConfig } from "@/lib/config";
-import { REQUEST_INTERVAL_MS } from "./criteria";
+import { PUBLIC_REQUEST_INTERVAL_MS, REQUEST_INTERVAL_MS } from "./criteria";
 import { retryOnRateLimit, sleep } from "./retry";
 
 function isRateLimited(error: unknown): boolean {
@@ -17,21 +18,25 @@ export type Recorder = {
   save(request: CoingeckoRequest, body: unknown): Promise<void>;
   /** fetch + save, once per distinct request. */
   record<T>(request: CoingeckoRequest, schema: z.ZodType<T>): Promise<T>;
+  /** The pro API with a key, the keyless GeckoTerminal API without one. */
+  readonly source: RecordingSource;
   readonly requestCount: () => number;
 };
 
 export function createRecorder(config: AppConfig, fixturesDir: string): Recorder {
+  const keyless = config.coingecko.apiKey === undefined;
+  const intervalMs = keyless ? PUBLIC_REQUEST_INTERVAL_MS : REQUEST_INTERVAL_MS;
   const recorded = new Map<string, unknown>();
   let lastCallAt = 0;
   let calls = 0;
 
   function fetchBody(request: CoingeckoRequest): Promise<unknown> {
     return retryOnRateLimit(async () => {
-      const wait = lastCallAt + REQUEST_INTERVAL_MS - Date.now();
+      const wait = lastCallAt + intervalMs - Date.now();
       if (wait > 0) await sleep(wait);
       lastCallAt = Date.now();
       calls += 1;
-      return fetchLive(request, config);
+      return keyless ? fetchPublic(request, config) : fetchLive(request, config);
     }, isRateLimited);
   }
 
@@ -51,6 +56,7 @@ export function createRecorder(config: AppConfig, fixturesDir: string): Recorder
       recorded.set(key, data);
       return data;
     },
+    source: keyless ? "geckoterminal-public" : "coingecko-pro",
     requestCount: () => calls,
   };
   return recorder;

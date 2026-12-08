@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { quoteSchema, type JupiterQuote } from "@/lib/jupiter/schema";
-import { readApiJson } from "@/lib/swap/api-response";
+import { readApiJson } from "@/lib/api/read-json";
 import type { SwapForm } from "@/lib/swap/quote-guard";
 
 /** `fetchedAt` is the client clock when the response arrived: a quote carries no time of its own. */

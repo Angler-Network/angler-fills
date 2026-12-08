@@ -1,10 +1,10 @@
-import { readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
+import { readEnvExample } from "@/lib/test/env-example";
 import { envSchema, parseConfig } from "./config";
 
 const base = {
   COINGECKO_PRO_BASE_URL: "https://pro.example.test/api/v3",
+  COINGECKO_PUBLIC_BASE_URL: "https://public.example.test/api/v2",
   COINGECKO_NETWORK: "solana",
   COINGECKO_CACHE_SECONDS: "60",
   COINGECKO_TIMEOUT_MS: "10000",
@@ -22,12 +22,6 @@ const base = {
   REPORT_CONCURRENCY: "5",
   REPORT_CACHE_MAX_WALLETS: "50",
 };
-
-function readEnvExample(): Record<string, string> {
-  const text = readFileSync(fileURLToPath(new URL("../.env.example", import.meta.url)), "utf8");
-  const lines = text.split("\n").filter((line) => line.trim() !== "" && !line.startsWith("#"));
-  return Object.fromEntries(lines.map((line) => [line.slice(0, line.indexOf("=")), line.slice(line.indexOf("=") + 1)]));
-}
 
 describe("parseConfig", () => {
   it("runs in demo mode when no Coingecko key is set", () => {
@@ -66,9 +60,12 @@ describe("parseConfig", () => {
     expect(() => parseConfig({ ...base, SOLANA_RPC_URL: "secret-not-a-url" })).not.toThrowError(/secret/);
   });
 
-  it.each(["COINGECKO_PRO_BASE_URL", "SOLANA_RPC_URL", "JUPITER_API_BASE_URL"])("requires https for %s", (key) => {
-    expect(() => parseConfig({ ...base, [key]: "http://plain.example.test" })).toThrowError(new RegExp(key));
-  });
+  it.each(["COINGECKO_PRO_BASE_URL", "COINGECKO_PUBLIC_BASE_URL", "SOLANA_RPC_URL", "JUPITER_API_BASE_URL"])(
+    "requires https for %s",
+    (key) => {
+      expect(() => parseConfig({ ...base, [key]: "http://plain.example.test" })).toThrowError(new RegExp(key));
+    },
+  );
 
   it.each(["0.01", "0.5", "1", "1.0", ".5"])("accepts the thin-liquidity share %s", (share) => {
     expect(parseConfig({ ...base, THIN_LIQUIDITY_TRADE_SHARE: share }).thinLiquidityTradeShare).toBe(share);

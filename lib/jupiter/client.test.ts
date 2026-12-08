@@ -13,6 +13,7 @@ const FEE_PARAMS = ["platformFeeBps", "feeBps", "feeAccount", "referralAccount",
 
 const env = {
   COINGECKO_PRO_BASE_URL: "https://pro.example.test/api/v3",
+  COINGECKO_PUBLIC_BASE_URL: "https://public.example.test/api/v2",
   COINGECKO_NETWORK: "solana",
   COINGECKO_CACHE_SECONDS: "60",
   COINGECKO_TIMEOUT_MS: "10000",

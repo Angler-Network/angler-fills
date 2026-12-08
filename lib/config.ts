@@ -35,6 +35,7 @@ const MAX_REPORT_CACHE_WALLETS = 500;
 export const envSchema = z.object({
   COINGECKO_API_KEY: optionalSecret,
   COINGECKO_PRO_BASE_URL: httpsUrl,
+  COINGECKO_PUBLIC_BASE_URL: httpsUrl,
   COINGECKO_NETWORK: z.string().min(1),
   COINGECKO_CACHE_SECONDS: z.coerce.number().int().nonnegative(),
   COINGECKO_TIMEOUT_MS: z.coerce.number().int().positive(),
@@ -63,6 +64,8 @@ export type AppConfig = {
   coingecko: {
     apiKey: string | undefined;
     proBaseUrl: string;
+    /** Keyless GeckoTerminal API. Only the fixture recorder uses it, and only when there is no key. */
+    publicBaseUrl: string;
     network: string;
     cacheSeconds: number;
     timeoutMs: number;
@@ -107,6 +110,7 @@ export function parseConfig(env: Record<string, string | undefined>): AppConfig 
     coingecko: {
       apiKey: e.COINGECKO_API_KEY,
       proBaseUrl: e.COINGECKO_PRO_BASE_URL,
+      publicBaseUrl: e.COINGECKO_PUBLIC_BASE_URL,
       network: e.COINGECKO_NETWORK,
       cacheSeconds: e.COINGECKO_CACHE_SECONDS,
       timeoutMs: e.COINGECKO_TIMEOUT_MS,

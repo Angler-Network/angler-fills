@@ -1,16 +1,18 @@
 import { mkdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { MANIFEST_FILE, type FixtureManifest } from "@/lib/coingecko/manifest";
+import type { Pool } from "@/lib/coingecko/pool";
 import { type AppConfig, getConfig } from "@/lib/config";
 import { FIXTURES_DIR } from "@/lib/fixtures-dir";
 import { pickPools, pickWallet, recordAnomalousVariant } from "./record/pick";
-import { poolPickedBy, SPOT_TOKEN_PICKED_BY, walletPickedBy } from "./record/picked-by";
-import { createRecorder } from "./record/recorder";
-import { pickSpotTokens, recordSpotScreen } from "./record/spot";
+import { poolPickedBy, walletPickedBy } from "./record/picked-by";
+import { createRecorder, type Recorder } from "./record/recorder";
+import { pickScreenTokens, recordSpotScreen } from "./record/spot";
 import { publishStaged, stagingDir } from "./record/stage";
 import { recordSwapData } from "./record/swaps";
 
-// Run with `pnpm fixtures:record`. Needs COINGECKO_API_KEY (Analyst plan) in the environment of that one command.
+// Run with `pnpm fixtures:record`. With COINGECKO_API_KEY (Analyst plan) in the environment of that one command it records
+// everything. Without a key it records the spot screen only, from the keyless GeckoTerminal API (Coingecko's own).
 // `--out <dir>` writes somewhere other than fixtures/. The run records into a staging directory next to the target and
 // replaces the recorded files only when everything succeeded.
 
@@ -22,9 +24,6 @@ function outputDir(): string {
 
 async function main(): Promise<void> {
   const config = getConfig();
-  if (config.coingecko.apiKey === undefined) {
-    throw new Error("COINGECKO_API_KEY is empty. Recording needs a live Coingecko key (Analyst plan or above).");
-  }
   const fixturesDir = outputDir();
   const staging = stagingDir(fixturesDir);
   await rm(staging, { recursive: true, force: true });
@@ -37,13 +36,15 @@ async function main(): Promise<void> {
   }
 }
 
-async function record(config: AppConfig, fixturesDir: string): Promise<void> {
-  const recorder = createRecorder(config, fixturesDir);
-  const now = new Date();
+type RecordedReport = Pick<FixtureManifest, "wallet" | "swapTxHashes">;
 
-  console.log(`Picking top ${config.coingecko.network} pools by volume and liquidity`);
-  const pools = await pickPools(recorder, config);
-
+async function recordReport(
+  recorder: Recorder,
+  config: AppConfig,
+  pools: Pool[],
+  now: Date,
+  fixturesDir: string,
+): Promise<RecordedReport> {
   console.log(`Picking a demo wallet from the trades of ${pools.length} pools`);
   const wallet = await pickWallet(recorder, config, pools, now);
   console.log(
@@ -53,37 +54,54 @@ async function record(config: AppConfig, fixturesDir: string): Promise<void> {
 
   console.log("Recording pools, candles and transactions of the wallet's swaps");
   const swapTxHashes = await recordSwapData(recorder, config, wallet.trades, fixturesDir);
+  const { address, window, summary, candidatesChecked } = wallet;
+  const picked = {
+    address,
+    pickedBy: walletPickedBy(candidatesChecked),
+    window,
+    swaps: summary.swaps,
+    tokens: summary.tokens,
+    dexes: summary.dexes,
+  };
+  return { wallet: picked, swapTxHashes };
+}
+
+async function record(config: AppConfig, fixturesDir: string): Promise<void> {
+  const recorder = createRecorder(config, fixturesDir);
+  const now = new Date();
+  const withReport = recorder.source === "coingecko-pro";
+  if (!withReport) {
+    console.log("COINGECKO_API_KEY is empty: recording the spot screen only, from the keyless GeckoTerminal API.");
+  }
+
+  console.log(`Picking top ${config.coingecko.network} pools by volume and liquidity`);
+  const pools = await pickPools(recorder, config);
+  const report = withReport ? await recordReport(recorder, config, pools, now, fixturesDir) : undefined;
 
   console.log("Recording the spot screen");
-  const tokens = pickSpotTokens(pools);
-  await recordSpotScreen(recorder, config, tokens);
+  const screenTokens = await pickScreenTokens(recorder, config, pools);
+  await recordSpotScreen(
+    recorder,
+    config,
+    screenTokens.map((entry) => entry.token),
+  );
 
   const manifest: FixtureManifest = {
     recordedAt: now.toISOString(),
     network: config.coingecko.network,
-    wallet: {
-      address: wallet.address,
-      pickedBy: walletPickedBy(wallet.candidatesChecked),
-      window: wallet.window,
-      swaps: wallet.summary.swaps,
-      tokens: wallet.summary.tokens,
-      dexes: wallet.summary.dexes,
-    },
-    tokens: tokens.map((token) => ({
-      address: token.address,
-      symbol: token.symbol,
-      pickedBy: SPOT_TOKEN_PICKED_BY,
-    })),
+    sources: { spot: recorder.source, report: withReport ? recorder.source : null },
+    wallet: report?.wallet ?? null,
+    tokens: screenTokens.map(({ token, pickedBy }) => ({ address: token.address, symbol: token.symbol, pickedBy })),
     pools: pools.map((pool, index) => ({
       address: pool.address,
       name: pool.name,
       dex: pool.dex?.id ?? null,
       pickedBy: poolPickedBy(index + 1),
     })),
-    swapTxHashes,
+    swapTxHashes: report?.swapTxHashes ?? [],
   };
   await writeFile(path.join(fixturesDir, MANIFEST_FILE), `${JSON.stringify(manifest, null, 2)}\n`);
-  console.log(`Done: ${recorder.requestCount()} Coingecko requests, manifest written.`);
+  console.log(`Done: ${recorder.requestCount()} requests, manifest written.`);
 }
 
 main().catch((error: unknown) => {

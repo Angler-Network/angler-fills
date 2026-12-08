@@ -4,6 +4,7 @@ export const REPORT_SOL = "So11111111111111111111111111111111111111112";
 
 export const reportEnv = {
   COINGECKO_PRO_BASE_URL: "https://pro.example.test/api/v3",
+  COINGECKO_PUBLIC_BASE_URL: "https://public.example.test/api/v2",
   COINGECKO_NETWORK: "solana",
   COINGECKO_CACHE_SECONDS: "60",
   COINGECKO_TIMEOUT_MS: "10000",
