@@ -1,6 +1,9 @@
 "use client";
 
+import { Badge } from "@/components/ui/badge";
+import { SourceLine } from "@/components/ui/source-line";
 import { QueryNote } from "@/components/spot/query-note";
+import { PROVIDERS } from "@/lib/links";
 import { useTokenSearch } from "@/hooks/use-token-search";
 import { shortAddress } from "@/lib/solana/tokens";
 import { SEARCH_MIN_LENGTH } from "@/lib/spot/api";
@@ -62,11 +65,19 @@ export function TokenPicker({ recorded, quoteAssets, canSearch, onPick }: TokenP
       )}
       {searching && search.results.status === "ready" && (
         <SearchResults
-          tokens={searchTokens(search.results.data, search.text, new Set(quoteAssets))}
+          tokens={searchTokens(search.results.data.pools, search.text, new Set(quoteAssets))}
           onPick={(address) => {
             search.setText("");
             onPick(address);
           }}
+        />
+      )}
+      {searching && search.results.status === "ready" && (
+        <SourceLine
+          subject="Search results"
+          provider={PROVIDERS.coingecko}
+          provenance={search.results.data.provenance}
+          detail="liquidity is today's value"
         />
       )}
     </div>
@@ -91,7 +102,8 @@ function SearchResults({
             className="flex w-full items-center justify-between gap-3 px-2 py-1.5 text-left hover:bg-app-hover"
           >
             <span className="text-body text-app-ink">
-              {token.symbol} <span className="text-label text-app-muted">{shortAddress(token.address)}</span>
+              {token.symbol} <span className="text-label text-app-muted">{shortAddress(token.address)}</span>{" "}
+              {!token.listed && <Badge tone="warn">Not a listed coin</Badge>}
             </span>
             <span className="text-label tabular-nums text-app-muted">
               {formatTokenPrice(token.priceUsd)} · {formatUsdCompact(token.liquidityUsd)} liquidity

@@ -9,6 +9,8 @@ export type SearchToken = {
   priceUsd: string | null;
   /** Reserve of that pool. */
   liquidityUsd: string | null;
+  /** Coingecko links the token to a listed coin. A look-alike with an inflated reserve is not. */
+  listed: boolean;
   pools: number;
 };
 
@@ -17,20 +19,28 @@ function matches(token: { symbol: string; name: string }, query: string): boolea
   return token.symbol.toLowerCase().includes(needle) || token.name.toLowerCase().includes(needle);
 }
 
-/** The side of the pool the search is about: the one that is no quote asset; with two or none, the one that matches the text, else the base. */
+/**
+ * The side of the pool the search is about. The side that is no quote asset, unless the text names the quote side and not
+ * the other ("usdc" finds USDC, not every token paired with it). With two quote assets or none, the side that matches the
+ * text, else the base.
+ */
 function searched(pool: PoolView, query: string, quoteAssets: ReadonlySet<string>): PoolView["baseToken"] {
-  const baseIsQuote = quoteAssets.has(pool.baseToken.address);
-  const quoteIsQuote = quoteAssets.has(pool.quoteToken.address);
-  if (baseIsQuote !== quoteIsQuote) return baseIsQuote ? pool.quoteToken : pool.baseToken;
-  if (!matches(pool.baseToken, query) && matches(pool.quoteToken, query)) return pool.quoteToken;
-  return pool.baseToken;
+  const { baseToken: base, quoteToken: quote } = pool;
+  const baseIsQuote = quoteAssets.has(base.address);
+  const quoteIsQuote = quoteAssets.has(quote.address);
+  if (baseIsQuote !== quoteIsQuote) {
+    const [named, other] = baseIsQuote ? [base, quote] : [quote, base];
+    return matches(named, query) && !matches(other, query) ? named : other;
+  }
+  if (!matches(base, query) && matches(quote, query)) return quote;
+  return base;
 }
 
 const liquidityOf = (pool: PoolView): number => Number(pool.reserveInUsd ?? 0);
 
 /**
  * The tokens behind a pool search: one entry per token, not per pool ("Bonk / SOL" on three venues is one Bonk). The most
- * liquid pool of a token gives its price. Most liquid token first. The ordering uses a float: it is a sort key, never a figure.
+ * liquid pool of a token gives its price. Listed tokens first (a fake with an inflated reserve cannot lead), then the most liquid. The ordering uses a float: it is a sort key, never a figure.
  */
 export function searchTokens(
   pools: readonly PoolView[],
@@ -56,7 +66,8 @@ export function searchTokens(
       name: token.name,
       priceUsd: tokenPriceUsd(pool, token.address),
       liquidityUsd: pool.reserveInUsd,
+      listed: token.coingeckoCoinId !== undefined,
       pools: count,
     }))
-    .sort((a, b) => Number(b.liquidityUsd ?? 0) - Number(a.liquidityUsd ?? 0));
+    .sort((a, b) => Number(b.listed) - Number(a.listed) || Number(b.liquidityUsd ?? 0) - Number(a.liquidityUsd ?? 0));
 }

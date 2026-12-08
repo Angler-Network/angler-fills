@@ -1,7 +1,7 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { readRuleForm, type RuleFormValues } from "@/lib/headline/view/rule-form";
+import { readRuleForm, type RuleFormValues, tokenHint } from "@/lib/headline/view/rule-form";
 import { TokenPicker, type TokenOption } from "./token-picker";
 
 type RuleFormProps = {
@@ -70,11 +70,7 @@ export function RuleForm({ values, onChange, tokens, demoMode, quoteAssets, busy
         <Field
           name="token"
           label="Token (mint address)"
-          hint={
-            demoMode
-              ? "Pick a recorded token below. The demo has no news or candles for another token: use live mode for that."
-              : "Search a token below, or paste its mint address"
-          }
+          hint={tokenHint(demoMode, tokens.length)}
           value={values.token}
           onChange={onChange}
         />
