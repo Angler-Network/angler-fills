@@ -97,13 +97,18 @@ async function readReport(
 
   const concurrency = config.report.concurrency;
   const budget = { deadlineMs: Date.now() + config.solanaRpc.readBudgetMs, exhausted: false };
+  // The mints come first: they are few, and a swap of a mint that was not read is left out of the totals.
+  const mints = await readScaledMints(
+    read.trades.flatMap((trade) => [trade.fromTokenAddress, trade.toTokenAddress]),
+    config,
+    budget,
+  );
   const fees = await networkFeesByTrade(
     read.trades,
     (signature) => readNetworkFee(signature, config, { budget }),
     config.solanaRpc.concurrency,
   );
   const unscaled = read.trades.map((trade, index) => toSwap(trade, fees[index] ?? { status: "not_read" }));
-  const mints = await readScaledMints(unscaled, config, budget);
   const swaps = withScaledUi(
     unscaled,
     new Map(

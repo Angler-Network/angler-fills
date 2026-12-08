@@ -30,6 +30,10 @@ export type ReportTotals = {
    */
   unreliableNetworkFee: string;
   swapsWithInvalidAmount: number;
+  /** Swaps with a token whose Token-2022 mint could not be read: the unit of their amounts is unknown, so they are not priced. */
+  swapsMultiplierNotRead: number;
+  /** The distinct mints behind `swapsMultiplierNotRead`: what a reload has to read again. */
+  mintsMultiplierNotRead: number;
   /** Priced swaps whose total_cost has no network fee, because the transaction's lamports are unknown. */
   swapsWithoutNetworkFee: number;
   /** The part of `swapsWithoutNetworkFee` the Solana RPC would not serve: the fee exists and a later report may read it. */
@@ -112,7 +116,7 @@ function unreliableFee(results: readonly SwapCost[]): string {
   return toDecimalString(fee);
 }
 
-/** Totals are sums of the per-swap decimals. Swaps without a market price, with an unreliable one or with an invalid amount are counted and left out. */
+/** Totals are sums of the per-swap decimals. Swaps without a market price, with an unreliable one, with an invalid amount or with a multiplier that was not read are counted and left out. */
 export function computeTotals(results: readonly SwapCost[], options: TotalsOptions): ReportTotals {
   const priced = results.filter((result): result is PricedSwap => result.status === "priced");
   return {
@@ -124,6 +128,10 @@ export function computeTotals(results: readonly SwapCost[], options: TotalsOptio
     swapsWithUnreliableMarketPrice: results.filter((result) => result.status === "unreliable_market_price").length,
     unreliableNetworkFee: unreliableFee(results),
     swapsWithInvalidAmount: results.filter((result) => result.status === "invalid_amount").length,
+    swapsMultiplierNotRead: results.filter((result) => result.status === "multiplier_not_read").length,
+    mintsMultiplierNotRead: new Set(
+      results.flatMap((result) => (result.status === "multiplier_not_read" ? result.mints : [])),
+    ).size,
     swapsWithoutNetworkFee: priced.filter((row) => row.networkFee.status === "unavailable").length,
     swapsNetworkFeeRpcLimited: priced.filter(
       (row) => row.networkFee.status === "unavailable" && row.networkFee.reason === "rpc_limited",

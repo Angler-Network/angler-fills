@@ -143,6 +143,29 @@ describe("GET /api/report/[wallet]", () => {
       expect(provenance.angler.readAt).toBe(later.toISOString());
     });
 
+    it("lists the swaps of a token whose mint the RPC did not serve as unpriced, out of the totals, and prices them on the next load", async () => {
+      let limited = true;
+      installUpstreams({
+        [hosts.coingecko]: market,
+        [hosts.angler]: market,
+        [hosts.rpc]: (call) =>
+          limited && call.body?.includes("getAccountInfo") ? jsonResponse({}, 429) : market(call),
+      });
+      const first = walletReportSchema.parse((await report(WALLET)).body);
+      expect(first.totals).toMatchObject({ swapsMultiplierNotRead: 3, mintsMultiplierNotRead: 2 });
+      expect(first.rows.map((row) => row.status)).toEqual([
+        "multiplier_not_read",
+        "priced",
+        "multiplier_not_read",
+        "multiplier_not_read",
+      ]);
+      expect(first.totals.overall.swaps).toBe(1);
+
+      limited = false;
+      const second = walletReportSchema.parse((await report(WALLET)).body);
+      expect(second.totals).toMatchObject({ swapsMultiplierNotRead: 0, overall: { swaps: 3 } });
+    });
+
     it.each(failureNames())(
       "answers a fixed text when Coingecko %s, without the wallet or any key",
       async (failure) => {
@@ -163,24 +186,32 @@ describe("GET /api/report/[wallet]", () => {
       },
     );
 
-    it("keeps the report, with the fee shown as unavailable, when the RPC fails, and never shows its key", async () => {
-      installUpstreams({
-        [hosts.coingecko]: market,
-        [hosts.angler]: market,
-        [hosts.rpc]: () => jsonResponse({ error: `bad key ${RPC_SECRET}` }, 500),
-      });
-      const answer = await report(WALLET);
-      expect(answer.status).toBe(200);
-      expect(walletReportSchema.parse(answer.body).totals.swapsWithoutNetworkFee).toBe(3);
-      expect(answer.text).not.toContain(RPC_SECRET);
-    });
+    it.each([
+      ["getTransaction fails", "getTransaction", { swapsWithoutNetworkFee: 3, swapsMultiplierNotRead: 0 }],
+      ["every call fails", "", { swapsWithoutNetworkFee: 1, swapsMultiplierNotRead: 3 }],
+    ])(
+      "keeps the report when the RPC fails (%s), with the fee unavailable and the swaps of unread mints out of the totals, and never shows its key",
+      async (_name, failing, expected) => {
+        installUpstreams({
+          [hosts.coingecko]: market,
+          [hosts.angler]: market,
+          [hosts.rpc]: (call) =>
+            call.body?.includes(failing) ? jsonResponse({ error: `bad key ${RPC_SECRET}` }, 500) : market(call),
+        });
+        const answer = await report(WALLET);
+        expect(answer.status).toBe(200);
+        expect(walletReportSchema.parse(answer.body).totals).toMatchObject(expected);
+        expect(answer.text).not.toContain(RPC_SECRET);
+      },
+    );
 
     it("says how many swaps lack their fee when the RPC rate limits the reads, and reads them on the next load", async () => {
       let limited = true;
       installUpstreams({
         [hosts.coingecko]: market,
         [hosts.angler]: market,
-        [hosts.rpc]: (call) => (limited ? jsonResponse({}, 429) : market(call)),
+        [hosts.rpc]: (call) =>
+          limited && call.body?.includes("getTransaction") ? jsonResponse({}, 429) : market(call),
       });
       const first = walletReportSchema.parse((await report(WALLET)).body);
       expect(first.totals).toMatchObject({ swapsWithoutNetworkFee: 3, swapsNetworkFeeRpcLimited: 3 });

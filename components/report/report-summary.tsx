@@ -34,6 +34,15 @@ export function ReportSummary({ totals, provenance }: ReportSummaryProps) {
           dedicated SOLANA_RPC_URL avoids this.
         </p>
       )}
+      {totals.swapsMultiplierNotRead > 0 && (
+        <p role="status" className="mb-3 rounded-card bg-app-field p-3 text-label text-app-muted">
+          {totals.swapsMultiplierNotRead} {totals.swapsMultiplierNotRead === 1 ? "swap is" : "swaps are"} left out of
+          the totals: the multiplier of {totals.mintsMultiplierNotRead}{" "}
+          {totals.mintsMultiplierNotRead === 1 ? "token" : "tokens"} could not be read because the Solana RPC did not
+          serve the mint. Without it the unit of the amounts is not known and the cost could be off by the multiplier.
+          Reload the report in a minute to read the rest; the mints already read are kept.
+        </p>
+      )}
       <dl className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <StatTile
           label="Total cost"
@@ -67,6 +76,11 @@ export function ReportSummary({ totals, provenance }: ReportSummaryProps) {
           label="Invalid amount"
           value={String(totals.swapsWithInvalidAmount)}
           hint="A zero, negative or unreadable amount: left out of the totals"
+        />
+        <StatTile
+          label="Multiplier not read"
+          value={String(totals.swapsMultiplierNotRead)}
+          hint="A Token-2022 mint the RPC did not serve: the unit of the amounts is unknown, left out of the totals"
         />
         <StatTile
           label="Excluded anomalous"

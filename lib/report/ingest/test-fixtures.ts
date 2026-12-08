@@ -194,3 +194,22 @@ export function rpcTransactionBody(
   };
   return { jsonrpc: "2.0", id: 1, result: fee === null ? null : { slot: 1, blockTime: 1, meta } };
 }
+
+/** The `getAccountInfo` answer for a mint without the scaled UI extension: what most tokens are. */
+export function plainMintBody() {
+  return {
+    jsonrpc: "2.0",
+    id: 1,
+    result: {
+      context: { slot: 1 },
+      value: {
+        lamports: 1,
+        owner: "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+        executable: false,
+        rentEpoch: 0,
+        space: 82,
+        data: { program: "spl-token", space: 82, parsed: { type: "mint", info: { decimals: 6 } } },
+      },
+    },
+  };
+}

@@ -106,11 +106,19 @@ async function attempt(signature: string, config: AppConfig, timeoutMs: number):
 }
 
 /**
- * What the fee reads of one report share. `deadlineMs` (epoch milliseconds) ends them all: a call never starts after it.
- * `exhausted` is set by a read the RPC refused (a key or an address it does not accept): another try gives the same,
- * so the reads that follow make no call. A read the RPC only limited does not set it: the gate paces the next calls.
+ * What the RPC reads of one report share (the fees and the mints). `deadlineMs` (epoch milliseconds) ends them all: a
+ * call never starts after it. `exhausted` ends them too, with no call for the rest: it is set by a read the RPC refused
+ * (a key or an address it does not accept: another try gives the same), and by more reads than `SOLANA_RPC_CONCURRENCY`
+ * that the RPC did not serve in a row, which says it is down or has blocked the address. One stalled read does not set
+ * it: the gate paces the next calls. `failedInARow` counts the reads in a row that the RPC did not serve after their tries.
  */
-export type FeeReadBudget = { deadlineMs: number; exhausted: boolean };
+export type FeeReadBudget = { deadlineMs: number; exhausted: boolean; failedInARow?: number };
+
+/** A read has ended: the budget learns whether the RPC served it. */
+export function noteRpcRead({ solanaRpc }: AppConfig, budget: FeeReadBudget, served: boolean): void {
+  budget.failedInARow = served ? 0 : (budget.failedInARow ?? 0) + 1;
+  if (budget.failedInARow > solanaRpc.concurrency) budget.exhausted = true;
+}
 
 export type NetworkFeeOptions = { fixturesDir?: string; budget?: FeeReadBudget };
 
@@ -121,7 +129,7 @@ export function rpcGate({ solanaRpc }: AppConfig): RpcGate {
   gate ??= new RpcGate({
     minIntervalMs: solanaRpc.minIntervalMs,
     coolDownBaseMs: solanaRpc.retryBaseDelayMs,
-    coolDownMaxMs: solanaRpc.readBudgetMs,
+    coolDownMaxMs: solanaRpc.retryBaseDelayMs * 2 ** solanaRpc.retries,
   });
   return gate;
 }
@@ -144,9 +152,11 @@ async function readFromRpc(signature: string, config: AppConfig, budget: FeeRead
       continue;
     }
     calls.served();
+    noteRpcRead(config, budget, true);
     if (result.kind === "missing") return { status: "not_read" };
     return { status: "read", lamports: result.lamports, tokenChanges: result.tokenChanges, readAt: Date.now() };
   }
+  noteRpcRead(config, budget, false);
   return { status: "rpc_limited" };
 }
 

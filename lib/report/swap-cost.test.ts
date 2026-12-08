@@ -137,4 +137,19 @@ describe("computeSwapCost", () => {
       swap: bad,
     });
   });
+
+  it("does not price a swap of a token whose multiplier was not read, whatever its market price is", () => {
+    const unread = {
+      ...swap(),
+      scaledUi: [
+        { mint: TOKEN_A, unit: "not_read" as const },
+        { mint: TOKEN_B, unit: "already_ui" as const, multiplier: "1.0028", readAt: "x", basis: "in_force" as const },
+      ],
+    };
+    expect(computeSwapCost(unread, marketData(), PARAMS)).toEqual({
+      status: "multiplier_not_read",
+      swap: unread,
+      mints: [TOKEN_A],
+    });
+  });
 });

@@ -104,6 +104,7 @@ const row = z.discriminatedUnion("status", [
     missing: z.array(z.enum(["sold_token", "bought_token", "sol"])).readonly(),
   }),
   z.object({ status: z.literal("invalid_amount"), swap }),
+  z.object({ status: z.literal("multiplier_not_read"), swap, mints: z.array(z.string()).readonly() }),
 ]);
 
 const costTotals = z.object({
@@ -125,6 +126,10 @@ const totals = z.object({
   swapsWithUnreliableMarketPrice: z.number().int(),
   unreliableNetworkFee: decimal,
   swapsWithInvalidAmount: z.number().int(),
+  /** Swaps of a Token-2022 mint that could not be read: not priced, in no total. */
+  swapsMultiplierNotRead: z.number().int(),
+  /** The distinct mints a reload has to read again. */
+  mintsMultiplierNotRead: z.number().int(),
   swapsWithoutNetworkFee: z.number().int(),
   swapsNetworkFeeRpcLimited: z.number().int(),
   transactionsNetworkFeeRpcLimited: z.number().int(),

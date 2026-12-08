@@ -6,6 +6,7 @@ import {
   ohlcvBody,
   poolBody,
   poolListBody,
+  plainMintBody,
   rpcTransactionBody,
   type TradeBody,
   walletTradesBody,
@@ -81,8 +82,8 @@ const PAGES: Record<string, ReturnType<typeof walletTradesBody>> = {
 
 export function route(url: URL, init: RequestInit | undefined): unknown {
   if (url.origin === new URL(reportEnv.SOLANA_RPC_URL).origin) {
-    const [signature] = JSON.parse(String(init?.body)).params as [string];
-    return rpcTransactionBody(FEES[signature] ?? null);
+    const { method, params } = JSON.parse(String(init?.body)) as { method: string; params: [string] };
+    return method === "getAccountInfo" ? plainMintBody() : rpcTransactionBody(FEES[params[0]] ?? null);
   }
   if (url.origin === new URL(reportEnv.ANGLER_API_BASE_URL).origin) return NEWS_BODY;
   const query = url.searchParams;
