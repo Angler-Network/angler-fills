@@ -5,7 +5,7 @@ export type RpcGateSettings = {
   minIntervalMs: number;
   /** The pause of all calls after the first limited call. It doubles with each limited call in a row, with jitter. */
   coolDownBaseMs: number;
-  /** The longest pause of all calls. */
+  /** The longest pause of all calls: the longest pause one read has between its own tries. */
   coolDownMaxMs: number;
 };
 

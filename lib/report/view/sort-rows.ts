@@ -6,6 +6,7 @@ const STATUS_ORDER: Record<ReportRow["status"], number> = {
   no_market_price: 1,
   unreliable_market_price: 2,
   invalid_amount: 3,
+  multiplier_not_read: 4,
 };
 
 // Plain code-unit order, the same on every machine.

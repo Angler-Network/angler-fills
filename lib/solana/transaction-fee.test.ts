@@ -179,6 +179,34 @@ describe("readNetworkFee", () => {
     await expect(readNetworkFee(next, live, { budget })).resolves.toMatchObject({ status: "read", lamports: "7000" });
   });
 
+  it("makes no call for the rest of the report after more reads than the concurrency failed in a row", async () => {
+    const budget = { deadlineMs: Date.now() + 60_000, exhausted: false };
+    rpcAnswers(rateLimited);
+    for (let failed = 0; failed <= live.solanaRpc.concurrency; failed++) {
+      await expect(readNetworkFee(nextSignature(), live, { budget })).resolves.toEqual({ status: "rpc_limited" });
+    }
+    expect(budget.exhausted).toBe(true);
+    vi.mocked(fetch).mockClear();
+    await expect(readNetworkFee(nextSignature(), live, { budget })).resolves.toEqual({ status: "rpc_limited" });
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it("counts the reads in a row again after a read the RPC served", async () => {
+    const budget = { deadlineMs: Date.now() + 60_000, exhausted: false };
+    const limited = Array.from({ length: live.solanaRpc.concurrency }, nextSignature);
+    const served = nextSignature();
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (_url: string, init?: RequestInit) =>
+        String(init?.body).includes(served) ? withFee(1)() : rateLimited(),
+      ),
+    );
+    for (const signature of [...limited, served, ...limited.map(() => nextSignature())]) {
+      await readNetworkFee(signature, live, { budget });
+    }
+    expect(budget.exhausted).toBe(false);
+  });
+
   it("makes no call for the rest of the report after a read the RPC refused", async () => {
     const budget = { deadlineMs: Date.now() + 60_000, exhausted: false };
     rpcAnswers(() => new Response("{}", { status: 403 }));

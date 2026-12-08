@@ -65,7 +65,19 @@ type InvalidAmountSwap = {
   swap: Swap;
 };
 
-export type SwapCost = PricedSwap | UnpricedSwap | UnreliableSwap | InvalidAmountSwap;
+/**
+ * A token of the swap is a Token-2022 mint that could not be read, so the unit of its amounts and prices (raw or the
+ * wallet's) is not known and the cost may be off by the multiplier. Not priced and in no total, until a later report
+ * reads the mint.
+ */
+type UnreadMultiplierSwap = {
+  status: "multiplier_not_read";
+  swap: Swap;
+  /** The mints that could not be read. */
+  mints: readonly string[];
+};
+
+export type SwapCost = PricedSwap | UnpricedSwap | UnreliableSwap | InvalidAmountSwap | UnreadMultiplierSwap;
 
 function positiveAmount(value: string): Decimal | null {
   try {
@@ -111,6 +123,8 @@ function priceNetworkFee(swap: Swap, market: SwapMarketData, params: SwapCostPar
  * and the failed rules, and no total counts it.
  */
 export function computeSwapCost(swap: Swap, market: SwapMarketData, params: SwapCostParams): SwapCost {
+  const unread = (swap.scaledUi ?? []).flatMap((entry) => (entry.unit === "not_read" ? [entry.mint] : []));
+  if (unread.length > 0) return { status: "multiplier_not_read", swap, mints: unread };
   const soldAmount = positiveAmount(swap.sold.amount);
   const boughtAmount = positiveAmount(swap.bought.amount);
   if (soldAmount === null || boughtAmount === null) {

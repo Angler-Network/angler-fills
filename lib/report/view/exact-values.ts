@@ -18,14 +18,12 @@ const SCALED_UNIT_TEXT = {
 const AS_READ_TEXT =
   "The mint keeps no history of its multiplier, so this is the one read today. It may differ from the one the wallet showed at the swap's time.";
 
-const NOT_READ_TEXT =
-  "The mint could not be read, so this swap's amounts and prices are shown as Coingecko reports them. They may be in raw units, not the wallet's.";
-
 /** The multiplier of each scaled token (Token-2022 scaled UI amount), its source, and what was done with the amounts. */
 function scaledUiValues(row: CostRow): ExactValue[] {
   return (row.swap.scaledUi ?? []).flatMap((entry) =>
+    // A swap with a mint that was not read is not a cost row, so a cost row has none of these.
     entry.unit === "not_read"
-      ? [{ label: "Token multiplier", value: `Multiplier not read, mint ${entry.mint}. ${NOT_READ_TEXT}` }]
+      ? []
       : [
           {
             label: "Token multiplier",

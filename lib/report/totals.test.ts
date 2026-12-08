@@ -141,3 +141,29 @@ describe("tokenOf", () => {
     expect(tokenOf(pair(TOKEN_A, TOKEN_B), QUOTE_ASSETS)).toBe(TOKEN_B);
   });
 });
+
+describe("computeTotals with swaps whose multiplier was not read", () => {
+  it("counts them and their mints, and leaves them out of every total", () => {
+    const priced = row(
+      unix(2026, 11, 8, 10, 0, 0),
+      "orca",
+      { address: USDC, amount: "100" },
+      { address: TOKEN_A, amount: "99" },
+      "5000",
+    );
+    const unread = (txSignature: string, mints: string[]): SwapCost => ({
+      status: "multiplier_not_read",
+      swap: swap({ txSignature, dex: "raydium" }),
+      mints,
+    });
+    const totals = computeTotals([priced, unread("a", [TOKEN_B]), unread("b", [TOKEN_B]), unread("c", [TOKEN_C])], {
+      quoteAssets: QUOTE_ASSETS,
+      excludedAnomalous: 0,
+    });
+    expect(totals).toMatchObject({ swapsMultiplierNotRead: 3, mintsMultiplierNotRead: 2 });
+    expect(totals.overall.swaps).toBe(1);
+    expect(totals.byToken.map((item) => item.key)).toEqual([TOKEN_A]);
+    expect(totals.byVenue.map((item) => item.key)).toEqual(["orca"]);
+    expect(totals.byDay.map((item) => item.swaps)).toEqual([1]);
+  });
+});

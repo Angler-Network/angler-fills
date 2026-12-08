@@ -6,4 +6,5 @@ export type UnreliableRow = Extract<ReportRow, { status: "unreliable_market_pric
 /** The rows that have a cost: the priced ones, and the unreliable ones that show it as not in the totals. */
 export type CostRow = PricedRow | UnreliableRow;
 export type InvalidAmountRow = Extract<ReportRow, { status: "invalid_amount" }>;
+export type UnreadMultiplierRow = Extract<ReportRow, { status: "multiplier_not_read" }>;
 export type RowSwap = ReportRow["swap"];

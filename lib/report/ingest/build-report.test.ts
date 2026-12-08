@@ -166,7 +166,7 @@ describe("buildWalletReport", () => {
     const fetchMock = stubNetwork();
     fetchMock.mockImplementation(async (input, init) => {
       const url = new URL(String(input));
-      if (url.origin === new URL(reportEnv.SOLANA_RPC_URL).origin) {
+      if (url.origin === new URL(reportEnv.SOLANA_RPC_URL).origin && String(init?.body).includes("getTransaction")) {
         return new Response(JSON.stringify({ jsonrpc: "2.0", id: 1, result: null }));
       }
       return new Response(JSON.stringify(route(url, init)));
@@ -183,7 +183,9 @@ describe("buildWalletReport", () => {
     const answer = fetchMock.getMockImplementation() as (input: string, init?: RequestInit) => Promise<Response>;
     let limited = true;
     fetchMock.mockImplementation(async (input, init) =>
-      limited && new URL(String(input)).origin === new URL(reportEnv.SOLANA_RPC_URL).origin
+      limited &&
+      new URL(String(input)).origin === new URL(reportEnv.SOLANA_RPC_URL).origin &&
+      String(init?.body).includes("getTransaction")
         ? new Response("{}", { status: 429 })
         : answer(String(input), init),
     );
@@ -206,5 +208,37 @@ describe("buildWalletReport", () => {
     const second = await build(WALLET, config, NOW);
     expect(second.totals.swapsNetworkFeeRpcLimited).toBe(0);
     expect(second.totals.overall.networkFee).toBe("0.00225");
+  });
+
+  it("leaves the swaps of a token whose mint the RPC did not serve out of every total, and prices them on the next report", async () => {
+    const fetchMock = stubNetwork();
+    const answer = fetchMock.getMockImplementation() as (input: string, init?: RequestInit) => Promise<Response>;
+    let limited = true;
+    fetchMock.mockImplementation(async (input, init) =>
+      limited &&
+      new URL(String(input)).origin === new URL(reportEnv.SOLANA_RPC_URL).origin &&
+      String(init?.body).includes("getAccountInfo") &&
+      String(init?.body).includes(TOKEN)
+        ? new Response("{}", { status: 429 })
+        : answer(String(input), init),
+    );
+    const build = await freshBuildWalletReport();
+
+    const first = walletReportSchema.parse(await build(WALLET, config, NOW));
+    expect(first.rows.map((row) => row.status)).toEqual([
+      "multiplier_not_read",
+      "priced",
+      "multiplier_not_read",
+      "no_market_price",
+    ]);
+    expect(first.rows[0]).toMatchObject({ mints: [TOKEN] });
+    expect(first.totals).toMatchObject({ swapsMultiplierNotRead: 2, mintsMultiplierNotRead: 1 });
+    expect(first.totals.overall.swaps).toBe(1);
+    expect(first.totals.byToken.map((item) => item.key)).toEqual([REPORT_USDC]);
+
+    limited = false;
+    const second = walletReportSchema.parse(await build(WALLET, config, NOW));
+    expect(second.rows.map((row) => row.status)).toEqual(["priced", "priced", "priced", "no_market_price"]);
+    expect(second.totals.swapsMultiplierNotRead).toBe(0);
   });
 });

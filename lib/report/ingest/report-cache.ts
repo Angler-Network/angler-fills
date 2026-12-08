@@ -5,11 +5,12 @@ import { TtlCache } from "@/lib/ttl-cache";
 import { buildWalletReport } from "./build-report";
 import type { WalletReport } from "./report-schema";
 
-/** The report lacks fees the Solana RPC limited, or the news of coins that were not read: a later build may have them. */
+/** The report lacks fees or Token-2022 mints the Solana RPC limited, or the news of coins that were not read: a later build may have them. */
 function isIncomplete(report: WalletReport): boolean {
   const { latency } = report;
   return (
     report.totals.transactionsNetworkFeeRpcLimited > 0 ||
+    report.totals.mintsMultiplierNotRead > 0 ||
     (latency.status === "ready" && latency.news.unreadCoins.length > 0)
   );
 }
