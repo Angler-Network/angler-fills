@@ -1,5 +1,6 @@
 import "server-only";
 import { coingeckoProvenance } from "@/lib/coingecko/provenance";
+import { collectReadTime } from "@/lib/coingecko/read-time";
 import { getTokenPrices } from "@/lib/coingecko/token-price";
 import { tokenPools } from "@/lib/coingecko/token-pools";
 import { type AppConfig, getConfig } from "@/lib/config";
@@ -19,9 +20,11 @@ export async function readTradePrices(
   config: AppConfig = getConfig(),
   now: Date = new Date(),
 ): Promise<TradePrices> {
-  const prices = await getTokenPrices([inputMint, outputMint, config.solMint], config);
+  const { value: prices, upstreamReadAt } = await collectReadTime(() =>
+    getTokenPrices([inputMint, outputMint, config.solMint], config),
+  );
   return {
-    provenance: await coingeckoProvenance(config, PRICES_SOURCE, now),
+    provenance: await coingeckoProvenance(config, PRICES_SOURCE, now, upstreamReadAt),
     inputPriceUsd: prices[inputMint] ?? null,
     outputPriceUsd: prices[outputMint] ?? null,
     solPriceUsd: prices[config.solMint] ?? null,
@@ -35,10 +38,10 @@ export async function readMainPool(
   config: AppConfig = getConfig(),
   now: Date = new Date(),
 ): Promise<MainPool> {
-  const pools = await tokenPools({ tokenAddress: token }, config);
+  const { value: pools, upstreamReadAt } = await collectReadTime(() => tokenPools({ tokenAddress: token }, config));
   const main = defaultPool(pools, token).pool;
   return {
-    provenance: await coingeckoProvenance(config, POOL_SOURCE, now),
+    provenance: await coingeckoProvenance(config, POOL_SOURCE, now, upstreamReadAt),
     thinLiquidityTradeShare: config.thinLiquidityTradeShare,
     pool:
       main === undefined

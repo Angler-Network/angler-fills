@@ -45,6 +45,18 @@ function stubCoingecko(body: unknown): ReturnType<typeof vi.fn> {
 
 afterEach(() => vi.unstubAllGlobals());
 
+describe("the read time of the figures", () => {
+  it("is when Coingecko sent the answer, which the fetch cache keeps with it, and not the time it was served", async () => {
+    const sentAt = new Date(NOW.getTime() - 45_000);
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => Response.json({ data: [], included: [] }, { headers: { date: sentAt.toUTCString() } })),
+    );
+    const answer = await readMainPool(TOKEN, config, NOW);
+    expect(answer.provenance.readAt).toBe(sentAt.toISOString());
+  });
+});
+
 describe("readTradePrices", () => {
   it("asks Coingecko once for the input, the output and SOL, and nulls a token it does not know", async () => {
     const fetchMock = stubCoingecko({
