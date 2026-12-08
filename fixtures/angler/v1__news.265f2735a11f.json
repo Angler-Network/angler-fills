@@ -1,0 +1,132 @@
+{
+  "request": {
+    "path": "/v1/news",
+    "query": {
+      "coin": "CLAUDIA",
+      "from": "2026-11-09T13:06:00.000Z",
+      "to": "2026-12-08T13:06:00.000Z",
+      "limit": 200
+    }
+  },
+  "body": {
+    "items": [
+      {
+        "id": 977187,
+        "source_id": 122,
+        "title": "AI Projects Lead Trading in MEXC’s October Listings; Top 10 Gainers Average 1,168% at Their Peaks",
+        "url": "https://www.newsbtc.com/news/ai-projects-lead-trading-in-mexcs-october-listings-top-10-gainers-average-1168-at-their-peaks/",
+        "importance_score": 12,
+        "coins": [
+          "RT",
+          "AXIS",
+          "DNA",
+          "CLAUDIA",
+          "MTO",
+          "CENT",
+          "IBVM",
+          "RITUAL",
+          "GANG",
+          "BTC"
+        ],
+        "entities": [
+          {
+            "type": "coin",
+            "name": "RT",
+            "symbol": "RT",
+            "confidence": 0.9979743361473083
+          },
+          {
+            "type": "coin",
+            "name": "AXIS",
+            "symbol": "AXIS",
+            "canonical_id": "AXIS",
+            "confidence": 0.9842932820320129
+          },
+          {
+            "type": "coin",
+            "name": "DNA",
+            "symbol": "DNA",
+            "confidence": 0.9812825918197632
+          },
+          {
+            "type": "coin",
+            "name": "CLAUDIA",
+            "symbol": "CLAUDIA",
+            "confidence": 0.9758034944534302
+          },
+          {
+            "type": "coin",
+            "name": "MTO",
+            "symbol": "MTO",
+            "confidence": 0.9206438064575195
+          },
+          {
+            "type": "coin",
+            "name": "CENT",
+            "symbol": "CENT",
+            "confidence": 0.9126105904579163
+          },
+          {
+            "type": "coin",
+            "name": "IBVM",
+            "symbol": "IBVM",
+            "confidence": 0.9078819751739502
+          },
+          {
+            "type": "coin",
+            "name": "RITUAL",
+            "symbol": "RITUAL",
+            "confidence": 0.8916814923286438
+          },
+          {
+            "type": "coin",
+            "name": "GANG",
+            "symbol": "GANG",
+            "confidence": 0.8250965476036072
+          },
+          {
+            "type": "coin",
+            "name": "Bitcoin",
+            "symbol": "BTC",
+            "canonical_id": "BTC",
+            "confidence": 0.9
+          }
+        ],
+        "summary_short": "MEXC said three of its five highest-volume new Spot listings in October were AI projects: AXIS, CLAUDIA and DNA ranked first, second and fourth, respectively. MEXC reported that its 10 biggest October listing gainers averaged a peak gain of 1,168%; RT led with 4,588%, followed by MTO at 2,010%. MEXC said its 19 Airdrop+ events in October had a combined prize pool exceeding $1 million, while BTC Carnival generated $3.3 billion in Futures trading volume.",
+        "published_at": "2026-11-26T10:10:14Z",
+        "ingested_at": "2026-11-26T10:17:37.147972Z",
+        "late": false
+      },
+      {
+        "id": 876558,
+        "source_id": 9204,
+        "title": "Solana链上Meme币CLAUDIA市值突破1200万美元，创历史新高\n\nBlockBeats 消息，11 月 22 日，据 GMGN 行情，Solana 链上 Meme 币 CLAUDIA 代币市值突破 1200 万美元，创历史新高，",
+        "url": "https://t.me/theblockbeats/207229",
+        "importance_score": 18,
+        "coins": [
+          "CLAUDIA",
+          "SOL"
+        ],
+        "entities": [
+          {
+            "type": "coin",
+            "name": "CLAUDIA",
+            "symbol": "CLAUDIA",
+            "confidence": 0.9999589920043945
+          },
+          {
+            "type": "coin",
+            "name": "Solana",
+            "symbol": "SOL",
+            "canonical_id": "SOL",
+            "confidence": 0.8757739663124084
+          }
+        ],
+        "summary_short": "Solana-based meme token CLAUDIA reached an all-time high market cap exceeding $12 million, surging over 95% in 24 hours.",
+        "published_at": "2026-11-22T09:45:02Z",
+        "ingested_at": "2026-11-22T09:45:03.734493Z",
+        "late": false
+      }
+    ]
+  }
+}
