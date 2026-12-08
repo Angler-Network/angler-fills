@@ -24,10 +24,11 @@ To be written.
 
 The code in this repository was written from 8 December 2026. Parts reused from our existing apps (built before 1 December 2026) are listed here, each with what was taken.
 
-Reused from Angler Terminal (our private trading app):
+Reused from our existing Angler apps (angler-news and Angler Terminal, both private):
 
 - Wallet connect and swap card: the Wallet Standard connection logic (`hooks/use-solana-wallet.tsx`, from `solana-wallet-provider.tsx`) and the Max slippage control and swap card layout (`components/swap/`, from `swap-card.tsx`), rewritten on Jupiter Swap API v1 with decimal base-unit math. No other chains, venues, fees, referral or points code.
 - Brand mark: the Angler logo from our news site (built before 1 December 2026), resized to the app icons `app/icon.png`, `app/apple-icon.png` and `app/favicon.ico`. Phantom shows it in its approval dialogs.
+- The chart wrapper (`components/chart/pool-chart.tsx`, from the chart wrapper of angler-news) and the chart engine `@angler-network/charts`, our GPU candle chart in a worker, installed from npm. The package is proprietary (Copyright Angler Network, all rights reserved) and is not covered by the MIT license below.
 - Design tokens: the colors of its "deepnavy" theme, the radius and type scale, and the Sora font files (SIL OFL 1.1), in `app/globals.css` and `public/fonts/`.
 
 Used as a service, not as code: the Angler API, our hosted news API (built before 1 December 2026). This repository only calls it from server routes for news items with importance, coins, sentiment and ingest time. No Angler API code is in this repository. The demo fixtures hold a small set of its news items, recorded by the fixture script.
@@ -41,7 +42,7 @@ Built from 8 December 2026 for the hackathon:
 - Reading a wallet's swaps (`GET /api/report/[wallet]`, `lib/report/ingest/`): Coingecko wallet trades with cursor pagination and the anomalous count, the network fee of each swap from Solana `getTransaction`, the minute candles and pool liquidity of each swap, and the report math run into one typed `WalletReport`. Demo mode reads the recorded fixtures.
 - The report page at `/report/[wallet]` (`components/report/`, `hooks/use-wallet-report.ts`, `lib/report/view/`): summary totals, cost by token, venue and day, and a per-swap table where each row shows its transaction, amounts, fill price, market price with rule and candle time, network fee, cost and the thin-liquidity flag. `/report` opens the demo wallet in demo mode and the connected wallet otherwise.
 - Deployment: a `Dockerfile` (Node 24, Next standalone output, non-root user, `/api/health`) and `docs/deployment.md` with the port, every env key, memory and CPU needs, and the per-IP rate limit the app applies, and what a public instance must add (HTTPS, the client IP header).
-- The spot screen: token search on Coingecko pool search, a token's pools with liquidity and 24h volume, and a pool candle chart on lightweight-charts with the Coingecko OHLCV timeframes (1m, 1h, 1D), each behind a server route and a hook, with the swap card for the selected token. Demo mode reads recorded fixtures through the same client.
+- The spot screen: token search on Coingecko pool search, a token's pools with liquidity and 24h volume, and a pool candle chart on our own chart engine `@angler-network/charts` with the Coingecko OHLCV timeframes (1m, 1h, 1D), each behind a server route and a hook, with the swap card for the selected token. Demo mode reads recorded fixtures through the same client.
 - Pre-trade cost on the swap card (`lib/pretrade/`, `app/api/pretrade/`): the expected cost of the trade in USD and bps from the Jupiter quote and Coingecko prices, the trade size as a share of the main pool's Coingecko liquidity with the report's thin-liquidity warning, and the wallet's own past cost on the token from its report. Every number names its source.
 - "Am I late?" gauge on the swap card (`lib/gauge/`, `app/api/gauge/`): the age of the newest Angler news on the token and the median share of the move that past news of similar importance, on tokens of similar liquidity, had already done by that age, with the sample size; under `GAUGE_MIN_SAMPLE` it says "not enough data".
 - The SOL price of the network fee, read from the minute candles of a SOL pool chosen at report time (the highest reserve among the qualifying pools on the first page of the SOL token's pools, a quote asset with a listed coin on the other side, `lib/report/ingest/sol-fee-pool.ts`; the next ranked pool is tried when a swap has no candle in the gap, up to `SOL_FEE_POOL_FALLBACKS` pools), because the token OHLCV endpoint reads a junk pool with sparse candles.
@@ -60,4 +61,4 @@ To be added.
 
 ## License
 
-MIT
+MIT, except the package `@angler-network/charts` (the chart engine): it is proprietary, Copyright Angler Network, all rights reserved, installed from npm, and not covered by this repository's MIT license.

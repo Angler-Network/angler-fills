@@ -1,65 +1,75 @@
 "use client";
 
-import { CandlestickSeries, createChart, type IChartApi, type ISeriesApi, type UTCTimestamp } from "lightweight-charts";
-import { useEffect, useRef } from "react";
+import type { Bar, ChartWidget } from "@angler-network/charts";
+import { useEffect, useRef, useState } from "react";
 import { type ChartCandle, pricePrecision } from "@/lib/spot/chart-data";
-import { themeColor } from "./theme-color";
+import { anglerTheme } from "./angler-theme";
+import { SORA_FONT_URL } from "./sora-font";
 
 type PoolChartProps = {
   candles: readonly ChartCandle[];
+  /** The timeframe's label ("1h"), which the widget's legend shows next to the prices. */
+  intervalLabel: string;
 };
 
-const HAIRLINE_ALPHA = 0.6;
-const PRICE_SCALE_MARGINS = { top: 0.08, bottom: 0.08 };
+/** `data-chart` on the chart's container: "loading" until the widget draws, then "ready", or "error" when the browser cannot. */
+type ChartState = "loading" | "ready" | "error";
 
-/** Candles of one pool on lightweight-charts, in the theme's colors. Created once, fed on every change. */
-export function PoolChart({ candles }: PoolChartProps) {
+const MS_PER_SECOND = 1000;
+
+function toBars(candles: readonly ChartCandle[]): Bar[] {
+  return candles.map((candle) => ({ ...candle, time: candle.time * MS_PER_SECOND }));
+}
+
+/** Candles of one pool on @angler-network/charts, in the theme's colors. The widget is made once, then fed on every change. */
+export function PoolChart({ candles, intervalLabel }: PoolChartProps) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const handles = useRef<{ chart: IChartApi; series: ISeriesApi<"Candlestick"> } | null>(null);
+  const [widget, setWidget] = useState<ChartWidget | null>(null);
+  const [state, setState] = useState<ChartState>("loading");
 
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
-    const chart = createChart(container, {
-      autoSize: true,
-      layout: { background: { color: "transparent" }, textColor: themeColor("--app-muted"), fontFamily: "inherit" },
-      grid: { vertLines: { visible: false }, horzLines: { color: themeColor("--app-hairline", HAIRLINE_ALPHA) } },
-      rightPriceScale: { borderVisible: false, scaleMargins: PRICE_SCALE_MARGINS },
-      timeScale: { borderVisible: false, timeVisible: true },
+    let made: ChartWidget | null = null;
+    let cancelled = false;
+    void import("@angler-network/charts").then(({ createChartWidget }) => {
+      if (cancelled) return;
+      made = createChartWidget(container, { toolbar: false, theme: anglerTheme(), fontUrl: SORA_FONT_URL });
+      // It fails to start when the browser has neither WebGPU nor WebGL2 (hardware acceleration off, a blocked GPU).
+      made.ready.then(
+        () => !cancelled && setState("ready"),
+        (error: Error) => {
+          console.warn("angler chart:", error.message);
+          if (!cancelled) setState("error");
+        },
+      );
+      setWidget(made);
     });
-    const up = themeColor("--app-up");
-    const down = themeColor("--app-down");
-    const series = chart.addSeries(CandlestickSeries, {
-      upColor: up,
-      downColor: down,
-      wickUpColor: up,
-      wickDownColor: down,
-      borderVisible: false,
-      priceLineVisible: false,
-    });
-    handles.current = { chart, series };
     return () => {
-      handles.current = null;
-      chart.remove();
+      cancelled = true;
+      setWidget(null);
+      made?.destroy();
     };
   }, []);
 
   useEffect(() => {
-    const current = handles.current;
-    if (!current) return;
-    const precision = pricePrecision(candles);
-    current.series.applyOptions({ priceFormat: { type: "price", precision, minMove: 10 ** -precision } });
-    current.series.setData(candles.map((candle) => ({ ...candle, time: candle.time as UTCTimestamp })));
-    current.chart.timeScale().fitContent();
-  }, [candles]);
+    widget?.setInterval(intervalLabel);
+  }, [widget, intervalLabel]);
+
+  useEffect(() => {
+    if (!widget) return;
+    widget.setOptions({ pricePrecision: pricePrecision(candles) });
+    widget.setData(toBars(candles));
+  }, [widget, candles]);
 
   return (
-    <div
-      ref={containerRef}
-      className="h-full w-full"
-      role="group"
-      aria-label="Pool price candles"
-      data-candles={candles.length}
-    />
+    <div className="relative h-full w-full" role="group" aria-label="Pool price candles" data-candles={candles.length}>
+      <div ref={containerRef} data-chart={state} className="absolute inset-0" />
+      {state === "error" && (
+        <p className="absolute inset-0 flex items-center justify-center bg-app-card px-6 text-center text-label text-app-muted">
+          This browser cannot draw the chart. It needs WebGPU or WebGL2: turn on hardware acceleration.
+        </p>
+      )}
+    </div>
   );
 }

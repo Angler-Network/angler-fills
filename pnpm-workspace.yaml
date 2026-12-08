@@ -1,6 +1,9 @@
 # eslint-config-next 16 pulls plugins whose peer range stops at eslint 9; they run on eslint 10.
 # Install only releases at least one day old (minutes).
 minimumReleaseAge: 1440
+# Our own package, published on 8 December 2026: its age is not a supply-chain signal.
+minimumReleaseAgeExclude:
+  - "@angler-network/charts"
 
 peerDependencyRules:
   allowedVersions:
