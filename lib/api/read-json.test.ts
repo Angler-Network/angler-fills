@@ -1,5 +1,8 @@
-import { describe, expect, it } from "vitest";
-import { readApiJson } from "./read-json";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { z } from "zod";
+import { getApiJson, readApiJson } from "./read-json";
+
+afterEach(() => vi.unstubAllGlobals());
 
 const answer = (status: number, headers: Record<string, string> = {}) =>
   new Response(JSON.stringify({ error: "Too many requests. Try again in a moment." }), { status, headers });
@@ -24,5 +27,30 @@ describe("readApiJson", () => {
     ],
   ])("%s", async (_name, response, text) => {
     await expect(readApiJson(response, "fallback")).rejects.toThrow(text);
+  });
+});
+
+describe("getApiJson when the request never reaches the server", () => {
+  const schema = z.object({});
+  const NO_SIGNAL = new AbortController().signal;
+
+  it("says there is no connection in words, not the browser's text", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(() => Promise.reject(new TypeError("Failed to fetch"))),
+    );
+    await expect(getApiJson("/api/x", schema, NO_SIGNAL, { failed: "f", unreadable: "u" })).rejects.toThrow(
+      "No connection. Try again.",
+    );
+  });
+
+  it("leaves an abort an abort, so a cancelled request is not shown as an error", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(() => Promise.reject(new DOMException("aborted", "AbortError"))),
+    );
+    await expect(getApiJson("/api/x", schema, NO_SIGNAL, { failed: "f", unreadable: "u" })).rejects.toMatchObject({
+      name: "AbortError",
+    });
   });
 });

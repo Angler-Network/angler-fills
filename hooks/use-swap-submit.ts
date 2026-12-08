@@ -3,7 +3,7 @@
 import { useCallback, useRef, useState } from "react";
 import { z } from "zod";
 import type { JupiterQuote } from "@/lib/jupiter/schema";
-import { readApiJson } from "@/lib/api/read-json";
+import { fetchRoute, readApiJson } from "@/lib/api/read-json";
 import { confirmSwap, relaySwap, SwapFailure } from "./relay-swap";
 import { useSolanaWallet } from "./use-solana-wallet";
 
@@ -24,7 +24,7 @@ const transactionResponseSchema = z.object({
 type BuiltSwap = z.infer<typeof transactionResponseSchema>;
 
 async function requestTransaction(quote: JupiterQuote, userPublicKey: string): Promise<BuiltSwap> {
-  const response = await fetch("/api/swap/transaction", {
+  const response = await fetchRoute("/api/swap/transaction", {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify({ quote, userPublicKey }),
