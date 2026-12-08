@@ -70,6 +70,15 @@ export function TradeRow({ row }: TradeRowProps) {
         <Badge tone={row.statusLabel === "Blocked by cost" ? "warn" : "neutral"}>{row.statusLabel}</Badge>
         {row.reason !== null && <span className="block max-w-56 text-label text-app-muted">{row.reason}</span>}
       </TradeCell>
+      {money === null ? (
+        <TradeCell column="net">
+          <span className="text-app-faint">none</span>
+        </TradeCell>
+      ) : (
+        <TradeCell column="net" className={`tabular-nums ${toneClass(money.netTone)}`}>
+          {money.netText}
+        </TradeCell>
+      )}
       <TradeCell column="news" className="max-w-80">
         <Article row={row} />
       </TradeCell>
@@ -80,7 +89,7 @@ export function TradeRow({ row }: TradeRowProps) {
         <Candle point={row.exit} />
       </TradeCell>
       {money === null ? (
-        <td role="cell" colSpan={4} className={`${CELL} text-app-faint`}>
+        <td role="cell" colSpan={3} className={`${CELL} text-app-faint`}>
           No figures: the trade has no prices.
         </td>
       ) : (
@@ -99,9 +108,6 @@ export function TradeRow({ row }: TradeRowProps) {
             <span className="block text-label text-app-muted">{money.realisedBpsText}</span>
             <span className="block max-w-56 text-label text-app-faint">{money.realisedInputsText}</span>
             <ExactValues entries={money.exact} />
-          </TradeCell>
-          <TradeCell column="net" className={`tabular-nums ${toneClass(money.netTone)}`}>
-            {money.netText}
           </TradeCell>
         </>
       )}

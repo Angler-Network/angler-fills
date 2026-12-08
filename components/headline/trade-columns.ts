@@ -1,15 +1,16 @@
-import { COST_NAME } from "@/lib/headline/view/trade-row";
-
-/** The column titles of the trade table. On a small screen a trade is a card, and each value carries its title. */
+/**
+ * The column titles of the trade table. The net result sits next to the status, so a row reads "Taken, +$3.20" at once.
+ * On a small screen a trade is a card, and each value carries its title.
+ */
 export const TRADE_COLUMNS = {
   status: "Status",
+  net: "Net (USD)",
   news: "News",
   entry: "Entry candle (open, USD)",
   exit: "Exit candle (open, USD)",
   gross: "Gross (USD, % of size)",
-  estimate: "Estimated cost, the gate (bps)",
-  cost: `${COST_NAME} (USD, bps)`,
-  net: "Net (USD)",
+  estimate: "Entry cost (gate, bps)",
+  cost: "Round-trip cost (est., USD, bps)",
 } as const;
 
 /** The classes of a cell: a table cell from `md` up, a block below it (its title is then a visible label inside it). */
