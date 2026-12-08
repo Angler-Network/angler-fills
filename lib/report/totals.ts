@@ -100,7 +100,7 @@ export function computeTotals(results: readonly SwapCost[], options: TotalsOptio
     byDay: groupTotals(priced, (row) => utcDay(row.swap.timestamp)).sort(byKey),
     swapsWithoutMarketPrice: results.filter((result) => result.status === "no_market_price").length,
     swapsWithInvalidAmount: results.filter((result) => result.status === "invalid_amount").length,
-    swapsWithoutNetworkFee: priced.filter((row) => row.networkFee.status !== "priced").length,
+    swapsWithoutNetworkFee: priced.filter((row) => row.networkFee.status === "unavailable").length,
     excludedAnomalous: options.excludedAnomalous,
   };
 }

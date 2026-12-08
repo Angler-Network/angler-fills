@@ -29,6 +29,7 @@ export function swap(overrides: Partial<Swap> = {}): Swap {
     executedSoldPriceUsd: null,
     executedBoughtPriceUsd: null,
     networkFeeLamports: "5000",
+    networkFeeCountedOnAnotherSwap: false,
     ...overrides,
   };
 }

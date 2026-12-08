@@ -13,6 +13,8 @@ export type SwapCostParams = {
 
 export type NetworkFee =
   | { status: "priced"; lamports: string; solBenchmark: MarketPrice; usd: string }
+  /** The lamports are the transaction's whole fee. Another swap of the same transaction adds it to its cost. */
+  | { status: "counted_on_another_swap"; lamports: string }
   | { status: "unavailable"; reason: "unknown_lamports" };
 
 export type ThinLiquidity = {
@@ -68,6 +70,9 @@ function positiveAmount(value: string): Decimal | null {
 function priceNetworkFee(swap: Swap, market: SwapMarketData, params: SwapCostParams): NetworkFee | null {
   if (swap.networkFeeLamports === null) {
     return { status: "unavailable", reason: "unknown_lamports" };
+  }
+  if (swap.networkFeeCountedOnAnotherSwap) {
+    return { status: "counted_on_another_swap", lamports: swap.networkFeeLamports };
   }
   const solBenchmark = marketPrice(market.solCandles, swap.timestamp, params.marketPriceMaxGapMinutes);
   if (solBenchmark === null) {

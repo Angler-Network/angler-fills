@@ -1,0 +1,65 @@
+import "server-only";
+import { coingeckoGet } from "@/lib/coingecko/client";
+import { reportWalletTradesRequest } from "@/lib/coingecko/report-requests";
+import { walletTradesSchema } from "@/lib/coingecko/wallet-trades";
+import { type AppConfig, getConfig } from "@/lib/config";
+import { readNetworkFeeLamports } from "@/lib/solana/transaction-fee";
+import { computeSwapCost } from "../swap-cost";
+import { computeTotals } from "../totals";
+import { type PoolCache, readSwapMarketData } from "./market-data";
+import { mapLimit } from "./map-limit";
+import { NO_FEE, networkFeesByTrade } from "./network-fees";
+import { readWalletTrades } from "./read-trades";
+import type { WalletReport } from "./report-schema";
+import { reportSources } from "./report-sources";
+import { reportWindow } from "./report-window";
+import { toSwap } from "./swap-mapper";
+
+/** The execution-quality report of one wallet: its swaps of the last window, each priced against the market. */
+export async function buildWalletReport(
+  address: string,
+  config: AppConfig = getConfig(),
+  now: Date = new Date(),
+): Promise<WalletReport> {
+  const { window, dataAsOf } = await reportWindow(config, now);
+  const read = await readWalletTrades(
+    (cursor) =>
+      coingeckoGet(
+        reportWalletTradesRequest(config.coingecko.network, { address, window, includeAnomalous: true, cursor }),
+        walletTradesSchema,
+        config,
+      ),
+    config.report.maxTrades,
+  );
+
+  const concurrency = config.report.concurrency;
+  const fees = await networkFeesByTrade(
+    read.trades,
+    (signature) => readNetworkFeeLamports(signature, config),
+    concurrency,
+  );
+  const swaps = read.trades.map((trade, index) => toSwap(trade, fees[index] ?? NO_FEE));
+
+  const pools: PoolCache = new Map();
+  const costParams = {
+    marketPriceMaxGapMinutes: config.marketPriceMaxGapMinutes,
+    thinLiquidityTradeShare: config.thinLiquidityTradeShare,
+  };
+  const rows = await mapLimit(swaps, concurrency, async (swap) =>
+    computeSwapCost(swap, await readSwapMarketData(swap, config, pools), costParams),
+  );
+
+  return {
+    wallet: address,
+    mode: config.demoMode ? "demo" : "live",
+    window,
+    dataAsOf,
+    counts: { tradesRead: read.tradesRead, swaps: swaps.length, truncated: read.truncated },
+    rows,
+    totals: computeTotals(rows, {
+      quoteAssets: new Set(config.quoteAssetAddresses),
+      excludedAnomalous: read.excludedAnomalous,
+    }),
+    sources: reportSources(config),
+  };
+}

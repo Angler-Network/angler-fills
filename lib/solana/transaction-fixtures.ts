@@ -1,5 +1,5 @@
 import "server-only";
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { FIXTURES_DIR } from "@/lib/fixtures-dir";
 import { isSolanaSignature } from "./signature";
@@ -21,4 +21,16 @@ export async function writeTransactionFixture(
   const file = transactionFixturePath(signature, fixturesDir);
   await mkdir(path.dirname(file), { recursive: true });
   await writeFile(file, `${JSON.stringify(body, null, 2)}\n`);
+}
+
+/** The recorded JSON-RPC answer of getTransaction, or undefined when the file is missing or is not JSON. */
+export async function readTransactionFixture(
+  signature: string,
+  fixturesDir = FIXTURES_DIR,
+): Promise<unknown | undefined> {
+  try {
+    return JSON.parse(await readFile(transactionFixturePath(signature, fixturesDir), "utf8"));
+  } catch {
+    return undefined;
+  }
 }

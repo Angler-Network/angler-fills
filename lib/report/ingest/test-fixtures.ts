@@ -1,0 +1,120 @@
+import type { WalletTrade } from "@/lib/coingecko/wallet-trades";
+import { sampleAddress, sampleSignature } from "@/lib/test/solana-samples";
+
+// Small bodies shaped like the documented Coingecko onchain responses (docs.coingecko.com).
+
+export const SWAP_TIME = "2026-12-08T12:00:30.000Z";
+export const SWAP_TIMESTAMP = Date.parse(SWAP_TIME) / 1000;
+
+export function walletTrade(overrides: Partial<WalletTrade> = {}): WalletTrade {
+  return {
+    id: "trade-1",
+    txHash: sampleSignature(1),
+    poolAddress: sampleAddress(10),
+    poolDex: "orca",
+    blockNumber: 400_000_000,
+    blockTimestamp: SWAP_TIME,
+    timestamp: SWAP_TIMESTAMP,
+    txFromAddress: sampleAddress(99),
+    kind: "buy",
+    fromTokenAddress: sampleAddress(20),
+    toTokenAddress: sampleAddress(21),
+    fromTokenAmount: "100",
+    toTokenAmount: "49",
+    priceFromInUsd: "1.0001",
+    priceToInUsd: "2.04",
+    volumeInUsd: "100",
+    isAnomalous: false,
+    ...overrides,
+  };
+}
+
+export type TradeBody = {
+  id: string;
+  tx: string;
+  pool: string;
+  dex: string;
+  kind: "buy" | "sell";
+  from: string;
+  to: string;
+  fromAmount: string;
+  toAmount: string;
+  anomalous?: boolean;
+};
+
+export function walletTradesBody(trades: TradeBody[], nextCursor: string | null) {
+  return {
+    data: trades.map((t) => ({
+      id: t.id,
+      type: "trade",
+      attributes: {
+        pool_address: t.pool,
+        pool_dex: t.dex,
+        block_number: 400_000_000,
+        block_timestamp: SWAP_TIME,
+        tx_hash: t.tx,
+        tx_from_address: sampleAddress(99),
+        kind: t.kind,
+        from_token_address: t.from,
+        to_token_address: t.to,
+        from_token_amount: t.fromAmount,
+        to_token_amount: t.toAmount,
+        price_from_in_usd: "1",
+        price_to_in_usd: "1",
+        volume_in_usd: t.fromAmount,
+        is_anomalous: t.anomalous ?? false,
+      },
+    })),
+    meta: { next_cursor: nextCursor },
+  };
+}
+
+export function poolBody(address: string, base: string, quote: string, reserveInUsd: string | null) {
+  const token = (id: string) => ({
+    id: `solana_${id}`,
+    type: "token",
+    attributes: { address: id, name: id.slice(0, 4), symbol: id.slice(0, 4), decimals: 6 },
+  });
+  return {
+    data: {
+      id: `solana_${address}`,
+      type: "pool",
+      attributes: {
+        address,
+        name: "BASE / QUOTE",
+        base_token_price_usd: "1",
+        quote_token_price_usd: "1",
+        reserve_in_usd: reserveInUsd,
+        volume_usd: { h24: "1000" },
+      },
+      relationships: {
+        base_token: { data: { id: `solana_${base}` } },
+        quote_token: { data: { id: `solana_${quote}` } },
+        dex: { data: { id: "orca" } },
+      },
+    },
+    included: [token(base), token(quote), { id: "orca", type: "dex", attributes: { name: "Orca" } }],
+  };
+}
+
+const SECONDS_PER_MINUTE = 60;
+
+/** A flat price over the requested window, newest candle first, as the OHLCV endpoints answer. */
+export function ohlcvBody(price: number | null, beforeTimestamp: number, limit: number) {
+  const list =
+    price === null
+      ? []
+      : Array.from({ length: limit }, (_, i) => [
+          beforeTimestamp - i * SECONDS_PER_MINUTE,
+          price,
+          price,
+          price,
+          price,
+          1000,
+        ]);
+  return { data: { id: "ohlcv", type: "ohlcv_request_response", attributes: { ohlcv_list: list } } };
+}
+
+export function rpcTransactionBody(fee: number | null) {
+  return { jsonrpc: "2.0", id: 1, result: fee === null ? null : { slot: 1, blockTime: 1, meta: { fee } } };
+}

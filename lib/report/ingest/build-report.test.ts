@@ -1,0 +1,142 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { parseConfig } from "@/lib/config";
+import { Money } from "@/lib/money";
+import { REPORT_SOL, REPORT_USDC, reportEnv } from "@/lib/test/report-env";
+import { sampleAddress, sampleSignature } from "@/lib/test/solana-samples";
+import { buildWalletReport } from "./build-report";
+import { walletReportSchema } from "./report-schema";
+import { ohlcvBody, poolBody, rpcTransactionBody, type TradeBody, walletTradesBody } from "./test-fixtures";
+
+const config = parseConfig({ ...reportEnv, COINGECKO_API_KEY: "fakefakefakefake" });
+const WALLET = sampleAddress(1);
+const NOW = new Date("2026-12-08T12:30:00Z");
+
+const TOKEN = sampleAddress(2);
+const TOKEN_2 = sampleAddress(3);
+const POOLS = {
+  // base token, quote token, USD price of each, current liquidity. P3 has no candles at all.
+  orca: { address: sampleAddress(10), base: TOKEN, quote: REPORT_USDC, prices: [2, 1], reserve: "1000" },
+  raydium: { address: sampleAddress(11), base: REPORT_SOL, quote: REPORT_USDC, prices: [150, 1], reserve: "5000000" },
+  empty: { address: sampleAddress(12), base: TOKEN_2, quote: REPORT_USDC, prices: [null, null], reserve: null },
+};
+const FEES: Record<string, number> = { [sampleSignature(1)]: 5000, [sampleSignature(3)]: 10_000 };
+
+const trade = (id: string, tx: number, pool: keyof typeof POOLS, side: Partial<TradeBody>): TradeBody => ({
+  id,
+  tx: sampleSignature(tx),
+  pool: POOLS[pool].address,
+  dex: pool,
+  kind: "buy",
+  from: REPORT_USDC,
+  to: TOKEN,
+  fromAmount: "100",
+  toAmount: "49",
+  ...side,
+});
+
+const PAGES: Record<string, ReturnType<typeof walletTradesBody>> = {
+  first: walletTradesBody([trade("t1", 1, "orca", {}), trade("t2", 2, "orca", { anomalous: true })], "page-2"),
+  "page-2": walletTradesBody(
+    [
+      trade("t3", 3, "raydium", { kind: "sell", from: REPORT_SOL, to: REPORT_USDC, fromAmount: "2", toAmount: "295" }),
+      trade("t4", 3, "orca", { fromAmount: "50", toAmount: "24" }),
+      trade("t5", 5, "empty", { to: TOKEN_2, fromAmount: "10", toAmount: "20" }),
+    ],
+    null,
+  ),
+};
+
+function route(url: URL, init: RequestInit | undefined): unknown {
+  if (url.origin === new URL(reportEnv.SOLANA_RPC_URL).origin) {
+    const [signature] = JSON.parse(String(init?.body)).params as [string];
+    return rpcTransactionBody(FEES[signature] ?? null);
+  }
+  const query = url.searchParams;
+  if (url.pathname.endsWith("/trades")) return PAGES[query.get("cursor") ?? "first"];
+  const pool = Object.values(POOLS).find((p) => url.pathname.includes(p.address));
+  const window = [Number(query.get("before_timestamp")), Number(query.get("limit"))] as const;
+  if (url.pathname.includes(`/tokens/${REPORT_SOL}/ohlcv/`)) return ohlcvBody(150, ...window);
+  if (pool === undefined) throw new Error(`unexpected url ${url}`);
+  if (url.pathname.includes("/ohlcv/"))
+    return ohlcvBody(pool.prices[query.get("token") === "quote" ? 1 : 0] ?? null, ...window);
+  return poolBody(pool.address, pool.base, pool.quote, pool.reserve);
+}
+
+function stubNetwork() {
+  const fetchMock = vi.fn(async (input: string | URL | Request, init?: RequestInit) => {
+    const body = route(new URL(String(input)), init);
+    return new Response(JSON.stringify(body));
+  });
+  vi.stubGlobal("fetch", fetchMock);
+  return fetchMock;
+}
+
+afterEach(() => vi.unstubAllGlobals());
+
+describe("buildWalletReport", () => {
+  it("reads every page, prices each swap against the market and sums the rows into the totals", async () => {
+    const fetchMock = stubNetwork();
+    const report = walletReportSchema.parse(await buildWalletReport(WALLET, config, NOW));
+
+    expect(report.counts).toEqual({ tradesRead: 5, swaps: 4, truncated: false });
+    expect(report.totals.excludedAnomalous).toBe(1);
+    expect(report.rows.map((row) => row.status)).toEqual(["priced", "priced", "priced", "no_market_price"]);
+
+    const priced = report.rows.flatMap((row) => (row.status === "priced" ? [row] : []));
+    // price cost + fee: 100 - 49 x 2 + 5000 lamports at 150 | 2 x 150 - 295 + 10000 lamports at 150 | 50 - 24 x 2 + no fee
+    expect(priced.map((row) => row.totalCost)).toEqual(["2.00075", "5.0015", "2"]);
+    const sum = priced.reduce((total, row) => total.plus(row.totalCost), new Money(0));
+    expect(report.totals.overall.totalCost).toBe(sum.toFixed());
+    expect(report.totals.overall).toMatchObject({
+      swaps: 3,
+      totalCost: "9.00225",
+      valueIn: "450",
+      networkFee: "0.00225",
+    });
+    expect(report.totals.swapsWithoutNetworkFee).toBe(0);
+    expect(report.totals.byVenue.map((v) => [v.key, v.totalCost])).toEqual([
+      ["raydium", "5.0015"],
+      ["orca", "4.00075"],
+    ]);
+    expect(report.totals.byToken.map((t) => t.key)).toEqual([REPORT_USDC, TOKEN]);
+
+    expect(priced.map((row) => row.thinLiquidity.flagged)).toEqual([true, false, true]);
+    expect(report.totals.swapsWithoutMarketPrice).toBe(1);
+    expect(report.rows[3]).toMatchObject({ status: "no_market_price", missing: ["sold_token", "bought_token"] });
+
+    const wallet = fetchMock.mock.calls
+      .map(([url]) => new URL(String(url)))
+      .filter((u) => u.pathname.endsWith("/trades"));
+    expect(wallet.map((u) => u.searchParams.get("cursor"))).toEqual([null, "page-2"]);
+    expect(wallet[0]?.searchParams.get("include_anomalous")).toBe("true");
+    expect(wallet[0]?.searchParams.get("per_page")).toBe("100");
+  });
+
+  it("adds the fee of a split route once, shows its true lamports on every leg and reads each pool once", async () => {
+    const fetchMock = stubNetwork();
+    const report = await buildWalletReport(WALLET, config, NOW);
+    const feeOf = (index: number) => {
+      const row = report.rows[index];
+      return row?.status === "priced" ? row.networkFee : undefined;
+    };
+    expect(feeOf(1)).toMatchObject({ status: "priced", lamports: "10000" });
+    expect(feeOf(2)).toEqual({ status: "counted_on_another_swap", lamports: "10000" });
+    const poolReads = fetchMock.mock.calls.filter(([url]) =>
+      new URL(String(url)).pathname.endsWith(POOLS.orca.address),
+    );
+    expect(poolReads).toHaveLength(1);
+  });
+
+  it("keeps a swap whose transaction cannot be read, with the fee shown as unavailable", async () => {
+    const fetchMock = stubNetwork();
+    fetchMock.mockImplementation(async (input, init) => {
+      const url = new URL(String(input));
+      if (url.origin === new URL(reportEnv.SOLANA_RPC_URL).origin) return new Response("{}", { status: 500 });
+      return new Response(JSON.stringify(route(url, init)));
+    });
+    const degraded = await buildWalletReport(WALLET, config, NOW);
+    expect(degraded.totals.swapsWithoutNetworkFee).toBe(3);
+    expect(degraded.totals.overall.networkFee).toBe("0");
+    expect(degraded.totals.overall.totalCost).toBe("9");
+  });
+});
