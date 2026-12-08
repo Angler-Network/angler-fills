@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { SwapCard } from "@/components/swap/swap-card";
+import { ModeBadge } from "@/components/ui/mode-badge";
 import { usePoolCandles } from "@/hooks/use-pool-candles";
 import { useTokenPools } from "@/hooks/use-token-pools";
 import { useTokenSearch } from "@/hooks/use-token-search";
@@ -42,7 +43,7 @@ export function SpotScreen({
   const [pickedPool, setPickedPool] = useState<PoolView>();
   const [timeframe, setTimeframe] = useState<OhlcvTimeframe>(DEFAULT_TIMEFRAME);
 
-  const poolList = pools.status === "ready" ? pools.data : [];
+  const poolList = pools.status === "ready" ? pools.data.pools : [];
   const { pool, notice } = selectPool(poolList, token.mint, pickedPool, initialPoolAddress);
   const candles = usePoolCandles({
     poolAddress: pool?.address,
@@ -63,6 +64,10 @@ export function SpotScreen({
 
   return (
     <div className="flex flex-col gap-4">
+      <div className="flex items-center gap-2">
+        <h1 className="text-title text-app-ink">Spot</h1>
+        <ModeBadge demoMode={demoMode} />
+      </div>
       <TokenSearch
         text={search.text}
         onTextChange={search.setText}

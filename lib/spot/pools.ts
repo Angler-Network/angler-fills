@@ -1,3 +1,4 @@
+import { parseDecimal } from "@/lib/money";
 import type { PoolView, TokenSide } from "./api";
 
 type PoolSides = { baseToken: { address: string }; quoteToken: { address: string } };
@@ -73,4 +74,9 @@ export function tokenSymbol(pools: readonly PoolView[], mint: string): string | 
 /** Whether the pool trades the token on either side. */
 export function poolHasToken(pool: PoolSides, mint: string): boolean {
   return pool.baseToken.address === mint || pool.quoteToken.address === mint;
+}
+
+/** A pool whose current liquidity is below the limit. Unknown liquidity is not thin: the table says "n/a". */
+export function isThinPool(pool: Pick<PoolView, "reserveInUsd">, thinLiquidityUsd: string): boolean {
+  return pool.reserveInUsd !== null && parseDecimal(pool.reserveInUsd).lt(thinLiquidityUsd);
 }

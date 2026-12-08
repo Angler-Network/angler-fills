@@ -1,0 +1,49 @@
+import "server-only";
+import { coingeckoProvenance } from "@/lib/coingecko/provenance";
+import { getPoolOhlcv, type PoolOhlcvArgs } from "@/lib/coingecko/pool-ohlcv";
+import { searchPools } from "@/lib/coingecko/search-pools";
+import { tokenPools } from "@/lib/coingecko/token-pools";
+import { type AppConfig, getConfig } from "@/lib/config";
+import type { CandlesAnswer, PoolsAnswer } from "./api";
+
+const POOLS_SOURCE = { source: "CG token pools", endpoint: "/onchain/networks/{network}/tokens/{token}/pools" };
+const SEARCH_SOURCE = { source: "CG pool search", endpoint: "/onchain/search/pools" };
+const CANDLES_SOURCE = {
+  source: "CG pool OHLCV",
+  endpoint: "/onchain/networks/{network}/pools/{pool}/ohlcv/{timeframe}",
+};
+
+export async function readTokenPools(
+  tokenAddress: string,
+  config: AppConfig = getConfig(),
+  now: Date = new Date(),
+): Promise<PoolsAnswer> {
+  const pools = await tokenPools({ tokenAddress }, config);
+  return {
+    provenance: await coingeckoProvenance(config, POOLS_SOURCE, now),
+    thinPoolLiquidityUsd: config.report.minPoolLiquidityUsd,
+    pools,
+  };
+}
+
+export async function readSearch(
+  query: string,
+  config: AppConfig = getConfig(),
+  now: Date = new Date(),
+): Promise<PoolsAnswer> {
+  const pools = await searchPools({ query }, config);
+  return {
+    provenance: await coingeckoProvenance(config, SEARCH_SOURCE, now),
+    thinPoolLiquidityUsd: config.report.minPoolLiquidityUsd,
+    pools,
+  };
+}
+
+export async function readCandles(
+  args: PoolOhlcvArgs,
+  config: AppConfig = getConfig(),
+  now: Date = new Date(),
+): Promise<CandlesAnswer> {
+  const { candles } = await getPoolOhlcv(args, config);
+  return { provenance: await coingeckoProvenance(config, CANDLES_SOURCE, now), candles };
+}

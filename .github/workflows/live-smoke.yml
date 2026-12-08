@@ -87,7 +87,7 @@ jobs:
             label="GET /api/spot/search?q=$SEARCH_QUERY"
             fetch "/api/spot/search?q=$SEARCH_QUERY"
             [ "$status" = "200" ] || return 1
-            if ! jq -e 'type == "array" and length >= 1' "$SMOKE_DIR/body" > /dev/null; then
+            if ! jq -e '.pools | type == "array" and length >= 1' "$SMOKE_DIR/body" > /dev/null; then
               detail="HTTP 200, but the search returned no pool"
               return 1
             fi

@@ -1,11 +1,12 @@
 import type { QueryState } from "@/hooks/use-api-query";
-import { CoingeckoAttribution } from "@/components/ui/attribution";
-import type { PoolView } from "@/lib/spot/api";
+import { SourceLine } from "@/components/ui/source-line";
+import { PROVIDERS } from "@/lib/links";
+import type { PoolsAnswer, PoolView } from "@/lib/spot/api";
 import { PoolTable } from "./pool-table";
 import { QueryNote } from "./query-note";
 
 type PoolsPanelProps = {
-  pools: QueryState<PoolView[]>;
+  pools: QueryState<PoolsAnswer>;
   tokenAddress: string;
   selectedAddress: string | undefined;
   onSelect: (pool: PoolView) => void;
@@ -17,18 +18,26 @@ export function PoolsPanel({ pools, tokenAddress, selectedAddress, onSelect }: P
       <h2 className="text-title text-app-ink">Pools</h2>
       {pools.status === "error" && <QueryNote tone="error">{pools.message}</QueryNote>}
       {(pools.status === "loading" || pools.status === "idle") && <QueryNote>Loading pools…</QueryNote>}
-      {pools.status === "ready" && pools.data.length === 0 && (
+      {pools.status === "ready" && pools.data.pools.length === 0 && (
         <QueryNote>Coingecko lists no pools for this token.</QueryNote>
       )}
-      {pools.status === "ready" && pools.data.length > 0 && (
+      {pools.status === "ready" && pools.data.pools.length > 0 && (
         <PoolTable
-          pools={pools.data}
+          pools={pools.data.pools}
           tokenAddress={tokenAddress}
           selectedAddress={selectedAddress}
+          thinLiquidityUsd={pools.data.thinPoolLiquidityUsd}
           onSelect={onSelect}
         />
       )}
-      <CoingeckoAttribution subject="Pools, liquidity and volume" />
+      {pools.status === "ready" && (
+        <SourceLine
+          subject="Pools, price, liquidity and volume"
+          provider={PROVIDERS.coingecko}
+          provenance={pools.data.provenance}
+          detail="liquidity is today's value"
+        />
+      )}
     </section>
   );
 }

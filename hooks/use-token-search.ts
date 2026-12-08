@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { type PoolView, poolsResponseSchema, SEARCH_MIN_LENGTH, searchUrl } from "@/lib/spot/api";
+import { type PoolsAnswer, poolsResponseSchema, SEARCH_MIN_LENGTH, searchUrl } from "@/lib/spot/api";
 import { type QueryState, useApiQuery } from "./use-api-query";
 
 const SEARCH_DEBOUNCE_MS = 300;
@@ -9,7 +9,7 @@ const SEARCH_DEBOUNCE_MS = 300;
 export type TokenSearch = {
   text: string;
   setText: (text: string) => void;
-  results: QueryState<PoolView[]>;
+  results: QueryState<PoolsAnswer>;
 };
 
 /** Coingecko pool search for what the user types, asked 300 ms after the last key. */

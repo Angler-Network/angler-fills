@@ -1,0 +1,19 @@
+import { z } from "zod";
+
+/**
+ * Where the figures of an API answer come from and when they were read, so the page can say it next to them.
+ * The server builds it; the page never invents a source or a time.
+ */
+export const provenanceSchema = z.object({
+  /** Short name of the source, for the line next to a figure. */
+  source: z.string(),
+  /** The provider's endpoint, for the tooltip. */
+  endpoint: z.string(),
+  /** ISO time the server read the figures. In demo mode: when the fixtures were recorded. */
+  readAt: z.iso.datetime(),
+  mode: z.enum(["live", "demo"]),
+  /** Seconds the server may serve this read again, so the figures can be that much older than `readAt`. Null in demo mode. */
+  cacheSeconds: z.number().int().nonnegative().nullable(),
+});
+
+export type Provenance = z.infer<typeof provenanceSchema>;

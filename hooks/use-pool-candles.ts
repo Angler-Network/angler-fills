@@ -1,7 +1,7 @@
 "use client";
 
-import type { Candle, OhlcvTimeframe } from "@/lib/coingecko/ohlcv";
-import { candlesResponseSchema, candlesUrl, type TokenSide } from "@/lib/spot/api";
+import type { OhlcvTimeframe } from "@/lib/coingecko/ohlcv";
+import { type CandlesAnswer, candlesResponseSchema, candlesUrl, type TokenSide } from "@/lib/spot/api";
 import { type QueryState, useApiQuery } from "./use-api-query";
 
 type PoolCandlesArgs = {
@@ -12,7 +12,7 @@ type PoolCandlesArgs = {
   side: TokenSide;
 };
 
-export function usePoolCandles({ poolAddress, timeframe, side }: PoolCandlesArgs): QueryState<Candle[]> {
+export function usePoolCandles({ poolAddress, timeframe, side }: PoolCandlesArgs): QueryState<CandlesAnswer> {
   return useApiQuery(
     poolAddress === undefined ? null : candlesUrl(poolAddress, timeframe, side),
     candlesResponseSchema,
