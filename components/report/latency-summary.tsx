@@ -30,7 +30,7 @@ export function LatencySummary({ totals }: LatencySummaryProps) {
       <StatTile
         label="No news"
         value={String(totals.swapsWithoutNews)}
-        hint={`Also listed: ${totals.swapsNewsNotCovered} not checked, ${totals.swapsWithoutRecentNews} too old, ${totals.swapsWithoutListedCoin} no listed coin, ${totals.swapsWithoutPublicationPrice} no usable candle at publication`}
+        hint={`Also listed: ${totals.swapsNewsNotCovered} not checked, ${totals.swapsNewsNotRead} news not read, ${totals.swapsWithoutRecentNews} too old, ${totals.swapsWithoutListedCoin} no listed coin, ${totals.swapsWithoutPublicationPrice} no usable candle at publication`}
       />
     </dl>
   );

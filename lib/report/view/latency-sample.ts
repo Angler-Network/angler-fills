@@ -93,7 +93,11 @@ export function sampleLatency(rows: readonly SwapCost[]): Latency {
   ];
   return {
     status: "ready",
-    news: { window: { from: iso(noon - 29 * 86_400), to: iso(noon) }, coins: [{ symbol: "AAA", ...covered }] },
+    news: {
+      window: { from: iso(noon - 29 * 86_400), to: iso(noon) },
+      coins: [{ symbol: "AAA", ...covered }],
+      unreadCoins: [],
+    },
     swaps,
     totals: computeLatencyTotals(swaps),
   };

@@ -1,7 +1,7 @@
 import { CoingeckoAttribution } from "@/components/ui/attribution";
 import type { Latency } from "@/lib/report/ingest/latency-schema";
 import { formatUtcIso } from "@/lib/report/view/format-time";
-import { sortLatency, UNAVAILABLE_TEXT } from "@/lib/report/view/latency-view";
+import { sortLatency, UNAVAILABLE_TEXT, UNREAD_TEXT } from "@/lib/report/view/latency-view";
 import { LatencySummary } from "./latency-summary";
 import { LatencyTable } from "./latency-table";
 
@@ -29,6 +29,22 @@ export function LatencySection({ latency }: LatencySectionProps) {
             Angler&apos;s own lag between publication and ingest, shown on its own in each row. A positive cost is money
             lost to the delay.
           </p>
+          {latency.news.unreadCoins.length > 0 && (
+            <div role="status" className="rounded-card bg-app-field p-3 text-label text-app-muted">
+              <p>
+                The news of {latency.news.unreadCoins.length} of{" "}
+                {latency.news.coins.length + latency.news.unreadCoins.length} coins was not read. Their swaps are listed
+                as &quot;not checked&quot; and are not counted as swaps without news. The totals cover the rest.
+              </p>
+              <ul className="mt-1">
+                {latency.news.unreadCoins.map((coin) => (
+                  <li key={coin.symbol}>
+                    {coin.symbol}: {UNREAD_TEXT[coin.reason]}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
           <LatencySummary totals={latency.totals} />
           <LatencyTable entries={sortLatency(latency.swaps)} />
           <ul className="text-label text-app-faint">

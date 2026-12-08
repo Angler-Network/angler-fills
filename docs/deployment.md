@@ -85,6 +85,8 @@ To pin a release, use `sha-<short commit>` instead of `main`.
 | `HEADLINE_CACHE_MAX_TOKENS`          | no                        | yes      | `200` (at most 2000)                                                                 |
 | `COINGECKO_PUBLIC_API_BASE_URL`      | no                        | yes      | `https://api.coingecko.com/api/v3` (recorder only)                                   |
 | `LATENCY_MAX_LOOKBACK_HOURS`         | no                        | yes      | `24` (at most 720)                                                                   |
+| `LATENCY_NEWS_CONCURRENCY`           | no                        | yes      | `2` (at most 10; coins whose news is read from Angler at the same time)              |
+| `LATENCY_NEWS_MAX_CALLS`             | no                        | yes      | `120` (3 to 1000; Angler calls one report may spend on the news of its coins)        |
 | `GAUGE_HORIZON_MINUTES`              | no                        | yes      | `60` (at most 499)                                                                   |
 | `GAUGE_MIN_MOVE_BPS`                 | no                        | yes      | `100`                                                                                |
 | `GAUGE_IMPORTANCE_BAND`              | no                        | yes      | `10` (0 to 100)                                                                      |
@@ -175,7 +177,7 @@ The first six defaults are the start values below. The spot and pretrade default
 
 The paths below spend upstream calls, so they are limited. This is what one call can cost:
 
-- `/api/report/*`. One report that is not in the cache reads up to `REPORT_MAX_TRADES` swaps. Each swap can cause a pool read, two candle reads and a `getTransaction` call. That is up to about 800 calls to Coingecko and the Solana RPC with the default settings, on the server key. The cache is per wallet, so a caller who sends a new wallet each time skips it.
+- `/api/report/*`. The latency section of one report spends at most `LATENCY_NEWS_MAX_CALLS` Angler calls. One report that is not in the cache reads up to `REPORT_MAX_TRADES` swaps. Each swap can cause a pool read, two candle reads and a `getTransaction` call. That is up to about 800 calls to Coingecko and the Solana RPC with the default settings, on the server key. The cache is per wallet, so a caller who sends a new wallet each time skips it.
 - `/api/swap/*`. Each call goes to Jupiter and the Solana RPC on the server.
 - `/api/headline/backtest`. One backtest that is not in the server cache makes up to `HEADLINE_CANDLE_PAGES` candle reads, a token pools read, a coin read, a SOL pools read and up to `SOL_FEE_POOL_FALLBACKS` SOL candle reads on the Pro key (at most about 12 calls), and up to 3 Angler calls. The end of the window is cut to the minute, so repeated reads of one token within a minute hit the cache, and a caller who changes the token or the minute skips it.
 - `/api/gauge`. One computation that is not in the server cache makes 1 token pools read and 1 Angler news read, and, when the newest news is under `GAUGE_HORIZON_MINUTES` old, 2 pool list reads, up to `GAUGE_MAX_TOKENS - 1` Angler reads and up to `GAUGE_MAX_CANDLE_CALLS` minute-candle reads on the Pro key (at most about 63 Coingecko calls). The cache holds both for `GAUGE_CACHE_MINUTES`, and a caller who changes the token skips it.

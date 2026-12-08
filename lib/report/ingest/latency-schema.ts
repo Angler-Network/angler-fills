@@ -31,6 +31,9 @@ const publication = z.object({ price: decimal, candleTimestamp: z.number().int()
 
 const withNews = { news: article, delaySeconds: decimal };
 
+/** Why the news of a coin was not read: Angler limited the calls, the read failed, the demo has no recording of it, or the report's call budget was spent. */
+const unreadReason = z.enum(["rate_limited", "failed", "not_recorded", "over_budget"]);
+
 const entry = z.discriminatedUnion("status", [
   z.object({
     status: z.literal("matched"),
@@ -60,6 +63,8 @@ const entry = z.discriminatedUnion("status", [
   z.object({ status: z.literal("no_news"), swap: swapRef, token: tradedToken }),
   /** The news pages did not reach back to the swap, so "no news" would be a claim about news the app never read. */
   z.object({ status: z.literal("news_not_covered"), swap: swapRef, token: tradedToken, coveredFrom: z.string() }),
+  /** The news of the token's coin was not read (`reason`), so "no news" would be a claim about news the app never read. */
+  z.object({ status: z.literal("news_not_read"), swap: swapRef, token: tradedToken, reason: unreadReason }),
   z.object({ status: z.literal("no_listed_coin"), swap: swapRef, token: tradedToken }),
   z.object({ status: z.literal("quote_swap"), swap: swapRef }),
   z.object({ status: z.literal("swap_not_priced"), swap: swapRef }),
@@ -75,6 +80,7 @@ const totals = z.object({
   swapsWithoutRecentNews: z.number().int(),
   swapsWithoutNews: z.number().int(),
   swapsNewsNotCovered: z.number().int(),
+  swapsNewsNotRead: z.number().int(),
   swapsWithoutListedCoin: z.number().int(),
   quoteSwaps: z.number().int(),
   swapsNotPriced: z.number().int(),
@@ -90,6 +96,8 @@ export const latencySchema = z.discriminatedUnion("status", [
     news: z.object({
       window: z.object({ from: z.string(), to: z.string() }),
       coins: z.array(z.object({ symbol: z.string(), coveredFrom: z.string(), truncated: z.boolean() })),
+      /** The coins whose news was not read. The swaps of these coins are `news_not_read` and the totals do not count them as "no news". */
+      unreadCoins: z.array(z.object({ symbol: z.string(), reason: unreadReason })),
     }),
     swaps: z.array(entry),
     totals,
@@ -106,3 +114,4 @@ export type LatencyEntry = ReadyLatency["swaps"][number];
 export type LatencyTotals = ReadyLatency["totals"];
 export type LatencyToken = z.infer<typeof tradedToken>;
 export type LatencyArticle = z.infer<typeof article>;
+export type UnreadReason = z.infer<typeof unreadReason>;

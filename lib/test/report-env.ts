@@ -46,6 +46,8 @@ export const reportEnv = {
   HEADLINE_CACHE_MAX_TOKENS: "200",
   LATENCY_MAX_LOOKBACK_HOURS: "24",
   REPORT_LIMITED_CACHE_SECONDS: "15",
+  LATENCY_NEWS_CONCURRENCY: "2",
+  LATENCY_NEWS_MAX_CALLS: "12",
   ...gaugeEnv,
   ...swapEnv,
   ...rateLimitEnv,

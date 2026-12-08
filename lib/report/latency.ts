@@ -3,7 +3,7 @@ import { newsForToken, type TokenRef } from "@/lib/angler/token-match";
 import type { Pool, PoolToken } from "@/lib/coingecko/pool";
 import type { PricePoint } from "@/lib/headline/types";
 import { parseDecimal, toDecimalString } from "../money";
-import type { LatencyArticle, LatencyEntry, LatencyToken } from "./ingest/latency-schema";
+import type { LatencyArticle, LatencyEntry, LatencyToken, UnreadReason } from "./ingest/latency-schema";
 import type { SwapCost } from "./swap-cost";
 import { tokenOf } from "./totals";
 import type { Swap } from "./types";
@@ -113,8 +113,10 @@ export type EntryInput = {
   row: SwapCost;
   /** Null: both sides of the swap are quote assets. */
   traded: TradedToken | null;
-  /** Null when the token has no listed coin, so no news was read. */
+  /** Null when the token has no listed coin, so no news was read, or when the news of its coin could not be read (`newsNotRead`). */
   news: NewsLookup | null;
+  /** Why the news of the token's coin was not read. Only for a listed token. */
+  newsNotRead?: UnreadReason | undefined;
   /** The candle at publication of `news.item`. Null when none opens within the gap, "read_failed" when the read failed. */
   publication: PricePoint | "read_failed" | null;
   /** `LATENCY_MAX_LOOKBACK_HOURS`: an article older than this at the swap is not about the swap. */
@@ -139,7 +141,14 @@ function tokenOfEntry(traded: TradedToken): LatencyToken {
 }
 
 /** One swap of the report, as a row of the latency section. Every swap gets one: none is dropped. */
-export function latencyEntry({ row, traded, news, publication, maxLookbackHours }: EntryInput): LatencyEntry {
+export function latencyEntry({
+  row,
+  traded,
+  news,
+  newsNotRead,
+  publication,
+  maxLookbackHours,
+}: EntryInput): LatencyEntry {
   const { swap } = row;
   const ref = {
     txSignature: swap.txSignature,
@@ -150,6 +159,7 @@ export function latencyEntry({ row, traded, news, publication, maxLookbackHours 
   if (row.status !== "priced") return { status: "swap_not_priced", swap: ref };
   if (traded === null) return { status: "quote_swap", swap: ref };
   const token = tokenOfEntry(traded);
+  if (newsNotRead !== undefined) return { status: "news_not_read", swap: ref, token, reason: newsNotRead };
   if (news === null) return { status: "no_listed_coin", swap: ref, token };
   if (news.item === null) {
     const uncovered = news.truncated && swap.timestamp * MS_PER_SECOND < Date.parse(news.coveredFrom);

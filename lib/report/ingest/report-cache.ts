@@ -5,12 +5,21 @@ import { TtlCache } from "@/lib/ttl-cache";
 import { buildWalletReport } from "./build-report";
 import type { WalletReport } from "./report-schema";
 
+/** The report lacks fees the Solana RPC limited, or the news of coins that were not read: a later build may have them. */
+function isIncomplete(report: WalletReport): boolean {
+  const { latency } = report;
+  return (
+    report.totals.transactionsNetworkFeeRpcLimited > 0 ||
+    (latency.status === "ready" && latency.news.unreadCoins.length > 0)
+  );
+}
+
 let shared: TtlCache<WalletReport> | undefined;
 
 /**
  * Finished reports by wallet, in memory, so a reload or a second tab does not repeat the fan-out to Coingecko.
- * A failed build is not kept. A report that lacks fees the Solana RPC limited is kept only for
- * `REPORT_LIMITED_CACHE_SECONDS`: a reload after that builds it again and reads just the missing fees (the others come
+ * A failed build is not kept. A report that lacks fees the Solana RPC limited, or the news of coins
+ * that were not read, is kept only for `REPORT_LIMITED_CACHE_SECONDS`: a reload after that builds it again and reads just the missing fees (the others come
  * from the fee cache), and reloads before it do not rebuild the whole report.
  * `COINGECKO_CACHE_SECONDS=0` turns the cache off.
  */
@@ -19,8 +28,6 @@ export async function cachedWalletReport(wallet: string, config: AppConfig = get
   if (ttlMs <= 0) return buildWalletReport(wallet, config);
   shared ??= new TtlCache<WalletReport>(ttlMs, 0, config.report.cacheMaxWallets);
   const report = await shared.get(wallet, () => buildWalletReport(wallet, config));
-  if (report.totals.transactionsNetworkFeeRpcLimited > 0) {
-    shared.shorten(wallet, config.report.limitedCacheSeconds * MS_PER_SECOND);
-  }
+  if (isIncomplete(report)) shared.shorten(wallet, config.report.limitedCacheSeconds * MS_PER_SECOND);
   return report;
 }
