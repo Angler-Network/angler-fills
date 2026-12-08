@@ -26,18 +26,11 @@ Open <http://localhost:3000>.
 
 ### Demo mode (no key)
 
-Demo mode is on when `COINGECKO_API_KEY` is empty. You can also force it with `DEMO_MODE=true`. In demo mode the server reads recorded answers from `fixtures/` and calls no Coingecko endpoint.
+Demo mode is on when `COINGECKO_API_KEY` is empty. You can also force it with `DEMO_MODE=true`. In demo mode the server reads recorded answers from `fixtures/` and calls no Coingecko endpoint. The recording holds spot data and a demo wallet. The fixture recorder picks both from Coingecko data. `fixtures/manifest.json` says when each part was recorded, from which source, and why each token, pool and wallet was picked.
 
-- **Spot screen.** It works on a small recorded set. The fixture recorder picks the set from Coingecko data: the default token and the base tokens of the top pools of the network. Any other search or token answers "no recording".
-- **Swap card.** Quotes are live from Jupiter, which needs no key. The Swap button is off.
-- **Report.** It needs the recording of a demo wallet.
-- **Pre-trade prices.** Each price call needs a `token_price` fixture for the exact pair of tokens (the token you pay with and the token you buy). The recorder records these fixtures with the spot data. They do not depend on the demo wallet.
-
-<!-- TODO(#11): remove this note when fixtures/manifest.json and the demo wallet fixtures are committed. -->
-
-> **Status.** The recording of the demo wallet is not in the repository yet. Until it is, `/report` in demo mode says "Demo mode has no recorded wallet". A swap card price shows "unavailable" when its pair has no `token_price` fixture. To see the report today, use live mode.
->
-> The spot fixtures in the repository were recorded without a key, from the keyless public API of GeckoTerminal, a Coingecko product. The manifest (`fixtures/manifest.json`) names the source of each part. They use the same response format. A run of `pnpm fixtures:record` with a key replaces them.
+- **Spot screen.** It works on a small recorded set. Any other search or token answers "no recording".
+- **Report.** `/report` opens the recorded demo wallet by itself. If the manifest holds no wallet, the page says "Demo mode has no recorded wallet". To use another wallet, set `DEMO_WALLET_ADDRESS` to a wallet in the recording, or use live mode.
+- **Swap card.** Quotes are live from Jupiter, which needs no key. The Swap button is off. The expected cost needs a recorded `token_price` answer for the exact pair of tokens. A pair with no recording shows "unavailable". These answers do not depend on the demo wallet.
 
 ### Live mode (with a key)
 
