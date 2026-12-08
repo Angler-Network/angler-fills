@@ -21,7 +21,7 @@ export type HeadlineBacktest = {
   change: (name: keyof RuleFormValues, value: string) => void;
   /** Runs the form's rule. Every call asks the route again, also when nothing changed. */
   run: () => void;
-  /** Sets the minimum importance and runs. */
+  /** Runs the rule of the shown result with only its minimum importance changed, and sets the form's field to it. */
   runWithMinImportance: (minImportance: number) => void;
   state: QueryState<BacktestResponse>;
   /** The rule of the last run: what the arm panel arms. */
@@ -36,8 +36,7 @@ export function useHeadlineBacktest(initial: RuleFormValues): HeadlineBacktest {
   const [last, setLast] = useState<Run>(() => ({ rule: readRuleForm(initial).rule, id: 0, startedAt: null }));
   const state = useApiQuery(last.rule === null ? null : backtestUrl(last.rule), backtestResponseSchema, last.id);
 
-  function start(next: RuleFormValues) {
-    const { rule } = readRuleForm(next);
+  function start(rule: Rule | null) {
     if (rule === null) return;
     const startedAt = Date.now();
     setLast((previous) => ({ rule, id: previous.id + 1, startedAt }));
@@ -46,11 +45,10 @@ export function useHeadlineBacktest(initial: RuleFormValues): HeadlineBacktest {
   return {
     values,
     change: (name, value) => setValues((current) => ({ ...current, [name]: value })),
-    run: () => start(values),
+    run: () => start(readRuleForm(values).rule),
     runWithMinImportance: (minImportance) => {
-      const next = { ...values, minImportance: String(minImportance) };
-      setValues(next);
-      start(next);
+      setValues((current) => ({ ...current, minImportance: String(minImportance) }));
+      start(last.rule && { ...last.rule, minImportance });
     },
     state,
     rule: last.rule,

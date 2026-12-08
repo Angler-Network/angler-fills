@@ -18,15 +18,17 @@ export function highestImportance(news: readonly NewsInput[]): number | null {
 }
 
 /**
- * For a backtest that listed no trade: the highest minimum importance that still matches an item, and the trades the
- * rule takes with it. Null when the rule listed a trade, when there is no item, or when even that minimum takes no
- * trade: then the cause is the cost or the prices, and a lower minimum would not help.
+ * For a backtest that listed no trade: the highest minimum importance that takes a trade, and the trades the rule takes
+ * with it. It tries the distinct scores of the items from the highest down, because the item with the highest score can
+ * itself take no trade (late, no exit candle yet, blocked by the cost). Null when the rule listed a trade, when there
+ * is no item, or when no minimum takes a trade: then the cause is the cost or the prices.
  */
 export function suggestMinImportance(input: BacktestInput, result: BacktestResult): Suggestion | null {
   if (result.trades.length > 0) return null;
-  const highest = highestImportance(input.news);
-  if (highest === null) return null;
-  const minImportance = Math.max(IMPORTANCE_MIN, Math.floor(highest));
-  const { totals } = runBacktest({ ...input, rule: { ...input.rule, minImportance } });
-  return totals.taken > 0 ? { minImportance, trades: totals.taken } : null;
+  const minimums = new Set(input.news.map((item) => Math.max(IMPORTANCE_MIN, Math.floor(item.importanceScore))));
+  for (const minImportance of [...minimums].sort((a, b) => b - a)) {
+    const { totals } = runBacktest({ ...input, rule: { ...input.rule, minImportance } });
+    if (totals.taken > 0) return { minImportance, trades: totals.taken };
+  }
+  return null;
 }
