@@ -1,10 +1,9 @@
 import { z } from "zod";
+import { positiveInt, positiveIntMax } from "@/lib/env-parsers";
 import type { RateLimitSettings } from "./request-limit";
 
 const MAX_WINDOW_SECONDS = 3600;
 const MAX_CLIENTS = 100_000;
-
-const limit = z.coerce.number().int().positive();
 
 /** An HTTP header name, or empty for "trust none". A name with a space or a colon would make `Headers.get` throw on every request. */
 const optionalHeaderName = z
@@ -15,17 +14,17 @@ const optionalHeaderName = z
   .transform((value) => (value === "" ? undefined : value));
 
 export const rateLimitEnvShape = {
-  RATE_LIMIT_WINDOW_SECONDS: z.coerce.number().int().positive().max(MAX_WINDOW_SECONDS),
-  RATE_LIMIT_MAX_CLIENTS: z.coerce.number().int().positive().max(MAX_CLIENTS),
+  RATE_LIMIT_WINDOW_SECONDS: positiveIntMax(MAX_WINDOW_SECONDS),
+  RATE_LIMIT_MAX_CLIENTS: positiveIntMax(MAX_CLIENTS),
   RATE_LIMIT_CLIENT_IP_HEADER: optionalHeaderName,
-  RATE_LIMIT_REPORT: limit,
-  RATE_LIMIT_SWAP: limit,
-  RATE_LIMIT_BACKTEST: limit,
-  RATE_LIMIT_GAUGE: limit,
-  RATE_LIMIT_ARM: limit,
-  RATE_LIMIT_GUARD: limit,
-  RATE_LIMIT_SPOT: limit,
-  RATE_LIMIT_PRETRADE: limit,
+  RATE_LIMIT_REPORT: positiveInt,
+  RATE_LIMIT_SWAP: positiveInt,
+  RATE_LIMIT_BACKTEST: positiveInt,
+  RATE_LIMIT_GAUGE: positiveInt,
+  RATE_LIMIT_ARM: positiveInt,
+  RATE_LIMIT_GUARD: positiveInt,
+  RATE_LIMIT_SPOT: positiveInt,
+  RATE_LIMIT_PRETRADE: positiveInt,
 };
 
 export function rateLimitSettings(e: z.output<z.ZodObject<typeof rateLimitEnvShape>>): RateLimitSettings {

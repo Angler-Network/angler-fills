@@ -7,17 +7,15 @@ import { rateLimitEnvShape, rateLimitSettings } from "@/lib/rate-limit/env";
 import type { RateLimitSettings } from "@/lib/rate-limit/request-limit";
 import { IMPORTANCE_MAX, IMPORTANCE_MIN } from "@/lib/headline/types";
 import { decimalAbove } from "@/lib/decimal-above";
+import {
+  booleanFromEnv,
+  nonNegativeInt,
+  optionalText,
+  positiveInt,
+  positiveIntMax,
+  wholeNumber,
+} from "@/lib/env-parsers";
 import { type SwapSettings, swapEnvShape, swapSettings } from "@/lib/swap/env";
-
-const booleanFromEnv = z
-  .enum(["true", "false", ""])
-  .optional()
-  .transform((value) => value === "true");
-
-const optionalSecret = z
-  .string()
-  .optional()
-  .transform((value) => (value && value.trim() !== "" ? value.trim() : undefined));
 
 const httpsUrl = z.url({ protocol: /^https$/ });
 
@@ -45,61 +43,57 @@ const MAX_HEADLINE_CACHE_TOKENS = 2000;
 
 export const envSchema = z
   .object({
-    COINGECKO_API_KEY: optionalSecret,
+    COINGECKO_API_KEY: optionalText,
     COINGECKO_PRO_BASE_URL: httpsUrl,
     COINGECKO_PUBLIC_BASE_URL: httpsUrl,
     COINGECKO_PUBLIC_API_BASE_URL: httpsUrl,
     COINGECKO_NETWORK: z.string().min(1),
-    COINGECKO_CACHE_SECONDS: z.coerce.number().int().nonnegative(),
-    COINGECKO_TIMEOUT_MS: z.coerce.number().int().positive(),
+    COINGECKO_CACHE_SECONDS: nonNegativeInt,
+    COINGECKO_TIMEOUT_MS: positiveInt,
     DEMO_MODE: booleanFromEnv,
-    DEMO_WALLET_ADDRESS: z
-      .string()
-      .optional()
-      .transform((value) => (value && value.trim() !== "" ? value.trim() : undefined))
-      .pipe(z.string().min(32).max(44).optional()),
+    DEMO_WALLET_ADDRESS: optionalText.pipe(z.string().min(32).max(44).optional()),
     SOLANA_RPC_URL: httpsUrl,
     SOL_MINT: solanaAddress,
     JUPITER_API_BASE_URL: httpsUrl,
-    JUPITER_API_KEY: optionalSecret,
+    JUPITER_API_KEY: optionalText,
     ANGLER_API_BASE_URL: httpsUrl,
-    ANGLER_API_KEY: optionalSecret,
-    APP_COMMIT: optionalSecret,
-    UPSTREAM_TIMEOUT_MS: z.coerce.number().int().positive(),
-    NETWORK_FEE_ESTIMATE_LAMPORTS: z.coerce.number().int().nonnegative(),
+    ANGLER_API_KEY: optionalText,
+    APP_COMMIT: optionalText,
+    UPSTREAM_TIMEOUT_MS: positiveInt,
+    NETWORK_FEE_ESTIMATE_LAMPORTS: nonNegativeInt,
     DEFAULT_TOKEN_MINT: solanaAddress,
     THIN_LIQUIDITY_TRADE_SHARE: z
       .string()
       .regex(/^(0?\.\d*[1-9]\d*|1(\.0+)?)$/, "a decimal share above 0 and at most 1"),
-    MARKET_PRICE_MAX_GAP_MINUTES: z.coerce.number().int().positive().max(MAX_WINDOW_GAP_MINUTES),
+    MARKET_PRICE_MAX_GAP_MINUTES: positiveIntMax(MAX_WINDOW_GAP_MINUTES),
     QUOTE_ASSET_ADDRESSES: addressList,
-    REPORT_MAX_TRADES: z.coerce.number().int().positive().max(MAX_REPORT_TRADES),
-    REPORT_CONCURRENCY: z.coerce.number().int().positive().max(MAX_REPORT_CONCURRENCY),
-    REPORT_CACHE_MAX_WALLETS: z.coerce.number().int().positive().max(MAX_REPORT_CACHE_WALLETS),
-    SOL_FEE_POOL_FALLBACKS: z.coerce.number().int().positive().max(MAX_SOL_FEE_POOL_FALLBACKS),
-    HEADLINE_CANDLE_PAGES: z.coerce.number().int().positive().max(MAX_HEADLINE_CANDLE_PAGES),
-    HEADLINE_DEFAULT_MIN_IMPORTANCE: z.coerce.number().int().min(IMPORTANCE_MIN).max(IMPORTANCE_MAX),
+    REPORT_MAX_TRADES: positiveIntMax(MAX_REPORT_TRADES),
+    REPORT_CONCURRENCY: positiveIntMax(MAX_REPORT_CONCURRENCY),
+    REPORT_CACHE_MAX_WALLETS: positiveIntMax(MAX_REPORT_CACHE_WALLETS),
+    SOL_FEE_POOL_FALLBACKS: positiveIntMax(MAX_SOL_FEE_POOL_FALLBACKS),
+    HEADLINE_CANDLE_PAGES: positiveIntMax(MAX_HEADLINE_CANDLE_PAGES),
+    HEADLINE_DEFAULT_MIN_IMPORTANCE: wholeNumber.min(IMPORTANCE_MIN).max(IMPORTANCE_MAX),
     HEADLINE_DEFAULT_SIZE_USD: ruleSchema.shape.sizeUsd,
-    HEADLINE_DEFAULT_HOLDING_MINUTES: z.coerce.number().int().positive(),
+    HEADLINE_DEFAULT_HOLDING_MINUTES: positiveInt,
     HEADLINE_DEFAULT_MAX_COST_BPS: ruleSchema.shape.maxCostBps,
-    HEADLINE_POLL_SECONDS: z.coerce.number().int().min(MIN_HEADLINE_POLL_SECONDS).max(MAX_HEADLINE_POLL_SECONDS),
-    HEADLINE_POLL_LOOKBACK_MINUTES: z.coerce.number().int().positive().max(MAX_HEADLINE_POLL_LOOKBACK_MINUTES),
-    HEADLINE_CACHE_MAX_TOKENS: z.coerce.number().int().positive().max(MAX_HEADLINE_CACHE_TOKENS),
-    LATENCY_MAX_LOOKBACK_HOURS: z.coerce.number().int().positive().max(MAX_LATENCY_LOOKBACK_HOURS),
-    GAUGE_HORIZON_MINUTES: z.coerce.number().int().positive().max(MAX_GAUGE_HORIZON_MINUTES),
+    HEADLINE_POLL_SECONDS: wholeNumber.min(MIN_HEADLINE_POLL_SECONDS).max(MAX_HEADLINE_POLL_SECONDS),
+    HEADLINE_POLL_LOOKBACK_MINUTES: positiveIntMax(MAX_HEADLINE_POLL_LOOKBACK_MINUTES),
+    HEADLINE_CACHE_MAX_TOKENS: positiveIntMax(MAX_HEADLINE_CACHE_TOKENS),
+    LATENCY_MAX_LOOKBACK_HOURS: positiveIntMax(MAX_LATENCY_LOOKBACK_HOURS),
+    GAUGE_HORIZON_MINUTES: positiveIntMax(MAX_GAUGE_HORIZON_MINUTES),
     GAUGE_MIN_MOVE_BPS: decimalAbove(0, "a decimal above 0"),
-    GAUGE_IMPORTANCE_BAND: z.coerce.number().int().nonnegative().max(MAX_PERCENT),
+    GAUGE_IMPORTANCE_BAND: nonNegativeInt.max(MAX_PERCENT),
     GAUGE_LIQUIDITY_BAND: decimalAbove(1, "a decimal ratio above 1"),
-    GAUGE_MAX_TOKENS: z.coerce.number().int().positive().max(MAX_GAUGE_TOKENS),
-    GAUGE_MIN_SAMPLE: z.coerce.number().int().positive(),
-    GAUGE_CACHE_MINUTES: z.coerce.number().int().positive(),
-    GAUGE_MAX_CANDLE_CALLS: z.coerce.number().int().positive().max(MAX_GAUGE_CANDLE_CALLS),
-    GAUGE_MAX_ITEMS_PER_TOKEN: z.coerce.number().int().positive().max(MAX_GAUGE_ITEMS_PER_TOKEN),
-    GAUGE_LOOKBACK_DAYS: z.coerce.number().int().positive(),
-    GAUGE_CANDLE_REACH_DAYS: z.coerce.number().int().positive().max(MAX_GAUGE_CANDLE_REACH_DAYS),
-    GAUGE_DEMO_AGE_MINUTES: z.coerce.number().int().nonnegative(),
-    GAUGE_FAILURE_CACHE_SECONDS: z.coerce.number().int().nonnegative(),
-    GAUGE_CACHE_MAX_ENTRIES: z.coerce.number().int().positive().max(MAX_GAUGE_CACHE_ENTRIES),
+    GAUGE_MAX_TOKENS: positiveIntMax(MAX_GAUGE_TOKENS),
+    GAUGE_MIN_SAMPLE: positiveInt,
+    GAUGE_CACHE_MINUTES: positiveInt,
+    GAUGE_MAX_CANDLE_CALLS: positiveIntMax(MAX_GAUGE_CANDLE_CALLS),
+    GAUGE_MAX_ITEMS_PER_TOKEN: positiveIntMax(MAX_GAUGE_ITEMS_PER_TOKEN),
+    GAUGE_LOOKBACK_DAYS: positiveInt,
+    GAUGE_CANDLE_REACH_DAYS: positiveIntMax(MAX_GAUGE_CANDLE_REACH_DAYS),
+    GAUGE_DEMO_AGE_MINUTES: nonNegativeInt,
+    GAUGE_FAILURE_CACHE_SECONDS: nonNegativeInt,
+    GAUGE_CACHE_MAX_ENTRIES: positiveIntMax(MAX_GAUGE_CACHE_ENTRIES),
     ...rateLimitEnvShape,
     ...swapEnvShape,
   })
