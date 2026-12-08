@@ -13,7 +13,7 @@ type BacktestContentProps = {
   onUseSuggestion: (minImportance: number) => void;
 };
 
-/** One backtest: what it ran on, the totals and every trade. */
+/** One backtest: what it ran on, the totals and every trade. With no trade the notices speak alone: zero tiles would read like a result. */
 export function BacktestContent({ response, onUseSuggestion }: BacktestContentProps) {
   const sources = rowSources(response);
   const rows = response.result.trades.map((trade) => tradeRowView(trade, response.articles[trade.newsId], sources));
@@ -36,8 +36,12 @@ export function BacktestContent({ response, onUseSuggestion }: BacktestContentPr
         </div>
       )}
       <BacktestProvenance response={response} />
-      <BacktestTotals response={response} />
-      <TradeTable rows={rows} />
+      {rows.length > 0 && (
+        <>
+          <BacktestTotals response={response} />
+          <TradeTable rows={rows} />
+        </>
+      )}
       <BacktestSources response={response} />
     </div>
   );

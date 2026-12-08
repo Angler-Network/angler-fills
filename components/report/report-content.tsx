@@ -3,6 +3,8 @@ import { emptyReportText } from "@/lib/report/view/empty-report";
 import { mostExpensiveRow, sortRows } from "@/lib/report/view/sort-rows";
 import { TOP_TOKENS } from "@/lib/report/view/paging";
 import { tokenLabel } from "@/lib/report/view/token-label";
+import { SourceLine } from "@/components/ui/source-line";
+import { PROVIDERS } from "@/lib/links";
 import { LatencySection } from "./latency-section";
 import { ReportHeader } from "./report-header";
 import { ReportSources } from "./report-sources";
@@ -24,7 +26,7 @@ export function ReportContent({ report }: ReportContentProps) {
         <p role="status" className="rounded-card bg-app-card p-4 text-body">
           {empty}
         </p>
-        <ReportSources sources={report.sources} />
+        <SourceLine subject="Wallet trades" provider={PROVIDERS.coingecko} provenance={report.provenance.coingecko} />
       </div>
     );
   }
