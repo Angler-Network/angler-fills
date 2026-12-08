@@ -9,15 +9,17 @@ import type { Rule } from "./types";
 export const BACKTEST_PATH = "/api/headline/backtest";
 
 /** Digits only, checked before the number is made: `Number("")` is 0 and `Number("0x10")` is 16. */
-const digits = z
+export const digits = z
   .string()
   .regex(/^\d+$/, "whole digits only")
   .transform((text) => Number(text));
 
+export const tokenParam = z.string().refine((value): boolean => isAddress(value), "a Solana address");
+
 /** The rule as the query string carries it: text. `ruleSchema` then checks the numbers and the limits. */
 export const backtestQuerySchema = z
   .object({
-    token: z.string().refine((value): boolean => isAddress(value), "a Solana address"),
+    token: tokenParam,
     minImportance: digits,
     sizeUsd: z.string(),
     holdingMinutes: digits,

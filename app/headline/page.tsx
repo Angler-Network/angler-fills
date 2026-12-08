@@ -28,6 +28,9 @@ export default async function HeadlinePage({ searchParams }: HeadlinePageProps) 
   return (
     <HeadlineScreen
       tokens={await recordedTokens()}
+      demoMode={config.demoMode}
+      pollSeconds={config.headline.pollSeconds}
+      quoteMaxAgeSeconds={config.swapQuoteMaxAgeSeconds}
       initial={{
         token: requested ?? config.defaultTokenMint,
         minImportance: String(defaults.minImportance),

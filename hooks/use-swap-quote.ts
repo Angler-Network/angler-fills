@@ -24,7 +24,7 @@ function quoteQuery({ inputMint, outputMint, amount, slippageBps }: SwapForm & {
   return params.toString();
 }
 
-async function loadQuote(form: SwapForm & { amount: string }, signal: AbortSignal): Promise<JupiterQuote> {
+export async function loadQuote(form: SwapForm & { amount: string }, signal: AbortSignal): Promise<JupiterQuote> {
   const response = await fetch(`/api/swap/quote?${quoteQuery(form)}`, { signal });
   const parsed = quoteSchema.safeParse(await readApiJson(response, QUOTE_FAILED));
   if (!parsed.success) throw new Error(QUOTE_UNREADABLE);

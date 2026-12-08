@@ -29,7 +29,7 @@ function none(window: HeadlineWindow, unavailable: string): HeadlineNews {
   return { items: [], fetched: 0, coveredFrom: window.from.toISOString(), truncated: false, unavailable };
 }
 
-function missingCoin(coinId: string | undefined): string {
+export function missingCoin(coinId: string | undefined): string {
   return coinId === undefined
     ? "Coingecko links this token to no listed coin, so its news cannot be matched to it."
     : `Coingecko has no coin with the id ${coinId} that it links to this token, so its news cannot be matched to it.`;
@@ -42,11 +42,17 @@ function unreadable(error: AnglerError): string | null {
 }
 
 /**
- * The news of one token over the window, the pages the recorder reads (`NEWS_MAX_PAGES`). Kept only when an item names the
- * token's listed coin (`newsForToken`: the symbol alone also matches another coin with the same ticker). The network's
- * native mint is the one exception and matches on the symbol (`newsForSymbol`), because its coin is "Wrapped SOL" at
- * Coingecko and "Solana" at Angler.
+ * Kept only when an item names the token's listed coin (`newsForToken`: the symbol alone also matches another coin with
+ * the same ticker). The network's native mint is the one exception and matches on the symbol (`newsForSymbol`), because
+ * its coin is "Wrapped SOL" at Coingecko and "Solana" at Angler.
  */
+export function newsOfToken(items: NewsItem[], token: NewsToken, coin: Coin | null, config: AppConfig): NewsItem[] {
+  return token.address === config.solMint || coin === null
+    ? newsForSymbol(items, token.symbol)
+    : newsForToken(items, { symbol: token.symbol, name: coin.name });
+}
+
+/** The news of one token over the window, the pages the recorder reads (`NEWS_MAX_PAGES`), by `newsOfToken`. */
 export async function readHeadlineNews(
   token: NewsToken,
   coin: Coin | null,
@@ -59,12 +65,8 @@ export async function readHeadlineNews(
   const args = { coin: token.symbol, from: window.from, to: window.to };
   try {
     const news = await collectNews(args, NEWS_MAX_PAGES, (cursor) => loadPage({ ...args, cursor }, config));
-    const items =
-      native || coin === null
-        ? newsForSymbol(news.items, token.symbol)
-        : newsForToken(news.items, { symbol: token.symbol, name: coin.name });
     return {
-      items,
+      items: newsOfToken(news.items, token, coin, config),
       fetched: news.items.length,
       coveredFrom: news.coveredFrom,
       truncated: news.truncated,

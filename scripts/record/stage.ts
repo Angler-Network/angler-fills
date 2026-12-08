@@ -21,12 +21,16 @@ async function exists(target: string): Promise<boolean> {
 }
 
 /**
- * Replaces the recorded entries of `fixturesDir` with the ones in `staging`, then removes `staging`. An entry the run
+ * Replaces the recorded entries of `fixturesDir` (or only `entries`) with the ones in `staging`, then removes `staging`. An entry the run
  * did not record (the Solana transactions of a keyless run, the news of a run without ANGLER_API_KEY) is removed too, so old files never sit next to a new manifest.
  */
-export async function publishStaged(staging: string, fixturesDir: string): Promise<void> {
+export async function publishStaged(
+  staging: string,
+  fixturesDir: string,
+  entries: readonly string[] = RECORDED_ENTRIES,
+): Promise<void> {
   await mkdir(fixturesDir, { recursive: true });
-  for (const entry of RECORDED_ENTRIES) {
+  for (const entry of entries) {
     await rm(path.join(fixturesDir, entry), { recursive: true, force: true });
     if (await exists(path.join(staging, entry))) await rename(path.join(staging, entry), path.join(fixturesDir, entry));
   }

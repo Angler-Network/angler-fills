@@ -1,0 +1,75 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { NewsItem } from "@/lib/angler/news";
+import { parseConfig } from "@/lib/config";
+import { reportEnv } from "@/lib/test/report-env";
+import { pollNews } from "./arm-news";
+
+const getNews = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/angler/news", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/angler/news")>()),
+  getNews,
+}));
+vi.mock("./read-market", () => ({
+  readTokenCoin: async () => ({
+    pool: {},
+    poolNotice: undefined,
+    token: { address: "TokenA", symbol: "JUP", coinId: "jupiter-exchange-solana" },
+    coin: { id: "jupiter-exchange-solana", name: "Jupiter" },
+  }),
+}));
+vi.mock("@/lib/coingecko/client", () => ({ coingeckoGet: async () => ({}) }));
+
+const config = parseConfig({ ...reportEnv, ANGLER_API_KEY: "fakefakefake" });
+const now = new Date("2026-12-08T12:00:00.000Z");
+const query = { token: "TokenA", minImportance: 70 };
+
+function article(id: number, ingestedAt: string, overrides: Partial<NewsItem> = {}): NewsItem {
+  return {
+    id,
+    sourceId: undefined,
+    title: `Headline ${id}`,
+    url: undefined,
+    importanceScore: 80,
+    coins: ["JUP"],
+    coinEntities: [{ name: "Jupiter", symbol: "JUP", canonicalId: "JUP", confidence: 1 }],
+    summary: undefined,
+    publishedAt: "2026-12-08T11:00:00.000Z",
+    ingestedAt,
+    late: false,
+    ...overrides,
+  };
+}
+
+beforeEach(() => getNews.mockReset());
+
+describe("pollNews", () => {
+  it("sets the cursor on the first poll and reads no news, so arming never fires on an old item", async () => {
+    const answer = await pollNews(query, config, now);
+    expect(answer).toEqual({ asOf: now.toISOString(), cursor: now.toISOString(), items: [] });
+    expect(getNews).not.toHaveBeenCalled();
+  });
+
+  it("asks Angler from the lookback before the cursor and answers with the new items that match", async () => {
+    const since = "2026-12-08T11:58:00.000Z";
+    getNews.mockResolvedValue({
+      nextCursor: null,
+      items: [
+        article(1, "2026-12-08T11:57:00.000Z"),
+        article(2, "2026-12-08T11:59:00.000Z"),
+        article(3, "2026-12-08T11:59:30.000Z", { importanceScore: 20 }),
+        article(4, "2026-12-08T11:59:40.000Z", { late: true }),
+        article(5, "2026-12-08T11:59:50.000Z", {
+          coinEntities: [{ name: "Jupiter Wallet", symbol: "JUP", canonicalId: "JUP", confidence: 1 }],
+        }),
+      ],
+    });
+    const answer = await pollNews({ ...query, since }, config, now);
+    expect(getNews.mock.calls[0]?.[0]).toMatchObject({
+      coin: "JUP",
+      from: new Date("2026-12-08T11:28:00.000Z"),
+      to: now,
+    });
+    expect(answer.items.map((found) => found.id)).toEqual([2]);
+    expect(answer.cursor).toBe("2026-12-08T11:59:40.000Z");
+  });
+});

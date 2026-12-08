@@ -1,5 +1,6 @@
-import { mkdir, rm, writeFile } from "node:fs/promises";
+import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { ANGLER_SUBDIR } from "@/lib/angler/fixtures";
 import { MANIFEST_FILE, type FixtureManifest, readManifest } from "@/lib/coingecko/manifest";
 import type { Pool } from "@/lib/coingecko/pool";
 import type { WalletTrade } from "@/lib/coingecko/wallet-trades";
@@ -20,7 +21,9 @@ import { recordSwapData } from "./record/swaps";
 // everything. Without a key it records the spot screen only, from the keyless GeckoTerminal API (Coingecko's own).
 // `--out <dir>` writes somewhere other than fixtures/. `--pick-only` (needs a key) picks the pools and the wallet,
 // prints the choice and writes nothing. `--gauge-only` (needs ANGLER_API_KEY) adds the "Am I late?" gauge to the
-// recording already in the target directory: it writes the gauge's files next to the others and then the manifest. The run records into a staging directory next to the target and
+// recording already in the target directory: it writes the gauge's files next to the others and then the manifest.
+// `--news-only` (needs ANGLER_API_KEY and a recording with no report) records the Angler news of the manifest's tokens
+// for the window of the manifest and changes nothing else. The run records into a staging directory next to the target and
 // replaces the recorded files only when everything succeeded.
 
 function outputDir(): string {
@@ -31,6 +34,7 @@ function outputDir(): string {
 
 const PICK_ONLY = process.argv.includes("--pick-only");
 const GAUGE_ONLY = process.argv.includes("--gauge-only");
+const NEWS_ONLY = process.argv.includes("--news-only");
 
 async function main(): Promise<void> {
   const config = getConfig();
@@ -40,8 +44,12 @@ async function main(): Promise<void> {
   await rm(staging, { recursive: true, force: true });
   await mkdir(staging, { recursive: true });
   try {
-    await record(config, staging);
-    if (!PICK_ONLY) await publishStaged(staging, fixturesDir);
+    if (NEWS_ONLY) {
+      await recordNewsOnly(config, fixturesDir, staging);
+    } else {
+      await record(config, staging);
+      if (!PICK_ONLY) await publishStaged(staging, fixturesDir);
+    }
   } finally {
     await rm(staging, { recursive: true, force: true });
   }
@@ -55,6 +63,30 @@ async function addGauge(config: AppConfig, fixturesDir: string): Promise<void> {
   if (gauge === null) throw new Error("--gauge-only needs ANGLER_API_KEY.");
   await writeFile(path.join(fixturesDir, MANIFEST_FILE), `${JSON.stringify({ ...manifest, gauge }, null, 2)}\n`);
   console.log(`Done: ${recorder.requestCount()} requests, gauge added to the manifest.`);
+}
+
+/**
+ * Adds the news to a recording that has none: the symbols of the manifest's tokens, for the window of its `recordedAt`, so
+ * a demo-mode read builds the requests that name these fixtures. A recording with a report also holds the news of the
+ * tokens the wallet traded, which this run does not know, so it is refused.
+ */
+async function recordNewsOnly(config: AppConfig, fixturesDir: string, staging: string): Promise<void> {
+  const manifest = await readManifest(fixturesDir);
+  if (manifest.sources.report !== null)
+    throw new Error("--news-only needs a recording with no report. Run the full recorder.");
+  const news = await recordNews(
+    config,
+    staging,
+    manifest.tokens.map((token) => token.symbol),
+    new Date(manifest.recordedAt),
+  );
+  if (news === null) throw new Error("--news-only needs ANGLER_API_KEY.");
+  await publishStaged(staging, fixturesDir, [ANGLER_SUBDIR]);
+  // The file's own JSON, so the other fields keep their order and the diff is the news only.
+  const file = path.join(fixturesDir, MANIFEST_FILE);
+  const recorded: Record<string, unknown> = JSON.parse(await readFile(file, "utf8"));
+  await writeFile(file, `${JSON.stringify({ ...recorded, news: news.manifest }, null, 2)}\n`);
+  console.log("Done: the news is recorded, nothing else changed.");
 }
 
 type RecordedReport = Pick<FixtureManifest, "wallet" | "swapTxHashes"> & { trades: WalletTrade[] };

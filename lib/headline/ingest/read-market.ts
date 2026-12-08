@@ -65,6 +65,23 @@ async function readSolPrice(config: AppConfig, end: number, get: Get): Promise<S
   return null;
 }
 
+export type TokenRead = Pick<HeadlineMarket, "pool" | "poolNotice" | "token" | "coin">;
+
+/**
+ * The token's default pool and the listed coin whose name its news is matched on: the part of the backtest read that the
+ * armed rule's poll repeats. Null when Coingecko lists no pool for the token.
+ */
+export async function readTokenCoin(tokenAddress: string, config: AppConfig, get: Get): Promise<TokenRead | null> {
+  const pools = await getOrNull(get(tokenPoolsRequest(config.coingecko.network, { tokenAddress }), tokenPoolsSchema));
+  const { pool, notice: poolNotice } = defaultPool(pools ?? [], tokenAddress);
+  if (pool === undefined) return null;
+  const token = tokenSide(pool, tokenAddress) === "quote" ? pool.quoteToken : pool.baseToken;
+  const coinId = token.coingeckoCoinId;
+  const needsCoin = coinId !== undefined && tokenAddress !== config.solMint;
+  const coin = !needsCoin ? null : await getOrNull(get(coinRequest(coinId), coinSchema));
+  return { pool, poolNotice, token: { address: token.address, symbol: token.symbol, coinId }, coin };
+}
+
 /**
  * Everything a backtest reads from Coingecko for one token, with the requests built here and nowhere else: the token's
  * pools (the first is the main pool), the name of its listed coin, the pool's minute candles in pages back from the end
@@ -76,21 +93,17 @@ export async function readHeadlineMarket(
   config: AppConfig,
   get: Get,
 ): Promise<HeadlineMarket | null> {
+  const found = await readTokenCoin(tokenAddress, config, get);
+  if (found === null) return null;
+  const { pool } = found;
   const network = config.coingecko.network;
-  const pools = await getOrNull(get(tokenPoolsRequest(network, { tokenAddress }), tokenPoolsSchema));
-  const { pool, notice: poolNotice } = defaultPool(pools ?? [], tokenAddress);
-  if (pool === undefined) return null;
   const side = tokenSide(pool, tokenAddress);
-  const token = side === "quote" ? pool.quoteToken : pool.baseToken;
-  const coinId = token.coingeckoCoinId;
   const end = Math.floor(window.to.getTime() / SECONDS_PER_MS);
   const start = Math.floor(window.from.getTime() / SECONDS_PER_MS);
 
-  const needsCoin = coinId !== undefined && tokenAddress !== config.solMint;
-  const coin = !needsCoin ? null : await getOrNull(get(coinRequest(coinId), coinSchema));
   const candles = await collectCandlePages(end, start, config.headline.candlePages, (before) =>
     getOrNull(get(candlePageRequest(network, { poolAddress: pool.address, side, before }), ohlcvSchema)),
   );
   const sol = await readSolPrice(config, end, get);
-  return { pool, poolNotice, token: { address: token.address, symbol: token.symbol, coinId }, coin, candles, sol };
+  return { ...found, candles, sol };
 }

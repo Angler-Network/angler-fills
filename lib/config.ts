@@ -46,6 +46,10 @@ const MAX_GAUGE_ITEMS_PER_TOKEN = 200;
 const MAX_GAUGE_CACHE_ENTRIES = 2000;
 const MAX_GAUGE_CANDLE_REACH_DAYS = 365;
 const MAX_PERCENT = 100;
+/** Angler rate limits are not published: an armed tab never polls faster than every 10 seconds, whatever the env says. */
+const MIN_HEADLINE_POLL_SECONDS = 10;
+const MAX_HEADLINE_POLL_SECONDS = 3600;
+const MAX_HEADLINE_POLL_LOOKBACK_MINUTES = 24 * 60;
 
 /** A decimal string above `floor`, kept as text so the gauge compares it with decimal.js. */
 function decimalAbove(floor: number, label: string) {
@@ -97,6 +101,8 @@ export const envSchema = z
     HEADLINE_DEFAULT_SIZE_USD: ruleSchema.shape.sizeUsd,
     HEADLINE_DEFAULT_HOLDING_MINUTES: z.coerce.number().int().positive(),
     HEADLINE_DEFAULT_MAX_COST_BPS: ruleSchema.shape.maxCostBps,
+    HEADLINE_POLL_SECONDS: z.coerce.number().int().min(MIN_HEADLINE_POLL_SECONDS).max(MAX_HEADLINE_POLL_SECONDS),
+    HEADLINE_POLL_LOOKBACK_MINUTES: z.coerce.number().int().positive().max(MAX_HEADLINE_POLL_LOOKBACK_MINUTES),
     LATENCY_MAX_LOOKBACK_HOURS: z.coerce.number().int().positive().max(MAX_LATENCY_LOOKBACK_HOURS),
     GAUGE_HORIZON_MINUTES: z.coerce.number().int().positive().max(MAX_GAUGE_HORIZON_MINUTES),
     GAUGE_MIN_MOVE_BPS: decimalAbove(0, "a decimal above 0"),
@@ -177,6 +183,13 @@ export type AppConfig = {
     candlePages: number;
     /** What the rule form starts with. */
     defaults: { minImportance: number; sizeUsd: string; holdingMinutes: number; maxCostBps: string };
+    /** Seconds between two polls of an armed rule, counted from the end of the last one. */
+    pollSeconds: number;
+    /**
+     * Angler's `from` filters on `published_at`, and a news item is ingested after it is published. A poll asks from this far
+     * before its cursor, so an item published before the cursor and ingested after it is still read.
+     */
+    pollLookbackMinutes: number;
   };
   /** The "Am I late?" gauge on the swap card. */
   gauge: {
@@ -256,6 +269,8 @@ export function parseConfig(env: Record<string, string | undefined>): AppConfig 
         holdingMinutes: e.HEADLINE_DEFAULT_HOLDING_MINUTES,
         maxCostBps: e.HEADLINE_DEFAULT_MAX_COST_BPS,
       },
+      pollSeconds: e.HEADLINE_POLL_SECONDS,
+      pollLookbackMinutes: e.HEADLINE_POLL_LOOKBACK_MINUTES,
     },
     gauge: {
       horizonMinutes: e.GAUGE_HORIZON_MINUTES,
