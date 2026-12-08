@@ -27,16 +27,18 @@ function priceFrom(
   return { price: candle[field], rule, candleTimestamp: candle.timestamp };
 }
 
-// A candle before the swap minute gives its close (the price at its end, already known when the swap ran).
-// A candle after it gives its open. At equal distance the earlier candle wins.
-function nearestPrice(candles: readonly MinuteCandle[], swapMinute: number, maxGapSeconds: number): MarketPrice | null {
+// A candle before the swap minute gives its close, which belongs to the candle's end (start + 60 s).
+// A candle after it gives its open, which belongs to its start. Distance runs from the swap's minute to that time.
+// At equal distance the earlier candle wins.
+function nearestPrice(candles: Iterable<MinuteCandle>, swapMinute: number, maxGapSeconds: number): MarketPrice | null {
   let best: { price: MarketPrice; distance: number; before: boolean } | null = null;
   for (const candle of candles) {
-    const distance = Math.abs(candle.timestamp - swapMinute);
-    if (distance === 0 || distance > maxGapSeconds) {
+    const before = candle.timestamp < swapMinute;
+    const priceTime = before ? candle.timestamp + SECONDS_PER_MINUTE : candle.timestamp;
+    const distance = Math.abs(priceTime - swapMinute);
+    if (distance > maxGapSeconds) {
       continue;
     }
-    const before = candle.timestamp < swapMinute;
     const price = priceFrom(candle, before ? "close" : "open", "nearest");
     if (price === null) {
       continue;
@@ -52,7 +54,7 @@ function nearestPrice(candles: readonly MinuteCandle[], swapMinute: number, maxG
  * Benchmark price of a token at a swap's time, from that pool's minute candles. In order:
  * 1. prev_close: close of the last full minute before the swap's minute (the swap's own minute contains the swap).
  * 2. own_open: open of the swap's own minute.
- * 3. nearest: nearest candle within `maxGapMinutes` of the swap's minute.
+ * 3. nearest: the candle whose price is nearest to the swap's minute, within `maxGapMinutes`.
  * Otherwise null: the swap has no market price. A candle price that is not above zero counts as missing.
  */
 export function marketPrice(
@@ -70,6 +72,6 @@ export function marketPrice(
   return (
     priceFrom(byTimestamp.get(swapMinute - SECONDS_PER_MINUTE), "close", "prev_close") ??
     priceFrom(byTimestamp.get(swapMinute), "open", "own_open") ??
-    nearestPrice(candles, swapMinute, maxGapMinutes * SECONDS_PER_MINUTE)
+    nearestPrice(byTimestamp.values(), swapMinute, maxGapMinutes * SECONDS_PER_MINUTE)
   );
 }
