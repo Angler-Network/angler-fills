@@ -10,13 +10,22 @@ function candlesPool(request: { url: () => string }): string | null {
 }
 
 test("searching another token and picking its pool opens that pool and charts its candles", async ({ page }) => {
+  // The demo has candles for the pools it recorded only. A token opens its most liquid pool, so the search answer is
+  // changed to make the recorded USDT / USDC pool the most liquid one.
+  await page.route("**/api/spot/search?**", async (route) => {
+    const answer = await (await route.fetch()).json();
+    const pools = answer.pools.map((pool: { name: string }) =>
+      pool.name === "USDT / USDC" ? { ...pool, reserveInUsd: "99999999999999" } : pool,
+    );
+    await route.fulfill({ json: { ...answer, pools } });
+  });
   const firstCandles = page.waitForRequest((request) => request.url().includes(CANDLES_ROUTE));
   await page.goto("/");
   const defaultPool = candlesPool(await firstCandles);
   await expectChartDrawn(page);
 
   await page.getByLabel("Search a token or pool").fill("USDT");
-  const result = page.getByRole("button", { name: /^USDT \/ USDC/ }).first();
+  const result = page.getByRole("button", { name: /^USDT / }).first();
   await expect(result).toContainText("liquidity");
   const [pickedCandles] = await Promise.all([
     page.waitForRequest((request) => request.url().includes(CANDLES_ROUTE)),
@@ -27,9 +36,7 @@ test("searching another token and picking its pool opens that pool and charts it
   expect(pickedPool).not.toBeNull();
   expect(pickedPool).not.toBe(defaultPool);
   await expect(page).toHaveURL(new RegExp(`pool=${pickedPool}`));
-  await expect(
-    page.getByRole("region", { name: "Price chart" }).getByRole("heading", { name: "USDT / USDC" }),
-  ).toBeVisible();
+  await expect(page.getByRole("region", { name: "Price chart" }).getByRole("heading", { name: /USDT/ })).toBeVisible();
   await expectChartDrawn(page);
   await savePageScreenshot(page, "spot");
 });
@@ -102,5 +109,5 @@ test("a search with no match says no pools were found", async ({ page }) => {
   await page.goto("/");
 
   await page.getByLabel("Search a token or pool").fill("zzzzzz");
-  await expect(page.getByText("No pools found.")).toBeVisible();
+  await expect(page.getByText("No tokens found.")).toBeVisible();
 });

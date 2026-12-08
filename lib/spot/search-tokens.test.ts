@@ -41,18 +41,12 @@ describe("searchTokens", () => {
       pool("p2", token(BONK, "Bonk"), token(USDC, "USDC"), "9000", "0.00003"),
       pool("p3", token(FAKE, "Bonk", false), token(SOL, "SOL"), "50", "7"),
     ];
-    expect(searchTokens(pools, "bonk", QUOTES)).toEqual([
-      {
-        address: BONK,
-        symbol: "Bonk",
-        name: "Bonk",
-        priceUsd: "0.00003",
-        liquidityUsd: "9000",
-        listed: true,
-        pools: 2,
-      },
-      { address: FAKE, symbol: "Bonk", name: "Bonk", priceUsd: "7", liquidityUsd: "50", listed: false, pools: 1 },
+    expect(searchTokens(pools, "bonk", QUOTES)).toMatchObject([
+      { address: BONK, symbol: "Bonk", priceUsd: "0.00003", liquidityUsd: "9000", listed: true, pools: 2 },
+      { address: FAKE, symbol: "Bonk", priceUsd: "7", liquidityUsd: "50", listed: false, pools: 1 },
     ]);
+    // Picking a token opens its most liquid pool.
+    expect(searchTokens(pools, "bonk", QUOTES).map((found) => found.pool.address)).toEqual(["p2", "p3"]);
   });
 
   it("takes the side that is no quote asset, whichever side it is on", () => {
