@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import type { BacktestResponse } from "@/lib/headline/api";
 import { emptyNotices } from "@/lib/headline/view/empty-state";
 import { tradeRowView } from "@/lib/headline/view/trade-row";
@@ -25,13 +26,9 @@ export function BacktestContent({ response, onUseSuggestion }: BacktestContentPr
             ))}
           </ul>
           {suggestion !== null && (
-            <button
-              type="button"
-              onClick={() => onUseSuggestion(suggestion.minImportance)}
-              className="h-10 rounded-cta bg-app-brand px-4 text-title text-app-on-brand"
-            >
+            <Button type="button" variant="primary" onClick={() => onUseSuggestion(suggestion.minImportance)}>
               Use {suggestion.minImportance}
-            </button>
+            </Button>
           )}
         </div>
       )}

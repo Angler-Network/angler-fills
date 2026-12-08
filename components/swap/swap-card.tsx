@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Button } from "@/components/ui/button";
 import { useSolanaWallet } from "@/hooks/use-solana-wallet";
 import { useSwapQuote } from "@/hooks/use-swap-quote";
 import { useSwapSubmit } from "@/hooks/use-swap-submit";
@@ -26,9 +27,6 @@ type SwapCardProps = {
   /** Addresses of the quote assets (stablecoins, SOL), from the server's configuration. */
   quoteAssets: readonly string[];
 };
-
-const primaryButton =
-  "h-10 w-full rounded-cta bg-app-brand text-title text-app-on-brand disabled:cursor-not-allowed disabled:opacity-50";
 
 export function SwapCard({ buyToken, sellTokens, demoMode, quoteMaxAgeSeconds, quoteAssets }: SwapCardProps) {
   const sellOptions = sellTokens.filter((token) => token.mint !== buyToken.mint);
@@ -149,14 +147,15 @@ export function SwapCard({ buyToken, sellTokens, demoMode, quoteMaxAgeSeconds, q
         quoteAssets={quoteAssets}
       />
 
-      <button
+      <Button
         type="button"
-        className={primaryButton}
+        variant="primary"
+        fullWidth
         disabled={expired ? busy : demoMode || !address || !quote || busy}
         onClick={() => (expired ? refreshQuote() : void handleSwap())}
       >
         {busy ? "Confirm in your wallet…" : expired ? "Refresh quote" : "Swap"}
-      </button>
+      </Button>
       {note && <p className="text-label text-app-muted">{note}</p>}
       <SwapResult state={submitState} />
     </section>

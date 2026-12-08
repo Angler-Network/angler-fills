@@ -1,3 +1,5 @@
+import { Button } from "@/components/ui/button";
+
 type ArmPanelProps = {
   demoMode: boolean;
   armed: boolean;
@@ -16,11 +18,6 @@ type ArmPanelProps = {
   onDisarm: () => void;
   onReplay: () => void;
 };
-
-const SECONDARY =
-  "h-10 rounded-cta bg-app-chip px-4 text-title text-app-ink disabled:cursor-not-allowed disabled:opacity-50";
-const PRIMARY =
-  "h-10 rounded-cta bg-app-brand px-4 text-title text-app-on-brand disabled:cursor-not-allowed disabled:opacity-50";
 
 /** Arm the rule that was run, or in demo mode replay a recorded headline through the same guard. */
 export function ArmPanel({
@@ -50,17 +47,17 @@ export function ArmPanel({
       <p className="text-body text-app-ink">Nothing runs when this tab is closed.</p>
       <div className="flex flex-wrap items-center gap-3">
         {demoMode ? (
-          <button type="button" className={PRIMARY} disabled={!hasRule || busy} onClick={onReplay}>
+          <Button type="button" variant="primary" disabled={!hasRule || busy} onClick={onReplay}>
             {busy ? "Checking…" : "Replay a recorded headline"}
-          </button>
+          </Button>
         ) : armed ? (
-          <button type="button" className={SECONDARY} onClick={onDisarm}>
+          <Button type="button" variant="secondary" onClick={onDisarm}>
             Disarm
-          </button>
+          </Button>
         ) : (
-          <button type="button" className={PRIMARY} disabled={armBlock !== null || busy} onClick={onArm}>
+          <Button type="button" variant="primary" disabled={armBlock !== null || busy} onClick={onArm}>
             Arm
-          </button>
+          </Button>
         )}
         {armed && <span className="text-label text-app-ink">Armed. The rule disarms after one trigger.</span>}
       </div>
