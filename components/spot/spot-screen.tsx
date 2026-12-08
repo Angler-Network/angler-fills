@@ -13,6 +13,7 @@ import { poolHasToken, selectPool, tokenSide, tokenSymbol } from "@/lib/spot/poo
 import type { SwapToken } from "@/lib/solana/tokens";
 import { ChartPanel } from "./chart-panel";
 import { PoolsPanel } from "./pools-panel";
+import { ScaledTokenNote } from "./scaled-token-note";
 import { TokenSearch } from "./token-search";
 
 type SpotScreenProps = {
@@ -71,6 +72,7 @@ export function SpotScreen({
       />
       <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_24rem]">
         <div className="flex min-w-0 flex-col gap-4">
+          {token.scaledUi && <ScaledTokenNote symbol={symbol} scaledUi={token.scaledUi} />}
           <ChartPanel
             pool={pool}
             pools={pools}

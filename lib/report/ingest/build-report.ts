@@ -5,10 +5,13 @@ import { type AppConfig, getConfig } from "@/lib/config";
 import { readNetworkFee } from "@/lib/solana/transaction-fee";
 import { computeSwapCost } from "../swap-cost";
 import { computeTotals } from "../totals";
-import type { SolPool, SwapMarketData } from "../types";
+import type { ScaledUi } from "@/lib/solana/scaled-ui";
+import type { SolPool, Swap, SwapMarketData } from "../types";
 import { assignFeeCarriers } from "./fee-carrier";
 import { buildLatency } from "./latency";
 import { readSwapMarketData } from "./market-data";
+import { readScaledMints } from "./scaled-mints";
+import { candlesInUiUnits, withScaledUi } from "./scaled-ui-swaps";
 import { mapLimit } from "@/lib/map-limit";
 import { networkFeesByTrade } from "./network-fees";
 import { readWalletTrades } from "./read-trades";
@@ -25,6 +28,22 @@ function usedSolPools(market: readonly SwapMarketData[]): SolPool[] {
     if (solPool !== null && !byAddress.has(solPool.address)) byAddress.set(solPool.address, solPool);
   }
   return [...byAddress.values()];
+}
+
+/** The candles of each scaled token of a swap, unless Coingecko already reports it in the wallet's units or it was not read, in the wallet's units like the amounts. */
+function inUiUnits(swap: Swap, market: SwapMarketData, scaled: ReadonlyMap<string, ScaledUi>): SwapMarketData {
+  const convert = (candles: SwapMarketData["soldCandles"], address: string) => {
+    const entry = swap.scaledUi?.find((item) => item.mint === address);
+    const config = scaled.get(address);
+    return entry === undefined || entry.unit === "already_ui" || entry.unit === "not_read" || config === undefined
+      ? candles
+      : candlesInUiUnits(candles, config);
+  };
+  return {
+    ...market,
+    soldCandles: convert(market.soldCandles, swap.sold.address),
+    boughtCandles: convert(market.boughtCandles, swap.bought.address),
+  };
 }
 
 /** The execution-quality report of one wallet: its swaps of the last window, each priced against the market. */
@@ -53,7 +72,19 @@ export async function buildWalletReport(
     (signature) => readNetworkFee(signature, config, { budget }),
     config.solanaRpc.concurrency,
   );
-  const swaps = read.trades.map((trade, index) => toSwap(trade, fees[index] ?? { status: "not_read" }));
+  const unscaled = read.trades.map((trade, index) => toSwap(trade, fees[index] ?? { status: "not_read" }));
+  const mints = await readScaledMints(unscaled, config, budget);
+  const swaps = withScaledUi(
+    unscaled,
+    new Map(
+      read.trades.map((trade, index) => {
+        const fee = fees[index];
+        return [trade.txHash, fee?.status === "read" ? fee.tokenChanges : []] as const;
+      }),
+    ),
+    address,
+    mints,
+  );
 
   const costParams = {
     marketPriceMaxGapMinutes: config.marketPriceMaxGapMinutes,
@@ -61,7 +92,9 @@ export async function buildWalletReport(
     minPoolLiquidityUsd: config.report.minPoolLiquidityUsd,
     maxPriceDeviationBps: config.report.maxPriceDeviationBps,
   };
-  const market = await mapLimit(swaps, concurrency, (swap) => readSwapMarketData(swap, config, cache));
+  const market = await mapLimit(swaps, concurrency, async (swap) =>
+    inUiUnits(swap, await readSwapMarketData(swap, config, cache), mints.scaled),
+  );
   const rows = assignFeeCarriers(
     swaps.map((swap, index) => computeSwapCost(swap, market[index] as SwapMarketData, costParams)),
     market,

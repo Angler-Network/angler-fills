@@ -1,9 +1,13 @@
+import type { ScaledUi } from "./scaled-ui";
+
 export const SOLANA_CHAIN = "solana:mainnet";
 
 export type SwapToken = {
   mint: string;
   symbol: string;
   decimals: number;
+  /** Set for a Token-2022 mint whose wallets show the raw amount times a multiplier (tokenized stocks). */
+  scaledUi?: ScaledUi;
 };
 
 // Protocol constants: USDC's mint and the decimals of SOL and USDC are fixed on Solana mainnet.
