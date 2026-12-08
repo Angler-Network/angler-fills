@@ -13,6 +13,11 @@ describe("readApiJson", () => {
     ],
     ["a 429 without retry-after keeps the server text", answer(429), "Too many requests. Try again in a moment."],
     [
+      "a 429 with an HTTP-date retry-after keeps the server text",
+      answer(429, { "retry-after": "Wed, 21 Oct 2026 07:28:00 GMT" }),
+      "Too many requests. Try again in a moment.",
+    ],
+    [
       "another failure keeps the server text",
       answer(502, { "retry-after": "35" }),
       "Too many requests. Try again in a moment.",

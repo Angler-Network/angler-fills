@@ -73,7 +73,7 @@ export function GaugeSection({ gauge, buyToken }: GaugeSectionProps) {
   if (gauge.status === "loading")
     return <p className="text-label text-app-muted">Reading the news on {buyToken.symbol}…</p>;
   if (gauge.status === "error") {
-    return <Message>{`The gauge is unavailable. ${gauge.message}`}</Message>;
+    return <Message>{gauge.message}</Message>;
   }
   const { data } = gauge;
   switch (data.status) {

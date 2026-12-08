@@ -4,9 +4,11 @@ import { type AppConfig, getConfig } from "@/lib/config";
 import { MS_PER_DAY } from "@/lib/time";
 import type { Gauge } from "./api";
 import { computeGauge, createGaugeCache, type GaugeCache } from "./compute";
+import { createUncachedLimit } from "./uncached-limit";
 import { liveReads } from "./reads";
 
 let shared: GaugeCache | undefined;
+let admit: (() => void) | undefined;
 
 /**
  * Live: now, and the news of the last `lookbackDays`. Demo mode: the recording's window and its end as "now", because
@@ -19,10 +21,11 @@ export async function readGauge(
   now: Date = new Date(),
 ): Promise<Gauge> {
   shared ??= createGaugeCache(config);
+  admit ??= createUncachedLimit(config.gauge.maxUncachedPerHour);
   const reads = liveReads(config);
   if (!config.demoMode) {
     const window = { from: new Date(now.getTime() - config.gauge.lookbackDays * MS_PER_DAY), to: now };
-    return computeGauge(token, { config, reads, now, window, recorded: false, cache: shared });
+    return computeGauge(token, { config, reads, now, window, recorded: false, cache: shared, admit });
   }
   const manifest = await readRecordedManifest();
   if (manifest.gauge === null) {

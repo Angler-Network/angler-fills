@@ -9,6 +9,7 @@ const MAX_GAUGE_TOKENS = 20;
 const MAX_GAUGE_CANDLE_CALLS = 200;
 const MAX_GAUGE_ITEMS_PER_TOKEN = 200;
 const MAX_GAUGE_CACHE_ENTRIES = 2000;
+const MAX_GAUGE_UNCACHED_PER_HOUR = 10_000;
 const MAX_GAUGE_CANDLE_REACH_DAYS = 365;
 const MAX_PERCENT = 100;
 
@@ -27,6 +28,7 @@ export const gaugeEnvShape = {
   GAUGE_DEMO_AGE_MINUTES: nonNegativeInt,
   GAUGE_FAILURE_CACHE_SECONDS: nonNegativeInt,
   GAUGE_CACHE_MAX_ENTRIES: positiveIntMax(MAX_GAUGE_CACHE_ENTRIES),
+  GAUGE_MAX_UNCACHED_PER_HOUR: positiveIntMax(MAX_GAUGE_UNCACHED_PER_HOUR),
 };
 
 /** The "Am I late?" gauge on the swap card. */
@@ -58,6 +60,8 @@ export type GaugeSettings = {
   failureCacheSeconds: number;
   /** Reads kept in memory at most. */
   cacheMaxEntries: number;
+  /** Uncached reads (token or sample) all clients together may start in one hour. Over it the gauge is busy and makes no upstream call. Cached answers are not counted. */
+  maxUncachedPerHour: number;
 };
 
 export function gaugeSettings(e: z.output<z.ZodObject<typeof gaugeEnvShape>>): GaugeSettings {
@@ -76,5 +80,6 @@ export function gaugeSettings(e: z.output<z.ZodObject<typeof gaugeEnvShape>>): G
     demoAgeMinutes: e.GAUGE_DEMO_AGE_MINUTES,
     failureCacheSeconds: e.GAUGE_FAILURE_CACHE_SECONDS,
     cacheMaxEntries: e.GAUGE_CACHE_MAX_ENTRIES,
+    maxUncachedPerHour: e.GAUGE_MAX_UNCACHED_PER_HOUR,
   };
 }

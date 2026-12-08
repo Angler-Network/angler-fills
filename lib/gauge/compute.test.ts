@@ -156,4 +156,24 @@ describe("computeGauge", () => {
     expect(r.news).toHaveBeenCalledTimes(2);
     expect(r.trendingPools).toHaveBeenCalledTimes(1);
   });
+
+  it("asks to admit each uncached read (the token, then the sample) and no cached answer", async () => {
+    const admit = vi.fn();
+    const cache = createGaugeCache(config());
+    await computeGauge(OWN.address, context(reads(), { cache, admit }));
+    expect(admit).toHaveBeenCalledTimes(2);
+    await computeGauge(OWN.address, context(reads(), { cache, admit }));
+    expect(admit).toHaveBeenCalledTimes(2);
+  });
+
+  it("makes no read when admit refuses", async () => {
+    const r = reads();
+    const refuse = () => {
+      throw new Error("busy");
+    };
+    await expect(
+      computeGauge(OWN.address, context(r, { cache: createGaugeCache(config()), admit: refuse })),
+    ).rejects.toThrow("busy");
+    expect(r.tokenPools).not.toHaveBeenCalled();
+  });
 });
