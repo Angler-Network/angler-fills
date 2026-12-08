@@ -22,6 +22,7 @@ const base = {
   REPORT_MAX_TRADES: "200",
   REPORT_CONCURRENCY: "5",
   REPORT_CACHE_MAX_WALLETS: "50",
+  SOL_FEE_POOL_FALLBACKS: "2",
 };
 
 describe("parseConfig", () => {
@@ -109,13 +110,20 @@ describe("report settings", () => {
     expect(() => parseConfig({ ...base, REPORT_MAX_TRADES: "2001" })).toThrowError(/REPORT_MAX_TRADES/);
     expect(() => parseConfig({ ...base, REPORT_CONCURRENCY: "21" })).toThrowError(/REPORT_CONCURRENCY/);
     expect(() => parseConfig({ ...base, REPORT_CACHE_MAX_WALLETS: "501" })).toThrowError(/REPORT_CACHE_MAX_WALLETS/);
+    expect(() => parseConfig({ ...base, SOL_FEE_POOL_FALLBACKS: "6" })).toThrowError(/SOL_FEE_POOL_FALLBACKS/);
   });
 
   it("needs positive limits", () => {
-    expect(parseConfig(base).report).toEqual({ maxTrades: 200, concurrency: 5, cacheMaxWallets: 50 });
+    expect(parseConfig(base).report).toEqual({
+      maxTrades: 200,
+      concurrency: 5,
+      cacheMaxWallets: 50,
+      solFeePoolFallbacks: 2,
+    });
     expect(() => parseConfig({ ...base, REPORT_MAX_TRADES: "0" })).toThrowError(/REPORT_MAX_TRADES/);
     expect(() => parseConfig({ ...base, REPORT_CONCURRENCY: "0" })).toThrowError(/REPORT_CONCURRENCY/);
     expect(() => parseConfig({ ...base, REPORT_CACHE_MAX_WALLETS: "0" })).toThrowError(/REPORT_CACHE_MAX_WALLETS/);
+    expect(() => parseConfig({ ...base, SOL_FEE_POOL_FALLBACKS: "0" })).toThrowError(/SOL_FEE_POOL_FALLBACKS/);
   });
 });
 

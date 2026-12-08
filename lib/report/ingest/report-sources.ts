@@ -5,8 +5,12 @@ import type { WalletReport } from "./report-schema";
 type Sources = WalletReport["sources"];
 
 /** The endpoints are templates for the reader. The calls are built by `lib/coingecko/report-requests.ts`. */
-export function reportSources(config: AppConfig, solPool: SolPool | null): Sources {
+export function reportSources(config: AppConfig, solPools: readonly SolPool[]): Sources {
   const onchain = `/onchain/networks/${config.coingecko.network}`;
+  const qualifying =
+    "the qualifying pools on the first page of the SOL token's pools (other token a quote asset with a listed coin), ranked by reserve_in_usd";
+  const tried = `up to ${config.report.solFeePoolFallbacks} pools, best first`;
+  const [first] = solPools;
   return {
     marketPrice: {
       provider: "coingecko",
@@ -16,13 +20,13 @@ export function reportSources(config: AppConfig, solPool: SolPool | null): Sourc
     solPrice: {
       provider: "coingecko",
       endpoint:
-        solPool === null
+        first === undefined
           ? `${onchain}/tokens/${config.solMint}/pools`
-          : `${onchain}/pools/${solPool.address}/ohlcv/minute?token=${config.solMint}&currency=usd`,
+          : `${onchain}/pools/${first.address}/ohlcv/minute?token=${config.solMint}&currency=usd`,
       note:
-        solPool === null
-          ? "No SOL price was needed or no pool qualified: the pool with the highest reserve_in_usd of the SOL token whose other token is a quote asset with a listed coin."
-          : `Minute candles of the SOL side of ${solPool.name}, the pool of the SOL token with the highest reserve_in_usd whose other token is a quote asset with a listed coin. Prices the network fee.`,
+        first === undefined
+          ? `No SOL price was needed, or none of ${qualifying} had a candle within the gap limit of a swap (${tried}).`
+          : `Minute candles of the SOL side of ${solPools.map((pool) => pool.name).join(", ")}. A swap uses the first of ${qualifying} that has a candle within the gap limit of the swap (${tried}). Each row names the pool it used. Prices the network fee.`,
     },
     networkFee: {
       provider: "solana",

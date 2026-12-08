@@ -25,6 +25,7 @@ const env = {
   REPORT_MAX_TRADES: "200",
   REPORT_CONCURRENCY: "5",
   REPORT_CACHE_MAX_WALLETS: "50",
+  SOL_FEE_POOL_FALLBACKS: "2",
 };
 const config: AppConfig = parseConfig(env);
 const POOL = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";

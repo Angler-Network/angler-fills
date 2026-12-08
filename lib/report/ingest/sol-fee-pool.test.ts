@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { poolListSchema } from "@/lib/coingecko/pool";
 import { REPORT_SOL, REPORT_USDC } from "@/lib/test/report-env";
 import { sampleAddress } from "@/lib/test/solana-samples";
-import { chooseSolFeePool } from "./sol-fee-pool";
+import { rankSolFeePools } from "./sol-fee-pool";
 import { poolListBody } from "./test-fixtures";
 
 const USDT = sampleAddress(30);
@@ -20,12 +20,14 @@ const pool = (n: number, other: string, reserve: string | null, solIsBase = true
   reserve,
 });
 
-function choose(specs: Spec[], coins: Record<string, string> = COINS) {
+function rank(specs: Spec[], coins: Record<string, string> = COINS) {
   const pools = poolListSchema.parse(poolListBody(specs, coins));
-  return chooseSolFeePool(pools, REPORT_SOL, QUOTES);
+  return rankSolFeePools(pools, REPORT_SOL, QUOTES);
 }
 
-describe("chooseSolFeePool", () => {
+const choose = (specs: Spec[], coins?: Record<string, string>) => rank(specs, coins)[0] ?? null;
+
+describe("rankSolFeePools", () => {
   it("takes the highest reserve among pools whose other token is a quote asset with a listed coin", () => {
     const picked = choose([
       pool(1, LOOK_ALIKE, "1750882147.6"),
@@ -62,8 +64,20 @@ describe("chooseSolFeePool", () => {
     expect(choose([b, a])?.name).toBe("pool 1");
   });
 
+  it("ranks every qualifying pool by reserve, highest first, and leaves the others out", () => {
+    const names = rank([
+      pool(1, LOOK_ALIKE, "1750882147.6"),
+      pool(2, REPORT_USDC, "3613419.99"),
+      pool(3, REPORT_USDC, "14346027.09"),
+      pool(4, USDT, "9656893.5"),
+      pool(5, UNLISTED_QUOTE, "999999999"),
+    ]).map((p) => p.name);
+    expect(names).toEqual(["pool 3", "pool 4", "pool 2"]);
+  });
+
   it("gives null when no pool qualifies, and never pairs SOL with itself", () => {
     expect(choose([pool(1, LOOK_ALIKE, "1000"), pool(2, REPORT_SOL, "5000")])).toBeNull();
     expect(choose([])).toBeNull();
+    expect(rank([])).toEqual([]);
   });
 });

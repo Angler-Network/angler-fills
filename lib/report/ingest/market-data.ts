@@ -1,6 +1,5 @@
 import "server-only";
 import type { z } from "zod";
-import type { Ohlcv } from "@/lib/coingecko/ohlcv";
 import { ohlcvSchema } from "@/lib/coingecko/ohlcv";
 import { type Pool, poolListSchema, poolSchema } from "@/lib/coingecko/pool";
 import { solCandlesRequest, solPoolsRequest, swapMarketRequests } from "@/lib/coingecko/report-requests";
@@ -9,17 +8,8 @@ import type { AppConfig } from "@/lib/config";
 import type { MinuteCandle, SolPool, Swap, SwapMarketData } from "../types";
 import { getOrNull } from "./get-or-null";
 import { cachedGet, type ReadCache } from "./request-cache";
-import { chooseSolFeePool } from "./sol-fee-pool";
-
-function toMinuteCandles(ohlcv: Ohlcv | null): MinuteCandle[] {
-  return (ohlcv?.candles ?? []).map(({ time, open, high, low, close }) => ({
-    timestamp: time,
-    open,
-    high,
-    low,
-    close,
-  }));
-}
+import { readSolFeeCandles, type SolFeeCandles, toMinuteCandles } from "./sol-fee-candles";
+import { rankSolFeePools } from "./sol-fee-pool";
 
 /** The pool's base and quote candles are USD prices of its two tokens: pick the series of the token the wallet traded. */
 function seriesOf(pool: Pool | null, token: string, base: MinuteCandle[], quote: MinuteCandle[]): MinuteCandle[] {
@@ -29,10 +19,33 @@ function seriesOf(pool: Pool | null, token: string, base: MinuteCandle[], quote:
 }
 
 /** The pool list is read once per report. Without a qualifying pool (or without the list) the fee has no SOL price. */
-async function readSolPool(config: AppConfig, cache: ReadCache): Promise<SolPool | null> {
+async function readSolPools(config: AppConfig, cache: ReadCache): Promise<SolPool[]> {
   const request = solPoolsRequest(config.coingecko.network, config.solMint);
   const pools = await getOrNull(cachedGet(cache, request, poolListSchema, config));
-  return pools === null ? null : chooseSolFeePool(pools, config.solMint, config.quoteAssetAddresses);
+  return pools === null ? [] : rankSolFeePools(pools, config.solMint, config.quoteAssetAddresses);
+}
+
+async function readSolFee(swap: Swap, config: AppConfig, cache: ReadCache): Promise<SolFeeCandles> {
+  const gapMinutes = config.marketPriceMaxGapMinutes;
+  return readSolFeeCandles(
+    await readSolPools(config, cache),
+    config.report.solFeePoolFallbacks,
+    swap.timestamp,
+    gapMinutes,
+    (solPool) =>
+      getOrNull(
+        cachedGet(
+          cache,
+          solCandlesRequest(config.coingecko.network, swap, {
+            gapMinutes,
+            solMint: config.solMint,
+            solPoolAddress: solPool.address,
+          }),
+          ohlcvSchema,
+          config,
+        ),
+      ),
+  );
 }
 
 /**
@@ -47,28 +60,18 @@ export async function readSwapMarketData(swap: Swap, config: AppConfig, cache: R
     getOrNull(cachedGet(cache, request, schema, config));
 
   const pool = await get(requests.pool, poolSchema);
-  const solPool = swap.networkFeeLamports === null ? null : await readSolPool(config, cache);
-  const [base, quote, sol] = await Promise.all([
+  const [base, quote, solFee] = await Promise.all([
     pool === null ? null : get(requests.baseCandles, ohlcvSchema),
     pool === null ? null : get(requests.quoteCandles, ohlcvSchema),
-    solPool === null
-      ? null
-      : get(
-          solCandlesRequest(config.coingecko.network, swap, {
-            gapMinutes: config.marketPriceMaxGapMinutes,
-            solMint: config.solMint,
-            solPoolAddress: solPool.address,
-          }),
-          ohlcvSchema,
-        ),
+    swap.networkFeeLamports === null ? null : readSolFee(swap, config, cache),
   ]);
   const baseCandles = toMinuteCandles(base);
   const quoteCandles = toMinuteCandles(quote);
   return {
     soldCandles: seriesOf(pool, swap.sold.address, baseCandles, quoteCandles),
     boughtCandles: seriesOf(pool, swap.bought.address, baseCandles, quoteCandles),
-    solCandles: toMinuteCandles(sol),
-    solPool,
+    solCandles: solFee?.solCandles ?? [],
+    solPool: solFee?.solPool ?? null,
     poolLiquidityUsd: pool?.reserveInUsd ?? null,
   };
 }

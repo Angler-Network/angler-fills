@@ -11,31 +11,27 @@ function otherToken(pool: Pool, solMint: string): PoolToken | null {
   return null;
 }
 
-/** A tie goes to the lower address, so the same list always gives the same pool. */
-function beats(candidate: Candidate, best: Candidate | null): boolean {
-  if (best === null) return true;
-  const order = candidate.reserve.comparedTo(best.reserve);
-  return order !== 0 ? order > 0 : candidate.pool.address < best.pool.address;
+/** Highest reserve first. A tie goes to the lower address, so the same list always gives the same order. */
+function byReserve(a: Candidate, b: Candidate): number {
+  const order = b.reserve.comparedTo(a.reserve);
+  if (order !== 0) return order;
+  return a.pool.address < b.pool.address ? -1 : 1;
 }
 
 /**
- * The pool whose candles price SOL for the network fee: among the pools of the SOL token, the one with the
- * highest `reserve_in_usd` whose other token is a quote asset (not SOL) that Coingecko links to a listed coin.
- * The token's "most liquid pool" can be the pool of a look-alike token with a huge reserve and no listed coin.
+ * The pools that can price SOL for the network fee, best first. They come from the one page of the SOL token's
+ * pools that Coingecko returns: the pools whose other token is a quote asset (not SOL) that Coingecko links to a
+ * listed coin, ranked by `reserve_in_usd`. The token's "most liquid pool" can be the pool of a look-alike token with
+ * a huge reserve and no listed coin, which is why the ranking does not trust the page's own order.
  */
-export function chooseSolFeePool(
-  pools: readonly Pool[],
-  solMint: string,
-  quoteAssets: readonly string[],
-): SolPool | null {
+export function rankSolFeePools(pools: readonly Pool[], solMint: string, quoteAssets: readonly string[]): SolPool[] {
   const quotes = new Set(quoteAssets);
-  let best: Candidate | null = null;
+  const candidates: Candidate[] = [];
   for (const pool of pools) {
     const other = otherToken(pool, solMint);
     if (other === null || other.address === solMint || !quotes.has(other.address)) continue;
     if (other.coingeckoCoinId === undefined || pool.reserveInUsd === null) continue;
-    const candidate = { pool, reserve: parseDecimal(pool.reserveInUsd) };
-    if (beats(candidate, best)) best = candidate;
+    candidates.push({ pool, reserve: parseDecimal(pool.reserveInUsd) });
   }
-  return best === null ? null : { address: best.pool.address, name: best.pool.name };
+  return candidates.sort(byReserve).map(({ pool }) => ({ address: pool.address, name: pool.name }));
 }

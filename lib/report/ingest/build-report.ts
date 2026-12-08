@@ -5,7 +5,7 @@ import { type AppConfig, getConfig } from "@/lib/config";
 import { readNetworkFeeLamports } from "@/lib/solana/transaction-fee";
 import { computeSwapCost } from "../swap-cost";
 import { computeTotals } from "../totals";
-import type { SwapMarketData } from "../types";
+import type { SolPool, SwapMarketData } from "../types";
 import { assignFeeCarriers } from "./fee-carrier";
 import { readSwapMarketData } from "./market-data";
 import { mapLimit } from "./map-limit";
@@ -16,6 +16,15 @@ import type { WalletReport } from "./report-schema";
 import { reportSources } from "./report-sources";
 import { reportWindow } from "./report-window";
 import { toSwap } from "./swap-mapper";
+
+/** The SOL pools that priced a fee, each once, in the order the swaps first used them. */
+function usedSolPools(market: readonly SwapMarketData[]): SolPool[] {
+  const byAddress = new Map<string, SolPool>();
+  for (const { solPool } of market) {
+    if (solPool !== null && !byAddress.has(solPool.address)) byAddress.set(solPool.address, solPool);
+  }
+  return [...byAddress.values()];
+}
 
 /** The execution-quality report of one wallet: its swaps of the last window, each priced against the market. */
 export async function buildWalletReport(
@@ -66,6 +75,6 @@ export async function buildWalletReport(
       quoteAssets: new Set(config.quoteAssetAddresses),
       excludedAnomalous: read.excludedAnomalous,
     }),
-    sources: reportSources(config, market.find((data) => data.solPool !== null)?.solPool ?? null),
+    sources: reportSources(config, usedSolPools(market)),
   };
 }

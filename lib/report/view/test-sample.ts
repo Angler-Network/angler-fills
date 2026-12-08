@@ -103,7 +103,7 @@ export function sampleReport(): WalletReport {
       solPrice: {
         provider: "coingecko",
         endpoint: `/onchain/networks/solana/pools/${SOL_POOL.address}/ohlcv/minute?token={SOL mint}&currency=usd`,
-        note: "Minute candles of the SOL side of SOL / USDC, the pool of the SOL token with the highest reserve_in_usd whose other token is a quote asset with a listed coin. Prices the network fee.",
+        note: "Minute candles of the SOL side of SOL / USDC. A swap uses the first of the qualifying pools on the first page of the SOL token's pools (other token a quote asset with a listed coin), ranked by reserve_in_usd, that has a candle within the gap limit of the swap (up to 2 pools, best first). Each row names the pool it used. Prices the network fee.",
       },
       networkFee: {
         provider: "solana",

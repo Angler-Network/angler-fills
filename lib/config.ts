@@ -31,6 +31,7 @@ const addressList = z
 const MAX_REPORT_TRADES = 2000;
 const MAX_REPORT_CONCURRENCY = 20;
 const MAX_REPORT_CACHE_WALLETS = 500;
+const MAX_SOL_FEE_POOL_FALLBACKS = 5;
 
 export const envSchema = z.object({
   COINGECKO_API_KEY: optionalSecret,
@@ -59,6 +60,7 @@ export const envSchema = z.object({
   REPORT_MAX_TRADES: z.coerce.number().int().positive().max(MAX_REPORT_TRADES),
   REPORT_CONCURRENCY: z.coerce.number().int().positive().max(MAX_REPORT_CONCURRENCY),
   REPORT_CACHE_MAX_WALLETS: z.coerce.number().int().positive().max(MAX_REPORT_CACHE_WALLETS),
+  SOL_FEE_POOL_FALLBACKS: z.coerce.number().int().positive().max(MAX_SOL_FEE_POOL_FALLBACKS),
 });
 
 export type AppConfig = {
@@ -99,6 +101,8 @@ export type AppConfig = {
     concurrency: number;
     /** Finished reports kept in memory, one per wallet, for `COINGECKO_CACHE_SECONDS`. */
     cacheMaxWallets: number;
+    /** SOL pools tried per swap for the network fee, best first: the next one is read when the one before has no candle within the gap. */
+    solFeePoolFallbacks: number;
   };
 };
 
@@ -135,6 +139,7 @@ export function parseConfig(env: Record<string, string | undefined>): AppConfig 
       maxTrades: e.REPORT_MAX_TRADES,
       concurrency: e.REPORT_CONCURRENCY,
       cacheMaxWallets: e.REPORT_CACHE_MAX_WALLETS,
+      solFeePoolFallbacks: e.SOL_FEE_POOL_FALLBACKS,
     },
   };
 }
