@@ -5,6 +5,7 @@ import { gapToken, priceGap } from "@/lib/pretrade/price-gap";
 import { tradePriceUnitText } from "@/lib/solana/scaled-unit";
 import type { SwapToken } from "@/lib/solana/tokens";
 import { Row } from "./row";
+import { Section } from "./section";
 import { SourceNote } from "./source-note";
 
 type ExpectedCostSectionProps = {
@@ -53,8 +54,7 @@ export function ExpectedCostSection({ prices, cost, sellToken, buyToken, quoteAs
   const gapSymbol = gapToken(sellToken, buyToken, quoteAssets).symbol;
   const plan = parseDecimal(worstCase.totalUsd).lt(0) ? "The minimum received" : "The worst case below";
   return (
-    <div className="flex flex-col gap-1.5">
-      <h3 className="text-label font-semibold text-app-ink">Expected cost of this trade</h3>
+    <Section title="Expected cost of this trade">
       <Row label={`You pay (${sellToken.symbol} at Coingecko price)`}>{formatUsd(cost.valueInUsd)}</Row>
       <Row label={`You receive (${buyToken.symbol} at Coingecko price)`}>{formatUsd(expected.valueOutUsd)}</Row>
       <Row label="Price cost (pay minus receive)">{usd(expected.priceCostUsd)}</Row>
@@ -91,6 +91,6 @@ export function ExpectedCostSection({ prices, cost, sellToken, buyToken, quoteAs
         Jupiter&apos;s price impact and route fees are already inside the amount you receive, so they are shown for
         information and not added.
       </SourceNote>
-    </div>
+    </Section>
   );
 }

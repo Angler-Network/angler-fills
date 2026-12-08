@@ -5,6 +5,7 @@ import { formatAge } from "@/lib/gauge/format";
 import { formatUtcIso } from "@/lib/report/view/format-time";
 import type { SwapToken } from "@/lib/solana/tokens";
 import { Row } from "./row";
+import { Section } from "./section";
 import { SourceNote } from "./source-note";
 
 type GaugeSectionProps = {
@@ -18,16 +19,13 @@ const UNAVAILABLE_TEXT = {
   news_failed: "Angler news could not be read.",
 } as const;
 
-function Title() {
-  return <h3 className="text-label font-semibold text-app-ink">Am I late?</h3>;
-}
+const TITLE = "Am I late?";
 
 function Message({ children }: { children: string }) {
   return (
-    <div className="flex flex-col gap-1.5">
-      <Title />
+    <Section title={TITLE}>
       <p className="text-label text-app-muted">{children}</p>
-    </div>
+    </Section>
   );
 }
 
@@ -38,8 +36,7 @@ function ReadyGauge({ data }: { data: GaugeReady }) {
     ? `${formatAge(data.ageSeconds)}, as of ${formatUtcIso(data.asOf)} (recorded)`
     : `${formatAge(data.ageSeconds)} ago`;
   return (
-    <div className="flex flex-col gap-1.5">
-      <Title />
+    <Section title={TITLE}>
       <Row label={`Newest news on ${data.symbol}, ingested by Angler`}>{age}</Row>
       {data.medianShare === null ? (
         <p className="text-label text-app-muted">
@@ -63,7 +60,7 @@ function ReadyGauge({ data }: { data: GaugeReady }) {
           ? " The other tokens come from the trending and top pools at the time of the recording, not of the news."
           : ""}
       </SourceNote>
-    </div>
+    </Section>
   );
 }
 

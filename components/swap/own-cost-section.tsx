@@ -2,6 +2,7 @@ import type { OwnCostState } from "@/lib/pretrade/own-cost";
 import { formatBps } from "@/lib/money";
 import type { SwapToken } from "@/lib/solana/tokens";
 import { Row } from "./row";
+import { Section } from "./section";
 import { SourceNote } from "./source-note";
 
 type OwnCostSectionProps = {
@@ -9,16 +10,11 @@ type OwnCostSectionProps = {
   buyToken: SwapToken;
 };
 
-function Title({ symbol }: { symbol: string }) {
-  return <h3 className="text-label font-semibold text-app-ink">Your past cost on {symbol}</h3>;
-}
-
 function Message({ symbol, children }: { symbol: string; children: string }) {
   return (
-    <div className="flex flex-col gap-1.5">
-      <Title symbol={symbol} />
+    <Section title={`Your past cost on ${symbol}`}>
       <p className="text-label text-app-muted">{children}</p>
-    </div>
+    </Section>
   );
 }
 
@@ -48,8 +44,7 @@ export function OwnCostSection({ own, buyToken }: OwnCostSectionProps) {
       );
     case "ready":
       return (
-        <div className="flex flex-col gap-1.5">
-          <Title symbol={symbol} />
+        <Section title={`Your past cost on ${symbol}`}>
           <Row label={`Average over ${own.own.swaps} ${own.own.swaps === 1 ? "swap" : "swaps"}`}>
             {formatBps(own.own.costBps)}
           </Row>
@@ -57,7 +52,7 @@ export function OwnCostSection({ own, buyToken }: OwnCostSectionProps) {
             your execution report: total cost over total value in, priced from Coingecko minute candles and Solana
             transactions.
           </SourceNote>
-        </div>
+        </Section>
       );
   }
 }
