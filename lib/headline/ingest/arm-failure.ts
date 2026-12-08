@@ -1,7 +1,5 @@
 import { toBacktestFailure, type BacktestFailure } from "./backtest-failure";
-
-const HTTP_INTERNAL_SERVER_ERROR = 500;
-const HTTP_CONFLICT = 409;
+import { HTTP_CONFLICT, HTTP_INTERNAL_SERVER_ERROR } from "@/lib/http-status";
 
 /** The failures of the backtest, with a text that fits an armed rule: the same statuses and fixed texts. */
 export function toArmFailure(error: unknown): BacktestFailure {

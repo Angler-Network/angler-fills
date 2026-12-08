@@ -2,12 +2,13 @@ import { AnglerError } from "@/lib/angler/errors";
 import { CoingeckoError } from "@/lib/coingecko/errors";
 import { HeadlineInputError } from "@/lib/headline/errors";
 import { HeadlineDataError } from "./data-error";
-
-const HTTP_BAD_REQUEST = 400;
-const HTTP_NOT_FOUND = 404;
-const HTTP_TOO_MANY_REQUESTS = 429;
-const HTTP_INTERNAL_SERVER_ERROR = 500;
-const HTTP_BAD_GATEWAY = 502;
+import {
+  HTTP_BAD_GATEWAY,
+  HTTP_BAD_REQUEST,
+  HTTP_INTERNAL_SERVER_ERROR,
+  HTTP_NOT_FOUND,
+  HTTP_TOO_MANY_REQUESTS,
+} from "@/lib/http-status";
 
 /** The body is `{ error }` with a fixed text, like the other routes, so `useApiQuery` shows it as it is. `kind` is for the log. */
 export type BacktestFailure = { status: number; kind: string; body: { error: string } };
