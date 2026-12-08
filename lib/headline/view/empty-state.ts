@@ -35,7 +35,7 @@ function plural(count: number, noun: string): string {
 /** Items exist inside the candle span and none reaches the minimum: say the highest seen and what minimum gives trades. */
 function belowMinimum({ news, suggestion, result }: BacktestResponse): string {
   const { newsItems } = result.totals;
-  const reach = `None of the ${plural(newsItems, "news item")} inside the candle span reaches importance ${result.rule.minImportance}.`;
+  const reach = `None of the ${plural(newsItems, "item")} inside the candle span reaches importance ${result.rule.minImportance}.`;
   if (news.highestImportance === null) return reach;
   const highest = `The highest is ${news.highestImportance}.`;
   if (suggestion === null) return `${reach} ${highest}`;

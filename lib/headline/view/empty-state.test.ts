@@ -42,13 +42,13 @@ describe("emptyNotices", () => {
       name: "says the highest importance and the minimum that gives trades",
       given: response({ highestImportance: 38, suggestion: { minImportance: 38, trades: 2 } }),
       expected: [
-        "None of the 16 news items inside the candle span reaches importance 60. The highest is 38. A minimum of 38 gives 2 trades.",
+        "None of the 16 items inside the candle span reaches importance 60. The highest is 38. A minimum of 38 gives 2 trades.",
       ],
     },
     {
       name: "says the highest importance alone when no minimum gives a trade",
       given: response({ highestImportance: 38 }),
-      expected: ["None of the 16 news items inside the candle span reaches importance 60. The highest is 38."],
+      expected: ["None of the 16 items inside the candle span reaches importance 60. The highest is 38."],
     },
     {
       name: "says there is no news",

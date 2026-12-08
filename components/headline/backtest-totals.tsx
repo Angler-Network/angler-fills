@@ -1,15 +1,17 @@
 import { StatTile } from "@/components/report/stat-tile";
 import { formatPercent, formatUsd, USD_PLACES } from "@/lib/money";
-import type { Totals } from "@/lib/headline/types";
+import type { BacktestResponse } from "@/lib/headline/api";
+import { newsCounts } from "@/lib/headline/view/news-counts";
 import { toneOf } from "@/lib/headline/view/trade-row";
 import { toneClass } from "./tone";
 
 type BacktestTotalsProps = {
-  totals: Totals;
+  response: Pick<BacktestResponse, "news" | "result">;
 };
 
 /** The totals count taken trades only: a blocked trade is listed in the table and is in none of them. */
-export function BacktestTotals({ totals }: BacktestTotalsProps) {
+export function BacktestTotals({ response }: BacktestTotalsProps) {
+  const { totals } = response.result;
   return (
     <section aria-labelledby="totals-title" className="rounded-card bg-app-card p-4">
       <h2 id="totals-title" className="mb-3 text-title">
@@ -19,14 +21,14 @@ export function BacktestTotals({ totals }: BacktestTotalsProps) {
         <StatTile
           label="Net PnL"
           value={formatUsd(totals.netPnlUsd, USD_PLACES)}
-          hint="Gross minus realised cost, taken trades only"
+          hint="Gross minus the estimated cost (entry at the rule size, exit at the exit size), taken trades only"
           valueClassName={toneClass(toneOf(totals.netPnlUsd))}
         />
         <StatTile label="Gross PnL" value={formatUsd(totals.grossPnlUsd, USD_PLACES)} hint="Before any cost" />
         <StatTile
           label="Cost"
           value={formatUsd(totals.costUsd, USD_PLACES)}
-          hint="Estimated price impact and network fee of both swaps"
+          hint="Estimated price impact and network fee of both swaps: entry at the rule size, exit at the exit size"
         />
         <StatTile
           label="Hit rate"
@@ -50,17 +52,9 @@ export function BacktestTotals({ totals }: BacktestTotalsProps) {
           value={String(totals.skippedOverlap)}
           hint="Ingested while a trade was open"
         />
-        <StatTile
-          label="Below the importance"
-          value={String(totals.belowImportance)}
-          hint="News under the minimum, not listed"
-        />
-        <StatTile label="News items" value={String(totals.newsItems)} hint="About the token, in the window" />
-        <StatTile
-          label="Repeated ids"
-          value={String(totals.duplicateNews)}
-          hint="Dropped, the earliest ingest time stays"
-        />
+        {newsCounts(response).map((count) => (
+          <StatTile key={count.label} label={count.label} value={String(count.value)} hint={count.hint} />
+        ))}
       </dl>
     </section>
   );
