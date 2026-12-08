@@ -4,8 +4,8 @@ import { z } from "zod";
 import type { AppConfig } from "@/lib/config";
 import { FIXTURES_DIR } from "@/lib/fixtures-dir";
 import { readTransactionFixture } from "./transaction-fixtures";
+import { MAX_SUPPORTED_TRANSACTION_VERSION } from "./transaction-version";
 
-const MAX_SUPPORTED_TRANSACTION_VERSION = 0;
 const HTTP_TOO_MANY_REQUESTS = 429;
 /** Pause before the one retry, so a rate-limited RPC has a moment to recover. */
 const RETRY_DELAY_MS = 500;
