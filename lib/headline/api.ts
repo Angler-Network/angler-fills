@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { solanaAddress } from "@/lib/address-list";
+import { newsArticleSchema } from "@/lib/angler/article";
 import { backtestResultSchema } from "./result-schema";
 import { ruleSchema } from "./rule";
 import type { Rule } from "./types";
@@ -37,13 +38,7 @@ export function backtestUrl(rule: Rule): string {
   return `${BACKTEST_PATH}?${query}`;
 }
 
-const article = z.object({
-  title: z.string(),
-  url: z.string().nullable(),
-  publishedAt: z.string(),
-  ingestedAt: z.string(),
-  importanceScore: z.number(),
-});
+const article = newsArticleSchema.omit({ id: true }).extend({ importanceScore: z.number() });
 
 export type Article = z.infer<typeof article>;
 

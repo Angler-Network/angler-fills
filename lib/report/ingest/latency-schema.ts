@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { newsArticleSchema } from "@/lib/angler/article";
 
 // The `latency` block of GET /api/report/[wallet]. Every amount, price and sum is a decimal string.
 
@@ -20,13 +21,7 @@ const tradedToken = z.object({
   side: z.enum(["buy", "sell"]),
 });
 
-const article = z.object({
-  id: z.number().int(),
-  title: z.string(),
-  url: z.string().nullable(),
-  importanceScore: z.number().int(),
-  publishedAt: z.string(),
-  ingestedAt: z.string(),
+const article = newsArticleSchema.extend({
   /** Angler's own lag, `ingestedAt` minus `publishedAt`, in seconds. The cost counts from the publication, so it includes it. */
   ingestLagSeconds: decimal,
 });

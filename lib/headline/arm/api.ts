@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { solanaAddress } from "@/lib/address-list";
+import { newsArticleSchema } from "@/lib/angler/article";
 import { digits } from "@/lib/headline/api";
 import { ruleSchema } from "@/lib/headline/rule";
 import { mainPoolSchema } from "@/lib/pretrade/api";
@@ -37,15 +38,7 @@ export function replayUrl(token: string, minImportance: number): string {
   return `${REPLAY_PATH}?${new URLSearchParams({ token, minImportance: String(minImportance) })}`;
 }
 
-const armNewsSchema = z.object({
-  id: z.number().int(),
-  title: z.string(),
-  url: z.string().nullable(),
-  importanceScore: z.number(),
-  publishedAt: z.string(),
-  ingestedAt: z.string(),
-  late: z.boolean(),
-});
+const armNewsSchema = newsArticleSchema.extend({ importanceScore: z.number(), late: z.boolean() });
 
 export type ArmNews = z.infer<typeof armNewsSchema>;
 
