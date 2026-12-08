@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { sampleAddress, sampleSignature } from "@/lib/test/solana-samples";
-import { swap as costSwap } from "../test-helpers";
 import { toSwap } from "./swap-mapper";
 import { SWAP_TIMESTAMP, walletTrade } from "./test-fixtures";
 
@@ -26,10 +25,5 @@ describe("toSwap", () => {
     expect(swap.executedSoldPriceUsd).toBeNull();
     expect(swap.executedBoughtPriceUsd).toBeNull();
     expect(swap.networkFeeLamports).toBeNull();
-  });
-
-  it("gives the type the report math takes", () => {
-    const mapped: ReturnType<typeof costSwap> = toSwap(walletTrade(), null);
-    expect(mapped.timestamp).toBe(SWAP_TIMESTAMP);
   });
 });

@@ -3,17 +3,12 @@ import type { LatencyEntry } from "./ingest/latency-schema";
 import { computeLatencyTotals, medianDelay } from "./latency-totals";
 
 describe("medianDelay", () => {
-  it("is the middle value of an odd count, whatever the order", () => {
-    expect(medianDelay(["300", "10", "60"])).toBe("60");
-  });
-
-  it("is the mean of the two middle values of an even count, exact to the millisecond", () => {
-    expect(medianDelay(["10", "61.5", "300", "20"])).toBe("40.75");
-    expect(medianDelay(["5", "7"])).toBe("6");
-  });
-
-  it("is null with no delay", () => {
-    expect(medianDelay([])).toBeNull();
+  it.each([
+    ["the middle value of an odd count, whatever the order", ["300", "10", "60"], "60"],
+    ["the mean of the two middle values of an even count, exact", ["10", "61.5", "300", "20"], "40.75"],
+    ["null with no delay", [], null],
+  ])("is %s", (_name, delays, expected) => {
+    expect(medianDelay(delays)).toBe(expected);
   });
 });
 

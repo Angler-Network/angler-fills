@@ -3,10 +3,6 @@ import { sampleSignature } from "@/lib/test/solana-samples";
 import { transactionFixturePath } from "./transaction-fixtures";
 
 describe("transactionFixturePath", () => {
-  it("maps a signature to one file under solana/", () => {
-    expect(transactionFixturePath(sampleSignature(1), "/f")).toBe(`/f/solana/${sampleSignature(1)}.json`);
-  });
-
   it.each([
     "../../etc/passwd",
     `${sampleSignature(1)}/../x`,

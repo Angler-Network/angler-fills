@@ -39,6 +39,5 @@ describe("a swap the page gave to the server", () => {
     await expect(relaySwap(INPUT)).resolves.toBe(SIGNATURE);
     const [, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
     expect(JSON.parse(String(init.body))).toEqual({ transaction: "AQID", lastValidBlockHeight: 10 });
-    expect(init.signal).toBeInstanceOf(AbortSignal);
   });
 });

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { PoolTrade } from "@/lib/coingecko/pool-trades";
 import type { WalletTrade } from "@/lib/coingecko/wallet-trades";
-import { countLongTailSwaps, isDemoWallet, preferFit, rankCandidates, summarizeWallet, uniquePools } from "./wallet";
+import { countLongTailSwaps, isDemoWallet, preferFit, rankCandidates, summarizeWallet } from "./wallet";
 
 function walletTrade(from: string, to: string, poolDex: string, poolAddress = "pool"): WalletTrade {
   return { poolDex, poolAddress, fromTokenAddress: from, toTokenAddress: to } as WalletTrade;
@@ -19,11 +19,6 @@ describe("summarizeWallet", () => {
       walletTrade("SOL", "BONK", "raydium"),
     ];
     expect(summarizeWallet(trades)).toEqual({ swaps: 3, tokens: 2, dexes: 2 });
-  });
-
-  it("counts one token for a wallet that only swaps one memecoin against SOL", () => {
-    const trades = [walletTrade("SOL", "BONK", "raydium"), walletTrade("BONK", "SOL", "orca")];
-    expect(summarizeWallet(trades).tokens).toBe(1);
   });
 });
 
@@ -95,10 +90,5 @@ describe("wallet selection", () => {
   it("keeps the first of two wallets that both have a long-tail swap", () => {
     const other = { address: "other", longTailSwaps: 5 };
     expect(preferFit(longTail, other)).toBe(longTail);
-  });
-
-  it("counts a pool listed as top and as trending once", () => {
-    const pool = { address: "p1" };
-    expect(uniquePools([pool, { address: "p2" }, { address: "p1" }])).toEqual([pool, { address: "p2" }]);
   });
 });

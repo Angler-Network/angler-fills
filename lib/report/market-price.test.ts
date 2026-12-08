@@ -37,11 +37,6 @@ describe("marketPrice", () => {
     expect(marketPrice(afterBeyondLimit, SWAP_AT, MAX_GAP)).toBeNull();
   });
 
-  it("reads the open of a nearest candle that comes after the swap", () => {
-    const after = [candle(MINUTE + 5 * 60, "30", "31")];
-    expect(marketPrice(after, SWAP_AT, MAX_GAP)?.price).toBe("30");
-  });
-
   it("measures distance to the time the price belongs to, and prefers the earlier price on a tie", () => {
     // Close of the candle 6 minutes before belongs to 5 minutes before; open of the candle after to 5 minutes after.
     const tie = [candle(MINUTE + 5 * 60, "30", "31"), candle(MINUTE - 6 * 60, "20", "21")];

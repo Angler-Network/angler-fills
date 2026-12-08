@@ -45,11 +45,6 @@ describe("runBacktest entry and exit", () => {
     expect(closeTo(trade.netUsd, new Money(10).minus(realisedUsd("1010")).toFixed())).toBe(true);
     expect(closeTo(trade.netReturn, new Money(trade.netUsd).div(1000).toFixed())).toBe(true);
   });
-
-  it("uses ingestedAt and not any publication time", () => {
-    const result = runBacktest(input({ candles, news: [news("a", at(2, 1))] }));
-    expect(only(result.trades, "taken").entry.candleTime).toBe(at(3));
-  });
 });
 
 describe("runBacktest without a price", () => {

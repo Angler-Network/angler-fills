@@ -3,47 +3,10 @@ import { type AppConfig, parseConfig } from "@/lib/config";
 import { coingeckoGet, fetchPublic } from "./client";
 import { CoingeckoError } from "./errors";
 import { z } from "zod";
-import { gaugeEnv } from "@/lib/test/gauge-env";
-import { swapEnv } from "@/lib/test/swap-env";
-import { rateLimitEnv } from "@/lib/test/rate-limit-env";
+import { reportEnv } from "@/lib/test/report-env";
 
 const KEY = "fakefakefakefakefake";
-const env = {
-  COINGECKO_API_KEY: KEY,
-  COINGECKO_PRO_BASE_URL: "https://pro.example.test/api/v3",
-  COINGECKO_PUBLIC_BASE_URL: "https://public.example.test/api/v2",
-  COINGECKO_PUBLIC_API_BASE_URL: "https://public-api.example.test/api/v3",
-  COINGECKO_NETWORK: "solana",
-  COINGECKO_CACHE_SECONDS: "60",
-  COINGECKO_TIMEOUT_MS: "2500",
-  SOL_MINT: "So11111111111111111111111111111111111111112",
-  SOLANA_RPC_URL: "https://rpc.example.test",
-  JUPITER_API_BASE_URL: "https://jup.example.test/swap/v1",
-  ANGLER_API_BASE_URL: "https://angler.example.test",
-  DEFAULT_TOKEN_MINT: "DemoToken1111111111111111111111111111111111",
-  SWAP_QUOTE_MAX_AGE_SECONDS: "30",
-  UPSTREAM_TIMEOUT_MS: "10000",
-  NETWORK_FEE_ESTIMATE_LAMPORTS: "5000",
-  THIN_LIQUIDITY_TRADE_SHARE: "0.01",
-  MARKET_PRICE_MAX_GAP_MINUTES: "15",
-  QUOTE_ASSET_ADDRESSES: "So11111111111111111111111111111111111111112",
-  REPORT_MAX_TRADES: "200",
-  REPORT_CONCURRENCY: "5",
-  REPORT_CACHE_MAX_WALLETS: "50",
-  SOL_FEE_POOL_FALLBACKS: "2",
-  HEADLINE_CANDLE_PAGES: "3",
-  HEADLINE_DEFAULT_MIN_IMPORTANCE: "70",
-  HEADLINE_DEFAULT_SIZE_USD: "1000",
-  HEADLINE_DEFAULT_HOLDING_MINUTES: "60",
-  HEADLINE_DEFAULT_MAX_COST_BPS: "50",
-  HEADLINE_POLL_SECONDS: "30",
-  HEADLINE_POLL_LOOKBACK_MINUTES: "30",
-  HEADLINE_CACHE_MAX_TOKENS: "200",
-  LATENCY_MAX_LOOKBACK_HOURS: "24",
-  ...gaugeEnv,
-  ...swapEnv,
-  ...rateLimitEnv,
-};
+const env = { ...reportEnv, COINGECKO_API_KEY: KEY, COINGECKO_TIMEOUT_MS: "2500" };
 const config: AppConfig = parseConfig(env);
 const POOL = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
 const request = { path: `/onchain/networks/solana/pools/${POOL}`, query: { include: "dex" } };

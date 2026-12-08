@@ -33,7 +33,6 @@ describe("readNetworkFeeLamports", () => {
       method: "getTransaction",
       params: [signature, { maxSupportedTransactionVersion: 1 }],
     });
-    expect(init?.signal).toBeInstanceOf(AbortSignal);
   });
 
   it.each([

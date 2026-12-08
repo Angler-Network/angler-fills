@@ -73,6 +73,8 @@ describe("GET /api/swap/quote", () => {
       "outputMint",
       "slippageBps",
     ]);
+    expect(calls[0]?.url.searchParams.get("slippageBps")).toBe(QUOTE_QUERY.slippageBps);
+    expect(calls[0]?.url.searchParams.get("amount")).toBe(QUOTE_QUERY.amount);
   });
 
   it.each([
