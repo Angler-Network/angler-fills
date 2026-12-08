@@ -1,12 +1,9 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { PageIntro } from "@/components/ui/page-intro";
 import { RecordedTokens } from "@/components/ui/recorded-tokens";
 import { SwapCard } from "@/components/swap/swap-card";
-import { ModeBadge } from "@/components/ui/mode-badge";
 import type { QueryState } from "@/hooks/use-api-query";
 import { usePoolCandles } from "@/hooks/use-pool-candles";
 import { useTokenPools } from "@/hooks/use-token-pools";
@@ -23,6 +20,7 @@ import type { SwapToken } from "@/lib/solana/tokens";
 import { ChartPanel } from "./chart-panel";
 import { PoolsPanel } from "./pools-panel";
 import { ScaledTokenNote } from "./scaled-token-note";
+import { SpotIntro } from "./spot-intro";
 import { TokenSearch } from "./token-search";
 
 type SpotScreenProps = {
@@ -97,22 +95,7 @@ export function SpotScreen({
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex items-center gap-2">
-        <h1 className="text-title text-app-ink">Spot</h1>
-        <ModeBadge demoMode={demoMode} />
-      </div>
-      <PageIntro>
-        Angler Fills shows what a Solana swap really costs. Search a token, see its price and pools, and swap it with
-        the expected cost in front of you.{" "}
-        <Link href="/headline" className="underline underline-offset-2">
-          Headline Orders
-        </Link>{" "}
-        trade on news, and the{" "}
-        <Link href="/report" className="underline underline-offset-2">
-          report
-        </Link>{" "}
-        shows how your past swaps went.
-      </PageIntro>
+      <SpotIntro demoMode={demoMode} />
       <TokenSearch
         text={search.text}
         onTextChange={search.setText}
