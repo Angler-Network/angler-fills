@@ -5,6 +5,7 @@ import { armPollUrl, type ArmNews, type PollCursor } from "@/lib/headline/arm/ap
 import { matchNews } from "@/lib/headline/arm/matcher";
 import { readArmAnswer } from "@/lib/headline/arm/read-arm-answer";
 import type { Rule } from "@/lib/headline/types";
+import type { Provenance } from "@/lib/provenance";
 
 export type NewsPollState = {
   /** Client time of the last answer. Null before the first. */
@@ -13,13 +14,26 @@ export type NewsPollState = {
   error: string | null;
   /** The last answer's pages ran out before the window did: the news may be incomplete. */
   truncated: boolean;
+  /** How many polls answered since the rule was armed. */
+  polls: number;
+  /** The time of arming, from the server: only news ingested at or after it can match. Null before the first poll. */
+  after: string | null;
+  /** Where and when the last answer read the news. Null before the first. */
+  read: Provenance | null;
 };
 
 type Settled = NewsPollState & { rule: Rule };
 
 /** After a failed poll (a rate limit among them) the next one waits this many intervals. */
 const FAILED_POLL_WAIT_INTERVALS = 2;
-const NOT_POLLED: NewsPollState = { lastPollAt: null, error: null, truncated: false };
+const NOT_POLLED: NewsPollState = {
+  lastPollAt: null,
+  error: null,
+  truncated: false,
+  polls: 0,
+  after: null,
+  read: null,
+};
 
 /**
  * Polls our own route for the news of the rule's token while `rule` is not null. The first poll sets the cursor, which
@@ -35,6 +49,7 @@ export function useNewsPoll(rule: Rule | null, intervalMs: number, onMatch: (ite
     if (rule === null) return;
     const controller = new AbortController();
     const seen = new Set<number>();
+    let polls = 0;
     /** The last cursor, and the first one: the time of arming. */
     let cursor: PollCursor | null = null;
     let timer: ReturnType<typeof setTimeout> | undefined;
@@ -45,7 +60,16 @@ export function useNewsPoll(rule: Rule | null, intervalMs: number, onMatch: (ite
         const sent = cursor;
         const answer = await readArmAnswer(armPollUrl(armed.token, armed.minImportance, sent), controller.signal);
         cursor = { since: answer.cursor, after: sent?.after ?? answer.cursor };
-        setSettled({ rule: armed, lastPollAt: Date.now(), error: null, truncated: answer.truncated });
+        polls += 1;
+        setSettled({
+          rule: armed,
+          lastPollAt: Date.now(),
+          error: null,
+          truncated: answer.truncated,
+          polls,
+          after: cursor.after,
+          read: answer.provenance,
+        });
         const [first] = matchNews(answer.items, {
           minImportance: armed.minImportance,
           sinceMs: Date.parse(cursor.after),
@@ -60,10 +84,8 @@ export function useNewsPoll(rule: Rule | null, intervalMs: number, onMatch: (ite
         if (controller.signal.aborted) return;
         const message = error instanceof Error ? error.message : "Could not read the news.";
         setSettled((previous) => ({
-          rule: armed,
-          lastPollAt: previous?.rule === armed ? previous.lastPollAt : null,
+          ...(previous?.rule === armed ? previous : { ...NOT_POLLED, rule: armed }),
           error: message,
-          truncated: previous?.rule === armed && previous.truncated,
         }));
         wait = intervalMs * FAILED_POLL_WAIT_INTERVALS;
       }

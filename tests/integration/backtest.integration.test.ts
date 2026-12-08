@@ -121,7 +121,8 @@ describe("GET /api/headline/backtest", () => {
       expect(answer.status).toBe(200);
       const response = backtestResponseSchema.parse(answer.body);
       expect(response).toMatchObject({
-        asOf: (await recordedAt()).toISOString(),
+        provenance: { readAt: (await recordedAt()).toISOString(), mode: "demo" },
+        newsProvenance: { source: "Angler news /v1/news", readAt: (await recordedAt()).toISOString(), mode: "demo" },
         token: { symbol: "JUP", coinName: "Jupiter" },
         pool: { address: JUP_POOL },
         news: { unavailable: null },

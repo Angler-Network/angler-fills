@@ -47,9 +47,11 @@ const article: Article = {
   importanceScore: 90,
 };
 
+const SOURCES = { liquidityRead: "read 2026-12-08 10:00:30 UTC", solCandleText: "2026-12-08 10:00:00 UTC" };
+
 describe("tradeRowView", () => {
   it("shows a taken trade with its article, both candles, the gate and the realised cost", () => {
-    const row = tradeRowView(trade, article);
+    const row = tradeRowView(trade, article, SOURCES);
     expect(row).toMatchObject({
       statusLabel: "Taken",
       reason: null,
@@ -78,13 +80,15 @@ describe("tradeRowView", () => {
 
   it("shows the ingest second the engine used, not the article's own time cut down", () => {
     const fractional = { ...article, ingestedAt: "2026-12-08T10:00:06.250Z" };
-    const row = tradeRowView(trade, fractional);
+    const row = tradeRowView(trade, fractional, SOURCES);
     expect(row.ingestedText).toBe("2026-12-08 10:00:07 UTC");
     expect(row.article).not.toHaveProperty("ingestedText");
   });
 
   it("lists every input of the cost as an exact value, with the liquidity named as today's", () => {
-    const exact = Object.fromEntries((tradeRowView(trade, article).money?.exact ?? []).map((v) => [v.label, v.value]));
+    const exact = Object.fromEntries(
+      (tradeRowView(trade, article, SOURCES).money?.exact ?? []).map((v) => [v.label, v.value]),
+    );
     expect(exact["Ingest time used, unix seconds, rounded up"]).toBe(String(trade.ingestedAt));
     expect(exact["Size"]).toBe("1000");
     expect(exact["Pool liquidity, today's value, not at the time of the news"]).toBe("1998000");
@@ -95,7 +99,7 @@ describe("tradeRowView", () => {
   });
 
   it("marks a blocked trade as not counted and says why", () => {
-    const row = tradeRowView({ ...trade, status: "blocked_by_cost" }, undefined);
+    const row = tradeRowView({ ...trade, status: "blocked_by_cost" }, undefined, SOURCES);
     expect(row).toMatchObject({ statusLabel: "Blocked by cost", counted: false, article: null });
     expect(row.reason).toMatch(/20\.0 bps.*50\.0 bps/);
     expect(row.money).not.toBeNull();
@@ -110,7 +114,7 @@ describe("tradeRowView", () => {
       openTradeNewsId: "7",
       openUntil: EXIT_TIME,
     };
-    const row = tradeRowView(overlap, undefined);
+    const row = tradeRowView(overlap, undefined, SOURCES);
     expect(row).toMatchObject({
       statusLabel: "Skipped, trade open",
       counted: false,
@@ -129,7 +133,7 @@ describe("entry wait", () => {
     ["0 s when the candle opens in the ingest second", 10 * 60 + 7, "0 s"],
   ])("is %s", (_name, secondsAfterTen, expected) => {
     const entryTime = Date.parse("2026-12-08T10:00:00Z") / 1000 + secondsAfterTen - 10 * 60;
-    const row = tradeRowView({ ...trade, entry: { candleTime: entryTime, price: "2" } }, article);
+    const row = tradeRowView({ ...trade, entry: { candleTime: entryTime, price: "2" } }, article, SOURCES);
     expect(row.entryWaitText).toBe(expected);
   });
 
@@ -144,7 +148,20 @@ describe("entry wait", () => {
         entry: null,
       },
       article,
+      SOURCES,
     );
     expect(row.entryWaitText).toBeNull();
+  });
+});
+
+describe("the inputs of a priced row", () => {
+  it("names where the pool liquidity and the SOL price were read, next to the cost they gave", () => {
+    const row = tradeRowView(trade, article, SOURCES);
+    expect(row.money?.estimatedInputsText).toBe(
+      "Pool $1,998,000 today (read 2026-12-08 10:00:30 UTC) · size $1,000.0000 · impact 0.1% in, 0.1% out",
+    );
+    expect(row.money?.realisedInputsText).toBe(
+      "Exit $1,100.0000, impact 0.11% · fee 5000 lamports x 2 at SOL $200, close of the 2026-12-08 10:00:00 UTC candle",
+    );
   });
 });

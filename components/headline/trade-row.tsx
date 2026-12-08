@@ -1,4 +1,5 @@
 import type { TradeRowView } from "@/lib/headline/view/trade-row";
+import { Badge } from "@/components/ui/badge";
 import { toneClass } from "./tone";
 
 type TradeRowProps = {
@@ -64,7 +65,7 @@ export function TradeRow({ row }: TradeRowProps) {
   return (
     <tr className="border-t border-app-hairline align-top">
       <td className="px-3 py-2">
-        <span className="text-app-ink">{row.statusLabel}</span>
+        <Badge tone={row.statusLabel === "Blocked by cost" ? "warn" : "neutral"}>{row.statusLabel}</Badge>
         {row.reason !== null && <span className="block max-w-56 text-label text-app-muted">{row.reason}</span>}
       </td>
       <td className="max-w-80 px-3 py-2">
@@ -89,10 +90,12 @@ export function TradeRow({ row }: TradeRowProps) {
           <td className="px-3 py-2 tabular-nums">
             {money.estimatedBpsText}
             <span className="block text-label text-app-muted">Limit {money.limitBpsText}</span>
+            <span className="block max-w-56 text-label text-app-faint">{money.estimatedInputsText}</span>
           </td>
           <td className="px-3 py-2 tabular-nums">
             {money.realisedUsdText}
             <span className="block text-label text-app-muted">{money.realisedBpsText}</span>
+            <span className="block max-w-56 text-label text-app-faint">{money.realisedInputsText}</span>
             <ExactValues row={row} />
           </td>
           <td className={`px-3 py-2 tabular-nums ${toneClass(money.netTone)}`}>{money.netText}</td>

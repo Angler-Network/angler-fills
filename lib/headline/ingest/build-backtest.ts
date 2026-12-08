@@ -1,5 +1,7 @@
 import "server-only";
+import { anglerProvenance } from "@/lib/angler/provenance";
 import { coingeckoGet } from "@/lib/coingecko/client";
+import { coingeckoProvenance } from "@/lib/coingecko/provenance";
 import { readRecordedManifest } from "@/lib/coingecko/manifest";
 import { type AppConfig, getConfig } from "@/lib/config";
 import type { BacktestResponse } from "@/lib/headline/api";
@@ -12,6 +14,11 @@ import { articlesById, splitByCandleSpan } from "./news-span";
 import { readHeadlineMarket } from "./read-market";
 import { readHeadlineNews } from "./read-news";
 import { headlineWindow } from "./window";
+
+const BACKTEST_SOURCE = {
+  source: "CG token pools + pool OHLCV",
+  endpoint: "/onchain/networks/{network}/tokens/{token}/pools, /pools/{pool}/ohlcv/minute",
+};
 
 /** Live: now. Demo mode: the time of the recording, because the time is part of the requests that name the fixtures. */
 async function readTime(config: AppConfig, now: Date): Promise<Date> {
@@ -63,7 +70,8 @@ export async function buildBacktest(
     articles[trade.newsId] = { title, url: url ?? null, publishedAt, ingestedAt, importanceScore };
   }
   return {
-    asOf: asOf.toISOString(),
+    provenance: await coingeckoProvenance(config, BACKTEST_SOURCE, asOf),
+    newsProvenance: anglerProvenance(config, asOf),
     token: { address: token.address, symbol: token.symbol, coinName: coin?.name ?? null },
     pool: { address: pool.address, name: pool.name, dex: pool.dex?.name ?? null, notice: poolNotice ?? null },
     news: {

@@ -32,6 +32,12 @@ for (const { name, impact, verdict, ...rest } of replays) {
     if ("reason" in rest) await expect(trigger.getByText(rest.reason)).toBeVisible();
     await expect(trigger.getByRole("link").first()).toHaveAttribute("href", /^https?:\/\//);
     await expect(trigger.getByText("Estimated cost against the limit")).toBeVisible();
+    await expect(trigger.getByText(/^Guard (allows|blocks)$/)).toBeVisible();
+    await expect(trigger.getByText(/^Guard inputs: CoinGecko CG token pools · recorded /)).toBeVisible();
+    await expect(
+      trigger.getByText(/^Quote: Jupiter swap API \/quote · read \d\d:\d\d:\d\d UTC \(\d+ s ago\)$/),
+    ).toBeVisible();
+    await expect(trigger.getByText(/^Pool liquidity \(CG token pools, today's value\)$/)).toBeVisible();
     await savePageScreenshot(page, `headline-replay-${impact === SMALL_IMPACT ? "allowed" : "blocked"}`);
   });
 }

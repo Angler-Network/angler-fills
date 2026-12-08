@@ -1,8 +1,8 @@
-import { AnglerAttribution, CoingeckoAttribution } from "@/components/ui/attribution";
 import type { BacktestResponse } from "@/lib/headline/api";
 import { candleSpanText, newsSpanText } from "@/lib/headline/view/spans";
 import { formatUsd, formatUsdPrice, LIQUIDITY_USD_PLACES } from "@/lib/money";
-import { formatUtcIso, formatUtcSecond } from "@/lib/report/view/format-time";
+import { readStampText } from "@/lib/format-read-time";
+import { formatUtcSecond } from "@/lib/report/view/format-time";
 
 type BacktestSourcesProps = {
   response: BacktestResponse;
@@ -34,7 +34,7 @@ export function BacktestSources({ response }: BacktestSourcesProps) {
         <div>
           <dt className="text-app-ink">Pool liquidity, today&apos;s value</dt>
           <dd className="text-label text-app-muted">
-            {formatUsd(result.pool.liquidityUsd, LIQUIDITY_USD_PLACES)} read {formatUtcIso(response.asOf)}. Coingecko
+            {formatUsd(result.pool.liquidityUsd, LIQUIDITY_USD_PLACES)}, {readStampText(response.provenance)}. Coingecko
             gives no earlier value, so a pool that was deeper or thinner at the time of the news is mispriced.
           </dd>
         </div>
@@ -51,10 +51,6 @@ export function BacktestSources({ response }: BacktestSourcesProps) {
         The cost is an estimate, not a fill: the price impact of the size on the pool&apos;s liquidity (constant
         product) plus the network fee, for the entry swap and the exit swap.
       </p>
-      <div className="flex flex-col gap-1">
-        <CoingeckoAttribution subject="Prices, pools and liquidity" />
-        <AnglerAttribution subject="News" />
-      </div>
     </section>
   );
 }

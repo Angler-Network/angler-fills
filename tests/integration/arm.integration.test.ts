@@ -94,7 +94,13 @@ describe("GET /api/headline/arm", () => {
       const { calls } = installUpstreams({ [HOSTS.coingecko]: coingecko() });
       const answer = await arm(QUERY);
       expect(armAnswerSchema.parse(answer.body)).toEqual({
-        asOf: NOW.toISOString(),
+        provenance: {
+          source: "Angler news /v1/news",
+          endpoint: "/v1/news",
+          readAt: NOW.toISOString(),
+          mode: "live",
+          cacheSeconds: null,
+        },
         cursor: NOW.toISOString(),
         truncated: false,
         items: [],
@@ -180,7 +186,7 @@ describe("GET /api/headline/replay", () => {
           (entry) => !entry.late && entry.coinEntities.some((coin) => coin.symbol === "JUP" && coin.name === "Jupiter"),
         )
         .sort((a, b) => Date.parse(b.ingestedAt) - Date.parse(a.ingestedAt))[0];
-      expect(parsed.asOf).toBe((await recordedAt()).toISOString());
+      expect(parsed.provenance).toMatchObject({ readAt: (await recordedAt()).toISOString(), mode: "demo" });
       expect(parsed.items.map((entry) => entry.id)).toEqual([newest?.id]);
       expect(parsed.items[0]?.ingestedAt).toBe(newest?.ingestedAt);
       expect(parsed.cursor).toBe(newest?.ingestedAt);

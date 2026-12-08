@@ -45,7 +45,12 @@ beforeEach(() => getNews.mockReset());
 describe("pollNews", () => {
   it("sets the cursor on the first poll and reads no news, so arming never fires on an old item", async () => {
     const answer = await pollNews(query, config, now);
-    expect(answer).toEqual({ asOf: now.toISOString(), cursor: now.toISOString(), truncated: false, items: [] });
+    expect(answer).toMatchObject({
+      provenance: { readAt: now.toISOString() },
+      cursor: now.toISOString(),
+      truncated: false,
+      items: [],
+    });
     expect(getNews).not.toHaveBeenCalled();
   });
 

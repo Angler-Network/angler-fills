@@ -1,6 +1,14 @@
 import type { Article } from "@/lib/headline/api";
 import type { PricedTrade, PricePoint, TradeResult } from "@/lib/headline/types";
-import { formatBps, formatPercent, formatUsd, formatUsdPrice, parseDecimal, USD_PLACES } from "@/lib/money";
+import {
+  formatBps,
+  formatPercent,
+  formatUsd,
+  formatUsdPrice,
+  LIQUIDITY_USD_PLACES,
+  parseDecimal,
+  USD_PLACES,
+} from "@/lib/money";
 import type { ExactValue } from "@/lib/report/view/exact-values";
 import { formatUtcSecond } from "@/lib/report/view/format-time";
 import { formatDelay } from "@/lib/report/view/latency-view";
@@ -31,7 +39,18 @@ type MoneyView = {
   realisedBpsText: string;
   netText: string;
   netTone: Tone;
+  /** The inputs of the estimate and of the realised cost, in one line each, with where they were read. */
+  estimatedInputsText: string;
+  realisedInputsText: string;
   exact: ExactValue[];
+};
+
+/** Where the inputs shared by every row were read: the pool liquidity, and the minute candle of the SOL price. */
+export type RowSources = {
+  /** "read 15:09:15 UTC (...)" or "recorded ...": when the pool liquidity was read. */
+  liquidityRead: string;
+  /** Text of the time of the SOL price's candle, or null when there is no SOL price. */
+  solCandleText: string | null;
 };
 
 export type TradeRowView = {
@@ -80,7 +99,7 @@ function articleView(article: Article): ArticleView {
 
 const usd = (value: string) => formatUsd(value, USD_PLACES);
 
-function exactValues(trade: PricedTrade): ExactValue[] {
+function exactValues(trade: PricedTrade, sources: RowSources): ExactValue[] {
   const { estimate, realisedCost } = trade;
   const { networkFee } = estimate;
   return [
@@ -93,6 +112,8 @@ function exactValues(trade: PricedTrade): ExactValue[] {
     { label: "Gross", value: trade.grossUsd },
     { label: "Network fee, lamports per swap", value: String(networkFee.lamports) },
     { label: "SOL price", value: networkFee.solPriceUsd ?? "unavailable: the network fee is left out" },
+    { label: "SOL price, candle time", value: sources.solCandleText ?? "none" },
+    { label: "Pool liquidity, read", value: sources.liquidityRead },
     { label: "Network fee per swap, USD", value: networkFee.usdPerLeg ?? "left out" },
     { label: "Estimate: entry impact share", value: estimate.entry.impactFraction },
     { label: "Estimate: entry impact", value: estimate.entry.impactUsd },
@@ -111,7 +132,21 @@ function exactValues(trade: PricedTrade): ExactValue[] {
   ];
 }
 
-function moneyView(trade: PricedTrade): MoneyView {
+function estimatedInputs(trade: PricedTrade, sources: RowSources): string {
+  const { estimate } = trade;
+  return `Pool ${formatUsd(estimate.poolLiquidityUsd, LIQUIDITY_USD_PLACES)} today (${sources.liquidityRead}) · size ${usd(estimate.sizeUsd)} · impact ${formatPercent(estimate.entry.impactFraction)} in, ${formatPercent(estimate.exit.impactFraction)} out`;
+}
+
+function realisedInputs(trade: PricedTrade, sources: RowSources): string {
+  const { networkFee } = trade.estimate;
+  const sol =
+    networkFee.solPriceUsd === null
+      ? "no SOL price, fee left out"
+      : `SOL ${formatUsdPrice(networkFee.solPriceUsd)}, close of the ${sources.solCandleText ?? "?"} candle`;
+  return `Exit ${usd(trade.realisedCost.exit.sizeUsd)}, impact ${formatPercent(trade.realisedCost.exit.impactFraction)} · fee ${networkFee.lamports} lamports x 2 at ${sol}`;
+}
+
+function moneyView(trade: PricedTrade, sources: RowSources): MoneyView {
   const { estimate, realisedCost } = trade;
   return {
     grossText: usd(trade.grossUsd),
@@ -123,7 +158,9 @@ function moneyView(trade: PricedTrade): MoneyView {
     realisedBpsText: formatBps(realisedCost.totalBps),
     netText: usd(trade.netUsd),
     netTone: toneOf(trade.netUsd),
-    exact: exactValues(trade),
+    estimatedInputsText: estimatedInputs(trade, sources),
+    realisedInputsText: realisedInputs(trade, sources),
+    exact: exactValues(trade, sources),
   };
 }
 
@@ -150,7 +187,7 @@ function isPriced(trade: TradeResult): trade is PricedTrade {
 }
 
 /** One row of the trade table as display text. The exact values hold every input a reader needs to redo the figures. */
-export function tradeRowView(trade: TradeResult, article: Article | undefined): TradeRowView {
+export function tradeRowView(trade: TradeResult, article: Article | undefined, sources: RowSources): TradeRowView {
   const base = {
     newsId: trade.newsId,
     article: article === undefined ? null : articleView(article),
@@ -168,7 +205,7 @@ export function tradeRowView(trade: TradeResult, article: Article | undefined): 
       counted: !blocked,
       entry: point(trade.entry),
       exit: point(trade.exit),
-      money: moneyView(trade),
+      money: moneyView(trade, sources),
     };
   }
   return {

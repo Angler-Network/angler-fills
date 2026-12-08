@@ -9,12 +9,12 @@ type TradeTableProps = {
 const HEADINGS = [
   "Status",
   "News",
-  "Entry candle (open)",
-  "Exit candle (open)",
-  "Gross",
-  "Estimated cost, the gate",
-  COST_NAME,
-  "Net",
+  "Entry candle (open, USD)",
+  "Exit candle (open, USD)",
+  "Gross (USD, % of size)",
+  "Estimated cost, the gate (bps)",
+  `${COST_NAME} (USD, bps)`,
+  "Net (USD)",
 ] as const;
 
 /** Every news item that matched the rule, by ingest time, with the reason when it was not traded. */

@@ -3,6 +3,7 @@ import { solanaAddress } from "@/lib/address-list";
 import { newsArticleSchema } from "@/lib/angler/article";
 import { digits } from "@/lib/headline/api";
 import { ruleSchema } from "@/lib/headline/rule";
+import { provenanceSchema } from "@/lib/provenance";
 import { mainPoolSchema } from "@/lib/pretrade/api";
 
 // Query and answer of our own /api/headline/arm and /api/headline/replay routes. The server builds the answer, the browser parses it with the same schema.
@@ -43,8 +44,8 @@ const armNewsSchema = newsArticleSchema.extend({ importanceScore: z.number(), la
 export type ArmNews = z.infer<typeof armNewsSchema>;
 
 export const armAnswerSchema = z.object({
-  /** ISO time the server read the news. In a replay: when the fixtures were recorded. */
-  asOf: z.string(),
+  /** Angler news: when the server read it. In a replay: when the fixtures were recorded. */
+  provenance: provenanceSchema,
   /** Send it back as `since`. The newest ingest time of the token's news, or the time of the first poll. */
   cursor: z.string(),
   /** The pages ran out before the window did: the news may be incomplete. */

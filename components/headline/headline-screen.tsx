@@ -3,7 +3,8 @@
 import { useHeadlineArm } from "@/hooks/use-headline-arm";
 import { useHeadlineBacktest } from "@/hooks/use-headline-backtest";
 import type { RuleFormValues } from "@/lib/headline/view/rule-form";
-import { formatUtcClock, formatUtcSecond } from "@/lib/report/view/format-time";
+import { formatUtcClock } from "@/lib/report/view/format-time";
+import { ModeBadge } from "@/components/ui/mode-badge";
 import { ArmPanel } from "./arm-panel";
 import { BacktestPanel } from "./backtest-panel";
 import { RuleForm } from "./rule-form";
@@ -39,6 +40,10 @@ export function HeadlineScreen({
 
   return (
     <div className="flex flex-col gap-4">
+      <div className="flex items-center gap-2">
+        <h1 className="text-title text-app-ink">Headline Orders</h1>
+        <ModeBadge demoMode={demoMode} />
+      </div>
       <PageIntro>
         A Headline Order trades on news, not on a price. Write a rule, test it on the past news of a token below, then
         arm it further down: while this tab is open it watches for matching news and asks your wallet to sign.
@@ -61,11 +66,7 @@ export function HeadlineScreen({
         hasRule={rule !== null}
         busy={arm.trigger.status === "checking"}
         pollSeconds={pollSeconds}
-        lastPoll={
-          arm.poll.lastPollAt === null ? null : formatUtcSecond(Math.floor(arm.poll.lastPollAt / MS_PER_SECOND))
-        }
-        pollError={arm.poll.error}
-        pollTruncated={arm.poll.truncated}
+        poll={arm.poll}
         onArm={arm.arm}
         onDisarm={arm.disarm}
         onReplay={arm.replay}

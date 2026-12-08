@@ -1,4 +1,10 @@
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { SourceLine } from "@/components/ui/source-line";
+import type { NewsPollState } from "@/hooks/use-news-poll";
+import { PROVIDERS } from "@/lib/links";
+import { formatUtcIso, formatUtcSecond } from "@/lib/report/view/format-time";
+import { MS_PER_SECOND } from "@/lib/time";
 
 type ArmPanelProps = {
   demoMode: boolean;
@@ -9,11 +15,7 @@ type ArmPanelProps = {
   hasRule: boolean;
   busy: boolean;
   pollSeconds: number;
-  /** Text of the last poll's time, or null before the first. */
-  lastPoll: string | null;
-  pollError: string | null;
-  /** The last poll's pages ran out before the window did. */
-  pollTruncated: boolean;
+  poll: NewsPollState;
   onArm: () => void;
   onDisarm: () => void;
   onReplay: () => void;
@@ -27,18 +29,20 @@ export function ArmPanel({
   hasRule,
   busy,
   pollSeconds,
-  lastPoll,
-  pollError,
-  pollTruncated,
+  poll,
   onArm,
   onDisarm,
   onReplay,
 }: ArmPanelProps) {
   return (
     <section aria-labelledby="arm-title" className="flex flex-col gap-3 rounded-card bg-app-card p-4">
-      <h2 id="arm-title" className="text-title">
-        Arm this rule
-      </h2>
+      <div className="flex items-center gap-2">
+        <h2 id="arm-title" className="text-title">
+          Arm this rule
+        </h2>
+        {!demoMode && (armed ? <Badge tone="live">Armed</Badge> : <Badge tone="neutral">Disarmed</Badge>)}
+        {demoMode && <Badge tone="neutral">Replay only</Badge>}
+      </div>
       <p className="text-body text-app-muted">
         {demoMode
           ? "Demo mode does not poll live news. Replay a recorded headline to see the trigger and the cost guard."
@@ -63,18 +67,33 @@ export function ArmPanel({
       </div>
       {!demoMode && !armed && armBlock !== null && <p className="text-label text-app-muted">{armBlock}</p>}
       {armed && (
-        <p role="status" className="text-label text-app-muted">
-          {lastPoll === null ? "Waiting for the first poll…" : `Last poll ${lastPoll}.`}
-        </p>
+        <div role="status" className="flex flex-col gap-0.5 text-label text-app-muted">
+          {poll.lastPollAt === null ? (
+            <p>Waiting for the first poll…</p>
+          ) : (
+            <>
+              <p>
+                {poll.polls} {poll.polls === 1 ? "poll" : "polls"}, the last at{" "}
+                {formatUtcSecond(Math.floor(poll.lastPollAt / MS_PER_SECOND))}. No news has matched yet: the rule
+                disarms on the first match
+                {poll.after === null
+                  ? ""
+                  : `, and only news Angler ingests after ${formatUtcIso(poll.after)} can match`}
+                .
+              </p>
+              {poll.read !== null && <SourceLine subject="News" provider={PROVIDERS.angler} provenance={poll.read} />}
+            </>
+          )}
+        </div>
       )}
-      {armed && pollTruncated && (
+      {armed && poll.truncated && (
         <p role="status" className="text-label text-app-muted">
           News may be incomplete: Angler has more items in the window than one poll reads.
         </p>
       )}
-      {pollError !== null && (
+      {poll.error !== null && (
         <p role="alert" className="text-label text-app-down">
-          {pollError} The next poll waits twice as long.
+          {poll.error} The next poll waits twice as long.
         </p>
       )}
     </section>
