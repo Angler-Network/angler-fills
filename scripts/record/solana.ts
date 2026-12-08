@@ -2,9 +2,9 @@ import { z } from "zod";
 import { writeTransactionFixture } from "@/lib/solana/transaction-fixtures";
 import { REQUEST_INTERVAL_MS } from "./criteria";
 import { retryOnRateLimit, sleep } from "./retry";
+import { MAX_SUPPORTED_TRANSACTION_VERSION } from "@/lib/solana/transaction-version";
 
 const HTTP_TOO_MANY_REQUESTS = 429;
-const MAX_SUPPORTED_TRANSACTION_VERSION = 0;
 
 const transactionResponse = z.object({
   result: z
