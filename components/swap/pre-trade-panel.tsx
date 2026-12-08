@@ -35,7 +35,13 @@ export function PreTradePanel({ quote, quoteLoading, sellToken, buyToken, wallet
       className={`flex flex-col gap-3 rounded-inset border border-app-hairline p-2.5 ${quote === null ? "opacity-60" : ""}`}
       aria-busy={quote === null}
     >
-      <ExpectedCostSection prices={preTrade.prices} cost={preTrade.cost} sellToken={sellToken} buyToken={buyToken} />
+      <ExpectedCostSection
+        prices={preTrade.prices}
+        cost={preTrade.cost}
+        sellToken={sellToken}
+        buyToken={buyToken}
+        quoteAssets={quoteAssets}
+      />
       <LiquiditySection pool={preTrade.pool} liquidity={preTrade.liquidity} buyToken={buyToken} />
       <OwnCostSection own={preTrade.own} buyToken={buyToken} />
       <GaugeSection gauge={preTrade.gauge} buyToken={buyToken} />
