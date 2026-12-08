@@ -1,4 +1,5 @@
 import { gaugeEnv } from "./gauge-env";
+import { swapEnv } from "./swap-env";
 import { rateLimitEnv } from "./rate-limit-env";
 
 /** A complete environment for the report tests. Every value is fake. Without a Coingecko key the app is in demo mode. */
@@ -38,5 +39,6 @@ export const reportEnv = {
   HEADLINE_CACHE_MAX_TOKENS: "200",
   LATENCY_MAX_LOOKBACK_HOURS: "24",
   ...gaugeEnv,
+  ...swapEnv,
   ...rateLimitEnv,
 };

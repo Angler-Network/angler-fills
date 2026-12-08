@@ -4,13 +4,14 @@ import { useCallback, useRef, useState } from "react";
 import { z } from "zod";
 import type { JupiterQuote } from "@/lib/jupiter/schema";
 import { readApiJson } from "@/lib/api/read-json";
+import { relaySwap, SwapFailure } from "./relay-swap";
 import { useSolanaWallet } from "./use-solana-wallet";
 
 export type SubmitState =
   | { status: "idle" }
   | { status: "signing" }
   | { status: "sent"; signature: string }
-  | { status: "error"; message: string };
+  | { status: "error"; message: string; signature?: string };
 
 const QUOTE_EXPIRED = "The quote expired before the wallet could be asked. Nothing was signed.";
 
@@ -27,21 +28,24 @@ async function requestTransaction(quote: JupiterQuote, userPublicKey: string): P
   return parsed.data.transaction;
 }
 
-/** Builds the swap on the server, then has the connected wallet sign and send it. */
+/**
+ * Builds the swap on the server, which simulates it first, then has the connected wallet sign it and sends it. The
+ * transaction goes to the wallet and the server as built: nothing changes it after the wallet signed.
+ */
 export function useSwapSubmit() {
-  const { address, signAndSend } = useSolanaWallet();
+  const { address, sendSwap } = useSolanaWallet();
   const [state, setState] = useState<SubmitState>({ status: "idle" });
   const attempt = useRef(0);
   const inFlight = useRef(false);
 
   /**
-   * Resolves true when the wallet sent the transaction and this attempt was not superseded by a reset. `validUntil` (client
+   * Resolves true when the transaction was sent and this attempt was not superseded by a reset. `validUntil` (client
    * time in ms) is checked right before the wallet is asked, after the transaction has been built: a quote that is too
    * old is refused with a message and nothing is signed.
    */
   const submit = useCallback(
     async (quote: JupiterQuote, validUntil?: number): Promise<boolean> => {
-      if (!address || !signAndSend || inFlight.current) return false;
+      if (!address || !sendSwap || inFlight.current) return false;
       inFlight.current = true;
       attempt.current += 1;
       const mine = attempt.current;
@@ -49,20 +53,24 @@ export function useSwapSubmit() {
       try {
         const transaction = await requestTransaction(quote, address);
         if (validUntil !== undefined && Date.now() >= validUntil) throw new Error(QUOTE_EXPIRED);
-        const signature = await signAndSend(transaction);
+        const signature = await sendSwap(transaction, relaySwap);
         if (attempt.current !== mine) return false;
         setState({ status: "sent", signature });
         return true;
       } catch (error) {
         if (attempt.current === mine) {
-          setState({ status: "error", message: error instanceof Error ? error.message : "The swap failed." });
+          setState({
+            status: "error",
+            message: error instanceof Error ? error.message : "The swap failed.",
+            ...(error instanceof SwapFailure && error.signature ? { signature: error.signature } : {}),
+          });
         }
         return false;
       } finally {
         inFlight.current = false;
       }
     },
-    [address, signAndSend],
+    [address, sendSwap],
   );
 
   const reset = useCallback(() => {

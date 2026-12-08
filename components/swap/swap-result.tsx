@@ -6,11 +6,31 @@ type SwapResultProps = {
   state: SubmitState;
 };
 
+function SignatureLink({ signature }: { signature: string }) {
+  return (
+    <a
+      href={explorerTxUrl(signature)}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="font-mono underline-offset-2 hover:underline"
+      title={signature}
+    >
+      {shortAddress(signature)}
+    </a>
+  );
+}
+
 export function SwapResult({ state }: SwapResultProps) {
   if (state.status === "error") {
     return (
       <p role="alert" className="text-body text-app-down">
         {state.message}
+        {state.signature && (
+          <>
+            {" "}
+            Signature <SignatureLink signature={state.signature} />.
+          </>
+        )}
       </p>
     );
   }
@@ -18,15 +38,9 @@ export function SwapResult({ state }: SwapResultProps) {
   return (
     <p className="text-body text-app-muted">
       Sent to the network. Signature{" "}
-      <a
-        href={explorerTxUrl(state.signature)}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="font-mono text-app-ink underline-offset-2 hover:underline"
-        title={state.signature}
-      >
-        {shortAddress(state.signature)}
-      </a>
+      <span className="text-app-ink">
+        <SignatureLink signature={state.signature} />
+      </span>
       . Open the explorer to see whether it landed.
     </p>
   );

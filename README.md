@@ -27,6 +27,7 @@ The code in this repository was written from 8 December 2026. Parts reused from 
 Reused from Angler Terminal (our private trading app):
 
 - Wallet connect and swap card: the Wallet Standard connection logic (`hooks/use-solana-wallet.tsx`, from `solana-wallet-provider.tsx`) and the Max slippage control and swap card layout (`components/swap/`, from `swap-card.tsx`), rewritten on Jupiter Swap API v1 with decimal base-unit math. No other chains, venues, fees, referral or points code.
+- Brand mark: the Angler logo from our news site (built before 1 December 2026), resized to the app icons `app/icon.png`, `app/apple-icon.png` and `app/favicon.ico`. Phantom shows it in its approval dialogs.
 - Design tokens: the colors of its "deepnavy" theme, the radius and type scale, and the Sora font files (SIL OFL 1.1), in `app/globals.css` and `public/fonts/`.
 
 Used as a service, not as code: the Angler API, our hosted news API (built before 1 December 2026). This repository only calls it from server routes for news items with importance, coins, sentiment and ingest time. No Angler API code is in this repository. The demo fixtures hold a small set of its news items, recorded by the fixture script.

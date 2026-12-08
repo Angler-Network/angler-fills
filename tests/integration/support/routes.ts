@@ -16,6 +16,7 @@ export const ROUTE_LOADERS = {
   "spot/pools": () => import("@/app/api/spot/pools/route"),
   "spot/search": () => import("@/app/api/spot/search/route"),
   "swap/quote": () => import("@/app/api/swap/quote/route"),
+  "swap/send": () => import("@/app/api/swap/send/route"),
   "swap/transaction": () => import("@/app/api/swap/transaction/route"),
 };
 

@@ -30,7 +30,7 @@ export default async function HeadlinePage({ searchParams }: HeadlinePageProps) 
       tokens={await recordedTokens()}
       demoMode={config.demoMode}
       pollSeconds={config.headline.pollSeconds}
-      quoteMaxAgeSeconds={config.swapQuoteMaxAgeSeconds}
+      quoteMaxAgeSeconds={config.swap.quoteMaxAgeSeconds}
       initial={{
         token: requested ?? config.defaultTokenMint,
         minImportance: String(defaults.minImportance),

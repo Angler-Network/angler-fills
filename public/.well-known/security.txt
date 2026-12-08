@@ -1,0 +1,4 @@
+Contact: mailto:hello@angler.network
+Expires: 2027-12-08T00:00:00.000Z
+Preferred-Languages: en
+Canonical: https://fills.angler.network/.well-known/security.txt

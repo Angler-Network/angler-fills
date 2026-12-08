@@ -3,6 +3,7 @@ import quoteExample from "@/lib/jupiter/quote.example.json";
 import { sampleAddress } from "@/lib/test/solana-samples";
 import { SOL, USDC } from "./support/addresses";
 import { FAKE_JUPITER_KEY, HOSTS, useLiveEnv } from "./support/env";
+import { fakeRpc, simulation } from "./support/fake-rpc";
 import { type UpstreamHandler, installUpstreams, jsonResponse, timeout } from "./support/fake-upstream";
 import { answerOf, getRequest, loadRoute, postRequest } from "./support/routes";
 
@@ -46,6 +47,8 @@ const JUPITER_FAILURES: { name: string; handler: UpstreamHandler; status: number
     error: "Could not find any route",
   },
 ];
+
+const RUNS = fakeRpc({ simulateTransaction: () => simulation(null) });
 
 function jupiter(quote: unknown = quoteExample): UpstreamHandler {
   return ({ url }) => (url.pathname.endsWith("/quote") ? jsonResponse(quote) : jsonResponse(SWAP_TRANSACTION));
@@ -98,7 +101,7 @@ describe("POST /api/swap/transaction", () => {
   const body = { quote: quoteExample, userPublicKey: WALLET };
 
   it("sends the quote the user saw back to Jupiter with no fee account", async () => {
-    const { calls } = installUpstreams({ [HOSTS.jupiter]: jupiter() });
+    const { calls } = installUpstreams({ [HOSTS.jupiter]: jupiter(), [HOSTS.solanaRpc]: RUNS });
     const answer = await answerOf(
       await (await loadRoute("swap/transaction")).POST(postRequest(TRANSACTION_PATH, body)),
     );
@@ -113,7 +116,15 @@ describe("POST /api/swap/transaction", () => {
     const sent: Record<string, unknown> = JSON.parse(calls[0]?.body ?? "{}");
     expect(sent["quoteResponse"]).toEqual(quoteExample);
     expect(sent["userPublicKey"]).toBe(WALLET);
-    expect(Object.keys(sent).sort()).toEqual(["dynamicComputeUnitLimit", "quoteResponse", "userPublicKey"]);
+    expect(Object.keys(sent).sort()).toEqual([
+      "dynamicComputeUnitLimit",
+      "prioritizationFeeLamports",
+      "quoteResponse",
+      "userPublicKey",
+    ]);
+    expect(sent["prioritizationFeeLamports"]).toEqual({
+      priorityLevelWithMaxLamports: { priorityLevel: "high", maxLamports: 100000 },
+    });
   });
 
   it.each([
@@ -133,6 +144,60 @@ describe("POST /api/swap/transaction", () => {
     );
     expect(answer).toMatchObject({ status: 400, body: { error: "Invalid swap request." } });
     expect(calls).toEqual([]);
+  });
+
+  it("simulates the exact bytes it hands back, without checking a signature nobody gave yet", async () => {
+    const { calls } = installUpstreams({ [HOSTS.jupiter]: jupiter(), [HOSTS.solanaRpc]: RUNS });
+    await (await loadRoute("swap/transaction")).POST(postRequest(TRANSACTION_PATH, body));
+
+    const rpcCall = calls.find((call) => call.url.hostname === HOSTS.solanaRpc);
+    expect(JSON.parse(rpcCall?.body ?? "{}")).toMatchObject({
+      method: "simulateTransaction",
+      params: [
+        SWAP_TRANSACTION.swapTransaction,
+        { encoding: "base64", sigVerify: false, replaceRecentBlockhash: true, commitment: "confirmed" },
+      ],
+    });
+  });
+
+  it("refuses to hand over a swap that would fail, and says why in plain words", async () => {
+    installUpstreams({
+      [HOSTS.jupiter]: jupiter(),
+      [HOSTS.solanaRpc]: fakeRpc({
+        simulateTransaction: () =>
+          simulation({ InstructionError: [3, { Custom: 1 }] }, ["Program log: Error: insufficient funds"]),
+      }),
+    });
+    const answer = await answerOf(
+      await (await loadRoute("swap/transaction")).POST(postRequest(TRANSACTION_PATH, body)),
+    );
+    expect(answer).toMatchObject({
+      status: 422,
+      body: { error: "Your wallet does not hold enough of the token you are selling. Nothing was signed." },
+    });
+    expect(answer.text).not.toContain(SWAP_TRANSACTION.swapTransaction);
+  });
+
+  it.each([
+    [
+      "answers HTTP 500",
+      () => jsonResponse({ error: "node is behind" }, 500),
+      502,
+      "The Solana network service is unavailable. Nothing was signed or sent.",
+    ],
+    ["times out", timeout, 504, "The swap service took too long to answer."],
+    [
+      "sends an answer this app does not understand",
+      () => jsonResponse({ jsonrpc: "2.0", id: 1, result: { unexpected: true } }),
+      502,
+      "The Solana network service is unavailable. Nothing was signed or sent.",
+    ],
+  ])("refuses to hand over a swap it could not check when the RPC %s", async (_name, rpc, status, error) => {
+    installUpstreams({ [HOSTS.jupiter]: jupiter(), [HOSTS.solanaRpc]: rpc });
+    const answer = await answerOf(
+      await (await loadRoute("swap/transaction")).POST(postRequest(TRANSACTION_PATH, body)),
+    );
+    expect({ status: answer.status, body: answer.body }).toEqual({ status, body: { error } });
   });
 
   it("refuses a quote that carries a platform fee", async () => {

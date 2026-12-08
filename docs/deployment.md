@@ -35,13 +35,18 @@ To pin a release, use `sha-<short commit>` instead of `main`.
 | `DEMO_WALLET_ADDRESS`              | no                        | no       | empty (the wallet in `fixtures/manifest.json`)                     |
 | `UPSTREAM_TIMEOUT_MS`              | no                        | yes      | `10000`                                                            |
 | `SOLANA_RPC_URL`                   | yes, if the URL has a key | yes      | `https://api.mainnet-beta.solana.com`                              |
+| `SOLANA_COMMITMENT`                | no                        | yes      | `confirmed` (preflight level and the level a sent swap must reach) |
 | `SOL_MINT`                         | no                        | yes      | `So11111111111111111111111111111111111111112`                      |
 | `JUPITER_API_BASE_URL`             | no                        | yes      | `https://api.jup.ag/swap/v1`                                       |
 | `JUPITER_API_KEY`                  | yes                       | no       | empty (lower Jupiter rate limit)                                   |
+| `JUPITER_PRIORITY_LEVEL`           | no                        | yes      | `high` (medium, high or veryHigh)                                  |
+| `JUPITER_PRIORITY_MAX_LAMPORTS`    | no                        | yes      | `100000` (the most the priority fee may cost)                      |
 | `ANGLER_API_BASE_URL`              | no                        | yes      | `https://api.angler.network`                                       |
 | `ANGLER_API_KEY`                   | yes                       | no       | empty (news is read from fixtures)                                 |
 | `APP_COMMIT`                       | no                        | no       | set by the image build to the git commit; `/api/health` reports it |
 | `SWAP_QUOTE_MAX_AGE_SECONDS`       | no                        | yes      | `30`                                                               |
+| `SWAP_CONFIRM_TIMEOUT_SECONDS`     | no                        | yes      | `60` (at most 90)                                                  |
+| `SWAP_CONFIRM_POLL_MS`             | no                        | yes      | `1000`                                                             |
 | `DEFAULT_TOKEN_MINT`               | no                        | yes      | `JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN`                      |
 | `THIN_LIQUIDITY_TRADE_SHARE`       | no                        | yes      | `0.01`                                                             |
 | `MARKET_PRICE_MAX_GAP_MINUTES`     | no                        | yes      | `15` (at most 499)                                                 |

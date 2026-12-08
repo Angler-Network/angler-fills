@@ -1,0 +1,19 @@
+import { jsonResponse, type UpstreamHandler } from "./fake-upstream";
+
+export type RpcAnswer = { result: unknown } | { error: { code: number; message: string; data?: unknown } };
+
+/** The Solana RPC by method. A method nobody faked answers `method not found`, as a real node would. */
+export function fakeRpc(methods: Record<string, (params: unknown[]) => RpcAnswer>): UpstreamHandler {
+  return ({ body }) => {
+    const request: { method: string; params: unknown[] } = JSON.parse(body ?? "{}");
+    const answer = methods[request.method]?.(request.params) ?? {
+      error: { code: -32601, message: "Method not found" },
+    };
+    return jsonResponse({ jsonrpc: "2.0", id: 1, ...answer });
+  };
+}
+
+/** What a simulation answers: `err` null is a swap that runs. */
+export function simulation(err: unknown, logs: string[] | null = null): RpcAnswer {
+  return { result: { context: { slot: 1 }, value: { err, logs, unitsConsumed: 120_000 } } };
+}
