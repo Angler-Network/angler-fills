@@ -2,7 +2,7 @@
 
 import { Badge } from "@/components/ui/badge";
 import { SourceLine } from "@/components/ui/source-line";
-import { QueryNote } from "@/components/spot/query-note";
+import { Notice } from "@/components/ui/notice";
 import { PROVIDERS } from "@/lib/links";
 import { useTokenSearch } from "@/hooks/use-token-search";
 import { shortAddress } from "@/lib/solana/tokens";
@@ -59,9 +59,9 @@ export function TokenPicker({ recorded, quoteAssets, canSearch, onPick }: TokenP
           />
         </div>
       )}
-      {searching && search.results.status === "error" && <QueryNote tone="error">{search.results.message}</QueryNote>}
+      {searching && search.results.status === "error" && <Notice tone="error">{search.results.message}</Notice>}
       {searching && (search.results.status === "loading" || search.results.status === "idle") && (
-        <QueryNote>Searching…</QueryNote>
+        <Notice>Searching…</Notice>
       )}
       {searching && search.results.status === "ready" && (
         <SearchResults
@@ -91,7 +91,7 @@ function SearchResults({
   tokens: ReturnType<typeof searchTokens>;
   onPick: (address: string) => void;
 }) {
-  if (tokens.length === 0) return <QueryNote>No token found.</QueryNote>;
+  if (tokens.length === 0) return <Notice>No token found.</Notice>;
   return (
     <ul className="max-h-60 overflow-y-auto rounded-card border border-app-hairline">
       {tokens.map((token) => (

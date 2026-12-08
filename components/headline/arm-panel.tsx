@@ -5,6 +5,8 @@ import type { NewsPollState } from "@/lib/headline/arm/poll-state";
 import { PROVIDERS } from "@/lib/links";
 import { formatUtcIso, formatUtcSecond } from "@/lib/report/view/format-time";
 import { MS_PER_SECOND } from "@/lib/time";
+import { Notice } from "@/components/ui/notice";
+import { Card } from "@/components/ui/card";
 
 type ArmPanelProps = {
   demoMode: boolean;
@@ -35,7 +37,7 @@ export function ArmPanel({
   onReplay,
 }: ArmPanelProps) {
   return (
-    <section aria-labelledby="arm-title" className="flex flex-col gap-3 rounded-card bg-app-card p-4">
+    <Card titleId="arm-title">
       <div className="flex items-center gap-2">
         <h2 id="arm-title" className="text-title">
           Arm this rule
@@ -65,7 +67,11 @@ export function ArmPanel({
         )}
         {armed && <span className="text-label text-app-ink">Armed. The rule disarms after one trigger.</span>}
       </div>
-      {!demoMode && !armed && armBlock !== null && <p className="text-label text-app-muted">{armBlock}</p>}
+      {!demoMode && !armed && armBlock !== null && (
+        <Notice size="label" announce={false}>
+          {armBlock}
+        </Notice>
+      )}
       {armed && (
         <div role="status" className="flex flex-col gap-0.5 text-label text-app-muted">
           {poll.lastPollAt === null ? (
@@ -87,15 +93,13 @@ export function ArmPanel({
         </div>
       )}
       {armed && poll.truncated && (
-        <p role="status" className="text-label text-app-muted">
-          News may be incomplete: Angler has more items in the window than one poll reads.
-        </p>
+        <Notice size="label">News may be incomplete: Angler has more items in the window than one poll reads.</Notice>
       )}
       {poll.error !== null && (
-        <p role="alert" className="text-label text-app-down">
+        <Notice tone="error" size="label">
           {poll.error} The next poll waits twice as long.
-        </p>
+        </Notice>
       )}
-    </section>
+    </Card>
   );
 }

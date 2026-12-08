@@ -13,6 +13,8 @@ import { formatUsd, USD_PLACES } from "@/lib/money";
 import { routeLabels } from "@/lib/jupiter/schema";
 import { formatUtcIso } from "@/lib/report/view/format-time";
 import { USDC } from "@/lib/solana/tokens";
+import { Notice } from "@/components/ui/notice";
+import { Card } from "@/components/ui/card";
 
 type TriggerResultProps = {
   trigger: TriggerState;
@@ -117,21 +119,10 @@ function Decision({ evaluation, demoMode, sign, unsent }: DecisionProps) {
 export function TriggerResult({ trigger, sign, demoMode, sizeUsd, canRetry, onRetry }: TriggerResultProps) {
   if (trigger.status === "idle") return null;
   return (
-    <section aria-labelledby="trigger-title" className="flex flex-col gap-3 rounded-card bg-app-card p-4">
-      <h2 id="trigger-title" className="text-title">
-        Trigger: {formatUsd(sizeUsd, 0)} entry
-      </h2>
+    <Card titleId="trigger-title" title={`Trigger: ${formatUsd(sizeUsd, 0)} entry`}>
       {trigger.item !== null && <Article item={trigger.item} />}
-      {trigger.status === "checking" && (
-        <p role="status" className="text-body text-app-muted">
-          Getting a quote and running the guard…
-        </p>
-      )}
-      {trigger.status === "error" && (
-        <p role="alert" className="text-body text-app-down">
-          {trigger.message} Nothing was signed.
-        </p>
-      )}
+      {trigger.status === "checking" && <Notice>Getting a quote and running the guard…</Notice>}
+      {trigger.status === "error" && <Notice tone="error">{trigger.message} Nothing was signed.</Notice>}
       {trigger.status === "decided" && (
         <Decision evaluation={trigger.evaluation} demoMode={demoMode} sign={sign} unsent={trigger.unsent} />
       )}
@@ -142,6 +133,6 @@ export function TriggerResult({ trigger, sign, demoMode, sizeUsd, canRetry, onRe
           </Button>
         </div>
       )}
-    </section>
+    </Card>
   );
 }

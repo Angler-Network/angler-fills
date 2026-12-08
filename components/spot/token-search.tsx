@@ -7,7 +7,7 @@ import { shortAddress } from "@/lib/solana/tokens";
 import { formatTokenPrice, formatUsdCompact } from "@/lib/spot/format";
 import { searchTokens } from "@/lib/spot/search-tokens";
 import { isThinPool } from "@/lib/spot/pools";
-import { QueryNote } from "./query-note";
+import { Notice } from "@/components/ui/notice";
 
 type TokenSearchProps = {
   text: string;
@@ -39,9 +39,9 @@ export function TokenSearch({ text, onTextChange, results, quoteAssets, onSelect
       />
       {searching && (
         <div className="absolute z-10 mt-2 flex w-full max-w-md flex-col gap-2 rounded-card border border-app-hairline-strong bg-app-dialog p-2 shadow-lg">
-          {results.status === "error" && <QueryNote tone="error">{results.message}</QueryNote>}
-          {(results.status === "loading" || results.status === "idle") && <QueryNote>Searching…</QueryNote>}
-          {results.status === "ready" && tokens.length === 0 && <QueryNote>No tokens found.</QueryNote>}
+          {results.status === "error" && <Notice tone="error">{results.message}</Notice>}
+          {(results.status === "loading" || results.status === "idle") && <Notice>Searching…</Notice>}
+          {results.status === "ready" && tokens.length === 0 && <Notice>No tokens found.</Notice>}
           {results.status === "ready" && tokens.length > 0 && (
             <ul className="max-h-80 overflow-y-auto">
               {tokens.map((token) => (

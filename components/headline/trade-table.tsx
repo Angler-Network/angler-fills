@@ -2,6 +2,8 @@ import { ScrollTable } from "@/components/ui/scroll-table";
 import type { TradeRowView } from "@/lib/headline/view/trade-row";
 import { TradeRow } from "./trade-row";
 import { TRADE_COLUMNS } from "./trade-columns";
+import { Notice } from "@/components/ui/notice";
+import { Card } from "@/components/ui/card";
 
 type TradeTableProps = {
   rows: readonly TradeRowView[];
@@ -10,12 +12,9 @@ type TradeTableProps = {
 /** Every news item that matched the rule, by ingest time, with the reason when it was not traded. */
 export function TradeTable({ rows }: TradeTableProps) {
   return (
-    <section aria-labelledby="trades-title" className="rounded-card bg-app-card p-4">
-      <h2 id="trades-title" className="mb-3 text-title">
-        Trades, by ingest time
-      </h2>
+    <Card gap="none" titleId="trades-title" title="Trades, by ingest time">
       {rows.length === 0 ? (
-        <p className="text-body text-app-muted">No news item matched the rule.</p>
+        <Notice announce={false}>No news item matched the rule.</Notice>
       ) : (
         <>
           <p className="mb-3 text-label text-app-muted">
@@ -48,6 +47,6 @@ export function TradeTable({ rows }: TradeTableProps) {
           </ScrollTable>
         </>
       )}
-    </section>
+    </Card>
   );
 }

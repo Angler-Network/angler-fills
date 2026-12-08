@@ -4,6 +4,7 @@ import type { SwapToken } from "@/lib/solana/tokens";
 import { Row } from "./row";
 import { Section } from "./section";
 import { SourceNote } from "./source-note";
+import { Notice } from "@/components/ui/notice";
 
 type OwnCostSectionProps = {
   own: OwnCostState;
@@ -13,7 +14,9 @@ type OwnCostSectionProps = {
 function Message({ symbol, children }: { symbol: string; children: string }) {
   return (
     <Section title={`Your past cost on ${symbol}`}>
-      <p className="text-label text-app-muted">{children}</p>
+      <Notice size="label" announce={false}>
+        {children}
+      </Notice>
     </Section>
   );
 }

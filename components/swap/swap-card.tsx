@@ -14,6 +14,8 @@ import { QuoteBlock } from "./quote-block";
 import { SlippageSettings } from "./slippage-settings";
 import { SwapResult } from "./swap-result";
 import { MS_PER_SECOND } from "@/lib/time";
+import { Notice } from "@/components/ui/notice";
+import { Card } from "@/components/ui/card";
 
 type SwapCardProps = {
   /** The token to buy. */
@@ -74,9 +76,7 @@ export function SwapCard({ buyToken, sellTokens, demoMode, quoteMaxAgeSeconds, q
   }
 
   return (
-    <section className="flex w-full max-w-md flex-col gap-3 rounded-card bg-app-card p-4" aria-label="Swap">
-      <h2 className="text-title text-app-ink">Swap</h2>
-
+    <Card label="Swap" title="Swap" className="w-full max-w-md">
       <div className="flex flex-col gap-1.5">
         <label htmlFor="swap-amount" className="text-label text-app-muted">
           You pay
@@ -127,7 +127,11 @@ export function SwapCard({ buyToken, sellTokens, demoMode, quoteMaxAgeSeconds, q
         }}
       />
 
-      {amountText !== "" && amount === null && <p className="text-label text-app-down">Enter an amount above zero.</p>}
+      {amountText !== "" && amount === null && (
+        <Notice tone="error" size="label" announce={false}>
+          Enter an amount above zero.
+        </Notice>
+      )}
       {amount !== null && quoteState.status !== "idle" && (
         <QuoteBlock
           state={quoteState}
@@ -155,8 +159,12 @@ export function SwapCard({ buyToken, sellTokens, demoMode, quoteMaxAgeSeconds, q
       >
         {busy ? "Confirm in your wallet…" : expired ? "Refresh quote" : "Swap"}
       </Button>
-      {note && <p className="text-label text-app-muted">{note}</p>}
+      {note && (
+        <Notice size="label" announce={false}>
+          {note}
+        </Notice>
+      )}
       <SwapResult state={submitState} />
-    </section>
+    </Card>
   );
 }

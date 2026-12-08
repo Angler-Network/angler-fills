@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { ReportEntry } from "@/components/report/report-entry";
 import { resolveDemoWallet } from "@/lib/coingecko/manifest";
 import { getConfig } from "@/lib/config";
+import { Notice } from "@/components/ui/notice";
 
 // The mode comes from the environment of the running server, never from the build.
 export const dynamic = "force-dynamic";
@@ -23,9 +24,9 @@ async function readDemoWallet(): Promise<string | null> {
 
 function DemoWalletProblem({ message }: { message: string }) {
   return (
-    <p role="alert" className="rounded-card bg-app-card p-4 text-body text-app-down">
+    <Notice tone="error" boxed>
       {message}
-    </p>
+    </Notice>
   );
 }
 

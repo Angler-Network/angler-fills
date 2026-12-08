@@ -1,6 +1,7 @@
 import { explorerTxUrl } from "@/lib/links";
 import { shortAddress } from "@/lib/solana/tokens";
 import type { SubmitState } from "@/hooks/use-swap-submit";
+import { Notice } from "@/components/ui/notice";
 
 type SwapResultProps = {
   state: SubmitState;
@@ -23,7 +24,7 @@ function SignatureLink({ signature }: { signature: string }) {
 export function SwapResult({ state }: SwapResultProps) {
   if (state.status === "error") {
     return (
-      <p role="alert" className="text-body text-app-down">
+      <Notice tone="error">
         {state.message}
         {state.signature && (
           <>
@@ -31,7 +32,7 @@ export function SwapResult({ state }: SwapResultProps) {
             Signature <SignatureLink signature={state.signature} />.
           </>
         )}
-      </p>
+      </Notice>
     );
   }
   if (state.status !== "sent") return null;

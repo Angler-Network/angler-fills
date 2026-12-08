@@ -7,6 +7,7 @@ import type { SwapToken } from "@/lib/solana/tokens";
 import { Row } from "./row";
 import { Section } from "./section";
 import { SourceNote } from "./source-note";
+import { Notice } from "@/components/ui/notice";
 
 type ExpectedCostSectionProps = {
   prices: PreTrade["prices"];
@@ -21,10 +22,18 @@ const usd = (value: string) => formatUsd(value, USD_PLACES);
 
 export function ExpectedCostSection({ prices, cost, sellToken, buyToken, quoteAssets }: ExpectedCostSectionProps) {
   if (prices.status === "loading" || prices.status === "idle") {
-    return <p className="text-label text-app-muted">Reading Coingecko prices…</p>;
+    return (
+      <Notice size="label" announce={false}>
+        Reading Coingecko prices…
+      </Notice>
+    );
   }
   if (prices.status === "error") {
-    return <p className="text-label text-app-muted">The cost in USD is unavailable. {prices.message}</p>;
+    return (
+      <Notice size="label" announce={false}>
+        The cost in USD is unavailable. {prices.message}
+      </Notice>
+    );
   }
   if (cost === null) return null;
   const unitNotes = [
@@ -35,15 +44,15 @@ export function ExpectedCostSection({ prices, cost, sellToken, buyToken, quoteAs
     const symbols = cost.missing.map((side) => (side === "input" ? sellToken.symbol : buyToken.symbol));
     return (
       <div className="flex flex-col gap-1">
-        <p className="text-label text-app-muted">
+        <Notice size="label" announce={false}>
           {unitNotes.length > 0
             ? "The cost in USD is unavailable."
             : `The cost in USD is unavailable: Coingecko has no price for ${symbols.join(" and ")}.`}
-        </p>
+        </Notice>
         {unitNotes.map((note) => (
-          <p key={note} className="text-label text-app-muted">
+          <Notice key={note} size="label" announce={false}>
             {note}
-          </p>
+          </Notice>
         ))}
       </div>
     );
@@ -63,11 +72,11 @@ export function ExpectedCostSection({ prices, cost, sellToken, buyToken, quoteAs
       </Row>
       <Row label="Total expected cost">{`${usd(expected.totalUsd)} (${formatBps(expected.totalBps)})`}</Row>
       {gap !== null && (
-        <p className="text-label text-app-muted">
+        <Notice size="label" announce={false}>
           {gap.kind === "same"
             ? `The price is about the same as the Coingecko price of ${gapSymbol}. The small negative price cost is the difference between two sources.`
             : `Better than the Coingecko price of ${gapSymbol} by ${formatBps(gap.bps)}: this is not a discount. The route prices ${gapSymbol} at its pool, Coingecko at an aggregate of pools, and Coingecko's price can be up to a minute old, so the two sources differ. ${plan} is the figure to plan with.`}
-        </p>
+        </Notice>
       )}
       <Row label="Worst case, at the minimum received">
         {`${usd(worstCase.totalUsd)} (${formatBps(worstCase.totalBps)})`}
@@ -81,9 +90,9 @@ export function ExpectedCostSection({ prices, cost, sellToken, buyToken, quoteAs
           : usd(routeFees.usd)}
       </Row>
       {unitNotes.map((note) => (
-        <p key={note} className="text-label text-app-muted">
+        <Notice key={note} size="label" announce={false}>
           {note}
-        </p>
+        </Notice>
       ))}
       <SourceNote read={prices.data.provenance}>
         amounts from the Jupiter quote; token and SOL prices from Coingecko. The network fee is the base fee of

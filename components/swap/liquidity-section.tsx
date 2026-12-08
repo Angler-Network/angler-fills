@@ -5,6 +5,7 @@ import { shortAddress, type SwapToken } from "@/lib/solana/tokens";
 import { Row } from "./row";
 import { Section } from "./section";
 import { SourceNote } from "./source-note";
+import { Notice } from "@/components/ui/notice";
 
 type LiquiditySectionProps = {
   pool: PreTrade["pool"];
@@ -16,14 +17,26 @@ const SHARE_PLACES = 3;
 
 export function LiquiditySection({ pool, liquidity, buyToken }: LiquiditySectionProps) {
   if (pool.status === "loading" || pool.status === "idle") {
-    return <p className="text-label text-app-muted">Reading pool liquidity from Coingecko…</p>;
+    return (
+      <Notice size="label" announce={false}>
+        Reading pool liquidity from Coingecko…
+      </Notice>
+    );
   }
   if (pool.status === "error") {
-    return <p className="text-label text-app-muted">Pool liquidity is unavailable. {pool.message}</p>;
+    return (
+      <Notice size="label" announce={false}>
+        Pool liquidity is unavailable. {pool.message}
+      </Notice>
+    );
   }
   const { pool: main, provenance } = pool.data;
   if (main === null) {
-    return <p className="text-label text-app-muted">Coingecko lists no pool for {buyToken.symbol}.</p>;
+    return (
+      <Notice size="label" announce={false}>
+        Coingecko lists no pool for {buyToken.symbol}.
+      </Notice>
+    );
   }
   const poolName = `${main.name}${main.dex === null ? "" : ` on ${main.dex}`}`;
   return (
@@ -35,10 +48,10 @@ export function LiquiditySection({ pool, liquidity, buyToken }: LiquiditySection
         <Row label="This trade, as a share of the pool">{`${fractionToPercent(liquidity.tradeShare, SHARE_PLACES)}%`}</Row>
       )}
       {liquidity?.flagged === true && (
-        <p role="alert" className="text-label text-app-down">
+        <Notice tone="error" size="label">
           Thin liquidity: a trade of {fractionToPercent(liquidity.threshold)}% of the pool or more moves the price.
           Expect a worse fill, or trade a smaller amount.
-        </p>
+        </Notice>
       )}
       <SourceNote read={provenance}>
         Coingecko pool {shortAddress(main.address)}, the first pool it lists for the token. The liquidity is its current
