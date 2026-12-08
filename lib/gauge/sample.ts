@@ -3,7 +3,7 @@ import { newsForToken } from "@/lib/angler/token-match";
 import type { Pool, PoolToken } from "@/lib/coingecko/pool";
 import type { AppConfig } from "@/lib/config";
 import { usableCandles } from "@/lib/headline/entry-exit";
-import { mapLimit } from "@/lib/report/ingest/map-limit";
+import { mapLimit } from "@/lib/map-limit";
 import type { GaugeReads, NewsWindow } from "./reads";
 import { gaugeCandlesRequest } from "./requests";
 import { pastMove } from "./share";

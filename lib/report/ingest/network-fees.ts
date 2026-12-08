@@ -1,5 +1,5 @@
 import type { WalletTrade } from "@/lib/coingecko/wallet-trades";
-import { mapLimit } from "./map-limit";
+import { mapLimit } from "@/lib/map-limit";
 
 /** The whole fee of each trade's transaction in lamports, in the order of `trades`. Null when it could not be read. */
 export async function networkFeesByTrade(

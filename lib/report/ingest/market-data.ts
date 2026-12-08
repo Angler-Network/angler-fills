@@ -6,7 +6,7 @@ import { solCandlesRequest, solPoolsRequest, swapMarketRequests } from "@/lib/co
 import type { CoingeckoRequest } from "@/lib/coingecko/request";
 import type { AppConfig } from "@/lib/config";
 import type { MinuteCandle, SolPool, Swap, SwapMarketData } from "../types";
-import { getOrNull } from "./get-or-null";
+import { getOrNull } from "@/lib/coingecko/get-or-null";
 import { cachedGet, type ReadCache } from "./request-cache";
 import { readSolFeeCandles, type SolFeeCandles, toMinuteCandles } from "./sol-fee-candles";
 import { rankSolFeePools } from "./sol-fee-pool";
