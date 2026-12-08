@@ -5,7 +5,10 @@ import { vi } from "vitest";
 export const ROUTE_LOADERS = {
   gauge: () => import("@/app/api/gauge/route"),
   health: () => import("@/app/api/health/route"),
+  "headline/arm": () => import("@/app/api/headline/arm/route"),
   "headline/backtest": () => import("@/app/api/headline/backtest/route"),
+  "headline/guard": () => import("@/app/api/headline/guard/route"),
+  "headline/replay": () => import("@/app/api/headline/replay/route"),
   "pretrade/pool": () => import("@/app/api/pretrade/pool/route"),
   "pretrade/prices": () => import("@/app/api/pretrade/prices/route"),
   "report/[wallet]": () => import("@/app/api/report/[wallet]/route"),

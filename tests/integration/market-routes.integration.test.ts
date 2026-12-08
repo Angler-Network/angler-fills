@@ -2,6 +2,7 @@ import type { NextRequest } from "next/server";
 import type { z } from "zod";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { candlesResponseSchema, poolsResponseSchema } from "@/lib/spot/api";
+import { guardInputsSchema } from "@/lib/headline/arm/api";
 import { mainPoolSchema, tradePricesSchema } from "@/lib/pretrade/api";
 import { sampleAddress } from "@/lib/test/solana-samples";
 import { JUP, JUP_POOL, SOL, USDT } from "./support/addresses";
@@ -94,6 +95,16 @@ const ROUTES: MarketRoute[] = [
     load: async () => (await loadRoute("pretrade/pool")).GET,
     query: { token: JUP },
     schema: mainPoolSchema,
+    badQueries: [{}, { token: "nope" }],
+    unrecorded: { query: { token: NOT_RECORDED }, ...PRETRADE_UNRECORDED },
+    failures: PRETRADE_FAILURES,
+  },
+  {
+    name: "headline/guard",
+    path: "/api/headline/guard",
+    load: async () => (await loadRoute("headline/guard")).GET,
+    query: { token: JUP },
+    schema: guardInputsSchema,
     badQueries: [{}, { token: "nope" }],
     unrecorded: { query: { token: NOT_RECORDED }, ...PRETRADE_UNRECORDED },
     failures: PRETRADE_FAILURES,

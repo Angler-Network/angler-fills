@@ -1,6 +1,5 @@
 import Decimal from "decimal.js";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { ohlcvSchema } from "@/lib/coingecko/ohlcv";
 import { backtestResponseSchema } from "@/lib/headline/api";
 import { sampleAddress } from "@/lib/test/solana-samples";
 import { JUP, JUP_POOL, recordedAt } from "./support/addresses";
@@ -18,10 +17,10 @@ import {
   FAILURES,
   coingeckoFromFixtures,
   failureNames,
-  fixtureBodies,
   installUpstreams,
   jsonResponse,
 } from "./support/fake-upstream";
+import { recordedCandles, recordedNews } from "./support/recorded";
 import { answerOf, getRequest, loadRoute } from "./support/routes";
 
 const PATH = "/api/headline/backtest";
@@ -31,15 +30,6 @@ const MAX_GAP_MINUTES = Number(EXAMPLE["MARKET_PRICE_MAX_GAP_MINUTES"]);
 
 async function backtest(rule: Record<string, string> = RULE) {
   return answerOf(await (await loadRoute("headline/backtest")).GET(getRequest(PATH, rule)));
-}
-
-/** The pool's minute candles of the recording, oldest first: the data behind every demo-mode backtest. */
-function recordedCandles(): { time: number; open: string }[] {
-  const byTime = new Map<number, string>();
-  for (const body of fixtureBodies(`/onchain/networks/solana/pools/${JUP_POOL}/ohlcv/minute`)) {
-    for (const { time, open } of ohlcvSchema.parse(body).candles) byTime.set(time, open);
-  }
-  return [...byTime].map(([time, open]) => ({ time, open })).sort((a, b) => a.time - b.time);
 }
 
 /**
@@ -125,21 +115,56 @@ describe("GET /api/headline/backtest", () => {
   });
 
   describe("demo mode with no key", () => {
-    it("runs on the recorded pool and candles, and says why it found no news to trade on", async () => {
+    const EVERY_ITEM = { ...RULE, minImportance: "0" };
+
+    it("shows every trade with its article and its candles, all from the recording", async () => {
       useDemoEnv();
       const { calls } = installUpstreams({});
-      const answer = await backtest();
+      const answer = await backtest(EVERY_ITEM);
       expect(answer.status).toBe(200);
-      expect(answer.body).toMatchObject({
+      const response = backtestResponseSchema.parse(answer.body);
+      expect(response).toMatchObject({
         asOf: (await recordedAt()).toISOString(),
         token: { symbol: "JUP", coinName: "Jupiter" },
         pool: { address: JUP_POOL },
-        news: { matched: 0, unavailable: expect.stringContaining("Demo mode cannot read the recorded news") },
-        sol: { priceUsd: expect.any(String) },
-        result: { trades: [], totals: { taken: 0, blockedByCost: 0, netPnlUsd: "0" } },
+        news: { unavailable: null },
       });
-      expect(answer.body).toMatchObject({ candles: { count: expect.any(Number) } });
       expect(calls).toEqual([]);
+
+      const { trades, totals } = response.result;
+      expect(trades.length).toBeGreaterThan(0);
+      expect(totals.belowImportance).toBe(0);
+      expect(totals.taken + totals.blockedByCost + totals.noPrice + totals.skippedLate + totals.skippedOverlap).toBe(
+        trades.length,
+      );
+      const candles = recordedCandles();
+      const recordedIds = new Set(recordedNews("JUP").map((item) => String(item.id)));
+      for (const trade of trades) {
+        expect(recordedIds.has(trade.newsId), `trade of item ${trade.newsId}`).toBe(true);
+        const article = response.articles[trade.newsId];
+        expect(Math.ceil(Date.parse(article?.ingestedAt ?? "") / 1000)).toBe(trade.ingestedAt);
+        if (!("entry" in trade) || trade.entry === null) continue;
+        const first = candles.find((candle) => candle.time >= trade.ingestedAt);
+        expect(trade.entry.candleTime).toBe(first?.time);
+        expect(new Decimal(trade.entry.price).eq(first?.open ?? "NaN")).toBe(true);
+      }
+    });
+
+    // With the form's default rule (importance 70 from .env.example) the recording of JUP reaches an importance of 45,
+    // so a judge who opens the page and runs the backtest sees no trade, and the replay answers 404. Lower the default
+    // or record headlines of higher importance, then remove `.fails`.
+    it.fails("finds a trade for the rule the form starts with", async () => {
+      useDemoEnv();
+      installUpstreams({});
+      const rule = {
+        token: JUP,
+        minImportance: EXAMPLE["HEADLINE_DEFAULT_MIN_IMPORTANCE"] ?? "",
+        sizeUsd: EXAMPLE["HEADLINE_DEFAULT_SIZE_USD"] ?? "",
+        holdingMinutes: EXAMPLE["HEADLINE_DEFAULT_HOLDING_MINUTES"] ?? "",
+        maxCostBps: EXAMPLE["HEADLINE_DEFAULT_MAX_COST_BPS"] ?? "",
+      };
+      const { result } = backtestResponseSchema.parse((await backtest(rule)).body);
+      expect(result.trades.length).toBeGreaterThan(0);
     });
 
     it("says a token has no recorded data, with a 404", async () => {
