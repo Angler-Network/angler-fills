@@ -1,0 +1,177 @@
+name: Live smoke
+
+# Checks the deployed site with plain HTTP requests: no browser, no secrets.
+# At most 8 requests per run, and one Coingecko-backed call (the spot search); the retry repeats only failed checks.
+# The repository variable PUBLIC_URL holds the site address. While it is empty the run is skipped with a notice.
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+  workflow_run:
+    workflows: [Image]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: read
+  issues: write
+
+# One run at a time, so two failing runs cannot open two issues.
+concurrency:
+  group: live-smoke
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  smoke:
+    # An image build that failed deployed nothing, so there is nothing new to check.
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      PUBLIC_URL: ${{ vars.PUBLIC_URL }}
+      SEARCH_QUERY: JUP
+      REQUEST_TIMEOUT_SECONDS: 30
+      # The lead redeploys by hand after an Image build, so the first failure after one is retried once.
+      RETRY_DELAY_SECONDS: 600
+      EVENT_NAME: ${{ github.event_name }}
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - id: check
+        name: Check the site
+        run: |
+          SMOKE_DIR="$RUNNER_TEMP/smoke"
+          echo "SMOKE_DIR=$SMOKE_DIR" >> "$GITHUB_ENV"
+          base="${PUBLIC_URL%/}"
+          if [ -z "$base" ]; then
+            echo "::notice::PUBLIC_URL is empty, so the live smoke is skipped."
+            echo "skipped=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          mkdir -p "$SMOKE_DIR"
+          : > "$SMOKE_DIR/passed.txt"
+
+          fetch() {
+            status="$(curl -sS -o "$SMOKE_DIR/body" -w '%{http_code}' --max-time "$REQUEST_TIMEOUT_SECONDS" "$base$1" 2> "$SMOKE_DIR/curl.err")" || status="000"
+            if [ "$status" = "000" ]; then detail="no response: $(head -c 200 "$SMOKE_DIR/curl.err")"; else detail="HTTP $status"; fi
+          }
+
+          check_health() {
+            label="GET /api/health"
+            fetch /api/health
+            [ "$status" = "200" ] || return 1
+            if ! jq -e '.status == "ok" and (.commit | type == "string" and length > 0)' "$SMOKE_DIR/body" > /dev/null; then
+              detail="HTTP 200, but the body is not status ok with a commit"
+              return 1
+            fi
+            jq -r .commit "$SMOKE_DIR/body" > "$SMOKE_DIR/commit"
+          }
+
+          check_home() {
+            label="GET /"
+            fetch /
+            [ "$status" = "200" ]
+          }
+
+          check_search() {
+            label="GET /api/spot/search?q=$SEARCH_QUERY"
+            fetch "/api/spot/search?q=$SEARCH_QUERY"
+            [ "$status" = "200" ] || return 1
+            if ! jq -e 'type == "array" and length >= 1' "$SMOKE_DIR/body" > /dev/null; then
+              detail="HTTP 200, but the search returned no pool"
+              return 1
+            fi
+          }
+
+          check_headline() {
+            label="GET /headline"
+            fetch /headline
+            [ "$status" = "200" ]
+          }
+
+          pending=(check_health check_home check_search check_headline)
+          attempt() {
+            local still=() check
+            : > "$SMOKE_DIR/failures.tsv"
+            for check in "${pending[@]}"; do
+              detail=""
+              if "$check"; then
+                echo "$label" >> "$SMOKE_DIR/passed.txt"
+              else
+                echo "::error::$label failed: $detail"
+                printf '%s\t%s\n' "$label" "$detail" >> "$SMOKE_DIR/failures.tsv"
+                still+=("$check")
+              fi
+            done
+            pending=("${still[@]}")
+          }
+
+          attempt
+          if [ "${#pending[@]}" -gt 0 ] && [ "$EVENT_NAME" = "workflow_run" ]; then
+            echo "Retrying ${#pending[@]} failed check(s) in $RETRY_DELAY_SECONDS seconds."
+            sleep "$RETRY_DELAY_SECONDS"
+            attempt
+          fi
+          [ "${#pending[@]}" -eq 0 ]
+
+      - id: report
+        name: Report the live commit
+        if: always() && steps.check.outputs.skipped != 'true'
+        run: |
+          live="$(cat "$SMOKE_DIR/commit" 2> /dev/null || echo unknown)"
+          main="$(gh api "repos/$GH_REPO/commits/main" -q .sha || echo unknown)"
+          if [ "$live" = "unknown" ] || [ "$main" = "unknown" ]; then
+            verdict="not known"
+          elif [[ "$main" == "$live"* ]]; then
+            verdict="the same: the live site runs the head of main"
+          else
+            verdict="different: the live site is behind main or a redeploy is due"
+          fi
+          {
+            echo "## Live smoke"
+            echo
+            echo "Site: $PUBLIC_URL"
+            echo
+            echo "- Live commit (from /api/health): \`$live\`"
+            echo "- Head of main: \`$main\`"
+            echo "- Live commit and head of main: $verdict"
+            echo
+            echo "Passed:"
+            sed 's/^/- /' "$SMOKE_DIR/passed.txt"
+            if [ -s "$SMOKE_DIR/failures.tsv" ]; then
+              echo
+              echo "Failed:"
+              awk -F '\t' '{ print "- " $1 ": " $2 }' "$SMOKE_DIR/failures.tsv"
+            fi
+          } | tee "$SMOKE_DIR/summary.md" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Update the live-smoke issue
+        if: always() && steps.check.outputs.skipped != 'true'
+        env:
+          OUTCOME: ${{ steps.check.outcome }}
+        run: |
+          number="$(gh issue list --label live-smoke --state open --json number --jq '.[0].number // empty')"
+          if [ "$OUTCOME" = "success" ]; then
+            if [ -n "$number" ]; then
+              gh issue close "$number" --comment "The live smoke passes again: $RUN_URL"
+            fi
+            exit 0
+          fi
+          {
+            echo "The live smoke failed on $PUBLIC_URL."
+            echo
+            echo "Run: $RUN_URL"
+            echo
+            cat "$SMOKE_DIR/summary.md"
+          } > "$SMOKE_DIR/issue.md"
+          if [ -n "$number" ]; then
+            gh issue comment "$number" --body-file "$SMOKE_DIR/issue.md"
+          else
+            gh label create live-smoke --color B60205 --description "The scheduled live smoke failed" 2> /dev/null || true
+            gh issue create --title "Live smoke failed" --label live-smoke --body-file "$SMOKE_DIR/issue.md"
+          fi
