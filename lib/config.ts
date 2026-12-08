@@ -51,6 +51,7 @@ export const envSchema = z.object({
   JUPITER_API_KEY: optionalSecret,
   SWAP_QUOTE_MAX_AGE_SECONDS: z.coerce.number().int().positive(),
   UPSTREAM_TIMEOUT_MS: z.coerce.number().int().positive(),
+  NETWORK_FEE_ESTIMATE_LAMPORTS: z.coerce.number().int().nonnegative(),
   DEFAULT_TOKEN_MINT: solanaAddress,
   THIN_LIQUIDITY_TRADE_SHARE: z.string().regex(/^(0?\.\d*[1-9]\d*|1(\.0+)?)$/, "a decimal share above 0 and at most 1"),
   MARKET_PRICE_MAX_GAP_MINUTES: z.coerce.number().int().positive().max(MAX_WINDOW_GAP_MINUTES),
@@ -82,6 +83,8 @@ export type AppConfig = {
   swapQuoteMaxAgeSeconds: number;
   /** Limit for every server call to Jupiter and the Solana RPC. */
   upstreamTimeoutMs: number;
+  /** Network fee the swap card shows before signing, in lamports. An estimate: the real fee is known only after the transaction lands. */
+  networkFeeEstimateLamports: number;
   /** The token the spot screen opens with when the page has no `token` query parameter. */
   defaultTokenMint: string;
   /** Decimal string, so the report compares it with decimal.js and not with a float. */
@@ -123,6 +126,7 @@ export function parseConfig(env: Record<string, string | undefined>): AppConfig 
     jupiterApiKey: e.JUPITER_API_KEY,
     swapQuoteMaxAgeSeconds: e.SWAP_QUOTE_MAX_AGE_SECONDS,
     upstreamTimeoutMs: e.UPSTREAM_TIMEOUT_MS,
+    networkFeeEstimateLamports: e.NETWORK_FEE_ESTIMATE_LAMPORTS,
     defaultTokenMint: e.DEFAULT_TOKEN_MINT,
     thinLiquidityTradeShare: e.THIN_LIQUIDITY_TRADE_SHARE,
     marketPriceMaxGapMinutes: e.MARKET_PRICE_MAX_GAP_MINUTES,

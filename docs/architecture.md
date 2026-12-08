@@ -60,6 +60,7 @@ Coingecko onchain API. The network id comes from `COINGECKO_NETWORK` (`solana`):
 | Wallet swaps             | `/onchain/networks/{network}/wallets/{address}/trades` (Analyst plan)                                         |
 | Token USD price now      | `/onchain/simple/networks/{network}/token_price/{addresses}` (spot screen only, never a report benchmark)     |
 | SOL price at a minute    | `/onchain/networks/{network}/tokens/{SOL mint}/ohlcv/minute` (network fee in USD)                             |
+| Pre-trade cost           | token price (input, output, SOL) and token pools (first pool), through `app/api/pretrade/`                    |
 
 Every pool endpoint (search, network pools, token pools, pool details) is called with `include=base_token,quote_token,dex`, so a pool arrives with its tokens and dex in one response. Addresses go into a path only after `isAddress` from `@solana/kit` and `encodeURIComponent`; `token_price` takes at most 100 addresses per call and the client splits longer lists. OHLCV `limit` is at most 1000, so `MARKET_PRICE_MAX_GAP_MINUTES` is at most 499 (`2 x gap + 1` candles).
 
@@ -98,7 +99,15 @@ The page (`/report/[wallet]`) draws that table and the totals from one response 
 
 ## Pre-trade cost (phase 3)
 
-On the swap card: the expected cost of the trade from the quote's price impact and the pool's liquidity, and the wallet's own average `cost_bps` on that token from the report.
+The swap card shows three things once it holds a quote, each with its source. No number comes from a list in code.
+
+1. **Expected cost of this trade.** `value_in = input_amount × price(input token)`, with the price from Coingecko token price (`GET /api/pretrade/prices`, one call for the input token, the output token and SOL). `price_impact = value_in × |priceImpactPct|` from the Jupiter quote. `route_fees` is the sum of `feeAmount` over the legs of the route plan, priced in the input or output token; a leg paid in another token is counted and shown as "not priced", and a leg with no fee (the recorded v1 quote has none) adds nothing. `network_fee = NETWORK_FEE_ESTIMATE_LAMPORTS / 1e9 × price(SOL)`: the base fee of one signature, without a priority fee. `total = price_impact + route_fees + network_fee` and `total_bps = total / value_in × 10000`, the same denominator as `cost_bps` in the report, so the two are comparable. All in `decimal.js` (`lib/pretrade/expected-cost.ts`). Without a Coingecko price for the input token there is no cost in USD; without a SOL price the network fee is "unavailable" and the total leaves it out.
+   - Jupiter documents `priceImpactPct` as a fraction from 0 to 1, but its other endpoints return a negative number for a loss. The card uses the magnitude, so a loss is never shown as a gain.
+   - Jupiter may already count some pool fees inside its price impact. The route fee line is shown apart so a reader can see the parts, and the card says the total can overstate by those fees. The recorded v1 quote has no route fee, so this overlap has not been measured.
+2. **Trade size against liquidity.** The pool is the first one Coingecko lists for the bought token (`GET /api/pretrade/pool`, `/onchain/networks/{network}/tokens/{token}/pools`, whose default order is 24h volume and liquidity). Its `reserve_in_usd` is the current liquidity, as in the report. `lib/report/thin-liquidity.ts` is the one comparison both use: the trade is thin when `value_in ≥ THIN_LIQUIDITY_TRADE_SHARE × reserve_in_usd`. When the pool has no known liquidity, the card says so and does not warn.
+3. **Own past cost.** `GET /api/report/{wallet}` is read once per connected wallet. The card takes the entry of `totals.byToken` whose key is the bought token: `cost_bps` and the swap count. With no wallet, no swap in that token, or a report that cannot be read, the card shows nothing.
+
+Both new routes read through the Coingecko server client, so demo mode reads fixtures: the recorder records the price call for every spot token against each sell token, and the token pools call is the spot screen's own. A missing fixture or a Coingecko failure answers with a fixed text and the card shows "unavailable" for that part only.
 
 ## Rules that apply to every module
 

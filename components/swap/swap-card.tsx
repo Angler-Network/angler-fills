@@ -8,6 +8,7 @@ import { toBaseUnits } from "@/lib/base-units";
 import type { SwapToken } from "@/lib/solana/tokens";
 import { isQuoteFresh, quoteMatchesForm } from "@/lib/swap/quote-guard";
 import { MintAddress } from "./mint-address";
+import { PreTradePanel } from "./pre-trade-panel";
 import { QuoteDetails } from "./quote-details";
 import { SlippageSettings } from "./slippage-settings";
 import { SwapResult } from "./swap-result";
@@ -138,6 +139,7 @@ export function SwapCard({ buyToken, sellTokens, demoMode, quoteMaxAgeSeconds }:
       )}
       {expired && <p className="text-label text-app-muted">This quote expired. Get a new one before you swap.</p>}
       {quote && <QuoteDetails quote={quote} buyToken={buyToken} auto={slippageBps === null} />}
+      <PreTradePanel quote={quote} sellToken={sellToken} buyToken={buyToken} wallet={address} />
 
       <button
         type="button"

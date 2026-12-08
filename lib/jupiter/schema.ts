@@ -4,7 +4,15 @@ import { fitsU64 } from "@/lib/base-units";
 const baseUnits = z.string().refine(fitsU64, "integer base units that fit in a u64");
 
 const routeLegSchema = z.looseObject({
-  swapInfo: z.looseObject({ label: z.string().nullish() }),
+  swapInfo: z.looseObject({
+    label: z.string().nullish(),
+    /**
+     * Documented fields; the recorded v1 quote has none, and a leg without a fee carries "0" and the system program as mint.
+     * Read loosely: a fee field this app cannot read must not make the swap itself unusable.
+     */
+    feeAmount: z.string().nullish(),
+    feeMint: z.string().nullish(),
+  }),
 });
 
 /**
