@@ -1,6 +1,5 @@
-import { formatUsd } from "@/lib/money";
+import { formatUsd, USD_PLACES } from "@/lib/money";
 import type { LatencyTotals } from "@/lib/report/ingest/latency-schema";
-import { USD_PLACES } from "@/lib/report/view/display";
 import { formatDelay } from "@/lib/report/view/latency-view";
 import { costTextClass } from "./cost-tone";
 import { StatTile } from "./stat-tile";

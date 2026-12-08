@@ -1,5 +1,4 @@
-import { formatPercent, formatUsd } from "@/lib/money";
-import { LIQUIDITY_USD_PLACES } from "@/lib/report/view/display";
+import { formatPercent, formatUsd, LIQUIDITY_USD_PLACES } from "@/lib/money";
 import type { PricedRow } from "@/lib/report/view/row-types";
 
 type ThinLiquidityCellProps = {

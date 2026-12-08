@@ -1,7 +1,6 @@
 import { StatTile } from "@/components/report/stat-tile";
-import { formatPercent, formatUsd } from "@/lib/money";
+import { formatPercent, formatUsd, USD_PLACES } from "@/lib/money";
 import type { Totals } from "@/lib/headline/types";
-import { USD_PLACES } from "@/lib/report/view/display";
 import { toneOf } from "@/lib/headline/view/trade-row";
 import { toneClass } from "./tone";
 
