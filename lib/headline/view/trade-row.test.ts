@@ -121,3 +121,30 @@ describe("tradeRowView", () => {
     expect(row.reason).toContain("news 7");
   });
 });
+
+describe("entry wait", () => {
+  it.each([
+    ["53 s when the candle opens within a minute", 10 * 60 + 60, "53 s"],
+    ["3 min 43 s in a sparse series", 10 * 60 + 7 + 223, "3 min 43 s"],
+    ["0 s when the candle opens in the ingest second", 10 * 60 + 7, "0 s"],
+  ])("is %s", (_name, secondsAfterTen, expected) => {
+    const entryTime = Date.parse("2026-12-08T10:00:00Z") / 1000 + secondsAfterTen - 10 * 60;
+    const row = tradeRowView({ ...trade, entry: { candleTime: entryTime, price: "2" } }, article);
+    expect(row.entryWaitText).toBe(expected);
+  });
+
+  it("has none for a trade without an entry candle", () => {
+    const row = tradeRowView(
+      {
+        status: "no_price",
+        newsId: "7",
+        ingestedAt: trade.ingestedAt,
+        importanceScore: 90,
+        missing: "entry",
+        entry: null,
+      },
+      article,
+    );
+    expect(row.entryWaitText).toBeNull();
+  });
+});

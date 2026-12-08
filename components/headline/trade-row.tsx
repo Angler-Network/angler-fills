@@ -30,12 +30,13 @@ function Article({ row }: TradeRowProps) {
   );
 }
 
-function Candle({ point }: { point: TradeRowView["entry"] }) {
+function Candle({ point, wait }: { point: TradeRowView["entry"]; wait?: string | null }) {
   if (point === null) return <span className="text-app-faint">none</span>;
   return (
     <>
       <span className="block tabular-nums text-app-ink">{point.priceText}</span>
       <span className="block text-label text-app-muted">{point.timeText}</span>
+      {wait != null && <span className="block text-label text-app-muted">{wait} after the ingest</span>}
     </>
   );
 }
@@ -70,7 +71,7 @@ export function TradeRow({ row }: TradeRowProps) {
         <Article row={row} />
       </td>
       <td className="px-3 py-2">
-        <Candle point={row.entry} />
+        <Candle point={row.entry} wait={row.entryWaitText} />
       </td>
       <td className="px-3 py-2">
         <Candle point={row.exit} />

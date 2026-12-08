@@ -26,24 +26,31 @@ export function TradeTable({ rows }: TradeTableProps) {
       {rows.length === 0 ? (
         <p className="text-body text-app-muted">No news item matched the rule.</p>
       ) : (
-        <div className="overflow-x-auto">
-          <table aria-labelledby="trades-title" className="w-full min-w-[64rem] text-left text-body">
-            <thead>
-              <tr className="text-label text-app-muted">
-                {HEADINGS.map((heading) => (
-                  <th key={heading} scope="col" className="px-3 py-2 font-normal">
-                    {heading}
-                  </th>
+        <>
+          <p className="mb-3 text-label text-app-muted">
+            Entry candle (open): the series has a candle only for a minute with a trade, so in a quiet pool the first
+            candle that opens after the ingest can be minutes later, and its open is the price of the last trade before
+            the news. Each row shows the wait: the entry price can be older than the news.
+          </p>
+          <div className="overflow-x-auto">
+            <table aria-labelledby="trades-title" className="w-full min-w-[64rem] text-left text-body">
+              <thead>
+                <tr className="text-label text-app-muted">
+                  {HEADINGS.map((heading) => (
+                    <th key={heading} scope="col" className="px-3 py-2 font-normal">
+                      {heading}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((row) => (
+                  <TradeRow key={row.newsId} row={row} />
                 ))}
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((row) => (
-                <TradeRow key={row.newsId} row={row} />
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </tbody>
+            </table>
+          </div>
+        </>
       )}
     </section>
   );
