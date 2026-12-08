@@ -2,6 +2,7 @@ import { z } from "zod";
 import { solanaAddress } from "@/lib/address-list";
 import { newsArticleSchema } from "@/lib/angler/article";
 import { provenanceSchema } from "@/lib/provenance";
+import { priceScaledUiSchema } from "@/lib/solana/scaled-unit";
 import { backtestResultSchema } from "./result-schema";
 import { ruleSchema } from "./rule";
 import type { Rule } from "./types";
@@ -62,6 +63,8 @@ export const backtestResponseSchema = z.object({
     dex: z.string().nullable(),
     /** Set when no pool had a listed coin on the other side and the first one was taken. */
     notice: z.string().nullable(),
+    /** Set for a scaled UI amount token: the unit of the prices shown and the multiplier behind it. */
+    scaledUi: priceScaledUiSchema.optional(),
   }),
   news: z.object({
     /** The window the news was asked for. */

@@ -13,6 +13,14 @@ type PoolTableProps = {
   onSelect: (pool: PoolView) => void;
 };
 
+const UNIT_MARK = {
+  converted: "wallet units, converted",
+  already_wallet: "wallet units",
+  ambiguous: "unit not decided",
+  not_decided: "unit not decided",
+  changes_in_span: "unit not decided",
+} as const;
+
 const head = "px-2 py-1.5 text-left text-label font-medium text-app-faint";
 const cell = "px-2 py-2 text-body tabular-nums text-app-ink";
 
@@ -45,7 +53,12 @@ export function PoolTable({ pools, tokenAddress, selectedAddress, thinLiquidityU
                 <span className="block text-label text-app-muted sm:hidden">{pool.dex?.name ?? "Unknown"}</span>
               </td>
               <td className={`${cell} hidden text-app-muted sm:table-cell`}>{pool.dex?.name ?? "Unknown"}</td>
-              <td className={`${cell} text-right`}>{formatTokenPrice(tokenPriceUsd(pool, tokenAddress))}</td>
+              <td className={`${cell} text-right`}>
+                {formatTokenPrice(tokenPriceUsd(pool, tokenAddress))}
+                {pool.scaledUi && (
+                  <span className="block text-label text-app-faint">{UNIT_MARK[pool.scaledUi.unit]}</span>
+                )}
+              </td>
               <td className={`${cell} text-right`}>
                 {isThinPool(pool, thinLiquidityUsd) && (
                   <span className="mr-2">

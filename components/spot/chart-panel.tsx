@@ -11,6 +11,7 @@ import type { Provenance } from "@/lib/provenance";
 import { formatUtcMinute } from "@/lib/report/view/format-time";
 import type { CandlesAnswer, PoolsAnswer, PoolView } from "@/lib/spot/api";
 import { type ChartCandle, toChartCandles } from "@/lib/spot/chart-data";
+import { candlesInWalletUnits } from "@/lib/spot/scaled-pools";
 import { formatTokenPrice } from "@/lib/spot/format";
 import { SPOT_INTERVALS } from "@/lib/spot/intervals";
 import { isThinPool, tokenPriceUsd } from "@/lib/spot/pools";
@@ -73,8 +74,11 @@ export function ChartPanel({
   candles,
 }: ChartPanelProps) {
   const chartCandles = useMemo(
-    () => (candles.status === "ready" ? toChartCandles(candles.data.candles) : NO_CANDLES),
-    [candles],
+    () =>
+      candles.status === "ready"
+        ? toChartCandles(candlesInWalletUnits(candles.data.candles, pool?.scaledUi))
+        : NO_CANDLES,
+    [candles, pool?.scaledUi],
   );
   const intervalLabel = SPOT_INTERVALS.find((interval) => interval.timeframe === timeframe)?.label ?? timeframe;
   const blocking = blockingNote(pool, pools, candles, chartCandles.length);

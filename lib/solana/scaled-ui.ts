@@ -67,3 +67,11 @@ export function amountOfUnits(
   const ui = new Money(toUiAmount(raw, multiplier)).toDecimalPlaces(decimals, Money.ROUND_DOWN).toFixed();
   return { raw, ui, multiplier };
 }
+
+/** The extension as the browser gets it: the same fields as `ScaledUi`, parsed from JSON. */
+export const scaledUiViewSchema = z.object({
+  multiplier: z.string(),
+  newMultiplier: z.string(),
+  newMultiplierEffectiveTimestamp: z.number().int().nonnegative(),
+  readAt: z.string(),
+});

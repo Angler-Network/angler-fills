@@ -1,5 +1,6 @@
 import type { BacktestResponse } from "@/lib/headline/api";
 import { candleSpanText, newsSpanText } from "@/lib/headline/view/spans";
+import { priceUnitText } from "@/lib/solana/scaled-unit";
 import { formatUsd, formatUsdPrice, LIQUIDITY_USD_PLACES } from "@/lib/money";
 import { readStampText } from "@/lib/format-read-time";
 import { formatUtcSecond } from "@/lib/report/view/format-time";
@@ -30,6 +31,7 @@ export function BacktestSources({ response }: BacktestSourcesProps) {
           <dd className="break-all font-mono text-label text-app-faint">{pool.address}</dd>
           <dd className="text-label text-app-muted">{candleSpanText(candles, news.from)}</dd>
           {pool.notice !== null && <dd className="text-label text-app-down">{pool.notice}</dd>}
+          {pool.scaledUi && <dd className="text-label text-app-muted">{priceUnitText(pool.scaledUi, token.symbol)}</dd>}
         </div>
         <div>
           <dt className="text-app-ink">Pool liquidity, today&apos;s value</dt>

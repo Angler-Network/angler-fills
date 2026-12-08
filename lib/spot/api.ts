@@ -2,6 +2,7 @@ import { z } from "zod";
 import { solanaAddress } from "@/lib/address-list";
 import type { Candle, OhlcvTimeframe } from "@/lib/coingecko/ohlcv";
 import { provenanceSchema } from "@/lib/provenance";
+import { priceScaledUiSchema } from "@/lib/solana/scaled-unit";
 import { timeframeSchema } from "./intervals";
 
 /** The contract between the /api/spot routes and the hooks that call them. Imported on both sides. */
@@ -46,6 +47,8 @@ const poolViewSchema = z.object({
   reserveInUsd: z.string().nullable(),
   volumeH24Usd: z.string().nullable(),
   createdAt: z.string().nullable(),
+  /** Set by the pools route for a pool of a scaled token: what was decided about the unit of its price. */
+  scaledUi: priceScaledUiSchema.optional(),
 });
 
 export type PoolView = z.infer<typeof poolViewSchema>;

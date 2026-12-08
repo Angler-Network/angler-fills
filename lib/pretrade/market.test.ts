@@ -4,6 +4,9 @@ import { REPORT_SOL, REPORT_USDC, reportEnv } from "@/lib/test/report-env";
 import { sampleAddress } from "@/lib/test/solana-samples";
 import { readMainPool, readTradePrices } from "./market";
 
+// The mint reads of scaled tokens have their own tests: these count the calls to Coingecko.
+vi.mock("@/lib/spot/scaled-pricing", () => ({ readScaledPricing: async () => null }));
+
 // Bodies shaped like the documented Coingecko onchain responses (docs.coingecko.com).
 const TOKEN = sampleAddress(30);
 const UNKNOWN = sampleAddress(31);

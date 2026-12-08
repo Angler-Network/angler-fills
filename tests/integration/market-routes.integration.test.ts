@@ -15,6 +15,7 @@ import {
   installUpstreams,
   jsonResponse,
 } from "./support/fake-upstream";
+import { plainMintRpc } from "./support/fake-rpc";
 import { answerOf, getRequest, loadRoute } from "./support/routes";
 
 type Handler = (request: NextRequest) => Response | Promise<Response>;
@@ -136,7 +137,7 @@ beforeEach(() => {
 describe.each(ROUTES)("$name", (route) => {
   it("refuses bad input before it calls any upstream", async () => {
     useLiveEnv();
-    const { calls } = installUpstreams({ [HOSTS.coingecko]: FAILURES["answers 500"] });
+    const { calls } = installUpstreams({ [HOSTS.coingecko]: FAILURES["answers 500"], [HOSTS.solanaRpc]: plainMintRpc });
     const handler = await route.load();
     for (const query of route.badQueries) {
       const answer = await answerOf(await handler(getRequest(route.path, query)));
@@ -158,7 +159,10 @@ describe.each(ROUTES)("$name", (route) => {
 
   it("answers 404 with the text of what was not found when Coingecko answers 404", async () => {
     useLiveEnv();
-    installUpstreams({ [HOSTS.coingecko]: () => jsonResponse({ status: { error_message: "not found" } }, 404) });
+    installUpstreams({
+      [HOSTS.coingecko]: () => jsonResponse({ status: { error_message: "not found" } }, 404),
+      [HOSTS.solanaRpc]: plainMintRpc,
+    });
     const answer = await answerOf(await (await route.load())(getRequest(route.path, route.query)));
     expect({ status: answer.status, body: answer.body }).toEqual({
       status: 404,
@@ -170,7 +174,7 @@ describe.each(ROUTES)("$name", (route) => {
 
   it.each(failureCases)("answers a fixed text when Coingecko %s, without its path or its key", async (failure) => {
     useLiveEnv();
-    installUpstreams({ [HOSTS.coingecko]: FAILURES[failure] });
+    installUpstreams({ [HOSTS.coingecko]: FAILURES[failure], [HOSTS.solanaRpc]: plainMintRpc });
     const answer = await answerOf(await (await route.load())(getRequest(route.path, route.query)));
     const expected = route.failures[failure];
     expect({ status: answer.status, body: answer.body }).toEqual({
@@ -194,7 +198,10 @@ describe("the live path and the demo path", () => {
 
       vi.unstubAllEnvs();
       useLiveEnv();
-      const { calls } = installUpstreams({ [HOSTS.coingecko]: coingeckoFromFixtures(COINGECKO_BASE_PATH) });
+      const { calls } = installUpstreams({
+        [HOSTS.coingecko]: coingeckoFromFixtures(COINGECKO_BASE_PATH),
+        [HOSTS.solanaRpc]: plainMintRpc,
+      });
       const fromCoingecko = await answerOf(await (await route.load())(getRequest(route.path, route.query)));
 
       // The time of the read, and where it came from, differ between the two paths: they have their own test below.
@@ -202,8 +209,9 @@ describe("the live path and the demo path", () => {
       const same = (answer: { body: unknown }) => withoutTime(answer.body as Record<string, unknown>);
       expect(fromCoingecko.status).toBe(200);
       expect(same(fromCoingecko)).toEqual(same(fromFixtures));
-      expect(calls.length).toBeGreaterThan(0);
-      expect(calls.every((call) => call.headers.get("x-cg-pro-api-key") === FAKE_COINGECKO_KEY)).toBe(true);
+      const coingeckoCalls = calls.filter((call) => call.url.hostname === HOSTS.coingecko);
+      expect(coingeckoCalls.length).toBeGreaterThan(0);
+      expect(coingeckoCalls.every((call) => call.headers.get("x-cg-pro-api-key") === FAKE_COINGECKO_KEY)).toBe(true);
       expect(calls.some((call) => call.url.href.includes(FAKE_COINGECKO_KEY))).toBe(false);
     },
   );
@@ -222,7 +230,7 @@ describe("pretrade/prices", () => {
     useLiveEnv();
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date("2026-12-08T12:00:00.000Z"));
-    installUpstreams({ [HOSTS.coingecko]: coingeckoPrices });
+    installUpstreams({ [HOSTS.coingecko]: coingeckoPrices, [HOSTS.solanaRpc]: plainMintRpc });
     const { GET } = await loadRoute("pretrade/prices");
 
     const known = await answerOf(await GET(getRequest("/api/pretrade/prices", { inputMint: USDT, outputMint: JUP })));

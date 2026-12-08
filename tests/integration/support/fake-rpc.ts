@@ -24,3 +24,21 @@ export function simulation(
 ): RpcAnswer {
   return { result: { context: { slot: 1 }, value: { err, logs, ...measured } } };
 }
+
+/** The answer for a mint without the scaled UI extension: what most tokens are. */
+export const PLAIN_MINT_ANSWER: RpcAnswer = {
+  result: {
+    context: { slot: 1 },
+    value: {
+      lamports: 1,
+      owner: "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+      executable: false,
+      rentEpoch: 0,
+      space: 82,
+      data: { program: "spl-token", space: 82, parsed: { type: "mint", info: { decimals: 6 } } },
+    },
+  },
+};
+
+/** The RPC of a route that reads mints and nothing else. */
+export const plainMintRpc: UpstreamHandler = fakeRpc({ getAccountInfo: () => PLAIN_MINT_ANSWER });

@@ -101,6 +101,10 @@ To pin a release, use `sha-<short commit>` instead of `main`.
 | `GAUGE_DEMO_AGE_MINUTES`             | no                        | yes      | `15` (recorder only)                                                                 |
 | `GAUGE_FAILURE_CACHE_SECONDS`        | no                        | yes      | `30`                                                                                 |
 | `GAUGE_MAX_UNCACHED_PER_HOUR`        | no                        | yes      | `60` (at most 10000; uncached gauge reads, all clients together)                     |
+| `SCALED_UI_ANCHOR_USDC`              | no                        | yes      | `10` (USDC size of the Jupiter quote that anchors the unit of a scaled token price)  |
+| `SCALED_UI_UNIT_TOLERANCE_PERCENT`   | no                        | yes      | `20` (at most 99; a price is in a unit when within this share of the anchor)         |
+| `SCALED_UI_CACHE_SECONDS`            | no                        | yes      | `60` (how long the multiplier and the anchor of a mint are kept)                     |
+| `SCALED_UI_FAILURE_CACHE_SECONDS`    | no                        | yes      | `30` (how long a failed mint or quote read is kept)                                  |
 | `GAUGE_CACHE_MAX_ENTRIES`            | no                        | yes      | `200` (at most 2000)                                                                 |
 
 Notes:

@@ -20,8 +20,13 @@ import {
   installUpstreams,
   jsonResponse,
 } from "./support/fake-upstream";
+import { plainMintRpc } from "./support/fake-rpc";
 import { recordedCandles, recordedNews } from "./support/recorded";
 import { answerOf, getRequest, loadRoute } from "./support/routes";
+
+/** The live path also reads the mint of the token, as a scaled UI amount token would change its prices. */
+const installLive = (handlers: Parameters<typeof installUpstreams>[0]) =>
+  installUpstreams({ [HOSTS.solanaRpc]: plainMintRpc, ...handlers });
 
 const PATH = "/api/headline/backtest";
 const RULE = { token: JUP, minImportance: "70", sizeUsd: "1000", holdingMinutes: "60", maxCostBps: "50" };
@@ -168,7 +173,7 @@ describe("GET /api/headline/backtest", () => {
 
     it("enters at the first candle after the news was ingested and exits after the holding time", async () => {
       const times = pickNewsTimes();
-      installUpstreams({ [HOSTS.coingecko]: coingecko(), [HOSTS.angler]: angler([newsItem(times)]) });
+      installLive({ [HOSTS.coingecko]: coingecko(), [HOSTS.angler]: angler([newsItem(times)]) });
       const { status, body } = await backtest();
 
       expect(status).toBe(200);
@@ -204,7 +209,7 @@ describe("GET /api/headline/backtest", () => {
       const sentAt = await secondsBefore(50);
       const poolsSentAt = await secondsBefore(10);
       const fromFixtures = coingecko();
-      installUpstreams({
+      installLive({
         [HOSTS.coingecko]: async (call) => {
           const answer = await fromFixtures(call);
           const sent = call.url.pathname.endsWith(`/tokens/${JUP}/pools`) ? poolsSentAt : sentAt;
@@ -224,7 +229,7 @@ describe("GET /api/headline/backtest", () => {
 
     it("blocks the trade, and counts it in no total, when the expected cost is above the limit", async () => {
       const times = pickNewsTimes();
-      installUpstreams({ [HOSTS.coingecko]: coingecko(), [HOSTS.angler]: angler([newsItem(times)]) });
+      installLive({ [HOSTS.coingecko]: coingecko(), [HOSTS.angler]: angler([newsItem(times)]) });
       const { result } = backtestResponseSchema.parse((await backtest({ ...RULE, maxCostBps: "1" })).body);
       expect(result.trades[0]).toMatchObject({ status: "blocked_by_cost" });
       expect(result.totals).toMatchObject({ taken: 0, blockedByCost: 1, netPnlUsd: "0", costUsd: "0" });
@@ -232,7 +237,7 @@ describe("GET /api/headline/backtest", () => {
 
     it("runs on no news, and says why, when there is no Angler key", async () => {
       vi.stubEnv("ANGLER_API_KEY", "");
-      installUpstreams({ [HOSTS.coingecko]: coingecko() });
+      installLive({ [HOSTS.coingecko]: coingecko() });
       const { status, body } = await backtest();
       expect(status).toBe(200);
       expect(body).toMatchObject({
@@ -248,6 +253,7 @@ describe("GET /api/headline/backtest", () => {
       const handlers = (failing: UpstreamHandler) => ({
         [HOSTS.coingecko]: other === "coingecko" ? coingecko() : failing,
         [HOSTS.angler]: other === "angler" ? angler([]) : failing,
+        [HOSTS.solanaRpc]: plainMintRpc,
       });
 
       it.each(failureNames())("answers a fixed text when it %s, without its key", async (failure) => {
