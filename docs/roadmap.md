@@ -20,10 +20,10 @@ Deadline: 15 December 2026, 23:59 UTC. The demo path comes first; polish comes a
 
 - On the swap screen, show the expected cost of the trade from the pool's liquidity, and the user's own past cost on that token.
 
-## Phase 3b: Headline Orders (8 to 13 December, top priority)
+## Phase 3b: Headline Orders (8 to 13 December, top priority, in parallel with the end of phases 2 and 3)
 
 - Angler news client (server only, zod schemas), config `ANGLER_API_BASE_URL` and `ANGLER_API_KEY`, demo fixtures recorded by the script.
-- Rule model and backtest engine: news to entry candle (first candle after `ingested_at`), exit after the holding time, cost from the pre-trade cost model, totals. Pure functions with tests.
+- Rule model and backtest engine: news to entry candle (first candle after `ingested_at`), exit after the holding time, estimated cost (price impact on the pool's current liquidity, labeled as today's value, plus the network fee), totals. Pure functions with tests.
 - Backtest page: the rule form, every trade with its article and candles, the totals, Coingecko and Angler attribution.
 - Arm and guard: a rule armed in the browser polls new news through a server route; a match prepares the Jupiter quote, runs the cost and thin-liquidity guard, and asks the wallet to sign, or shows why it is blocked.
 
