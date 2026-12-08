@@ -1,0 +1,93 @@
+import { describe, expect, it } from "vitest";
+import type { PoolView } from "./api";
+import { searchTokens } from "./search-tokens";
+
+const SOL = "So11111111111111111111111111111111111111112";
+const USDC = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
+const BONK = "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263";
+const FAKE = "FakeBonk11111111111111111111111111111111111";
+const QUOTES = new Set([SOL, USDC]);
+
+const token = (address: string, symbol: string, listed = true) => ({
+  address,
+  symbol,
+  name: symbol,
+  ...(listed ? { coingeckoCoinId: symbol.toLowerCase() } : {}),
+});
+function pool(
+  address: string,
+  base: PoolView["baseToken"],
+  quote: PoolView["baseToken"],
+  reserve: string,
+  basePrice: string,
+): PoolView {
+  return {
+    address,
+    name: `${base.symbol} / ${quote.symbol}`,
+    baseToken: base,
+    quoteToken: quote,
+    baseTokenPriceUsd: basePrice,
+    quoteTokenPriceUsd: "1",
+    reserveInUsd: reserve,
+    volumeH24Usd: null,
+    createdAt: null,
+  };
+}
+
+describe("searchTokens", () => {
+  it("makes one entry per token, priced in its most liquid pool, most liquid first", () => {
+    const pools = [
+      pool("p1", token(BONK, "Bonk"), token(SOL, "SOL"), "1000", "0.00002"),
+      pool("p2", token(BONK, "Bonk"), token(USDC, "USDC"), "9000", "0.00003"),
+      pool("p3", token(FAKE, "Bonk", false), token(SOL, "SOL"), "50", "7"),
+    ];
+    expect(searchTokens(pools, "bonk", QUOTES)).toEqual([
+      {
+        address: BONK,
+        symbol: "Bonk",
+        name: "Bonk",
+        priceUsd: "0.00003",
+        liquidityUsd: "9000",
+        listed: true,
+        pools: 2,
+      },
+      { address: FAKE, symbol: "Bonk", name: "Bonk", priceUsd: "7", liquidityUsd: "50", listed: false, pools: 1 },
+    ]);
+  });
+
+  it("takes the side that is no quote asset, whichever side it is on", () => {
+    const flipped = pool("p1", token(SOL, "SOL"), token(BONK, "Bonk"), "1000", "150");
+    const [found] = searchTokens([flipped], "bonk", QUOTES);
+    expect(found).toMatchObject({ address: BONK, priceUsd: "1" });
+  });
+
+  it("takes the side that matches the text when both or neither side is a quote asset", () => {
+    const both = pool("p1", token(USDC, "USDC"), token(SOL, "SOL"), "1000", "1");
+    expect(searchTokens([both], "sol", QUOTES)[0]?.address).toBe(SOL);
+    const neither = pool("p2", token(BONK, "Bonk"), token(FAKE, "Fake"), "10", "1");
+    expect(searchTokens([neither], "fake", QUOTES)[0]?.address).toBe(FAKE);
+  });
+
+  it("lists the quote asset itself when the text names it and not the token it is paired with", () => {
+    const withUsdc = pool("p1", token(BONK, "Bonk"), token(USDC, "USDC"), "9000", "0.00003");
+    const withSol = pool("p2", token(FAKE, "Fake"), token(SOL, "SOL"), "100", "1");
+    expect(searchTokens([withUsdc], "usdc", QUOTES).map((found) => found.address)).toEqual([USDC]);
+    expect(searchTokens([withSol], "sol", QUOTES).map((found) => found.address)).toEqual([SOL]);
+    // The text names the paired token, or both sides: the token is the answer.
+    expect(searchTokens([withUsdc], "bonk", QUOTES).map((found) => found.address)).toEqual([BONK]);
+    expect(
+      searchTokens([pool("p3", token(BONK, "Bonk"), token(USDC, "Bonk USDC"), "1", "1")], "bonk", QUOTES)[0]?.address,
+    ).toBe(BONK);
+  });
+
+  it("puts a listed token before a look-alike with a bigger reserve", () => {
+    const pools = [
+      pool("p1", token(FAKE, "Bonk", false), token(SOL, "SOL"), "99999999", "7"),
+      pool("p2", token(BONK, "Bonk"), token(SOL, "SOL"), "1000", "0.00002"),
+    ];
+    expect(searchTokens(pools, "bonk", QUOTES).map((found) => [found.address, found.listed])).toEqual([
+      [BONK, true],
+      [FAKE, false],
+    ]);
+  });
+});

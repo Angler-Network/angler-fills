@@ -1,5 +1,5 @@
 import { HeadlineScreen } from "@/components/headline/headline-screen";
-import type { TokenOption } from "@/components/headline/rule-form";
+import type { TokenOption } from "@/components/headline/token-picker";
 import { readManifest } from "@/lib/coingecko/manifest";
 import { getConfig } from "@/lib/config";
 import { isMintAddress } from "@/lib/solana/mint";
@@ -29,6 +29,7 @@ export default async function HeadlinePage({ searchParams }: HeadlinePageProps) 
     <HeadlineScreen
       tokens={await recordedTokens()}
       demoMode={config.demoMode}
+      quoteAssets={config.quoteAssetAddresses}
       pollSeconds={config.headline.pollSeconds}
       quoteMaxAgeSeconds={config.swap.quoteMaxAgeSeconds}
       initial={{
