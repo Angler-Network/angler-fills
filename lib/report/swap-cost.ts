@@ -1,6 +1,7 @@
 import type Decimal from "decimal.js";
 import { parseDecimal, parsePositiveDecimal, ratioToBps, toDecimalString } from "../money";
 import { marketPrice, type MarketPrice } from "./market-price";
+import { flagThinLiquidity, type ThinLiquidity } from "./thin-liquidity";
 import type { Swap, SwapMarketData } from "./types";
 
 export const LAMPORTS_PER_SOL = 1_000_000_000;
@@ -17,13 +18,7 @@ export type NetworkFee =
   | { status: "counted_on_another_swap"; lamports: string }
   | { status: "unavailable"; reason: "unknown_lamports" };
 
-export type ThinLiquidity = {
-  /** Null when the pool liquidity is unknown or zero: the share cannot be computed. */
-  flagged: boolean | null;
-  tradeShare: string | null;
-  poolLiquidityUsd: string | null;
-  threshold: string;
-};
+export type { ThinLiquidity };
 
 export type PricedSwap = {
   status: "priced";
@@ -80,20 +75,6 @@ function priceNetworkFee(swap: Swap, market: SwapMarketData, params: SwapCostPar
   }
   const usd = parseDecimal(swap.networkFeeLamports).div(LAMPORTS_PER_SOL).times(parseDecimal(solBenchmark.price));
   return { status: "priced", lamports: swap.networkFeeLamports, solBenchmark, usd: toDecimalString(usd) };
-}
-
-function flagThinLiquidity(valueIn: Decimal, poolLiquidityUsd: string | null, threshold: string): ThinLiquidity {
-  const liquidity = poolLiquidityUsd === null ? null : parseDecimal(poolLiquidityUsd);
-  if (liquidity === null || !liquidity.gt(0)) {
-    return { flagged: null, tradeShare: null, poolLiquidityUsd, threshold };
-  }
-  return {
-    // value_in / liquidity >= threshold, compared as value_in >= threshold x liquidity so the boundary is exact.
-    flagged: valueIn.gte(parseDecimal(threshold).times(liquidity)),
-    tradeShare: toDecimalString(valueIn.div(liquidity)),
-    poolLiquidityUsd,
-    threshold,
-  };
 }
 
 /**

@@ -2,6 +2,7 @@ import { routeLabels, type JupiterQuote } from "@/lib/jupiter/schema";
 import { fractionToPercent, fromBaseUnits } from "@/lib/base-units";
 import type { SwapToken } from "@/lib/solana/tokens";
 import { bpsToPercent } from "@/lib/swap/slippage";
+import { Row } from "./row";
 
 type QuoteDetailsProps = {
   quote: JupiterQuote;
@@ -9,15 +10,6 @@ type QuoteDetailsProps = {
   /** True when the user left Max slippage on Auto. */
   auto: boolean;
 };
-
-function Row({ label, children }: { label: string; children: string }) {
-  return (
-    <div className="flex items-center justify-between gap-2 text-label">
-      <span className="text-app-muted">{label}</span>
-      <span className="truncate text-right tabular-nums text-app-ink">{children}</span>
-    </div>
-  );
-}
 
 export function QuoteDetails({ quote, buyToken, auto }: QuoteDetailsProps) {
   const route = routeLabels(quote);
