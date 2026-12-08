@@ -230,3 +230,26 @@ test("the search is a combobox: arrow keys move the highlight, Enter opens the h
   await search.press("Enter");
   await expect(page).toHaveURL(new RegExp(`token=${mint}`));
 });
+
+test("while the candles load the chart says so, and a screen reader is not told there is no data", async ({ page }) => {
+  let release: () => void = () => undefined;
+  const gate = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route("**/api/spot/candles?**", async (route) => {
+    await gate;
+    await route.continue();
+  });
+  await page.goto("/");
+
+  await expect(page.getByText("Loading candles…")).toBeVisible();
+  // The widget's own summary reads "1h, candles: no data." until the candles arrive: the chart is hidden from a screen reader until then.
+  const chart = page.getByRole("group", { name: "Pool price candles" });
+  await expect(chart).toHaveCount(0);
+  await savePageScreenshot(page, "spot-loading-candles");
+
+  release();
+  await expectChartDrawn(page);
+  await expect(chart).toHaveCount(1);
+  await expect(page.getByText("Loading candles…")).toHaveCount(0);
+});

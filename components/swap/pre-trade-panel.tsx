@@ -9,6 +9,7 @@ import { GuardBadges } from "./guard-badges";
 import { GaugeSection } from "./gauge-section";
 import { LiquiditySection } from "./liquidity-section";
 import { OwnCostSection } from "./own-cost-section";
+import { PreTradeSkeleton } from "./pre-trade-skeleton";
 
 type PreTradePanelProps = {
   /** The quote the card would sign, or null while a new one loads or when there is none. */
@@ -40,7 +41,7 @@ export function PreTradePanel({
   // A kept quote of another token pair would be priced with the new pair's prices.
   const shown = candidate?.inputMint === sellToken.mint && candidate.outputMint === buyToken.mint ? candidate : null;
   const preTrade = usePreTrade({ quote: shown, sellToken, buyToken, wallet, quoteAssets, reportScope });
-  if (shown === null) return null;
+  if (shown === null) return quoteLoading ? <PreTradeSkeleton /> : null;
   return (
     <div
       className={`flex flex-col gap-3 rounded-inset border border-app-hairline p-2.5 ${quote === null ? "opacity-60" : ""}`}
