@@ -174,6 +174,23 @@ export function ohlcvBody(price: number | null, beforeTimestamp: number, limit: 
   return { data: { id: "ohlcv", type: "ohlcv_request_response", attributes: { ohlcv_list: list } } };
 }
 
-export function rpcTransactionBody(fee: number | null) {
-  return { jsonrpc: "2.0", id: 1, result: fee === null ? null : { slot: 1, blockTime: 1, meta: { fee } } };
+type RpcTokenBalance = { owner: string; mint: string; amount: string; decimals: number };
+
+const rpcBalance = ({ owner, mint, amount, decimals }: RpcTokenBalance) => ({
+  accountIndex: 1,
+  owner,
+  mint,
+  uiTokenAmount: { amount, decimals },
+});
+
+export function rpcTransactionBody(
+  fee: number | null,
+  balances: { before: RpcTokenBalance[]; after: RpcTokenBalance[] } = { before: [], after: [] },
+) {
+  const meta = {
+    fee,
+    preTokenBalances: balances.before.map(rpcBalance),
+    postTokenBalances: balances.after.map(rpcBalance),
+  };
+  return { jsonrpc: "2.0", id: 1, result: fee === null ? null : { slot: 1, blockTime: 1, meta } };
 }

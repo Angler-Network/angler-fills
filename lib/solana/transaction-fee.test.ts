@@ -34,7 +34,11 @@ describe("readNetworkFee", () => {
   it("asks the RPC for a version 1 transaction and returns meta.fee as text", async () => {
     const signature = nextSignature();
     rpcAnswers(withFee(5000));
-    await expect(readNetworkFee(signature, live)).resolves.toEqual({ status: "read", lamports: "5000" });
+    await expect(readNetworkFee(signature, live)).resolves.toEqual({
+      status: "read",
+      lamports: "5000",
+      tokenChanges: [],
+    });
     const [url, init] = vi.mocked(fetch).mock.calls[0] ?? [];
     expect(String(url)).toBe(live.solanaRpcUrl);
     expect(JSON.parse(String(init?.body))).toMatchObject({
@@ -43,9 +47,58 @@ describe("readNetworkFee", () => {
     });
   });
 
+  it("reads what the transaction changed in each owner's token balances, in base units", async () => {
+    const held = (owner: string, mint: string, amount: string) => ({ owner, mint, amount, decimals: 6 });
+    rpcAnswers(
+      () =>
+        new Response(
+          JSON.stringify(
+            rpcTransactionBody(5000, {
+              before: [held("W", "STOCK", "40000"), held("W", "USDC", "5000000"), held("POOL", "STOCK", "900")],
+              after: [held("W", "STOCK", "24227"), held("W", "USDC", "16192513"), held("POOL", "STOCK", "16673")],
+            }),
+          ),
+        ),
+    );
+    const read = await readNetworkFee(nextSignature(), live);
+    expect(read).toMatchObject({ status: "read", lamports: "5000" });
+    expect(read.status === "read" ? read.tokenChanges : []).toEqual(
+      expect.arrayContaining([
+        { owner: "W", mint: "STOCK", units: -15_773n, decimals: 6 },
+        { owner: "W", mint: "USDC", units: 11_192_513n, decimals: 6 },
+        { owner: "POOL", mint: "STOCK", units: 15_773n, decimals: 6 },
+      ]),
+    );
+  });
+
+  it("keeps the fee when a token balance entry is malformed, and reads no token changes", async () => {
+    const body = rpcTransactionBody(5000);
+    rpcAnswers(
+      () =>
+        new Response(
+          JSON.stringify({
+            ...body,
+            result: {
+              ...body.result,
+              meta: { fee: 5000, postTokenBalances: [{ mint: "STOCK", uiTokenAmount: { amount: "-1" } }] },
+            },
+          }),
+        ),
+    );
+    await expect(readNetworkFee(nextSignature(), live)).resolves.toEqual({
+      status: "read",
+      lamports: "5000",
+      tokenChanges: [],
+    });
+  });
+
   it("retries a rate limit with a pause and returns the fee once the RPC answers", async () => {
     rpcAnswers(rateLimited, rateLimited, withFee(5000));
-    await expect(readNetworkFee(nextSignature(), live)).resolves.toEqual({ status: "read", lamports: "5000" });
+    await expect(readNetworkFee(nextSignature(), live)).resolves.toEqual({
+      status: "read",
+      lamports: "5000",
+      tokenChanges: [],
+    });
     expect(fetch).toHaveBeenCalledTimes(3);
   });
 
@@ -119,7 +172,11 @@ describe("readNetworkFee", () => {
     expect(budget.exhausted).toBe(true);
     vi.mocked(fetch).mockClear();
     await expect(readNetworkFee(nextSignature(), live, { budget })).resolves.toEqual({ status: "rpc_limited" });
-    await expect(readNetworkFee(kept, live, { budget })).resolves.toEqual({ status: "read", lamports: "7000" });
+    await expect(readNetworkFee(kept, live, { budget })).resolves.toEqual({
+      status: "read",
+      lamports: "7000",
+      tokenChanges: [],
+    });
     expect(fetch).not.toHaveBeenCalled();
   });
 
@@ -127,8 +184,16 @@ describe("readNetworkFee", () => {
     const signature = nextSignature();
     rpcAnswers(rateLimited, rateLimited, rateLimited, withFee(7000));
     await expect(readNetworkFee(signature, live)).resolves.toEqual({ status: "rpc_limited" });
-    await expect(readNetworkFee(signature, live)).resolves.toEqual({ status: "read", lamports: "7000" });
-    await expect(readNetworkFee(signature, live)).resolves.toEqual({ status: "read", lamports: "7000" });
+    await expect(readNetworkFee(signature, live)).resolves.toEqual({
+      status: "read",
+      lamports: "7000",
+      tokenChanges: [],
+    });
+    await expect(readNetworkFee(signature, live)).resolves.toEqual({
+      status: "read",
+      lamports: "7000",
+      tokenChanges: [],
+    });
     expect(fetch).toHaveBeenCalledTimes(4);
   });
 
@@ -141,6 +206,7 @@ describe("readNetworkFee", () => {
       await expect(readNetworkFee(signature, demo, { fixturesDir: dir })).resolves.toEqual({
         status: "read",
         lamports: "7000",
+        tokenChanges: [],
       });
       await expect(readNetworkFee(nextSignature(), demo, { fixturesDir: dir })).resolves.toEqual({
         status: "not_read",

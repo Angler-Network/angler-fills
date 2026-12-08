@@ -6,7 +6,7 @@ import { SWAP_TIMESTAMP, walletTrade } from "./test-fixtures";
 describe("toSwap", () => {
   it("sells the from token and buys the to token, with the amounts as Coingecko sent them", () => {
     const trade = walletTrade({ fromTokenAmount: "100.250", toTokenAmount: "0.000049" });
-    expect(toSwap(trade, { status: "read", lamports: "5000" })).toEqual({
+    expect(toSwap(trade, { status: "read", lamports: "5000", tokenChanges: [] })).toEqual({
       txSignature: sampleSignature(1),
       poolAddress: sampleAddress(10),
       dex: "orca",

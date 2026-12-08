@@ -137,7 +137,9 @@ export function SwapCard({ buyToken, sellTokens, demoMode, quoteMaxAgeSeconds, q
         </p>
       )}
       {expired && <p className="text-label text-app-muted">This quote expired. Get a new one before you swap.</p>}
-      {quote && <QuoteDetails quote={quote} buyToken={buyToken} auto={slippageBps === null} />}
+      {quote && quoteState.status === "ready" && (
+        <QuoteDetails quote={quote} buyToken={buyToken} auto={slippageBps === null} at={quoteState.fetchedAt} />
+      )}
       <PreTradePanel
         quote={quote}
         quoteLoading={amount !== null && quoteState.status === "loading"}

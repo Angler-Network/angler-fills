@@ -1,5 +1,5 @@
 import "server-only";
-import { getMintDecimals, NotAMintError } from "./mint";
+import { getMintInfo, NotAMintError } from "./mint";
 import { shortAddress, type SwapToken } from "./tokens";
 
 export type BuyTokenResult =
@@ -10,7 +10,11 @@ export async function resolveBuyToken(mint: string, sellTokens: readonly SwapTok
   const known = sellTokens.find((token) => token.mint === mint);
   if (known) return { status: "ready", token: known };
   try {
-    return { status: "ready", token: { mint, symbol: shortAddress(mint), decimals: await getMintDecimals(mint) } };
+    const { decimals, scaledUi } = await getMintInfo(mint);
+    return {
+      status: "ready",
+      token: { mint, symbol: shortAddress(mint), decimals, ...(scaledUi ? { scaledUi } : {}) },
+    };
   } catch (error) {
     return error instanceof NotAMintError ? { status: "not-a-mint" } : { status: "unavailable" };
   }

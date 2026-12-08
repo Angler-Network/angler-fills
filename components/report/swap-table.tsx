@@ -51,8 +51,8 @@ export function SwapTable({ rows, mostExpensive }: SwapTableProps) {
                     className={`border-t border-app-hairline align-top ${row === mostExpensive ? "bg-app-selected" : ""}`}
                   >
                     <TransactionCell swap={row.swap} mostExpensive={row === mostExpensive} />
-                    <AmountCell side={row.swap.sold} />
-                    <AmountCell side={row.swap.bought} />
+                    <AmountCell side={row.swap.sold} scaledUi={row.swap.scaledUi} />
+                    <AmountCell side={row.swap.bought} scaledUi={row.swap.scaledUi} />
                     {row.status === "priced" || row.status === "unreliable_market_price" ? (
                       <PricedCells row={row} />
                     ) : (
