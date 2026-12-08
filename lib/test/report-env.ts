@@ -1,5 +1,6 @@
 import { gaugeEnv } from "./gauge-env";
 import { scaledUiEnv } from "./scaled-ui-env";
+import { spotEnv } from "./spot-env";
 import { swapEnv } from "./swap-env";
 import { rateLimitEnv } from "./rate-limit-env";
 
@@ -53,6 +54,7 @@ export const reportEnv = {
   LATENCY_NEWS_MAX_CALLS: "12",
   ...gaugeEnv,
   ...scaledUiEnv,
+  ...spotEnv,
   ...swapEnv,
   ...rateLimitEnv,
 };

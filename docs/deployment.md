@@ -108,6 +108,9 @@ To pin a release, use `sha-<short commit>` instead of `main`.
 | `SCALED_UI_UNIT_TOLERANCE_PERCENT`   | no                        | yes      | `20` (at most 99; a price is in a unit when within this share of the anchor)              |
 | `SCALED_UI_CACHE_SECONDS`            | no                        | yes      | `60` (how long the multiplier and the anchor of a mint are kept)                          |
 | `SCALED_UI_FAILURE_CACHE_SECONDS`    | no                        | yes      | `30` (how long a failed mint or quote read is kept)                                       |
+| `CANDLE_STALE_MINUTES_1M`            | no                        | yes      | `15` (the chart is badged "Stale" past this age of the newest 1m candle at the read)      |
+| `CANDLE_STALE_MINUTES_1H`            | no                        | yes      | `180` (the same for 1h candles)                                                           |
+| `CANDLE_STALE_MINUTES_1D`            | no                        | yes      | `2880` (the same for 1D candles)                                                          |
 | `GAUGE_CACHE_MAX_ENTRIES`            | no                        | yes      | `200` (at most 2000)                                                                      |
 
 Notes:

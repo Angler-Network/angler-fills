@@ -77,6 +77,11 @@ export const candleListSchema = z.array(
 ) satisfies z.ZodType<Candle[]>;
 
 /** What the candles route answers. */
-export const candlesResponseSchema = z.object({ provenance: provenanceSchema, candles: candleListSchema });
+export const candlesResponseSchema = z.object({
+  provenance: provenanceSchema,
+  /** The chart is stale when its newest candle is older than this many seconds at the time of the read. */
+  staleAfterSeconds: z.number().int().positive(),
+  candles: candleListSchema,
+});
 
 export type CandlesAnswer = z.infer<typeof candlesResponseSchema>;
