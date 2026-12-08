@@ -2,6 +2,11 @@ import type { BacktestResponse } from "@/lib/headline/api";
 
 type NewsCount = { label: string; value: number; hint: string };
 
+/** How many of the items Angler returned count for the token, and the rule that decides it, as the page states it. */
+export function linkRuleText(news: BacktestResponse["news"], symbol: string): string {
+  return `${news.fetched} items for the ticker ${symbol}, ${news.named} that name the coin, ${news.matched} linked to it: only items whose coin Angler scored at ${news.minCoinConfidence} or more count, which leaves out a namesake or a passing mention.`;
+}
+
 /**
  * The news counters of the totals, from the items that name the coin down to the ones the rule could trade. The first
  * is every item about the coin in the window, so the totals agree with the sources block and the message above them.

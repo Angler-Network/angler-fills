@@ -1,4 +1,4 @@
-import type { z } from "zod";
+import { z } from "zod";
 import { positiveInt, positiveIntMax, wholeNumber } from "@/lib/env-parsers";
 import { ruleSchema } from "./rule";
 import { IMPORTANCE_MAX, IMPORTANCE_MIN } from "./types";
@@ -20,6 +20,7 @@ export const headlineEnvShape = {
   HEADLINE_POLL_SECONDS: wholeNumber.min(MIN_HEADLINE_POLL_SECONDS).max(MAX_HEADLINE_POLL_SECONDS),
   HEADLINE_POLL_LOOKBACK_MINUTES: positiveIntMax(MAX_HEADLINE_POLL_LOOKBACK_MINUTES),
   HEADLINE_CACHE_MAX_TOKENS: positiveIntMax(MAX_HEADLINE_CACHE_TOKENS),
+  HEADLINE_MIN_COIN_CONFIDENCE: z.coerce.number().gt(0).max(1),
 };
 
 export type HeadlineSettings = {
@@ -36,6 +37,12 @@ export type HeadlineSettings = {
   pollLookbackMinutes: number;
   /** Tokens whose pool, coin and guard inputs the arm routes keep in memory, for `COINGECKO_CACHE_SECONDS`. The token is the caller's. */
   cacheMaxTokens: number;
+  /**
+   * An article counts for a token only when Angler scored its coin entity at this or more (0 to 1). Angler gives no
+   * Coingecko id, only a ticker, and scores a plain name or ticker hit a flat 0.9: a railway stock or a horoscope named
+   * Jupiter gets that. A number, not text: the page states it.
+   */
+  minCoinConfidence: number;
 };
 
 export function headlineSettings(e: z.output<z.ZodObject<typeof headlineEnvShape>>): HeadlineSettings {
@@ -50,5 +57,6 @@ export function headlineSettings(e: z.output<z.ZodObject<typeof headlineEnvShape
     pollSeconds: e.HEADLINE_POLL_SECONDS,
     pollLookbackMinutes: e.HEADLINE_POLL_LOOKBACK_MINUTES,
     cacheMaxTokens: e.HEADLINE_CACHE_MAX_TOKENS,
+    minCoinConfidence: e.HEADLINE_MIN_COIN_CONFIDENCE,
   };
 }

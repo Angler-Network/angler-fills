@@ -19,6 +19,8 @@ function response(parts: {
     news: {
       unavailable: null,
       fetched: 16,
+      named: 16,
+      minCoinConfidence: 0.91,
       matched: 16,
       beforeCandles: 0,
       highestImportance: parts.highestImportance ?? null,
@@ -52,8 +54,15 @@ describe("emptyNotices", () => {
     },
     {
       name: "says there is no news",
-      given: response({ news: { fetched: 0, matched: 0 }, newsItems: 0 }),
+      given: response({ news: { fetched: 0, named: 0, matched: 0 }, newsItems: 0 }),
       expected: ["Angler has no news about JUP in the window."],
+    },
+    {
+      name: "says when the items name the coin but Angler scored it too low",
+      given: response({ news: { named: 9, matched: 0 }, newsItems: 0 }),
+      expected: [
+        "Angler returned 16 items for the ticker JUP, and 9 name Jupiter, but Angler scored its coin below 0.91 in all of them: they are namesakes or passing mentions, so they are left out.",
+      ],
     },
     {
       name: "says all news came before the candles",

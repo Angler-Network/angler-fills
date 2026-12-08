@@ -110,6 +110,8 @@ export async function buildBacktest(
       coveredFrom: news.coveredFrom,
       truncated: news.truncated,
       fetched: news.fetched,
+      named: news.named,
+      minCoinConfidence: config.headline.minCoinConfidence,
       matched: news.items.length,
       beforeCandles: before,
       unavailable: news.unavailable,

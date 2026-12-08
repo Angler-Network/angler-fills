@@ -8,10 +8,12 @@ import type { AppConfig } from "@/lib/config";
 import type { HeadlineWindow } from "./window";
 
 export type HeadlineNews = {
-  /** Only the items about this token, by the name check. */
+  /** Only the items linked to this token: the name check and Angler's score of the coin (`HEADLINE_MIN_COIN_CONFIDENCE`). */
   items: NewsItem[];
   /** Items Angler returned for the symbol, before the name check. */
   fetched: number;
+  /** Items that pass the name check, linked or not. */
+  named: number;
   coveredFrom: string;
   truncated: boolean;
   /** Why there is no news to read. A backtest then runs on no news and says so. */
@@ -26,7 +28,7 @@ export type NewsToken = {
 };
 
 function none(window: HeadlineWindow, unavailable: string): HeadlineNews {
-  return { items: [], fetched: 0, coveredFrom: window.from.toISOString(), truncated: false, unavailable };
+  return { items: [], fetched: 0, named: 0, coveredFrom: window.from.toISOString(), truncated: false, unavailable };
 }
 
 export function missingCoin(coinId: string | undefined): string {
@@ -43,13 +45,19 @@ function unreadable(error: AnglerError): string | null {
 
 /**
  * Kept only when an item names the token's listed coin (`newsForToken`: the symbol alone also matches another coin with
- * the same ticker). The network's native mint is the one exception and matches on the symbol (`newsForSymbol`), because
- * its coin is "Wrapped SOL" at Coingecko and "Solana" at Angler.
+ * the same ticker) and Angler scored that coin at `minConfidence` or more. The network's native mint is the one exception
+ * and matches on the symbol (`newsForSymbol`), because its coin is "Wrapped SOL" at Coingecko and "Solana" at Angler.
  */
-export function newsOfToken(items: NewsItem[], token: NewsToken, coin: Coin | null, config: AppConfig): NewsItem[] {
+export function newsOfToken(
+  items: NewsItem[],
+  token: NewsToken,
+  coin: Coin | null,
+  config: AppConfig,
+  minConfidence = config.headline.minCoinConfidence,
+): NewsItem[] {
   return token.address === config.solMint || coin === null
-    ? newsForSymbol(items, token.symbol)
-    : newsForToken(items, { symbol: token.symbol, name: coin.name });
+    ? newsForSymbol(items, token.symbol, minConfidence)
+    : newsForToken(items, { symbol: token.symbol, name: coin.name }, minConfidence);
 }
 
 /** The news of one token over the window, the pages the recorder reads (`NEWS_MAX_PAGES`), by `newsOfToken`. */
@@ -68,6 +76,7 @@ export async function readHeadlineNews(
     return {
       items: newsOfToken(news.items, token, coin, config),
       fetched: news.items.length,
+      named: newsOfToken(news.items, token, coin, config, 0).length,
       coveredFrom: news.coveredFrom,
       truncated: news.truncated,
       unavailable: null,
