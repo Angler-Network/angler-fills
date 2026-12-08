@@ -58,6 +58,16 @@ To pin a release, use `sha-<short commit>` instead of `main`.
 | `HEADLINE_DEFAULT_MAX_COST_BPS`    | no                        | yes      | `50`                                                  |
 | `COINGECKO_PUBLIC_API_BASE_URL`    | no                        | yes      | `https://api.coingecko.com/api/v3` (recorder only)    |
 | `LATENCY_MAX_LOOKBACK_HOURS`       | no                        | yes      | `24` (at most 720)                                    |
+| `GAUGE_HORIZON_MINUTES`            | no                        | yes      | `60` (at most 499)                                    |
+| `GAUGE_MIN_MOVE_BPS`               | no                        | yes      | `100`                                                 |
+| `GAUGE_IMPORTANCE_BAND`            | no                        | yes      | `10` (0 to 100)                                       |
+| `GAUGE_LIQUIDITY_BAND`             | no                        | yes      | `5` (a ratio above 1)                                 |
+| `GAUGE_MAX_TOKENS`                 | no                        | yes      | `8` (at most 20)                                      |
+| `GAUGE_MAX_ITEMS_PER_TOKEN`        | no                        | yes      | `30` (at most 200)                                    |
+| `GAUGE_MIN_SAMPLE`                 | no                        | yes      | `10`                                                  |
+| `GAUGE_CACHE_MINUTES`              | no                        | yes      | `10`                                                  |
+| `GAUGE_MAX_CANDLE_CALLS`           | no                        | yes      | `60` (at most 200)                                    |
+| `GAUGE_LOOKBACK_DAYS`              | no                        | yes      | `29` (at most 60)                                     |
 
 Notes:
 

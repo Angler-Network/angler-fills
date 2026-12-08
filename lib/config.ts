@@ -1,9 +1,10 @@
 import { isAddress } from "@solana/kit";
 import "server-only";
 import { z } from "zod";
-import { MAX_WINDOW_GAP_MINUTES } from "@/lib/coingecko/ohlcv";
+import { MAX_WINDOW_GAP_MINUTES, OHLCV_MAX_LIMIT } from "@/lib/coingecko/ohlcv";
 import { ruleSchema } from "@/lib/headline/rule";
 import { IMPORTANCE_MAX, IMPORTANCE_MIN } from "@/lib/headline/types";
+import { parseDecimal } from "@/lib/money";
 
 const booleanFromEnv = z
   .enum(["true", "false", ""])
@@ -37,6 +38,25 @@ const MAX_SOL_FEE_POOL_FALLBACKS = 5;
 /** Each page is one Pro call, and one anonymous backtest reads all of them. */
 const MAX_HEADLINE_CANDLE_PAGES = 6;
 const MAX_LATENCY_LOOKBACK_HOURS = 24 * 30;
+/** The gauge's candle window is the horizon plus the gap plus two candles, and one OHLCV call returns at most OHLCV_MAX_LIMIT. */
+const MAX_GAUGE_HORIZON_MINUTES = OHLCV_MAX_LIMIT - MAX_WINDOW_GAP_MINUTES - 2;
+const MAX_GAUGE_TOKENS = 20;
+const MAX_GAUGE_CANDLE_CALLS = 200;
+const MAX_GAUGE_ITEMS_PER_TOKEN = 200;
+/** Coingecko's minute candles reach back about two months (live check, 8 December 2026: 3 candles at 60 days, none at 75). */
+const MAX_GAUGE_LOOKBACK_DAYS = 60;
+const MAX_PERCENT = 100;
+
+/** A decimal string above `floor`, kept as text so the gauge compares it with decimal.js. */
+function decimalAbove(floor: number, label: string) {
+  return z.string().refine((value): boolean => {
+    try {
+      return parseDecimal(value).gt(floor);
+    } catch {
+      return false;
+    }
+  }, label);
+}
 
 export const envSchema = z.object({
   COINGECKO_API_KEY: optionalSecret,
@@ -75,6 +95,16 @@ export const envSchema = z.object({
   HEADLINE_DEFAULT_HOLDING_MINUTES: z.coerce.number().int().positive(),
   HEADLINE_DEFAULT_MAX_COST_BPS: ruleSchema.shape.maxCostBps,
   LATENCY_MAX_LOOKBACK_HOURS: z.coerce.number().int().positive().max(MAX_LATENCY_LOOKBACK_HOURS),
+  GAUGE_HORIZON_MINUTES: z.coerce.number().int().positive().max(MAX_GAUGE_HORIZON_MINUTES),
+  GAUGE_MIN_MOVE_BPS: decimalAbove(0, "a decimal above 0"),
+  GAUGE_IMPORTANCE_BAND: z.coerce.number().int().nonnegative().max(MAX_PERCENT),
+  GAUGE_LIQUIDITY_BAND: decimalAbove(1, "a decimal ratio above 1"),
+  GAUGE_MAX_TOKENS: z.coerce.number().int().positive().max(MAX_GAUGE_TOKENS),
+  GAUGE_MIN_SAMPLE: z.coerce.number().int().positive(),
+  GAUGE_CACHE_MINUTES: z.coerce.number().int().positive(),
+  GAUGE_MAX_CANDLE_CALLS: z.coerce.number().int().positive().max(MAX_GAUGE_CANDLE_CALLS),
+  GAUGE_MAX_ITEMS_PER_TOKEN: z.coerce.number().int().positive().max(MAX_GAUGE_ITEMS_PER_TOKEN),
+  GAUGE_LOOKBACK_DAYS: z.coerce.number().int().positive().max(MAX_GAUGE_LOOKBACK_DAYS),
 });
 
 export type AppConfig = {
@@ -133,6 +163,28 @@ export type AppConfig = {
     /** What the rule form starts with. */
     defaults: { minImportance: number; sizeUsd: string; holdingMinutes: number; maxCostBps: string };
   };
+  /** The "Am I late?" gauge on the swap card. */
+  gauge: {
+    /** The move of a past news item is its price change from publication to this many minutes later. */
+    horizonMinutes: number;
+    /** Decimal string. A past item that moved less than this many bps over the horizon has no move to be late for. */
+    minMoveBps: string;
+    /** A past item counts when its importance is within this many points of the newest item's. */
+    importanceBand: number;
+    /** Decimal ratio above 1. A token counts when its pool liquidity is within a factor of this of the card token's. */
+    liquidityBand: string;
+    /** Tokens one sample reads, the card token included. */
+    maxTokens: number;
+    /** Below this many past items the gauge says "not enough data". */
+    minSample: number;
+    /** How long a sample is kept. Coingecko terms: minutes, not days. */
+    cacheMinutes: number;
+    /** Minute-candle calls one sample may make. Items beyond it are not read. */
+    maxCandleCalls: number;
+    maxItemsPerToken: number;
+    /** Days of news one sample reads. */
+    lookbackDays: number;
+  };
 };
 
 export function parseConfig(env: Record<string, string | undefined>): AppConfig {
@@ -181,6 +233,18 @@ export function parseConfig(env: Record<string, string | undefined>): AppConfig 
         holdingMinutes: e.HEADLINE_DEFAULT_HOLDING_MINUTES,
         maxCostBps: e.HEADLINE_DEFAULT_MAX_COST_BPS,
       },
+    },
+    gauge: {
+      horizonMinutes: e.GAUGE_HORIZON_MINUTES,
+      minMoveBps: e.GAUGE_MIN_MOVE_BPS,
+      importanceBand: e.GAUGE_IMPORTANCE_BAND,
+      liquidityBand: e.GAUGE_LIQUIDITY_BAND,
+      maxTokens: e.GAUGE_MAX_TOKENS,
+      minSample: e.GAUGE_MIN_SAMPLE,
+      cacheMinutes: e.GAUGE_CACHE_MINUTES,
+      maxCandleCalls: e.GAUGE_MAX_CANDLE_CALLS,
+      maxItemsPerToken: e.GAUGE_MAX_ITEMS_PER_TOKEN,
+      lookbackDays: e.GAUGE_LOOKBACK_DAYS,
     },
   };
 }

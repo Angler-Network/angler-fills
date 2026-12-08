@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readEnvExample } from "@/lib/test/env-example";
+import { gaugeEnv } from "@/lib/test/gauge-env";
 import { envSchema, parseConfig } from "./config";
 
 const base = {
@@ -31,6 +32,7 @@ const base = {
   HEADLINE_DEFAULT_HOLDING_MINUTES: "60",
   HEADLINE_DEFAULT_MAX_COST_BPS: "50",
   LATENCY_MAX_LOOKBACK_HOURS: "24",
+  ...gaugeEnv,
 };
 
 describe("parseConfig", () => {
@@ -137,6 +139,37 @@ describe("report settings", () => {
     expect(() => parseConfig({ ...base, LATENCY_MAX_LOOKBACK_HOURS: "721" })).toThrowError(
       /LATENCY_MAX_LOOKBACK_HOURS/,
     );
+  });
+});
+
+describe("gauge settings", () => {
+  it("reads the settings as typed values", () => {
+    expect(parseConfig(base).gauge).toEqual({
+      horizonMinutes: 60,
+      minMoveBps: "100",
+      importanceBand: 10,
+      liquidityBand: "5",
+      maxTokens: 8,
+      minSample: 10,
+      cacheMinutes: 10,
+      maxCandleCalls: 60,
+      maxItemsPerToken: 30,
+      lookbackDays: 29,
+    });
+  });
+
+  it("keeps the candle window inside one OHLCV call", () => {
+    expect(parseConfig({ ...base, GAUGE_HORIZON_MINUTES: "499" }).gauge.horizonMinutes).toBe(499);
+    expect(() => parseConfig({ ...base, GAUGE_HORIZON_MINUTES: "500" })).toThrowError(/GAUGE_HORIZON_MINUTES/);
+  });
+
+  it("needs a band that can hold a token, and bounds the calls", () => {
+    expect(() => parseConfig({ ...base, GAUGE_LIQUIDITY_BAND: "1" })).toThrowError(/GAUGE_LIQUIDITY_BAND/);
+    expect(() => parseConfig({ ...base, GAUGE_LIQUIDITY_BAND: "abc" })).toThrowError(/GAUGE_LIQUIDITY_BAND/);
+    expect(() => parseConfig({ ...base, GAUGE_MIN_MOVE_BPS: "0" })).toThrowError(/GAUGE_MIN_MOVE_BPS/);
+    expect(() => parseConfig({ ...base, GAUGE_IMPORTANCE_BAND: "101" })).toThrowError(/GAUGE_IMPORTANCE_BAND/);
+    expect(() => parseConfig({ ...base, GAUGE_MAX_CANDLE_CALLS: "201" })).toThrowError(/GAUGE_MAX_CANDLE_CALLS/);
+    expect(() => parseConfig({ ...base, GAUGE_LOOKBACK_DAYS: "61" })).toThrowError(/GAUGE_LOOKBACK_DAYS/);
   });
 });
 

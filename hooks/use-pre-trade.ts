@@ -2,12 +2,14 @@
 
 import type { JupiterQuote } from "@/lib/jupiter/schema";
 import { Money } from "@/lib/money";
+import type { Gauge } from "@/lib/gauge/api";
 import type { MainPool, TradePrices } from "@/lib/pretrade/api";
 import { computeExpectedCost, type ExpectedCost } from "@/lib/pretrade/expected-cost";
 import type { OwnTokenCost } from "@/lib/pretrade/own-cost";
 import { flagThinLiquidity, type ThinLiquidity } from "@/lib/report/thin-liquidity";
 import type { SwapToken } from "@/lib/solana/tokens";
 import type { QueryState } from "./use-api-query";
+import { useGauge } from "./use-gauge";
 import { useMainPool } from "./use-main-pool";
 import { useOwnTokenCost } from "./use-own-token-cost";
 import { useTradePrices } from "./use-trade-prices";
@@ -20,6 +22,8 @@ export type PreTrade = {
   /** Null until the cost is priced and the pool is read. `flagged: null` means the pool has no known liquidity. */
   liquidity: ThinLiquidity | null;
   own: OwnTokenCost | null;
+  /** Idle for a quote asset: news on a stablecoin or SOL says nothing about being late. */
+  gauge: QueryState<Gauge>;
 };
 
 type PreTradeArgs = {
@@ -32,12 +36,14 @@ type PreTradeArgs = {
   quoteAssets: readonly string[];
 };
 
-/** The three sources behind the pre-trade panel, and the numbers computed from them. */
+/** The four sources behind the pre-trade panel, and the numbers computed from them. */
 export function usePreTrade({ quote, sellToken, buyToken, wallet, quoteAssets }: PreTradeArgs): PreTrade {
   // Each read is keyed on what it is about, not on the quote: a new amount or slippage reads nothing again.
   const prices = useTradePrices({ inputMint: sellToken.mint, outputMint: buyToken.mint });
   const pool = useMainPool(buyToken.mint);
-  const own = useOwnTokenCost(quoteAssets.includes(buyToken.mint) ? null : wallet, buyToken.mint);
+  const isQuoteAsset = quoteAssets.includes(buyToken.mint);
+  const own = useOwnTokenCost(isQuoteAsset ? null : wallet, buyToken.mint);
+  const gauge = useGauge(isQuoteAsset ? null : buyToken.mint);
 
   const cost =
     quote !== null && prices.status === "ready"
@@ -59,5 +65,5 @@ export function usePreTrade({ quote, sellToken, buyToken, wallet, quoteAssets }:
         )
       : null;
 
-  return { prices, pool, cost, liquidity, own };
+  return { prices, pool, cost, liquidity, own, gauge };
 }
