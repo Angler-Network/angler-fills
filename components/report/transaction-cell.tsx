@@ -1,14 +1,16 @@
-import { explorerTxUrl } from "@/lib/links";
+import { explorerTxUrl, poolPageUrl } from "@/lib/links";
 import { formatUtcSecond } from "@/lib/report/view/format-time";
 import type { RowSwap } from "@/lib/report/view/row-types";
 import { shortAddress } from "@/lib/solana/tokens";
 
 type TransactionCellProps = {
   swap: Pick<RowSwap, "txSignature" | "timestamp" | "dex" | "poolAddress">;
+  /** The Coingecko network of the report: the pool link is a page on it. */
+  network: string;
   mostExpensive?: boolean;
 };
 
-export function TransactionCell({ swap, mostExpensive = false }: TransactionCellProps) {
+export function TransactionCell({ swap, network, mostExpensive = false }: TransactionCellProps) {
   return (
     <th scope="row" className="px-3 py-2 text-left font-normal">
       {mostExpensive && <div className="mb-1 text-label text-app-down">Most expensive swap</div>}
@@ -24,7 +26,16 @@ export function TransactionCell({ swap, mostExpensive = false }: TransactionCell
       </a>
       <div className="text-label text-app-muted">{formatUtcSecond(swap.timestamp)}</div>
       <div className="text-label text-app-faint" title={swap.poolAddress}>
-        {swap.dex} pool {shortAddress(swap.poolAddress)}
+        {swap.dex} pool{" "}
+        <a
+          href={poolPageUrl(network, swap.poolAddress)}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`${swap.dex} pool ${shortAddress(swap.poolAddress)}, open its candles and liquidity at GeckoTerminal (new tab)`}
+          className="text-app-muted underline underline-offset-2"
+        >
+          {shortAddress(swap.poolAddress)}
+        </a>
       </div>
     </th>
   );

@@ -1,9 +1,10 @@
 import { expect, test } from "@playwright/test";
 import { BPS, Dec } from "./support/decimal";
-import { recordedWallet } from "./support/recorded";
+import { recordedAtText, recordedWallet } from "./support/recorded";
 import { savePageScreenshot } from "./support/screenshot";
 
 const TOLERANCE = new Dec("1e-12");
+const UNREAD_REASON = "rate_limited";
 
 test("the report opens the demo wallet with its swaps, its totals and its latency tax", async ({ page }) => {
   const wallet = recordedWallet();
@@ -71,4 +72,79 @@ test("a row's exact values add up: the total is the price cost plus the network 
   ).toBe(true);
   expect(value("Fill price, sold per bought").gt(0)).toBe(true);
   expect(value("Market price, sold per bought").gt(0)).toBe(true);
+});
+
+test("each group of figures of the report names its source and when it was read, and the page says it shows a recording", async ({
+  page,
+}) => {
+  const wallet = recordedWallet();
+  await page.goto(`/report/${wallet.address}`);
+  const recorded = `recorded ${recordedAtText()}`;
+
+  await expect(page.getByRole("heading", { name: "Execution report", level: 1 })).toBeVisible();
+  await expect(page.getByText("Demo: recorded", { exact: true }).first()).toBeVisible();
+
+  const summary = page.getByRole("region", { name: "What your swaps cost" });
+  await expect(
+    summary.getByText(
+      `Market prices and pool liquidity: CoinGecko CG wallet trades + pool OHLCV + pools · ${recorded} · liquidity is today's value`,
+    ),
+  ).toBeVisible();
+  await expect(summary.getByText(`Network fees: Solana RPC getTransaction · ${recorded}`)).toBeVisible();
+
+  for (const title of ["Cost by token", "Cost by venue", "Cost by day (UTC)"]) {
+    await expect(
+      page
+        .getByRole("region", { name: title })
+        .getByText(`Sums of the priced swaps; prices: CoinGecko CG wallet trades + pool OHLCV + pools · ${recorded}`),
+    ).toBeVisible();
+  }
+
+  const swaps = page.getByRole("region", { name: "Swaps, most expensive first" });
+  await expect(swaps.getByText(`Network fee: Solana RPC getTransaction · ${recorded}`)).toBeVisible();
+  for (const header of [
+    "Fill price (sold per bought)",
+    "Market price used (USD)",
+    "Network fee (USD)",
+    "Cost (USD, bps)",
+  ]) {
+    await expect(swaps.getByRole("columnheader", { name: header })).toBeVisible();
+  }
+  const first = swaps.locator("tbody tr").first();
+  await expect(first.getByText(/^(Thin|Not thin|Liquidity unknown)$/)).toBeVisible();
+  await expect(first.getByRole("link", { name: /open its candles and liquidity at GeckoTerminal/ })).toHaveAttribute(
+    "href",
+    /^https:\/\/www\.geckoterminal\.com\/solana\/pools\/\w+$/,
+  );
+
+  const latency = page.getByRole("region", { name: "Latency tax" });
+  await expect(latency.getByText(`News: Angler news /v1/news · ${recorded}`)).toBeVisible();
+});
+
+test("a report with fees the RPC did not serve and news that was not read says so on its source lines", async ({
+  page,
+}) => {
+  await page.route("**/api/report/**", async (route) => {
+    const response = await route.fetch();
+    const body = await response.json();
+    body.totals.transactionsNetworkFeeRpcLimited = 2;
+    body.totals.swapsNetworkFeeRpcLimited = 2;
+    body.latency.news.unreadCoins = [{ symbol: "JUP", reason: UNREAD_REASON }];
+    await route.fulfill({ response, json: body });
+  });
+  await page.goto(`/report/${recordedWallet().address}`);
+
+  await expect(
+    page
+      .getByRole("region", { name: "What your swaps cost" })
+      .getByText(/^Network fees: .*2 transactions not read \(RPC limited\)$/),
+  ).toBeVisible();
+  await expect(
+    page
+      .getByRole("region", { name: "Swaps, most expensive first" })
+      .getByText(/^Network fee: .*2 transactions not read \(RPC limited\)$/),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("region", { name: "Latency tax" }).getByText(/^News: .*news of 1 coin not read: JUP$/),
+  ).toBeVisible();
 });

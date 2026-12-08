@@ -36,7 +36,7 @@ export function reportSources(config: AppConfig, solPools: readonly SolPool[]): 
     poolLiquidity: {
       provider: "coingecko",
       endpoint: `${onchain}/pools/{pool}`,
-      note: "reserve_in_usd as read at dataAsOf. It is the current liquidity of the pool, not its liquidity at the swap's time.",
+      note: "reserve_in_usd as read at the Coingecko read time shown with the figures. It is the current liquidity of the pool, not its liquidity at the swap's time.",
     },
     executedPrice: {
       provider: "coingecko",

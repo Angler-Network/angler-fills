@@ -1,8 +1,11 @@
 "use client";
 
 import { Fragment, useState } from "react";
-import type { ReportRow } from "@/lib/report/ingest/report-schema";
+import { SourceLine } from "@/components/ui/source-line";
+import { PROVIDERS } from "@/lib/links";
+import type { ReportRow, WalletReport } from "@/lib/report/ingest/report-schema";
 import { ScrollTable } from "@/components/ui/scroll-table";
+import { rpcLimitedText } from "@/lib/report/view/source-notes";
 import { pageSwapRows, SWAP_PAGE_SIZE } from "@/lib/report/view/paging";
 import { AmountCell } from "./amount-cell";
 import { PricedCells } from "./priced-cells";
@@ -14,21 +17,25 @@ type SwapTableProps = {
   /** Sorted by the caller. */
   rows: readonly ReportRow[];
   mostExpensive: ReportRow | null;
+  provenance: WalletReport["provenance"];
+  network: string;
+  /** Transactions whose fee the RPC did not serve: the fee line says so. */
+  transactionsRpcLimited: number;
 };
 
 const HEADINGS = [
-  "Transaction",
-  "Sold",
-  "Bought",
-  "Fill price",
-  "Market price used",
-  "Network fee",
-  "Cost",
-  "Thin liquidity",
+  "Transaction (UTC)",
+  "Sold (amount)",
+  "Bought (amount)",
+  "Fill price (sold per bought)",
+  "Market price used (USD)",
+  "Network fee (USD)",
+  "Cost (USD, bps)",
+  "Thin liquidity (share of pool)",
 ] as const;
 
 /** Every swap with the inputs of its cost, so a reader can redo the figure from the row. */
-export function SwapTable({ rows, mostExpensive }: SwapTableProps) {
+export function SwapTable({ rows, mostExpensive, provenance, network, transactionsRpcLimited }: SwapTableProps) {
   const [shown, setShown] = useState(SWAP_PAGE_SIZE);
   const page = pageSwapRows(rows, shown);
   return (
@@ -36,6 +43,19 @@ export function SwapTable({ rows, mostExpensive }: SwapTableProps) {
       <h2 id="swaps-title" className="mb-3 text-title">
         Swaps, most expensive first
       </h2>
+      <div className="mb-3 flex flex-col gap-0.5">
+        <SourceLine
+          subject="Fill, market price and pool liquidity"
+          provider={PROVIDERS.coingecko}
+          provenance={provenance.coingecko}
+        />
+        <SourceLine
+          subject="Network fee"
+          provider={{ name: "Solana" }}
+          provenance={provenance.solana}
+          detail={rpcLimitedText(transactionsRpcLimited)}
+        />
+      </div>
       <ScrollTable label="Swap table, scrolls sideways">
         <table aria-labelledby="swaps-title" className="w-full min-w-[72rem] text-left text-body">
           <thead>
@@ -65,7 +85,7 @@ export function SwapTable({ rows, mostExpensive }: SwapTableProps) {
                 <tr
                   className={`border-t border-app-hairline align-top ${row === mostExpensive ? "bg-app-selected" : ""}`}
                 >
-                  <TransactionCell swap={row.swap} mostExpensive={row === mostExpensive} />
+                  <TransactionCell swap={row.swap} network={network} mostExpensive={row === mostExpensive} />
                   <AmountCell side={row.swap.sold} scaledUi={row.swap.scaledUi} />
                   <AmountCell side={row.swap.bought} scaledUi={row.swap.scaledUi} />
                   {row.status === "priced" || row.status === "unreliable_market_price" ? (

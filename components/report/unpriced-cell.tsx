@@ -1,3 +1,4 @@
+import { Badge } from "@/components/ui/badge";
 import { MISSING_LABELS } from "@/lib/report/view/labels";
 import type { InvalidAmountRow, UnpricedRow } from "@/lib/report/view/row-types";
 import { PRICED_COLUMNS } from "./priced-cells";
@@ -17,7 +18,8 @@ function reason(row: UnpricedRow | InvalidAmountRow): string {
 export function UnpricedCell({ row }: UnpricedCellProps) {
   return (
     <td colSpan={PRICED_COLUMNS} className="px-3 py-2 text-app-muted">
-      {reason(row)}
+      <Badge tone="warn">{row.status === "invalid_amount" ? "Invalid amount" : "Unpriced"}</Badge>
+      <div>{reason(row)}</div>
     </td>
   );
 }

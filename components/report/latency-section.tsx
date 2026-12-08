@@ -1,5 +1,8 @@
-import { CoingeckoAttribution } from "@/components/ui/attribution";
+import { SourceLine } from "@/components/ui/source-line";
+import { PROVIDERS } from "@/lib/links";
 import type { Latency } from "@/lib/report/ingest/latency-schema";
+import type { WalletReport } from "@/lib/report/ingest/report-schema";
+import { unreadNewsText } from "@/lib/report/view/source-notes";
 import { formatUtcIso } from "@/lib/report/view/format-time";
 import { sortLatency, UNAVAILABLE_TEXT, UNREAD_TEXT } from "@/lib/report/view/latency-view";
 import { LatencySummary } from "./latency-summary";
@@ -7,10 +10,12 @@ import { LatencyTable } from "./latency-table";
 
 type LatencySectionProps = {
   latency: Latency;
+  network: string;
+  provenance: WalletReport["provenance"];
 };
 
 /** What waiting cost: each swap against the price when the newest article about its token was published. */
-export function LatencySection({ latency }: LatencySectionProps) {
+export function LatencySection({ latency, network, provenance }: LatencySectionProps) {
   return (
     <section aria-labelledby="latency-title" className="flex flex-col gap-3 rounded-card bg-app-card p-4">
       <h2 id="latency-title" className="text-title">
@@ -46,7 +51,7 @@ export function LatencySection({ latency }: LatencySectionProps) {
             </div>
           )}
           <LatencySummary totals={latency.totals} />
-          <LatencyTable entries={sortLatency(latency.swaps)} />
+          <LatencyTable entries={sortLatency(latency.swaps)} network={network} />
           <ul className="text-label text-app-faint">
             {latency.news.coins.map((coin) => (
               <li key={coin.symbol} className="tabular-nums">
@@ -55,7 +60,19 @@ export function LatencySection({ latency }: LatencySectionProps) {
               </li>
             ))}
           </ul>
-          <CoingeckoAttribution subject="Prices at publication" />
+          <div className="flex flex-col gap-0.5">
+            <SourceLine
+              subject="Prices at publication"
+              provider={PROVIDERS.coingecko}
+              provenance={provenance.coingecko}
+            />
+            <SourceLine
+              subject="News"
+              provider={PROVIDERS.angler}
+              provenance={provenance.angler}
+              detail={unreadNewsText(latency)}
+            />
+          </div>
         </>
       )}
     </section>

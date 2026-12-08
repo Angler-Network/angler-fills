@@ -9,16 +9,17 @@ import { TransactionCell } from "./transaction-cell";
 type LatencyTableProps = {
   /** Sorted by the caller. */
   entries: readonly LatencyEntry[];
+  network: string;
 };
 
 const HEADINGS = [
-  "Transaction",
+  "Transaction (UTC)",
   "Token",
-  "News before the swap",
-  "Delay",
-  "Price at publication",
-  "Fill price",
-  "Delay cost",
+  "News before the swap (Angler ingest time, UTC)",
+  "Delay (ingest to swap)",
+  "Price at publication (USD)",
+  "Fill price (USD)",
+  "Delay cost (USD)",
 ];
 const COLUMNS = HEADINGS.length;
 const TRANSACTION_COLUMNS = 1;
@@ -92,7 +93,7 @@ function EntryCells({ entry }: { entry: LatencyEntry }) {
 }
 
 /** Every swap of the report, with the article and the candle its delay cost comes from. A swap with no news is listed, not dropped. */
-export function LatencyTable({ entries }: LatencyTableProps) {
+export function LatencyTable({ entries, network }: LatencyTableProps) {
   return (
     <ScrollTable label="Latency table, scrolls sideways">
       <table aria-label="Latency tax by swap" className="w-full min-w-[72rem] text-left text-body">
@@ -108,7 +109,7 @@ export function LatencyTable({ entries }: LatencyTableProps) {
         <tbody>
           {entries.map((entry, index) => (
             <tr key={`${entry.swap.txSignature}-${index}`} className="border-t border-app-hairline align-top">
-              <TransactionCell swap={entry.swap} />
+              <TransactionCell swap={entry.swap} network={network} />
               <EntryCells entry={entry} />
             </tr>
           ))}

@@ -1,11 +1,15 @@
 import { formatBps, formatUsd, parseDecimal, USD_PLACES } from "@/lib/money";
 import type { WalletReport } from "@/lib/report/ingest/report-schema";
+import { SourceLine } from "@/components/ui/source-line";
+import { PROVIDERS } from "@/lib/links";
 import { barPercents } from "@/lib/report/view/bar-shares";
 import { costTextClass } from "./cost-tone";
 
 type TotalsBarsProps = {
   title: string;
   groups: WalletReport["totals"]["byToken"];
+  /** Where the prices behind the sums were read. */
+  provenance: WalletReport["provenance"]["coingecko"];
   /** The text shown for a key. The full key is always in the tooltip. */
   labelOf?: (key: string) => string;
   /** Groups listed at first; the rest are behind "Show all". Without it every group is listed. */
@@ -42,7 +46,7 @@ function identity(key: string): string {
 }
 
 /** One bar per group, as long as its total cost. Groups arrive sorted by the report math. */
-export function TotalsBars({ title, groups, labelOf = identity, limit = groups.length }: TotalsBarsProps) {
+export function TotalsBars({ title, groups, provenance, labelOf = identity, limit = groups.length }: TotalsBarsProps) {
   const percents = barPercents(groups.map((group) => group.totalCost));
   const rows = groups.map((group, index) => (
     <TotalsBar key={group.key} group={group} label={labelOf(group.key)} percent={percents[index] ?? "0"} />
@@ -51,7 +55,9 @@ export function TotalsBars({ title, groups, labelOf = identity, limit = groups.l
     <section aria-label={title} className="rounded-card bg-app-card p-4">
       <h2 className="mb-3 text-title">{title}</h2>
       {groups.length === 0 ? (
-        <p className="text-body text-app-muted">No priced swaps.</p>
+        <p className="text-body text-app-muted">
+          No swap has a market price, so there is nothing to add up here. The counts above say why.
+        </p>
       ) : (
         <>
           <ul className="flex flex-col gap-2">{rows.slice(0, limit)}</ul>
@@ -65,6 +71,9 @@ export function TotalsBars({ title, groups, labelOf = identity, limit = groups.l
           )}
         </>
       )}
+      <div className="mt-3">
+        <SourceLine subject="Sums of the priced swaps; prices" provider={PROVIDERS.coingecko} provenance={provenance} />
+      </div>
     </section>
   );
 }

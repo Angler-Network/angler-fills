@@ -127,7 +127,9 @@ async function readFromRpc(signature: string, config: AppConfig, budget: FeeRead
     const timeoutMs = Math.min(config.upstreamTimeoutMs, budget.deadlineMs - Date.now());
     if (budget.exhausted || timeoutMs < 1) break;
     const result = await attempt(signature, config, timeoutMs);
-    if (result.kind === "fee") return { status: "read", lamports: result.lamports, tokenChanges: result.tokenChanges };
+    if (result.kind === "fee") {
+      return { status: "read", lamports: result.lamports, tokenChanges: result.tokenChanges, readAt: Date.now() };
+    }
     if (result.kind === "missing") return { status: "not_read" };
     if (result.kind === "refused") break;
     const pause = backoffMs(retryBaseDelayMs, tried);
