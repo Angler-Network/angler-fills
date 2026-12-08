@@ -1,12 +1,14 @@
 import { AnglerError } from "@/lib/angler/errors";
+import { isUpstreamFailure } from "@/lib/api/upstream-failure";
 import { CoingeckoError } from "@/lib/coingecko/errors";
+import { isCoingeckoNotFound } from "@/lib/coingecko/get-or-null";
 import { HeadlineInputError } from "@/lib/headline/errors";
 import { HeadlineDataError } from "./data-error";
 import {
-  HTTP_BAD_GATEWAY,
   HTTP_BAD_REQUEST,
   HTTP_INTERNAL_SERVER_ERROR,
   HTTP_NOT_FOUND,
+  HTTP_SERVICE_UNAVAILABLE,
   HTTP_TOO_MANY_REQUESTS,
 } from "@/lib/http-status";
 
@@ -25,6 +27,7 @@ export function invalidRule(issues: readonly string[]): BacktestFailure {
 export function toBacktestFailure(error: unknown): BacktestFailure {
   if (error instanceof HeadlineInputError) return invalidRule(error.issues);
   if (error instanceof HeadlineDataError) return failure(HTTP_NOT_FOUND, error.kind, error.message);
+  if (isCoingeckoNotFound(error)) return failure(HTTP_NOT_FOUND, "no_pool", "No pool found for this token.");
   if (error instanceof CoingeckoError && error.kind === "fixture") {
     return failure(HTTP_NOT_FOUND, "no_demo_data", "Demo mode has no recorded data for this token.");
   }
@@ -35,11 +38,11 @@ export function toBacktestFailure(error: unknown): BacktestFailure {
       "Coingecko or Angler is rate limiting this app. Try again in a minute.",
     );
   }
-  const faultOfUpstream =
-    (error instanceof CoingeckoError || error instanceof AnglerError) &&
-    error.kind !== "config" &&
-    error.kind !== "input";
-  return faultOfUpstream
-    ? failure(HTTP_BAD_GATEWAY, "upstream_failed", "Coingecko or Angler did not answer with usable data.")
+  return isUpstreamFailure(error)
+    ? failure(
+        HTTP_SERVICE_UNAVAILABLE,
+        "upstream_failed",
+        "Coingecko or Angler did not answer with usable data. Try again in a moment.",
+      )
     : failure(HTTP_INTERNAL_SERVER_ERROR, "backtest_failed", "The backtest could not be run.");
 }

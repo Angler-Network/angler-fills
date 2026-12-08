@@ -10,6 +10,8 @@ env_example() { grep -m1 "^$1=" .env.example | cut -d= -f2-; }
 WALLET=$(jq -r .wallet.address fixtures/manifest.json)
 SWAPS=$(jq -r .wallet.swaps fixtures/manifest.json)
 TOKEN=$(env_example DEFAULT_TOKEN_MINT)
+# A valid address that is no token: the system check and the live smoke ask for its pools.
+UNKNOWN_TOKEN="So11111111111111111111111111111111111111111"
 GUARD_PATH="/api/headline/guard"
 # The limit of the guard group that check_rate_limit expects. `image` mode sets it on the container.
 GUARD_LIMIT=${RATE_LIMIT_GUARD:-$(env_example RATE_LIMIT_GUARD)}

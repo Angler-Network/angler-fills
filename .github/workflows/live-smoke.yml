@@ -1,7 +1,7 @@
 name: Live smoke
 
 # Checks the deployed site with plain HTTP requests: no browser, no secrets.
-# At most 8 requests per run, and one Coingecko-backed call (the spot search); the retry repeats only failed checks.
+# At most 8 requests per run, and two Coingecko-backed calls (the spot search and the pools of an unknown token); the retry repeats only failed checks.
 # The repository variable PUBLIC_URL holds the site address. While it is empty the run is skipped with a notice.
 on:
   schedule:
@@ -34,6 +34,8 @@ jobs:
     env:
       PUBLIC_URL: ${{ vars.PUBLIC_URL }}
       SEARCH_QUERY: JUP
+      # A valid address that is no token: Coingecko answers 404 and the app must pass its own JSON error through.
+      UNKNOWN_TOKEN: So11111111111111111111111111111111111111111
       REQUEST_TIMEOUT_SECONDS: 30
       MAX_REDIRECTS: 3
       # The summary and the public issue show the commit, so the site may send only a git hash.
@@ -91,13 +93,28 @@ jobs:
             fi
           }
 
+          # Cloudflare replaces the body of an origin 502 or 504 with its own page, and a rule of the zone could do the
+          # same to our 404 or 503. The app's own error must reach the client as JSON with the status the app chose.
+          check_unknown_token() {
+            label="GET /api/spot/pools?token=<unknown token>"
+            fetch "/api/spot/pools?token=$UNKNOWN_TOKEN"
+            if [ "$status" != "404" ]; then
+              [ "$status" = "000" ] || detail="HTTP $status, expected 404 with the JSON error"
+              return 1
+            fi
+            if ! jq -e '.error | type == "string" and length > 0' "$SMOKE_DIR/body" > /dev/null 2>&1; then
+              detail="HTTP 404, but the body is not the app's JSON error: $(head -c 100 "$SMOKE_DIR/body")"
+              return 1
+            fi
+          }
+
           check_headline() {
             label="GET /headline"
             fetch /headline
             [ "$status" = "200" ]
           }
 
-          pending=(check_health check_home check_search check_headline)
+          pending=(check_health check_home check_search check_unknown_token check_headline)
           attempt() {
             local still=() check
             : > "$SMOKE_DIR/failures.tsv"

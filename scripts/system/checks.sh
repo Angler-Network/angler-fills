@@ -54,6 +54,22 @@ check_static() {
   expect_status "/.well-known/security.txt" /.well-known/security.txt 200
 }
 
+# An unknown token answers the app's own JSON error with 404, never a 502 or 504 (which Cloudflare would replace with
+# its own page) and never a page that is not JSON. In demo mode the 404 is "not in the recording".
+check_unknown_token() {
+  local name="unknown token answers 404 with the JSON error"
+  http "/api/spot/pools?token=$UNKNOWN_TOKEN"
+  if [ "$STATUS" = 502 ] || [ "$STATUS" = 504 ]; then
+    fail "$name" "status $STATUS: Cloudflare replaces the body of these"
+  elif [ "$STATUS" != 404 ]; then
+    fail "$name" "status $STATUS, expected 404"
+  elif ! jq -e '.error | type == "string" and length > 0' "$BODY" >/dev/null 2>&1; then
+    fail "$name" "404 body is not the JSON error: $(head -c 200 "$BODY")"
+  else
+    pass "$name ($(jq -r .error "$BODY"))"
+  fi
+}
+
 # GUARD_LIMIT requests of the guard group pass and the next is refused with the JSON error and a Retry-After.
 check_rate_limit() {
   local name="rate limit on $GUARD_PATH" n retry_after
@@ -83,5 +99,6 @@ check_app() {
   check_pages
   check_fixtures
   check_static
+  check_unknown_token
   check_rate_limit
 }

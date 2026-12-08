@@ -19,20 +19,20 @@ export const JUPITER_FAILURES: { name: string; handler: UpstreamHandler; status:
   {
     name: "answers 500 with an internal message",
     handler: () => jsonResponse({ error: "upstream db at 10.0.0.7 is down" }, 500),
-    status: 502,
+    status: 503,
     error: "The swap service is unavailable.",
   },
   {
     name: "refuses the key",
     handler: () => jsonResponse({ error: "Unauthorized" }, 401),
-    status: 502,
+    status: 503,
     error: "The swap service is unavailable.",
   },
-  { name: "times out", handler: timeout, status: 504, error: "The swap service took too long to answer." },
+  { name: "times out", handler: timeout, status: 503, error: "The swap service took too long to answer." },
   {
     name: "sends a body that is not a quote",
     handler: () => jsonResponse({ unexpected: true }),
-    status: 502,
+    status: 503,
     error: "Jupiter returned a response this app does not understand.",
   },
   {

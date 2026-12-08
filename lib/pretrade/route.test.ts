@@ -27,12 +27,30 @@ describe("pretradeResponse", () => {
     expect(read).not.toHaveBeenCalled();
   });
 
-  it("answers a missing fixture or a Coingecko failure with a fixed text, so the card can show nothing", async () => {
+  it.each([
+    [
+      "a token Coingecko does not know",
+      new CoingeckoError("http", "/x/SECRET-PATH", "not found", 404),
+      404,
+      "No pool found for this token.",
+    ],
+    [
+      "a missing fixture",
+      new CoingeckoError("fixture", "/x", "no recorded fixture for SECRET-PATH"),
+      404,
+      "Demo mode has no recording for this request.",
+    ],
+    [
+      "a Coingecko failure",
+      new CoingeckoError("http", "/x/SECRET-PATH", "boom", 500),
+      503,
+      "The market data service did not answer. Try again in a moment.",
+    ],
+  ])("answers %s with a status Cloudflare passes through and a fixed text", async (_name, error, status, text) => {
     vi.spyOn(console, "error").mockImplementation(() => undefined);
-    const failing = () => Promise.reject(new CoingeckoError("fixture", "/x", "no recorded fixture for SECRET-PATH"));
-    const response = await pretradeResponse(url(valid), pricesQuerySchema, failing);
-    expect(response.status).toBe(502);
-    expect(await response.json()).toEqual({ error: "Market data is unavailable." });
+    const response = await pretradeResponse(url(valid), pricesQuerySchema, () => Promise.reject(error));
+    expect(response.status).toBe(status);
+    expect(await response.json()).toEqual({ error: text });
   });
 
   it("tells a rate limit from another failure", async () => {

@@ -30,6 +30,8 @@ type MarketRoute = {
   badQueries: Record<string, string>[];
   /** A valid query the fixtures hold no answer for: what demo mode says. */
   unrecorded: { query: Record<string, string>; status: number; error: string };
+  /** The text of a Coingecko 404: what was not found, by route. */
+  notFound: string;
   /** What the browser gets when the upstream fails. The UI branches on these statuses. */
   failures: Record<FailureName, { status: number; error: string }>;
   /**
@@ -41,48 +43,44 @@ type MarketRoute = {
 
 const NOT_RECORDED = sampleAddress(900);
 
-const SPOT_FAILURES: MarketRoute["failures"] = {
-  "answers 500": { status: 502, error: "Market data is unavailable right now." },
+// Cloudflare replaces an origin 502 or 504 with its own page and drops our JSON: a failed upstream answers 503.
+const NO_ANSWER = "The market data service did not answer. Try again in a moment.";
+const FAILURES_ANSWERED: MarketRoute["failures"] = {
+  "answers 500": { status: 503, error: NO_ANSWER },
   "rate limits": { status: 429, error: "Market data is busy. Try again in a moment." },
-  "times out": { status: 504, error: "Market data took too long to answer." },
-  "sends a body the schema rejects": { status: 502, error: "Market data is unavailable right now." },
+  "times out": { status: 503, error: "The market data service took too long to answer. Try again in a moment." },
+  "sends a body the schema rejects": { status: 503, error: NO_ANSWER },
 };
 
-// The pre-trade routes answer 502 for a rate limit too: only the text tells the card the data is busy.
-const PRETRADE_FAILURES: MarketRoute["failures"] = {
-  "answers 500": { status: 502, error: "Market data is unavailable." },
-  "rate limits": { status: 502, error: "Market data is busy. Try again in a moment." },
-  "times out": { status: 502, error: "Market data is unavailable." },
-  "sends a body the schema rejects": { status: 502, error: "Market data is unavailable." },
-};
-
-const SPOT_UNRECORDED = { status: 404, error: "Demo mode has no recording for this request." };
-const PRETRADE_UNRECORDED = { status: 502, error: "Market data is unavailable." };
+const UNRECORDED = { status: 404, error: "Demo mode has no recording for this request." };
 
 const ROUTES: MarketRoute[] = [
   {
     name: "spot/search",
+    notFound: "No pool found for this token.",
     path: "/api/spot/search",
     load: async () => (await loadRoute("spot/search")).GET,
     query: { q: "JUP" },
     schema: poolsResponseSchema,
     badQueries: [{}, { q: "J" }, { q: "x".repeat(65) }],
-    unrecorded: { query: { q: "zzzzqqqq" }, ...SPOT_UNRECORDED },
-    failures: SPOT_FAILURES,
+    unrecorded: { query: { q: "zzzzqqqq" }, ...UNRECORDED },
+    failures: FAILURES_ANSWERED,
   },
   {
     name: "spot/pools",
+    notFound: "No pool found for this token.",
     path: "/api/spot/pools",
     load: async () => (await loadRoute("spot/pools")).GET,
     query: { token: JUP },
     schema: poolsResponseSchema,
     badQueries: [{}, { token: "nope" }, { token: "../../etc/passwd" }],
-    unrecorded: { query: { token: NOT_RECORDED }, ...SPOT_UNRECORDED },
-    failures: SPOT_FAILURES,
+    unrecorded: { query: { token: NOT_RECORDED }, ...UNRECORDED },
+    failures: FAILURES_ANSWERED,
     fullFailureMatrix: true,
   },
   {
     name: "spot/candles",
+    notFound: "No candles for this pool.",
     path: "/api/spot/candles",
     load: async () => (await loadRoute("spot/candles")).GET,
     query: { pool: JUP_POOL, timeframe: "hour", token: "base" },
@@ -92,38 +90,41 @@ const ROUTES: MarketRoute[] = [
       { pool: JUP_POOL, timeframe: "week", token: "base" },
       { pool: "nope", timeframe: "hour", token: "base" },
     ],
-    unrecorded: { query: { pool: NOT_RECORDED, timeframe: "hour", token: "base" }, ...SPOT_UNRECORDED },
-    failures: SPOT_FAILURES,
+    unrecorded: { query: { pool: NOT_RECORDED, timeframe: "hour", token: "base" }, ...UNRECORDED },
+    failures: FAILURES_ANSWERED,
   },
   {
     name: "pretrade/pool",
+    notFound: "No pool data for this pool.",
     path: "/api/pretrade/pool",
     load: async () => (await loadRoute("pretrade/pool")).GET,
     query: { token: JUP },
     schema: mainPoolSchema,
     badQueries: [{}, { token: "nope" }],
-    unrecorded: { query: { token: NOT_RECORDED }, ...PRETRADE_UNRECORDED },
-    failures: PRETRADE_FAILURES,
+    unrecorded: { query: { token: NOT_RECORDED }, ...UNRECORDED },
+    failures: FAILURES_ANSWERED,
   },
   {
     name: "headline/guard",
+    notFound: "No pool found for this token.",
     path: "/api/headline/guard",
     load: async () => (await loadRoute("headline/guard")).GET,
     query: { token: JUP },
     schema: guardInputsSchema,
     badQueries: [{}, { token: "nope" }],
-    unrecorded: { query: { token: NOT_RECORDED }, ...PRETRADE_UNRECORDED },
-    failures: PRETRADE_FAILURES,
+    unrecorded: { query: { token: NOT_RECORDED }, ...UNRECORDED },
+    failures: FAILURES_ANSWERED,
   },
   {
     name: "pretrade/prices",
+    notFound: "No price for this token.",
     path: "/api/pretrade/prices",
     load: async () => (await loadRoute("pretrade/prices")).GET,
     query: { inputMint: SOL, outputMint: JUP },
     schema: tradePricesSchema,
     badQueries: [{ inputMint: SOL }, { inputMint: SOL, outputMint: "nope" }],
-    unrecorded: { query: { inputMint: SOL, outputMint: NOT_RECORDED }, ...PRETRADE_UNRECORDED },
-    failures: PRETRADE_FAILURES,
+    unrecorded: { query: { inputMint: SOL, outputMint: NOT_RECORDED }, ...UNRECORDED },
+    failures: FAILURES_ANSWERED,
     fullFailureMatrix: true,
   },
 ];
@@ -152,6 +153,16 @@ describe.each(ROUTES)("$name", (route) => {
     expect({ status: answer.status, body: answer.body }).toEqual({
       status: route.unrecorded.status,
       body: { error: route.unrecorded.error },
+    });
+  });
+
+  it("answers 404 with the text of what was not found when Coingecko answers 404", async () => {
+    useLiveEnv();
+    installUpstreams({ [HOSTS.coingecko]: () => jsonResponse({ status: { error_message: "not found" } }, 404) });
+    const answer = await answerOf(await (await route.load())(getRequest(route.path, route.query)));
+    expect({ status: answer.status, body: answer.body }).toEqual({
+      status: 404,
+      body: { error: route.notFound },
     });
   });
 

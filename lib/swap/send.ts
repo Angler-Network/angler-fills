@@ -3,7 +3,7 @@ import { setTimeout as sleep } from "node:timers/promises";
 import { getBase64Encoder } from "@solana/kit";
 import { z } from "zod";
 import type { AppConfig } from "@/lib/config";
-import { HTTP_BAD_GATEWAY, HTTP_BAD_REQUEST, HTTP_GATEWAY_TIMEOUT, HTTP_UNPROCESSABLE_ENTITY } from "@/lib/http-status";
+import { HTTP_BAD_REQUEST, HTTP_SERVICE_UNAVAILABLE, HTTP_UNPROCESSABLE_ENTITY } from "@/lib/http-status";
 import { RpcError, rpcCall } from "@/lib/solana/rpc";
 import { signatureOfTransaction } from "@/lib/solana/signature";
 import { topLevelPrograms, unlistedPrograms } from "./programs";
@@ -97,7 +97,7 @@ async function broadcast(signedBase64: string, signature: string, config: SendCo
       const reason = describeTransactionError(preflight.data.err, preflight.data.logs ?? null);
       throw new SwapSendError(`${reason} The transaction was not sent.`, HTTP_UNPROCESSABLE_ENTITY, signature);
     }
-    throw new SwapSendError(UNCERTAIN, error instanceof RpcError ? HTTP_BAD_GATEWAY : HTTP_GATEWAY_TIMEOUT, signature);
+    throw new SwapSendError(UNCERTAIN, HTTP_SERVICE_UNAVAILABLE, signature);
   }
 }
 
@@ -140,7 +140,7 @@ async function confirm(signature: string, lastValidBlockHeight: number, deadline
       if (last === null) throw new SwapSendError(EXPIRED, HTTP_UNPROCESSABLE_ENTITY, signature);
     }
     const left = deadline - Date.now();
-    if (left <= 0) throw new SwapSendError(NOT_CONFIRMED, HTTP_GATEWAY_TIMEOUT, signature);
+    if (left <= 0) throw new SwapSendError(NOT_CONFIRMED, HTTP_SERVICE_UNAVAILABLE, signature);
     await sleep(Math.min(config.swap.confirm.pollMs, left));
   }
 }
@@ -185,7 +185,7 @@ export async function confirmSentSwap(
       within(config, deadline),
     );
   } catch {
-    throw new SwapSendError(UNCERTAIN, HTTP_BAD_GATEWAY, signature);
+    throw new SwapSendError(UNCERTAIN, HTTP_SERVICE_UNAVAILABLE, signature);
   }
   if (lastValidBlockHeight > height + config.swap.confirm.maxBlocksAhead) {
     throw new SwapSendError(IMPLAUSIBLE_HEIGHT, HTTP_BAD_REQUEST, signature);

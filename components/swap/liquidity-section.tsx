@@ -18,7 +18,7 @@ export function LiquiditySection({ pool, liquidity, buyToken }: LiquiditySection
     return <p className="text-label text-app-muted">Reading pool liquidity from Coingecko…</p>;
   }
   if (pool.status === "error") {
-    return <p className="text-label text-app-muted">Pool liquidity is unavailable: Coingecko could not be read.</p>;
+    return <p className="text-label text-app-muted">Pool liquidity is unavailable. {pool.message}</p>;
   }
   const { pool: main, asOf } = pool.data;
   if (main === null) {

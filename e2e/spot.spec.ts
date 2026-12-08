@@ -70,7 +70,7 @@ const emptyAndErrorStates = [
   },
   {
     name: "Coingecko failing",
-    answer: { status: 502, json: COINGECKO_DOWN },
+    answer: { status: 503, json: COINGECKO_DOWN },
     expected: [COINGECKO_DOWN.error, COINGECKO_DOWN.error],
   },
 ];

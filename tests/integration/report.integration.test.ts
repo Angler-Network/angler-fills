@@ -108,7 +108,7 @@ describe("GET /api/report/[wallet]", () => {
         const answer = await report(WALLET);
         const rateLimited = failure === "rate limits";
         expect({ status: answer.status, error: (answer.body as { error: string }).error }).toEqual({
-          status: rateLimited ? 429 : 502,
+          status: rateLimited ? 429 : 503,
           error: rateLimited ? "rate_limited" : "upstream_failed",
         });
         expect(answer.text).not.toContain(WALLET);

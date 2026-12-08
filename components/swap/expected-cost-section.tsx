@@ -20,9 +20,7 @@ export function ExpectedCostSection({ prices, cost, sellToken, buyToken }: Expec
     return <p className="text-label text-app-muted">Reading Coingecko prices…</p>;
   }
   if (prices.status === "error") {
-    return (
-      <p className="text-label text-app-muted">The cost in USD is unavailable: Coingecko prices could not be read.</p>
-    );
+    return <p className="text-label text-app-muted">The cost in USD is unavailable. {prices.message}</p>;
   }
   if (cost === null) return null;
   if (cost.status === "no_price") {

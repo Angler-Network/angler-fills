@@ -1,5 +1,5 @@
 import { queryRoute } from "@/lib/api/query-route";
-import { errorResponse } from "@/lib/coingecko/http";
+import { errorResponse, NOT_FOUND_TEXT } from "@/lib/coingecko/http";
 import { getPoolOhlcv } from "@/lib/coingecko/pool-ohlcv";
 import { candlesQuerySchema } from "@/lib/spot/api";
 
@@ -10,6 +10,6 @@ export function GET(request: Request): Promise<Response> {
     invalid: "Invalid candle request.",
     read: async ({ pool: poolAddress, timeframe, token }) =>
       (await getPoolOhlcv({ poolAddress, timeframe, token })).candles,
-    onError: errorResponse,
+    onError: (error) => errorResponse(error, NOT_FOUND_TEXT.candles),
   });
 }

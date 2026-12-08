@@ -3,11 +3,10 @@ import { ZodError } from "zod";
 import { json } from "@/lib/api/json";
 import { JupiterError } from "./client";
 import {
-  HTTP_BAD_GATEWAY,
   HTTP_BAD_REQUEST,
   HTTP_FORBIDDEN,
-  HTTP_GATEWAY_TIMEOUT,
   HTTP_INTERNAL_SERVER_ERROR,
+  HTTP_SERVICE_UNAVAILABLE,
   HTTP_TOO_MANY_REQUESTS,
   HTTP_UNAUTHORIZED,
 } from "@/lib/http-status";
@@ -27,12 +26,12 @@ export function errorResponse(error: unknown) {
       error.status === HTTP_FORBIDDEN ||
       error.status >= HTTP_INTERNAL_SERVER_ERROR
     )
-      return json({ error: UNAVAILABLE }, HTTP_BAD_GATEWAY);
+      return json({ error: UNAVAILABLE }, HTTP_SERVICE_UNAVAILABLE);
     return json({ error: error.message }, HTTP_BAD_REQUEST);
   }
   if (error instanceof ZodError)
-    return json({ error: "Jupiter returned a response this app does not understand." }, HTTP_BAD_GATEWAY);
+    return json({ error: "Jupiter returned a response this app does not understand." }, HTTP_SERVICE_UNAVAILABLE);
   if (error instanceof DOMException && error.name === "TimeoutError")
-    return json({ error: "The swap service took too long to answer." }, HTTP_GATEWAY_TIMEOUT);
-  return json({ error: UNAVAILABLE }, HTTP_BAD_GATEWAY);
+    return json({ error: "The swap service took too long to answer." }, HTTP_SERVICE_UNAVAILABLE);
+  return json({ error: UNAVAILABLE }, HTTP_SERVICE_UNAVAILABLE);
 }

@@ -10,9 +10,9 @@ describe("toReportFailure", () => {
   it.each([
     ["fixture", 404, "no_demo_data"],
     ["rate_limit", 429, "rate_limited"],
-    ["http", 502, "upstream_failed"],
-    ["timeout", 502, "upstream_failed"],
-    ["schema", 502, "upstream_failed"],
+    ["http", 503, "upstream_failed"],
+    ["timeout", 503, "upstream_failed"],
+    ["schema", 503, "upstream_failed"],
     ["config", 500, "report_failed"],
   ] as const)("maps a %s error to %i %s without echoing the upstream text", (kind, status, code) => {
     const result = failure(kind);

@@ -49,7 +49,7 @@ describe("POST /api/swap/confirm", () => {
     [
       "the swap is never seen before the wait ends",
       { getSignatureStatuses: () => NOT_SEEN, getBlockHeight: () => BEFORE_EXPIRY },
-      504,
+      503,
       /not confirmed yet\. It may still land\. Check the signature/,
     ],
     [
@@ -74,13 +74,13 @@ describe("POST /api/swap/confirm", () => {
     expect(answer).toMatchObject({ status: 400, body: { signature: SIGNATURE } });
     expect(calls.map((call) => JSON.parse(call.body ?? "{}").method)).toEqual(["getBlockHeight"]);
     const edge = await confirm({ signature: SIGNATURE, lastValidBlockHeight: LAST_VALID - 1 + 300 });
-    expect(edge.status).toBe(504);
+    expect(edge.status).toBe(503);
   });
 
   it("says the swap may have been sent when the block height cannot be read", async () => {
     installUpstreams({ [HOSTS.solanaRpc]: fakeRpc({}) });
     const answer = await confirm();
-    expect(answer).toMatchObject({ status: 502, body: { signature: SIGNATURE } });
+    expect(answer).toMatchObject({ status: 503, body: { signature: SIGNATURE } });
     expect((answer.body as { error: string }).error).toMatch(/may have been sent/);
   });
 
