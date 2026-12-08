@@ -7,7 +7,6 @@ const MAX_REPORT_TRADES = 2000;
 const MAX_REPORT_CONCURRENCY = 20;
 const MAX_REPORT_CACHE_WALLETS = 500;
 const MAX_SOL_FEE_POOL_FALLBACKS = 5;
-const MAX_LATENCY_LOOKBACK_HOURS = 24 * 30;
 const MAX_PRICE_DEVIATION_BPS = 100_000;
 const MAX_LIMITED_CACHE_SECONDS = 3600;
 const MAX_LATENCY_NEWS_CONCURRENCY = 10;
@@ -18,7 +17,6 @@ export const reportEnvShape = {
   REPORT_CONCURRENCY: positiveIntMax(MAX_REPORT_CONCURRENCY),
   REPORT_CACHE_MAX_WALLETS: positiveIntMax(MAX_REPORT_CACHE_WALLETS),
   SOL_FEE_POOL_FALLBACKS: positiveIntMax(MAX_SOL_FEE_POOL_FALLBACKS),
-  LATENCY_MAX_LOOKBACK_HOURS: positiveIntMax(MAX_LATENCY_LOOKBACK_HOURS),
   REPORT_MIN_POOL_LIQUIDITY_USD: positiveDecimalText,
   REPORT_MAX_PRICE_DEVIATION_BPS: positiveIntMax(MAX_PRICE_DEVIATION_BPS),
   REPORT_LIMITED_CACHE_SECONDS: nonNegativeInt.max(MAX_LIMITED_CACHE_SECONDS),
@@ -36,8 +34,6 @@ export type ReportSettings = {
   cacheMaxWallets: number;
   /** SOL pools tried per swap for the network fee, best first: the next one is read when the one before has no candle within the gap. */
   solFeePoolFallbacks: number;
-  /** An article older than this at the swap (from its ingest) is not joined to it: the delay cost would be the price trend. */
-  latencyMaxLookbackHours: number;
   /** With `maxPriceDeviationBps`: a swap in a pool whose current liquidity (USD, decimal string) is below this, and whose fill is further off, has an unreliable market price. */
   minPoolLiquidityUsd: string;
   /** A fill more than this many bps from the fill the benchmarks imply is flagged; in a pool below `minPoolLiquidityUsd` it is unreliable. */
@@ -56,7 +52,6 @@ export function reportSettings(e: z.output<z.ZodObject<typeof reportEnvShape>>):
     concurrency: e.REPORT_CONCURRENCY,
     cacheMaxWallets: e.REPORT_CACHE_MAX_WALLETS,
     solFeePoolFallbacks: e.SOL_FEE_POOL_FALLBACKS,
-    latencyMaxLookbackHours: e.LATENCY_MAX_LOOKBACK_HOURS,
     minPoolLiquidityUsd: e.REPORT_MIN_POOL_LIQUIDITY_USD,
     maxPriceDeviationBps: e.REPORT_MAX_PRICE_DEVIATION_BPS,
     limitedCacheSeconds: e.REPORT_LIMITED_CACHE_SECONDS,

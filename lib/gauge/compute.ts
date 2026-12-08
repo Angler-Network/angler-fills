@@ -1,10 +1,11 @@
 import { AnglerError } from "@/lib/angler/errors";
+import { isPastNewsAge } from "@/lib/angler/news-age";
 import type { NewsItem } from "@/lib/angler/news";
 import { newsForToken } from "@/lib/angler/token-match";
 import type { Pool, PoolToken } from "@/lib/coingecko/pool";
 import type { AppConfig } from "@/lib/config";
 import { parseDecimal } from "@/lib/money";
-import { MS_PER_MINUTE, MS_PER_SECOND, SECONDS_PER_MINUTE } from "@/lib/time";
+import { MS_PER_MINUTE, MS_PER_SECOND } from "@/lib/time";
 import { unavailableReason } from "@/lib/report/ingest/latency-news";
 import type { Gauge, GaugeReady } from "./api";
 import type { GaugeReads, NewsWindow } from "./reads";
@@ -115,9 +116,10 @@ export async function computeGauge(mint: string, context: GaugeContext): Promise
     const { own, ownNews, newest } = prepared;
     const { token, liquidityUsd } = own;
     const params = gaugeParams(config);
-    const ageSeconds = Math.max(0, Math.floor((now.getTime() - Date.parse(newest.ingestedAt)) / MS_PER_SECOND));
+    const ageMs = now.getTime() - Date.parse(newest.ingestedAt);
+    const ageSeconds = Math.max(0, Math.floor(ageMs / MS_PER_SECOND));
     // Every past item counts a move as done from the end of its horizon, and an age this long is past it for all of them.
-    if (ageSeconds >= params.horizonMinutes * SECONDS_PER_MINUTE) {
+    if (isPastNewsAge(ageMs, params.horizonMinutes)) {
       return {
         status: "past_horizon",
         asOf,

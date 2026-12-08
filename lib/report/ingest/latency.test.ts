@@ -28,7 +28,7 @@ describe("buildLatency", () => {
     const fetchMock = stubNetwork({ publicationPrice: 190, news: okNews });
     const rows = [
       buy(LISTED, POOL, SWAP_TIMESTAMP),
-      sellOf(LISTED, POOL, SWAP_TIMESTAMP + 3600),
+      sellOf(LISTED, POOL, SWAP_TIMESTAMP + 600),
       buy(LISTED, POOL, SWAP_TIMESTAMP - 2 * 86_400),
       buy(LOOK_ALIKE, POOL_2, SWAP_TIMESTAMP),
     ];
@@ -40,19 +40,19 @@ describe("buildLatency", () => {
     // Bought 0.5 for $100 (fill $200) against $190 at publication: the delay cost the buyer $5. The sale of 0.5 for $96 (fill $192): the seller gained $1.
     expect(latency.swaps[0]).toMatchObject({
       news: { id: 7, title: article.title, ingestedAt: article.ingested_at },
-      delaySeconds: "3600",
-      publication: { price: "190", candleTimestamp: Date.UTC(2026, 11, 8, 10, 0, 0) / 1000 },
+      delaySeconds: "900",
+      publication: { price: "190", candleTimestamp: Date.UTC(2026, 11, 8, 10, 45, 0) / 1000 },
       fillPriceUsd: "200",
       delayCostUsd: "5",
     });
-    expect(latency.swaps[1]).toMatchObject({ token: { side: "sell" }, delayCostUsd: "-1", delaySeconds: "7200" });
+    expect(latency.swaps[1]).toMatchObject({ token: { side: "sell" }, delayCostUsd: "-1", delaySeconds: "1500" });
     expect(latency.totals).toMatchObject({
       swapsWithNews: 2,
       swapsWithoutNews: 1,
       swapsWithoutListedCoin: 1,
       totalDelayCostUsd: "4",
     });
-    expect(latency.totals.medianDelaySeconds).toBe("5400");
+    expect(latency.totals.medianDelaySeconds).toBe("1200");
     expect(latency.news.coins).toEqual([
       { symbol: SYMBOL.toUpperCase(), coveredFrom: "2026-11-09T12:00:00.000Z", truncated: false },
     ]);
@@ -69,7 +69,7 @@ describe("buildLatency", () => {
     const latency = await buildLatency([buy(LISTED, POOL, SWAP_TIMESTAMP)], config, cache(), WINDOW);
     expect(latency).toMatchObject({
       status: "ready",
-      swaps: [{ status: "no_publication_price", delaySeconds: "3600", news: { id: 7 } }],
+      swaps: [{ status: "no_publication_price", delaySeconds: "900", news: { id: 7 } }],
       totals: { swapsWithNews: 1, swapsWithDelayCost: 0, totalDelayCostUsd: "0" },
     });
   });
@@ -110,7 +110,7 @@ describe("buildLatency", () => {
   });
 
   it("reads no candle for an article older than the lookback, and lists it with its age", async () => {
-    const stale = { ...article, published_at: "2026-12-05T10:59:55Z", ingested_at: "2026-12-05T11:00:30Z" };
+    const stale = { ...article, published_at: "2026-12-08T09:59:55Z", ingested_at: "2026-12-08T10:00:30Z" };
     const fetchMock = stubNetwork({
       publicationPrice: 190,
       news: () => new Response(JSON.stringify({ items: [stale] })),
@@ -118,7 +118,7 @@ describe("buildLatency", () => {
     const latency = await buildLatency([buy(LISTED, POOL, SWAP_TIMESTAMP)], config, cache(), WINDOW);
     expect(latency).toMatchObject({
       status: "ready",
-      swaps: [{ status: "no_recent_news", delaySeconds: String(3 * 86_400), news: { id: 7 } }],
+      swaps: [{ status: "no_recent_news", delaySeconds: "3600", news: { id: 7 } }],
       totals: { swapsWithNews: 0, swapsWithoutRecentNews: 1, medianDelaySeconds: null },
     });
     expect(urlsOf(fetchMock).some((url) => url.pathname.includes("/ohlcv/"))).toBe(false);

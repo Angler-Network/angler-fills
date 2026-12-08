@@ -7,7 +7,7 @@ import { publicationCandlesRequest } from "@/lib/coingecko/report-requests";
 import type { WalletTrade } from "@/lib/coingecko/wallet-trades";
 import type { AppConfig } from "@/lib/config";
 import { toSwap } from "@/lib/report/ingest/swap-mapper";
-import { isListed, type ListedToken, newsBeforeSwap, tradedToken, withinLookback } from "@/lib/report/latency";
+import { isListed, type ListedToken, newsBeforeSwap, tradedToken, withinNewsAge } from "@/lib/report/latency";
 import type { Recorder } from "./recorder";
 import { MS_PER_SECOND } from "@/lib/time";
 
@@ -52,7 +52,7 @@ export async function recordPublicationCandles(
   for (const { trade, token } of await listedTrades(recorder, config, trades)) {
     const { symbol, name } = token.coin;
     const item = newsBeforeSwap(newsBySymbol.get(normalizeSymbol(symbol)) ?? [], { symbol, name }, trade.timestamp);
-    if (item === null || !withinLookback(item, trade.timestamp, config.report.latencyMaxLookbackHours)) continue;
+    if (item === null || !withinNewsAge(item, trade.timestamp, config.gauge.horizonMinutes)) continue;
     const request = publicationCandlesRequest(
       config.coingecko.network,
       { poolAddress: trade.poolAddress, tokenAddress: token.address },

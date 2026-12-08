@@ -47,9 +47,10 @@ export function sortLatency(entries: readonly LatencyEntry[]): LatencyEntry[] {
 }
 
 /** What the section says for a swap that has no delay cost. `news_not_covered` and `no_recent_news` add details in the cell. */
-export const OUTCOME_TEXT: Record<Exclude<LatencyEntry["status"], "matched" | "no_publication_price">, string> = {
-  no_recent_news:
-    "The newest article before this swap is too old to be about it: the cost would be the price trend, not the delay.",
+export const OUTCOME_TEXT: Record<
+  Exclude<LatencyEntry["status"], "matched" | "no_publication_price" | "no_recent_news">,
+  string
+> = {
   no_news: "No news before this swap.",
   news_not_covered: "Not checked: the news pages read do not reach back to this swap.",
   news_not_read: "Not checked: the news of this token's coin could not be read, so nothing is claimed about it.",
@@ -59,6 +60,11 @@ export const OUTCOME_TEXT: Record<Exclude<LatencyEntry["status"], "matched" | "n
   swap_not_priced:
     "The swap is not priced in the report above (no market price, or an invalid amount), so there is no fill to compare.",
 };
+
+/** The gauge's own limit is the article's age limit: past it the price move is the trend, not the article. */
+export function noRecentNewsText(maxMinutes: number): string {
+  return `No news within ${maxMinutes} min before this swap. The newest article is older, so its price move is the trend and not the delay: no cost is charged.`;
+}
 
 export const UNREAD_TEXT: Record<UnreadReason, string> = {
   rate_limited: "Angler limited the calls, so the news was not read",

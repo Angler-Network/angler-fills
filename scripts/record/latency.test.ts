@@ -55,7 +55,7 @@ describe("latencySymbols", () => {
 });
 
 describe("recordPublicationCandles", () => {
-  const newsBySymbol = new Map([[SYMBOL.toUpperCase(), [article(1, "2026-12-08T10:00:30Z", "2026-12-08T09:59:55Z")]]]);
+  const newsBySymbol = new Map([[SYMBOL.toUpperCase(), [article(1, "2026-12-08T10:45:30Z", "2026-12-08T10:44:55Z")]]]);
 
   it("records the candle request the report reads for the news before a swap", async () => {
     const { recorder, requests } = fakeRecorder();
@@ -65,7 +65,7 @@ describe("recordPublicationCandles", () => {
     const expected = publicationCandlesRequest(
       config.coingecko.network,
       { poolAddress: POOL, tokenAddress: LISTED },
-      Date.parse("2026-12-08T09:59:55Z") / 1000,
+      Date.parse("2026-12-08T10:44:55Z") / 1000,
       config.marketPriceMaxGapMinutes,
     );
     expect(requests.map(requestKey)).toContain(requestKey(expected));

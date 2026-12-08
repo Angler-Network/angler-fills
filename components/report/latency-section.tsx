@@ -25,11 +25,12 @@ export function LatencySection({ latency, network, provenance }: LatencySectionP
       ) : (
         <>
           <p className="text-body text-app-muted">
-            For each swap, the newest article about the token that Angler ingested before the swap, if it is recent
-            enough. The delay runs from the ingest time, the first moment the app could know. The cost counts from the
-            publication: the price when the article was published against the price the swap paid. It therefore includes
-            Angler&apos;s own lag between publication and ingest, shown on its own in each row. A positive cost is money
-            lost to the delay.
+            For each swap, the newest article about the token that Angler ingested less than {latency.maxNewsAgeMinutes}{" "}
+            minutes before the swap, the same limit as the &quot;Am I late?&quot; gauge: a longer wait is the price
+            trend of the day, not the cost of the delay, so that swap is charged no cost. The delay runs from the ingest
+            time, the first moment the app could know. The cost counts from the publication: the price when the article
+            was published against the price the swap paid. It therefore includes Angler&apos;s own lag between
+            publication and ingest, shown on its own in each row. A positive cost is money lost to the delay.
           </p>
           {latency.news.unreadCoins.length > 0 && (
             <div role="status" className="rounded-card bg-app-field p-3 text-label text-app-muted">
@@ -47,8 +48,12 @@ export function LatencySection({ latency, network, provenance }: LatencySectionP
               </ul>
             </div>
           )}
-          <LatencySummary totals={latency.totals} />
-          <LatencyTable entries={sortLatency(latency.swaps)} network={network} />
+          <LatencySummary totals={latency.totals} maxNewsAgeMinutes={latency.maxNewsAgeMinutes} />
+          <LatencyTable
+            entries={sortLatency(latency.swaps)}
+            network={network}
+            maxNewsAgeMinutes={latency.maxNewsAgeMinutes}
+          />
           <ul className="text-label text-app-faint">
             {latency.news.coins.map((coin) => (
               <li key={coin.symbol} className="tabular-nums">

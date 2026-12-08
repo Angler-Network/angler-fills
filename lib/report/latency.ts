@@ -1,4 +1,5 @@
 import type { NewsItem } from "@/lib/angler/news";
+import { isPastNewsAge } from "@/lib/angler/news-age";
 import { newsForToken, type TokenRef } from "@/lib/angler/token-match";
 import type { Pool, PoolToken } from "@/lib/coingecko/pool";
 import type { PricePoint } from "@/lib/headline/types";
@@ -7,7 +8,7 @@ import type { LatencyArticle, LatencyEntry, LatencyToken, UnreadReason } from ".
 import type { SwapCost } from "./swap-cost";
 import { tokenOf } from "./totals";
 import type { Swap } from "./types";
-import { MS_PER_SECOND, SECONDS_PER_HOUR } from "@/lib/time";
+import { MS_PER_SECOND } from "@/lib/time";
 
 /**
  * The item a trader could have acted on: not `late`, and ingested strictly before the swap (an item ingested in the
@@ -37,9 +38,9 @@ export function delaySeconds(ingestedAt: string, swapTimestamp: number): string 
   return toDecimalString(ms.div(MS_PER_SECOND));
 }
 
-/** Whether an article is recent enough for the swap to count it: its age at the swap, from ingest, is at most `maxHours`. */
-export function withinLookback(item: NewsItem, swapTimestamp: number, maxHours: number): boolean {
-  return swapTimestamp * MS_PER_SECOND - Date.parse(item.ingestedAt) <= maxHours * SECONDS_PER_HOUR * MS_PER_SECOND;
+/** Whether an article is recent enough for the swap to count it: the news age rule, from the ingest to the swap. */
+export function withinNewsAge(item: NewsItem, swapTimestamp: number, maxMinutes: number): boolean {
+  return !isPastNewsAge(swapTimestamp * MS_PER_SECOND - Date.parse(item.ingestedAt), maxMinutes);
 }
 
 /** Angler's own lag: from the publisher's time to the time Angler read the item, in seconds. */
@@ -119,8 +120,8 @@ export type EntryInput = {
   newsNotRead?: UnreadReason | undefined;
   /** The candle at publication of `news.item`. Null when none opens within the gap, "read_failed" when the read failed. */
   publication: PricePoint | "read_failed" | null;
-  /** `LATENCY_MAX_LOOKBACK_HOURS`: an article older than this at the swap is not about the swap. */
-  maxLookbackHours: number;
+  /** `GAUGE_HORIZON_MINUTES`: an article this old or older at the swap is not about the swap. */
+  maxAgeMinutes: number;
 };
 
 function articleOf(item: NewsItem): LatencyArticle {
@@ -141,14 +142,7 @@ function tokenOfEntry(traded: TradedToken): LatencyToken {
 }
 
 /** One swap of the report, as a row of the latency section. Every swap gets one: none is dropped. */
-export function latencyEntry({
-  row,
-  traded,
-  news,
-  newsNotRead,
-  publication,
-  maxLookbackHours,
-}: EntryInput): LatencyEntry {
+export function latencyEntry({ row, traded, news, newsNotRead, publication, maxAgeMinutes }: EntryInput): LatencyEntry {
   const { swap } = row;
   const ref = {
     txSignature: swap.txSignature,
@@ -171,7 +165,7 @@ export function latencyEntry({
     news: articleOf(news.item),
     delaySeconds: delaySeconds(news.item.ingestedAt, swap.timestamp),
   };
-  if (!withinLookback(news.item, swap.timestamp, maxLookbackHours)) {
+  if (!withinNewsAge(news.item, swap.timestamp, maxAgeMinutes)) {
     return { status: "no_recent_news", swap: ref, token, ...articleFields };
   }
   if (publication === "read_failed") {

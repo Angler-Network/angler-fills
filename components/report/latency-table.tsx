@@ -1,5 +1,5 @@
 import type { LatencyEntry } from "@/lib/report/ingest/latency-schema";
-import { OUTCOME_TEXT, PUBLICATION_TEXT, UNREAD_TEXT } from "@/lib/report/view/latency-view";
+import { noRecentNewsText, OUTCOME_TEXT, PUBLICATION_TEXT, UNREAD_TEXT } from "@/lib/report/view/latency-view";
 import { DelayCell, DelayCostCells } from "./latency-delay-cells";
 import { LatencyNewsCell } from "./latency-news-cell";
 import { LatencyTokenCell } from "./latency-token-cell";
@@ -10,6 +10,8 @@ type LatencyTableProps = {
   /** Sorted by the caller. */
   entries: readonly LatencyEntry[];
   network: string;
+  /** An article older than this at the swap is not counted. */
+  maxNewsAgeMinutes: number;
 };
 
 const HEADINGS = [
@@ -38,7 +40,7 @@ function Outcome({ text, detail, hasToken = true }: { text: string; detail?: str
   );
 }
 
-function EntryCells({ entry }: { entry: LatencyEntry }) {
+function EntryCells({ entry, maxNewsAgeMinutes }: { entry: LatencyEntry; maxNewsAgeMinutes: number }) {
   switch (entry.status) {
     case "matched":
       return (
@@ -60,7 +62,9 @@ function EntryCells({ entry }: { entry: LatencyEntry }) {
             label={entry.status === "no_recent_news" ? "Age of the article" : undefined}
           />
           <td colSpan={COLUMNS - TRANSACTION_COLUMNS - NEWS_COLUMNS} className="px-3 py-2 text-app-muted">
-            {entry.status === "no_publication_price" ? PUBLICATION_TEXT[entry.reason] : OUTCOME_TEXT.no_recent_news}
+            {entry.status === "no_publication_price"
+              ? PUBLICATION_TEXT[entry.reason]
+              : noRecentNewsText(maxNewsAgeMinutes)}
           </td>
         </>
       );
@@ -93,13 +97,13 @@ function EntryCells({ entry }: { entry: LatencyEntry }) {
 }
 
 /** Every swap of the report, with the article and the candle its delay cost comes from. A swap with no news is listed, not dropped. */
-export function LatencyTable({ entries, network }: LatencyTableProps) {
+export function LatencyTable({ entries, network, maxNewsAgeMinutes }: LatencyTableProps) {
   return (
     <DataTable scrollLabel="Latency table, scrolls sideways" label="Latency tax by swap" headings={HEADINGS}>
       {entries.map((entry, index) => (
         <tr key={`${entry.swap.txSignature}-${index}`} className={DATA_ROW}>
           <TransactionCell swap={entry.swap} network={network} />
-          <EntryCells entry={entry} />
+          <EntryCells entry={entry} maxNewsAgeMinutes={maxNewsAgeMinutes} />
         </tr>
       ))}
     </DataTable>
