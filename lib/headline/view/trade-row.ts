@@ -12,7 +12,6 @@ export type ArticleView = {
   /** Only an http(s) link: the news client drops any other. */
   url: string | null;
   publishedText: string;
-  ingestedText: string;
   importance: number;
 };
 
@@ -39,7 +38,7 @@ export type TradeRowView = {
   /** The trade is in the totals. */
   counted: boolean;
   article: ArticleView | null;
-  /** The ingest time the engine used, as text: it is what the entry candle is measured from. */
+  /** The ingest time the engine used, rounded up to the second: the entry candle is the first that opens at or after it. */
   ingestedText: string;
   entry: PointView | null;
   exit: PointView | null;
@@ -64,7 +63,6 @@ function articleView(article: Article): ArticleView {
     title: article.title,
     url: article.url,
     publishedText: formatUtcSecond(seconds(article.publishedAt)),
-    ingestedText: formatUtcSecond(seconds(article.ingestedAt)),
     importance: article.importanceScore,
   };
 }
@@ -75,6 +73,7 @@ function exactValues(trade: PricedTrade): ExactValue[] {
   const { estimate, realisedCost } = trade;
   const { networkFee } = estimate;
   return [
+    { label: "Ingest time used, unix seconds, rounded up", value: String(trade.ingestedAt) },
     { label: "Size", value: estimate.sizeUsd },
     { label: "Pool liquidity, today's value, not at the time of the news", value: estimate.poolLiquidityUsd },
     { label: "Entry price, open of the entry candle", value: trade.entry.price },

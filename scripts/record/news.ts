@@ -33,22 +33,22 @@ export async function recordNews(
     return null;
   }
   const symbolsOnce = [...new Set(symbols.map(normalizeSymbol))];
-  const { from } = headlineWindow(now);
+  const { from, to } = headlineWindow(now);
   const coins: NonNullable<FixtureManifest["news"]>["coins"] = [];
   let calls = 0;
   for (const symbol of symbolsOnce) {
     const loadPage = async (cursor: string | undefined) => {
       if (calls > 0) await sleep(NEWS_REQUEST_INTERVAL_MS);
       calls += 1;
-      const request = newsRequest({ coin: symbol, from, to: now, cursor });
+      const request = newsRequest({ coin: symbol, from, to, cursor });
       const body = await retryOnRateLimit(() => fetchLive(request, config), isRateLimited);
       const stored = parseResponse(request, newsPageWireSchema, body);
       await writeFixture(request, stored, fixturesDir);
       return parseResponse(request, newsPageSchema, stored);
     };
-    const news = await collectNews({ coin: symbol, from, to: now }, NEWS_MAX_PAGES, loadPage);
+    const news = await collectNews({ coin: symbol, from, to }, NEWS_MAX_PAGES, loadPage);
     coins.push({ symbol, coveredFrom: news.coveredFrom, truncated: news.truncated });
     console.log(`News ${symbol}: ${news.items.length} items from ${news.coveredFrom}${news.truncated ? " (cut)" : ""}`);
   }
-  return { window: { from: from.toISOString(), to: now.toISOString() }, coins };
+  return { window: { from: from.toISOString(), to: to.toISOString() }, coins };
 }

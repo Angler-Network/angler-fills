@@ -12,21 +12,52 @@ export function tokenPriceUsd(pool: PoolView, mint: string): string | null {
   return tokenSide(pool, mint) === "quote" ? pool.quoteTokenPriceUsd : pool.baseTokenPriceUsd;
 }
 
-export type PoolSelection = { pool: PoolView | undefined; notice: string | undefined };
+type ListedSides = {
+  baseToken: { address: string; coingeckoCoinId?: string | undefined };
+  quoteToken: { address: string; coingeckoCoinId?: string | undefined };
+};
+
+export type DefaultPool<P> = { pool: P | undefined; notice: string | undefined };
+
+const NO_LISTED_COUNTERPART =
+  "Coingecko links no pool of this token to a listed coin on the other side, so the first pool is shown.";
+
+/**
+ * The pool to show and to backtest when nobody picked one: the first in Coingecko's order whose other token is linked to
+ * a listed coin (`coingecko_coin_id`). The first pool alone can be a look-alike token's (the first pool of the SOL mint is
+ * a MONERO / SOL pool with a 1.7 billion USD reserve and 36 candles). With no such pool the first one is used, and the
+ * notice says so.
+ */
+export function defaultPool<P extends ListedSides>(pools: readonly P[], mint: string): DefaultPool<P> {
+  const listed = pools.find((pool) => {
+    const other = pool.baseToken.address === mint ? pool.quoteToken : pool.baseToken;
+    return other.coingeckoCoinId !== undefined;
+  });
+  if (listed !== undefined) return { pool: listed, notice: undefined };
+  return { pool: pools[0], notice: pools.length > 0 ? NO_LISTED_COUNTERPART : undefined };
+}
+
+export type PoolSelection = DefaultPool<PoolView>;
 
 const LINK_POOL_NOT_LISTED =
   "The pool in the link is not among the pools Coingecko lists for this token. Showing the first pool.";
 
 /**
  * The pool to show: the one the user picked (it may come from a search and not be in the list), else the one the
- * URL named, else the first (Coingecko's own order). A URL pool that is not in the list is said, not hidden.
+ * URL named, else `defaultPool`. A URL pool that is not in the list is said, not hidden.
  */
-export function selectPool(pools: readonly PoolView[], picked?: PoolView, initialAddress?: string): PoolSelection {
+export function selectPool(
+  pools: readonly PoolView[],
+  mint: string,
+  picked?: PoolView,
+  initialAddress?: string,
+): PoolSelection {
   if (picked) return { pool: picked, notice: undefined };
   const named = pools.find((pool) => pool.address === initialAddress);
   if (named) return { pool: named, notice: undefined };
+  const fallback = defaultPool(pools, mint);
   const missing = initialAddress !== undefined && pools.length > 0;
-  return { pool: pools[0], notice: missing ? LINK_POOL_NOT_LISTED : undefined };
+  return { pool: fallback.pool, notice: missing ? LINK_POOL_NOT_LISTED : fallback.notice };
 }
 
 /** The symbol Coingecko gives the token, from either side of any of its pools. */

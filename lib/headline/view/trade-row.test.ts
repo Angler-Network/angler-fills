@@ -59,7 +59,6 @@ describe("tradeRowView", () => {
         title: "Token A lists on a big exchange",
         url: "https://news.example.test/a",
         publishedText: "2026-12-08 10:00:00 UTC",
-        ingestedText: "2026-12-08 10:00:07 UTC",
       },
       entry: { timeText: "2026-12-08 10:01:00 UTC", priceText: "$2" },
       exit: { timeText: "2026-12-08 10:11:00 UTC", priceText: "$2.2" },
@@ -77,8 +76,16 @@ describe("tradeRowView", () => {
     });
   });
 
+  it("shows the ingest second the engine used, not the article's own time cut down", () => {
+    const fractional = { ...article, ingestedAt: "2026-12-08T10:00:06.250Z" };
+    const row = tradeRowView(trade, fractional);
+    expect(row.ingestedText).toBe("2026-12-08 10:00:07 UTC");
+    expect(row.article).not.toHaveProperty("ingestedText");
+  });
+
   it("lists every input of the cost as an exact value, with the liquidity named as today's", () => {
     const exact = Object.fromEntries((tradeRowView(trade, article).money?.exact ?? []).map((v) => [v.label, v.value]));
+    expect(exact["Ingest time used, unix seconds, rounded up"]).toBe(String(trade.ingestedAt));
     expect(exact["Size"]).toBe("1000");
     expect(exact["Pool liquidity, today's value, not at the time of the news"]).toBe("1998000");
     expect(exact["SOL price"]).toBe("200");

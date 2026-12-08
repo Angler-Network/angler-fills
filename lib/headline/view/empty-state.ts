@@ -15,6 +15,10 @@ export function emptyNotices(response: BacktestResponse): string[] {
         ? `Angler has no news about ${response.token.symbol} in the window.`
         : `Angler returned ${news.fetched} items for the ticker ${response.token.symbol}, and none names ${response.token.coinName ?? "the coin"}: they are about another coin with the same ticker, so they are left out.`,
     );
+  } else if (news.beforeCandles === news.matched && candles.count > 0) {
+    notices.push(
+      `All ${news.matched} news items were ingested before the candles start, so there is nothing to trade on.`,
+    );
   } else if (result.trades.length === 0) {
     notices.push(`None of the ${totals.newsItems} news items has an importance of ${rule.minImportance} or more.`);
   }

@@ -22,7 +22,7 @@ function Article({ row }: TradeRowProps) {
           {article.title}
         </a>
       )}
-      <span className="block text-label text-app-muted">Ingested {row.ingestedText}</span>
+      <span className="block text-label text-app-muted">Ingested {row.ingestedText} (rounded up to the second)</span>
       <span className="block text-label text-app-faint">
         Published {article.publishedText}, importance {article.importance}
       </span>

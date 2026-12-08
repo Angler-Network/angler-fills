@@ -6,6 +6,8 @@ export type CandleSpan = {
   candles: MinuteCandle[];
   /** Unix seconds of the oldest candle read. Null when there is none. */
   coveredFrom: number | null;
+  /** Unix seconds of the newest candle read: the end of the span, which can be before the end of the window. */
+  coveredTo: number | null;
   /** True when the history ended, or the pages ran out, before the start of the window. */
   cut: boolean;
 };
@@ -38,5 +40,6 @@ export async function collectCandlePages(
   }
   const candles = [...byTime.values()].sort((a, b) => a.timestamp - b.timestamp);
   const coveredFrom = candles[0]?.timestamp ?? null;
-  return { candles, coveredFrom, cut: coveredFrom === null || coveredFrom > windowStart };
+  const coveredTo = candles.at(-1)?.timestamp ?? null;
+  return { candles, coveredFrom, coveredTo, cut: coveredFrom === null || coveredFrom > windowStart };
 }

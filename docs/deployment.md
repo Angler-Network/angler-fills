@@ -47,7 +47,7 @@ docker run --rm -p 3000:3000 angler-fills
 | `REPORT_CONCURRENCY`               | no                        | yes      | `5` (at most 20)                                      |
 | `REPORT_CACHE_MAX_WALLETS`         | no                        | yes      | `50` (at most 500)                                    |
 | `SOL_FEE_POOL_FALLBACKS`           | no                        | yes      | `2` (at most 5)                                       |
-| `HEADLINE_CANDLE_PAGES`            | no                        | yes      | `3` (at most 30)                                      |
+| `HEADLINE_CANDLE_PAGES`            | no                        | yes      | `3` (at most 6)                                       |
 | `HEADLINE_DEFAULT_MIN_IMPORTANCE`  | no                        | yes      | `70` (0 to 100)                                       |
 | `HEADLINE_DEFAULT_SIZE_USD`        | no                        | yes      | `1000`                                                |
 | `HEADLINE_DEFAULT_HOLDING_MINUTES` | no                        | yes      | `60`                                                  |
@@ -108,9 +108,10 @@ Set a per-IP rate limit on these paths:
 
 - `/api/report/*`. One report that is not in the cache reads up to `REPORT_MAX_TRADES` swaps. Each swap can cause a pool read, two candle reads and a `getTransaction` call. That is up to about 800 calls to Coingecko and the Solana RPC with the default settings, on the server key. The cache is per wallet, so a caller who sends a new wallet each time skips it.
 - `/api/swap/*`. Each call goes to Jupiter and the Solana RPC on the server.
+- `/api/headline/backtest`. One backtest that is not in the server cache makes up to `HEADLINE_CANDLE_PAGES` candle reads, a token pools read, a coin read, a SOL pools read and up to `SOL_FEE_POOL_FALLBACKS` SOL candle reads on the Pro key (at most about 12 calls), and up to 3 Angler calls. The end of the window is cut to the minute, so repeated reads of one token within a minute hit the cache, and a caller who changes the token or the minute skips it. The app has no limiter; this one is required before the instance is public.
 - `/` with `?token=<mint>`. A mint that is not a known sell token makes the server read the mint from the Solana RPC.
 
-Start values (change them after you see real traffic): 10 requests per minute per IP for `/api/report/*`, 30 requests per minute per IP for `/api/swap/*`. Answer with `429`.
+Start values (change them after you see real traffic): 10 requests per minute per IP for `/api/report/*`, 6 requests per minute per IP for `/api/headline/backtest`, 30 requests per minute per IP for `/api/swap/*`. Answer with `429`.
 
 Also:
 

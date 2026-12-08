@@ -1,0 +1,78 @@
+import { describe, expect, it, vi } from "vitest";
+import { AnglerError } from "@/lib/angler/errors";
+import type { NewsCoin, NewsItem, NewsPage } from "@/lib/angler/news";
+import { parseConfig } from "@/lib/config";
+import { reportEnv, REPORT_SOL } from "@/lib/test/report-env";
+import { sampleAddress } from "@/lib/test/solana-samples";
+import { readHeadlineNews } from "./read-news";
+import { headlineWindow } from "./window";
+
+const config = parseConfig(reportEnv);
+const window = headlineWindow(new Date("2026-12-08T12:00:00Z"));
+const TOKEN = { address: sampleAddress(1), symbol: "JUP", coinId: "jupiter-exchange-solana" };
+
+function item(id: number, coin: NewsCoin): NewsItem {
+  return {
+    id,
+    sourceId: undefined,
+    title: "A headline",
+    url: undefined,
+    importanceScore: 80,
+    coins: [coin.symbol],
+    coinEntities: [coin],
+    summary: undefined,
+    publishedAt: "2026-12-08T10:00:00Z",
+    ingestedAt: "2026-12-08T10:00:05Z",
+    late: false,
+  };
+}
+
+const entity = (name: string, symbol: string): NewsCoin => ({ name, symbol, canonicalId: symbol, confidence: 1 });
+
+const pageOf = (items: NewsItem[]) => vi.fn(async (): Promise<NewsPage> => ({ items, nextCursor: null }));
+const failing = (error: AnglerError) =>
+  vi.fn(async (): Promise<NewsPage> => {
+    throw error;
+  });
+
+describe("readHeadlineNews", () => {
+  it("matches a token on its symbol and the name of its listed coin", async () => {
+    const load = pageOf([item(1, entity("Jupiter", "JUP")), item(2, entity("Other", "JUP"))]);
+    const news = await readHeadlineNews(TOKEN, { id: TOKEN.coinId, name: "Jupiter" }, window, config, load);
+    expect(news.items.map((entry) => entry.id)).toEqual([1]);
+    expect(news.fetched).toBe(2);
+  });
+
+  it("matches the native mint on its symbol alone, with no coin to read", async () => {
+    const load = pageOf([item(1, entity("Solana", "SOL"))]);
+    const native = { address: REPORT_SOL, symbol: "SOL", coinId: "wrapped-solana" };
+    expect((await readHeadlineNews(native, null, window, config, load)).items).toHaveLength(1);
+  });
+
+  it("says which of the two causes it was when a token has no coin to match on", async () => {
+    const load = pageOf([]);
+    const unlinked = await readHeadlineNews({ ...TOKEN, coinId: undefined }, null, window, config, load);
+    expect(unlinked.unavailable).toMatch(/links this token to no listed coin/);
+    const unknown = await readHeadlineNews(TOKEN, null, window, config, load);
+    expect(unknown.unavailable).toContain("jupiter-exchange-solana");
+    expect(load).not.toHaveBeenCalled();
+  });
+
+  it("names the cause the client reports, not a guess", async () => {
+    const coin = { id: TOKEN.coinId, name: "Jupiter" };
+    const noKey = failing(new AnglerError("config", "/v1/news", "ANGLER_API_KEY is not set"));
+    expect((await readHeadlineNews(TOKEN, coin, window, config, noKey)).unavailable).toContain(
+      "ANGLER_API_KEY is not set",
+    );
+    const broken = failing(new AnglerError("fixture", "/v1/news", "fixture abc.json is not JSON"));
+    expect((await readHeadlineNews(TOKEN, coin, window, config, broken)).unavailable).toContain("abc.json is not JSON");
+  });
+
+  it("does not hide an upstream failure as an empty state", async () => {
+    const down = failing(new AnglerError("http", "/v1/news", "Bad Gateway", 502));
+    const outcome = await readHeadlineNews(TOKEN, { id: TOKEN.coinId, name: "Jupiter" }, window, config, down).catch(
+      (error: unknown) => error,
+    );
+    expect(outcome).toBeInstanceOf(AnglerError);
+  });
+});

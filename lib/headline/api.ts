@@ -8,13 +8,19 @@ import type { Rule } from "./types";
 
 export const BACKTEST_PATH = "/api/headline/backtest";
 
+/** Digits only, checked before the number is made: `Number("")` is 0 and `Number("0x10")` is 16. */
+const digits = z
+  .string()
+  .regex(/^\d+$/, "whole digits only")
+  .transform((text) => Number(text));
+
 /** The rule as the query string carries it: text. `ruleSchema` then checks the numbers and the limits. */
 export const backtestQuerySchema = z
   .object({
     token: z.string().refine((value): boolean => isAddress(value), "a Solana address"),
-    minImportance: z.coerce.number(),
+    minImportance: digits,
     sizeUsd: z.string(),
-    holdingMinutes: z.coerce.number(),
+    holdingMinutes: digits,
     maxCostBps: z.string(),
   })
   .pipe(ruleSchema);
@@ -50,7 +56,13 @@ export const backtestResponseSchema = z.object({
     /** The name of the listed coin the news is matched on. Null when Coingecko links the token to no coin. */
     coinName: z.string().nullable(),
   }),
-  pool: z.object({ address: z.string(), name: z.string(), dex: z.string().nullable() }),
+  pool: z.object({
+    address: z.string(),
+    name: z.string(),
+    dex: z.string().nullable(),
+    /** Set when no pool had a listed coin on the other side and the first one was taken. */
+    notice: z.string().nullable(),
+  }),
   news: z.object({
     /** The window the news was asked for. */
     from: z.string(),
@@ -60,15 +72,18 @@ export const backtestResponseSchema = z.object({
     truncated: z.boolean(),
     /** Items Angler returned for the token's symbol, before the name check. */
     fetched: z.number().int(),
-    /** Items left after the name check: the ones the engine ran on. */
+    /** Items left after the name check. */
     matched: z.number().int(),
+    /** Of those, the items ingested before the oldest candle: counted here, not run. The engine ran on `matched - beforeCandles`. */
+    beforeCandles: z.number().int(),
     /** Why there is no news, when there is none to read. */
     unavailable: z.string().nullable(),
   }),
   candles: z.object({
     /** Unix seconds of the oldest candle read. Null when there is none. */
     coveredFrom: z.number().int().nullable(),
-    to: z.number().int(),
+    /** Unix seconds of the newest candle read. Null when there is none. */
+    coveredTo: z.number().int().nullable(),
     count: z.number().int(),
     cut: z.boolean(),
   }),

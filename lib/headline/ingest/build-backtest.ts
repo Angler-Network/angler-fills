@@ -7,11 +7,10 @@ import { runBacktest } from "@/lib/headline/backtest";
 import type { Rule } from "@/lib/headline/types";
 import { HeadlineDataError } from "./data-error";
 import { toNewsInput } from "./news-input";
+import { articlesById, splitByCandleSpan } from "./news-span";
 import { readHeadlineMarket } from "./read-market";
 import { readHeadlineNews } from "./read-news";
 import { headlineWindow } from "./window";
-
-const SECONDS_PER_MS = 1000;
 
 /** Live: now. Demo mode: the time of the recording, because the time is part of the requests that name the fixtures. */
 async function readTime(config: AppConfig, now: Date): Promise<Date> {
@@ -34,25 +33,26 @@ export async function buildBacktest(
     coingeckoGet(request, schema, config),
   );
   if (market === null) throw new HeadlineDataError("no_pool", "Coingecko lists no pool for this token.");
-  const { pool, token, coin, candles, sol } = market;
+  const { pool, poolNotice, token, coin, candles, sol } = market;
   if (pool.reserveInUsd === null) {
     throw new HeadlineDataError(
       "no_liquidity",
       "Coingecko gives no liquidity for this token's pool, so the cost cannot be estimated.",
     );
   }
-  const news = await readHeadlineNews(token.symbol, coin?.name ?? null, window, config);
+  const news = await readHeadlineNews(token, coin, window, config);
+  const { inside, before } = splitByCandleSpan(news.items, candles.coveredFrom);
 
   const result = runBacktest({
     rule,
-    news: news.items.map(toNewsInput),
+    news: inside.map(toNewsInput),
     pool: { address: pool.address, liquidityUsd: pool.reserveInUsd },
     candles: candles.candles,
     cost: { networkFeeLamports: config.networkFeeEstimateLamports, solPriceUsd: sol?.priceUsd ?? null },
     maxGapMinutes: config.marketPriceMaxGapMinutes,
   });
 
-  const byId = new Map(news.items.map((item) => [String(item.id), item]));
+  const byId = articlesById(inside);
   const articles: BacktestResponse["articles"] = {};
   for (const trade of result.trades) {
     const item = byId.get(trade.newsId);
@@ -63,7 +63,7 @@ export async function buildBacktest(
   return {
     asOf: asOf.toISOString(),
     token: { address: token.address, symbol: token.symbol, coinName: coin?.name ?? null },
-    pool: { address: pool.address, name: pool.name, dex: pool.dex?.name ?? null },
+    pool: { address: pool.address, name: pool.name, dex: pool.dex?.name ?? null, notice: poolNotice ?? null },
     news: {
       from: window.from.toISOString(),
       to: window.to.toISOString(),
@@ -71,11 +71,12 @@ export async function buildBacktest(
       truncated: news.truncated,
       fetched: news.fetched,
       matched: news.items.length,
+      beforeCandles: before,
       unavailable: news.unavailable,
     },
     candles: {
       coveredFrom: candles.coveredFrom,
-      to: Math.floor(window.to.getTime() / SECONDS_PER_MS),
+      coveredTo: candles.coveredTo,
       count: candles.candles.length,
       cut: candles.cut,
     },

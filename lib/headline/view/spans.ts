@@ -14,8 +14,9 @@ export function newsSpanText(news: BacktestResponse["news"]): string {
 /** What the minute candles cover, and whether the history is shorter than the news window. */
 export function candleSpanText(candles: BacktestResponse["candles"], windowFrom: string): string {
   if (candles.coveredFrom === null) return "Coingecko has no minute candles for this pool.";
-  const span = `Minute candles from ${formatUtcSecond(candles.coveredFrom)} to ${formatUtcSecond(candles.to)} (${candles.count} candles).`;
+  const newest = candles.coveredTo === null ? "" : ` to ${formatUtcSecond(candles.coveredTo)}`;
+  const span = `Minute candles from ${formatUtcSecond(candles.coveredFrom)}${newest} (${candles.count} candles).`;
   return candles.cut
-    ? `${span} Cut: the news window starts at ${formatUtcIso(windowFrom)}, and news before the first candle has no entry price.`
+    ? `${span} Cut: the news window starts at ${formatUtcIso(windowFrom)}, but the candles do not reach back that far. News before the first candle is not run.`
     : span;
 }

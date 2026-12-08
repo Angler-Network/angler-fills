@@ -34,7 +34,8 @@ const MAX_REPORT_TRADES = 2000;
 const MAX_REPORT_CONCURRENCY = 20;
 const MAX_REPORT_CACHE_WALLETS = 500;
 const MAX_SOL_FEE_POOL_FALLBACKS = 5;
-const MAX_HEADLINE_CANDLE_PAGES = 30;
+/** Each page is one Pro call, and one anonymous backtest reads all of them. */
+const MAX_HEADLINE_CANDLE_PAGES = 6;
 
 export const envSchema = z.object({
   COINGECKO_API_KEY: optionalSecret,

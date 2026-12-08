@@ -5,13 +5,13 @@
       "aggregate": 1,
       "currency": "usd",
       "token": "base",
-      "before_timestamp": 1796726154,
+      "before_timestamp": 1796726100,
       "limit": 1
     }
   },
   "body": {
     "data": {
-      "id": "bc34b689-7394-414f-9e56-f6577ff41c76",
+      "id": "2179de7a-310b-4203-a60e-8421bad13293",
       "type": "ohlcv_request_response",
       "attributes": {
         "ohlcv_list": [

@@ -9,7 +9,7 @@ import type { AppConfig } from "@/lib/config";
 import { getOrNull } from "@/lib/report/ingest/get-or-null";
 import { rankSolFeePools } from "@/lib/report/ingest/sol-fee-pool";
 import { parseDecimal } from "@/lib/money";
-import { tokenSide } from "@/lib/spot/pools";
+import { defaultPool, tokenSide } from "@/lib/spot/pools";
 import { type CandleSpan, collectCandlePages } from "./candle-pages";
 import { candlePageRequest } from "./requests";
 import type { HeadlineWindow } from "./window";
@@ -25,10 +25,15 @@ export type SolPrice = {
 };
 
 export type HeadlineMarket = {
-  /** The pool Coingecko lists first for the token: the same pool the spot screen charts. */
+  /** The spot screen's default pool (`defaultPool`). */
   pool: Pool;
+  /** Set when no pool had a listed coin on the other side and the first pool was taken. */
+  poolNotice: string | undefined;
   token: { address: string; symbol: string; coinId: string | undefined };
-  /** The listed coin, whose name the news is matched on. Null when Coingecko links the token to no coin, or knows none. */
+  /**
+   * The listed coin, whose name the news is matched on. Null when Coingecko links the token to no coin, knows none, or the
+   * token is the native mint, which is matched on its symbol and needs no coin.
+   */
   coin: Coin | null;
   candles: CandleSpan;
   /** Null when no SOL pool has a price: the network fee is then left out. */
@@ -73,7 +78,7 @@ export async function readHeadlineMarket(
 ): Promise<HeadlineMarket | null> {
   const network = config.coingecko.network;
   const pools = await getOrNull(get(tokenPoolsRequest(network, { tokenAddress }), tokenPoolsSchema));
-  const pool = pools?.[0];
+  const { pool, notice: poolNotice } = defaultPool(pools ?? [], tokenAddress);
   if (pool === undefined) return null;
   const side = tokenSide(pool, tokenAddress);
   const token = side === "quote" ? pool.quoteToken : pool.baseToken;
@@ -81,10 +86,11 @@ export async function readHeadlineMarket(
   const end = Math.floor(window.to.getTime() / SECONDS_PER_MS);
   const start = Math.floor(window.from.getTime() / SECONDS_PER_MS);
 
-  const coin = coinId === undefined ? null : await getOrNull(get(coinRequest(coinId), coinSchema));
+  const needsCoin = coinId !== undefined && tokenAddress !== config.solMint;
+  const coin = !needsCoin ? null : await getOrNull(get(coinRequest(coinId), coinSchema));
   const candles = await collectCandlePages(end, start, config.headline.candlePages, (before) =>
     getOrNull(get(candlePageRequest(network, { poolAddress: pool.address, side, before }), ohlcvSchema)),
   );
   const sol = await readSolPrice(config, end, get);
-  return { pool, token: { address: token.address, symbol: token.symbol, coinId }, coin, candles, sol };
+  return { pool, poolNotice, token: { address: token.address, symbol: token.symbol, coinId }, coin, candles, sol };
 }

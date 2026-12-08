@@ -3,6 +3,7 @@ import { readRecordedManifest } from "@/lib/coingecko/manifest";
 import { getTokenPrices } from "@/lib/coingecko/token-price";
 import { tokenPools } from "@/lib/coingecko/token-pools";
 import { type AppConfig, getConfig } from "@/lib/config";
+import { defaultPool } from "@/lib/spot/pools";
 import type { MainPool, TradePrices } from "./api";
 
 /** When the data was read. In demo mode: when the fixtures were recorded. */
@@ -28,14 +29,14 @@ export async function readTradePrices(
   };
 }
 
-/** The first pool Coingecko lists for the token: its default order is 24h volume and liquidity, highest first. */
+/** The spot screen's default pool: the first Coingecko lists (24h volume and liquidity, highest first) with a listed coin on the other side. */
 export async function readMainPool(
   token: string,
   config: AppConfig = getConfig(),
   now: Date = new Date(),
 ): Promise<MainPool> {
   const pools = await tokenPools({ tokenAddress: token }, config);
-  const main = pools[0];
+  const main = defaultPool(pools, token).pool;
   return {
     asOf: await dataAsOf(config, now),
     thinLiquidityTradeShare: config.thinLiquidityTradeShare,
