@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { z } from "zod";
 import type { AppConfig } from "@/lib/config";
+import { CoingeckoError } from "./errors";
 import { FIXTURES_DIR } from "@/lib/fixtures-dir";
 
 export const MANIFEST_FILE = "manifest.json";
@@ -37,6 +38,13 @@ export type FixtureManifest = z.infer<typeof manifestSchema>;
 export async function readManifest(fixturesDir = FIXTURES_DIR): Promise<FixtureManifest> {
   const text = await readFile(path.join(fixturesDir, MANIFEST_FILE), "utf8");
   return manifestSchema.parse(JSON.parse(text));
+}
+
+/** The manifest of the recorded fixtures. Demo mode cannot answer without it, so a missing one is a fixture error. */
+export async function readRecordedManifest(fixturesDir = FIXTURES_DIR): Promise<FixtureManifest> {
+  return readManifest(fixturesDir).catch(() => {
+    throw new CoingeckoError("fixture", `fixtures/${MANIFEST_FILE}`, "no recorded manifest. Run pnpm fixtures:record.");
+  });
 }
 
 export const NO_RECORDED_WALLET =
