@@ -188,7 +188,7 @@ Terminate TLS at the proxy or the platform. Wallet extensions need a secure page
 
 The workflow `.github/workflows/live-smoke.yml` checks the public site with plain HTTP requests. It runs every 30 minutes, by hand (`workflow_dispatch`), and after each successful `Image` build on `main`. It reads the site address from the repository variable `PUBLIC_URL`. While the variable is empty, the run is skipped with a notice.
 
-- Checks: `GET /api/health` (status `ok` and a commit), `GET /`, `GET /headline`, and `GET /api/spot/search?q=JUP` (at least one pool). The search is the only call that reaches Coingecko, one per run.
+- Checks: `GET /api/health` (status `ok` and a commit), `GET /`, `GET /headline`, `GET /api/spot/search?q=JUP` (at least one pool) and `GET /api/spot/pools` for an address that is no token (404 with the app's JSON error, so a Cloudflare rule that replaces our 404 body is caught). These two are the only calls that reach Coingecko, one each per run.
 - After an `Image` build, the redeploy can be late. A failed check is then tried again once, 10 minutes later. Only the checks that failed are repeated.
 - A failed run opens the issue `Live smoke failed` (label `live-smoke`, opened by `github-actions[bot]`). While that issue is open, the next failed runs comment on it. The first run that passes closes every issue that matches. A cancelled run writes nothing.
 - The job summary shows the commit that `/api/health` reports, the head of `main`, and whether they are the same. When they differ, a redeploy is due.

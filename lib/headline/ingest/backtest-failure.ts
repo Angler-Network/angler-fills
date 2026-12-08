@@ -1,4 +1,5 @@
 import { AnglerError } from "@/lib/angler/errors";
+import { isUpstreamFailure } from "@/lib/api/upstream-failure";
 import { CoingeckoError } from "@/lib/coingecko/errors";
 import { isCoingeckoNotFound } from "@/lib/coingecko/get-or-null";
 import { HeadlineInputError } from "@/lib/headline/errors";
@@ -37,11 +38,7 @@ export function toBacktestFailure(error: unknown): BacktestFailure {
       "Coingecko or Angler is rate limiting this app. Try again in a minute.",
     );
   }
-  const faultOfUpstream =
-    (error instanceof CoingeckoError || error instanceof AnglerError) &&
-    error.kind !== "config" &&
-    error.kind !== "input";
-  return faultOfUpstream
+  return isUpstreamFailure(error)
     ? failure(
         HTTP_SERVICE_UNAVAILABLE,
         "upstream_failed",

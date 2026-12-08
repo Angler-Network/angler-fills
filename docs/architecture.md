@@ -272,6 +272,7 @@ See `AGENTS.md`. In short: one module, one job; components do not fetch; `lib/co
 - `/`, `/report` (which redirects to the demo wallet), `/report/<demo wallet>` and `/headline` answer 200.
 - The report of the demo wallet holds the swap count of `fixtures/manifest.json`: the fixtures are in the image.
 - One `/_next/static/` script or style linked from `/` and `/.well-known/security.txt` answer 200: `.next/static` and `public/` are in the image.
+- `/api/spot/pools` for an address that is no token answers 404 with the app's JSON error, and never 502 or 504 (demo mode: "no recording"); the live smoke makes the same request on the public site.
 - `/api/headline/guard` lets exactly 3 requests through and answers the next with 429, a `Retry-After` in seconds and the JSON error: a container variable reaches the config.
 - The memory of the container (`docker stats`) after the checks is at most 512 MiB, the limit that `docs/deployment.md` recommends.
 - A second container started with `SOLANA_RPC_URL=http://rpc.invalid/v1/<secret>` (a secret-shaped value that the config refuses) answers `/api/health` with 500, its log says `Invalid environment: SOLANA_RPC_URL`, and neither the log nor the response holds the secret.

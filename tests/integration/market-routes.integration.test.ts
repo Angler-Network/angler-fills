@@ -30,6 +30,8 @@ type MarketRoute = {
   badQueries: Record<string, string>[];
   /** A valid query the fixtures hold no answer for: what demo mode says. */
   unrecorded: { query: Record<string, string>; status: number; error: string };
+  /** The text of a Coingecko 404: what was not found, by route. */
+  notFound: string;
   /** What the browser gets when the upstream fails. The UI branches on these statuses. */
   failures: Record<FailureName, { status: number; error: string }>;
   /**
@@ -55,6 +57,7 @@ const UNRECORDED = { status: 404, error: "Demo mode has no recording for this re
 const ROUTES: MarketRoute[] = [
   {
     name: "spot/search",
+    notFound: "No pool found for this token.",
     path: "/api/spot/search",
     load: async () => (await loadRoute("spot/search")).GET,
     query: { q: "JUP" },
@@ -65,6 +68,7 @@ const ROUTES: MarketRoute[] = [
   },
   {
     name: "spot/pools",
+    notFound: "No pool found for this token.",
     path: "/api/spot/pools",
     load: async () => (await loadRoute("spot/pools")).GET,
     query: { token: JUP },
@@ -76,6 +80,7 @@ const ROUTES: MarketRoute[] = [
   },
   {
     name: "spot/candles",
+    notFound: "No candles for this pool.",
     path: "/api/spot/candles",
     load: async () => (await loadRoute("spot/candles")).GET,
     query: { pool: JUP_POOL, timeframe: "hour", token: "base" },
@@ -90,6 +95,7 @@ const ROUTES: MarketRoute[] = [
   },
   {
     name: "pretrade/pool",
+    notFound: "No pool data for this pool.",
     path: "/api/pretrade/pool",
     load: async () => (await loadRoute("pretrade/pool")).GET,
     query: { token: JUP },
@@ -100,6 +106,7 @@ const ROUTES: MarketRoute[] = [
   },
   {
     name: "headline/guard",
+    notFound: "No pool found for this token.",
     path: "/api/headline/guard",
     load: async () => (await loadRoute("headline/guard")).GET,
     query: { token: JUP },
@@ -110,6 +117,7 @@ const ROUTES: MarketRoute[] = [
   },
   {
     name: "pretrade/prices",
+    notFound: "No price for this token.",
     path: "/api/pretrade/prices",
     load: async () => (await loadRoute("pretrade/prices")).GET,
     query: { inputMint: SOL, outputMint: JUP },
@@ -148,13 +156,13 @@ describe.each(ROUTES)("$name", (route) => {
     });
   });
 
-  it("answers 404 with a text that says there is no pool when Coingecko does not know the token", async () => {
+  it("answers 404 with the text of what was not found when Coingecko answers 404", async () => {
     useLiveEnv();
     installUpstreams({ [HOSTS.coingecko]: () => jsonResponse({ status: { error_message: "not found" } }, 404) });
     const answer = await answerOf(await (await route.load())(getRequest(route.path, route.query)));
     expect({ status: answer.status, body: answer.body }).toEqual({
       status: 404,
-      body: { error: "No pool found for this token." },
+      body: { error: route.notFound },
     });
   });
 
