@@ -3,6 +3,7 @@ import { z } from "zod";
 import { type AppConfig, getConfig } from "@/lib/config";
 import { coingeckoGet } from "./client";
 import { decimalString } from "./decimal-string";
+import { addressSegment, networkSegment } from "./path";
 import type { CoingeckoRequest } from "./request";
 
 export type PoolTradesArgs = {
@@ -30,8 +31,9 @@ export type PoolTrade = {
 export type PoolTradesPage = { trades: PoolTrade[]; nextCursor: string | null };
 
 export function poolTradesRequest(network: string, args: PoolTradesArgs): CoingeckoRequest {
+  const pool = addressSegment(args.poolAddress, "/onchain/networks/{network}/pools/{pool}/trades");
   return {
-    path: `/onchain/networks/${network}/pools/${args.poolAddress}/trades`,
+    path: `/onchain/networks/${networkSegment(network)}/pools/${pool}/trades`,
     query: {
       trading_period: args.tradingPeriod,
       trade_volume_in_usd_greater_than: args.minVolumeUsd,

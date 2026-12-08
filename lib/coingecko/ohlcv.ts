@@ -1,5 +1,11 @@
 import { z } from "zod";
 
+/** Documented maximum of `limit`: https://docs.coingecko.com/reference/pool-ohlcv-contract-address */
+export const OHLCV_MAX_LIMIT = 1000;
+
+/** Largest gap for which a window of `2 x gap + 1` minute candles fits in one OHLCV call. */
+export const MAX_WINDOW_GAP_MINUTES = Math.floor((OHLCV_MAX_LIMIT - 1) / 2);
+
 export type OhlcvTimeframe = "minute" | "hour" | "day";
 
 export type Candle = {
@@ -28,7 +34,9 @@ const candleRow = z.tuple([z.number().int(), z.number(), z.number(), z.number(),
 export const ohlcvSchema = z
   .object({ data: z.object({ attributes: z.object({ ohlcv_list: z.array(candleRow) }) }) })
   .transform((body): Ohlcv => ({
-    // The API sends newest first. String(number) is the shortest text that parses back to the same double.
+    // OHLCV values are JSON numbers, so JSON.parse has already rounded them to a double. String(number) is the
+    // shortest text that parses back to that double, and may use the 1e-7 form for tiny prices (decimal.js reads it).
+    // The API sends newest first.
     candles: body.data.attributes.ohlcv_list
       .map(([time, open, high, low, close, volume]) => ({
         time,

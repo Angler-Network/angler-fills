@@ -6,6 +6,7 @@ import { readFixture } from "./fixtures";
 import { type CoingeckoRequest, requestUrl } from "./request";
 
 const API_KEY_HEADER = "x-cg-pro-api-key";
+const HTTP_TOO_MANY_REQUESTS = 429;
 
 const apiErrorSchema = z.object({ status: z.object({ error_message: z.string() }) });
 
@@ -24,23 +25,43 @@ export async function fetchLive(request: CoingeckoRequest, config: AppConfig): P
   if (apiKey === undefined) {
     throw new CoingeckoError("config", request.path, "COINGECKO_API_KEY is not set");
   }
+  const timeoutMs = config.coingecko.timeoutMs;
   let response: Response;
   try {
     response = await fetch(requestUrl(config.coingecko.proBaseUrl, request), {
       headers: { [API_KEY_HEADER]: apiKey, accept: "application/json" },
       next: { revalidate: config.coingecko.cacheSeconds },
+      signal: AbortSignal.timeout(timeoutMs),
     });
-  } catch {
-    throw new CoingeckoError("network", request.path, "the request did not reach Coingecko");
+  } catch (error) {
+    throw transportFailure(request, error, timeoutMs);
   }
   if (!response.ok) {
-    throw new CoingeckoError("http", request.path, await describeFailure(response, apiKey), response.status);
+    const kind = response.status === HTTP_TOO_MANY_REQUESTS ? "rate_limit" : "http";
+    throw new CoingeckoError(kind, request.path, await describeFailure(response, apiKey), response.status);
   }
-  return redactedJson(response, request, apiKey);
+  return redactedJson(response, request, apiKey, timeoutMs);
 }
 
-async function redactedJson(response: Response, request: CoingeckoRequest, apiKey: string): Promise<unknown> {
-  const text = await response.text();
+function transportFailure(request: CoingeckoRequest, error: unknown, timeoutMs: number): CoingeckoError {
+  if (error instanceof DOMException && error.name === "TimeoutError") {
+    return new CoingeckoError("timeout", request.path, `no answer within ${timeoutMs} ms`);
+  }
+  return new CoingeckoError("network", request.path, "the request did not reach Coingecko");
+}
+
+async function redactedJson(
+  response: Response,
+  request: CoingeckoRequest,
+  apiKey: string,
+  timeoutMs: number,
+): Promise<unknown> {
+  let text: string;
+  try {
+    text = await response.text();
+  } catch (error) {
+    throw transportFailure(request, error, timeoutMs);
+  }
   if (text.includes(apiKey)) {
     throw new CoingeckoError("http", request.path, "the response echoed the API key and was dropped", response.status);
   }

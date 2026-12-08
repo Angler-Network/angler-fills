@@ -7,6 +7,7 @@ const base = {
   COINGECKO_PRO_BASE_URL: "https://pro.example.test/api/v3",
   COINGECKO_NETWORK: "solana",
   COINGECKO_CACHE_SECONDS: "60",
+  COINGECKO_TIMEOUT_MS: "10000",
   DEMO_WALLET_ADDRESS: "DemoWa11et1111111111111111111111111111111111",
   SOLANA_RPC_URL: "https://rpc.example.test",
   SOL_MINT: "So11111111111111111111111111111111111111112",
@@ -71,6 +72,19 @@ describe("parseConfig", () => {
 
   it.each(["0", "0.0", ".0", "1.5", "-0.1", "abc"])("rejects the thin-liquidity share %s", (share) => {
     expect(() => parseConfig({ ...base, THIN_LIQUIDITY_TRADE_SHARE: share })).toThrowError(/THIN_LIQUIDITY/);
+  });
+});
+
+describe("MARKET_PRICE_MAX_GAP_MINUTES", () => {
+  it("keeps the candle window of 2 x gap + 1 within the OHLCV limit of 1000", () => {
+    expect(parseConfig({ ...base, MARKET_PRICE_MAX_GAP_MINUTES: "499" }).marketPriceMaxGapMinutes).toBe(499);
+    expect(() => parseConfig({ ...base, MARKET_PRICE_MAX_GAP_MINUTES: "500" })).toThrowError(/MARKET_PRICE_MAX_GAP/);
+    expect(() => parseConfig({ ...base, MARKET_PRICE_MAX_GAP_MINUTES: "0" })).toThrowError(/MARKET_PRICE_MAX_GAP/);
+  });
+
+  it("needs a positive timeout", () => {
+    expect(parseConfig(base).coingecko.timeoutMs).toBe(10000);
+    expect(() => parseConfig({ ...base, COINGECKO_TIMEOUT_MS: "0" })).toThrowError(/COINGECKO_TIMEOUT_MS/);
   });
 });
 

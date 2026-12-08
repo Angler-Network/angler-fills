@@ -1,4 +1,5 @@
-export type CoingeckoErrorKind = "http" | "network" | "schema" | "fixture" | "config";
+export type CoingeckoErrorKind =
+  "http" | "rate_limit" | "timeout" | "network" | "schema" | "fixture" | "config" | "input";
 
 /** Carries the failing endpoint path and status. It never carries the API key: the key travels in a header and is stripped from any text echoed back. */
 export class CoingeckoError extends Error {

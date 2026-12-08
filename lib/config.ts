@@ -1,6 +1,7 @@
 import { isAddress } from "@solana/kit";
 import "server-only";
 import { z } from "zod";
+import { MAX_WINDOW_GAP_MINUTES } from "@/lib/coingecko/ohlcv";
 
 const booleanFromEnv = z
   .enum(["true", "false", ""])
@@ -21,6 +22,7 @@ export const envSchema = z.object({
   COINGECKO_PRO_BASE_URL: httpsUrl,
   COINGECKO_NETWORK: z.string().min(1),
   COINGECKO_CACHE_SECONDS: z.coerce.number().int().nonnegative(),
+  COINGECKO_TIMEOUT_MS: z.coerce.number().int().positive(),
   DEMO_MODE: booleanFromEnv,
   DEMO_WALLET_ADDRESS: z
     .string()
@@ -35,7 +37,7 @@ export const envSchema = z.object({
   UPSTREAM_TIMEOUT_MS: z.coerce.number().int().positive(),
   DEFAULT_TOKEN_MINT: solanaAddress,
   THIN_LIQUIDITY_TRADE_SHARE: z.string().regex(/^(0?\.\d*[1-9]\d*|1(\.0+)?)$/, "a decimal share above 0 and at most 1"),
-  MARKET_PRICE_MAX_GAP_MINUTES: z.coerce.number().int().positive(),
+  MARKET_PRICE_MAX_GAP_MINUTES: z.coerce.number().int().positive().max(MAX_WINDOW_GAP_MINUTES),
 });
 
 export type AppConfig = {
@@ -44,6 +46,7 @@ export type AppConfig = {
     proBaseUrl: string;
     network: string;
     cacheSeconds: number;
+    timeoutMs: number;
   };
   demoMode: boolean;
   /** Empty means: read the wallet recorded in fixtures/manifest.json. */
@@ -77,6 +80,7 @@ export function parseConfig(env: Record<string, string | undefined>): AppConfig 
       proBaseUrl: e.COINGECKO_PRO_BASE_URL,
       network: e.COINGECKO_NETWORK,
       cacheSeconds: e.COINGECKO_CACHE_SECONDS,
+      timeoutMs: e.COINGECKO_TIMEOUT_MS,
     },
     demoMode: e.DEMO_MODE || e.COINGECKO_API_KEY === undefined,
     demoWalletAddress: e.DEMO_WALLET_ADDRESS,

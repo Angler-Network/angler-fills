@@ -2,10 +2,13 @@ import "server-only";
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { FIXTURES_DIR } from "@/lib/fixtures-dir";
+import { isSolanaSignature } from "./base58";
 
-const SOLANA_SUBDIR = "solana";
+export const SOLANA_SUBDIR = "solana";
 
+/** The signature becomes a file name, so anything but a base58 signature is refused. */
 export function transactionFixturePath(signature: string, fixturesDir = FIXTURES_DIR): string {
+  if (!isSolanaSignature(signature)) throw new Error("Not a base58 Solana transaction signature.");
   return path.join(fixturesDir, SOLANA_SUBDIR, `${signature}.json`);
 }
 

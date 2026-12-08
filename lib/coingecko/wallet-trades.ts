@@ -2,7 +2,9 @@ import "server-only";
 import { z } from "zod";
 import { type AppConfig, getConfig } from "@/lib/config";
 import { coingeckoGet } from "./client";
+import { solanaSignatureSchema } from "@/lib/solana/base58";
 import { decimalString } from "./decimal-string";
+import { addressSegment, networkSegment } from "./path";
 import type { CoingeckoRequest } from "./request";
 
 export type WalletTradesArgs = {
@@ -42,10 +44,12 @@ export type WalletTrade = {
 export type WalletTradesPage = { trades: WalletTrade[]; nextCursor: string | null };
 
 const MS_PER_SECOND = 1000;
+const WALLET_TRADES_ENDPOINT = "/onchain/networks/{network}/wallets/{address}/trades";
 
 export function walletTradesRequest(network: string, args: WalletTradesArgs): CoingeckoRequest {
+  const wallet = addressSegment(args.address, WALLET_TRADES_ENDPOINT);
   return {
-    path: `/onchain/networks/${network}/wallets/${args.address}/trades`,
+    path: `/onchain/networks/${networkSegment(network)}/wallets/${wallet}/trades`,
     query: {
       from: args.from,
       to: args.to,
@@ -67,7 +71,7 @@ export const walletTradesSchema = z
           pool_dex: z.string(),
           block_number: z.number().int(),
           block_timestamp: z.iso.datetime(),
-          tx_hash: z.string(),
+          tx_hash: solanaSignatureSchema,
           tx_from_address: z.string(),
           kind: z.enum(["buy", "sell"]),
           from_token_address: z.string(),

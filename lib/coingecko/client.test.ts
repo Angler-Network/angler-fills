@@ -10,6 +10,7 @@ const env = {
   COINGECKO_PRO_BASE_URL: "https://pro.example.test/api/v3",
   COINGECKO_NETWORK: "solana",
   COINGECKO_CACHE_SECONDS: "60",
+  COINGECKO_TIMEOUT_MS: "2500",
   SOL_MINT: "So11111111111111111111111111111111111111112",
   SOLANA_RPC_URL: "https://rpc.example.test",
   JUPITER_API_BASE_URL: "https://jup.example.test/swap/v1",
@@ -17,7 +18,8 @@ const env = {
   MARKET_PRICE_MAX_GAP_MINUTES: "15",
 };
 const config: AppConfig = parseConfig(env);
-const request = { path: "/onchain/networks/solana/pools/P", query: { include: "dex" } };
+const POOL = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
+const request = { path: `/onchain/networks/solana/pools/${POOL}`, query: { include: "dex" } };
 const schema = z.object({ ok: z.boolean() });
 
 function respond(status: number, body: string) {
@@ -44,9 +46,28 @@ describe("coingeckoGet", () => {
     respond(200, JSON.stringify({ ok: true }));
     await expect(coingeckoGet(request, schema, config)).resolves.toEqual({ ok: true });
     const [url, init] = vi.mocked(fetch).mock.calls[0] ?? [];
-    expect(String(url)).toBe("https://pro.example.test/api/v3/onchain/networks/solana/pools/P?include=dex");
+    expect(String(url)).toBe(`https://pro.example.test/api/v3/onchain/networks/solana/pools/${POOL}?include=dex`);
     expect(String(url)).not.toContain(KEY);
     expect(init).toMatchObject({ headers: { "x-cg-pro-api-key": KEY }, next: { revalidate: 60 } });
+    expect(init?.signal).toBeInstanceOf(AbortSignal);
+  });
+
+  it("fails with a timeout error when Coingecko does not answer in time", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => Promise.reject(new DOMException("The operation timed out.", "TimeoutError"))),
+    );
+    const error = await failure(() => coingeckoGet(request, schema, config));
+    expect(error).toMatchObject({ kind: "timeout", endpoint: request.path });
+    expect(error.message).toContain("2500 ms");
+  });
+
+  it("gives a 429 its own error kind", async () => {
+    respond(429, JSON.stringify({ status: { error_message: "Too many requests" } }));
+    expect(await failure(() => coingeckoGet(request, schema, config))).toMatchObject({
+      kind: "rate_limit",
+      status: 429,
+    });
   });
 
   it("names status and endpoint in the error, and drops a key the server echoes back", async () => {

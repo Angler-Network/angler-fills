@@ -6,8 +6,8 @@ const tokenIncluded = z.object({
   type: z.literal("token"),
   attributes: z.object({
     address: z.string(),
-    name: z.string(),
-    symbol: z.string(),
+    name: z.string().nullish(),
+    symbol: z.string().nullish(),
     decimals: z.number().int().nullish(),
     image_url: z.string().nullish(),
     coingecko_coin_id: z.string().nullish(),
@@ -37,6 +37,7 @@ export const poolItem = z.object({
   relationships: z.object({ base_token: relation, quote_token: relation, dex: relation.optional() }),
 });
 
+/** `symbol` and `name` fall back to the address when Coingecko has none (long-tail tokens). */
 export type PoolToken = { address: string; symbol: string; name: string; decimals: number | undefined };
 
 export type Pool = {
@@ -64,7 +65,7 @@ function resolveToken(id: string, items: Included, ctx: z.RefinementCtx): PoolTo
     return { address: id, symbol: "", name: "", decimals: undefined };
   }
   const { address, symbol, name, decimals } = parsed.data.attributes;
-  return { address, symbol, name, decimals: decimals ?? undefined };
+  return { address, symbol: symbol ?? address, name: name ?? address, decimals: decimals ?? undefined };
 }
 
 export function toPool(item: PoolItem, items: Included, ctx: z.RefinementCtx): Pool {

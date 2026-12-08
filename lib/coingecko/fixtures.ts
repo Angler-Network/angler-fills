@@ -6,7 +6,7 @@ import { FIXTURES_DIR } from "@/lib/fixtures-dir";
 import { CoingeckoError } from "./errors";
 import { type CoingeckoRequest, fixtureName, requestKey } from "./request";
 
-const COINGECKO_SUBDIR = "coingecko";
+export const COINGECKO_SUBDIR = "coingecko";
 
 const envelopeSchema = z.object({
   request: z.object({
@@ -18,6 +18,28 @@ const envelopeSchema = z.object({
 
 function fixturePath(request: CoingeckoRequest, fixturesDir: string): string {
   return path.join(fixturesDir, COINGECKO_SUBDIR, fixtureName(request));
+}
+
+function parseEnvelope(text: string, request: CoingeckoRequest, file: string): z.infer<typeof envelopeSchema> {
+  let json: unknown;
+  try {
+    json = JSON.parse(text);
+  } catch {
+    throw new CoingeckoError(
+      "fixture",
+      request.path,
+      `fixture ${path.basename(file)} is not JSON. Run pnpm fixtures:record.`,
+    );
+  }
+  const parsed = envelopeSchema.safeParse(json);
+  if (!parsed.success) {
+    throw new CoingeckoError(
+      "fixture",
+      request.path,
+      `fixture ${path.basename(file)} is not a { request, body } envelope. Run pnpm fixtures:record.`,
+    );
+  }
+  return parsed.data;
 }
 
 export async function readFixture(request: CoingeckoRequest, fixturesDir = FIXTURES_DIR): Promise<unknown> {
@@ -32,7 +54,7 @@ export async function readFixture(request: CoingeckoRequest, fixturesDir = FIXTU
       `no recorded fixture for ${requestKey(request)}. Run pnpm fixtures:record.`,
     );
   }
-  const envelope = envelopeSchema.parse(JSON.parse(text));
+  const envelope = parseEnvelope(text, request, file);
   if (requestKey(envelope.request) !== requestKey(request)) {
     throw new CoingeckoError("fixture", request.path, `fixture ${path.basename(file)} belongs to another request`);
   }
