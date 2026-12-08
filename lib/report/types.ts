@@ -80,4 +80,6 @@ export type SwapMarketData = {
   solPool: SolPool | null;
   /** Current reserve of the pool, not its reserve at the swap's time. Null when unknown. */
   poolLiquidityUsd: string | null;
+  /** The two tokens of the swap's pool with the symbol Coingecko gives them (the address when it gives none). Empty without the pool. */
+  poolTokens: readonly { address: string; symbol: string }[];
 };

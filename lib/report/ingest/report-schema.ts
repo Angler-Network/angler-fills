@@ -152,6 +152,8 @@ export const walletReportSchema = z.object({
   }),
   rows: z.array(row),
   totals,
+  /** The symbol of each token of the swaps, by address, where Coingecko names one. A token with no symbol is not here. */
+  tokenSymbols: z.record(z.string(), z.string()),
   /** The news before each swap and what the delay cost. Unavailable when the news could not be read: the rest still holds. */
   latency: latencySchema,
   /** Where each kind of price comes from, so a row can be redone. */

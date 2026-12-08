@@ -46,6 +46,17 @@ function inUiUnits(swap: Swap, market: SwapMarketData, scaled: ReadonlyMap<strin
   };
 }
 
+/** The symbols of the swaps' tokens. Coingecko answers the address as the symbol of a token it does not name: that is no symbol. */
+function tokenSymbols(market: readonly SwapMarketData[]): Record<string, string> {
+  const symbols: Record<string, string> = {};
+  for (const { poolTokens } of market) {
+    for (const { address, symbol } of poolTokens) {
+      if (symbol !== "" && symbol !== address) symbols[address] = symbol;
+    }
+  }
+  return symbols;
+}
+
 /** The execution-quality report of one wallet: its swaps of the last window, each priced against the market. */
 export async function buildWalletReport(
   address: string,
@@ -112,6 +123,7 @@ export async function buildWalletReport(
       quoteAssets: new Set(config.quoteAssetAddresses),
       excludedAnomalous: read.excludedAnomalous,
     }),
+    tokenSymbols: tokenSymbols(market),
     latency: await buildLatency(rows, config, cache, window),
     sources: reportSources(config, usedSolPools(market)),
   };

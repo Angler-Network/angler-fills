@@ -12,7 +12,13 @@ test("the report opens the demo wallet with its swaps, its totals and its latenc
   await expect(page).toHaveURL(new RegExp(`/report/${wallet.address}$`));
   await expect(page.getByText(wallet.address)).toBeVisible();
 
-  const rows = page.getByRole("table", { name: "Swaps, most expensive first" }).locator("tbody tr");
+  const rows = page.getByRole("table", { name: "Swaps, most expensive first" }).locator("tbody tr:has(td)");
+  // The priced swaps come in pages of SWAP_PAGE_SIZE; the swaps without a priced cost are always listed.
+  const showAll = page.getByRole("button", { name: "Show all" });
+  if (await showAll.isVisible()) {
+    expect(await rows.count()).toBeLessThan(wallet.swaps);
+    await showAll.click();
+  }
   await expect(rows).toHaveCount(wallet.swaps);
   const tile = (label: string) =>
     page
