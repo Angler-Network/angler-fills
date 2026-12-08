@@ -6,20 +6,19 @@ import { AnglerError } from "./errors";
 import { FIXTURES_DIR } from "@/lib/fixtures-dir";
 import { readFixture } from "./fixtures";
 import type { AnglerRequest } from "./request";
-import { HTTP_TOO_MANY_REQUESTS } from "@/lib/http-status";
+import { type Fail, httpFailureKind, parseBody, readJsonBody, transportFailure } from "@/lib/upstream/http";
 
-function transportFailure(request: AnglerRequest, error: unknown, timeoutMs: number): AnglerError {
-  if (error instanceof DOMException && error.name === "TimeoutError") {
-    return new AnglerError("timeout", request.path, `no answer within ${timeoutMs} ms`);
-  }
-  return new AnglerError("network", request.path, "the request did not reach Angler");
-}
+const failure =
+  (request: AnglerRequest): Fail =>
+  (kind, detail, status) =>
+    new AnglerError(kind, request.path, detail, status);
 
 /** Calls the Angler API and returns the raw JSON body. Used by the client and by the fixture recorder. */
 export async function fetchLive(request: AnglerRequest, config: AppConfig): Promise<unknown> {
   const { apiKey, baseUrl } = config.angler;
   if (apiKey === undefined) throw new AnglerError("config", request.path, "ANGLER_API_KEY is not set");
   const timeoutMs = config.upstreamTimeoutMs;
+  const fail = failure(request);
   let response: Response;
   try {
     response = await fetch(requestUrl(baseUrl, request), {
@@ -27,35 +26,14 @@ export async function fetchLive(request: AnglerRequest, config: AppConfig): Prom
       signal: AbortSignal.timeout(timeoutMs),
     });
   } catch (error) {
-    throw transportFailure(request, error, timeoutMs);
+    throw transportFailure(error, timeoutMs, "Angler", fail);
   }
-  if (!response.ok) {
-    const kind = response.status === HTTP_TOO_MANY_REQUESTS ? "rate_limit" : "http";
-    throw new AnglerError(kind, request.path, response.statusText, response.status);
-  }
-  let text: string;
-  try {
-    text = await response.text();
-  } catch (error) {
-    throw transportFailure(request, error, timeoutMs);
-  }
-  if (text.includes(apiKey)) {
-    throw new AnglerError("http", request.path, "the response echoed the API key and was dropped", response.status);
-  }
-  try {
-    return JSON.parse(text);
-  } catch {
-    throw new AnglerError("schema", request.path, "the response is not JSON", response.status);
-  }
+  if (!response.ok) throw fail(httpFailureKind(response.status), response.statusText, response.status);
+  return readJsonBody(response, apiKey, timeoutMs, "Angler", fail);
 }
 
 export function parseResponse<T>(request: AnglerRequest, schema: z.ZodType<T>, body: unknown): T {
-  const parsed = schema.safeParse(body);
-  if (!parsed.success) {
-    const fields = parsed.error.issues.map((issue) => `${issue.path.join(".") || "(root)"}: ${issue.message}`);
-    throw new AnglerError("schema", request.path, fields.slice(0, 5).join("; "));
-  }
-  return parsed.data;
+  return parseBody(schema, body, failure(request));
 }
 
 /** Live in normal mode, recorded fixtures in demo mode. Both paths end in the same schema. */

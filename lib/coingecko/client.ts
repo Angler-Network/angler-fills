@@ -4,9 +4,14 @@ import { type AppConfig, getConfig } from "@/lib/config";
 import { CoingeckoError } from "./errors";
 import { readFixture } from "./fixtures";
 import { type CoingeckoRequest, isOnchain, publicRequestUrl, requestUrl } from "./request";
-import { HTTP_TOO_MANY_REQUESTS } from "@/lib/http-status";
+import { type Fail, httpFailureKind, parseBody, readJsonBody, transportFailure } from "@/lib/upstream/http";
 
 const API_KEY_HEADER = "x-cg-pro-api-key";
+
+const failure =
+  (request: CoingeckoRequest): Fail =>
+  (kind, detail, status) =>
+    new CoingeckoError(kind, request.path, detail, status);
 
 const apiErrorSchema = z.object({ status: z.object({ error_message: z.string() }) });
 
@@ -45,6 +50,7 @@ async function fetchJson(
   apiKey: string | undefined,
 ): Promise<unknown> {
   const timeoutMs = config.coingecko.timeoutMs;
+  const fail = failure(request);
   const headers: Record<string, string> = { accept: "application/json" };
   if (apiKey !== undefined) headers[API_KEY_HEADER] = apiKey;
   let response: Response;
@@ -55,51 +61,16 @@ async function fetchJson(
       signal: AbortSignal.timeout(timeoutMs),
     });
   } catch (error) {
-    throw transportFailure(request, error, timeoutMs);
+    throw transportFailure(error, timeoutMs, "Coingecko", fail);
   }
   if (!response.ok) {
-    const kind = response.status === HTTP_TOO_MANY_REQUESTS ? "rate_limit" : "http";
-    throw new CoingeckoError(kind, request.path, await describeFailure(response, apiKey), response.status);
+    throw fail(httpFailureKind(response.status), await describeFailure(response, apiKey), response.status);
   }
-  return redactedJson(response, request, apiKey, timeoutMs);
-}
-
-function transportFailure(request: CoingeckoRequest, error: unknown, timeoutMs: number): CoingeckoError {
-  if (error instanceof DOMException && error.name === "TimeoutError") {
-    return new CoingeckoError("timeout", request.path, `no answer within ${timeoutMs} ms`);
-  }
-  return new CoingeckoError("network", request.path, "the request did not reach Coingecko");
-}
-
-async function redactedJson(
-  response: Response,
-  request: CoingeckoRequest,
-  apiKey: string | undefined,
-  timeoutMs: number,
-): Promise<unknown> {
-  let text: string;
-  try {
-    text = await response.text();
-  } catch (error) {
-    throw transportFailure(request, error, timeoutMs);
-  }
-  if (apiKey !== undefined && text.includes(apiKey)) {
-    throw new CoingeckoError("http", request.path, "the response echoed the API key and was dropped", response.status);
-  }
-  try {
-    return JSON.parse(text);
-  } catch {
-    throw new CoingeckoError("schema", request.path, "the response is not JSON", response.status);
-  }
+  return readJsonBody(response, apiKey, timeoutMs, "Coingecko", fail);
 }
 
 export function parseResponse<T>(request: CoingeckoRequest, schema: z.ZodType<T>, body: unknown): T {
-  const parsed = schema.safeParse(body);
-  if (!parsed.success) {
-    const fields = parsed.error.issues.map((issue) => `${issue.path.join(".") || "(root)"}: ${issue.message}`);
-    throw new CoingeckoError("schema", request.path, fields.slice(0, 5).join("; "));
-  }
-  return parsed.data;
+  return parseBody(schema, body, failure(request));
 }
 
 /** Live in normal mode, recorded fixtures in demo mode. Both paths end in the same schema. */
