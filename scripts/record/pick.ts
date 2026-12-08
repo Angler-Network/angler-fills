@@ -30,8 +30,13 @@ export type PickedWallet = {
 export async function pickPools(recorder: Recorder, config: AppConfig): Promise<Pool[]> {
   const request = networkPoolsRequest(config.coingecko.network, { sort: POOL_RANK_SORT });
   const pools = await recorder.record(request, networkPoolsSchema);
+  // Both tokens must be listed coins on Coingecko, so a look-alike token never reaches the demo.
   const deep = pools.filter(
-    (pool) => pool.reserveInUsd !== null && parseDecimal(pool.reserveInUsd).gte(MIN_POOL_LIQUIDITY_USD),
+    (pool) =>
+      pool.reserveInUsd !== null &&
+      parseDecimal(pool.reserveInUsd).gte(MIN_POOL_LIQUIDITY_USD) &&
+      pool.baseToken.coingeckoCoinId !== undefined &&
+      pool.quoteToken.coingeckoCoinId !== undefined,
   );
   if (deep.length === 0)
     throw new Error(`No ${config.coingecko.network} pool has ${MIN_POOL_LIQUIDITY_USD} USD of liquidity.`);

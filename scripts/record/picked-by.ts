@@ -21,7 +21,7 @@ export function walletPickedBy(candidatesChecked: number): string {
 }
 
 export function poolPickedBy(rank: number): string {
-  return `Rank ${rank} of the network's pools by ${POOL_RANK_SORT} with at least ${MIN_POOL_LIQUIDITY_USD} USD of liquidity.`;
+  return `Rank ${rank} of the network's pools by ${POOL_RANK_SORT} with at least ${MIN_POOL_LIQUIDITY_USD} USD of liquidity and both tokens listed on Coingecko.`;
 }
 
 export const SPOT_TOKEN_PICKED_BY =

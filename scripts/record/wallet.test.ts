@@ -44,11 +44,11 @@ describe("isDemoWallet", () => {
 });
 
 describe("rankCandidates", () => {
-  it("puts wallets seen in more pools first, then the ones with fewer trades, and skips anomalous trades", () => {
+  it("puts wallets with fewer trades first, then the ones seen in more pools, and skips anomalous trades", () => {
     const samples = [
       { trades: [poolTrade("a"), poolTrade("b"), poolTrade("b"), poolTrade("c"), poolTrade("d", true)] },
       { trades: [poolTrade("a"), poolTrade("b"), poolTrade("d", true)] },
     ];
-    expect(rankCandidates(samples)).toEqual(["a", "b", "c"]);
+    expect(rankCandidates(samples)).toEqual(["c", "a", "b"]);
   });
 });

@@ -30,7 +30,10 @@ export function isDemoWallet(summary: WalletSummary, allPagesRead: boolean): boo
   );
 }
 
-/** Wallets seen in the most pools first, then the ones with the fewest trades seen (least bot-like). */
+/**
+ * Wallets with the fewest trades in the sample first (least bot-like), then the ones seen in more pools.
+ * Top pools are mostly bots, and a bot shows up in many of them, so pool count alone ranks bots first.
+ */
 export function rankCandidates(samples: { trades: PoolTrade[] }[]): string[] {
   const seen = new Map<string, { pools: number; trades: number }>();
   for (const sample of samples) {
@@ -44,7 +47,7 @@ export function rankCandidates(samples: { trades: PoolTrade[] }[]): string[] {
     }
   }
   return [...seen.entries()]
-    .sort((a, b) => b[1].pools - a[1].pools || a[1].trades - b[1].trades)
+    .sort((a, b) => a[1].trades - b[1].trades || b[1].pools - a[1].pools)
     .slice(0, MAX_WALLET_CANDIDATES)
     .map(([address]) => address);
 }
