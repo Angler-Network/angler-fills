@@ -221,6 +221,18 @@ See `AGENTS.md`. In short: one module, one job; components do not fetch; `lib/co
 
 `e2e/` drives the built app (`pnpm build`, then `next start` on port 3100) in a real Chromium, in demo mode with `cp .env.example .env.local` and no key: `pnpm test:e2e`, CI job `e2e`. It runs on a desktop and a 390x844 phone viewport. The Headline Orders test sets a minimum importance above every recorded item, runs the backtest and checks that the result heading is focused and in the viewport, that the reason names the highest importance and a suggestion, and that the suggestion gives at least one trade row; it runs again with unchanged inputs and checks that a new request goes out. On failure CI uploads `test-results/` (screenshots and traces). `RATE_LIMIT_BACKTEST` is raised for the test server only.
 
+## System checks
+
+`scripts/system/system.sh` checks the built app from outside, with plain HTTP, and does not repeat the route logic of the integration layer. CI job `system` builds the image from the `Dockerfile` on the runner, runs it in demo mode with no key, waits for its `HEALTHCHECK` and then checks:
+
+- `/api/health` answers `ok` with the commit that the image was built from.
+- `/`, `/report` (which redirects to the demo wallet), `/report/<demo wallet>` and `/headline` answer 200 with their text in the server-rendered HTML. The report heading is drawn in the browser after `/api/report` answers, so the check reads the loading text; the browser test covers the heading.
+- One route of each rate-limit group answers its documented shape on the recorded fixtures: the report holds the swap count of `fixtures/manifest.json`, the backtest holds its taken trades with article time and candles, the swap quote holds a route.
+- `/api/headline/guard` lets `RATE_LIMIT_GUARD` requests through and answers the next with 429 and a `Retry-After` in seconds.
+- A container started with `COINGECKO_PRO_BASE_URL=not-a-url...` answers `/api/health` with 500, its log says `Invalid environment: COINGECKO_PRO_BASE_URL`, and neither the log nor the response holds the value.
+
+The job summary lists every check and the memory of the container (`docker stats`) after the checks. `scripts/system/system.sh app <base-url>` runs the same checks against any running server in demo mode, for example `pnpm build && pnpm start` with `cp .env.example .env.local`. The `image` mode starts docker and refuses to run outside GitHub Actions.
+
 ## Integration tests
 
 `tests/integration/` runs the real route handlers of `app/api/` with a `Request`, against the committed fixtures and an in-memory fake at the `fetch` boundary (Coingecko, Angler, Solana RPC, Jupiter). No call reaches a network: a call to a host the test did not fake fails the test. `pnpm test:integration` runs them, in their own CI job.
