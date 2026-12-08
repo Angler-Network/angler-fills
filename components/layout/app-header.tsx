@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { WalletButton } from "@/components/wallet/wallet-button";
 
 type NavItem = { href: string; label: string };
 
@@ -19,6 +20,9 @@ export function AppHeader({ nav }: AppHeaderProps) {
           </Link>
         ))}
       </nav>
+      <div className="ml-auto">
+        <WalletButton />
+      </div>
     </header>
   );
 }

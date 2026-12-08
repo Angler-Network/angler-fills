@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { AppHeader } from "@/components/layout/app-header";
+import { SolanaWalletProvider } from "@/hooks/use-solana-wallet";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -17,8 +18,10 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
       <body className="min-h-screen font-sans antialiased">
-        <AppHeader nav={NAV} />
-        <main className="mx-auto max-w-7xl p-4">{children}</main>
+        <SolanaWalletProvider>
+          <AppHeader nav={NAV} />
+          <main className="mx-auto max-w-7xl p-4">{children}</main>
+        </SolanaWalletProvider>
       </body>
     </html>
   );

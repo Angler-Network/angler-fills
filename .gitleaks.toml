@@ -1,0 +1,18 @@
+# Picked up by gitleaks in the pre-commit hook and in CI.
+[extend]
+useDefault = true
+
+# Each allowlist needs both the file and the pattern (condition AND), so the same text in any other file is still a finding.
+[[allowlists]]
+description = "The default token mint in .env.example is a public Solana address."
+condition = "AND"
+paths = ['''^\.env\.example$''']
+regexTarget = "match"
+regexes = ['''^DEFAULT_TOKEN_MINT=''']
+
+[[allowlists]]
+description = "The recorded Jupiter quote holds public AMM account addresses."
+condition = "AND"
+paths = ['''^lib/jupiter/quote\.example\.json$''']
+regexTarget = "match"
+regexes = ['''^ammKey"''']

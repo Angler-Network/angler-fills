@@ -1,0 +1,16 @@
+import type { NextRequest } from "next/server";
+import { fetchQuote } from "@/lib/jupiter/client";
+import { errorResponse, json } from "@/lib/jupiter/http";
+import { quoteRequestSchema } from "@/lib/jupiter/requests";
+
+export const dynamic = "force-dynamic";
+
+export async function GET(request: NextRequest) {
+  const parsed = quoteRequestSchema.safeParse(Object.fromEntries(request.nextUrl.searchParams));
+  if (!parsed.success) return json({ error: "Invalid quote request." }, 400);
+  try {
+    return json(await fetchQuote(parsed.data));
+  } catch (error) {
+    return errorResponse(error);
+  }
+}

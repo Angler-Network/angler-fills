@@ -39,6 +39,7 @@ lib/
   jupiter/              quote and swap (server)
   report/               pure functions: matching, cost, totals, flags
   money.ts              decimal helpers
+  base-units.ts         typed amount to integer base units and back, u64 bound
 fixtures/               recorded responses for demo mode
 scripts/                fixture recorder
 ```
@@ -62,7 +63,7 @@ With `COINGECKO_API_KEY` the client calls `COINGECKO_PRO_BASE_URL` with the `x-c
 
 Solana RPC (`SOLANA_RPC_URL`): `getTransaction` for each swap, to read the network fee (`meta.fee`) and to confirm the token balance changes of the wallet.
 
-Jupiter (`JUPITER_API_BASE_URL`): quote and swap transaction for the spot screen. No referral account, no platform fee.
+Jupiter Swap API v1 (`JUPITER_API_BASE_URL`, default `https://api.jup.ag/swap/v1`): `GET /quote` and `POST /swap` for the spot screen, through `app/api/swap/quote` and `app/api/swap/transaction`. It works without a key at a low rate limit; `JUPITER_API_KEY` is optional and raises it. No referral account, no platform fee. Max slippage Auto sends no `slippageBps`, so Jupiter's default of 50 bps applies and the card shows it; a fixed value is sent as `slippageBps`. The wallet signs and sends the transaction itself (`solana:signAndSendTransaction`). The browser's quote is not trusted: `/swap` accepts only an `ExactIn` quote whose slippage is in range and whose minimum received matches its output and slippage. A quote older than `SWAP_QUOTE_MAX_AGE_SECONDS` (counted on the client from when it arrived) cannot be signed, and one quote is sent once. Every call to Jupiter and the Solana RPC stops after `UPSTREAM_TIMEOUT_MS`. Jupiter's own error text reaches the browser only for a rejected quote request; a rate limit, a key problem or a server error becomes a fixed text.
 
 ## Demo mode
 

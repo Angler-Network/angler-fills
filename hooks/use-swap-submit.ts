@@ -1,0 +1,66 @@
+"use client";
+
+import { useCallback, useRef, useState } from "react";
+import { z } from "zod";
+import type { JupiterQuote } from "@/lib/jupiter/schema";
+import { readApiJson } from "@/lib/swap/api-response";
+import { useSolanaWallet } from "./use-solana-wallet";
+
+export type SubmitState =
+  | { status: "idle" }
+  | { status: "signing" }
+  | { status: "sent"; signature: string }
+  | { status: "error"; message: string };
+
+const transactionResponseSchema = z.object({ transaction: z.string().min(1) });
+
+async function requestTransaction(quote: JupiterQuote, userPublicKey: string): Promise<string> {
+  const response = await fetch("/api/swap/transaction", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ quote, userPublicKey }),
+  });
+  const parsed = transactionResponseSchema.safeParse(await readApiJson(response, "Could not build the swap."));
+  if (!parsed.success) throw new Error("The swap came back in a format this app does not understand.");
+  return parsed.data.transaction;
+}
+
+/** Builds the swap on the server, then has the connected wallet sign and send it. */
+export function useSwapSubmit() {
+  const { address, signAndSend } = useSolanaWallet();
+  const [state, setState] = useState<SubmitState>({ status: "idle" });
+  const attempt = useRef(0);
+  const inFlight = useRef(false);
+
+  /** Resolves true when the wallet sent the transaction and this attempt was not superseded by a reset. */
+  const submit = useCallback(
+    async (quote: JupiterQuote): Promise<boolean> => {
+      if (!address || !signAndSend || inFlight.current) return false;
+      inFlight.current = true;
+      attempt.current += 1;
+      const mine = attempt.current;
+      setState({ status: "signing" });
+      try {
+        const transaction = await requestTransaction(quote, address);
+        const signature = await signAndSend(transaction);
+        if (attempt.current !== mine) return false;
+        setState({ status: "sent", signature });
+        return true;
+      } catch (error) {
+        if (attempt.current === mine) {
+          setState({ status: "error", message: error instanceof Error ? error.message : "The swap failed." });
+        }
+        return false;
+      } finally {
+        inFlight.current = false;
+      }
+    },
+    [address, signAndSend],
+  );
+
+  const reset = useCallback(() => {
+    attempt.current += 1;
+    setState({ status: "idle" });
+  }, []);
+  return { state, submit, reset };
+}
