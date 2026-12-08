@@ -1,0 +1,50 @@
+import type { TradeRowView } from "@/lib/headline/view/trade-row";
+import { TradeRow } from "./trade-row";
+
+type TradeTableProps = {
+  rows: readonly TradeRowView[];
+};
+
+const HEADINGS = [
+  "Status",
+  "News",
+  "Entry candle (open)",
+  "Exit candle (open)",
+  "Gross",
+  "Estimated cost, the gate",
+  "Realised cost",
+  "Net",
+] as const;
+
+/** Every news item that matched the rule, by ingest time, with the reason when it was not traded. */
+export function TradeTable({ rows }: TradeTableProps) {
+  return (
+    <section aria-labelledby="trades-title" className="rounded-card bg-app-card p-4">
+      <h2 id="trades-title" className="mb-3 text-title">
+        Trades, by ingest time
+      </h2>
+      {rows.length === 0 ? (
+        <p className="text-body text-app-muted">No news item matched the rule.</p>
+      ) : (
+        <div className="overflow-x-auto">
+          <table aria-labelledby="trades-title" className="w-full min-w-[64rem] text-left text-body">
+            <thead>
+              <tr className="text-label text-app-muted">
+                {HEADINGS.map((heading) => (
+                  <th key={heading} scope="col" className="px-3 py-2 font-normal">
+                    {heading}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((row) => (
+                <TradeRow key={row.newsId} row={row} />
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </section>
+  );
+}

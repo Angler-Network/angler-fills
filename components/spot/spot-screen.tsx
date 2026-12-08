@@ -43,7 +43,7 @@ export function SpotScreen({
   const [timeframe, setTimeframe] = useState<OhlcvTimeframe>(DEFAULT_TIMEFRAME);
 
   const poolList = pools.status === "ready" ? pools.data : [];
-  const { pool, notice } = selectPool(poolList, pickedPool, initialPoolAddress);
+  const { pool, notice } = selectPool(poolList, token.mint, pickedPool, initialPoolAddress);
   const candles = usePoolCandles({
     poolAddress: pool?.address,
     timeframe,

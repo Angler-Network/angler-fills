@@ -1,0 +1,93 @@
+import "server-only";
+import { coingeckoGet } from "@/lib/coingecko/client";
+import { readRecordedManifest } from "@/lib/coingecko/manifest";
+import { type AppConfig, getConfig } from "@/lib/config";
+import type { BacktestResponse } from "@/lib/headline/api";
+import { runBacktest } from "@/lib/headline/backtest";
+import type { Rule } from "@/lib/headline/types";
+import { HeadlineDataError } from "./data-error";
+import { toNewsInput } from "./news-input";
+import { articlesById, splitByCandleSpan } from "./news-span";
+import { readHeadlineMarket } from "./read-market";
+import { readHeadlineNews } from "./read-news";
+import { headlineWindow } from "./window";
+
+/** Live: now. Demo mode: the time of the recording, because the time is part of the requests that name the fixtures. */
+async function readTime(config: AppConfig, now: Date): Promise<Date> {
+  return config.demoMode ? new Date((await readRecordedManifest()).recordedAt) : now;
+}
+
+/**
+ * Reads the pool, the candles, the SOL price and the news of the rule's token and runs the backtest. The reads are the
+ * ones the recorder makes (`readHeadlineMarket`, `readHeadlineNews`), so demo mode finds every fixture it asks for.
+ * Throws `HeadlineDataError` when the token has no pool or the pool no liquidity, and `HeadlineInputError` for an invalid rule.
+ */
+export async function buildBacktest(
+  rule: Rule,
+  config: AppConfig = getConfig(),
+  now = new Date(),
+): Promise<BacktestResponse> {
+  const asOf = await readTime(config, now);
+  const window = headlineWindow(asOf);
+  const market = await readHeadlineMarket(rule.token, window, config, (request, schema) =>
+    coingeckoGet(request, schema, config),
+  );
+  if (market === null) throw new HeadlineDataError("no_pool", "Coingecko lists no pool for this token.");
+  const { pool, poolNotice, token, coin, candles, sol } = market;
+  if (pool.reserveInUsd === null) {
+    throw new HeadlineDataError(
+      "no_liquidity",
+      "Coingecko gives no liquidity for this token's pool, so the cost cannot be estimated.",
+    );
+  }
+  const news = await readHeadlineNews(token, coin, window, config);
+  const { inside, before } = splitByCandleSpan(news.items, candles.coveredFrom);
+
+  const result = runBacktest({
+    rule,
+    news: inside.map(toNewsInput),
+    pool: { address: pool.address, liquidityUsd: pool.reserveInUsd },
+    candles: candles.candles,
+    cost: { networkFeeLamports: config.networkFeeEstimateLamports, solPriceUsd: sol?.priceUsd ?? null },
+    maxGapMinutes: config.marketPriceMaxGapMinutes,
+  });
+
+  const byId = articlesById(inside);
+  const articles: BacktestResponse["articles"] = {};
+  for (const trade of result.trades) {
+    const item = byId.get(trade.newsId);
+    if (item === undefined) continue;
+    const { title, url, publishedAt, ingestedAt, importanceScore } = item;
+    articles[trade.newsId] = { title, url: url ?? null, publishedAt, ingestedAt, importanceScore };
+  }
+  return {
+    asOf: asOf.toISOString(),
+    token: { address: token.address, symbol: token.symbol, coinName: coin?.name ?? null },
+    pool: { address: pool.address, name: pool.name, dex: pool.dex?.name ?? null, notice: poolNotice ?? null },
+    news: {
+      from: window.from.toISOString(),
+      to: window.to.toISOString(),
+      coveredFrom: news.coveredFrom,
+      truncated: news.truncated,
+      fetched: news.fetched,
+      matched: news.items.length,
+      beforeCandles: before,
+      unavailable: news.unavailable,
+    },
+    candles: {
+      coveredFrom: candles.coveredFrom,
+      coveredTo: candles.coveredTo,
+      count: candles.candles.length,
+      cut: candles.cut,
+    },
+    sol: sol && {
+      priceUsd: sol.priceUsd,
+      candleTime: sol.candleTime,
+      poolName: sol.pool.name,
+      poolAddress: sol.pool.address,
+    },
+    networkFeeLamports: config.networkFeeEstimateLamports,
+    articles,
+    result,
+  };
+}

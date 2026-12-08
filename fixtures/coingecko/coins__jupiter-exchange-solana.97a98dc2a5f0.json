@@ -1,0 +1,17 @@
+{
+  "request": {
+    "path": "/coins/jupiter-exchange-solana",
+    "query": {
+      "localization": false,
+      "tickers": false,
+      "market_data": false,
+      "community_data": false,
+      "developer_data": false,
+      "sparkline": false
+    }
+  },
+  "body": {
+    "id": "jupiter-exchange-solana",
+    "name": "Jupiter"
+  }
+}

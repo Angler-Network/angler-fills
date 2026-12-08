@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { NewsCoin, NewsItem } from "./news";
-import { newsForToken } from "./token-match";
+import { newsForSymbol, newsForToken } from "./token-match";
 
 function item(id: number, ...coinEntities: NewsCoin[]): NewsItem {
   return {
@@ -41,5 +41,13 @@ describe("newsForToken", () => {
 
   it("drops an item with no coin entity, because it cannot be told from a same-ticker coin", () => {
     expect(newsForToken([item(1)], jupiter)).toEqual([]);
+  });
+});
+
+describe("newsForSymbol", () => {
+  it("matches on the symbol alone, so the native token's items survive a name Coingecko and Angler spell differently", () => {
+    const items = [item(1, coin("Solana", "SOL")), item(2, coin("Solana Name Service", "SNS")), item(3)];
+    expect(newsForToken(items, { symbol: "SOL", name: "Wrapped SOL" })).toEqual([]);
+    expect(newsForSymbol(items, "sol").map((entry) => entry.id)).toEqual([1]);
   });
 });

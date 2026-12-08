@@ -4,8 +4,8 @@ function compareText(a: string, b: string): number {
   return a < b ? -1 : a > b ? 1 : 0;
 }
 
-// A total order, so the same set of items gives the same result in any input order.
-function compareNews(a: NewsInput, b: NewsInput): number {
+/** A total order, so the same set of items gives the same result in any input order. */
+export function compareNews(a: NewsInput, b: NewsInput): number {
   return (
     a.ingestedAt - b.ingestedAt ||
     compareText(a.id, b.id) ||

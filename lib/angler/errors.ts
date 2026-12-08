@@ -5,6 +5,8 @@ export class AnglerError extends Error {
   readonly kind: AnglerErrorKind;
   readonly endpoint: string;
   readonly status: number | undefined;
+  /** The cause alone, without the kind and the path. Our own text, never an upstream body. */
+  readonly detail: string;
 
   constructor(kind: AnglerErrorKind, endpoint: string, detail: string, status?: number) {
     super(`Angler ${kind} error on ${endpoint}${status === undefined ? "" : ` (${status})`}: ${detail}`);
@@ -12,5 +14,6 @@ export class AnglerError extends Error {
     this.kind = kind;
     this.endpoint = endpoint;
     this.status = status;
+    this.detail = detail;
   }
 }

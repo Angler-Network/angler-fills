@@ -19,3 +19,13 @@ export function newsForToken(items: NewsItem[], token: TokenRef): NewsItem[] {
     item.coinEntities.some((entity) => entity.symbol === symbol && plain(entity.name) === name),
   );
 }
+
+/**
+ * For the network's native mint (`SOL_MINT`): Coingecko links it to the coin "Wrapped SOL" and Angler's coin is "Solana",
+ * so the name check would drop every item. The symbol alone is enough here: the native token is the only token of its
+ * network with this ticker that matters, and the caller picks this match from the mint, not from a list.
+ */
+export function newsForSymbol(items: NewsItem[], symbol: string): NewsItem[] {
+  const wanted = normalizeSymbol(symbol);
+  return items.filter((item) => item.coinEntities.some((entity) => entity.symbol === wanted));
+}

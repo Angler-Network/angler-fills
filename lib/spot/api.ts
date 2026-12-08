@@ -31,6 +31,8 @@ const tokenView = z.object({
   symbol: z.string(),
   name: z.string(),
   decimals: z.number().int().optional(),
+  /** Set when Coingecko links the token to a listed coin. Look-alike tokens have none. */
+  coingeckoCoinId: z.string().optional(),
 });
 
 /** What the pools and search routes send: the `Pool` of lib/coingecko/pool.ts as JSON (undefined fields are left out). */

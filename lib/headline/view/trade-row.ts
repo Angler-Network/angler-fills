@@ -1,0 +1,171 @@
+import type { Article } from "@/lib/headline/api";
+import type { PricedTrade, PricePoint, TradeResult } from "@/lib/headline/types";
+import { formatBps, formatPercent, formatUsd, formatUsdPrice, parseDecimal } from "@/lib/money";
+import { USD_PLACES } from "@/lib/report/view/display";
+import type { ExactValue } from "@/lib/report/view/exact-values";
+import { formatUtcSecond } from "@/lib/report/view/format-time";
+
+export type Tone = "up" | "down" | "flat";
+
+export type ArticleView = {
+  title: string;
+  /** Only an http(s) link: the news client drops any other. */
+  url: string | null;
+  publishedText: string;
+  importance: number;
+};
+
+export type PointView = { timeText: string; priceText: string };
+
+export type MoneyView = {
+  grossText: string;
+  grossReturnText: string;
+  grossTone: Tone;
+  estimatedBpsText: string;
+  limitBpsText: string;
+  realisedUsdText: string;
+  realisedBpsText: string;
+  netText: string;
+  netTone: Tone;
+  exact: ExactValue[];
+};
+
+export type TradeRowView = {
+  newsId: string;
+  statusLabel: string;
+  /** What the status means for an item that was not priced or not traded; null for a priced trade. */
+  reason: string | null;
+  /** The trade is in the totals. */
+  counted: boolean;
+  article: ArticleView | null;
+  /** The ingest time the engine used, rounded up to the second: the entry candle is the first that opens at or after it. */
+  ingestedText: string;
+  entry: PointView | null;
+  exit: PointView | null;
+  money: MoneyView | null;
+};
+
+export function toneOf(value: string): Tone {
+  const decimal = parseDecimal(value);
+  return decimal.gt(0) ? "up" : decimal.lt(0) ? "down" : "flat";
+}
+
+function point(candle: PricePoint): PointView {
+  return { timeText: formatUtcSecond(candle.candleTime), priceText: formatUsdPrice(candle.price) };
+}
+
+function seconds(iso: string): number {
+  return Math.floor(Date.parse(iso) / 1000);
+}
+
+function articleView(article: Article): ArticleView {
+  return {
+    title: article.title,
+    url: article.url,
+    publishedText: formatUtcSecond(seconds(article.publishedAt)),
+    importance: article.importanceScore,
+  };
+}
+
+const usd = (value: string) => formatUsd(value, USD_PLACES);
+
+function exactValues(trade: PricedTrade): ExactValue[] {
+  const { estimate, realisedCost } = trade;
+  const { networkFee } = estimate;
+  return [
+    { label: "Ingest time used, unix seconds, rounded up", value: String(trade.ingestedAt) },
+    { label: "Size", value: estimate.sizeUsd },
+    { label: "Pool liquidity, today's value, not at the time of the news", value: estimate.poolLiquidityUsd },
+    { label: "Entry price, open of the entry candle", value: trade.entry.price },
+    { label: "Exit price, open of the exit candle", value: trade.exit.price },
+    { label: "Gross return", value: trade.grossReturn },
+    { label: "Gross", value: trade.grossUsd },
+    { label: "Network fee, lamports per swap", value: String(networkFee.lamports) },
+    { label: "SOL price", value: networkFee.solPriceUsd ?? "unavailable: the network fee is left out" },
+    { label: "Network fee per swap, USD", value: networkFee.usdPerLeg ?? "left out" },
+    { label: "Estimate: entry impact share", value: estimate.entry.impactFraction },
+    { label: "Estimate: entry impact", value: estimate.entry.impactUsd },
+    { label: "Estimate: exit impact share", value: estimate.exit.impactFraction },
+    { label: "Estimate: exit impact", value: estimate.exit.impactUsd },
+    { label: "Estimate: total", value: estimate.totalUsd },
+    { label: "Estimate: bps of the size", value: estimate.estimatedCostBps },
+    { label: "Cost limit, bps", value: estimate.limitBps },
+    { label: "Realised: exit size", value: realisedCost.exit.sizeUsd },
+    { label: "Realised: exit impact share", value: realisedCost.exit.impactFraction },
+    { label: "Realised: exit impact", value: realisedCost.exit.impactUsd },
+    { label: "Realised: total", value: realisedCost.totalUsd },
+    { label: "Realised: bps of the size", value: realisedCost.totalBps },
+    { label: "Net", value: trade.netUsd },
+    { label: "Net return", value: trade.netReturn },
+  ];
+}
+
+function moneyView(trade: PricedTrade): MoneyView {
+  const { estimate, realisedCost } = trade;
+  return {
+    grossText: usd(trade.grossUsd),
+    grossReturnText: formatPercent(trade.grossReturn),
+    grossTone: toneOf(trade.grossUsd),
+    estimatedBpsText: formatBps(estimate.estimatedCostBps),
+    limitBpsText: formatBps(estimate.limitBps),
+    realisedUsdText: usd(realisedCost.totalUsd),
+    realisedBpsText: formatBps(realisedCost.totalBps),
+    netText: usd(trade.netUsd),
+    netTone: toneOf(trade.netUsd),
+    exact: exactValues(trade),
+  };
+}
+
+const NOT_TRADED: Record<Exclude<TradeResult["status"], "taken" | "blocked_by_cost">, string> = {
+  no_price: "No price",
+  skipped_late: "Skipped, late",
+  skipped_overlap: "Skipped, trade open",
+};
+
+function reasonOf(trade: Exclude<TradeResult, PricedTrade>): string {
+  if (trade.status === "skipped_late") {
+    return "Angler read this item long after it was published, so it never reached the live channels a trader could act on.";
+  }
+  if (trade.status === "skipped_overlap") {
+    return `The trade of news ${trade.openTradeNewsId} was still open until ${formatUtcSecond(trade.openUntil)}.`;
+  }
+  return trade.missing === "entry"
+    ? "No minute candle opens within the gap after the ingest time: there is no entry price."
+    : "No minute candle opens within the gap after the holding time: there is no exit price.";
+}
+
+function isPriced(trade: TradeResult): trade is PricedTrade {
+  return trade.status === "taken" || trade.status === "blocked_by_cost";
+}
+
+/** One row of the trade table as display text. The exact values hold every input a reader needs to redo the figures. */
+export function tradeRowView(trade: TradeResult, article: Article | undefined): TradeRowView {
+  const base = {
+    newsId: trade.newsId,
+    article: article === undefined ? null : articleView(article),
+    ingestedText: formatUtcSecond(trade.ingestedAt),
+  };
+  if (isPriced(trade)) {
+    const blocked = trade.status === "blocked_by_cost";
+    return {
+      ...base,
+      statusLabel: blocked ? "Blocked by cost" : "Taken",
+      reason: blocked
+        ? `The estimated cost, ${formatBps(trade.estimate.estimatedCostBps)}, is above the limit of ${formatBps(trade.estimate.limitBps)}. The figures show what the trade would have made; no total counts it.`
+        : null,
+      counted: !blocked,
+      entry: point(trade.entry),
+      exit: point(trade.exit),
+      money: moneyView(trade),
+    };
+  }
+  return {
+    ...base,
+    statusLabel: NOT_TRADED[trade.status],
+    reason: reasonOf(trade),
+    counted: false,
+    entry: trade.status === "no_price" && trade.entry !== null ? point(trade.entry) : null,
+    exit: null,
+    money: null,
+  };
+}

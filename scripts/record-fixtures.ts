@@ -5,6 +5,7 @@ import type { Pool } from "@/lib/coingecko/pool";
 import type { WalletTrade } from "@/lib/coingecko/wallet-trades";
 import { type AppConfig, getConfig } from "@/lib/config";
 import { FIXTURES_DIR } from "@/lib/fixtures-dir";
+import { recordHeadlineMarket } from "./record/headline";
 import { latencySymbols, recordPublicationCandles } from "./record/latency";
 import { recordNews } from "./record/news";
 import { type PickedWallet, pickPools, pickTrendingPools, pickWallet, recordAnomalousVariant } from "./record/pick";
@@ -104,6 +105,14 @@ async function record(config: AppConfig, fixturesDir: string): Promise<void> {
     recorder,
     config,
     screenTokens.map((entry) => entry.token),
+  );
+
+  console.log("Recording the headline backtest data of the demo tokens");
+  await recordHeadlineMarket(
+    recorder,
+    config,
+    screenTokens.map((entry) => entry.token),
+    now,
   );
 
   console.log("Recording the news of the demo tokens and of the tokens the wallet traded");

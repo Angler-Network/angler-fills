@@ -4,12 +4,10 @@ import { writeFixture } from "@/lib/angler/fixtures";
 import { type NewsItem, newsPageSchema, newsPageWireSchema, newsRequest, normalizeSymbol } from "@/lib/angler/news";
 import { collectNews, NEWS_MAX_PAGES } from "@/lib/angler/news-window";
 import type { FixtureManifest } from "@/lib/coingecko/manifest";
-import { WALLET_WINDOW_DAYS } from "@/lib/coingecko/report-requests";
 import type { AppConfig } from "@/lib/config";
+import { headlineWindow } from "@/lib/headline/ingest/window";
 import { NEWS_REQUEST_INTERVAL_MS } from "./criteria";
 import { retryOnRateLimit, sleep } from "./retry";
-
-const MS_PER_DAY = 86_400_000;
 
 function isRateLimited(error: unknown): boolean {
   return error instanceof AnglerError && error.kind === "rate_limit";
@@ -42,7 +40,7 @@ export async function recordNews(
     return null;
   }
   const symbolsOnce = [...new Set(symbols.map(normalizeSymbol))];
-  const from = new Date(now.getTime() - WALLET_WINDOW_DAYS * MS_PER_DAY);
+  const { from, to } = headlineWindow(now);
   const coins: RecordedNews["manifest"]["coins"] = [];
   const items = new Map<string, NewsItem[]>();
   let calls = 0;
@@ -50,16 +48,16 @@ export async function recordNews(
     const loadPage = async (cursor: string | undefined) => {
       if (calls > 0) await sleep(NEWS_REQUEST_INTERVAL_MS);
       calls += 1;
-      const request = newsRequest({ coin: symbol, from, to: now, cursor });
+      const request = newsRequest({ coin: symbol, from, to, cursor });
       const body = await retryOnRateLimit(() => fetchLive(request, config), isRateLimited);
       const stored = parseResponse(request, newsPageWireSchema, body);
       await writeFixture(request, stored, fixturesDir);
       return parseResponse(request, newsPageSchema, stored);
     };
-    const news = await collectNews({ coin: symbol, from, to: now }, NEWS_MAX_PAGES, loadPage);
+    const news = await collectNews({ coin: symbol, from, to }, NEWS_MAX_PAGES, loadPage);
     coins.push({ symbol, coveredFrom: news.coveredFrom, truncated: news.truncated });
     items.set(symbol, news.items);
     console.log(`News ${symbol}: ${news.items.length} items from ${news.coveredFrom}${news.truncated ? " (cut)" : ""}`);
   }
-  return { manifest: { window: { from: from.toISOString(), to: now.toISOString() }, coins }, items };
+  return { manifest: { window: { from: from.toISOString(), to: to.toISOString() }, coins }, items };
 }
