@@ -1,0 +1,22 @@
+import type Decimal from "decimal.js";
+import { z } from "zod";
+import { parseDecimal } from "@/lib/money";
+import { IMPORTANCE_MAX, IMPORTANCE_MIN, type Rule } from "./types";
+
+function decimalString(accepts: (value: Decimal) => boolean, message: string) {
+  return z.string().refine((text) => {
+    try {
+      return accepts(parseDecimal(text));
+    } catch {
+      return false;
+    }
+  }, message);
+}
+
+export const ruleSchema = z.object({
+  token: z.string().min(1),
+  minImportance: z.number().min(IMPORTANCE_MIN).max(IMPORTANCE_MAX),
+  sizeUsd: decimalString((value) => value.gt(0), "a decimal above 0"),
+  holdingMinutes: z.number().int().positive(),
+  maxCostBps: decimalString((value) => value.gte(0), "a decimal at or above 0"),
+}) satisfies z.ZodType<Rule>;

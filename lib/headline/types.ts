@@ -1,0 +1,184 @@
+import type { MinuteCandle } from "@/lib/report/types";
+
+export const IMPORTANCE_MIN = 0;
+export const IMPORTANCE_MAX = 100;
+
+/** A headline order. Amounts and limits are decimal strings; the news history is already limited to `token`. */
+export type Rule = {
+  /** Mint address of the token the rule trades. */
+  token: string;
+  /** A news item matches when its importance score is at or above this, 0 to 100. */
+  minImportance: number;
+  sizeUsd: string;
+  holdingMinutes: number;
+  /** Highest estimated cost of the round trip (entry and exit) in bps of `sizeUsd`. */
+  maxCostBps: string;
+};
+
+/** What the engine needs of one news item. The news client's item is mapped onto it. */
+export type NewsInput = {
+  id: string;
+  /** Unix seconds when the app could have known the news. Never the publication time. */
+  ingestedAt: number;
+  importanceScore: number;
+  /** The item reached the app too long after publication to trade on. */
+  late: boolean;
+};
+
+export type Pool = {
+  address: string;
+  /** Today's `reserve_in_usd`: Coingecko gives no earlier value. Total of both sides of the pool. */
+  liquidityUsd: string;
+};
+
+export type CostParams = {
+  /** Lamports of the network fee of one swap (`NETWORK_FEE_ESTIMATE_LAMPORTS`). */
+  networkFeeLamports: number;
+  /** Coingecko USD price of SOL. Null when unknown: the network fee is then left out and the trade says so. */
+  solPriceUsd: string | null;
+};
+
+export type BacktestInput = {
+  rule: Rule;
+  news: readonly NewsInput[];
+  pool: Pool;
+  /** Pool minute candles, any order. */
+  candles: readonly MinuteCandle[];
+  cost: CostParams;
+  /** `MARKET_PRICE_MAX_GAP_MINUTES`: the furthest a candle may open after the point it stands for. */
+  maxGapMinutes: number;
+};
+
+export type NetworkFee = {
+  lamports: number;
+  /** Null when no SOL price: the fee is not part of `totalUsd`. */
+  usdPerLeg: string | null;
+  solPriceUsd: string | null;
+};
+
+/** One swap of the round trip: the impact of `sizeUsd` in the pool. */
+export type LegCost = {
+  sizeUsd: string;
+  /** 2 x size / (liquidity + 2 x size). */
+  impactFraction: string;
+  impactUsd: string;
+};
+
+/**
+ * What the app knows before the trade, and the number the cost limit is checked against: both legs at the rule's size.
+ * Estimated, not a fill. Every field is an input or a product of the inputs shown.
+ */
+export type CostEstimate = {
+  sizeUsd: string;
+  /** Today's pool liquidity, not the liquidity at the time of the news. */
+  poolLiquidityUsd: string;
+  liquidityAsOf: "today";
+  networkFee: NetworkFee;
+  entry: LegCost;
+  exit: LegCost;
+  /** Both impacts and both network fees. */
+  totalUsd: string;
+  /** total / size x 10000. The gate. */
+  estimatedCostBps: string;
+  limitBps: string;
+};
+
+/**
+ * The same estimate once the prices are known: the exit sells about size x exit price / entry price, not the size.
+ * `net = gross - totalUsd` holds with this cost.
+ */
+export type RealisedCost = {
+  entry: LegCost;
+  exit: LegCost;
+  totalUsd: string;
+  /** total / the rule's size x 10000. */
+  totalBps: string;
+};
+
+export type PricePoint = {
+  /** Unix seconds of the candle start. */
+  candleTime: number;
+  /** Open of that candle. */
+  price: string;
+};
+
+export type TradeStatus = "taken" | "blocked_by_cost";
+
+export type PricedTrade = {
+  status: TradeStatus;
+  newsId: string;
+  ingestedAt: number;
+  importanceScore: number;
+  entry: PricePoint;
+  exit: PricePoint;
+  /** exit price / entry price - 1. */
+  grossReturn: string;
+  grossUsd: string;
+  estimate: CostEstimate;
+  realisedCost: RealisedCost;
+  /** gross - realised cost. A blocked trade shows what it would have made; no total counts it. */
+  netUsd: string;
+  netReturn: string;
+};
+
+export type MissingPoint = "entry" | "exit";
+
+export type NoPriceTrade = {
+  status: "no_price";
+  newsId: string;
+  ingestedAt: number;
+  importanceScore: number;
+  missing: MissingPoint;
+  /** Present when the entry candle was found and only the exit is missing. */
+  entry: PricePoint | null;
+};
+
+export type SkippedLateTrade = {
+  status: "skipped_late";
+  newsId: string;
+  ingestedAt: number;
+  importanceScore: number;
+};
+
+export type SkippedOverlapTrade = {
+  status: "skipped_overlap";
+  newsId: string;
+  ingestedAt: number;
+  importanceScore: number;
+  /** The taken trade that was still open. */
+  openTradeNewsId: string;
+  /** Unix seconds when that trade closes. */
+  openUntil: number;
+};
+
+export type TradeResult = PricedTrade | NoPriceTrade | SkippedLateTrade | SkippedOverlapTrade;
+
+export type Totals = {
+  /** Distinct news items given to the engine. */
+  newsItems: number;
+  /** Items repeating the id of an earlier item (the earliest ingest time stays). Not listed. */
+  duplicateNews: number;
+  /** Items under the rule's minimum importance. They are not listed. */
+  belowImportance: number;
+  taken: number;
+  blockedByCost: number;
+  noPrice: number;
+  skippedLate: number;
+  skippedOverlap: number;
+  grossPnlUsd: string;
+  /** Realised cost of taken trades. */
+  costUsd: string;
+  /** gross - cost, over taken trades only. */
+  netPnlUsd: string;
+  /** Taken trades with a net return above zero, over taken trades. Null with no taken trade. */
+  hitRate: string | null;
+};
+
+export type BacktestResult = {
+  rule: Rule;
+  pool: Pool;
+  maxGapMinutes: number;
+  /** One entry per matching news item, by ingest time, then id. */
+  trades: TradeResult[];
+  totals: Totals;
+};
