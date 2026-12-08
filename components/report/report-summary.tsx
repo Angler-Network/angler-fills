@@ -5,6 +5,7 @@ import { PROVIDERS } from "@/lib/links";
 import { rpcLimitedText } from "@/lib/report/view/source-notes";
 import { costTextClass } from "./cost-tone";
 import { StatTile } from "./stat-tile";
+import { Card } from "@/components/ui/card";
 
 type ReportSummaryProps = {
   totals: WalletReport["totals"];
@@ -23,10 +24,7 @@ export function ReportSummary({ totals, provenance }: ReportSummaryProps) {
   const { overall } = totals;
   const tone = costTextClass(overall.totalCost);
   return (
-    <section aria-labelledby="summary-title" className="rounded-card bg-app-card p-4">
-      <h2 id="summary-title" className="mb-3 text-title">
-        What your swaps cost
-      </h2>
+    <Card gap="none" titleId="summary-title" title="What your swaps cost">
       {totals.swapsNetworkFeeRpcLimited > 0 && (
         <p role="status" className="mb-3 rounded-card bg-app-field p-3 text-label text-app-muted">
           Total cost excludes the network fee of {totals.swapsNetworkFeeRpcLimited}{" "}
@@ -93,6 +91,6 @@ export function ReportSummary({ totals, provenance }: ReportSummaryProps) {
           The figures are computed by this app from the swaps below. Each row shows its own inputs.
         </p>
       </div>
-    </section>
+    </Card>
   );
 }

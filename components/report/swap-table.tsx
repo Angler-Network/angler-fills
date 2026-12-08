@@ -12,6 +12,7 @@ import { PricedCells } from "./priced-cells";
 import { TransactionCell } from "./transaction-cell";
 import { UnpricedCell } from "./unpriced-cell";
 import { UnreliableReasons } from "./unreliable-reasons";
+import { Card } from "@/components/ui/card";
 
 type SwapTableProps = {
   /** Sorted by the caller. */
@@ -39,10 +40,7 @@ export function SwapTable({ rows, mostExpensive, provenance, network, transactio
   const [shown, setShown] = useState(SWAP_PAGE_SIZE);
   const page = pageSwapRows(rows, shown);
   return (
-    <section aria-labelledby="swaps-title" className="rounded-card bg-app-card p-4">
-      <h2 id="swaps-title" className="mb-3 text-title">
-        Swaps, most expensive first
-      </h2>
+    <Card gap="none" titleId="swaps-title" title="Swaps, most expensive first">
       <div className="mb-3 flex flex-col gap-0.5">
         <SourceLine
           subject="Fill, market price and pool liquidity"
@@ -121,6 +119,6 @@ export function SwapTable({ rows, mostExpensive, provenance, network, transactio
           </button>
         </div>
       )}
-    </section>
+    </Card>
   );
 }
