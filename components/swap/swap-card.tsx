@@ -150,20 +150,25 @@ export function SwapCard({ buyToken, sellTokens, demoMode, quoteMaxAgeSeconds, q
         quoteAssets={quoteAssets}
       />
 
-      <Button
-        type="button"
-        variant="primary"
-        fullWidth
-        disabled={expired ? busy : demoMode || !address || !quote || busy}
-        onClick={() => (expired ? refreshQuote() : void handleSwap())}
+      {/* On a phone the cost block is taller than the screen: with a quote shown, the button stays at the bottom edge. */}
+      <div
+        className={`flex flex-col gap-3 ${quote === null ? "" : "max-lg:sticky max-lg:bottom-0 max-lg:z-10 max-lg:-mx-4 max-lg:bg-app-card max-lg:px-4 max-lg:py-2"}`}
       >
-        {busy ? "Confirm in your wallet…" : expired ? "Refresh quote" : "Swap"}
-      </Button>
-      {note && (
-        <Notice size="label" announce={false}>
-          {note}
-        </Notice>
-      )}
+        <Button
+          type="button"
+          variant="primary"
+          fullWidth
+          disabled={expired ? busy : demoMode || !address || !quote || busy}
+          onClick={() => (expired ? refreshQuote() : void handleSwap())}
+        >
+          {busy ? "Confirm in your wallet…" : expired ? "Refresh quote" : "Swap"}
+        </Button>
+        {note && (
+          <Notice size="label" announce={false}>
+            {note}
+          </Notice>
+        )}
+      </div>
       <SwapResult state={submitState} />
     </Card>
   );
