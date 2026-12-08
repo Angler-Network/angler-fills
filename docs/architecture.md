@@ -39,6 +39,7 @@ lib/
   solana/               RPC client, transaction fee reader, wallet standard helpers
   jupiter/              quote and swap (server)
   report/               pure functions: matching, cost, totals, flags
+  headline/             pure functions: Headline Order rule, backtest, trade cost estimate
   money.ts              decimal helpers
   base-units.ts         typed amount to integer base units and back, u64 bound
 fixtures/               recorded responses for demo mode
@@ -110,6 +111,20 @@ The swap card shows three things once it holds a quote, each with its source. No
 Each read is keyed on what it is about: prices on the sold and bought mints, the pool on the bought mint, the report on the wallet. A new amount, slippage or quote expiry reads none of them again, and the panel keeps the last quote, dimmed, while a new one loads.
 
 Both new routes read through the Coingecko server client, so demo mode reads fixtures: the recorder records the price call for every spot token against each sell token, and the token pools call is the spot screen's own. A missing fixture or a Coingecko failure answers with a fixed text and the card shows "unavailable" for that part only.
+
+## Headline backtest
+
+`lib/headline/` replays a Headline Order over the news history of one token and the minute candles of its pool. It is pure: it reads no env, calls no API and takes everything as input, so every figure in the result can be redone from the result. The rule has the token, a minimum importance (0 to 100), the size in USD, the holding time in minutes and the maximum cost in bps. It has no direction (news sentiment): the hackathon Angler key gets no sentiment (lead check, 8 December).
+
+- **Entry.** The first minute candle that opens at or after the news item's `ingestedAt`, at its open price. Never `publishedAt`: `ingestedAt` is when the app could have known the news. A candle that opens at exactly `ingestedAt` is the entry; one second later, the next candle is. Items with `late` are skipped and listed.
+- **Exit.** The first candle that opens at or after the entry candle's open plus the holding time, at its open price.
+- **No price.** A candle that opens more than `MARKET_PRICE_MAX_GAP_MINUTES` after the point it stands for does not count (the gap itself does). A candle whose open is not above zero is missing. The trade is listed as "no price" with the point that failed (entry or exit), never dropped.
+- **Overlap.** A taken trade is open from the `ingestedAt` of its news until its exit candle opens. A news item ingested in that window does not open a second trade: it is listed as skipped with the open trade's news id, and counted. Only a taken trade is open: an item that was blocked or had no price does not keep the next one out.
+- **Order of decisions per item:** below the minimum importance (counted, not listed), late, overlap, no price, cost above the limit, taken.
+- **Cost.** An estimate, not a fill. There is no quote and no swap here, so the report's cost (`value_in - value_out` of a real fill) cannot be used; the impact comes from the pool's liquidity with constant product (x * y = k). `reserve_in_usd` is the value of both sides of the pool, so each side holds half of it. A leg of size S in a pool of liquidity L: `value_out = (L/2) x S / (L/2 + S)`, so `impact = (S - value_out) / S = 2S / (L + 2S)` and the leg's impact in USD is `S x impact`. The network fee of a leg is `NETWORK_FEE_ESTIMATE_LAMPORTS / 1e9 x price(SOL)`. A trade is two swaps, entry and exit, so the cost is two legs: `total = 2 x (impact USD + network fee)` and `total_bps = total / S x 10000`, which is compared with the rule's limit. A trade whose cost is above the limit (equal passes) is "blocked by cost": it is listed with what it would have made and no total counts it. Both legs use the rule's size. Without a SOL price the network fee is left out, and the trade says so.
+- **Result.** Per trade: the news id, the entry and exit candle times and prices, `gross_return = exit / entry - 1`, `gross_usd = S x gross_return`, the cost with every input (size, pool liquidity labeled as today's, impact, fee lamports and SOL price), `net_usd = gross_usd - cost`, `net_return = net_usd / S`. Totals: trades taken, blocked, no price, skipped as late or overlapping, items below the importance, gross, cost and net PnL in USD, and the hit rate: taken trades with `net_usd > 0` over taken trades (null with none). Taken trades only are in the PnL and the hit rate. All in `decimal.js`.
+
+What the cost does not know: the liquidity at the time of the news (Coingecko gives only today's `reserve_in_usd`, so a pool that was deeper or thinner then is mispriced), the pool's LP fee, a route through several pools, priority fees, the slippage a fill would have had, and a pool whose liquidity is not split evenly. A backtest covers only the span that Coingecko's minute history reaches; news before it has no entry candle and is listed as "no price".
 
 ## Rules that apply to every module
 
