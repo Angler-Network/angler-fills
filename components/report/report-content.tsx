@@ -1,0 +1,29 @@
+import type { WalletReport } from "@/lib/report/ingest/report-schema";
+import { mostExpensiveRow, sortRows } from "@/lib/report/view/sort-rows";
+import { shortAddress } from "@/lib/solana/tokens";
+import { ReportHeader } from "./report-header";
+import { ReportSources } from "./report-sources";
+import { ReportSummary } from "./report-summary";
+import { SwapTable } from "./swap-table";
+import { TotalsBars } from "./totals-bars";
+
+type ReportContentProps = {
+  report: WalletReport;
+};
+
+export function ReportContent({ report }: ReportContentProps) {
+  const rows = sortRows(report.rows);
+  return (
+    <div className="flex flex-col gap-4">
+      <ReportHeader report={report} />
+      <ReportSummary totals={report.totals} />
+      <div className="grid gap-4 lg:grid-cols-3">
+        <TotalsBars title="Cost by token" groups={report.totals.byToken} labelOf={shortAddress} />
+        <TotalsBars title="Cost by venue" groups={report.totals.byVenue} />
+        <TotalsBars title="Cost by day (UTC)" groups={report.totals.byDay} />
+      </div>
+      <SwapTable rows={rows} mostExpensive={mostExpensiveRow(rows)} />
+      <ReportSources sources={report.sources} />
+    </div>
+  );
+}
