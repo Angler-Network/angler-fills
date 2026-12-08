@@ -1,12 +1,12 @@
 import { Badge } from "@/components/ui/badge";
 import { formatBps, formatDecimal, formatUsd, formatUsdPrice, USD_PLACES } from "@/lib/money";
-import { marketRatio } from "@/lib/report/view/exact-values";
+import { exactValues, marketRatio } from "@/lib/report/view/exact-values";
 import { shortAddress } from "@/lib/solana/tokens";
 import type { CostRow } from "@/lib/report/view/row-types";
 import { BenchmarkLine } from "./benchmark-line";
 import { costTextClass } from "./cost-tone";
-import { ExactValues } from "./exact-values";
 import { ThinLiquidityCell } from "./thin-liquidity-cell";
+import { ExactValues } from "@/components/ui/exact-values";
 
 export const PRICED_COLUMNS = 5;
 /** Transaction, sold and bought, then the priced cells. */
@@ -102,7 +102,7 @@ export function PricedCells({ row }: PricedCellsProps) {
             {formatBps(String(row.deviation.maxBps))}
           </div>
         )}
-        <ExactValues row={row} />
+        <ExactValues entries={exactValues(row)} />
         <div className="text-label text-app-faint tabular-nums">
           Sold worth {formatUsd(row.valueIn, USD_PLACES)}, bought worth {formatUsd(row.valueOut, USD_PLACES)}, price
           cost {formatUsd(row.priceCost, USD_PLACES)}

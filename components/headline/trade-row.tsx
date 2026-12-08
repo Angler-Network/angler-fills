@@ -1,5 +1,6 @@
 import type { TradeRowView } from "@/lib/headline/view/trade-row";
 import { Badge } from "@/components/ui/badge";
+import { ExactValues } from "@/components/ui/exact-values";
 import type { ReactNode } from "react";
 import { toneClass } from "./tone";
 import { CELL, CELL_TITLE, TRADE_COLUMNS } from "./trade-columns";
@@ -41,23 +42,6 @@ function Candle({ point, wait }: { point: TradeRowView["entry"]; wait?: string |
       <span className="block text-label text-app-muted">{point.timeText}</span>
       {wait != null && <span className="block text-label text-app-muted">{wait} after the ingest</span>}
     </>
-  );
-}
-
-function ExactValues({ row }: TradeRowProps) {
-  if (row.money === null) return null;
-  return (
-    <details className="mt-1 text-label">
-      <summary className="text-app-muted">Exact values</summary>
-      <dl className="mt-1 flex flex-col gap-1">
-        {row.money.exact.map(({ label, value }) => (
-          <div key={label}>
-            <dt className="text-app-muted">{label}</dt>
-            <dd className="break-all font-mono text-app-faint">{value}</dd>
-          </div>
-        ))}
-      </dl>
-    </details>
   );
 }
 
@@ -114,7 +98,7 @@ export function TradeRow({ row }: TradeRowProps) {
             {money.realisedUsdText}
             <span className="block text-label text-app-muted">{money.realisedBpsText}</span>
             <span className="block max-w-56 text-label text-app-faint">{money.realisedInputsText}</span>
-            <ExactValues row={row} />
+            <ExactValues entries={money.exact} />
           </TradeCell>
           <TradeCell column="net" className={`tabular-nums ${toneClass(money.netTone)}`}>
             {money.netText}
