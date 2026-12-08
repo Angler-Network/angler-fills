@@ -3,13 +3,19 @@ import type { AppConfig } from "@/lib/config";
 import { fetchLookupTables } from "./lookup-tables";
 import { MAX_COMPUTE_UNITS, MAX_LOADED_BYTES, computeUnitLimit, loadedBytesLimit, priorityPrice } from "./limits";
 import { recentPriorityFees } from "./priority-fees";
-import { SwapRefusal, decompileSwap, lookupTablesOf, readSwap, withBudget, writableAccounts } from "./rebuild";
+import {
+  SwapRefusal,
+  decompileSwap,
+  ensureRoomForWallet,
+  lookupTablesOf,
+  readSwap,
+  withBudget,
+  writableAccounts,
+} from "./rebuild";
 import type { TransactionBudget } from "./rebuild";
 import { simulateSwap } from "./simulate";
 
 type PrepareConfig = Pick<AppConfig, "solanaRpcUrl" | "upstreamTimeoutMs" | "swap">;
-
-const NOT_MEASURED = "The network did not say what the swap needs, so its limits cannot be set.";
 
 export type PreparedSwap =
   | {
@@ -17,7 +23,7 @@ export type PreparedSwap =
       /** The bytes the wallet is asked to sign, simulated as they are. */
       transaction: string;
       /** What the swap used when the limits were measured, and the limits and price it carries. */
-      measured: { unitsConsumed: number; loadedAccountsDataSize: number | null };
+      measured: { unitsConsumed: number | null; loadedAccountsDataSize: number | null };
       budget: Required<TransactionBudget>;
     }
   | { ok: false; reason: string };
@@ -38,22 +44,27 @@ export async function prepareSwap(
     const tables = await fetchLookupTables(lookupTablesOf(compiled), config);
     const message = decompileSwap(compiled, tables);
 
+    const { computeUnits, loadedBytes, priority, sizeMarginBytes } = config.swap.budget;
     const probe = withBudget(message, tables, { computeUnits: MAX_COMPUTE_UNITS, loadedBytes: MAX_LOADED_BYTES });
+    ensureRoomForWallet(probe, sizeMarginBytes);
     const [measured, fees] = await Promise.all([
       simulateSwap(probe, config),
       recentPriorityFees(writableAccounts(message), config),
     ]);
     if (!measured.ok) return measured;
-    if (measured.unitsConsumed === null) return { ok: false, reason: NOT_MEASURED };
-
-    const { computeUnits, loadedBytes, priority } = config.swap.budget;
-    const units = computeUnitLimit(measured.unitsConsumed, computeUnits);
+    // An RPC that does not report the units leaves the minimum limit; the simulation of the final bytes still refuses a swap that needs more.
+    if (measured.unitsConsumed === null) {
+      console.warn("swap simulation reported no compute units; the minimum limit is used");
+    }
+    const units =
+      measured.unitsConsumed === null ? computeUnits.minUnits : computeUnitLimit(measured.unitsConsumed, computeUnits);
     const budget = {
       computeUnits: units,
       loadedBytes: loadedBytesLimit(measured.loadedAccountsDataSize, loadedBytes),
       microLamports: priorityPrice(fees, units, priority),
     };
     const transaction = withBudget(message, tables, budget);
+    ensureRoomForWallet(transaction, sizeMarginBytes);
 
     const final = await simulateSwap(transaction, config);
     if (!final.ok) return final;

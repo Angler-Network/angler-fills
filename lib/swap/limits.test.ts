@@ -55,4 +55,11 @@ describe("the compute unit price of a swap", () => {
   ])("%s", (_name, fees, units, price) => {
     expect(priorityPrice(fees, units, PRIORITY)).toBe(price);
   });
+
+  it.each([
+    ["a floor above what the cap allows: the cap wins", 20_000, 10_000, 1_400_000, 7_142n],
+    ["a floor the cap allows: the floor", 20_000, 500_000, 1_400_000, 20_000n],
+  ])("%s", (_name, minMicroLamports, maxLamports, units, price) => {
+    expect(priorityPrice([100, 200], units, { ...PRIORITY, minMicroLamports, maxLamports })).toBe(price);
+  });
 });

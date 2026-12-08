@@ -18,10 +18,13 @@ import {
   setTransactionMessageComputeUnitPrice,
   setTransactionMessageLoadedAccountsDataSizeLimit,
 } from "@solana/kit";
+import { MAX_TRANSACTION_BYTES } from "./limits";
 
 /** A swap this app will not offer to the wallet, in words for the person who would have signed it. */
 export class SwapRefusal extends Error {}
 
+const COMPUTE_BUDGET_PROGRAM = "ComputeBudget111111111111111111111111111111";
+const TOO_LARGE = "This route is too large for the wallet; try a smaller amount or another pair.";
 const UNREADABLE = "Jupiter returned a transaction this app cannot read.";
 const NOT_VERSION_0 = "Jupiter returned a transaction version this app does not rebuild.";
 const NOT_TAKER_ALONE =
@@ -74,16 +77,30 @@ export function writableAccounts(message: SwapMessage): string[] {
 }
 
 /**
- * The swap as wire bytes with these limits and this price in place of any the route carried: its instructions are
- * unchanged, and it is compiled again with the same lookup tables, so the version stays 0.
+ * The swap as wire bytes with these limits and this price in place of any compute budget the route carried: every such
+ * instruction is removed first, and ours go in front as `[unit limit, loaded data limit, unit price]`, the order that
+ * Phantom accepted in Angler Terminal. The other instructions are unchanged, and the message is compiled again with the
+ * same lookup tables, so the version stays 0.
  */
 export function withBudget(message: SwapMessage, tables: AddressesByLookupTableAddress, budget: TransactionBudget) {
-  const rebuilt = pipe(
-    message,
+  const rest = message.instructions.filter((instruction) => instruction.programAddress !== COMPUTE_BUDGET_PROGRAM);
+  const added = pipe(
+    { ...message, instructions: rest },
     (draft) => setTransactionMessageComputeUnitLimit(budget.computeUnits, draft),
     (draft) => setTransactionMessageLoadedAccountsDataSizeLimit(budget.loadedBytes, draft),
     (draft) => setTransactionMessageComputeUnitPrice(budget.microLamports, draft),
-    (draft) => compressTransactionMessageUsingAddressLookupTables(draft, tables),
+  );
+  const ours = added.instructions.slice(rest.length);
+  const rebuilt = compressTransactionMessageUsingAddressLookupTables(
+    { ...added, instructions: [...ours, ...rest] },
+    tables,
   );
   return getBase64EncodedWireTransaction(compileTransaction(rebuilt));
+}
+
+/** Refuses a transaction that leaves less than `marginBytes` of the packet free: the wallet adds instructions when it signs. */
+export function ensureRoomForWallet(transactionBase64: string, marginBytes: number): void {
+  if (getBase64Encoder().encode(transactionBase64).length > MAX_TRANSACTION_BYTES - marginBytes) {
+    throw new SwapRefusal(TOO_LARGE);
+  }
 }

@@ -38,6 +38,7 @@ describe("POST /api/swap/confirm", () => {
     [
       "the swap fails on the network",
       {
+        getBlockHeight: () => BEFORE_EXPIRY,
         getSignatureStatuses: () => ({
           result: { value: [{ confirmationStatus: "confirmed", err: { InstructionError: [5, { Custom: 6001 }] } }] },
         }),
@@ -63,6 +64,24 @@ describe("POST /api/swap/confirm", () => {
     expect(answer.status).toBe(status);
     expect(answer.body).toMatchObject({ signature: SIGNATURE });
     expect((answer.body as { error: string }).error).toMatch(message);
+  });
+
+  it("refuses a block height far past the chain's before it polls, so one call cannot hold the server for the whole timeout", async () => {
+    const { calls } = installUpstreams({
+      [HOSTS.solanaRpc]: fakeRpc({ getBlockHeight: () => BEFORE_EXPIRY, getSignatureStatuses: () => NOT_SEEN }),
+    });
+    const answer = await confirm({ signature: SIGNATURE, lastValidBlockHeight: LAST_VALID - 1 + 301 });
+    expect(answer).toMatchObject({ status: 400, body: { signature: SIGNATURE } });
+    expect(calls.map((call) => JSON.parse(call.body ?? "{}").method)).toEqual(["getBlockHeight"]);
+    const edge = await confirm({ signature: SIGNATURE, lastValidBlockHeight: LAST_VALID - 1 + 300 });
+    expect(edge.status).toBe(504);
+  });
+
+  it("says the swap may have been sent when the block height cannot be read", async () => {
+    installUpstreams({ [HOSTS.solanaRpc]: fakeRpc({}) });
+    const answer = await confirm();
+    expect(answer).toMatchObject({ status: 502, body: { signature: SIGNATURE } });
+    expect((answer.body as { error: string }).error).toMatch(/may have been sent/);
   });
 
   it.each([

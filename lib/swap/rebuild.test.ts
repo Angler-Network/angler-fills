@@ -8,11 +8,12 @@ import {
   readBack,
 } from "@/lib/test/swap-transaction";
 import { sampleAddress } from "@/lib/test/solana-samples";
-import { MAX_COMPUTE_UNITS, MAX_LOADED_BYTES } from "./limits";
+import { MAX_COMPUTE_UNITS, MAX_LOADED_BYTES, MAX_TRANSACTION_BYTES } from "./limits";
 import {
   SwapRefusal,
   type TransactionBudget,
   decompileSwap,
+  ensureRoomForWallet,
   lookupTablesOf,
   readSwap,
   withBudget,
@@ -37,8 +38,19 @@ describe("a swap rebuilt with our limits and price", () => {
       computeUnits: BUDGET.computeUnits,
       loadedBytes: BUDGET.loadedBytes,
       microLamports: BUDGET.microLamports,
-      budgetInstructions: 3,
     });
+  });
+
+  it("puts the budget in front as unit limit, loaded data limit, unit price, then the swap", () => {
+    expect(readBack(original).order).toEqual(["budget:2", "budget:3", "swap"]);
+    expect(readBack(rebuilt).order).toEqual(["budget:2", "budget:4", "budget:3", "swap"]);
+  });
+
+  it("removes every budget instruction the route carried, not only the first of each kind", () => {
+    const messy = jupiterTransaction({ feePayer: TAKER, extraBudget: true });
+    expect(readBack(messy).order).toEqual(["budget:2", "budget:3", "swap", "budget:2", "budget:1"]);
+    expect(readBack(rebuild(messy)).order).toEqual(["budget:2", "budget:4", "budget:3", "swap"]);
+    expect(readBack(rebuild(messy)).computeUnits).toBe(BUDGET.computeUnits);
   });
 
   it("keeps the swap instruction as Jupiter built it: the same program data and the same accounts with the same roles", () => {
@@ -59,6 +71,20 @@ describe("a swap rebuilt with our limits and price", () => {
   it("names the accounts the swap writes to, each once, the wallet included", () => {
     const writable = writableAccounts(decompileSwap(readSwap(original, TAKER), LOOKUP_TABLES));
     expect(writable).toEqual([TAKER, sampleAddress(41), sampleAddress(43), sampleAddress(44)]);
+  });
+});
+
+describe("the room a swap leaves for the wallet", () => {
+  const rebuilt = rebuild(jupiterTransaction({ feePayer: TAKER }));
+  const size = Buffer.from(rebuilt, "base64").length;
+
+  it.each([
+    ["a margin the transaction leaves free", MAX_TRANSACTION_BYTES - size, true],
+    ["a margin one byte larger than what is free", MAX_TRANSACTION_BYTES - size + 1, false],
+  ])("%s: %s", (_name, margin, fits) => {
+    const check = () => ensureRoomForWallet(rebuilt, margin);
+    if (fits) expect(check).not.toThrow();
+    else expect(check).toThrow(/too large for the wallet; try a smaller amount or another pair/);
   });
 });
 

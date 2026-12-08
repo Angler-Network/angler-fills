@@ -71,6 +71,7 @@ describe("POST /api/swap/transaction", () => {
       3_766_384,
     ],
     ["a simulation that did not report the account data: the ceiling", { unitsConsumed: 120_000 }, 200_000, 64 * MIB],
+    ["a simulation that reported nothing: the minimum limit, and the ceiling for the data", {}, 200_000, 64 * MIB],
   ])(
     "hands back the swap rebuilt with limits and a price from its simulation, and simulates those exact bytes, for %s",
     async (_name, measured, computeUnits, loadedBytes) => {
@@ -90,8 +91,8 @@ describe("POST /api/swap/transaction", () => {
         computeUnits,
         loadedBytes,
         microLamports: 100_000n,
-        budgetInstructions: 3,
       });
+      expect(readBack(transaction).order).toEqual(["budget:2", "budget:4", "budget:3", "swap"]);
       expect(readBack(transaction).swaps).toEqual(readBack(JUPITER_TRANSACTION).swaps);
 
       const runs = simulationsOf(calls);
@@ -102,6 +103,21 @@ describe("POST /api/swap/transaction", () => {
       expect(readBack(String(runs[0]?.params?.[0]))).toMatchObject({ computeUnits: 1_400_000 });
     },
   );
+
+  it("refuses a route that leaves the wallet no room for its own instructions, before any simulation", async () => {
+    vi.stubEnv("SWAP_TRANSACTION_SIZE_MARGIN_BYTES", "1200");
+    const { calls } = installUpstreams({ [HOSTS.jupiter]: jupiter(), [HOSTS.solanaRpc]: RUNS });
+    const answer = await answerOf(
+      await (await loadRoute("swap/transaction")).POST(postRequest(TRANSACTION_PATH, body)),
+    );
+    expect(answer).toMatchObject({
+      status: 422,
+      body: {
+        error: "This route is too large for the wallet; try a smaller amount or another pair. Nothing was signed.",
+      },
+    });
+    expect(simulationsOf(calls)).toEqual([]);
+  });
 
   it.each([
     ["the measuring run", () => 1],

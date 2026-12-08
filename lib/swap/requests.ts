@@ -1,8 +1,8 @@
 import { z } from "zod";
 import { solanaSignatureSchema } from "@/lib/solana/signature";
+import { MAX_TRANSACTION_BYTES } from "./limits";
 
-/** The most a transaction may weigh: one network packet (protocol constant). Base64 turns 3 bytes into 4 characters. */
-const MAX_TRANSACTION_BYTES = 1232;
+/** Base64 turns 3 bytes into 4 characters. */
 const MAX_TRANSACTION_BASE64_CHARS = Math.ceil(MAX_TRANSACTION_BYTES / 3) * 4;
 
 /**

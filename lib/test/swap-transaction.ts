@@ -35,18 +35,22 @@ export const LOOKUP_TABLES: AddressesByLookupTableAddress = {
 export const JUPITER_UNITS = 1_400_000;
 export const JUPITER_PRICE = 1_234n;
 
+const COMPUTE_BUDGET = "ComputeBudget111111111111111111111111111111";
+
 type Built = {
   /** Who pays the fee and signs. The taker for a swap our wallet can sign. */
   feePayer: string;
   /** A second signer, as a market maker is on a JupiterZ route. */
   coSigner?: string;
+  /** More compute budget instructions after the swap, as a route may carry: a second unit limit and a heap frame request. */
+  extraBudget?: boolean;
 };
 
 /**
  * A v0 swap as Jupiter builds it: a compute limit and a price, then one swap instruction that touches the payer and
  * three accounts of an address lookup table. Nobody signed it.
  */
-export function jupiterTransaction({ feePayer, coSigner }: Built): string {
+export function jupiterTransaction({ feePayer, coSigner, extraBudget }: Built): string {
   const accounts = [
     { address: address(feePayer), role: AccountRole.WRITABLE_SIGNER },
     ...(coSigner ? [{ address: address(coSigner), role: AccountRole.READONLY_SIGNER }] : []),
@@ -67,7 +71,15 @@ export function jupiterTransaction({ feePayer, coSigner }: Built): string {
     (draft) => setTransactionMessageComputeUnitPrice(JUPITER_PRICE, draft),
     (draft) =>
       appendTransactionMessageInstructions(
-        [{ programAddress: address(JUPITER_PROGRAM), accounts, data: new Uint8Array([9, 8, 7]) }],
+        [
+          { programAddress: address(JUPITER_PROGRAM), accounts, data: new Uint8Array([9, 8, 7]) },
+          ...(extraBudget
+            ? [
+                { programAddress: address(COMPUTE_BUDGET), data: new Uint8Array([2, 1, 0, 0, 0]) },
+                { programAddress: address(COMPUTE_BUDGET), data: new Uint8Array([1, 0, 0, 4, 0]) },
+              ]
+            : []),
+        ],
         draft,
       ),
     (draft) => compressTransactionMessageUsingAddressLookupTables(draft, LOOKUP_TABLES),
@@ -87,9 +99,10 @@ export function readBack(transactionBase64: string) {
     computeUnits: getTransactionMessageComputeUnitLimit(message),
     loadedBytes: getTransactionMessageLoadedAccountsDataSizeLimit(message),
     microLamports: getTransactionMessageComputeUnitPrice(message),
-    budgetInstructions: message.instructions.filter(
-      (instruction) => instruction.programAddress === "ComputeBudget111111111111111111111111111111",
-    ).length,
+    /** The instructions in order: `budget:<kind byte>` (2 unit limit, 3 unit price, 4 loaded data limit, 1 heap frame) or `swap`. */
+    order: message.instructions.map((instruction) =>
+      instruction.programAddress === COMPUTE_BUDGET ? `budget:${instruction.data?.[0]}` : "swap",
+    ),
     swaps: swaps.map((swap) => ({
       data: Array.from(swap.data ?? []),
       accounts: (swap.accounts ?? []).map((account) => `${account.address}:${account.role}`),

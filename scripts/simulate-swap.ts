@@ -108,7 +108,7 @@ async function main(): Promise<void> {
   }
   const { measured, budget } = prepared;
   console.log(
-    `Measured at ${MAX_COMPUTE_UNITS} units: ${measured.unitsConsumed} units used, ${measured.loadedAccountsDataSize ?? "no"} bytes of account data loaded`,
+    `Measured at ${MAX_COMPUTE_UNITS} units: ${measured.unitsConsumed ?? "no"} units used, ${measured.loadedAccountsDataSize ?? "no"} bytes of account data loaded`,
   );
   console.log(
     `Limits set: ${budget.computeUnits} units, ${budget.loadedBytes} bytes of account data, price ${budget.microLamports} micro-lamports per unit (at most ${(BigInt(budget.computeUnits) * budget.microLamports) / 1_000_000n} lamports of priority fee)`,

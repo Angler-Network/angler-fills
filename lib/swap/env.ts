@@ -20,6 +20,8 @@ export const swapEnvShape = {
   SWAP_PRIORITY_PERCENTILE: positiveIntMax(MAX_PERCENT),
   SWAP_PRIORITY_MIN_MICROLAMPORTS: positiveInt,
   SWAP_PRIORITY_MAX_LAMPORTS: positiveInt,
+  SWAP_TRANSACTION_SIZE_MARGIN_BYTES: nonNegativeInt,
+  SWAP_CONFIRM_MAX_BLOCKS_AHEAD: positiveInt,
   SWAP_CONFIRM_TIMEOUT_SECONDS: positiveIntMax(MAX_CONFIRM_SECONDS),
   SWAP_CONFIRM_POLL_MS: positiveInt,
   SWAP_ALLOWED_PROGRAMS: addressList,
@@ -36,6 +38,8 @@ export type SwapBudgetSettings = {
   loadedBytes: { marginPercent: number; marginBytes: number; minBytes: number };
   /** Compute unit price: the `percentile` of the recent fees on the writable accounts, at least `minMicroLamports`, and never more than `maxLamports` over the whole limit. */
   priority: { percentile: number; minMicroLamports: number; maxLamports: number };
+  /** Bytes a transaction must leave free of the 1232 a packet holds, for the instructions the wallet adds when it signs. */
+  sizeMarginBytes: number;
 };
 
 export type SwapSettings = {
@@ -44,8 +48,8 @@ export type SwapSettings = {
   /** The level a sent swap must reach to count as confirmed. The preflight and the simulation always run at `confirmed`. */
   commitment: "confirmed" | "finalized";
   budget: SwapBudgetSettings;
-  /** After our server sends a signed swap: how long it waits for the commitment, how often it asks the RPC, and how long the browser waits for the answer. */
-  confirm: { timeoutSeconds: number; pollMs: number; clientWaitSeconds: number };
+  /** After our server sends a signed swap: how long it waits for the commitment, how often it asks the RPC, and how long the browser waits for the answer, and how many blocks past the current height a swap to confirm may claim to be valid for. */
+  confirm: { timeoutSeconds: number; pollMs: number; clientWaitSeconds: number; maxBlocksAhead: number };
   /** The programs a transaction may call at its top level for the server to send it. */
   allowedPrograms: string[];
 };
@@ -70,11 +74,13 @@ export function swapSettings(e: z.output<z.ZodObject<typeof swapEnvShape>>): Swa
         minMicroLamports: e.SWAP_PRIORITY_MIN_MICROLAMPORTS,
         maxLamports: e.SWAP_PRIORITY_MAX_LAMPORTS,
       },
+      sizeMarginBytes: e.SWAP_TRANSACTION_SIZE_MARGIN_BYTES,
     },
     confirm: {
       timeoutSeconds: e.SWAP_CONFIRM_TIMEOUT_SECONDS,
       pollMs: e.SWAP_CONFIRM_POLL_MS,
       clientWaitSeconds: e.SWAP_CONFIRM_TIMEOUT_SECONDS + CLIENT_WAIT_MARGIN_SECONDS,
+      maxBlocksAhead: e.SWAP_CONFIRM_MAX_BLOCKS_AHEAD,
     },
     allowedPrograms: e.SWAP_ALLOWED_PROGRAMS,
   };

@@ -30,6 +30,7 @@ const UNCERTAIN =
   "The network did not answer clearly, so the swap may have been sent. Check the signature before you try again.";
 const NOT_CONFIRMED =
   "The swap was sent but is not confirmed yet. It may still land. Check the signature before you try again.";
+const IMPLAUSIBLE_HEIGHT = "That last valid block height is not one a recent swap could have been built for.";
 const EXPIRED = "The swap expired before it landed. It was not executed, so it is safe to try again with a new quote.";
 
 const PREFLIGHT_FAILED = -32002;
@@ -166,6 +167,8 @@ export async function sendSignedSwap(
 /**
  * Waits for a swap the wallet sent itself, on our RPC, for the same time and with the same answers as a swap we sent:
  * the commitment reached, a failure on the network, expired and never seen, or not confirmed yet. Returns the signature.
+ * The block height comes from the page: one that is far past the chain's own cannot be a swap's, and would only keep the
+ * server polling its RPC for the whole timeout, so it is refused before the first poll.
  */
 export async function confirmSentSwap(
   signature: string,
@@ -173,6 +176,20 @@ export async function confirmSentSwap(
   config: SendConfig,
 ): Promise<string> {
   const deadline = Date.now() + config.swap.confirm.timeoutSeconds * MS_PER_SECOND;
+  let height: number;
+  try {
+    height = await rpcCall(
+      "getBlockHeight",
+      [{ commitment: PREFLIGHT_COMMITMENT }],
+      z.number(),
+      within(config, deadline),
+    );
+  } catch {
+    throw new SwapSendError(UNCERTAIN, HTTP_BAD_GATEWAY, signature);
+  }
+  if (lastValidBlockHeight > height + config.swap.confirm.maxBlocksAhead) {
+    throw new SwapSendError(IMPLAUSIBLE_HEIGHT, HTTP_BAD_REQUEST, signature);
+  }
   await confirm(signature, lastValidBlockHeight, deadline, config);
   return signature;
 }
