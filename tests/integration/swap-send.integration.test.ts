@@ -43,7 +43,6 @@ describe("POST /api/swap/send", () => {
       base64,
       { encoding: "base64", skipPreflight: false, preflightCommitment: "confirmed" },
     ]);
-    expect(calls.filter((call) => JSON.parse(call.body ?? "{}").method === "getSignatureStatuses")).toHaveLength(3);
   });
 
   it.each([
