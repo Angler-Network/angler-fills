@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { parseConfig } from "./config";
+import { envSchema, parseConfig } from "./config";
 
 const base = {
   COINGECKO_PRO_BASE_URL: "https://pro.example.test/api/v3",
@@ -9,10 +9,17 @@ const base = {
   COINGECKO_CACHE_SECONDS: "60",
   DEMO_WALLET_ADDRESS: "DemoWa11et1111111111111111111111111111111111",
   SOLANA_RPC_URL: "https://rpc.example.test",
+  SOL_MINT: "So11111111111111111111111111111111111111112",
   JUPITER_API_BASE_URL: "https://jup.example.test/swap/v1",
   THIN_LIQUIDITY_TRADE_SHARE: "0.01",
   MARKET_PRICE_MAX_GAP_MINUTES: "15",
 };
+
+function readEnvExample(): Record<string, string> {
+  const text = readFileSync(fileURLToPath(new URL("../.env.example", import.meta.url)), "utf8");
+  const lines = text.split("\n").filter((line) => line.trim() !== "" && !line.startsWith("#"));
+  return Object.fromEntries(lines.map((line) => [line.slice(0, line.indexOf("=")), line.slice(line.indexOf("=") + 1)]));
+}
 
 describe("parseConfig", () => {
   it("runs in demo mode when no Coingecko key is set", () => {
@@ -28,22 +35,26 @@ describe("parseConfig", () => {
     expect(() => parseConfig({ ...base, SOLANA_RPC_URL: "secret-not-a-url" })).toThrowError(/SOLANA_RPC_URL/);
     expect(() => parseConfig({ ...base, SOLANA_RPC_URL: "secret-not-a-url" })).not.toThrowError(/secret/);
   });
+
+  it.each(["COINGECKO_PRO_BASE_URL", "SOLANA_RPC_URL", "JUPITER_API_BASE_URL"])("requires https for %s", (key) => {
+    expect(() => parseConfig({ ...base, [key]: "http://plain.example.test" })).toThrowError(new RegExp(key));
+  });
+
+  it.each(["0.01", "0.5", "1", "1.0", ".5"])("accepts the thin-liquidity share %s", (share) => {
+    expect(parseConfig({ ...base, THIN_LIQUIDITY_TRADE_SHARE: share }).thinLiquidityTradeShare).toBe(share);
+  });
+
+  it.each(["0", "0.0", ".0", "1.5", "-0.1", "abc"])("rejects the thin-liquidity share %s", (share) => {
+    expect(() => parseConfig({ ...base, THIN_LIQUIDITY_TRADE_SHARE: share })).toThrowError(/THIN_LIQUIDITY/);
+  });
 });
 
 describe(".env.example", () => {
   it("parses with the config schema", () => {
-    const text = readFileSync(fileURLToPath(new URL("../.env.example", import.meta.url)), "utf8");
-    const env = Object.fromEntries(
-      text
-        .split("\n")
-        .filter((line) => /^[A-Z_]+=/.test(line))
-        .map((line) => [line.slice(0, line.indexOf("=")), line.slice(line.indexOf("=") + 1)]),
-    );
-    expect(() => parseConfig(env)).not.toThrow();
+    expect(() => parseConfig(readEnvExample())).not.toThrow();
   });
 
-  it("rejects a zero thin-liquidity share and a non-https RPC URL", () => {
-    expect(() => parseConfig({ ...base, THIN_LIQUIDITY_TRADE_SHARE: "0.0" })).toThrowError(/THIN_LIQUIDITY/);
-    expect(() => parseConfig({ ...base, SOLANA_RPC_URL: "http://rpc.example.test" })).toThrowError(/SOLANA_RPC_URL/);
+  it("holds exactly the keys of the config schema", () => {
+    expect(Object.keys(readEnvExample()).sort()).toEqual(Object.keys(envSchema.shape).sort());
   });
 });
