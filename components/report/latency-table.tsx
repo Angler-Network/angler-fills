@@ -1,3 +1,4 @@
+import { ScrollTable } from "@/components/ui/scroll-table";
 import type { LatencyEntry } from "@/lib/report/ingest/latency-schema";
 import { OUTCOME_TEXT, PUBLICATION_TEXT, UNREAD_TEXT } from "@/lib/report/view/latency-view";
 import { DelayCell, DelayCostCells } from "./latency-delay-cells";
@@ -93,7 +94,7 @@ function EntryCells({ entry }: { entry: LatencyEntry }) {
 /** Every swap of the report, with the article and the candle its delay cost comes from. A swap with no news is listed, not dropped. */
 export function LatencyTable({ entries }: LatencyTableProps) {
   return (
-    <div className="overflow-x-auto">
+    <ScrollTable label="Latency table, scrolls sideways">
       <table aria-label="Latency tax by swap" className="w-full min-w-[72rem] text-left text-body">
         <thead>
           <tr className="text-label text-app-muted">
@@ -113,6 +114,6 @@ export function LatencyTable({ entries }: LatencyTableProps) {
           ))}
         </tbody>
       </table>
-    </div>
+    </ScrollTable>
   );
 }

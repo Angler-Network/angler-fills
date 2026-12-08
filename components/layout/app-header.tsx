@@ -9,8 +9,8 @@ type AppHeaderProps = {
 
 export function AppHeader({ nav }: AppHeaderProps) {
   return (
-    <header className="flex h-12 items-center gap-6 border-b border-app-hairline bg-app-card px-4">
-      <Link href="/" className="text-title text-app-ink">
+    <header className="flex min-h-12 flex-wrap items-center gap-x-6 gap-y-1 border-b border-app-hairline bg-app-card px-4 py-1">
+      <Link href="/" className="whitespace-nowrap text-title text-app-ink">
         Angler Fills
       </Link>
       <nav className="flex gap-4">
@@ -20,7 +20,7 @@ export function AppHeader({ nav }: AppHeaderProps) {
           </Link>
         ))}
       </nav>
-      <div className="ml-auto">
+      <div className="ml-auto whitespace-nowrap">
         <WalletButton />
       </div>
     </header>

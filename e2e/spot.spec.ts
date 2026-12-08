@@ -111,3 +111,13 @@ test("a search with no match says no pools were found", async ({ page }) => {
   await page.getByLabel("Search a token or pool").fill("zzzzzz");
   await expect(page.getByText("No tokens found.")).toBeVisible();
 });
+
+test("the sideways-scroll hint shows only where the pool table overflows", async ({ page }) => {
+  await page.goto("/");
+  const region = page.getByRole("region", { name: "Pool table, scrolls sideways" });
+  await expect(region).toBeVisible();
+  const overflows = await region.evaluate((element) => element.scrollWidth > element.clientWidth);
+  const hint = page.getByText("Scroll sideways: the table has more columns.");
+  if (overflows) await expect(hint).toBeVisible();
+  else await expect(hint).toHaveCount(0);
+});

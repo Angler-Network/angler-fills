@@ -1,6 +1,8 @@
 import type { TradeRowView } from "@/lib/headline/view/trade-row";
 import { Badge } from "@/components/ui/badge";
+import type { ReactNode } from "react";
 import { toneClass } from "./tone";
+import { CELL, CELL_TITLE, TRADE_COLUMNS } from "./trade-columns";
 
 type TradeRowProps = {
   row: TradeRowView;
@@ -59,46 +61,64 @@ function ExactValues({ row }: TradeRowProps) {
   );
 }
 
+type TradeCellProps = {
+  column: keyof typeof TRADE_COLUMNS;
+  className?: string;
+  children: ReactNode;
+};
+
+/** A cell with its column title inside it: on a phone the headings are gone and the title names the value. */
+function TradeCell({ column, className = "", children }: TradeCellProps) {
+  return (
+    <td role="cell" data-label={TRADE_COLUMNS[column]} className={`${CELL} ${className}`}>
+      <span className={CELL_TITLE}>{TRADE_COLUMNS[column]}</span>
+      {children}
+    </td>
+  );
+}
+
 /** One news item of the backtest: what happened to it, and for a priced trade the figures with their inputs. */
 export function TradeRow({ row }: TradeRowProps) {
   const { money } = row;
   return (
-    <tr className="border-t border-app-hairline align-top">
-      <td className="px-3 py-2">
+    <tr role="row" className="border-t border-app-hairline align-top max-md:block max-md:py-3">
+      <TradeCell column="status">
         <Badge tone={row.statusLabel === "Blocked by cost" ? "warn" : "neutral"}>{row.statusLabel}</Badge>
         {row.reason !== null && <span className="block max-w-56 text-label text-app-muted">{row.reason}</span>}
-      </td>
-      <td className="max-w-80 px-3 py-2">
+      </TradeCell>
+      <TradeCell column="news" className="max-w-80">
         <Article row={row} />
-      </td>
-      <td className="px-3 py-2">
+      </TradeCell>
+      <TradeCell column="entry">
         <Candle point={row.entry} wait={row.entryWaitText} />
-      </td>
-      <td className="px-3 py-2">
+      </TradeCell>
+      <TradeCell column="exit">
         <Candle point={row.exit} />
-      </td>
+      </TradeCell>
       {money === null ? (
-        <td colSpan={4} className="px-3 py-2 text-app-faint">
+        <td role="cell" colSpan={4} className={`${CELL} text-app-faint`}>
           No figures: the trade has no prices.
         </td>
       ) : (
         <>
-          <td className={`px-3 py-2 tabular-nums ${toneClass(money.grossTone)}`}>
+          <TradeCell column="gross" className={`tabular-nums ${toneClass(money.grossTone)}`}>
             {money.grossText}
             <span className="block text-label text-app-muted">{money.grossReturnText}</span>
-          </td>
-          <td className="px-3 py-2 tabular-nums">
+          </TradeCell>
+          <TradeCell column="estimate" className="tabular-nums">
             {money.estimatedBpsText}
             <span className="block text-label text-app-muted">Limit {money.limitBpsText}</span>
             <span className="block max-w-56 text-label text-app-faint">{money.estimatedInputsText}</span>
-          </td>
-          <td className="px-3 py-2 tabular-nums">
+          </TradeCell>
+          <TradeCell column="cost" className="tabular-nums">
             {money.realisedUsdText}
             <span className="block text-label text-app-muted">{money.realisedBpsText}</span>
             <span className="block max-w-56 text-label text-app-faint">{money.realisedInputsText}</span>
             <ExactValues row={row} />
-          </td>
-          <td className={`px-3 py-2 tabular-nums ${toneClass(money.netTone)}`}>{money.netText}</td>
+          </TradeCell>
+          <TradeCell column="net" className={`tabular-nums ${toneClass(money.netTone)}`}>
+            {money.netText}
+          </TradeCell>
         </>
       )}
     </tr>
