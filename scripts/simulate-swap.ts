@@ -1,4 +1,4 @@
-import { getBase64Encoder, getCompiledTransactionMessageDecoder, getTransactionDecoder } from "@solana/kit";
+import { getBase64Encoder } from "@solana/kit";
 import { z } from "zod";
 import { fromBaseUnits, toBaseUnits } from "@/lib/base-units";
 import { getPoolTrades } from "@/lib/coingecko/pool-trades";
@@ -6,15 +6,17 @@ import { tokenPools } from "@/lib/coingecko/token-pools";
 import { getConfig } from "@/lib/config";
 import { fetchQuote, fetchSwapTransaction } from "@/lib/jupiter/client";
 import { transactionRequestSchema } from "@/lib/jupiter/requests";
+import { MAX_COMPUTE_UNITS } from "@/lib/swap/limits";
 import { rpcCall } from "@/lib/solana/rpc";
 import { shortAddress, USDC } from "@/lib/solana/tokens";
 import { defaultPool } from "@/lib/spot/pools";
 import { topLevelPrograms, unlistedPrograms } from "@/lib/swap/programs";
-import { simulateSwap } from "@/lib/swap/simulate";
+import { prepareSwap } from "@/lib/swap/prepare";
 
 // Run with `COINGECKO_API_KEY=... pnpm simulate:swap [token mint] [size in USDC]`. It proves the swap of an armed rule
-// up to the signature, and spends nothing: a real Jupiter quote, the swap transaction Jupiter builds for it, and the RPC's
-// simulateTransaction (the one the swap route runs before the wallet is asked) with sigVerify off and the blockhash replaced. The payer is a public wallet picked from the recent
+// up to the signature, and spends nothing: a real Jupiter quote, the swap transaction Jupiter builds for it, that
+// transaction rebuilt with the limits and the price the swap route sets, and the RPC's simulateTransaction of the rebuilt
+// bytes (the one the route runs before the wallet is asked) with sigVerify off and the blockhash replaced. The payer is a public wallet picked from the recent
 // trades of the token's pool (Coingecko) that holds the input token. Nobody signs, and no key of ours is used.
 
 const CANDIDATES_CHECKED = 25;
@@ -27,29 +29,6 @@ const liveCalls = { coingecko: 0, jupiter: 0, rpc: 0 };
 async function rpc<T>(method: string, params: unknown[], schema: z.ZodType<T>): Promise<T> {
   liveCalls.rpc += 1;
   return rpcCall(method, params, schema, config);
-}
-
-const COMPUTE_BUDGET_PROGRAM = "ComputeBudget111111111111111111111111111111";
-const SET_COMPUTE_UNIT_LIMIT = 2;
-const SET_COMPUTE_UNIT_PRICE = 3;
-
-/** The compute budget instructions of the transaction, which Phantom needs to predict its cost: a unit limit and a price. */
-function computeBudgetOf(transactionBase64: string): { limit: number | null; microLamportsPerUnit: bigint | null } {
-  const { messageBytes } = getTransactionDecoder().decode(getBase64Encoder().encode(transactionBase64));
-  const message = getCompiledTransactionMessageDecoder().decode(messageBytes);
-  if (message.version === 1)
-    throw new Error("Jupiter returned a version 1 transaction: its compute budget is in the message config.");
-  const found: { limit: number | null; microLamportsPerUnit: bigint | null } = {
-    limit: null,
-    microLamportsPerUnit: null,
-  };
-  for (const instruction of message.instructions) {
-    if (message.staticAccounts[instruction.programAddressIndex] !== COMPUTE_BUDGET_PROGRAM) continue;
-    const data = Buffer.from(instruction.data ?? []);
-    if (data[0] === SET_COMPUTE_UNIT_LIMIT) found.limit = data.readUInt32LE(1);
-    if (data[0] === SET_COMPUTE_UNIT_PRICE) found.microLamportsPerUnit = data.readBigUInt64LE(1);
-  }
-  return found;
 }
 
 const tokenAccounts = z.object({
@@ -117,20 +96,31 @@ async function main(): Promise<void> {
   const request = transactionRequestSchema.parse({ quote, userPublicKey: payer.address });
   const { transaction } = await fetchSwapTransaction(request.quote, request.userPublicKey);
 
-  const budget = computeBudgetOf(transaction);
+  // The route's own build: the transaction is rebuilt with limits and a price from its simulation, and simulated as it is
+  // handed to the wallet. Its RPC calls: the lookup tables, the measuring simulation, the recent fees, the final simulation.
+  liveCalls.rpc += 4;
+  const prepared = await prepareSwap(transaction, request.userPublicKey, config);
+  if (!prepared.ok) {
+    console.log(`Simulation: err, ${prepared.reason}`);
+    console.log(`Live calls: ${JSON.stringify(liveCalls)}`);
+    process.exitCode = 1;
+    return;
+  }
+  const { measured, budget } = prepared;
   console.log(
-    `Compute budget: limit ${budget.limit ?? "missing"} units, price ${budget.microLamportsPerUnit ?? "missing"} micro-lamports per unit`,
+    `Measured at ${MAX_COMPUTE_UNITS} units: ${measured.unitsConsumed ?? "no"} units used, ${measured.loadedAccountsDataSize ?? "no"} bytes of account data loaded`,
   );
-  const programs = topLevelPrograms(new Uint8Array(getBase64Encoder().encode(transaction))) ?? [];
+  console.log(
+    `Limits set: ${budget.computeUnits} units, ${budget.loadedBytes} bytes of account data, price ${budget.microLamports} micro-lamports per unit (at most ${(BigInt(budget.computeUnits) * budget.microLamports) / 1_000_000n} lamports of priority fee)`,
+  );
+  const programs = topLevelPrograms(new Uint8Array(getBase64Encoder().encode(prepared.transaction))) ?? [];
   const unlisted = unlistedPrograms(programs, config.swap.allowedPrograms);
   console.log(
     `Programs: ${[...new Set(programs)].map(shortAddress).join(", ")}; not on SWAP_ALLOWED_PROGRAMS: ${unlisted.length === 0 ? "none" : unlisted.join(", ")}`,
   );
-  liveCalls.rpc += 1;
-  const result = await simulateSwap(transaction, config);
-  console.log(`Simulation: ${result.ok ? "err=null" : `err, ${result.reason}`}`);
+  console.log("Simulation of the rebuilt bytes: err=null");
   console.log(`Live calls: ${JSON.stringify(liveCalls)}`);
-  if (!result.ok || unlisted.length > 0) process.exitCode = 1;
+  if (unlisted.length > 0) process.exitCode = 1;
 }
 
 main().catch((error: unknown) => {

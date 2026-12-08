@@ -63,6 +63,10 @@ describe("parseConfig", () => {
     expect(() => parseConfig({ ...base, [key]: "x".repeat(40) })).toThrowError(new RegExp(key));
   });
 
+  it("refuses a priority cap that cannot pay the lowest price at the lowest unit limit", () => {
+    expect(() => parseConfig({ ...base, SWAP_PRIORITY_MAX_LAMPORTS: "3" })).toThrowError(/SWAP_PRIORITY_MAX_LAMPORTS/);
+  });
+
   it("needs a positive upstream timeout", () => {
     expect(() => parseConfig({ ...base, UPSTREAM_TIMEOUT_MS: "0" })).toThrowError(/UPSTREAM_TIMEOUT_MS/);
   });

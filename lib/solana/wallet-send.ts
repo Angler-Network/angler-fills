@@ -34,10 +34,16 @@ async function askWallet<T>(ask: () => Promise<T>): Promise<T> {
 }
 
 /**
- * Sends the bytes a wallet signed through our own server and returns the signature. It gets the signature of those bytes
- * too: the page holds them, so it can name the transaction whatever the server's answer turns out to be.
+ * Sends the bytes a wallet only signed through our own server and returns the signature. It gets the signature of those
+ * bytes too: the page holds them, so it can name the transaction whatever the server's answer turns out to be.
  */
 export type Relay = (signedTransactionBase64: string, signature: string) => Promise<string>;
+
+/** Waits on our RPC for a swap the wallet sent itself, and returns its signature once it is confirmed. */
+export type Confirm = (signature: string) => Promise<string>;
+
+/** What happens to a swap after the wallet: our server sends it (a wallet that only signs), or only reads it (the wallet sent it). */
+export type Landing = { relay: Relay; confirm: Confirm };
 
 type SendFeatureName = typeof SolanaSignTransaction | typeof SolanaSignAndSendTransaction;
 
@@ -49,17 +55,18 @@ function offers(wallet: Wallet, name: SendFeatureName, accountFeatures: readonly
 }
 
 /**
- * How a swap leaves this wallet. `solana:signTransaction` is preferred: the wallet only signs, and our server simulates
- * and sends it with the preflight on, which is what lets Phantom predict the outcome. A wallet that only lists
- * `solana:signAndSendTransaction` sends the swap itself. Without `accountFeatures` the wallet's own list decides (before
- * it is connected); with them, the connected account must list the feature too.
+ * How a swap leaves this wallet. `solana:signAndSendTransaction` is preferred: the wallet signs and sends the swap
+ * itself, which cleared Phantom's "Request blocked" where signing only and sending from our server did not. A wallet
+ * that lists only `solana:signTransaction` signs, and our server sends it with the preflight on. Without
+ * `accountFeatures` the wallet's own list decides (before it is connected); with them, the connected account must list
+ * the feature too.
  */
 export function chooseSendPath(
   wallet: Wallet,
   accountFeatures?: readonly string[],
 ): "signTransaction" | "signAndSendTransaction" | null {
-  if (offers(wallet, SolanaSignTransaction, accountFeatures)) return "signTransaction";
   if (offers(wallet, SolanaSignAndSendTransaction, accountFeatures)) return "signAndSendTransaction";
+  if (offers(wallet, SolanaSignTransaction, accountFeatures)) return "signTransaction";
   return null;
 }
 
@@ -76,15 +83,19 @@ type SignAndSendInput = {
   account: WalletAccount;
   /** The unsigned swap exactly as the server built and simulated it. It is never changed after the wallet signs. */
   transactionBase64: string;
-  relay: Relay;
+  landing: Landing;
 };
 
-/** Has the wallet sign the swap and gets it sent. Returns the base58 signature. */
+/**
+ * Has the wallet sign the swap and gets it to the network, once: a swap the user confirmed is never offered to the wallet
+ * again in another way or another version, because that opens a second popup for a swap that may have been sent.
+ * Returns the base58 signature.
+ */
 export async function signAndSendSwap({
   wallet,
   account,
   transactionBase64,
-  relay,
+  landing,
 }: SignAndSendInput): Promise<string> {
   const path = chooseSendPath(wallet, account.features);
   const transaction = new Uint8Array(getBase64Encoder().encode(transactionBase64));
@@ -98,7 +109,7 @@ export async function signAndSendSwap({
     } catch {
       throw new Error("The wallet returned a transaction it did not sign.");
     }
-    return relay(getBase64Decoder().decode(output.signedTransaction), signature);
+    return landing.relay(getBase64Decoder().decode(output.signedTransaction), signature);
   }
   if (path === "signAndSendTransaction") {
     const feature = (wallet.features as SolanaSignAndSendTransactionFeature)[SolanaSignAndSendTransaction];
@@ -111,7 +122,7 @@ export async function signAndSendSwap({
       }),
     );
     if (!output) throw new Error("The wallet returned no signature.");
-    return getBase58Decoder().decode(output.signature);
+    return landing.confirm(getBase58Decoder().decode(output.signature));
   }
   throw new Error(`${wallet.name} cannot sign a swap on Solana mainnet.`);
 }

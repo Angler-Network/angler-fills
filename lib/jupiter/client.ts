@@ -1,7 +1,6 @@
 import "server-only";
 import { getConfig } from "@/lib/config";
 import { HTTP_BAD_REQUEST } from "@/lib/http-status";
-import type { SwapSettings } from "@/lib/swap/env";
 import type { QuoteRequest } from "./requests";
 import { jupiterErrorSchema, quoteSchema, swapResponseSchema, type JupiterQuote } from "./schema";
 
@@ -25,21 +24,14 @@ export function buildQuoteUrl(baseUrl: string, request: QuoteRequest): URL {
 }
 
 /**
- * The swap body. The quote goes back to Jupiter as received; no fee account is ever set. The compute unit limit is
- * simulated by Jupiter, and the priority fee is bounded: a transaction with no compute budget is one a wallet cannot
- * predict.
+ * The swap body. The quote goes back to Jupiter as received; no fee account is ever set. Jupiter's own compute budget
+ * is not asked for: `prepareSwap` replaces the limits and the price of the transaction with ones sized from its
+ * simulation, so there is one source of each.
  */
-function buildSwapBody(quote: JupiterQuote, userPublicKey: string, priorityFee: SwapSettings["priorityFee"]) {
+function buildSwapBody(quote: JupiterQuote, userPublicKey: string) {
   if (quote.platformFee != null)
     throw new JupiterError("A quote with a platform fee is not accepted.", HTTP_BAD_REQUEST);
-  return {
-    quoteResponse: quote,
-    userPublicKey,
-    dynamicComputeUnitLimit: true,
-    prioritizationFeeLamports: {
-      priorityLevelWithMaxLamports: { priorityLevel: priorityFee.level, maxLamports: priorityFee.maxLamports },
-    },
-  };
+  return { quoteResponse: quote, userPublicKey };
 }
 
 function headers(apiKey: string | undefined): Record<string, string> {
@@ -70,7 +62,7 @@ export async function fetchSwapTransaction(quote: JupiterQuote, userPublicKey: s
   const response = await fetch(`${config.jupiterApiBaseUrl.replace(/\/+$/, "")}/swap`, {
     method: "POST",
     headers: { ...headers(config.jupiterApiKey), "content-type": "application/json" },
-    body: JSON.stringify(buildSwapBody(quote, userPublicKey, config.swap.priorityFee)),
+    body: JSON.stringify(buildSwapBody(quote, userPublicKey)),
     cache: "no-store",
     signal: AbortSignal.timeout(config.upstreamTimeoutMs),
   });

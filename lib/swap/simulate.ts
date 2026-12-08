@@ -9,6 +9,7 @@ const simulationSchema = z.object({
     err: transactionErrorSchema.nullable(),
     logs: z.array(z.string()).nullable(),
     unitsConsumed: z.number().optional(),
+    loadedAccountsDataSize: z.number().nullish(),
   }),
 });
 
@@ -18,7 +19,15 @@ const simulationSchema = z.object({
  */
 export const PREFLIGHT_COMMITMENT = "confirmed";
 
-export type Simulation = { ok: true } | { ok: false; reason: string };
+export type Simulation =
+  | {
+      ok: true;
+      /** What the swap used. Null when the RPC did not say. */
+      unitsConsumed: number | null;
+      /** The account data it loaded, in bytes. Null when the RPC did not say. */
+      loadedAccountsDataSize: number | null;
+    }
+  | { ok: false; reason: string };
 
 /**
  * Runs the exact bytes the wallet will be asked to sign on our RPC. The signature is not checked and the blockhash
@@ -37,6 +46,10 @@ export async function simulateSwap(
     simulationSchema,
     config,
   );
-  if (value.err === null) return { ok: true };
-  return { ok: false, reason: describeTransactionError(value.err, value.logs) };
+  if (value.err !== null) return { ok: false, reason: describeTransactionError(value.err, value.logs) };
+  return {
+    ok: true,
+    unitsConsumed: value.unitsConsumed ?? null,
+    loadedAccountsDataSize: value.loadedAccountsDataSize ?? null,
+  };
 }

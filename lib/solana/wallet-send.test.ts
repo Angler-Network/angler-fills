@@ -1,7 +1,7 @@
 import { SolanaSignAndSendTransaction, SolanaSignTransaction } from "@solana/wallet-standard-features";
 import type { Wallet, WalletAccount } from "@wallet-standard/base";
-import { getBase64Encoder } from "@solana/kit";
-import { beforeAll, describe, expect, it, vi } from "vitest";
+import { getBase58Decoder, getBase64Encoder } from "@solana/kit";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { signedTransaction } from "@/lib/test/signed-transaction";
 import { chooseSendPath, signAndSendSwap } from "./wallet-send";
 
@@ -12,6 +12,7 @@ beforeAll(async () => {
   signed = { ...tx, bytes: new Uint8Array(getBase64Encoder().encode(tx.base64)) };
 });
 const SIGNATURE = new Uint8Array(64).fill(1);
+const SIGNATURE_BASE58 = getBase58Decoder().decode(SIGNATURE);
 const UNSIGNED_BASE64 = "AQID";
 
 type FeatureName = typeof SolanaSignTransaction | typeof SolanaSignAndSendTransaction;
@@ -39,20 +40,20 @@ const BOTH = [SolanaSignTransaction, SolanaSignAndSendTransaction] as const;
 
 describe("how a swap leaves the wallet", () => {
   it.each([
-    ["lists both", BOTH, BOTH, "signTransaction"],
-    ["lists only signTransaction", [SolanaSignTransaction], [SolanaSignTransaction], "signTransaction"],
+    ["lists both: the wallet signs and sends", BOTH, BOTH, "signAndSendTransaction"],
+    [
+      "lists only signTransaction: it signs, our server sends",
+      [SolanaSignTransaction],
+      [SolanaSignTransaction],
+      "signTransaction",
+    ],
     [
       "lists only signAndSendTransaction",
       [SolanaSignAndSendTransaction],
       [SolanaSignAndSendTransaction],
       "signAndSendTransaction",
     ],
-    [
-      "lists both but the account only signAndSendTransaction",
-      BOTH,
-      [SolanaSignAndSendTransaction],
-      "signAndSendTransaction",
-    ],
+    ["lists both but the account only signTransaction", BOTH, [SolanaSignTransaction], "signTransaction"],
     ["lists none", [], [], null],
   ] as const)("a wallet that %s", (_name, walletFeatures, accountFeatures, expected) => {
     const { wallet } = fakeWallet(walletFeatures);
@@ -66,42 +67,67 @@ describe("how a swap leaves the wallet", () => {
 
 describe("signing and sending a swap", () => {
   const relay = vi.fn(async (signedBase64: string, signature: string) => `relayed:${signedBase64}:${signature}`);
+  const confirm = vi.fn(async (signature: string) => `confirmed:${signature}`);
+  const landing = { relay, confirm };
 
-  it("has the wallet only sign when it can, and hands the signed bytes unchanged to our server with their signature", async () => {
+  beforeEach(() => {
+    relay.mockClear();
+    confirm.mockClear();
+  });
+
+  it("has the wallet sign and send when it can, then only reads the signature on our RPC", async () => {
     const { wallet, signTransaction, signAndSendTransaction } = fakeWallet(BOTH);
     const result = await signAndSendSwap({
       wallet,
       account: accountListing(BOTH),
       transactionBase64: UNSIGNED_BASE64,
-      relay,
+      landing,
+    });
+    expect(signAndSendTransaction).toHaveBeenCalledOnce();
+    expect(Array.from(signAndSendTransaction.mock.calls[0]?.[0]?.transaction ?? [])).toEqual([1, 2, 3]);
+    expect(signTransaction).not.toHaveBeenCalled();
+    expect(relay).not.toHaveBeenCalled();
+    expect(confirm).toHaveBeenCalledExactlyOnceWith(SIGNATURE_BASE58);
+    expect(result).toBe(`confirmed:${SIGNATURE_BASE58}`);
+  });
+
+  it("falls back to signing only for a wallet that cannot send, and hands the signed bytes unchanged to our server with their signature", async () => {
+    const { wallet, signTransaction, signAndSendTransaction } = fakeWallet([SolanaSignTransaction]);
+    const result = await signAndSendSwap({
+      wallet,
+      account: accountListing([SolanaSignTransaction]),
+      transactionBase64: UNSIGNED_BASE64,
+      landing,
     });
     expect(signTransaction).toHaveBeenCalledOnce();
-    expect(signAndSendTransaction).not.toHaveBeenCalled();
     expect(Array.from(signTransaction.mock.calls[0]?.[0]?.transaction ?? [])).toEqual([1, 2, 3]);
+    expect(signAndSendTransaction).not.toHaveBeenCalled();
+    expect(confirm).not.toHaveBeenCalled();
     expect(result).toBe(`relayed:${signed.base64}:${signed.signature}`);
   });
 
-  it("falls back to the wallet sending the swap itself when it cannot only sign, and does not use our server", async () => {
-    relay.mockClear();
-    const { wallet, signTransaction, signAndSendTransaction } = fakeWallet([SolanaSignAndSendTransaction]);
-    const signature = await signAndSendSwap({
-      wallet,
-      account: accountListing([SolanaSignAndSendTransaction]),
-      transactionBase64: UNSIGNED_BASE64,
-      relay,
-    });
+  it("never asks the wallet a second time after it failed to send: no other path, no other version", async () => {
+    const { wallet, signTransaction, signAndSendTransaction } = fakeWallet(BOTH);
+    signAndSendTransaction.mockRejectedValueOnce(new Error("Unexpected error"));
+    await expect(
+      signAndSendSwap({ wallet, account: accountListing(BOTH), transactionBase64: UNSIGNED_BASE64, landing }),
+    ).rejects.toThrow("Unexpected error");
     expect(signAndSendTransaction).toHaveBeenCalledOnce();
     expect(signTransaction).not.toHaveBeenCalled();
+    expect(confirm).not.toHaveBeenCalled();
     expect(relay).not.toHaveBeenCalled();
-    expect(signature).toMatch(/^[1-9A-HJ-NP-Za-km-z]{80,90}$/);
   });
 
   it("does not send what the wallet returned without its signature", async () => {
-    relay.mockClear();
-    const { wallet, signTransaction } = fakeWallet(BOTH);
+    const { wallet, signTransaction } = fakeWallet([SolanaSignTransaction]);
     signTransaction.mockResolvedValueOnce([{ signedTransaction: new Uint8Array([9, 9, 9]) }]);
     await expect(
-      signAndSendSwap({ wallet, account: accountListing(BOTH), transactionBase64: UNSIGNED_BASE64, relay }),
+      signAndSendSwap({
+        wallet,
+        account: accountListing([SolanaSignTransaction]),
+        transactionBase64: UNSIGNED_BASE64,
+        landing,
+      }),
     ).rejects.toThrow(/did not sign/);
     expect(relay).not.toHaveBeenCalled();
   });
@@ -109,34 +135,39 @@ describe("signing and sending a swap", () => {
   it("asks nothing of a wallet that can do neither", async () => {
     const { wallet } = fakeWallet([]);
     await expect(
-      signAndSendSwap({ wallet, account: accountListing([]), transactionBase64: UNSIGNED_BASE64, relay }),
+      signAndSendSwap({ wallet, account: accountListing([]), transactionBase64: UNSIGNED_BASE64, landing }),
     ).rejects.toThrow(/cannot sign a swap/);
   });
 
   it.each([
-    ["signTransaction", [SolanaSignTransaction]],
     ["signAndSendTransaction", [SolanaSignAndSendTransaction]],
-  ] as const)("says the user cancelled when the wallet refuses %s", async (_name, listed) => {
-    const { wallet, signTransaction, signAndSendTransaction } = fakeWallet(listed);
-    const refusals = [
-      new Error("User rejected the request."),
-      Object.assign(new Error("x"), { code: 4001 }),
-      new Error("Transaction cancelled"),
-    ];
-    for (const refusal of refusals) {
-      signTransaction.mockRejectedValueOnce(refusal);
-      signAndSendTransaction.mockRejectedValueOnce(refusal);
-      await expect(
-        signAndSendSwap({ wallet, account: accountListing(listed), transactionBase64: UNSIGNED_BASE64, relay }),
-      ).rejects.toThrow("You cancelled in your wallet. Nothing was signed or sent.");
-    }
-  });
+    ["signTransaction", [SolanaSignTransaction]],
+  ] as const)(
+    "says the user cancelled when the wallet refuses %s, and nothing is read or sent",
+    async (_name, listed) => {
+      const { wallet, signTransaction, signAndSendTransaction } = fakeWallet(listed);
+      const refusals = [
+        new Error("User rejected the request."),
+        Object.assign(new Error("x"), { code: 4001 }),
+        new Error("Transaction cancelled"),
+      ];
+      for (const refusal of refusals) {
+        signTransaction.mockRejectedValueOnce(refusal);
+        signAndSendTransaction.mockRejectedValueOnce(refusal);
+        await expect(
+          signAndSendSwap({ wallet, account: accountListing(listed), transactionBase64: UNSIGNED_BASE64, landing }),
+        ).rejects.toThrow("You cancelled in your wallet. Nothing was signed or sent.");
+      }
+      expect(confirm).not.toHaveBeenCalled();
+      expect(relay).not.toHaveBeenCalled();
+    },
+  );
 
   it("leaves another wallet failure as it is: it does not say nothing was sent", async () => {
-    const { wallet, signTransaction } = fakeWallet(BOTH);
-    signTransaction.mockRejectedValueOnce(new Error("The wallet is locked."));
+    const { wallet, signAndSendTransaction } = fakeWallet(BOTH);
+    signAndSendTransaction.mockRejectedValueOnce(new Error("The wallet is locked."));
     await expect(
-      signAndSendSwap({ wallet, account: accountListing(BOTH), transactionBase64: UNSIGNED_BASE64, relay }),
+      signAndSendSwap({ wallet, account: accountListing(BOTH), transactionBase64: UNSIGNED_BASE64, landing }),
     ).rejects.toThrow("The wallet is locked.");
   });
 });

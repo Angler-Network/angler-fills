@@ -26,62 +26,71 @@ To pin a release, use `sha-<short commit>` instead of `main`.
 
 "Required" means the app does not start without the value. In the image every required key has its default from `.env.example`, so you set only what you want to change. The check is in `lib/config.ts`.
 
-| Key                                | Secret                    | Required | Default                                                                             |
-| ---------------------------------- | ------------------------- | -------- | ----------------------------------------------------------------------------------- |
-| `COINGECKO_API_KEY`                | yes                       | no       | empty (demo mode)                                                                   |
-| `COINGECKO_PRO_BASE_URL`           | no                        | yes      | `https://pro-api.coingecko.com/api/v3`                                              |
-| `COINGECKO_NETWORK`                | no                        | yes      | `solana`                                                                            |
-| `DEMO_MODE`                        | no                        | no       | `false`                                                                             |
-| `DEMO_WALLET_ADDRESS`              | no                        | no       | empty (the wallet in `fixtures/manifest.json`)                                      |
-| `UPSTREAM_TIMEOUT_MS`              | no                        | yes      | `10000`                                                                             |
-| `SOLANA_RPC_URL`                   | yes, if the URL has a key | yes      | `https://api.mainnet-beta.solana.com`                                               |
-| `SOLANA_COMMITMENT`                | no                        | yes      | `confirmed` (the level a sent swap must reach; the preflight is always `confirmed`) |
-| `SOL_MINT`                         | no                        | yes      | `So11111111111111111111111111111111111111112`                                       |
-| `JUPITER_API_BASE_URL`             | no                        | yes      | `https://api.jup.ag/swap/v1`                                                        |
-| `JUPITER_API_KEY`                  | yes                       | no       | empty (lower Jupiter rate limit)                                                    |
-| `JUPITER_PRIORITY_LEVEL`           | no                        | yes      | `high` (medium, high or veryHigh)                                                   |
-| `JUPITER_PRIORITY_MAX_LAMPORTS`    | no                        | yes      | `100000` (the most the priority fee may cost)                                       |
-| `ANGLER_API_BASE_URL`              | no                        | yes      | `https://api.angler.network`                                                        |
-| `ANGLER_API_KEY`                   | yes                       | no       | empty (news is read from fixtures)                                                  |
-| `APP_COMMIT`                       | no                        | no       | set by the image build to the git commit; `/api/health` reports it                  |
-| `SWAP_QUOTE_MAX_AGE_SECONDS`       | no                        | yes      | `30`                                                                                |
-| `SWAP_CONFIRM_TIMEOUT_SECONDS`     | no                        | yes      | `60` (at most 90)                                                                   |
-| `SWAP_CONFIRM_POLL_MS`             | no                        | yes      | `1000`                                                                              |
-| `SWAP_ALLOWED_PROGRAMS`            | no                        | yes      | Jupiter v6, Compute Budget, Token, Token-2022, ATA, System, Lighthouse              |
-| `DEFAULT_TOKEN_MINT`               | no                        | yes      | `JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN`                                       |
-| `THIN_LIQUIDITY_TRADE_SHARE`       | no                        | yes      | `0.01`                                                                              |
-| `MARKET_PRICE_MAX_GAP_MINUTES`     | no                        | yes      | `15` (at most 499)                                                                  |
-| `COINGECKO_CACHE_SECONDS`          | no                        | yes      | `60`                                                                                |
-| `COINGECKO_TIMEOUT_MS`             | no                        | yes      | `10000`                                                                             |
-| `QUOTE_ASSET_ADDRESSES`            | no                        | yes      | USDC, USDT and wrapped SOL addresses, comma separated                               |
-| `REPORT_MAX_TRADES`                | no                        | yes      | `200` (at most 2000)                                                                |
-| `REPORT_CONCURRENCY`               | no                        | yes      | `5` (at most 20)                                                                    |
-| `REPORT_CACHE_MAX_WALLETS`         | no                        | yes      | `50` (at most 500)                                                                  |
-| `SOL_FEE_POOL_FALLBACKS`           | no                        | yes      | `2` (at most 5)                                                                     |
-| `HEADLINE_CANDLE_PAGES`            | no                        | yes      | `3` (at most 6)                                                                     |
-| `HEADLINE_DEFAULT_MIN_IMPORTANCE`  | no                        | yes      | `30` (0 to 100)                                                                     |
-| `HEADLINE_DEFAULT_SIZE_USD`        | no                        | yes      | `1000`                                                                              |
-| `HEADLINE_DEFAULT_HOLDING_MINUTES` | no                        | yes      | `60`                                                                                |
-| `HEADLINE_DEFAULT_MAX_COST_BPS`    | no                        | yes      | `50`                                                                                |
-| `HEADLINE_POLL_SECONDS`            | no                        | yes      | `30` (10 to 3600)                                                                   |
-| `HEADLINE_POLL_LOOKBACK_MINUTES`   | no                        | yes      | `30` (at most 1440)                                                                 |
-| `HEADLINE_CACHE_MAX_TOKENS`        | no                        | yes      | `200` (at most 2000)                                                                |
-| `COINGECKO_PUBLIC_API_BASE_URL`    | no                        | yes      | `https://api.coingecko.com/api/v3` (recorder only)                                  |
-| `LATENCY_MAX_LOOKBACK_HOURS`       | no                        | yes      | `24` (at most 720)                                                                  |
-| `GAUGE_HORIZON_MINUTES`            | no                        | yes      | `60` (at most 499)                                                                  |
-| `GAUGE_MIN_MOVE_BPS`               | no                        | yes      | `100`                                                                               |
-| `GAUGE_IMPORTANCE_BAND`            | no                        | yes      | `10` (0 to 100)                                                                     |
-| `GAUGE_LIQUIDITY_BAND`             | no                        | yes      | `5` (a ratio above 1)                                                               |
-| `GAUGE_MAX_TOKENS`                 | no                        | yes      | `8` (at most 20)                                                                    |
-| `GAUGE_MAX_ITEMS_PER_TOKEN`        | no                        | yes      | `30` (at most 200)                                                                  |
-| `GAUGE_MIN_SAMPLE`                 | no                        | yes      | `10`                                                                                |
-| `GAUGE_CACHE_MINUTES`              | no                        | yes      | `10`                                                                                |
-| `GAUGE_MAX_CANDLE_CALLS`           | no                        | yes      | `60` (at most 200)                                                                  |
-| `GAUGE_LOOKBACK_DAYS`              | no                        | yes      | `29` (at most 60)                                                                   |
-| `GAUGE_CANDLE_REACH_DAYS`          | no                        | yes      | `60` (at most 365)                                                                  |
-| `GAUGE_DEMO_AGE_MINUTES`           | no                        | yes      | `15` (recorder only)                                                                |
-| `GAUGE_FAILURE_CACHE_SECONDS`      | no                        | yes      | `30`                                                                                |
-| `GAUGE_CACHE_MAX_ENTRIES`          | no                        | yes      | `200` (at most 2000)                                                                |
+| Key                                  | Secret                    | Required | Default                                                                              |
+| ------------------------------------ | ------------------------- | -------- | ------------------------------------------------------------------------------------ |
+| `COINGECKO_API_KEY`                  | yes                       | no       | empty (demo mode)                                                                    |
+| `COINGECKO_PRO_BASE_URL`             | no                        | yes      | `https://pro-api.coingecko.com/api/v3`                                               |
+| `COINGECKO_NETWORK`                  | no                        | yes      | `solana`                                                                             |
+| `DEMO_MODE`                          | no                        | no       | `false`                                                                              |
+| `DEMO_WALLET_ADDRESS`                | no                        | no       | empty (the wallet in `fixtures/manifest.json`)                                       |
+| `UPSTREAM_TIMEOUT_MS`                | no                        | yes      | `10000`                                                                              |
+| `SOLANA_RPC_URL`                     | yes, if the URL has a key | yes      | `https://api.mainnet-beta.solana.com`                                                |
+| `SOLANA_COMMITMENT`                  | no                        | yes      | `confirmed` (the level a sent swap must reach; the preflight is always `confirmed`)  |
+| `SOL_MINT`                           | no                        | yes      | `So11111111111111111111111111111111111111112`                                        |
+| `JUPITER_API_BASE_URL`               | no                        | yes      | `https://api.jup.ag/swap/v1`                                                         |
+| `JUPITER_API_KEY`                    | yes                       | no       | empty (lower Jupiter rate limit)                                                     |
+| `SWAP_COMPUTE_MARGIN_PERCENT`        | no                        | yes      | `15` (compute limit = simulated units + this share + the units below)                |
+| `SWAP_COMPUTE_MARGIN_UNITS`          | no                        | yes      | `20000`                                                                              |
+| `SWAP_COMPUTE_MIN_UNITS`             | no                        | yes      | `200000` (Phantom's own figure, room for its guard instructions)                     |
+| `SWAP_LOADED_MARGIN_PERCENT`         | no                        | yes      | `25` (loaded account data limit = simulated bytes + this share + the bytes below)    |
+| `SWAP_LOADED_MARGIN_BYTES`           | no                        | yes      | `16384`                                                                              |
+| `SWAP_LOADED_MIN_BYTES`              | no                        | yes      | `1048576` (1 MiB)                                                                    |
+| `SWAP_PRIORITY_PERCENTILE`           | no                        | yes      | `75` (percentile of the recent fees on the swap's writable accounts, 1 to 100)       |
+| `SWAP_PRIORITY_MIN_MICROLAMPORTS`    | no                        | yes      | `20000` (the lowest compute unit price)                                              |
+| `SWAP_PRIORITY_MAX_LAMPORTS`         | no                        | yes      | `500000` (the most the priority fee may cost: 0.0005 SOL)                            |
+| `SWAP_TRANSACTION_SIZE_MARGIN_BYTES` | no                        | yes      | `100` (bytes left free of the 1232 of a packet, for the wallet's guard instructions) |
+| `ANGLER_API_BASE_URL`                | no                        | yes      | `https://api.angler.network`                                                         |
+| `ANGLER_API_KEY`                     | yes                       | no       | empty (news is read from fixtures)                                                   |
+| `APP_COMMIT`                         | no                        | no       | set by the image build to the git commit; `/api/health` reports it                   |
+| `SWAP_QUOTE_MAX_AGE_SECONDS`         | no                        | yes      | `30`                                                                                 |
+| `SWAP_CONFIRM_TIMEOUT_SECONDS`       | no                        | yes      | `60` (at most 90)                                                                    |
+| `SWAP_CONFIRM_POLL_MS`               | no                        | yes      | `1000`                                                                               |
+| `SWAP_CONFIRM_MAX_BLOCKS_AHEAD`      | no                        | yes      | `300` (how far past the block height a swap to confirm may claim to be valid)        |
+| `SWAP_ALLOWED_PROGRAMS`              | no                        | yes      | Jupiter v6, Compute Budget, Token, Token-2022, ATA, System, Lighthouse               |
+| `DEFAULT_TOKEN_MINT`                 | no                        | yes      | `JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN`                                        |
+| `THIN_LIQUIDITY_TRADE_SHARE`         | no                        | yes      | `0.01`                                                                               |
+| `MARKET_PRICE_MAX_GAP_MINUTES`       | no                        | yes      | `15` (at most 499)                                                                   |
+| `COINGECKO_CACHE_SECONDS`            | no                        | yes      | `60`                                                                                 |
+| `COINGECKO_TIMEOUT_MS`               | no                        | yes      | `10000`                                                                              |
+| `QUOTE_ASSET_ADDRESSES`              | no                        | yes      | USDC, USDT and wrapped SOL addresses, comma separated                                |
+| `REPORT_MAX_TRADES`                  | no                        | yes      | `200` (at most 2000)                                                                 |
+| `REPORT_CONCURRENCY`                 | no                        | yes      | `5` (at most 20)                                                                     |
+| `REPORT_CACHE_MAX_WALLETS`           | no                        | yes      | `50` (at most 500)                                                                   |
+| `SOL_FEE_POOL_FALLBACKS`             | no                        | yes      | `2` (at most 5)                                                                      |
+| `HEADLINE_CANDLE_PAGES`              | no                        | yes      | `3` (at most 6)                                                                      |
+| `HEADLINE_DEFAULT_MIN_IMPORTANCE`    | no                        | yes      | `30` (0 to 100)                                                                      |
+| `HEADLINE_DEFAULT_SIZE_USD`          | no                        | yes      | `1000`                                                                               |
+| `HEADLINE_DEFAULT_HOLDING_MINUTES`   | no                        | yes      | `60`                                                                                 |
+| `HEADLINE_DEFAULT_MAX_COST_BPS`      | no                        | yes      | `50`                                                                                 |
+| `HEADLINE_POLL_SECONDS`              | no                        | yes      | `30` (10 to 3600)                                                                    |
+| `HEADLINE_POLL_LOOKBACK_MINUTES`     | no                        | yes      | `30` (at most 1440)                                                                  |
+| `HEADLINE_CACHE_MAX_TOKENS`          | no                        | yes      | `200` (at most 2000)                                                                 |
+| `COINGECKO_PUBLIC_API_BASE_URL`      | no                        | yes      | `https://api.coingecko.com/api/v3` (recorder only)                                   |
+| `LATENCY_MAX_LOOKBACK_HOURS`         | no                        | yes      | `24` (at most 720)                                                                   |
+| `GAUGE_HORIZON_MINUTES`              | no                        | yes      | `60` (at most 499)                                                                   |
+| `GAUGE_MIN_MOVE_BPS`                 | no                        | yes      | `100`                                                                                |
+| `GAUGE_IMPORTANCE_BAND`              | no                        | yes      | `10` (0 to 100)                                                                      |
+| `GAUGE_LIQUIDITY_BAND`               | no                        | yes      | `5` (a ratio above 1)                                                                |
+| `GAUGE_MAX_TOKENS`                   | no                        | yes      | `8` (at most 20)                                                                     |
+| `GAUGE_MAX_ITEMS_PER_TOKEN`          | no                        | yes      | `30` (at most 200)                                                                   |
+| `GAUGE_MIN_SAMPLE`                   | no                        | yes      | `10`                                                                                 |
+| `GAUGE_CACHE_MINUTES`                | no                        | yes      | `10`                                                                                 |
+| `GAUGE_MAX_CANDLE_CALLS`             | no                        | yes      | `60` (at most 200)                                                                   |
+| `GAUGE_LOOKBACK_DAYS`                | no                        | yes      | `29` (at most 60)                                                                    |
+| `GAUGE_CANDLE_REACH_DAYS`            | no                        | yes      | `60` (at most 365)                                                                   |
+| `GAUGE_DEMO_AGE_MINUTES`             | no                        | yes      | `15` (recorder only)                                                                 |
+| `GAUGE_FAILURE_CACHE_SECONDS`        | no                        | yes      | `30`                                                                                 |
+| `GAUGE_CACHE_MAX_ENTRIES`            | no                        | yes      | `200` (at most 2000)                                                                 |
 
 Notes:
 

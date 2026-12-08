@@ -9,6 +9,7 @@ import type { RateLimitSettings } from "@/lib/rate-limit/request-limit";
 import { booleanFromEnv, nonNegativeInt, optionalText, positiveInt, positiveIntMax } from "@/lib/env-parsers";
 import { reportEnvShape, type ReportSettings, reportSettings } from "@/lib/report/env";
 import { type SwapSettings, swapEnvShape, swapSettings } from "@/lib/swap/env";
+import { priorityCap } from "@/lib/swap/limits";
 
 const httpsUrl = z.url({ protocol: /^https$/ });
 
@@ -48,6 +49,14 @@ export const envSchema = z
     path: ["GAUGE_MIN_SAMPLE"],
     message: "a sample can never reach a minimum above GAUGE_MAX_CANDLE_CALLS",
   })
+  .refine(
+    (e) =>
+      priorityCap(e.SWAP_PRIORITY_MAX_LAMPORTS, e.SWAP_COMPUTE_MIN_UNITS) >= BigInt(e.SWAP_PRIORITY_MIN_MICROLAMPORTS),
+    {
+      path: ["SWAP_PRIORITY_MAX_LAMPORTS"],
+      message: "the priority cap at the minimum unit limit is below the minimum price",
+    },
+  )
   .refine((e) => e.GAUGE_LOOKBACK_DAYS <= e.GAUGE_CANDLE_REACH_DAYS, {
     path: ["GAUGE_LOOKBACK_DAYS"],
     message: "news older than the minute candles reach has no price",
@@ -73,7 +82,7 @@ export type AppConfig = {
   jupiterApiBaseUrl: string;
   /** Optional: Jupiter serves the quote and swap endpoints without a key at a lower rate limit. */
   jupiterApiKey: string | undefined;
-  /** Sending a signed swap and the priority fee Jupiter builds in. */
+  /** Confirming and sending a swap, and the limits and priority fee of the transaction we build. */
   swap: SwapSettings;
   /** The git commit the image was built from (set by the image build), shown by /api/health. */
   appCommit: string | undefined;
