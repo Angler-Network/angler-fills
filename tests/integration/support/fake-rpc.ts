@@ -26,7 +26,7 @@ export function simulation(
 }
 
 /** The answer for a mint without the scaled UI extension: what most tokens are. */
-export const PLAIN_MINT_ANSWER: RpcAnswer = {
+const PLAIN_MINT_ANSWER: RpcAnswer = {
   result: {
     context: { slot: 1 },
     value: {

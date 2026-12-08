@@ -17,7 +17,7 @@ export type ScaledMints = {
   notRead: ReadonlySet<string>;
 };
 
-export const NO_SCALED_MINTS: ScaledMints = { scaled: new Map(), notRead: new Set() };
+const NO_SCALED_MINTS: ScaledMints = { scaled: new Map(), notRead: new Set() };
 
 async function readScaledUi(
   mint: string,

@@ -20,11 +20,6 @@ export const MISSING_LABELS: Record<UnpricedRow["missing"][number], string> = {
   sol: "SOL (network fee)",
 };
 
-export const MODE_LABELS: Record<WalletReport["mode"], string> = {
-  live: "Live data",
-  demo: "Demo: recorded fixtures",
-};
-
 export const SOURCE_LABELS: Record<keyof WalletReport["sources"], string> = {
   marketPrice: "Market price",
   solPrice: "SOL price",

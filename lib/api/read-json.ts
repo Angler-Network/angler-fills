@@ -11,7 +11,7 @@ const fixedServerText: ErrorReader = (body) => {
   return error.success ? error.data.error : undefined;
 };
 
-export const NO_CONNECTION = "No connection. Try again.";
+const NO_CONNECTION = "No connection. Try again.";
 
 /**
  * `fetch` for one of our own routes: a request that never reached the server says so in words, not with the browser's

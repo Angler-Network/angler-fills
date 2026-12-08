@@ -25,7 +25,3 @@ function Attribution({ subject, provider }: AttributionProps) {
 export function CoingeckoAttribution({ subject }: Pick<AttributionProps, "subject">) {
   return <Attribution subject={subject} provider={PROVIDERS.coingecko} />;
 }
-
-export function AnglerAttribution({ subject }: Pick<AttributionProps, "subject">) {
-  return <Attribution subject={subject} provider={PROVIDERS.angler} />;
-}

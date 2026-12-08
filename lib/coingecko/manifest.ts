@@ -79,7 +79,7 @@ export const NO_RECORDED_WALLET =
  * DEMO_WALLET_ADDRESS wins; when it is empty the demo opens the wallet the recorder picked.
  * Null when the recording holds no wallet (a keyless recording has the spot data only).
  */
-export async function resolveDemoWallet(config: AppConfig, fixturesDir = FIXTURES_DIR): Promise<string | null> {
+async function resolveDemoWallet(config: AppConfig, fixturesDir = FIXTURES_DIR): Promise<string | null> {
   if (config.demoWalletAddress !== undefined) return config.demoWalletAddress;
   return (await readManifest(fixturesDir)).wallet?.address ?? null;
 }

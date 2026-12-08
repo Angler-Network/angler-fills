@@ -13,7 +13,7 @@ import { armCaches } from "./arm-cache";
  * The pool and the prices are two reads, and the prices may not have been read (demo mode has no recording of them, or
  * the read failed). The line names the prices only when a price was read, and its time is the older of the two reads.
  */
-export function guardProvenance(pool: Provenance, pricesRead: boolean, pricesReadAt: Date | null): Provenance {
+function guardProvenance(pool: Provenance, pricesRead: boolean, pricesReadAt: Date | null): Provenance {
   if (!pricesRead) return pool;
   const older = pricesReadAt !== null && pool.mode === "live" && pricesReadAt.getTime() < Date.parse(pool.readAt);
   return {

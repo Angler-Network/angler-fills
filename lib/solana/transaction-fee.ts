@@ -117,7 +117,7 @@ export type NetworkFeeOptions = { fixturesDir?: string; budget?: FeeReadBudget }
 let gate: RpcGate | undefined;
 
 /** The pace of every call this process makes to the RPC for a report: the RPC counts calls by address, not by report. */
-export function rpcGate({ solanaRpc }: AppConfig): RpcGate {
+function rpcGate({ solanaRpc }: AppConfig): RpcGate {
   gate ??= new RpcGate({
     minIntervalMs: solanaRpc.minIntervalMs,
     coolDownBaseMs: solanaRpc.retryBaseDelayMs,

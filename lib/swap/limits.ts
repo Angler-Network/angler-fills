@@ -10,7 +10,7 @@ export const MAX_TRANSACTION_BYTES = 1232;
 export const MAX_FEE_ACCOUNTS = 128;
 
 const PERCENT = 100;
-export const MICRO_LAMPORTS_PER_LAMPORT = 1_000_000n;
+const MICRO_LAMPORTS_PER_LAMPORT = 1_000_000n;
 
 /** The compute unit limit: what the simulation used, plus the margin, between the floor and the ceiling. */
 export function computeUnitLimit(used: number, settings: SwapBudgetSettings["computeUnits"]): number {
