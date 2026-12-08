@@ -1,5 +1,5 @@
 import type { z } from "zod";
-import { positiveIntMax } from "@/lib/env-parsers";
+import { positiveDecimalText, positiveIntMax } from "@/lib/env-parsers";
 
 /** Upper bounds: a typo in the env must not turn one report into thousands of Coingecko calls. */
 const MAX_REPORT_TRADES = 2000;
@@ -7,6 +7,7 @@ const MAX_REPORT_CONCURRENCY = 20;
 const MAX_REPORT_CACHE_WALLETS = 500;
 const MAX_SOL_FEE_POOL_FALLBACKS = 5;
 const MAX_LATENCY_LOOKBACK_HOURS = 24 * 30;
+const MAX_PRICE_DEVIATION_BPS = 100_000;
 
 export const reportEnvShape = {
   REPORT_MAX_TRADES: positiveIntMax(MAX_REPORT_TRADES),
@@ -14,6 +15,8 @@ export const reportEnvShape = {
   REPORT_CACHE_MAX_WALLETS: positiveIntMax(MAX_REPORT_CACHE_WALLETS),
   SOL_FEE_POOL_FALLBACKS: positiveIntMax(MAX_SOL_FEE_POOL_FALLBACKS),
   LATENCY_MAX_LOOKBACK_HOURS: positiveIntMax(MAX_LATENCY_LOOKBACK_HOURS),
+  REPORT_MIN_POOL_LIQUIDITY_USD: positiveDecimalText,
+  REPORT_MAX_PRICE_DEVIATION_BPS: positiveIntMax(MAX_PRICE_DEVIATION_BPS),
 };
 
 export type ReportSettings = {
@@ -27,6 +30,10 @@ export type ReportSettings = {
   solFeePoolFallbacks: number;
   /** An article older than this at the swap (from its ingest) is not joined to it: the delay cost would be the price trend. */
   latencyMaxLookbackHours: number;
+  /** A swap in a pool whose current liquidity (USD, decimal string) is below this has an unreliable market price. */
+  minPoolLiquidityUsd: string;
+  /** A swap whose fill is more than this many bps from the fill the benchmarks imply has an unreliable market price. */
+  maxPriceDeviationBps: number;
 };
 
 export function reportSettings(e: z.output<z.ZodObject<typeof reportEnvShape>>): ReportSettings {
@@ -36,5 +43,7 @@ export function reportSettings(e: z.output<z.ZodObject<typeof reportEnvShape>>):
     cacheMaxWallets: e.REPORT_CACHE_MAX_WALLETS,
     solFeePoolFallbacks: e.SOL_FEE_POOL_FALLBACKS,
     latencyMaxLookbackHours: e.LATENCY_MAX_LOOKBACK_HOURS,
+    minPoolLiquidityUsd: e.REPORT_MIN_POOL_LIQUIDITY_USD,
+    maxPriceDeviationBps: e.REPORT_MAX_PRICE_DEVIATION_BPS,
   };
 }

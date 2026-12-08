@@ -30,14 +30,14 @@ describe("ruleLabel", () => {
   const swapMinute = Date.UTC(2026, 11, 8, 12, 0, 0) / 1000;
 
   it("says whether a nearest candle gave its close or its open", () => {
-    const base = { price: "1", rule: "nearest" as const };
+    const base = { price: "1", rule: "nearest" as const, ageSeconds: 60 };
     expect(ruleLabel({ ...base, candleTimestamp: swapMinute - 120 }, swapMinute + 30)).toBe("Nearest candle, close");
     expect(ruleLabel({ ...base, candleTimestamp: swapMinute + 60 }, swapMinute + 30)).toBe("Nearest candle, open");
   });
 
   it("names the other rules", () => {
-    expect(ruleLabel({ price: "1", rule: "prev_close", candleTimestamp: swapMinute - 60 }, swapMinute)).toBe(
-      "Previous minute close",
-    );
+    expect(
+      ruleLabel({ price: "1", rule: "prev_close", candleTimestamp: swapMinute - 60, ageSeconds: 0 }, swapMinute),
+    ).toBe("Previous minute close");
   });
 });

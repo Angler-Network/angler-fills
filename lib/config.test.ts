@@ -27,6 +27,8 @@ const base = {
   REPORT_MAX_TRADES: "200",
   REPORT_CONCURRENCY: "5",
   REPORT_CACHE_MAX_WALLETS: "50",
+  REPORT_MIN_POOL_LIQUIDITY_USD: "1000",
+  REPORT_MAX_PRICE_DEVIATION_BPS: "1000",
   SOL_FEE_POOL_FALLBACKS: "2",
   HEADLINE_CANDLE_PAGES: "3",
   HEADLINE_DEFAULT_MIN_IMPORTANCE: "70",
@@ -129,6 +131,21 @@ describe("report settings", () => {
     expect(() => parseConfig({ ...base, REPORT_CONCURRENCY: "21" })).toThrowError(/REPORT_CONCURRENCY/);
     expect(() => parseConfig({ ...base, REPORT_CACHE_MAX_WALLETS: "501" })).toThrowError(/REPORT_CACHE_MAX_WALLETS/);
     expect(() => parseConfig({ ...base, SOL_FEE_POOL_FALLBACKS: "6" })).toThrowError(/SOL_FEE_POOL_FALLBACKS/);
+  });
+
+  it("reads the market-price reliability limits and rejects a limit of zero or a text", () => {
+    const report = parseConfig({
+      ...base,
+      REPORT_MIN_POOL_LIQUIDITY_USD: "2500.5",
+      REPORT_MAX_PRICE_DEVIATION_BPS: "750",
+    }).report;
+    expect(report).toMatchObject({ minPoolLiquidityUsd: "2500.5", maxPriceDeviationBps: 750 });
+    for (const bad of ["0", "0.0", "-1", "abc", "1e3"]) {
+      expect(() => parseConfig({ ...base, REPORT_MIN_POOL_LIQUIDITY_USD: bad })).toThrowError(/REPORT_MIN_POOL/);
+    }
+    for (const bad of ["0", "100001", "1.5", "abc"]) {
+      expect(() => parseConfig({ ...base, REPORT_MAX_PRICE_DEVIATION_BPS: bad })).toThrowError(/REPORT_MAX_PRICE/);
+    }
   });
 
   it("needs positive limits", () => {

@@ -1,7 +1,12 @@
 import { parseDecimal } from "../../money";
 import type { ReportRow } from "../ingest/report-schema";
 
-const STATUS_ORDER: Record<ReportRow["status"], number> = { priced: 0, no_market_price: 1, invalid_amount: 2 };
+const STATUS_ORDER: Record<ReportRow["status"], number> = {
+  priced: 0,
+  no_market_price: 1,
+  unreliable_market_price: 2,
+  invalid_amount: 3,
+};
 
 // Plain code-unit order, the same on every machine.
 function compareText(a: string, b: string): number {

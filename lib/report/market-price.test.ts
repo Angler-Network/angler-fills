@@ -12,12 +12,18 @@ describe("marketPrice", () => {
       price: "11",
       rule: "prev_close",
       candleTimestamp: MINUTE - 60,
+      ageSeconds: 0,
     });
   });
 
   it("uses the open of the swap's own minute when the swap's minute is the first candle", () => {
     const candles = [candle(MINUTE, "12", "13"), candle(MINUTE + 60, "13", "14")];
-    expect(marketPrice(candles, SWAP_AT, MAX_GAP)).toEqual({ price: "12", rule: "own_open", candleTimestamp: MINUTE });
+    expect(marketPrice(candles, SWAP_AT, MAX_GAP)).toEqual({
+      price: "12",
+      rule: "own_open",
+      candleTimestamp: MINUTE,
+      ageSeconds: null,
+    });
   });
 
   it("falls back to the nearest candle, inclusive at the gap limit, and none beyond it", () => {
@@ -27,6 +33,7 @@ describe("marketPrice", () => {
       price: "21",
       rule: "nearest",
       candleTimestamp: MINUTE - 16 * 60,
+      ageSeconds: 15 * 60,
     });
     const beyondLimit = [candle(MINUTE - 17 * 60, "20", "21")];
     expect(marketPrice(beyondLimit, SWAP_AT, MAX_GAP)).toBeNull();
@@ -52,6 +59,19 @@ describe("marketPrice", () => {
   it("uses the first candle of a timestamp that appears twice, in every rule", () => {
     const duplicated = [candle(MINUTE - 120, "20", "21"), candle(MINUTE - 120, "90", "91")];
     expect(marketPrice(duplicated, SWAP_AT, MAX_GAP)?.price).toBe("21");
+  });
+
+  it.each([
+    { name: "the previous minute has a candle", candles: [candle(MINUTE - 60, "10", "11")], age: 0 },
+    // A candle that ended 9 minutes before the swap's minute: the swap's own open carries its close across the gap.
+    {
+      name: "the swap's open follows a gap",
+      candles: [candle(MINUTE - 10 * 60, "5", "6"), candle(MINUTE, "6", "7")],
+      age: 9 * 60,
+    },
+    { name: "no candle is before the swap", candles: [candle(MINUTE, "6", "7")], age: null },
+  ])("measures how long the pool had no trade before the swap: $name", ({ candles, age }) => {
+    expect(marketPrice(candles, SWAP_AT, MAX_GAP)?.ageSeconds).toBe(age);
   });
 
   it("treats a candle price of zero as missing instead of pricing the swap at zero", () => {

@@ -3,6 +3,7 @@ import { AmountCell } from "./amount-cell";
 import { PricedCells } from "./priced-cells";
 import { TransactionCell } from "./transaction-cell";
 import { UnpricedCell } from "./unpriced-cell";
+import { UnreliableCell } from "./unreliable-cell";
 
 type SwapTableProps = {
   /** Sorted by the caller. */
@@ -20,6 +21,17 @@ const HEADINGS = [
   "Cost",
   "Thin liquidity",
 ] as const;
+
+function RowCells({ row }: { row: ReportRow }) {
+  switch (row.status) {
+    case "priced":
+      return <PricedCells row={row} />;
+    case "unreliable_market_price":
+      return <UnreliableCell row={row} />;
+    default:
+      return <UnpricedCell row={row} />;
+  }
+}
 
 /** Every swap with the inputs of its cost, so a reader can redo the figure from the row. */
 export function SwapTable({ rows, mostExpensive }: SwapTableProps) {
@@ -51,7 +63,7 @@ export function SwapTable({ rows, mostExpensive }: SwapTableProps) {
                   <TransactionCell swap={row.swap} mostExpensive={row === mostExpensive} />
                   <AmountCell side={row.swap.sold} />
                   <AmountCell side={row.swap.bought} />
-                  {row.status === "priced" ? <PricedCells row={row} /> : <UnpricedCell row={row} />}
+                  <RowCells row={row} />
                 </tr>
               ))}
             </tbody>

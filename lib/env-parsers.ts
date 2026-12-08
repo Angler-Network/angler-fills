@@ -6,6 +6,9 @@ export const positiveInt = wholeNumber.positive();
 export const nonNegativeInt = wholeNumber.nonnegative();
 export const positiveIntMax = (max: number) => positiveInt.max(max);
 
+/** A decimal text above zero, such as "1000" or "0.5". The text is kept: money math reads it as an exact decimal. */
+export const positiveDecimalText = z.string().regex(/^(?=.*[1-9])\d+(\.\d+)?$/, "a decimal above 0");
+
 /** A blank value means "not set". */
 export const optionalText = z
   .string()

@@ -41,6 +41,11 @@ export function ReportSummary({ totals }: ReportSummaryProps) {
           hint="No candle near the swap: left out of the totals"
         />
         <StatTile
+          label="Unreliable market price"
+          value={String(totals.swapsWithUnreliableMarketPrice)}
+          hint="Thin pool, old candle or a fill far from the market price: listed with the reason, left out of the totals"
+        />
+        <StatTile
           label="Invalid amount"
           value={String(totals.swapsWithInvalidAmount)}
           hint="A zero, negative or unreadable amount: left out of the totals"

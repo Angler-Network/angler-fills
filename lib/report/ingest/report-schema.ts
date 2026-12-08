@@ -24,6 +24,7 @@ const marketPrice = z.object({
   price: decimal,
   rule: z.enum(["prev_close", "own_open", "nearest"]),
   candleTimestamp: z.number().int(),
+  ageSeconds: z.number().int().nullable(),
 });
 
 const networkFee = z.discriminatedUnion("status", [
@@ -46,6 +47,23 @@ const thinLiquidity = z.object({
   threshold: decimal,
 });
 
+const unreliableReason = z.discriminatedUnion("rule", [
+  z.object({ rule: z.literal("low_liquidity"), poolLiquidityUsd: decimal, minPoolLiquidityUsd: decimal }),
+  z.object({
+    rule: z.literal("stale_price"),
+    side: z.enum(["sold_token", "bought_token"]),
+    ageSeconds: z.number().int().nullable(),
+    maxAgeSeconds: z.number().int(),
+  }),
+  z.object({
+    rule: z.literal("price_deviation"),
+    fillPrice: decimal,
+    benchmarkFillPrice: decimal,
+    deviationBps: decimal,
+    maxPriceDeviationBps: z.number().int(),
+  }),
+]);
+
 const row = z.discriminatedUnion("status", [
   z.object({
     status: z.literal("priced"),
@@ -66,6 +84,15 @@ const row = z.discriminatedUnion("status", [
     swap,
     missing: z.array(z.enum(["sold_token", "bought_token", "sol"])).readonly(),
   }),
+  z.object({
+    status: z.literal("unreliable_market_price"),
+    swap,
+    fillPrice: decimal,
+    soldBenchmark: marketPrice,
+    boughtBenchmark: marketPrice,
+    poolLiquidityUsd: decimal.nullable(),
+    reasons: z.array(unreliableReason).readonly(),
+  }),
   z.object({ status: z.literal("invalid_amount"), swap }),
 ]);
 
@@ -85,6 +112,7 @@ const totals = z.object({
   byVenue: z.array(keyedTotals),
   byDay: z.array(keyedTotals),
   swapsWithoutMarketPrice: z.number().int(),
+  swapsWithUnreliableMarketPrice: z.number().int(),
   swapsWithInvalidAmount: z.number().int(),
   swapsWithoutNetworkFee: z.number().int(),
   excludedAnomalous: z.number().int(),
