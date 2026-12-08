@@ -1,0 +1,126 @@
+import { SwapResult } from "@/components/swap/swap-result";
+import type { Evaluation } from "@/lib/headline/arm/evaluate-trigger";
+import type { TriggerState } from "@/hooks/use-headline-arm";
+import type { SubmitState } from "@/hooks/use-swap-submit";
+import type { ArmNews } from "@/lib/headline/arm/api";
+import { guardRows, reasonText } from "@/lib/headline/view/guard-view";
+import { fromBaseUnits } from "@/lib/base-units";
+import { formatUsd } from "@/lib/money";
+import { routeLabels } from "@/lib/jupiter/schema";
+import { formatUtcIso } from "@/lib/report/view/format-time";
+import { USDC } from "@/lib/solana/tokens";
+
+type TriggerResultProps = {
+  trigger: TriggerState;
+  sign: SubmitState;
+  demoMode: boolean;
+  sizeUsd: string;
+  canRetry: boolean;
+  onRetry: () => void;
+};
+
+function Article({ item }: { item: ArmNews }) {
+  return (
+    <div className="flex flex-col gap-0.5">
+      <p className="text-body text-app-ink">
+        {item.url === null ? (
+          item.title
+        ) : (
+          <a href={item.url} target="_blank" rel="noopener noreferrer" className="underline-offset-2 hover:underline">
+            {item.title}
+          </a>
+        )}
+      </p>
+      <p className="text-label text-app-muted">
+        Importance {item.importanceScore}. Angler read it {formatUtcIso(item.ingestedAt)}; published{" "}
+        {formatUtcIso(item.publishedAt)}. The app counts it from the time it was read.
+      </p>
+    </div>
+  );
+}
+
+type DecisionProps = { evaluation: Evaluation; demoMode: boolean; sign: SubmitState; unsent: string | null };
+
+function allowedText(demoMode: boolean, unsent: string | null): string {
+  if (demoMode) return "Demo mode: the wallet is not asked and nothing is signed.";
+  if (unsent !== null) return `Matched, not sent: ${unsent}.`;
+  return "Your wallet is asked to sign; the app never signs by itself.";
+}
+
+function Decision({ evaluation, demoMode, sign, unsent }: DecisionProps) {
+  const { guard, quote } = evaluation;
+  const rows = guardRows(guard);
+  return (
+    <div className="flex flex-col gap-2">
+      {guard.allowed ? (
+        <p role="status" className="text-title text-app-ink">
+          The guard allows this trade. {allowedText(demoMode, unsent)}
+        </p>
+      ) : (
+        <div role="alert" className="flex flex-col gap-1">
+          <p className="text-title text-app-down">Blocked by the guard. Nothing is signed.</p>
+          <ul className="list-disc pl-5 text-body text-app-down">
+            {guard.reasons.map((reason) => (
+              <li key={reason.kind}>{reasonText(reason)}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+      <dl className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 text-label">
+        {quote !== null && (
+          <>
+            <dt className="text-app-muted">Quote: pay</dt>
+            <dd className="text-right tabular-nums text-app-ink">
+              {fromBaseUnits(quote.inAmount, USDC.decimals)} {USDC.symbol}{" "}
+              {evaluation.payPriceUsd === null
+                ? "(Coingecko gives no USDC price: counted at $1)"
+                : `at ${formatUsd(evaluation.payPriceUsd, 4)}`}
+            </dd>
+            <dt className="text-app-muted">Quote route</dt>
+            <dd className="text-right text-app-ink">{routeLabels(quote).join(", ") || "not named"}</dd>
+          </>
+        )}
+        {rows.map((row) => (
+          <div key={row.label} className="contents">
+            <dt className="text-app-muted">{row.label}</dt>
+            <dd className="text-right tabular-nums text-app-ink">{row.value}</dd>
+          </div>
+        ))}
+      </dl>
+      {guard.allowed && <SwapResult state={sign} />}
+    </div>
+  );
+}
+
+/** What a trigger did: the article, the guard's decision with its numbers, and the wallet's part when it was allowed. */
+export function TriggerResult({ trigger, sign, demoMode, sizeUsd, canRetry, onRetry }: TriggerResultProps) {
+  if (trigger.status === "idle") return null;
+  return (
+    <section aria-labelledby="trigger-title" className="flex flex-col gap-3 rounded-card bg-app-card p-4">
+      <h2 id="trigger-title" className="text-title">
+        Trigger: {formatUsd(sizeUsd, 0)} entry
+      </h2>
+      {trigger.item !== null && <Article item={trigger.item} />}
+      {trigger.status === "checking" && (
+        <p role="status" className="text-body text-app-muted">
+          Getting a quote and running the guard…
+        </p>
+      )}
+      {trigger.status === "error" && (
+        <p role="alert" className="text-body text-app-down">
+          {trigger.message} Nothing was signed.
+        </p>
+      )}
+      {trigger.status === "decided" && (
+        <Decision evaluation={trigger.evaluation} demoMode={demoMode} sign={sign} unsent={trigger.unsent} />
+      )}
+      {canRetry && (
+        <div>
+          <button type="button" onClick={onRetry} className="h-10 rounded-cta bg-app-chip px-4 text-title text-app-ink">
+            Try this headline again
+          </button>
+        </div>
+      )}
+    </section>
+  );
+}

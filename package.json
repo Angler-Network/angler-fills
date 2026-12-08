@@ -18,6 +18,7 @@
     "test": "vitest run",
     "check": "pnpm lint && pnpm format:check && pnpm typecheck && pnpm test",
     "prepare": "git config core.hooksPath .githooks || true",
+    "simulate:swap": "tsx --conditions=react-server --env-file=.env.example --env-file-if-exists=.env.local scripts/simulate-swap.ts",
     "fixtures:record": "tsx --conditions=react-server --env-file=.env.example --env-file-if-exists=.env.local scripts/record-fixtures.ts"
   },
   "dependencies": {

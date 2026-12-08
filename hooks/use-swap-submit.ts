@@ -12,6 +12,8 @@ export type SubmitState =
   | { status: "sent"; signature: string }
   | { status: "error"; message: string };
 
+const QUOTE_EXPIRED = "The quote expired before the wallet could be asked. Nothing was signed.";
+
 const transactionResponseSchema = z.object({ transaction: z.string().min(1) });
 
 async function requestTransaction(quote: JupiterQuote, userPublicKey: string): Promise<string> {
@@ -32,9 +34,13 @@ export function useSwapSubmit() {
   const attempt = useRef(0);
   const inFlight = useRef(false);
 
-  /** Resolves true when the wallet sent the transaction and this attempt was not superseded by a reset. */
+  /**
+   * Resolves true when the wallet sent the transaction and this attempt was not superseded by a reset. `validUntil` (client
+   * time in ms) is checked right before the wallet is asked, after the transaction has been built: a quote that is too
+   * old is refused with a message and nothing is signed.
+   */
   const submit = useCallback(
-    async (quote: JupiterQuote): Promise<boolean> => {
+    async (quote: JupiterQuote, validUntil?: number): Promise<boolean> => {
       if (!address || !signAndSend || inFlight.current) return false;
       inFlight.current = true;
       attempt.current += 1;
@@ -42,6 +48,7 @@ export function useSwapSubmit() {
       setState({ status: "signing" });
       try {
         const transaction = await requestTransaction(quote, address);
+        if (validUntil !== undefined && Date.now() >= validUntil) throw new Error(QUOTE_EXPIRED);
         const signature = await signAndSend(transaction);
         if (attempt.current !== mine) return false;
         setState({ status: "sent", signature });

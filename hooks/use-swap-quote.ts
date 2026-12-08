@@ -1,8 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { quoteSchema, type JupiterQuote } from "@/lib/jupiter/schema";
-import { readApiJson } from "@/lib/api/read-json";
+import type { JupiterQuote } from "@/lib/jupiter/schema";
+import { loadQuote, QUOTE_FAILED, quoteQuery } from "@/lib/swap/load-quote";
 import type { SwapForm } from "@/lib/swap/quote-guard";
 
 /** `fetchedAt` is the client clock when the response arrived: a quote carries no time of its own. */
@@ -15,21 +15,6 @@ type Result = ReadyQuote | FailedQuote;
 type Settled = { key: string; nonce: number; result: Result };
 
 const QUOTE_DEBOUNCE_MS = 400;
-const QUOTE_FAILED = "Could not get a quote.";
-const QUOTE_UNREADABLE = "The quote came back in a format this app does not understand.";
-
-function quoteQuery({ inputMint, outputMint, amount, slippageBps }: SwapForm & { amount: string }): string {
-  const params = new URLSearchParams({ inputMint, outputMint, amount });
-  if (slippageBps !== null) params.set("slippageBps", String(slippageBps));
-  return params.toString();
-}
-
-async function loadQuote(form: SwapForm & { amount: string }, signal: AbortSignal): Promise<JupiterQuote> {
-  const response = await fetch(`/api/swap/quote?${quoteQuery(form)}`, { signal });
-  const parsed = quoteSchema.safeParse(await readApiJson(response, QUOTE_FAILED));
-  if (!parsed.success) throw new Error(QUOTE_UNREADABLE);
-  return parsed.data;
-}
 
 /**
  * Fetches a quote from our own route when the form changes; the previous request is cancelled. A ready quote

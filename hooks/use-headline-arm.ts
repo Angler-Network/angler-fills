@@ -1,0 +1,149 @@
+"use client";
+
+import { useCallback, useRef, useState } from "react";
+import { type ArmNews, replayUrl } from "@/lib/headline/arm/api";
+import { type Evaluation, evaluateTrigger } from "@/lib/headline/arm/evaluate-trigger";
+import { matchNews } from "@/lib/headline/arm/matcher";
+import { readArmAnswer } from "@/lib/headline/arm/read-arm-answer";
+import type { Rule } from "@/lib/headline/types";
+import { useNewsPoll, type NewsPollState } from "./use-news-poll";
+import { useSolanaWallet } from "./use-solana-wallet";
+import { type SubmitState, useSwapSubmit } from "./use-swap-submit";
+
+export type TriggerState =
+  | { status: "idle" }
+  | { status: "checking"; item: ArmNews | null }
+  /** `unsent` says why an allowed trade did not reach the wallet. The item stays, so it can be tried again. */
+  | { status: "decided"; item: ArmNews; evaluation: Evaluation; unsent: string | null }
+  | { status: "error"; item: ArmNews | null; message: string };
+
+export type ArmOptions = {
+  /** The rule of the last backtest. Null when none has been run. */
+  rule: Rule | null;
+  demoMode: boolean;
+  pollSeconds: number;
+  quoteMaxAgeSeconds: number;
+};
+
+export type HeadlineArm = {
+  armed: boolean;
+  /** Why the rule cannot be armed now, or null. */
+  armBlock: string | null;
+  poll: NewsPollState;
+  trigger: TriggerState;
+  sign: SubmitState;
+  /** The matched item can be sent to the wallet again: its guard is run again on a new quote. */
+  canRetry: boolean;
+  arm: () => void;
+  disarm: () => void;
+  replay: () => void;
+  retry: () => void;
+};
+
+const MS_PER_SECOND = 1000;
+const CONNECT_WALLET = "Connect a wallet to arm the rule: it asks that wallet to sign.";
+const GUARD_FAILED = "The guard could not run, so nothing was traded.";
+const NOT_CONNECTED = "wallet not connected";
+const BUSY = "A headline matched while another check was running, so it was not sent. Try again.";
+
+/**
+ * Arms the last backtested rule: polls its news while the page is open and, on a match, quotes the swap, runs the guard
+ * and, when it allows, has the connected wallet sign. One trigger per news item, and the rule disarms after it (the
+ * simpler of the two choices; arming again is one click). A matched item is never dropped: when it is not sent, the page
+ * says why and keeps it for a retry. Demo mode polls nothing: `replay` feeds one recorded news item through the same
+ * guard, and nothing is signed.
+ */
+export function useHeadlineArm({ rule, demoMode, pollSeconds, quoteMaxAgeSeconds }: ArmOptions): HeadlineArm {
+  const { address } = useSolanaWallet();
+  const { state: sign, submit, reset } = useSwapSubmit();
+  // A rule that is run again is a new object, so arming applies to the last rule run and no other.
+  const [armedRule, setArmedRule] = useState<Rule | null>(null);
+  const [trigger, setTrigger] = useState<TriggerState>({ status: "idle" });
+  const checking = useRef(false);
+
+  const run = useCallback(
+    async (ruleToRun: Rule, getItem: () => Promise<ArmNews>) => {
+      if (checking.current) {
+        const dropped = await getItem().catch(() => null);
+        setTrigger({ status: "error", item: dropped, message: BUSY });
+        return;
+      }
+      checking.current = true;
+      reset();
+      setTrigger({ status: "checking", item: null });
+      let item: ArmNews | null = null;
+      try {
+        const news = await getItem();
+        item = news;
+        setTrigger({ status: "checking", item: news });
+        const evaluation = await evaluateTrigger(ruleToRun, demoMode, new AbortController().signal);
+        const allowed = evaluation.guard.allowed && evaluation.quote !== null;
+        const unsent = allowed && !demoMode && address === null ? NOT_CONNECTED : null;
+        setTrigger({ status: "decided", item: news, evaluation, unsent });
+        if (!allowed || demoMode || unsent !== null || evaluation.quote === null) return;
+        const validUntil = evaluation.quotedAt + quoteMaxAgeSeconds * MS_PER_SECOND;
+        await submit(evaluation.quote, validUntil);
+      } catch (error) {
+        const detail = error instanceof Error ? error.message : GUARD_FAILED;
+        setTrigger({ status: "error", item, message: detail });
+      } finally {
+        checking.current = false;
+      }
+    },
+    [address, demoMode, quoteMaxAgeSeconds, reset, submit],
+  );
+
+  const armed = rule !== null && armedRule === rule;
+  const poll = useNewsPoll(armed ? rule : null, pollSeconds * MS_PER_SECOND, (item) => {
+    setArmedRule(null);
+    if (rule !== null) void run(rule, () => Promise.resolve(item));
+  });
+
+  const replay = useCallback(() => {
+    if (rule === null) return;
+    const fetchItem = async (): Promise<ArmNews> => {
+      const answer = await readArmAnswer(replayUrl(rule.token, rule.minImportance), new AbortController().signal);
+      const [first] = matchNews(answer.items, { minImportance: rule.minImportance, sinceMs: 0, seen: new Set() });
+      if (first === undefined) throw new Error("No recorded headline matches the rule.");
+      return first;
+    };
+    void run(rule, fetchItem);
+  }, [rule, run]);
+
+  const matched = trigger.status === "decided" || trigger.status === "error" ? trigger.item : null;
+  const allowedUnsent =
+    trigger.status === "decided" &&
+    trigger.evaluation.guard.allowed &&
+    sign.status !== "sent" &&
+    sign.status !== "signing";
+  const canRetry = !demoMode && matched !== null && (allowedUnsent || trigger.status === "error");
+
+  const armBlock = demoMode
+    ? "Demo mode does not poll live news."
+    : rule === null
+      ? "Run the backtest first: the rule that was run is the one that is armed."
+      : address === null
+        ? CONNECT_WALLET
+        : null;
+
+  return {
+    armed,
+    armBlock,
+    poll,
+    trigger,
+    sign,
+    canRetry,
+    arm: () => {
+      if (armBlock === null && rule !== null) {
+        setTrigger({ status: "idle" });
+        reset();
+        setArmedRule(rule);
+      }
+    },
+    disarm: () => setArmedRule(null),
+    replay,
+    retry: () => {
+      if (rule !== null && matched !== null) void run(rule, () => Promise.resolve(matched));
+    },
+  };
+}

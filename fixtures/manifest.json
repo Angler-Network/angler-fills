@@ -90,5 +90,33 @@
       "pickedBy": "Rank 10 of the network's pools by h24_volume_usd_desc with at least 100000 USD of liquidity."
     }
   ],
-  "swapTxHashes": []
+  "swapTxHashes": [],
+  "news": {
+    "window": {
+      "from": "2026-11-09T10:35:00.000Z",
+      "to": "2026-12-08T10:35:00.000Z"
+    },
+    "coins": [
+      {
+        "symbol": "JUP",
+        "coveredFrom": "2026-11-09T10:35:00.000Z",
+        "truncated": false
+      },
+      {
+        "symbol": "SOL",
+        "coveredFrom": "2026-11-24T20:14:23.000Z",
+        "truncated": true
+      },
+      {
+        "symbol": "USDT",
+        "coveredFrom": "2026-11-17T06:21:46.225Z",
+        "truncated": true
+      },
+      {
+        "symbol": "CBBTC",
+        "coveredFrom": "2026-11-09T10:35:00.000Z",
+        "truncated": false
+      }
+    ]
+  }
 }
