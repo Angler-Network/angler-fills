@@ -24,10 +24,12 @@ The code in this repository was written from 8 December 2026. Parts reused from 
 
 Reused from Angler Terminal (our private trading app):
 
+- Wallet connect and swap card: the Wallet Standard connection logic (`hooks/use-solana-wallet.tsx`, from `solana-wallet-provider.tsx`) and the Max slippage control and swap card layout (`components/swap/`, from `swap-card.tsx`), rewritten on Jupiter Swap API v1 with decimal base-unit math. No other chains, venues, fees, referral or points code.
 - Design tokens: the colors of its "deepnavy" theme, the radius and type scale, and the Sora font files (SIL OFL 1.1), in `app/globals.css` and `public/fonts/`.
 
 Built from 8 December 2026 for the hackathon:
 
+- Wallet connect (Wallet Standard) and a swap card on the spot page: Jupiter quote and swap through server routes, no platform fee, signed and sent by the user's wallet.
 - The project setup: Next.js app, strict TypeScript, lint, tests, CI with a secret scan, typed configuration, demo mode design.
 - The report math in `lib/report/` and `lib/money.ts`: market price per swap from minute candles, cost per swap in USD with its inputs, thin-liquidity flag, and totals by token, venue and day. Pure functions on decimal.js, with tests.
 - The execution-quality report, and everything else not listed above. Each pull request adds its line here.

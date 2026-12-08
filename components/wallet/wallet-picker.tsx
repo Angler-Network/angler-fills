@@ -1,0 +1,70 @@
+type WalletChoice = {
+  name: string;
+  icon: string;
+};
+
+type WalletPickerProps = {
+  wallets: readonly WalletChoice[];
+  pendingName: string | null;
+  error: string | null;
+  onSelect: (name: string) => void;
+  onClose: () => void;
+};
+
+export function WalletPicker({ wallets, pendingName, error, onSelect, onClose }: WalletPickerProps) {
+  return (
+    <div
+      className="fixed inset-0 z-40 flex items-center justify-center bg-black/70 p-4"
+      role="presentation"
+      onClick={onClose}
+      onKeyDown={(event) => event.key === "Escape" && onClose()}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="wallet-picker-title"
+        onClick={(event) => event.stopPropagation()}
+        className="w-full max-w-sm rounded-card border border-app-hairline-strong bg-app-dialog p-4"
+      >
+        <div className="mb-3 flex items-center justify-between">
+          <h2 id="wallet-picker-title" className="text-title text-app-ink">
+            Connect a Solana wallet
+          </h2>
+          <button type="button" onClick={onClose} className="text-body text-app-faint hover:text-app-ink" autoFocus>
+            Close
+          </button>
+        </div>
+        {wallets.length === 0 ? (
+          <p className="text-body text-app-muted">
+            No Solana wallet found in this browser. Install a Wallet Standard wallet such as Phantom, Solflare or
+            Backpack, then reload.
+          </p>
+        ) : (
+          <ul className="flex flex-col gap-2">
+            {wallets.map((wallet) => (
+              <li key={wallet.name}>
+                <button
+                  type="button"
+                  disabled={pendingName !== null}
+                  onClick={() => onSelect(wallet.name)}
+                  className="flex w-full items-center gap-3 rounded-inset border border-app-hairline bg-app-chip px-3 py-2 text-left text-body text-app-ink hover:border-app-hairline-strong disabled:opacity-50"
+                >
+                  {/* Wallet icons are data URIs supplied by the wallet itself. */}
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={wallet.icon} alt="" className="size-6 rounded-control" />
+                  <span className="flex-1">{wallet.name}</span>
+                  {pendingName === wallet.name && <span className="text-label text-app-faint">Connecting…</span>}
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+        {error && (
+          <p role="alert" className="mt-3 text-body text-app-down">
+            {error}
+          </p>
+        )}
+      </div>
+    </div>
+  );
+}

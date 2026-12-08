@@ -1,0 +1,8 @@
+# Picked up by gitleaks in the pre-commit hook and in CI.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Solana token mints and AMM addresses are public identifiers, not secrets."
+regexTarget = "match"
+regexes = ['''DEFAULT_TOKEN_MINT=''', '''ammKey''']

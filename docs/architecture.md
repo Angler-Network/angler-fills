@@ -62,7 +62,7 @@ With `COINGECKO_API_KEY` the client calls `COINGECKO_PRO_BASE_URL` with the `x-c
 
 Solana RPC (`SOLANA_RPC_URL`): `getTransaction` for each swap, to read the network fee (`meta.fee`) and to confirm the token balance changes of the wallet.
 
-Jupiter (`JUPITER_API_BASE_URL`): quote and swap transaction for the spot screen. No referral account, no platform fee.
+Jupiter Swap API v1 (`JUPITER_API_BASE_URL`, default `https://api.jup.ag/swap/v1`): `GET /quote` and `POST /swap` for the spot screen, through `app/api/swap/quote` and `app/api/swap/transaction`. It works without a key at a low rate limit; `JUPITER_API_KEY` is optional and raises it. No referral account, no platform fee. Max slippage Auto sends no `slippageBps`, so Jupiter's default of 50 bps applies and the card shows it; a fixed value is sent as `slippageBps`. The wallet signs and sends the transaction itself (`solana:signAndSendTransaction`).
 
 ## Demo mode
 

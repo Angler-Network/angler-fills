@@ -11,6 +11,7 @@ const base = {
   SOLANA_RPC_URL: "https://rpc.example.test",
   SOL_MINT: "So11111111111111111111111111111111111111112",
   JUPITER_API_BASE_URL: "https://jup.example.test/swap/v1",
+  DEFAULT_TOKEN_MINT: "DemoToken1111111111111111111111111111111111",
   THIN_LIQUIDITY_TRADE_SHARE: "0.01",
   MARKET_PRICE_MAX_GAP_MINUTES: "15",
 };
@@ -29,6 +30,12 @@ describe("parseConfig", () => {
   it("leaves demo mode when a key is set, unless forced", () => {
     expect(parseConfig({ ...base, COINGECKO_API_KEY: "fake" }).demoMode).toBe(false);
     expect(parseConfig({ ...base, COINGECKO_API_KEY: "fake", DEMO_MODE: "true" }).demoMode).toBe(true);
+  });
+
+  it("reads the optional Jupiter key and the default token", () => {
+    expect(parseConfig(base).jupiterApiKey).toBeUndefined();
+    expect(parseConfig({ ...base, JUPITER_API_KEY: " fake-key " }).jupiterApiKey).toBe("fake-key");
+    expect(parseConfig(base).defaultTokenMint).toBe(base.DEFAULT_TOKEN_MINT);
   });
 
   it("names the invalid fields without printing their values", () => {

@@ -23,6 +23,8 @@ export const envSchema = z.object({
   SOLANA_RPC_URL: httpsUrl,
   SOL_MINT: z.string().min(32).max(44),
   JUPITER_API_BASE_URL: httpsUrl,
+  JUPITER_API_KEY: optionalSecret,
+  DEFAULT_TOKEN_MINT: z.string().min(32).max(44),
   THIN_LIQUIDITY_TRADE_SHARE: z.string().regex(/^(0?\.\d*[1-9]\d*|1(\.0+)?)$/, "a decimal share above 0 and at most 1"),
   MARKET_PRICE_MAX_GAP_MINUTES: z.coerce.number().int().positive(),
 });
@@ -39,6 +41,10 @@ export type AppConfig = {
   solanaRpcUrl: string;
   solMint: string;
   jupiterApiBaseUrl: string;
+  /** Optional: Jupiter serves the quote and swap endpoints without a key at a lower rate limit. */
+  jupiterApiKey: string | undefined;
+  /** The token the spot screen opens with when the page has no `token` query parameter. */
+  defaultTokenMint: string;
   /** Decimal string, so the report compares it with decimal.js and not with a float. */
   thinLiquidityTradeShare: string;
   marketPriceMaxGapMinutes: number;
@@ -63,6 +69,8 @@ export function parseConfig(env: Record<string, string | undefined>): AppConfig 
     solanaRpcUrl: e.SOLANA_RPC_URL,
     solMint: e.SOL_MINT,
     jupiterApiBaseUrl: e.JUPITER_API_BASE_URL,
+    jupiterApiKey: e.JUPITER_API_KEY,
+    defaultTokenMint: e.DEFAULT_TOKEN_MINT,
     thinLiquidityTradeShare: e.THIN_LIQUIDITY_TRADE_SHARE,
     marketPriceMaxGapMinutes: e.MARKET_PRICE_MAX_GAP_MINUTES,
   };
