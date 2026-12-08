@@ -31,6 +31,18 @@ export const manifestSchema = z.object({
   tokens: z.array(picked.extend({ address: z.string(), symbol: z.string() })),
   pools: z.array(picked.extend({ address: z.string(), name: z.string(), dex: z.string().nullable() })),
   swapTxHashes: z.array(z.string()),
+  /**
+   * The Angler news recorded for the demo tokens, in pages that follow `next_cursor`. `coveredFrom` is the oldest time a
+   * coin's pages cover: `window.from` when every page was read, otherwise the oldest item (`truncated`). Null when the
+   * run had no ANGLER_API_KEY.
+   */
+  news: z
+    .object({
+      window: z.object({ from: z.iso.datetime(), to: z.iso.datetime() }),
+      coins: z.array(z.object({ symbol: z.string(), coveredFrom: z.iso.datetime(), truncated: z.boolean() })),
+    })
+    .nullable()
+    .default(null),
 });
 
 export type FixtureManifest = z.infer<typeof manifestSchema>;

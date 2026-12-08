@@ -4,6 +4,7 @@ import { MANIFEST_FILE, type FixtureManifest } from "@/lib/coingecko/manifest";
 import type { Pool } from "@/lib/coingecko/pool";
 import { type AppConfig, getConfig } from "@/lib/config";
 import { FIXTURES_DIR } from "@/lib/fixtures-dir";
+import { recordNews } from "./record/news";
 import { pickPools, pickWallet, recordAnomalousVariant } from "./record/pick";
 import { poolPickedBy, walletPickedBy } from "./record/picked-by";
 import { createRecorder, type Recorder } from "./record/recorder";
@@ -86,6 +87,14 @@ async function record(config: AppConfig, fixturesDir: string): Promise<void> {
     screenTokens.map((entry) => entry.token),
   );
 
+  console.log("Recording the news of the demo tokens");
+  const news = await recordNews(
+    config,
+    fixturesDir,
+    screenTokens.map((entry) => entry.token.symbol),
+    now,
+  );
+
   const manifest: FixtureManifest = {
     recordedAt: now.toISOString(),
     network: config.coingecko.network,
@@ -99,6 +108,7 @@ async function record(config: AppConfig, fixturesDir: string): Promise<void> {
       pickedBy: poolPickedBy(index + 1),
     })),
     swapTxHashes: report?.swapTxHashes ?? [],
+    news,
   };
   await writeFile(path.join(fixturesDir, MANIFEST_FILE), `${JSON.stringify(manifest, null, 2)}\n`);
   console.log(`Done: ${recorder.requestCount()} requests, manifest written.`);

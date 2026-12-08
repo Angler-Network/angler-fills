@@ -1,11 +1,12 @@
 import { access, mkdir, rename, rm } from "node:fs/promises";
 import path from "node:path";
+import { ANGLER_SUBDIR } from "@/lib/angler/fixtures";
 import { COINGECKO_SUBDIR } from "@/lib/coingecko/fixtures";
 import { MANIFEST_FILE } from "@/lib/coingecko/manifest";
 import { SOLANA_SUBDIR } from "@/lib/solana/transaction-fixtures";
 
 const STAGING_SUFFIX = ".recording";
-const RECORDED_ENTRIES = [COINGECKO_SUBDIR, SOLANA_SUBDIR, MANIFEST_FILE];
+const RECORDED_ENTRIES = [COINGECKO_SUBDIR, SOLANA_SUBDIR, ANGLER_SUBDIR, MANIFEST_FILE];
 
 /** A recording run writes here, so a failed run never leaves new files next to an old manifest. */
 export function stagingDir(fixturesDir: string): string {
@@ -21,7 +22,7 @@ async function exists(target: string): Promise<boolean> {
 
 /**
  * Replaces the recorded entries of `fixturesDir` with the ones in `staging`, then removes `staging`. An entry the run
- * did not record (the Solana transactions of a keyless run) is removed too, so old files never sit next to a new manifest.
+ * did not record (the Solana transactions of a keyless run, the news of a run without ANGLER_API_KEY) is removed too, so old files never sit next to a new manifest.
  */
 export async function publishStaged(staging: string, fixturesDir: string): Promise<void> {
   await mkdir(fixturesDir, { recursive: true });

@@ -12,6 +12,7 @@ export const reportEnv = {
   SOLANA_RPC_URL: "https://rpc.example.test/?api-key=SECRET",
   SOL_MINT: REPORT_SOL,
   JUPITER_API_BASE_URL: "https://jup.example.test/swap/v1",
+  ANGLER_API_BASE_URL: "https://angler.example.test",
   DEFAULT_TOKEN_MINT: REPORT_SOL,
   SWAP_QUOTE_MAX_AGE_SECONDS: "30",
   UPSTREAM_TIMEOUT_MS: "2500",
