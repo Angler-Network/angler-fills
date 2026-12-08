@@ -6,7 +6,7 @@ import type { Rule } from "./types";
 
 // Query and answer of our own /api/headline/backtest route. The server builds the answer, the browser parses it with the same schema.
 
-export const BACKTEST_PATH = "/api/headline/backtest";
+const BACKTEST_PATH = "/api/headline/backtest";
 
 /** Digits only, checked before the number is made: `Number("")` is 0 and `Number("0x10")` is 16. */
 export const digits = z

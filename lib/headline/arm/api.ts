@@ -5,9 +5,9 @@ import { mainPoolSchema } from "@/lib/pretrade/api";
 
 // Query and answer of our own /api/headline/arm and /api/headline/replay routes. The server builds the answer, the browser parses it with the same schema.
 
-export const ARM_PATH = "/api/headline/arm";
-export const REPLAY_PATH = "/api/headline/replay";
-export const GUARD_PATH = "/api/headline/guard";
+const ARM_PATH = "/api/headline/arm";
+const REPLAY_PATH = "/api/headline/replay";
+const GUARD_PATH = "/api/headline/guard";
 
 /** What the news of an armed rule depends on. The size, the holding time and the cost limit are the guard's, on the client. */
 export const armQuerySchema = z.object({
@@ -36,7 +36,7 @@ export function replayUrl(token: string, minImportance: number): string {
   return `${REPLAY_PATH}?${new URLSearchParams({ token, minImportance: String(minImportance) })}`;
 }
 
-export const armNewsSchema = z.object({
+const armNewsSchema = z.object({
   id: z.number().int(),
   title: z.string(),
   url: z.string().nullable(),

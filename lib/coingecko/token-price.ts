@@ -10,7 +10,7 @@ import type { CoingeckoRequest } from "./request";
 const ADDRESS_SEPARATOR = ",";
 const TOKEN_PRICE_ENDPOINT = "/onchain/simple/networks/{network}/token_price/{addresses}";
 /** Documented limit of one call (Analyst plan or above): https://docs.coingecko.com/reference/onchain-simple-price */
-export const TOKEN_PRICE_MAX_ADDRESSES = 100;
+const TOKEN_PRICE_MAX_ADDRESSES = 100;
 
 /** One call. Addresses are sorted and deduplicated, so the same set of tokens always uses the same fixture. */
 export function tokenPriceRequest(network: string, addresses: string[]): CoingeckoRequest {

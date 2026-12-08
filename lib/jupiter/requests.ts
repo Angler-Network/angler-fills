@@ -48,5 +48,3 @@ export const transactionRequestSchema = z.object({
   quote: signableQuoteSchema,
   userPublicKey: mint,
 });
-
-export type TransactionRequest = z.infer<typeof transactionRequestSchema>;

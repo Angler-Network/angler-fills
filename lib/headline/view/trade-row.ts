@@ -7,7 +7,7 @@ import { formatUtcSecond } from "@/lib/report/view/format-time";
 
 export type Tone = "up" | "down" | "flat";
 
-export type ArticleView = {
+type ArticleView = {
   title: string;
   /** Only an http(s) link: the news client drops any other. */
   url: string | null;
@@ -15,9 +15,9 @@ export type ArticleView = {
   importance: number;
 };
 
-export type PointView = { timeText: string; priceText: string };
+type PointView = { timeText: string; priceText: string };
 
-export type MoneyView = {
+type MoneyView = {
   grossText: string;
   grossReturnText: string;
   grossTone: Tone;

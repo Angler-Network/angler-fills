@@ -1,7 +1,5 @@
 import "server-only";
 import { z } from "zod";
-import { type AppConfig, getConfig } from "@/lib/config";
-import { coingeckoGet } from "./client";
 import { solanaSignatureSchema } from "@/lib/solana/signature";
 import { decimalString } from "./decimal-string";
 import { addressSegment, networkSegment } from "./path";
@@ -109,7 +107,3 @@ export const walletTradesSchema = z
     })),
     nextCursor: body.meta.next_cursor,
   }));
-
-export function getWalletTrades(args: WalletTradesArgs, config: AppConfig = getConfig()): Promise<WalletTradesPage> {
-  return coingeckoGet(walletTradesRequest(config.coingecko.network, args), walletTradesSchema, config);
-}

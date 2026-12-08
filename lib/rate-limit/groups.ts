@@ -2,7 +2,7 @@
  * The /api routes that spend upstream calls (Coingecko, Angler, Jupiter, the Solana RPC), grouped by the budget they
  * share. A path in no group, such as /api/health, is not limited.
  */
-export const RATE_LIMIT_GROUPS = [
+const RATE_LIMIT_GROUPS = [
   { name: "report", paths: ["/api/report"] },
   { name: "swap", paths: ["/api/swap"] },
   { name: "backtest", paths: ["/api/headline/backtest"] },

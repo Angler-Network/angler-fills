@@ -7,8 +7,8 @@ import { trendingPoolsRequest } from "@/lib/coingecko/trending-pools";
 import { SECONDS_PER_MINUTE } from "@/lib/report/market-price";
 
 /** The pools the gauge draws its other tokens from: what is trending now and what trades most. */
-export const GAUGE_TRENDING_DURATION = "24h";
-export const GAUGE_TOP_POOLS_SORT = "h24_volume_usd_desc";
+const GAUGE_TRENDING_DURATION = "24h";
+const GAUGE_TOP_POOLS_SORT = "h24_volume_usd_desc";
 
 export function gaugeTrendingRequest(network: string): CoingeckoRequest {
   return trendingPoolsRequest(network, { duration: GAUGE_TRENDING_DURATION });

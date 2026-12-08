@@ -4,7 +4,7 @@ import { LAMPORTS_PER_SOL } from "@/lib/report/swap-cost";
 import { Money, parseDecimal, ratioToBps, toDecimalString } from "@/lib/money";
 
 /** A token of the trade: its decimals, and its Coingecko USD price or null when Coingecko has none. */
-export type PricedToken = { decimals: number; priceUsd: string | null };
+type PricedToken = { decimals: number; priceUsd: string | null };
 
 export type ExpectedCostInput = {
   quote: JupiterQuote;
@@ -15,7 +15,7 @@ export type ExpectedCostInput = {
   networkFeeLamports: number;
 };
 
-export type CostFigure = {
+type CostFigure = {
   /** Value the trade is worth when the output is priced at Coingecko's price. */
   valueOutUsd: string;
   /** value_in - value_out: what the fill gives up against the Coingecko prices. Negative means the fill beats them. */

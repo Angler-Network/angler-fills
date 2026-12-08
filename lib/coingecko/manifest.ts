@@ -11,7 +11,7 @@ export const MANIFEST_FILE = "manifest.json";
 const picked = z.object({ pickedBy: z.string() });
 
 /** Where a recorded part came from: the pro API with a key, or the keyless GeckoTerminal API. */
-export const RECORDING_SOURCES = ["coingecko-pro", "geckoterminal-public"] as const;
+const RECORDING_SOURCES = ["coingecko-pro", "geckoterminal-public"] as const;
 export type RecordingSource = (typeof RECORDING_SOURCES)[number];
 
 export const manifestSchema = z.object({

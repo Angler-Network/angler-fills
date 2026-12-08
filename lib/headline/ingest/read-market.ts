@@ -17,7 +17,7 @@ import type { HeadlineWindow } from "./window";
 /** One Coingecko read. The route passes the client, the recorder a function that also writes the fixture. */
 export type Get = <T>(request: CoingeckoRequest, schema: z.ZodType<T>) => Promise<T>;
 
-export type SolPrice = {
+type SolPrice = {
   priceUsd: string;
   /** Unix seconds of the candle the price is the close of. */
   candleTime: number;

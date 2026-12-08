@@ -12,13 +12,11 @@ export type SwapCostParams = {
   thinLiquidityTradeShare: string;
 };
 
-export type NetworkFee =
+type NetworkFee =
   | { status: "priced"; lamports: string; solBenchmark: MarketPrice; solPool: SolPool; usd: string }
   /** The lamports are the transaction's whole fee. Another swap of the same transaction adds it to its cost. */
   | { status: "counted_on_another_swap"; lamports: string }
   | { status: "unavailable"; reason: "unknown_lamports" };
-
-export type { ThinLiquidity };
 
 export type PricedSwap = {
   status: "priced";
@@ -37,16 +35,16 @@ export type PricedSwap = {
   thinLiquidity: ThinLiquidity;
 };
 
-export type MissingBenchmark = "sold_token" | "bought_token" | "sol";
+type MissingBenchmark = "sold_token" | "bought_token" | "sol";
 
-export type UnpricedSwap = {
+type UnpricedSwap = {
   status: "no_market_price";
   swap: Swap;
   missing: readonly MissingBenchmark[];
 };
 
 /** A sold or bought amount that is zero, negative or not a decimal. One bad swap must not stop the report. */
-export type InvalidAmountSwap = {
+type InvalidAmountSwap = {
   status: "invalid_amount";
   swap: Swap;
 };

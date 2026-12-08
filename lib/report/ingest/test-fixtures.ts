@@ -3,7 +3,7 @@ import { sampleAddress, sampleSignature } from "@/lib/test/solana-samples";
 
 // Small bodies shaped like the documented Coingecko onchain responses (docs.coingecko.com).
 
-export const SWAP_TIME = "2026-12-08T12:00:30.000Z";
+const SWAP_TIME = "2026-12-08T12:00:30.000Z";
 export const SWAP_TIMESTAMP = Date.parse(SWAP_TIME) / 1000;
 
 export function walletTrade(overrides: Partial<WalletTrade> = {}): WalletTrade {

@@ -7,7 +7,7 @@ import Decimal from "decimal.js";
 export const Money = Decimal.clone({ precision: 60, rounding: Decimal.ROUND_HALF_UP });
 
 export const BPS_SCALE = 10_000;
-export const USD_DISPLAY_PLACES = 2;
+const USD_DISPLAY_PLACES = 2;
 export const BPS_DISPLAY_PLACES = 1;
 
 // Plain decimal notation with a short exponent. Rejects hex, "NaN" and "Infinity", which Decimal accepts.
@@ -54,7 +54,7 @@ export function formatBps(value: string | Decimal, places = BPS_DISPLAY_PLACES):
   return `${decimal.toFixed(places, Money.ROUND_HALF_UP)} bps`;
 }
 
-export const SIGNIFICANT_DISPLAY_DIGITS = 6;
+const SIGNIFICANT_DISPLAY_DIGITS = 6;
 
 /**
  * Plain notation with `significantDigits` significant digits and no trailing zeros. The integer part is never cut:

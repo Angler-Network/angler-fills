@@ -25,7 +25,7 @@ export function fractionToPercent(fraction: string, fractionDigits = 3): string 
   return new Money(fraction).mul(100).toDecimalPlaces(fractionDigits, Money.ROUND_HALF_UP).toFixed();
 }
 
-export const U64_MAX = 2n ** 64n - 1n;
+const U64_MAX = 2n ** 64n - 1n;
 
 /** True for integer base-unit text that fits in the u64 an SPL token amount is stored in. */
 export function fitsU64(units: string): boolean {
