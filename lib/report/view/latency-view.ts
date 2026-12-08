@@ -20,11 +20,12 @@ export function formatDelay(seconds: string): string {
 const STATUS_ORDER: Record<LatencyEntry["status"], number> = {
   matched: 0,
   no_publication_price: 1,
-  no_news: 2,
-  news_not_covered: 3,
-  no_listed_coin: 4,
-  quote_swap: 5,
-  swap_not_priced: 6,
+  no_recent_news: 2,
+  no_news: 3,
+  news_not_covered: 4,
+  no_listed_coin: 5,
+  quote_swap: 6,
+  swap_not_priced: 7,
 };
 
 function compareText(a: string, b: string): number {
@@ -47,10 +48,10 @@ export function sortLatency(entries: readonly LatencyEntry[]): LatencyEntry[] {
   return [...entries].sort(compareEntries);
 }
 
-/** What the section says for a swap that has no delay cost. `news_not_covered` and `no_publication_price` add details in the cell. */
-export const OUTCOME_TEXT: Record<Exclude<LatencyEntry["status"], "matched">, string> = {
-  no_publication_price:
-    "No candle at publication: no minute candle of the token opens at or after the article's published time within the gap limit, so there is no delay cost.",
+/** What the section says for a swap that has no delay cost. `news_not_covered` and `no_recent_news` add details in the cell. */
+export const OUTCOME_TEXT: Record<Exclude<LatencyEntry["status"], "matched" | "no_publication_price">, string> = {
+  no_recent_news:
+    "The newest article before this swap is too old to be about it: the cost would be the price trend, not the delay.",
   no_news: "No news before this swap.",
   news_not_covered: "Not checked: the news pages read do not reach back to this swap.",
   no_listed_coin:
@@ -58,6 +59,14 @@ export const OUTCOME_TEXT: Record<Exclude<LatencyEntry["status"], "matched">, st
   quote_swap: "Both sides are quote assets: this swap trades no token.",
   swap_not_priced:
     "The swap is not priced in the report above (no market price, or an invalid amount), so there is no fill to compare.",
+};
+
+export const PUBLICATION_TEXT: Record<Extract<LatencyEntry, { status: "no_publication_price" }>["reason"], string> = {
+  no_candle:
+    "No candle at publication: no minute candle of the token opens at or after the article's published time within the gap limit, so there is no delay cost.",
+  after_swap:
+    "No candle between publication and the swap: the first candle at or after the publication opens after the swap, so there is no price before the fill.",
+  read_failed: "The candles at publication could not be read, so there is no delay cost for this swap.",
 };
 
 export const UNAVAILABLE_TEXT: Record<Extract<Latency, { status: "unavailable" }>["reason"], string> = {

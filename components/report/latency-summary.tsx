@@ -15,7 +15,7 @@ export function LatencySummary({ totals }: LatencySummaryProps) {
       <StatTile
         label="Swaps with news"
         value={`${totals.swapsWithNews} of ${totals.swaps}`}
-        hint="A matching article was ingested before the swap"
+        hint="A recent matching article was ingested before the swap"
       />
       <StatTile
         label="Median delay"
@@ -31,7 +31,7 @@ export function LatencySummary({ totals }: LatencySummaryProps) {
       <StatTile
         label="No news"
         value={String(totals.swapsWithoutNews)}
-        hint={`Also listed: ${totals.swapsNewsNotCovered} not checked, ${totals.swapsWithoutListedCoin} no listed coin, ${totals.swapsWithoutPublicationPrice} no candle at publication`}
+        hint={`Also listed: ${totals.swapsNewsNotCovered} not checked, ${totals.swapsWithoutRecentNews} too old, ${totals.swapsWithoutListedCoin} no listed coin, ${totals.swapsWithoutPublicationPrice} no usable candle at publication`}
       />
     </dl>
   );

@@ -24,6 +24,7 @@ const base = {
   REPORT_CONCURRENCY: "5",
   REPORT_CACHE_MAX_WALLETS: "50",
   SOL_FEE_POOL_FALLBACKS: "2",
+  LATENCY_MAX_LOOKBACK_HOURS: "24",
 };
 
 describe("parseConfig", () => {
@@ -120,11 +121,16 @@ describe("report settings", () => {
       concurrency: 5,
       cacheMaxWallets: 50,
       solFeePoolFallbacks: 2,
+      latencyMaxLookbackHours: 24,
     });
     expect(() => parseConfig({ ...base, REPORT_MAX_TRADES: "0" })).toThrowError(/REPORT_MAX_TRADES/);
     expect(() => parseConfig({ ...base, REPORT_CONCURRENCY: "0" })).toThrowError(/REPORT_CONCURRENCY/);
     expect(() => parseConfig({ ...base, REPORT_CACHE_MAX_WALLETS: "0" })).toThrowError(/REPORT_CACHE_MAX_WALLETS/);
     expect(() => parseConfig({ ...base, SOL_FEE_POOL_FALLBACKS: "0" })).toThrowError(/SOL_FEE_POOL_FALLBACKS/);
+    expect(() => parseConfig({ ...base, LATENCY_MAX_LOOKBACK_HOURS: "0" })).toThrowError(/LATENCY_MAX_LOOKBACK_HOURS/);
+    expect(() => parseConfig({ ...base, LATENCY_MAX_LOOKBACK_HOURS: "721" })).toThrowError(
+      /LATENCY_MAX_LOOKBACK_HOURS/,
+    );
   });
 });
 

@@ -3,10 +3,12 @@ import type { NewsItem } from "@/lib/angler/news";
 import {
   computeDelayCost,
   delaySeconds,
-  latencyEntry,
+  type EntryInput,
+  latencyEntry as entryWith,
   newestNewsBefore,
   newsBeforeSwap,
   type TradedToken,
+  withinLookback,
 } from "./latency";
 import { computeSwapCost } from "./swap-cost";
 import { marketData, PARAMS, swap, TOKEN_A, USDC } from "./test-helpers";
@@ -120,6 +122,20 @@ describe("computeDelayCost", () => {
   });
 });
 
+const MAX_LOOKBACK_HOURS = 24;
+const latencyEntry = (input: Omit<EntryInput, "maxLookbackHours">, maxLookbackHours = MAX_LOOKBACK_HOURS) =>
+  entryWith({ ...input, maxLookbackHours });
+
+describe("withinLookback", () => {
+  it("counts an article up to the limit, to the millisecond, and no older one", () => {
+    const limit = MAX_LOOKBACK_HOURS * 3600;
+    const atLimit = news(1, -limit, { ingestedAt: new Date(SWAP_TIMESTAMP * 1000 - limit * 1000).toISOString() });
+    const older = news(2, 0, { ingestedAt: new Date(SWAP_TIMESTAMP * 1000 - limit * 1000 - 1).toISOString() });
+    expect(withinLookback(atLimit, SWAP_TIMESTAMP, MAX_LOOKBACK_HOURS)).toBe(true);
+    expect(withinLookback(older, SWAP_TIMESTAMP, MAX_LOOKBACK_HOURS)).toBe(false);
+  });
+});
+
 describe("latencyEntry", () => {
   // Buys 0.5 TOKEN_A for 100 USDC at a market price of $1: value in is $100, so the fill is $200 per token.
   const row = computeSwapCost(swap({ timestamp: SWAP_TIMESTAMP }), marketData(), PARAMS);
@@ -165,7 +181,12 @@ describe("latencyEntry", () => {
 
   it("keeps the article and the delay when no candle opens at publication, and works out no cost", () => {
     const entry = latencyEntry({ row, traded, news: { item: news(1, -600), ...covered }, publication: null });
-    expect(entry).toMatchObject({ status: "no_publication_price", delaySeconds: "600", news: { id: 1 } });
+    expect(entry).toMatchObject({
+      status: "no_publication_price",
+      reason: "no_candle",
+      delaySeconds: "600",
+      news: { id: 1 },
+    });
     expect(entry).not.toHaveProperty("delayCostUsd");
   });
 
@@ -189,5 +210,43 @@ describe("latencyEntry", () => {
     expect(latencyEntry({ row, traded: null, news: null, publication: null }).status).toBe("quote_swap");
     const unpriced = computeSwapCost(swap(), marketData({ soldCandles: [] }), PARAMS);
     expect(latencyEntry({ row: unpriced, traded: null, news: null, publication: null }).status).toBe("swap_not_priced");
+  });
+
+  it("shows Angler's own lag, from publication to ingest, on its own", () => {
+    const entry = latencyEntry({ row, traded, news: { item: news(1, -600), ...covered }, publication });
+    expect(entry).toMatchObject({ news: { ingestLagSeconds: "5" }, delaySeconds: "600" });
+  });
+
+  it("lists an article older than the lookback as no recent news, with its age, and works out no cost", () => {
+    const old = news(1, -MAX_LOOKBACK_HOURS * 3600 - 1);
+    const entry = latencyEntry({ row, traded, news: { item: old, ...covered }, publication });
+    expect(entry).toMatchObject({ status: "no_recent_news", delaySeconds: String(MAX_LOOKBACK_HOURS * 3600 + 1) });
+    expect(entry).not.toHaveProperty("delayCostUsd");
+    const edge = news(2, -MAX_LOOKBACK_HOURS * 3600);
+    expect(latencyEntry({ row, traded, news: { item: edge, ...covered }, publication }).status).toBe("matched");
+  });
+
+  it("takes the lookback from the caller", () => {
+    const item = news(1, -7200);
+    expect(latencyEntry({ row, traded, news: { item, ...covered }, publication }, 1).status).toBe("no_recent_news");
+    expect(latencyEntry({ row, traded, news: { item, ...covered }, publication }, 2).status).toBe("matched");
+  });
+
+  it("does not price the fill against a candle that opens after the swap", () => {
+    const at = { candleTime: SWAP_TIMESTAMP, price: "190" };
+    const after = { candleTime: SWAP_TIMESTAMP + 1, price: "190" };
+    const input = { row, traded, news: { item: news(1, -600), ...covered } };
+    expect(latencyEntry({ ...input, publication: at }).status).toBe("matched");
+    expect(latencyEntry({ ...input, publication: after })).toMatchObject({
+      status: "no_publication_price",
+      reason: "after_swap",
+      delaySeconds: "600",
+    });
+  });
+
+  it("names why there is no price at publication", () => {
+    const input = { row, traded, news: { item: news(1, -600), ...covered } };
+    expect(latencyEntry({ ...input, publication: null })).toMatchObject({ reason: "no_candle" });
+    expect(latencyEntry({ ...input, publication: "read_failed" })).toMatchObject({ reason: "read_failed" });
   });
 });

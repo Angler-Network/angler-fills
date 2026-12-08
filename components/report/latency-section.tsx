@@ -23,9 +23,11 @@ export function LatencySection({ latency }: LatencySectionProps) {
       ) : (
         <>
           <p className="text-body text-app-muted">
-            For each swap, the newest article about the token that Angler ingested before the swap, and the cost of the
-            time between the price when it was published and the price the swap paid. The delay runs from the ingest
-            time, the first moment the app could know. A positive cost is money lost to the delay.
+            For each swap, the newest article about the token that Angler ingested before the swap, if it is recent
+            enough. The delay runs from the ingest time, the first moment the app could know. The cost counts from the
+            publication: the price when the article was published against the price the swap paid. It therefore includes
+            Angler&apos;s own lag between publication and ingest, shown on its own in each row. A positive cost is money
+            lost to the delay.
           </p>
           <LatencySummary totals={latency.totals} />
           <LatencyTable entries={sortLatency(latency.swaps)} />

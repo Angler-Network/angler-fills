@@ -38,6 +38,20 @@ export function delaySeconds(ingestedAt: string, swapTimestamp: number): string 
   return toDecimalString(ms.div(MS_PER_SECOND));
 }
 
+const SECONDS_PER_HOUR = 3600;
+
+/** Whether an article is recent enough for the swap to count it: its age at the swap, from ingest, is at most `maxHours`. */
+export function withinLookback(item: NewsItem, swapTimestamp: number, maxHours: number): boolean {
+  return swapTimestamp * MS_PER_SECOND - Date.parse(item.ingestedAt) <= maxHours * SECONDS_PER_HOUR * MS_PER_SECOND;
+}
+
+/** Angler's own lag: from the publisher's time to the time Angler read the item, in seconds. */
+export function ingestLagSeconds(item: NewsItem): string {
+  return toDecimalString(
+    parseDecimal(String(Date.parse(item.ingestedAt) - Date.parse(item.publishedAt))).div(MS_PER_SECOND),
+  );
+}
+
 export type DelaySide = "buy" | "sell";
 
 export type DelayCost = { fillPriceUsd: string; delayCostUsd: string; delayCostShare: string };
@@ -104,8 +118,10 @@ export type EntryInput = {
   traded: TradedToken | null;
   /** Null when the token has no listed coin, so no news was read. */
   news: NewsLookup | null;
-  /** The candle at publication of `news.item`. Null when none opens within the gap. */
-  publication: PricePoint | null;
+  /** The candle at publication of `news.item`. Null when none opens within the gap, "read_failed" when the read failed. */
+  publication: PricePoint | "read_failed" | null;
+  /** `LATENCY_MAX_LOOKBACK_HOURS`: an article older than this at the swap is not about the swap. */
+  maxLookbackHours: number;
 };
 
 function articleOf(item: NewsItem): LatencyArticle {
@@ -116,6 +132,7 @@ function articleOf(item: NewsItem): LatencyArticle {
     importanceScore: item.importanceScore,
     publishedAt: item.publishedAt,
     ingestedAt: item.ingestedAt,
+    ingestLagSeconds: ingestLagSeconds(item),
   };
 }
 
@@ -125,7 +142,7 @@ function tokenOfEntry(traded: TradedToken): LatencyToken {
 }
 
 /** One swap of the report, as a row of the latency section. Every swap gets one: none is dropped. */
-export function latencyEntry({ row, traded, news, publication }: EntryInput): LatencyEntry {
+export function latencyEntry({ row, traded, news, publication, maxLookbackHours }: EntryInput): LatencyEntry {
   const { swap } = row;
   const ref = {
     txSignature: swap.txSignature,
@@ -147,7 +164,19 @@ export function latencyEntry({ row, traded, news, publication }: EntryInput): La
     news: articleOf(news.item),
     delaySeconds: delaySeconds(news.item.ingestedAt, swap.timestamp),
   };
-  if (publication === null) return { status: "no_publication_price", swap: ref, token, ...articleFields };
+  if (!withinLookback(news.item, swap.timestamp, maxLookbackHours)) {
+    return { status: "no_recent_news", swap: ref, token, ...articleFields };
+  }
+  if (publication === "read_failed") {
+    return { status: "no_publication_price", reason: "read_failed", swap: ref, token, ...articleFields };
+  }
+  if (publication === null) {
+    return { status: "no_publication_price", reason: "no_candle", swap: ref, token, ...articleFields };
+  }
+  // A candle that opens after the swap would price the fill against a later price.
+  if (publication.candleTime > swap.timestamp) {
+    return { status: "no_publication_price", reason: "after_swap", swap: ref, token, ...articleFields };
+  }
   const bought = traded.side === "buy";
   const amount = bought ? swap.bought.amount : swap.sold.amount;
   const cost = computeDelayCost({

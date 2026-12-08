@@ -1,12 +1,16 @@
 import type { NewsItem } from "@/lib/angler/news";
-import { latencyEntry, type TradedToken } from "../latency";
+import { type EntryInput, latencyEntry as entryWith, type TradedToken } from "../latency";
 import { computeLatencyTotals } from "../latency-totals";
 import type { Latency } from "../ingest/latency-schema";
 import type { SwapCost } from "../swap-cost";
 import { TOKEN_A, TOKEN_B } from "../test-helpers";
 
+const MAX_LOOKBACK_HOURS = 24;
 const MINUTE = 60;
 const HOUR = 3600;
+
+const latencyEntry = (input: Omit<EntryInput, "maxLookbackHours">) =>
+  entryWith({ ...input, maxLookbackHours: MAX_LOOKBACK_HOURS });
 
 function coin(address: string, symbol: string, coingeckoCoinId: string | undefined) {
   return { address, symbol, name: `Token ${symbol}`, decimals: 6, coingeckoCoinId };

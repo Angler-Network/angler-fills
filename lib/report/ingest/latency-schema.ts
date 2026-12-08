@@ -27,6 +27,8 @@ const article = z.object({
   importanceScore: z.number().int(),
   publishedAt: z.string(),
   ingestedAt: z.string(),
+  /** Angler's own lag, `ingestedAt` minus `publishedAt`, in seconds. The cost counts from the publication, so it includes it. */
+  ingestLagSeconds: decimal,
 });
 
 /** The first minute candle of the traded token that opens at or after `publishedAt`, at its open. */
@@ -50,7 +52,16 @@ const entry = z.discriminatedUnion("status", [
     /** `delayCostUsd` over the value of the amount at the publication price. 0.02 is 2%. */
     delayCostShare: decimal,
   }),
-  z.object({ status: z.literal("no_publication_price"), swap: swapRef, token: tradedToken, ...withNews }),
+  z.object({
+    status: z.literal("no_publication_price"),
+    /** `after_swap`: the first candle at or after the publication opens after the swap, so it is not a price before the fill. */
+    reason: z.enum(["no_candle", "after_swap", "read_failed"]),
+    swap: swapRef,
+    token: tradedToken,
+    ...withNews,
+  }),
+  /** The newest article before the swap is older than `LATENCY_MAX_LOOKBACK_HOURS`: its `delaySeconds` is its age. */
+  z.object({ status: z.literal("no_recent_news"), swap: swapRef, token: tradedToken, ...withNews }),
   z.object({ status: z.literal("no_news"), swap: swapRef, token: tradedToken }),
   /** The news pages did not reach back to the swap, so "no news" would be a claim about news the app never read. */
   z.object({ status: z.literal("news_not_covered"), swap: swapRef, token: tradedToken, coveredFrom: z.string() }),
@@ -61,11 +72,12 @@ const entry = z.discriminatedUnion("status", [
 
 const totals = z.object({
   swaps: z.number().int(),
-  /** Swaps with an article before them: `matched` and `no_publication_price`. */
+  /** Swaps with a recent article before them: `matched` and `no_publication_price`. */
   swapsWithNews: z.number().int(),
   /** Swaps in `swapsWithNews` whose delay cost is in the total. */
   swapsWithDelayCost: z.number().int(),
   swapsWithoutPublicationPrice: z.number().int(),
+  swapsWithoutRecentNews: z.number().int(),
   swapsWithoutNews: z.number().int(),
   swapsNewsNotCovered: z.number().int(),
   swapsWithoutListedCoin: z.number().int(),

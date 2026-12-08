@@ -8,6 +8,7 @@ import { publicationCandlesRequest, type WalletWindow } from "@/lib/coingecko/re
 import type { AppConfig } from "@/lib/config";
 import { firstCandleOpeningAtOrAfter, usableCandles } from "@/lib/headline/entry-exit";
 import type { PricePoint } from "@/lib/headline/types";
+import { CoingeckoError } from "@/lib/coingecko/errors";
 import {
   isListed,
   type ListedToken,
@@ -16,12 +17,14 @@ import {
   newsBeforeSwap,
   type TradedToken,
   tradedToken,
+  withinLookback,
 } from "../latency";
 import { computeLatencyTotals } from "../latency-totals";
 import type { SwapCost } from "../swap-cost";
 import { getOrNull } from "./get-or-null";
 import type { Latency, LatencyEntry } from "./latency-schema";
 import { type NewsRead, readNews, unavailableReason } from "./latency-news";
+import { mapLimit } from "./map-limit";
 import { cachedGet, type ReadCache } from "./request-cache";
 import { toMinuteCandles } from "./sol-fee-candles";
 
@@ -57,14 +60,17 @@ function lookup(window: NewsWindow | undefined, token: ListedToken, swapTimestam
   };
 }
 
-/** The price of the token at the first candle that opens at or after the publication, within the gap limit. */
+/**
+ * The price of the token at the first candle that opens at or after the publication, within the gap limit. The news is
+ * optional data: a failed candle read (rate limit, 5xx, missing fixture) is the row's own outcome, not the report's.
+ */
 async function readPublication(
   swap: SwapCost["swap"],
   token: ListedToken,
   publishedAt: string,
   config: AppConfig,
   cache: ReadCache,
-): Promise<PricePoint | null> {
+): Promise<PricePoint | "read_failed" | null> {
   const published = Date.parse(publishedAt) / MS_PER_SECOND;
   const gap = config.marketPriceMaxGapMinutes;
   const request = publicationCandlesRequest(
@@ -73,8 +79,13 @@ async function readPublication(
     published,
     gap,
   );
-  const candles = toMinuteCandles(await getOrNull(cachedGet(cache, request, ohlcvSchema, config)));
-  return firstCandleOpeningAtOrAfter(usableCandles(candles), published, gap);
+  try {
+    const candles = toMinuteCandles(await getOrNull(cachedGet(cache, request, ohlcvSchema, config)));
+    return firstCandleOpeningAtOrAfter(usableCandles(candles), published, gap);
+  } catch (error) {
+    if (error instanceof CoingeckoError) return "read_failed";
+    throw error;
+  }
 }
 
 async function entryOf(
@@ -87,10 +98,18 @@ async function entryOf(
   const found =
     token === null ? null : lookup(news.byCoin.get(normalizeSymbol(token.coin.symbol)), token, row.swap.timestamp);
   const publication =
-    token !== null && found?.item
+    token !== null &&
+    found?.item &&
+    withinLookback(found.item, row.swap.timestamp, config.report.latencyMaxLookbackHours)
       ? await readPublication(row.swap, token, found.item.publishedAt, config, cache)
       : null;
-  return latencyEntry({ row, traded, news: found, publication });
+  return latencyEntry({
+    row,
+    traded,
+    news: found,
+    publication,
+    maxLookbackHours: config.report.latencyMaxLookbackHours,
+  });
 }
 
 /**
@@ -117,8 +136,7 @@ export async function buildLatency(
     if (reason === null) throw error;
     return { status: "unavailable", reason };
   }
-  const swaps: LatencyEntry[] = [];
-  for (const item of planned) swaps.push(await entryOf(item, news, config, cache));
+  const swaps = await mapLimit(planned, config.report.concurrency, (item) => entryOf(item, news, config, cache));
   return {
     status: "ready",
     news: {

@@ -1,5 +1,6 @@
 import type { LatencyArticle } from "@/lib/report/ingest/latency-schema";
 import { formatUtcIso } from "@/lib/report/view/format-time";
+import { formatDelay } from "@/lib/report/view/latency-view";
 
 type LatencyNewsCellProps = {
   news: LatencyArticle;
@@ -23,7 +24,13 @@ export function LatencyNewsCell({ news }: LatencyNewsCellProps) {
         </a>
       )}
       <div className="text-label text-app-muted tabular-nums">Published {formatUtcIso(news.publishedAt)}</div>
-      <div className="text-label text-app-muted tabular-nums">Ingested {formatUtcIso(news.ingestedAt)}</div>
+      <div className="text-label text-app-muted tabular-nums">
+        Ingested {formatUtcIso(news.ingestedAt)}
+        <span title={`${news.ingestLagSeconds} seconds from publication to ingest`}>
+          {" "}
+          (Angler lag {formatDelay(news.ingestLagSeconds)})
+        </span>
+      </div>
       <div className="text-label text-app-faint">Importance {news.importanceScore}</div>
     </td>
   );

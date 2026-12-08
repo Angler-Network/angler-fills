@@ -1,5 +1,5 @@
 import type { LatencyEntry } from "@/lib/report/ingest/latency-schema";
-import { OUTCOME_TEXT } from "@/lib/report/view/latency-view";
+import { OUTCOME_TEXT, PUBLICATION_TEXT } from "@/lib/report/view/latency-view";
 import { DelayCell, DelayCostCells } from "./latency-delay-cells";
 import { LatencyNewsCell } from "./latency-news-cell";
 import { LatencyTokenCell } from "./latency-token-cell";
@@ -19,11 +19,17 @@ const HEADINGS = [
   "Fill price",
   "Delay cost",
 ];
-const OUTCOME_COLUMNS = 4;
+const COLUMNS = HEADINGS.length;
+const TRANSACTION_COLUMNS = 1;
+const TOKEN_COLUMNS = 1;
+/** Token, news and delay cells. */
+const NEWS_COLUMNS = 3;
 
-function Outcome({ text, detail }: { text: string; detail?: string }) {
+/** Fills the row to the last column: after the transaction cell, and after the token cell when the row has one. */
+function Outcome({ text, detail, hasToken = true }: { text: string; detail?: string; hasToken?: boolean }) {
+  const span = COLUMNS - TRANSACTION_COLUMNS - (hasToken ? TOKEN_COLUMNS : 0);
   return (
-    <td colSpan={OUTCOME_COLUMNS} className="px-3 py-2 text-app-muted">
+    <td colSpan={span} className="px-3 py-2 text-app-muted">
       {text}
       {detail !== undefined && <div className="text-label text-app-faint tabular-nums">{detail}</div>}
     </td>
@@ -42,13 +48,17 @@ function EntryCells({ entry }: { entry: LatencyEntry }) {
         </>
       );
     case "no_publication_price":
+    case "no_recent_news":
       return (
         <>
           <LatencyTokenCell token={entry.token} />
           <LatencyNewsCell news={entry.news} />
-          <DelayCell seconds={entry.delaySeconds} />
-          <td colSpan={3} className="px-3 py-2 text-app-muted">
-            {OUTCOME_TEXT.no_publication_price}
+          <DelayCell
+            seconds={entry.delaySeconds}
+            label={entry.status === "no_recent_news" ? "Age of the article" : undefined}
+          />
+          <td colSpan={COLUMNS - TRANSACTION_COLUMNS - NEWS_COLUMNS} className="px-3 py-2 text-app-muted">
+            {entry.status === "no_publication_price" ? PUBLICATION_TEXT[entry.reason] : OUTCOME_TEXT.no_recent_news}
           </td>
         </>
       );
@@ -69,7 +79,7 @@ function EntryCells({ entry }: { entry: LatencyEntry }) {
       );
     case "quote_swap":
     case "swap_not_priced":
-      return <Outcome text={OUTCOME_TEXT[entry.status]} />;
+      return <Outcome text={OUTCOME_TEXT[entry.status]} hasToken={false} />;
   }
 }
 

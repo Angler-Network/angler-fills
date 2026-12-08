@@ -56,7 +56,7 @@ const article = {
   late: false,
 };
 
-type Stub = { publicationPrice: number | null; news: () => Response };
+type Stub = { publicationPrice: number | null; news: () => Response; candles?: () => Response };
 const okNews = () => new Response(JSON.stringify({ items: [article] }));
 
 function stubNetwork(stub: Stub) {
@@ -64,6 +64,7 @@ function stubNetwork(stub: Stub) {
     const url = new URL(String(input));
     if (url.origin === new URL(reportEnv.ANGLER_API_BASE_URL).origin) return stub.news();
     const [before, limit] = [Number(url.searchParams.get("before_timestamp")), Number(url.searchParams.get("limit"))];
+    if (url.pathname.includes("/ohlcv/") && stub.candles !== undefined) return stub.candles();
     if (url.pathname.includes("/ohlcv/"))
       return new Response(JSON.stringify(ohlcvBody(stub.publicationPrice, before, limit)));
     const pool = url.pathname.endsWith(POOL) ? [LISTED, POOL] : [LOOK_ALIKE, POOL_2];
@@ -153,5 +154,31 @@ describe("buildLatency", () => {
       status: "unavailable",
       reason: "no_angler_key",
     });
+  });
+
+  it("turns a failed candle read into the row's own outcome, and the section and the other rows still build", async () => {
+    stubNetwork({ publicationPrice: 190, news: okNews, candles: () => new Response("{}", { status: 429 }) });
+    const rows = [buy(LISTED, POOL, SWAP_TIMESTAMP), buy(LISTED, POOL, SWAP_TIMESTAMP - 2 * 86_400)];
+    const latency = await buildLatency(rows, config, cache(), WINDOW);
+    expect(latency).toMatchObject({
+      status: "ready",
+      swaps: [{ status: "no_publication_price", reason: "read_failed", news: { id: 7 } }, { status: "no_news" }],
+      totals: { swapsWithNews: 1, swapsWithDelayCost: 0 },
+    });
+  });
+
+  it("reads no candle for an article older than the lookback, and lists it with its age", async () => {
+    const stale = { ...article, published_at: "2026-12-05T10:59:55Z", ingested_at: "2026-12-05T11:00:30Z" };
+    const fetchMock = stubNetwork({
+      publicationPrice: 190,
+      news: () => new Response(JSON.stringify({ items: [stale] })),
+    });
+    const latency = await buildLatency([buy(LISTED, POOL, SWAP_TIMESTAMP)], config, cache(), WINDOW);
+    expect(latency).toMatchObject({
+      status: "ready",
+      swaps: [{ status: "no_recent_news", delaySeconds: String(3 * 86_400), news: { id: 7 } }],
+      totals: { swapsWithNews: 0, swapsWithoutRecentNews: 1, medianDelaySeconds: null },
+    });
+    expect(urlsOf(fetchMock).some((url) => url.pathname.includes("/ohlcv/"))).toBe(false);
   });
 });

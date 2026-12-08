@@ -19,7 +19,15 @@ describe("medianDelay", () => {
 
 const swap = { txSignature: "sig", poolAddress: "pool", dex: "orca", timestamp: 1 };
 const token = { address: "t", symbol: "AAA", name: "Token AAA", side: "buy" as const };
-const news = { id: 1, title: "x", url: null, importanceScore: 1, publishedAt: "p", ingestedAt: "i" };
+const news = {
+  id: 1,
+  title: "x",
+  url: null,
+  importanceScore: 1,
+  publishedAt: "p",
+  ingestedAt: "i",
+  ingestLagSeconds: "1",
+};
 const matched = (delaySeconds: string, delayCostUsd: string): LatencyEntry => ({
   status: "matched",
   swap,
@@ -38,7 +46,8 @@ describe("computeLatencyTotals", () => {
     const entries: LatencyEntry[] = [
       matched("100", "2.5"),
       matched("300", "-0.75"),
-      { status: "no_publication_price", swap, token, news, delaySeconds: "200" },
+      { status: "no_publication_price", reason: "no_candle", swap, token, news, delaySeconds: "200" },
+      { status: "no_recent_news", swap, token, news, delaySeconds: "999999" },
       { status: "no_news", swap, token },
       { status: "news_not_covered", swap, token, coveredFrom: "c" },
       { status: "no_listed_coin", swap, token },
@@ -46,10 +55,11 @@ describe("computeLatencyTotals", () => {
       { status: "swap_not_priced", swap },
     ];
     expect(computeLatencyTotals(entries)).toEqual({
-      swaps: 8,
+      swaps: 9,
       swapsWithNews: 3,
       swapsWithDelayCost: 2,
       swapsWithoutPublicationPrice: 1,
+      swapsWithoutRecentNews: 1,
       swapsWithoutNews: 1,
       swapsNewsNotCovered: 1,
       swapsWithoutListedCoin: 1,

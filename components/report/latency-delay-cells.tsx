@@ -7,10 +7,11 @@ import type { LatencyEntry } from "@/lib/report/ingest/latency-schema";
 
 type Matched = Extract<LatencyEntry, { status: "matched" }>;
 
-export function DelayCell({ seconds }: { seconds: string }) {
+export function DelayCell({ seconds, label }: { seconds: string; label?: string }) {
   return (
     <td className="px-3 py-2 tabular-nums" title={`${seconds} seconds from ingest to swap`}>
       {formatDelay(seconds)}
+      {label !== undefined && <div className="text-label text-app-faint">{label}</div>}
     </td>
   );
 }

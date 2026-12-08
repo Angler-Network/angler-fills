@@ -31,6 +31,7 @@ export function computeLatencyTotals(entries: readonly LatencyEntry[]): LatencyT
     swapsWithNews: delays.length,
     swapsWithDelayCost: count("matched"),
     swapsWithoutPublicationPrice: count("no_publication_price"),
+    swapsWithoutRecentNews: count("no_recent_news"),
     swapsWithoutNews: count("no_news"),
     swapsNewsNotCovered: count("news_not_covered"),
     swapsWithoutListedCoin: count("no_listed_coin"),

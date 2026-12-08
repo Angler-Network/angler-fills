@@ -34,6 +34,7 @@ const env = {
   REPORT_CONCURRENCY: "5",
   REPORT_CACHE_MAX_WALLETS: "50",
   SOL_FEE_POOL_FALLBACKS: "2",
+  LATENCY_MAX_LOOKBACK_HOURS: "24",
 };
 
 function stubJupiter(body: unknown) {
