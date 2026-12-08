@@ -4,6 +4,7 @@ import { coingeckoGet, fetchPublic } from "./client";
 import { CoingeckoError } from "./errors";
 import { z } from "zod";
 import { gaugeEnv } from "@/lib/test/gauge-env";
+import { rateLimitEnv } from "@/lib/test/rate-limit-env";
 
 const KEY = "fakefakefakefakefake";
 const env = {
@@ -39,6 +40,7 @@ const env = {
   HEADLINE_CACHE_MAX_TOKENS: "200",
   LATENCY_MAX_LOOKBACK_HOURS: "24",
   ...gaugeEnv,
+  ...rateLimitEnv,
 };
 const config: AppConfig = parseConfig(env);
 const POOL = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";

@@ -123,25 +123,43 @@ Not measured: the report for a wallet with recorded data. The repository holds n
 
 ## What the public instance must add
 
-The app has no rate limit and no TLS. Add both in front of it.
+The app limits requests per IP itself (see below) and has no TLS. Add TLS in front of it, and a per-IP limit there too if your proxy has one.
 
 ### Rate limit per IP
 
-Set a per-IP rate limit on these paths:
+The app counts requests per client IP in a Next.js proxy (`proxy.ts`) and answers `429` with a `Retry-After` header and the JSON body `{"error": "..."}` the routes already use. The window is fixed: the first request of a client starts it, and the count starts again when `RATE_LIMIT_WINDOW_SECONDS` have passed. The counters are in memory, one set per instance, capped at `RATE_LIMIT_MAX_CLIENTS` keys. A key is one route group plus one client, so one client that uses four groups takes four keys. When the cap is full, the expired windows are dropped first, then the oldest live one (that key starts a fresh window). Run one instance: a second instance counts on its own and would need a shared store. `/api/health` is not limited.
+
+Each route group has its own budget, in requests per client per window:
+
+| Env key               | Default | Paths                                         |
+| --------------------- | ------- | --------------------------------------------- |
+| `RATE_LIMIT_REPORT`   | 10      | `/api/report/*`                               |
+| `RATE_LIMIT_SWAP`     | 30      | `/api/swap/*`                                 |
+| `RATE_LIMIT_BACKTEST` | 6       | `/api/headline/backtest`                      |
+| `RATE_LIMIT_GAUGE`    | 6       | `/api/gauge`                                  |
+| `RATE_LIMIT_ARM`      | 12      | `/api/headline/arm`, `/api/headline/replay`   |
+| `RATE_LIMIT_GUARD`    | 6       | `/api/headline/guard`                         |
+| `RATE_LIMIT_SPOT`     | 60      | `/api/spot/*` (search is typed, so it bursts) |
+| `RATE_LIMIT_PRETRADE` | 30      | `/api/pretrade/*`                             |
+
+The first six defaults are the start values below. The spot and pretrade defaults are not from this document: each of their calls reads one pool list, one candle series or one price from Coingecko, kept in the server cache. Change all of them after you see real traffic.
+
+**Client IP.** Set `RATE_LIMIT_CLIENT_IP_HEADER` to the header your proxy sets to the real client IP (`cf-connecting-ip` behind a Cloudflare tunnel). Trust it only when the proxy always sets it and the app port is reachable only through the proxy: a caller who can reach the app directly can send any value. When the header is configured but a request has none, the request counts in one shared `unknown` client (never in the caller's own `x-forwarded-for`). Only when the variable is empty does the app read the last entry of `x-forwarded-for`. Next.js fills that header with the socket address when the request has none, and a proxy appends the address it saw, so the last entry is the nearest hop. The cost of that mode: with two proxies in a chain, every client shares the nearest proxy's budget (the limit then blocks sooner, not later), and a caller who reaches the app directly can forge the header. Do not expose the app port. An IPv6 client is counted by its /64 prefix, and an IPv4-mapped IPv6 address as its IPv4. The path is decoded and its repeated slashes are collapsed before the group is chosen, so `/api/%67auge` and `/api//gauge` count as `/api/gauge`.
+
+The paths below spend upstream calls, so they are limited. This is what one call can cost:
 
 - `/api/report/*`. One report that is not in the cache reads up to `REPORT_MAX_TRADES` swaps. Each swap can cause a pool read, two candle reads and a `getTransaction` call. That is up to about 800 calls to Coingecko and the Solana RPC with the default settings, on the server key. The cache is per wallet, so a caller who sends a new wallet each time skips it.
 - `/api/swap/*`. Each call goes to Jupiter and the Solana RPC on the server.
-- `/api/headline/backtest`. One backtest that is not in the server cache makes up to `HEADLINE_CANDLE_PAGES` candle reads, a token pools read, a coin read, a SOL pools read and up to `SOL_FEE_POOL_FALLBACKS` SOL candle reads on the Pro key (at most about 12 calls), and up to 3 Angler calls. The end of the window is cut to the minute, so repeated reads of one token within a minute hit the cache, and a caller who changes the token or the minute skips it. The app has no limiter; this one is required before the instance is public.
-- `/api/gauge`. One computation that is not in the server cache makes 1 token pools read and 1 Angler news read, and, when the newest news is under `GAUGE_HORIZON_MINUTES` old, 2 pool list reads, up to `GAUGE_MAX_TOKENS - 1` Angler reads and up to `GAUGE_MAX_CANDLE_CALLS` minute-candle reads on the Pro key (at most about 63 Coingecko calls). The cache holds both for `GAUGE_CACHE_MINUTES`, and a caller who changes the token skips it. The app has no limiter; this one is required before the instance is public.
-- `/api/headline/arm`. An armed tab calls it every `HEADLINE_POLL_SECONDS` (2 calls a minute at the default). One call reads the news of the token from Angler: up to `NEWS_MAX_PAGES` (3) calls, and one in the usual case. It also reads the token's pools and its coin on the Pro key (2 calls), kept per token for `COINGECKO_CACHE_SECONDS`, so about 2 Coingecko calls per token per minute however many tabs poll. `since` and `after` are held to the last `HEADLINE_POLL_LOOKBACK_MINUTES` on the server, so a caller cannot widen the read. The app has no limiter; this one is required before the instance is public.
-- `/api/headline/guard`. One trigger makes 1 token pools read and 1 token price read on the Pro key (2 calls), kept per token for `COINGECKO_CACHE_SECONDS`; a caller who changes the token skips the cache. The app has no limiter; this one is required before the instance is public.
-- `/` with `?token=<mint>`. A mint that is not a known sell token makes the server read the mint from the Solana RPC.
+- `/api/headline/backtest`. One backtest that is not in the server cache makes up to `HEADLINE_CANDLE_PAGES` candle reads, a token pools read, a coin read, a SOL pools read and up to `SOL_FEE_POOL_FALLBACKS` SOL candle reads on the Pro key (at most about 12 calls), and up to 3 Angler calls. The end of the window is cut to the minute, so repeated reads of one token within a minute hit the cache, and a caller who changes the token or the minute skips it.
+- `/api/gauge`. One computation that is not in the server cache makes 1 token pools read and 1 Angler news read, and, when the newest news is under `GAUGE_HORIZON_MINUTES` old, 2 pool list reads, up to `GAUGE_MAX_TOKENS - 1` Angler reads and up to `GAUGE_MAX_CANDLE_CALLS` minute-candle reads on the Pro key (at most about 63 Coingecko calls). The cache holds both for `GAUGE_CACHE_MINUTES`, and a caller who changes the token skips it.
+- `/api/headline/arm`. An armed tab calls it every `HEADLINE_POLL_SECONDS` (2 calls a minute at the default). One call reads the news of the token from Angler: up to `NEWS_MAX_PAGES` (3) calls, and one in the usual case. It also reads the token's pools and its coin on the Pro key (2 calls), kept per token for `COINGECKO_CACHE_SECONDS`, so about 2 Coingecko calls per token per minute however many tabs poll. `since` and `after` are held to the last `HEADLINE_POLL_LOOKBACK_MINUTES` on the server, so a caller cannot widen the read.
+- `/api/headline/guard`. One trigger makes 1 token pools read and 1 token price read on the Pro key (2 calls), kept per token for `COINGECKO_CACHE_SECONDS`; a caller who changes the token skips the cache.
+- `/` with `?token=<mint>`. A mint that is not a known sell token makes the server read the mint from the Solana RPC. The app does not limit this path (the limiter covers `/api/*` only), so a limit in front of the app should cover it.
 
-Start values (change them after you see real traffic): 10 requests per minute per IP for `/api/report/*`, 6 requests per minute per IP for `/api/headline/backtest`, 6 requests per minute per IP for `/api/gauge`, 12 requests per minute per IP for `/api/headline/arm` (one armed tab needs 2), 6 requests per minute per IP for `/api/headline/guard`, 30 requests per minute per IP for `/api/swap/*`. Answer with `429`.
+Start values (change them after you see real traffic): 10 requests per minute per IP for `/api/report/*`, 6 requests per minute per IP for `/api/headline/backtest`, 6 requests per minute per IP for `/api/gauge`, 12 requests per minute per IP for `/api/headline/arm` (one armed tab needs 2), 6 requests per minute per IP for `/api/headline/guard`, 30 requests per minute per IP for `/api/swap/*`. The app answers with `429`.
 
 Also:
 
-- Use the real client IP. Behind a proxy or CDN, read it from the header that your proxy sets, and trust that header only from the proxy.
 - Watch the Coingecko monthly credits and the RPC quota. A limit per IP does not stop many IPs.
 - Run one instance, or accept that each instance has its own report cache.
 
@@ -155,4 +173,4 @@ Terminate TLS at the proxy or the platform. Wallet extensions need a secure page
 2. Build the image: `docker build -t angler-fills .`.
 3. Run it with 512 MB and 1 vCPU, port 3000, health check `GET /api/health`.
 4. For the live report: set `COINGECKO_API_KEY` (and `JUPITER_API_KEY`, and a paid `SOLANA_RPC_URL` if you have one) as runtime secrets.
-5. Put a per-IP rate limit and HTTPS in front.
+5. Put HTTPS in front, and set `RATE_LIMIT_CLIENT_IP_HEADER` to the header your proxy sets (`cf-connecting-ip` behind a Cloudflare tunnel).

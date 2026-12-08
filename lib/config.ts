@@ -3,8 +3,10 @@ import "server-only";
 import { z } from "zod";
 import { MAX_WINDOW_GAP_MINUTES, OHLCV_MAX_LIMIT } from "@/lib/coingecko/ohlcv";
 import { ruleSchema } from "@/lib/headline/rule";
+import { rateLimitEnvShape, rateLimitSettings } from "@/lib/rate-limit/env";
+import type { RateLimitSettings } from "@/lib/rate-limit/request-limit";
 import { IMPORTANCE_MAX, IMPORTANCE_MIN } from "@/lib/headline/types";
-import { parseDecimal } from "@/lib/money";
+import { decimalAbove } from "@/lib/decimal-above";
 
 const booleanFromEnv = z
   .enum(["true", "false", ""])
@@ -51,17 +53,6 @@ const MIN_HEADLINE_POLL_SECONDS = 10;
 const MAX_HEADLINE_POLL_SECONDS = 3600;
 const MAX_HEADLINE_POLL_LOOKBACK_MINUTES = 24 * 60;
 const MAX_HEADLINE_CACHE_TOKENS = 2000;
-
-/** A decimal string above `floor`, kept as text so the gauge compares it with decimal.js. */
-function decimalAbove(floor: number, label: string) {
-  return z.string().refine((value): boolean => {
-    try {
-      return parseDecimal(value).gt(floor);
-    } catch {
-      return false;
-    }
-  }, label);
-}
 
 export const envSchema = z
   .object({
@@ -121,6 +112,7 @@ export const envSchema = z
     GAUGE_DEMO_AGE_MINUTES: z.coerce.number().int().nonnegative(),
     GAUGE_FAILURE_CACHE_SECONDS: z.coerce.number().int().nonnegative(),
     GAUGE_CACHE_MAX_ENTRIES: z.coerce.number().int().positive().max(MAX_GAUGE_CACHE_ENTRIES),
+    ...rateLimitEnvShape,
   })
   .refine((e) => e.GAUGE_MIN_SAMPLE <= e.GAUGE_MAX_CANDLE_CALLS, {
     path: ["GAUGE_MIN_SAMPLE"],
@@ -228,6 +220,8 @@ export type AppConfig = {
     /** Reads kept in memory at most. */
     cacheMaxEntries: number;
   };
+  /** Per-IP limit on the /api routes that spend upstream calls. */
+  rateLimit: RateLimitSettings;
 };
 
 export function parseConfig(env: Record<string, string | undefined>): AppConfig {
@@ -297,6 +291,7 @@ export function parseConfig(env: Record<string, string | undefined>): AppConfig 
       failureCacheSeconds: e.GAUGE_FAILURE_CACHE_SECONDS,
       cacheMaxEntries: e.GAUGE_CACHE_MAX_ENTRIES,
     },
+    rateLimit: rateLimitSettings(e),
   };
 }
 
