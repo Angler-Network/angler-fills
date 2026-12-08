@@ -150,7 +150,7 @@ jobs:
               echo "Failed:"
               awk -F '\t' '{ print "- " $1 ": " $2 }' "$SMOKE_DIR/failures.tsv"
             fi
-          } | tee "$SMOKE_DIR/summary.md" >> "$GITHUB_STEP_SUMMARY"
+          } | tee "$SMOKE_DIR/summary.md" | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Update the live-smoke issue
         if: always() && steps.check.outputs.skipped != 'true'
