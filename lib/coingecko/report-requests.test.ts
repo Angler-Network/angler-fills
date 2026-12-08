@@ -1,7 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { sampleAddress } from "@/lib/test/solana-samples";
 import { fixtureName, requestKey } from "./request";
-import { reportWalletTradesRequest, swapMarketRequests, walletWindow } from "./report-requests";
+import {
+  reportWalletTradesRequest,
+  solCandlesRequest,
+  solPoolsRequest,
+  swapMarketRequests,
+  walletWindow,
+} from "./report-requests";
 
 const wallet = sampleAddress(3);
 const pool = sampleAddress(4);
@@ -38,20 +44,36 @@ describe("report requests", () => {
   });
 
   it("builds the swap market requests once for a swap, whatever the second of the swap", () => {
-    const options = { gapMinutes: 15, solMint: sampleAddress(5) };
     const at = (second: number) =>
       swapMarketRequests(
         "solana",
         { poolAddress: pool, timestamp: Date.UTC(2026, 11, 8, 7, 10, second) / 1000 },
-        options,
+        { gapMinutes: 15 },
       );
     const a = at(2);
     const b = at(58);
-    for (const key of ["pool", "baseCandles", "quoteCandles", "solCandles"] as const) {
+    for (const key of ["pool", "baseCandles", "quoteCandles"] as const) {
       expect(fixtureName(a[key])).toBe(fixtureName(b[key]));
     }
     expect(requestKey(a.baseCandles)).toContain("token=base");
     expect(requestKey(a.quoteCandles)).toContain("token=quote");
     expect(requestKey(a.baseCandles)).toContain("limit=31");
+  });
+
+  it("reads the SOL pool list with the same request as the spot screen, and the fee candles from the chosen pool", () => {
+    const solMint = sampleAddress(5);
+    expect(requestKey(solPoolsRequest("solana", solMint))).toBe(
+      `/onchain/networks/solana/tokens/${solMint}/pools?include=base_token%2Cquote_token%2Cdex`,
+    );
+    const at = (second: number) =>
+      solCandlesRequest(
+        "solana",
+        { timestamp: Date.UTC(2026, 11, 8, 7, 10, second) / 1000 },
+        { gapMinutes: 15, solMint, solPoolAddress: pool },
+      );
+    expect(fixtureName(at(2))).toBe(fixtureName(at(58)));
+    expect(requestKey(at(2))).toContain(`/pools/${pool}/ohlcv/minute`);
+    expect(requestKey(at(2))).toContain(`token=${solMint}`);
+    expect(requestKey(at(2))).toContain("limit=31");
   });
 });

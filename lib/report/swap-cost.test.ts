@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { computeSwapCost, type PricedSwap } from "./swap-cost";
-import { candle, marketData, MINUTE, PARAMS, prevCandle, swap, TOKEN_A, TOKEN_B, USDC } from "./test-helpers";
+import { candle, marketData, MINUTE, PARAMS, prevCandle, SOL_POOL, swap, TOKEN_A, TOKEN_B, USDC } from "./test-helpers";
 
 function priced(result: ReturnType<typeof computeSwapCost>): PricedSwap {
   if (result.status !== "priced") {
@@ -95,6 +95,7 @@ describe("computeSwapCost", () => {
       status: "priced",
       lamports: "5000",
       solBenchmark: { price: "160", rule: "own_open", candleTimestamp: MINUTE },
+      solPool: SOL_POOL,
       usd: "0.0008",
     });
     expect(row.totalCost).toBe("0.2508");

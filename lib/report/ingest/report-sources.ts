@@ -1,10 +1,11 @@
 import type { AppConfig } from "@/lib/config";
+import type { SolPool } from "../types";
 import type { WalletReport } from "./report-schema";
 
 type Sources = WalletReport["sources"];
 
 /** The endpoints are templates for the reader. The calls are built by `lib/coingecko/report-requests.ts`. */
-export function reportSources(config: AppConfig): Sources {
+export function reportSources(config: AppConfig, solPool: SolPool | null): Sources {
   const onchain = `/onchain/networks/${config.coingecko.network}`;
   return {
     marketPrice: {
@@ -14,8 +15,14 @@ export function reportSources(config: AppConfig): Sources {
     },
     solPrice: {
       provider: "coingecko",
-      endpoint: `${onchain}/tokens/${config.solMint}/ohlcv/minute?currency=usd`,
-      note: "Minute candles of the SOL token, to price the network fee.",
+      endpoint:
+        solPool === null
+          ? `${onchain}/tokens/${config.solMint}/pools`
+          : `${onchain}/pools/${solPool.address}/ohlcv/minute?token=${config.solMint}&currency=usd`,
+      note:
+        solPool === null
+          ? "No SOL price was needed or no pool qualified: the pool with the highest reserve_in_usd of the SOL token whose other token is a quote asset with a listed coin."
+          : `Minute candles of the SOL side of ${solPool.name}, the pool of the SOL token with the highest reserve_in_usd whose other token is a quote asset with a listed coin. Prices the network fee.`,
     },
     networkFee: {
       provider: "solana",

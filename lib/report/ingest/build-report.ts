@@ -66,6 +66,6 @@ export async function buildWalletReport(
       quoteAssets: new Set(config.quoteAssetAddresses),
       excludedAnomalous: read.excludedAnomalous,
     }),
-    sources: reportSources(config),
+    sources: reportSources(config, market.find((data) => data.solPool !== null)?.solPool ?? null),
   };
 }

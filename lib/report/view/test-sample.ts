@@ -1,6 +1,6 @@
 import { computeSwapCost } from "../swap-cost";
 import { computeTotals } from "../totals";
-import { PARAMS, TOKEN_A, TOKEN_B, USDC, candle, swap } from "../test-helpers";
+import { PARAMS, SOL_POOL, TOKEN_A, TOKEN_B, USDC, candle, swap } from "../test-helpers";
 import type { Swap, SwapMarketData } from "../types";
 import { minuteStart } from "../market-price";
 import type { WalletReport } from "../ingest/report-schema";
@@ -18,6 +18,7 @@ function market(timestamp: number, sold: string, bought: string, overrides: Part
     soldCandles: prev(timestamp, sold),
     boughtCandles: prev(timestamp, bought),
     solCandles: prev(timestamp, "150"),
+    solPool: SOL_POOL,
     poolLiquidityUsd: "1000000",
     ...overrides,
   } satisfies SwapMarketData;
@@ -101,8 +102,8 @@ export function sampleReport(): WalletReport {
       },
       solPrice: {
         provider: "coingecko",
-        endpoint: "/onchain/networks/solana/tokens/{SOL mint}/ohlcv/minute?currency=usd",
-        note: "Minute candles of the SOL token, to price the network fee.",
+        endpoint: `/onchain/networks/solana/pools/${SOL_POOL.address}/ohlcv/minute?token={SOL mint}&currency=usd`,
+        note: "Minute candles of the SOL side of SOL / USDC, the pool of the SOL token with the highest reserve_in_usd whose other token is a quote asset with a listed coin. Prices the network fee.",
       },
       networkFee: {
         provider: "solana",

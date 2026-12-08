@@ -40,6 +40,9 @@ function NetworkFee({ fee, swapTimestamp }: { fee: PricedRow["networkFee"]; swap
       </div>
       <div className="text-label text-app-muted tabular-nums">{fee.lamports} lamports</div>
       <BenchmarkLine label="SOL" benchmark={fee.solBenchmark} swapTimestamp={swapTimestamp} />
+      <div className="text-label text-app-faint" title={fee.solPool.address}>
+        SOL pool {fee.solPool.name}
+      </div>
     </>
   );
 }

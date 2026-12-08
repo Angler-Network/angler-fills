@@ -26,7 +26,14 @@ const marketPrice = z.object({
 });
 
 const networkFee = z.discriminatedUnion("status", [
-  z.object({ status: z.literal("priced"), lamports: z.string(), solBenchmark: marketPrice, usd: decimal }),
+  z.object({
+    status: z.literal("priced"),
+    lamports: z.string(),
+    solBenchmark: marketPrice,
+    /** The pool whose candles gave the SOL price. */
+    solPool: z.object({ address: z.string(), name: z.string() }),
+    usd: decimal,
+  }),
   z.object({ status: z.literal("counted_on_another_swap"), lamports: z.string() }),
   z.object({ status: z.literal("unavailable"), reason: z.literal("unknown_lamports") }),
 ]);
