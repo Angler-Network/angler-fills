@@ -1,5 +1,4 @@
-import { AnglerAttribution } from "@/components/attribution/angler-attribution";
-import { CoingeckoAttribution } from "@/components/attribution/coingecko-attribution";
+import { AnglerAttribution, CoingeckoAttribution } from "@/components/ui/attribution";
 import type { BacktestResponse } from "@/lib/headline/api";
 import { candleSpanText, newsSpanText } from "@/lib/headline/view/spans";
 import { formatUsd, formatUsdPrice, LIQUIDITY_USD_PLACES } from "@/lib/money";

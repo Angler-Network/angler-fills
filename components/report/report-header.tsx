@@ -1,4 +1,4 @@
-import { CoingeckoAttribution } from "@/components/attribution/coingecko-attribution";
+import { CoingeckoAttribution } from "@/components/ui/attribution";
 import type { WalletReport } from "@/lib/report/ingest/report-schema";
 import { formatUtcIso } from "@/lib/report/view/format-time";
 import { MODE_LABELS } from "@/lib/report/view/labels";

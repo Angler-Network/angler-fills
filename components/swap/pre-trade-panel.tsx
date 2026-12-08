@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { CoingeckoAttribution } from "@/components/attribution/coingecko-attribution";
+import { CoingeckoAttribution } from "@/components/ui/attribution";
 import { usePreTrade } from "@/hooks/use-pre-trade";
 import type { JupiterQuote } from "@/lib/jupiter/schema";
 import type { SwapToken } from "@/lib/solana/tokens";
