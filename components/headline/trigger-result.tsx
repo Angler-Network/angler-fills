@@ -1,5 +1,8 @@
 import { SwapResult } from "@/components/swap/swap-result";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { SourceLine } from "@/components/ui/source-line";
+import { PROVIDERS } from "@/lib/links";
 import type { Evaluation } from "@/lib/headline/arm/evaluate-trigger";
 import type { TriggerState } from "@/hooks/use-headline-arm";
 import type { SubmitState } from "@/hooks/use-swap-submit";
@@ -54,11 +57,17 @@ function Decision({ evaluation, demoMode, sign, unsent }: DecisionProps) {
   return (
     <div className="flex flex-col gap-2">
       {guard.allowed ? (
-        <p role="status" className="text-title text-app-ink">
-          The guard allows this trade. {allowedText(demoMode, unsent)}
-        </p>
+        <div role="status" className="flex flex-col gap-1">
+          <div>
+            <Badge tone="neutral">Guard allows</Badge>
+          </div>
+          <p className="text-title text-app-ink">The guard allows this trade. {allowedText(demoMode, unsent)}</p>
+        </div>
       ) : (
         <div role="alert" className="flex flex-col gap-1">
+          <div>
+            <Badge tone="warn">Guard blocks</Badge>
+          </div>
           <p className="text-title text-app-down">Blocked by the guard. Nothing is signed.</p>
           <ul className="list-disc pl-5 text-body text-app-down">
             {guard.reasons.map((reason) => (
@@ -88,6 +97,17 @@ function Decision({ evaluation, demoMode, sign, unsent }: DecisionProps) {
           </div>
         ))}
       </dl>
+      <div className="flex flex-col gap-0.5">
+        <SourceLine
+          subject="Guard inputs"
+          provider={PROVIDERS.coingecko}
+          provenance={evaluation.inputsProvenance}
+          detail="pool liquidity is today's value"
+        />
+        {evaluation.quoteProvenance !== null && (
+          <SourceLine subject="Quote" provider={{ name: "Jupiter" }} provenance={evaluation.quoteProvenance} />
+        )}
+      </div>
       {guard.allowed && <SwapResult state={sign} />}
     </div>
   );

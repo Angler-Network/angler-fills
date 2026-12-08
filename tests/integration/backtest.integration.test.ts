@@ -121,7 +121,8 @@ describe("GET /api/headline/backtest", () => {
       expect(answer.status).toBe(200);
       const response = backtestResponseSchema.parse(answer.body);
       expect(response).toMatchObject({
-        asOf: (await recordedAt()).toISOString(),
+        provenance: { readAt: (await recordedAt()).toISOString(), mode: "demo" },
+        newsProvenance: { source: "Angler news /v1/news", readAt: (await recordedAt()).toISOString(), mode: "demo" },
         token: { symbol: "JUP", coinName: "Jupiter" },
         pool: { address: JUP_POOL },
         news: { unavailable: null },
@@ -194,6 +195,31 @@ describe("GET /api/headline/backtest", () => {
           importanceScore: 90,
         },
       });
+    });
+
+    it("says the figures were read when Coingecko sent them, the pool liquidity at its own answer's time and the rest at the oldest", async () => {
+      // An HTTP Date has whole seconds.
+      const secondsBefore = async (seconds: number) =>
+        new Date(Math.floor(((await recordedAt()).getTime() - seconds * 1000) / 1000) * 1000);
+      const sentAt = await secondsBefore(50);
+      const poolsSentAt = await secondsBefore(10);
+      const fromFixtures = coingecko();
+      installUpstreams({
+        [HOSTS.coingecko]: async (call) => {
+          const answer = await fromFixtures(call);
+          const sent = call.url.pathname.endsWith(`/tokens/${JUP}/pools`) ? poolsSentAt : sentAt;
+          return new Response(answer.body, {
+            status: answer.status,
+            headers: { "content-type": "application/json", date: sent.toUTCString() },
+          });
+        },
+        [HOSTS.angler]: angler([newsItem(pickNewsTimes())]),
+      });
+      const response = backtestResponseSchema.parse((await backtest()).body);
+      expect(response.provenance).toMatchObject({ mode: "live", readAt: sentAt.toISOString(), cacheSeconds: 60 });
+      expect(response.poolProvenance).toMatchObject({ mode: "live", readAt: poolsSentAt.toISOString() });
+      // Angler is not cached: its news was read now.
+      expect(response.newsProvenance).toMatchObject({ mode: "live", readAt: (await recordedAt()).toISOString() });
     });
 
     it("blocks the trade, and counts it in no total, when the expected cost is above the limit", async () => {

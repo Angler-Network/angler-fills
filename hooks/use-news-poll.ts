@@ -3,23 +3,14 @@
 import { useEffect, useEffectEvent, useState } from "react";
 import { armPollUrl, type ArmNews, type PollCursor } from "@/lib/headline/arm/api";
 import { matchNews } from "@/lib/headline/arm/matcher";
+import { NOT_POLLED, type NewsPollState, pollAnswered, pollFailed } from "@/lib/headline/arm/poll-state";
 import { readArmAnswer } from "@/lib/headline/arm/read-arm-answer";
 import type { Rule } from "@/lib/headline/types";
-
-export type NewsPollState = {
-  /** Client time of the last answer. Null before the first. */
-  lastPollAt: number | null;
-  /** The reason the last poll failed. Null when it worked. */
-  error: string | null;
-  /** The last answer's pages ran out before the window did: the news may be incomplete. */
-  truncated: boolean;
-};
 
 type Settled = NewsPollState & { rule: Rule };
 
 /** After a failed poll (a rate limit among them) the next one waits this many intervals. */
 const FAILED_POLL_WAIT_INTERVALS = 2;
-const NOT_POLLED: NewsPollState = { lastPollAt: null, error: null, truncated: false };
 
 /**
  * Polls our own route for the news of the rule's token while `rule` is not null. The first poll sets the cursor, which
@@ -45,7 +36,10 @@ export function useNewsPoll(rule: Rule | null, intervalMs: number, onMatch: (ite
         const sent = cursor;
         const answer = await readArmAnswer(armPollUrl(armed.token, armed.minImportance, sent), controller.signal);
         cursor = { since: answer.cursor, after: sent?.after ?? answer.cursor };
-        setSettled({ rule: armed, lastPollAt: Date.now(), error: null, truncated: answer.truncated });
+        setSettled((previous) => ({
+          rule: armed,
+          ...pollAnswered(previous?.rule === armed ? previous : NOT_POLLED, answer, Date.now()),
+        }));
         const [first] = matchNews(answer.items, {
           minImportance: armed.minImportance,
           sinceMs: Date.parse(cursor.after),
@@ -61,9 +55,7 @@ export function useNewsPoll(rule: Rule | null, intervalMs: number, onMatch: (ite
         const message = error instanceof Error ? error.message : "Could not read the news.";
         setSettled((previous) => ({
           rule: armed,
-          lastPollAt: previous?.rule === armed ? previous.lastPollAt : null,
-          error: message,
-          truncated: previous?.rule === armed && previous.truncated,
+          ...pollFailed(previous?.rule === armed ? previous : NOT_POLLED, message),
         }));
         wait = intervalMs * FAILED_POLL_WAIT_INTERVALS;
       }

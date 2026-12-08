@@ -41,11 +41,15 @@ export function guardRows(guard: GuardResult): GuardRow[] {
   if (estimate !== null) {
     const fee = estimate.networkFee;
     rows.push(
-      { label: "Pool liquidity (today's value)", value: formatUsd(estimate.poolLiquidityUsd, LIQUIDITY_USD_PLACES) },
-      { label: "Entry impact", value: formatUsd(estimate.entry.impactUsd, USD_PLACES) },
-      { label: "Exit impact", value: formatUsd(estimate.exit.impactUsd, USD_PLACES) },
       {
-        label: "Network fee, two swaps",
+        label: "Pool liquidity (CG token pools, today's value)",
+        value: formatUsd(estimate.poolLiquidityUsd, LIQUIDITY_USD_PLACES),
+      },
+      { label: "Entry impact (estimate, constant product)", value: formatUsd(estimate.entry.impactUsd, USD_PLACES) },
+      { label: "Exit impact (estimate, constant product)", value: formatUsd(estimate.exit.impactUsd, USD_PLACES) },
+      {
+        label:
+          fee.usdPerLeg === null ? "Network fee, two swaps" : "Network fee, two swaps (SOL price: CG token prices)",
         value:
           fee.usdPerLeg === null
             ? "not counted: no SOL price"
@@ -65,7 +69,10 @@ export function guardRows(guard: GuardResult): GuardRow[] {
     });
   }
   if (guard.quoteImpactBps !== null) {
-    rows.push({ label: "Quote's price impact (entry)", value: formatBps(guard.quoteImpactBps, BPS_DISPLAY_PLACES) });
+    rows.push({
+      label: "Quote's price impact (Jupiter quote, entry)",
+      value: formatBps(guard.quoteImpactBps, BPS_DISPLAY_PLACES),
+    });
   }
   return rows;
 }

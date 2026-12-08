@@ -140,7 +140,8 @@ describe("the backtest route and the recorder", () => {
     const response = await buildBacktest(RULE, config);
 
     expect(vi.mocked(fetch).mock.calls).toHaveLength(calls);
-    expect(response.asOf).toBe(NOW.toISOString());
+    expect(response.provenance.readAt).toBe(NOW.toISOString());
+    expect(response.newsProvenance.readAt).toBe(NOW.toISOString());
     expect(response.news).toMatchObject({
       from: headlineWindow(NOW).from.toISOString(),
       fetched: 3,

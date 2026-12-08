@@ -1,11 +1,28 @@
 import "server-only";
 import { CoingeckoError } from "@/lib/coingecko/errors";
+import { collectReadTime } from "@/lib/coingecko/read-time";
 import { getTokenPrices } from "@/lib/coingecko/token-price";
 import { type AppConfig, getConfig } from "@/lib/config";
 import type { GuardInputs } from "@/lib/headline/arm/api";
 import { readMainPool } from "@/lib/pretrade/market";
+import type { Provenance } from "@/lib/provenance";
 import { USDC } from "@/lib/solana/tokens";
 import { armCaches } from "./arm-cache";
+
+/**
+ * The pool and the prices are two reads, and the prices may not have been read (demo mode has no recording of them, or
+ * the read failed). The line names the prices only when a price was read, and its time is the older of the two reads.
+ */
+export function guardProvenance(pool: Provenance, pricesRead: boolean, pricesReadAt: Date | null): Provenance {
+  if (!pricesRead) return pool;
+  const older = pricesReadAt !== null && pool.mode === "live" && pricesReadAt.getTime() < Date.parse(pool.readAt);
+  return {
+    ...pool,
+    source: "CG token pools + token prices",
+    endpoint: `${pool.endpoint}, /onchain/simple/networks/{network}/token_price/{addresses}`,
+    readAt: older ? pricesReadAt.toISOString() : pool.readAt,
+  };
+}
 
 /**
  * The token's default pool (the swap card's, the backtest's), the share that makes a trade thin, and the prices of USDC
@@ -23,16 +40,19 @@ export function readGuardInputs(
 
 async function readUncached(token: string, config: AppConfig, now: Date): Promise<GuardInputs> {
   const main = await readMainPool(token, config, now);
-  const prices: Record<string, string> = await getTokenPrices([USDC.mint, config.solMint], config).catch(
-    (error: unknown) => {
+  const { value: prices, upstreamReadAt } = await collectReadTime((): Promise<Record<string, string>> =>
+    getTokenPrices([USDC.mint, config.solMint], config).catch((error: unknown) => {
       if (error instanceof CoingeckoError) return {};
       throw error;
-    },
+    }),
   );
+  const payPriceUsd = prices[USDC.mint] ?? null;
+  const solPriceUsd = prices[config.solMint] ?? null;
   return {
     ...main,
+    provenance: guardProvenance(main.provenance, payPriceUsd !== null || solPriceUsd !== null, upstreamReadAt),
     networkFeeLamports: config.networkFeeEstimateLamports,
-    payPriceUsd: prices[USDC.mint] ?? null,
-    solPriceUsd: prices[config.solMint] ?? null,
+    payPriceUsd,
+    solPriceUsd,
   };
 }

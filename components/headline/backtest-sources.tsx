@@ -1,8 +1,8 @@
-import { AnglerAttribution, CoingeckoAttribution } from "@/components/ui/attribution";
 import type { BacktestResponse } from "@/lib/headline/api";
 import { candleSpanText, newsSpanText } from "@/lib/headline/view/spans";
 import { formatUsd, formatUsdPrice, LIQUIDITY_USD_PLACES } from "@/lib/money";
-import { formatUtcIso, formatUtcSecond } from "@/lib/report/view/format-time";
+import { readStampText } from "@/lib/format-read-time";
+import { formatUtcSecond } from "@/lib/report/view/format-time";
 
 type BacktestSourcesProps = {
   response: BacktestResponse;
@@ -34,8 +34,8 @@ export function BacktestSources({ response }: BacktestSourcesProps) {
         <div>
           <dt className="text-app-ink">Pool liquidity, today&apos;s value</dt>
           <dd className="text-label text-app-muted">
-            {formatUsd(result.pool.liquidityUsd, LIQUIDITY_USD_PLACES)} read {formatUtcIso(response.asOf)}. Coingecko
-            gives no earlier value, so a pool that was deeper or thinner at the time of the news is mispriced.
+            {formatUsd(result.pool.liquidityUsd, LIQUIDITY_USD_PLACES)}, {readStampText(response.poolProvenance)}.
+            Coingecko gives no earlier value, so a pool that was deeper or thinner at the time of the news is mispriced.
           </dd>
         </div>
         <div>
@@ -43,7 +43,7 @@ export function BacktestSources({ response }: BacktestSourcesProps) {
           <dd className="text-label text-app-muted">
             {sol === null
               ? `${response.networkFeeLamports} lamports per swap. No SOL price was found, so the fee is left out of the cost.`
-              : `${response.networkFeeLamports} lamports per swap at ${formatUsdPrice(sol.priceUsd)} per SOL, the close of the ${formatUtcSecond(sol.candleTime)} minute candle of ${sol.poolName}.`}
+              : `${response.networkFeeLamports} lamports per swap at ${formatUsdPrice(sol.priceUsd)} per SOL: the close so far of the ${formatUtcSecond(sol.candleTime)} minute candle of ${sol.poolName}. The newest candle is the minute the window ends in, so it may still be forming.`}
           </dd>
         </div>
       </dl>
@@ -51,10 +51,6 @@ export function BacktestSources({ response }: BacktestSourcesProps) {
         The cost is an estimate, not a fill: the price impact of the size on the pool&apos;s liquidity (constant
         product) plus the network fee, for the entry swap and the exit swap.
       </p>
-      <div className="flex flex-col gap-1">
-        <CoingeckoAttribution subject="Prices, pools and liquidity" />
-        <AnglerAttribution subject="News" />
-      </div>
     </section>
   );
 }

@@ -1,7 +1,9 @@
 import { Button } from "@/components/ui/button";
 import type { BacktestResponse } from "@/lib/headline/api";
 import { emptyNotices } from "@/lib/headline/view/empty-state";
+import { rowSources } from "@/lib/headline/view/row-sources";
 import { tradeRowView } from "@/lib/headline/view/trade-row";
+import { BacktestProvenance } from "./backtest-provenance";
 import { BacktestSources } from "./backtest-sources";
 import { BacktestTotals } from "./backtest-totals";
 import { TradeTable } from "./trade-table";
@@ -13,7 +15,8 @@ type BacktestContentProps = {
 
 /** One backtest: what it ran on, the totals and every trade. */
 export function BacktestContent({ response, onUseSuggestion }: BacktestContentProps) {
-  const rows = response.result.trades.map((trade) => tradeRowView(trade, response.articles[trade.newsId]));
+  const sources = rowSources(response);
+  const rows = response.result.trades.map((trade) => tradeRowView(trade, response.articles[trade.newsId], sources));
   const notices = emptyNotices(response);
   const { suggestion } = response;
   return (
@@ -32,6 +35,7 @@ export function BacktestContent({ response, onUseSuggestion }: BacktestContentPr
           )}
         </div>
       )}
+      <BacktestProvenance response={response} />
       <BacktestTotals response={response} />
       <TradeTable rows={rows} />
       <BacktestSources response={response} />

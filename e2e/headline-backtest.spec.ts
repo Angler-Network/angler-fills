@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { recordedAtText } from "./support/recorded";
 import { savePageScreenshot } from "./support/screenshot";
 
 const BACKTEST_ROUTE = "/api/headline/backtest";
@@ -111,4 +112,46 @@ test("a recorded token is one click away: nobody has to paste a mint", async ({ 
   const mint = await last.getAttribute("title");
   await last.click();
   await expect(page.getByLabel("Token (mint address)")).toHaveValue(mint ?? "");
+});
+
+// The same page on a phone and on a desktop.
+test("the headline screen says it shows a recording, and the result says where its figures come from and when", async ({
+  page,
+}) => {
+  await page.goto("/headline");
+  await expect(page.getByRole("heading", { name: "Headline Orders", level: 1 })).toBeVisible();
+  await expect(page.getByText("Demo: recorded", { exact: true }).first()).toBeVisible();
+
+  await page.getByRole("button", { name: "Run backtest" }).click();
+  const result = page.getByRole("region", { name: "Backtest result" });
+  const recorded = `recorded ${recordedAtText()}`;
+  await expect(
+    result.getByText(
+      `Prices, pool and liquidity: CoinGecko CG token pools + pool OHLCV · ${recorded} · liquidity is today's value`,
+    ),
+  ).toBeVisible();
+  await expect(result.getByText(`News: Angler Angler news /v1/news · ${recorded}`)).toBeVisible();
+
+  const trades = result.getByRole("table");
+  for (const header of [
+    "Gross (USD, % of size)",
+    "Estimated cost, the gate (bps)",
+    /^Cost, entry at the rule size and exit at the exit size \(estimate\) \(USD, bps\)$/,
+    "Net (USD)",
+  ]) {
+    await expect(trades.getByRole("columnheader", { name: header })).toBeVisible();
+  }
+  await expect(
+    trades
+      .locator("tbody tr")
+      .first()
+      .getByText(/^(Taken|Blocked by cost|Skipped, .+|No price)$/),
+  ).toBeVisible();
+
+  // A priced row names the inputs of its cost and where they were read, next to the figures.
+  const priced = trades.locator("tbody tr").filter({ hasText: "lamports" }).first();
+  await expect(priced).toContainText(`today (${recorded})`);
+  await expect(priced).toContainText(
+    /close so far of the candle opening \d{4}-\d\d-\d\d \d\d:\d\d:\d\d UTC \(that minute may still be forming\)/,
+  );
 });

@@ -1,4 +1,5 @@
 import "server-only";
+import { anglerProvenance } from "@/lib/angler/provenance";
 import { getNews, type NewsItem } from "@/lib/angler/news";
 import { collectNews, NEWS_MAX_PAGES } from "@/lib/angler/news-window";
 import { coingeckoGet } from "@/lib/coingecko/client";
@@ -46,7 +47,8 @@ async function resolveToken(tokenAddress: string, config: AppConfig): Promise<To
 export async function pollNews(query: ArmQuery, config: AppConfig = getConfig(), now = new Date()): Promise<ArmAnswer> {
   const { token, coin } = await resolveToken(query.token, config);
   const asOf = now.toISOString();
-  if (query.since === undefined) return { asOf, cursor: asOf, truncated: false, items: [] };
+  if (query.since === undefined) return { provenance: null, cursor: asOf, truncated: false, items: [] };
+  const provenance = anglerProvenance(config, now);
   const lookbackMs = config.headline.pollLookbackMinutes * MS_PER_MINUTE;
   const oldest = now.getTime() - lookbackMs;
   const sinceMs = Math.max(Date.parse(query.since), oldest);
@@ -56,7 +58,7 @@ export async function pollNews(query: ArmQuery, config: AppConfig = getConfig(),
   const items = newsOfToken(news.items, token, coin, config);
   const matches = matchNews(items, { minImportance: query.minImportance, sinceMs: afterMs, seen: NO_SEEN });
   return {
-    asOf,
+    provenance,
     cursor: new Date(advanceCursor(sinceMs, items)).toISOString(),
     truncated: news.truncated,
     items: matches.map(toArmNews),
@@ -82,7 +84,7 @@ export async function replayNews(query: ArmQuery, config: AppConfig = getConfig(
   if (newest === undefined)
     throw new HeadlineDataError("no_news", noMatchText(resolved.token.symbol, query, news.items));
   return {
-    asOf: recordedAt.toISOString(),
+    provenance: anglerProvenance(config, recordedAt),
     cursor: newest.ingestedAt,
     truncated: news.truncated,
     items: [toArmNews(newest)],
