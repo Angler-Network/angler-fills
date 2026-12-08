@@ -43,6 +43,8 @@ export type GaugeContext = {
   recorded: boolean;
   /** Without a cache every call reads on its own, as the recorder wants. */
   cache?: GaugeCache;
+  /** Called before each uncached read of a token or of a sample; it may throw to stop the read (the live cap). Cached answers do not call it. */
+  admit?: () => void;
 };
 
 type OwnToken = { token: PoolToken; poolAddress: string; liquidityUsd: string };
@@ -91,12 +93,15 @@ export async function prepare(mint: string, { reads, now, window }: GaugeContext
  * down) is an answer, not an error: the rest of the swap card does not depend on it. Any Coingecko failure throws.
  */
 export async function computeGauge(mint: string, context: GaugeContext): Promise<Gauge> {
-  const { config, reads, now, window, cache, recorded } = context;
+  const { config, reads, now, window, cache, recorded, admit } = context;
   const asOf = now.toISOString();
   try {
     const prepared = await (cache === undefined
       ? prepare(mint, context)
-      : cache.prepared.get(mint, () => prepare(mint, context)));
+      : cache.prepared.get(mint, () => {
+          admit?.();
+          return prepare(mint, context);
+        }));
     if (prepared.kind === "no_pool") return { status: "no_pool", asOf };
     if (prepared.kind === "no_news") {
       return {
@@ -122,7 +127,10 @@ export async function computeGauge(mint: string, context: GaugeContext): Promise
         horizonMinutes: params.horizonMinutes,
       };
     }
-    const build = () => buildSample({ own, ownNews, newest, now, window }, reads, config);
+    const build = () => {
+      admit?.();
+      return buildSample({ own, ownNews, newest, now, window }, reads, config);
+    };
     const key = `${mint}|${liquidityBucket(liquidityUsd, config.gauge.liquidityBand)}|${newest.id}`;
     const sample = await (cache === undefined ? build() : cache.samples.get(key, build));
     const summary = summarize(sample.items, ageSeconds, params);

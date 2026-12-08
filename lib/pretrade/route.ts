@@ -1,13 +1,21 @@
 import "server-only";
 import type { z } from "zod";
 import { describeError } from "@/lib/api/describe-error";
+import { BusyError } from "@/lib/api/busy-error";
+import { json } from "@/lib/api/json";
 import { queryRoute } from "@/lib/api/query-route";
 import { errorResponse, NOT_FOUND_TEXT } from "@/lib/coingecko/http";
+import { HTTP_SERVICE_UNAVAILABLE } from "@/lib/http-status";
 
 const BAD_REQUEST = "Invalid request.";
 
 function onErrorWith(notFound: string) {
   return (error: unknown): Response => {
+    if (error instanceof BusyError) {
+      return json({ error: error.message }, HTTP_SERVICE_UNAVAILABLE, {
+        "retry-after": String(error.retryAfterSeconds),
+      });
+    }
     console.error("pretrade failed:", describeError(error));
     return errorResponse(error, notFound);
   };
