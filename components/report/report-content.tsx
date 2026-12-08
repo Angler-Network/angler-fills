@@ -50,6 +50,7 @@ export function ReportContent({ report }: ReportContentProps) {
         mostExpensive={mostExpensiveRow(rows)}
         provenance={report.provenance}
         network={report.network}
+        symbols={report.tokenSymbols}
         transactionsRpcLimited={report.totals.transactionsNetworkFeeRpcLimited}
       />
       <LatencySection latency={report.latency} network={report.network} provenance={report.provenance} />
