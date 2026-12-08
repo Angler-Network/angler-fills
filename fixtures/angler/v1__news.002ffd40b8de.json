@@ -1,0 +1,56 @@
+{
+  "request": {
+    "path": "/v1/news",
+    "query": {
+      "coin": "BATON",
+      "from": "2026-11-08T12:28:07.240Z",
+      "to": "2026-12-07T12:28:07.240Z",
+      "limit": 200
+    }
+  },
+  "body": {
+    "items": [
+      {
+        "id": 923535,
+        "source_id": 8484,
+        "title": "攻击者已桥接256万美元USDC，Ansem据报遭黑客攻击",
+        "url": "https://www.odaily.news/zh-CN/newsflash/538296",
+        "importance_score": 69,
+        "coins": [
+          "USDC",
+          "SOL",
+          "CUPSEY",
+          "BATON",
+          "NORMIE",
+          "SOLANGELES"
+        ],
+        "entities": [
+          {
+            "type": "coin",
+            "name": "USDC",
+            "symbol": "USDC",
+            "canonical_id": "USDC",
+            "confidence": 0.9984025359153748
+          },
+          {
+            "type": "coin",
+            "name": "Solana",
+            "symbol": "SOL",
+            "canonical_id": "SOL",
+            "confidence": 0.9744569659233093
+          },
+          {
+            "type": "coin",
+            "name": "CUPSEY",
+            "symbol": "CUPSEY",
+            "confidence": 0.7430347204208374
+          }
+        ],
+        "summary_short": "Onchain Lens reported that the wallet linked to Ansem was hacked, with the attacker converting multiple Solana memecoins into roughly 17,340 SOL (~$1.23M) and bridging $2.56M in USDC. The stolen tokens included about $934k of ANSEM, plus smaller amounts of CUPSEY, NORMIE, BATON and SOLANGELES, and no further laundering had been observed when the post went out.",
+        "published_at": "2026-11-24T12:34:29Z",
+        "ingested_at": "2026-11-24T12:34:35.437212Z",
+        "late": false
+      }
+    ]
+  }
+}
