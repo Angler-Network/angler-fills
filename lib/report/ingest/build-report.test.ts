@@ -164,7 +164,9 @@ describe("buildWalletReport", () => {
     const fetchMock = stubNetwork();
     fetchMock.mockImplementation(async (input, init) => {
       const url = new URL(String(input));
-      if (url.origin === new URL(reportEnv.SOLANA_RPC_URL).origin) return new Response("{}", { status: 500 });
+      if (url.origin === new URL(reportEnv.SOLANA_RPC_URL).origin) {
+        return new Response(JSON.stringify({ jsonrpc: "2.0", id: 1, result: null }));
+      }
       return new Response(JSON.stringify(route(url, init)));
     });
     const degraded = await (await freshBuildWalletReport())(WALLET, config, NOW);
@@ -186,7 +188,11 @@ describe("buildWalletReport", () => {
     const build = await freshBuildWalletReport();
 
     const first = await build(WALLET, config, NOW);
-    expect(first.totals.swapsNetworkFeeRpcLimited).toBe(3);
+    expect(first.totals).toMatchObject({ swapsNetworkFeeRpcLimited: 3, transactionsNetworkFeeRpcLimited: 3 });
+    // The first limited read stops the rest: only the reads already running finish their tries, the third makes no call.
+    const rpcCalls = () =>
+      fetchMock.mock.calls.filter(([url]) => new URL(String(url)).origin === new URL(reportEnv.SOLANA_RPC_URL).origin);
+    expect(rpcCalls().length).toBeLessThanOrEqual(config.solanaRpc.concurrency * (1 + config.solanaRpc.retries));
     expect(first.totals.overall.networkFee).toBe("0");
     const fees = first.rows.flatMap((row) => (row.status === "priced" ? [row.networkFee] : []));
     expect(fees).toEqual(Array(3).fill({ status: "unavailable", reason: "rpc_limited" }));

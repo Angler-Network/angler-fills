@@ -44,6 +44,7 @@ const base = {
   HEADLINE_POLL_LOOKBACK_MINUTES: "30",
   HEADLINE_CACHE_MAX_TOKENS: "200",
   LATENCY_MAX_LOOKBACK_HOURS: "24",
+  REPORT_LIMITED_CACHE_SECONDS: "15",
   ...gaugeEnv,
   ...swapEnv,
   ...rateLimitEnv,

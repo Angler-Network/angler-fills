@@ -34,6 +34,8 @@ export type ReportTotals = {
   swapsWithoutNetworkFee: number;
   /** The part of `swapsWithoutNetworkFee` the Solana RPC would not serve: the fee exists and a later report may read it. */
   swapsNetworkFeeRpcLimited: number;
+  /** The distinct transactions of all swaps, priced or not, whose fee the RPC limited: what a reload has to read again. */
+  transactionsNetworkFeeRpcLimited: number;
   excludedAnomalous: number;
 };
 
@@ -126,6 +128,9 @@ export function computeTotals(results: readonly SwapCost[], options: TotalsOptio
     swapsNetworkFeeRpcLimited: priced.filter(
       (row) => row.networkFee.status === "unavailable" && row.networkFee.reason === "rpc_limited",
     ).length,
+    transactionsNetworkFeeRpcLimited: new Set(
+      results.filter((result) => result.swap.networkFeeRpcLimited).map((result) => result.swap.txSignature),
+    ).size,
     excludedAnomalous: options.excludedAnomalous,
   };
 }

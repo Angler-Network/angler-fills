@@ -16,8 +16,18 @@ export class TtlCache<T> {
     private readonly now: () => number = Date.now,
   ) {}
 
-  delete(key: string): void {
-    this.entries.delete(key);
+  /** The value kept for `key` that has not expired, without starting a read. */
+  peek(key: string): Promise<T> | undefined {
+    const found = this.entries.get(key);
+    return found !== undefined && found.expiresAt > this.now() ? found.value : undefined;
+  }
+
+  /** Lets the entry live at most `ttlMs` more from now (0 drops it). A longer life is not given. */
+  shorten(key: string, ttlMs: number): void {
+    const entry = this.entries.get(key);
+    if (entry === undefined) return;
+    if (ttlMs <= 0) this.entries.delete(key);
+    else entry.expiresAt = Math.min(entry.expiresAt, this.now() + ttlMs);
   }
 
   get(key: string, build: () => Promise<T>): Promise<T> {

@@ -1,5 +1,5 @@
 import type { z } from "zod";
-import { positiveDecimalText, positiveIntMax } from "@/lib/env-parsers";
+import { nonNegativeInt, positiveDecimalText, positiveIntMax } from "@/lib/env-parsers";
 
 /** Upper bounds: a typo in the env must not turn one report into thousands of Coingecko calls. */
 const MAX_REPORT_TRADES = 2000;
@@ -8,6 +8,7 @@ const MAX_REPORT_CACHE_WALLETS = 500;
 const MAX_SOL_FEE_POOL_FALLBACKS = 5;
 const MAX_LATENCY_LOOKBACK_HOURS = 24 * 30;
 const MAX_PRICE_DEVIATION_BPS = 100_000;
+const MAX_LIMITED_CACHE_SECONDS = 3600;
 
 export const reportEnvShape = {
   REPORT_MAX_TRADES: positiveIntMax(MAX_REPORT_TRADES),
@@ -17,6 +18,7 @@ export const reportEnvShape = {
   LATENCY_MAX_LOOKBACK_HOURS: positiveIntMax(MAX_LATENCY_LOOKBACK_HOURS),
   REPORT_MIN_POOL_LIQUIDITY_USD: positiveDecimalText,
   REPORT_MAX_PRICE_DEVIATION_BPS: positiveIntMax(MAX_PRICE_DEVIATION_BPS),
+  REPORT_LIMITED_CACHE_SECONDS: nonNegativeInt.max(MAX_LIMITED_CACHE_SECONDS),
 };
 
 export type ReportSettings = {
@@ -34,6 +36,8 @@ export type ReportSettings = {
   minPoolLiquidityUsd: string;
   /** A fill more than this many bps from the fill the benchmarks imply is flagged; in a pool below `minPoolLiquidityUsd` it is unreliable. */
   maxPriceDeviationBps: number;
+  /** How long a report that lacks fees the Solana RPC limited stays in the cache (at most `COINGECKO_CACHE_SECONDS`). 0 keeps none. A reload after it reads only the missing fees. */
+  limitedCacheSeconds: number;
 };
 
 export function reportSettings(e: z.output<z.ZodObject<typeof reportEnvShape>>): ReportSettings {
@@ -45,5 +49,6 @@ export function reportSettings(e: z.output<z.ZodObject<typeof reportEnvShape>>):
     latencyMaxLookbackHours: e.LATENCY_MAX_LOOKBACK_HOURS,
     minPoolLiquidityUsd: e.REPORT_MIN_POOL_LIQUIDITY_USD,
     maxPriceDeviationBps: e.REPORT_MAX_PRICE_DEVIATION_BPS,
+    limitedCacheSeconds: e.REPORT_LIMITED_CACHE_SECONDS,
   };
 }

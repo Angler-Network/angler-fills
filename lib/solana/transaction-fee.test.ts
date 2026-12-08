@@ -62,22 +62,65 @@ describe("readNetworkFee", () => {
     expect(fetch).toHaveBeenCalledTimes(1 + RETRIES);
   });
 
-  it("makes no call once the deadline of the report has passed", async () => {
+  it.each([
+    ["a pruned transaction", () => new Response(JSON.stringify(rpcTransactionBody(null))), "not_read", 1],
+    ["a server error, tried again", () => new Response("{}", { status: 503 }), "rpc_limited", 1 + RETRIES],
+    ["a refused call (403), not tried again", () => new Response("{}", { status: 403 }), "rpc_limited", 1],
+    [
+      "an error body, not tried again",
+      () => new Response(JSON.stringify({ jsonrpc: "2.0", error: { code: -32005, message: "limit" } })),
+      "rpc_limited",
+      1,
+    ],
+    [
+      "an answer of another shape, not tried again",
+      () => new Response(JSON.stringify({ result: { meta: { fee: "5000" } } })),
+      "rpc_limited",
+      1,
+    ],
+  ])("is %s", async (_name, answer, status, calls) => {
+    rpcAnswers(answer);
+    await expect(readNetworkFee(nextSignature(), live)).resolves.toEqual({ status });
+    expect(fetch).toHaveBeenCalledTimes(calls);
+  });
+
+  it("counts a dropped connection as a read the RPC did not serve", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(() => Promise.reject(new TypeError("fetch failed"))),
+    );
+    await expect(readNetworkFee(nextSignature(), live)).resolves.toEqual({ status: "rpc_limited" });
+  });
+
+  it("never lets a call run past the deadline of the report, and makes none after it", async () => {
     rpcAnswers(withFee(5000));
-    await expect(readNetworkFee(nextSignature(), live, { deadlineMs: Date.now() - 1 })).resolves.toEqual({
-      status: "rpc_limited",
-    });
+    const timeout = vi.spyOn(AbortSignal, "timeout");
+    const deadlineMs = Date.now() + 700;
+    await readNetworkFee(nextSignature(), live, { budget: { deadlineMs, exhausted: false } });
+    expect(timeout.mock.calls[0]?.[0]).toBeLessThanOrEqual(700);
+    expect(timeout.mock.calls[0]?.[0]).toBeLessThan(live.upstreamTimeoutMs);
+    timeout.mockRestore();
+
+    vi.mocked(fetch).mockClear();
+    await expect(
+      readNetworkFee(nextSignature(), live, { budget: { deadlineMs: Date.now() - 1, exhausted: false } }),
+    ).resolves.toEqual({ status: "rpc_limited" });
     expect(fetch).not.toHaveBeenCalled();
   });
 
-  it.each([
-    ["a pruned transaction", () => new Response(JSON.stringify(rpcTransactionBody(null)))],
-    ["an answer of another shape", () => new Response(JSON.stringify({ result: { meta: { fee: "5000" } } }))],
-    ["a server error", () => new Response("{}", { status: 500 })],
-  ])("is not_read for %s, without a retry", async (_name, answer) => {
-    rpcAnswers(answer);
-    await expect(readNetworkFee(nextSignature(), live)).resolves.toEqual({ status: "not_read" });
-    expect(fetch).toHaveBeenCalledTimes(1);
+  it("stops the rest of the report after a read the RPC would not serve, but still answers from the kept fees", async () => {
+    const budget = { deadlineMs: Date.now() + 60_000, exhausted: false };
+    const kept = nextSignature();
+    rpcAnswers(withFee(7000));
+    await readNetworkFee(kept, live);
+
+    rpcAnswers(rateLimited);
+    await expect(readNetworkFee(nextSignature(), live, { budget })).resolves.toEqual({ status: "rpc_limited" });
+    expect(budget.exhausted).toBe(true);
+    vi.mocked(fetch).mockClear();
+    await expect(readNetworkFee(nextSignature(), live, { budget })).resolves.toEqual({ status: "rpc_limited" });
+    await expect(readNetworkFee(kept, live, { budget })).resolves.toEqual({ status: "read", lamports: "7000" });
+    expect(fetch).not.toHaveBeenCalled();
   });
 
   it("keeps a fee it read, and asks again for a fee it could not read", async () => {

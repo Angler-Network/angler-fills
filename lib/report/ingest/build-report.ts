@@ -47,10 +47,10 @@ export async function buildWalletReport(
   );
 
   const concurrency = config.report.concurrency;
-  const deadlineMs = Date.now() + config.solanaRpc.readBudgetMs;
+  const budget = { deadlineMs: Date.now() + config.solanaRpc.readBudgetMs, exhausted: false };
   const fees = await networkFeesByTrade(
     read.trades,
-    (signature) => readNetworkFee(signature, config, { deadlineMs }),
+    (signature) => readNetworkFee(signature, config, { budget }),
     config.solanaRpc.concurrency,
   );
   const swaps = read.trades.map((trade, index) => toSwap(trade, fees[index] ?? { status: "not_read" }));

@@ -111,6 +111,7 @@ const totals = z.object({
   swapsWithInvalidAmount: z.number().int(),
   swapsWithoutNetworkFee: z.number().int(),
   swapsNetworkFeeRpcLimited: z.number().int(),
+  transactionsNetworkFeeRpcLimited: z.number().int(),
   excludedAnomalous: z.number().int(),
 });
 
