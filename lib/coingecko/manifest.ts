@@ -42,10 +42,11 @@ export async function readManifest(fixturesDir = FIXTURES_DIR): Promise<FixtureM
 export const NO_RECORDED_WALLET =
   "The fixtures hold no demo wallet. Set DEMO_WALLET_ADDRESS or run pnpm fixtures:record with COINGECKO_API_KEY.";
 
-/** DEMO_WALLET_ADDRESS wins; when it is empty the demo opens the wallet the recorder picked. */
-export async function resolveDemoWallet(config: AppConfig, fixturesDir = FIXTURES_DIR): Promise<string> {
+/**
+ * DEMO_WALLET_ADDRESS wins; when it is empty the demo opens the wallet the recorder picked.
+ * Null when the recording holds no wallet (a keyless recording has the spot data only).
+ */
+export async function resolveDemoWallet(config: AppConfig, fixturesDir = FIXTURES_DIR): Promise<string | null> {
   if (config.demoWalletAddress !== undefined) return config.demoWalletAddress;
-  const wallet = (await readManifest(fixturesDir)).wallet;
-  if (wallet === null) throw new Error(NO_RECORDED_WALLET);
-  return wallet.address;
+  return (await readManifest(fixturesDir)).wallet?.address ?? null;
 }

@@ -11,7 +11,7 @@ function isMissingFile(error: unknown): boolean {
   return typeof error === "object" && error !== null && "code" in error && error.code === "ENOENT";
 }
 
-/** Null only when there is no manifest. A manifest that cannot be read or parsed is a real fault and is not hidden. */
+/** Null when there is no manifest or it holds no wallet. A manifest that cannot be read or parsed is a real fault and is not hidden. */
 async function readDemoWallet(): Promise<string | null> {
   try {
     return await resolveDemoWallet(getConfig());
