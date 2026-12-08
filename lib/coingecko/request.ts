@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 
-export type QueryValue = string | number | boolean | undefined;
+type QueryValue = string | number | boolean | undefined;
 
 export type CoingeckoRequest = {
   /** Path below the pro base URL, starting with a slash. */
@@ -11,7 +11,7 @@ export type CoingeckoRequest = {
 const FILE_SLUG_MAX_LENGTH = 120;
 const FILE_HASH_LENGTH = 12;
 
-export function sortedQuery(query: CoingeckoRequest["query"]): [string, string][] {
+function sortedQuery(query: CoingeckoRequest["query"]): [string, string][] {
   return Object.entries(query ?? {})
     .filter((entry): entry is [string, string | number | boolean] => entry[1] !== undefined)
     .map(([key, value]): [string, string] => [key, String(value)])

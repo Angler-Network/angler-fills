@@ -3,7 +3,7 @@ import type { MinuteCandle } from "./types";
 
 export const SECONDS_PER_MINUTE = 60;
 
-export type MarketPriceRule = "prev_close" | "own_open" | "nearest";
+type MarketPriceRule = "prev_close" | "own_open" | "nearest";
 
 export type MarketPrice = {
   price: string;

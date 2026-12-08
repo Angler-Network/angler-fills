@@ -12,7 +12,7 @@ const solanaAddress = z.string().refine((value): boolean => isAddress(value), "a
 
 export const searchQuerySchema = z.object({ q: z.string().trim().min(SEARCH_MIN_LENGTH).max(SEARCH_MAX_LENGTH) });
 export const poolsQuerySchema = z.object({ token: solanaAddress });
-export const tokenSideSchema = z.enum(["base", "quote"]);
+const tokenSideSchema = z.enum(["base", "quote"]);
 export type TokenSide = z.infer<typeof tokenSideSchema>;
 
 export const candlesQuerySchema = z.object({
@@ -36,7 +36,7 @@ const tokenView = z.object({
 });
 
 /** What the pools and search routes send: the `Pool` of lib/coingecko/pool.ts as JSON (undefined fields are left out). */
-export const poolViewSchema = z.object({
+const poolViewSchema = z.object({
   address: z.string(),
   name: z.string(),
   dex: z.object({ id: z.string(), name: z.string() }).optional(),

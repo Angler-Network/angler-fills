@@ -16,7 +16,7 @@ export const WALLET = sampleAddress(1);
 export const NOW = new Date("2026-12-08T12:30:00Z");
 
 export const TOKEN = sampleAddress(2);
-export const TOKEN_2 = sampleAddress(3);
+const TOKEN_2 = sampleAddress(3);
 export const POOLS = {
   // base token, quote token, USD price of each, current liquidity. P3 has no candles at all.
   orca: { address: sampleAddress(10), base: TOKEN, quote: REPORT_USDC, prices: [2, 1], reserve: "1000" },
@@ -38,7 +38,7 @@ export const SOL_POOLS = {
 };
 const TOKEN_SYMBOL = TOKEN.slice(0, 4);
 // Angler's answer for the token: one article, ingested half an hour before the swaps.
-export const NEWS_BODY = {
+const NEWS_BODY = {
   items: [
     {
       id: 7,
@@ -52,7 +52,7 @@ export const NEWS_BODY = {
     },
   ],
 };
-export const FEES: Record<string, number> = { [sampleSignature(1)]: 5000, [sampleSignature(3)]: 10_000 };
+const FEES: Record<string, number> = { [sampleSignature(1)]: 5000, [sampleSignature(3)]: 10_000 };
 
 const trade = (id: string, tx: number, pool: keyof typeof POOLS, side: Partial<TradeBody>): TradeBody => ({
   id,

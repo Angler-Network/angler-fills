@@ -8,7 +8,7 @@ import type { AppConfig } from "@/lib/config";
 import { mapLimit } from "./map-limit";
 import type { Latency } from "./latency-schema";
 
-export type NewsRange = { from: Date; to: Date };
+type NewsRange = { from: Date; to: Date };
 
 /**
  * The window the news is asked for. Live: the report's window. Demo: the window the news was recorded for, because the

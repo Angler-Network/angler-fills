@@ -28,7 +28,7 @@ export function buildQuoteUrl(baseUrl: string, request: QuoteRequest): URL {
  * simulated by Jupiter, and the priority fee is bounded: a transaction with no compute budget is one a wallet cannot
  * predict.
  */
-export function buildSwapBody(quote: JupiterQuote, userPublicKey: string, priorityFee: SwapSettings["priorityFee"]) {
+function buildSwapBody(quote: JupiterQuote, userPublicKey: string, priorityFee: SwapSettings["priorityFee"]) {
   if (quote.platformFee != null) throw new JupiterError("A quote with a platform fee is not accepted.", 400);
   return {
     quoteResponse: quote,

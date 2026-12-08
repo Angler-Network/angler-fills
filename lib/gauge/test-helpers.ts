@@ -13,16 +13,11 @@ export const PARAMS: GaugeParams = {
 };
 
 /** Unix seconds of the 2026-12-01 00:00 UTC plus `minutes`. */
-export const T0 = Date.UTC(2026, 11, 1) / 1000;
+const T0 = Date.UTC(2026, 11, 1) / 1000;
 export const at = (minutes: number): number => T0 + minutes * 60;
 
 export function candle(minutes: number, open: string): OpenCandle {
   return { timestamp: at(minutes), open };
-}
-
-/** One candle a minute from minute 0 to `prices.length - 1`. */
-export function minuteCandles(prices: readonly string[]): OpenCandle[] {
-  return prices.map((price, minute) => candle(minute, price));
 }
 
 export function sampleItem(overrides: Partial<SampleItem> = {}): SampleItem {

@@ -22,7 +22,7 @@ const included = z
 
 const relation = z.object({ data: z.object({ id: z.string() }) });
 
-export const poolItem = z.object({
+const poolItem = z.object({
   id: z.string(),
   type: z.literal("pool"),
   attributes: z.object({
@@ -81,7 +81,7 @@ function resolveToken(id: string, items: Included, ctx: z.RefinementCtx): PoolTo
   };
 }
 
-export function toPool(item: PoolItem, items: Included, ctx: z.RefinementCtx): Pool {
+function toPool(item: PoolItem, items: Included, ctx: z.RefinementCtx): Pool {
   const a = item.attributes;
   const dexId = item.relationships.dex?.data.id;
   const dexItem = items.find((entry) => entry.id === dexId && entry.type === "dex");

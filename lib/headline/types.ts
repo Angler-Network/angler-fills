@@ -102,7 +102,7 @@ export type PricePoint = {
   price: string;
 };
 
-export type TradeStatus = "taken" | "blocked_by_cost";
+type TradeStatus = "taken" | "blocked_by_cost";
 
 export type PricedTrade = {
   status: TradeStatus;
@@ -121,9 +121,9 @@ export type PricedTrade = {
   netReturn: string;
 };
 
-export type MissingPoint = "entry" | "exit";
+type MissingPoint = "entry" | "exit";
 
-export type NoPriceTrade = {
+type NoPriceTrade = {
   status: "no_price";
   newsId: string;
   ingestedAt: number;
@@ -133,7 +133,7 @@ export type NoPriceTrade = {
   entry: PricePoint | null;
 };
 
-export type SkippedLateTrade = {
+type SkippedLateTrade = {
   status: "skipped_late";
   newsId: string;
   ingestedAt: number;

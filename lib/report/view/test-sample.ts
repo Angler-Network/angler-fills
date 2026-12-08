@@ -6,7 +6,7 @@ import { minuteStart } from "../market-price";
 import type { WalletReport } from "../ingest/report-schema";
 import { sampleLatency } from "./latency-sample";
 
-export const SAMPLE_WALLET = "9xQeWvG816bUx9EPjHmaT23yvVM2ZWbrrpZb9PusVFin";
+const SAMPLE_WALLET = "9xQeWvG816bUx9EPjHmaT23yvVM2ZWbrrpZb9PusVFin";
 const DAY = 86_400;
 const NOON = Date.UTC(2026, 11, 8, 12, 0, 30) / 1000;
 

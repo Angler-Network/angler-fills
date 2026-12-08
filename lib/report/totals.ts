@@ -3,7 +3,7 @@ import { Money, parseDecimal, ratioToBps, toDecimalString } from "../money";
 import type { PricedSwap, SwapCost } from "./swap-cost";
 import type { Swap } from "./types";
 
-export type CostTotals = {
+type CostTotals = {
   swaps: number;
   valueIn: string;
   priceCost: string;
@@ -13,7 +13,7 @@ export type CostTotals = {
   costBps: string;
 };
 
-export type KeyedTotals = CostTotals & { key: string };
+type KeyedTotals = CostTotals & { key: string };
 
 export type ReportTotals = {
   overall: CostTotals;
@@ -41,7 +41,7 @@ export function tokenOf(swap: Swap, quoteAssets: ReadonlySet<string>): string {
   return boughtIsQuote && !soldIsQuote ? swap.sold.address : swap.bought.address;
 }
 
-export function utcDay(timestamp: number): string {
+function utcDay(timestamp: number): string {
   return new Date(timestamp * 1000).toISOString().slice(0, 10);
 }
 

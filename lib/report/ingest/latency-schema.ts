@@ -106,7 +106,7 @@ export const latencySchema = z.discriminatedUnion("status", [
 ]);
 
 export type Latency = z.infer<typeof latencySchema>;
-export type ReadyLatency = Extract<Latency, { status: "ready" }>;
+type ReadyLatency = Extract<Latency, { status: "ready" }>;
 export type LatencyEntry = ReadyLatency["swaps"][number];
 export type LatencyTotals = ReadyLatency["totals"];
 export type LatencyToken = z.infer<typeof tradedToken>;

@@ -27,7 +27,7 @@ const settingsSchema = z.object({
 });
 
 /** Why the news could not be read. The same three causes as the report's latency section. */
-export const NEWS_UNAVAILABLE_REASONS = ["no_angler_key", "no_news_recording", "news_failed"] as const;
+const NEWS_UNAVAILABLE_REASONS = ["no_angler_key", "no_news_recording", "news_failed"] as const;
 
 const newestFields = {
   asOf,

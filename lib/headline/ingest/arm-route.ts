@@ -6,7 +6,7 @@ import { invalidRule } from "./backtest-failure";
 import { toArmFailure, wrongMode } from "./arm-failure";
 import { getConfig } from "@/lib/config";
 
-export const NO_STORE = { "cache-control": "no-store" };
+const NO_STORE = { "cache-control": "no-store" };
 
 type Read = (query: ArmQuery) => Promise<ArmAnswer>;
 

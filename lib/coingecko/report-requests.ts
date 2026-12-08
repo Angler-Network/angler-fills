@@ -14,7 +14,7 @@ const MAX_WALLET_WINDOW_DAYS = 30;
 /** One day under the endpoint maximum avoids a boundary error. */
 export const WALLET_WINDOW_DAYS = MAX_WALLET_WINDOW_DAYS - 1;
 /** Documented range 1 to 300. */
-export const WALLET_TRADES_PER_PAGE = 100;
+const WALLET_TRADES_PER_PAGE = 100;
 
 export type WalletWindow = { from: string; to: string };
 

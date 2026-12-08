@@ -46,7 +46,7 @@ export function withinLookback(item: NewsItem, swapTimestamp: number, maxHours: 
 }
 
 /** Angler's own lag: from the publisher's time to the time Angler read the item, in seconds. */
-export function ingestLagSeconds(item: NewsItem): string {
+function ingestLagSeconds(item: NewsItem): string {
   return toDecimalString(
     parseDecimal(String(Date.parse(item.ingestedAt) - Date.parse(item.publishedAt))).div(MS_PER_SECOND),
   );

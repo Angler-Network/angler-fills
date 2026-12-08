@@ -1,7 +1,7 @@
 // Input types of the report math. They do not depend on Coingecko schemas: a mapper converts responses to them.
 // Every amount and price is a decimal string. Amounts are in token units (decimals applied), not base units.
 
-export type TokenAmount = {
+type TokenAmount = {
   address: string;
   amount: string;
 };
