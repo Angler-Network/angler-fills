@@ -4,10 +4,14 @@ This document tells the person who hosts Angler Fills what the app needs. The ap
 
 ## Run the image
 
+The workflow `.github/workflows/image.yml` builds the image on GitHub-hosted runners on every push to `main`. It pushes the image to GitHub Container Registry with two tags: `main` (the newest build) and `sha-<short commit>` (one per commit, for a rollback). Every commit on `main` gets its image: runs queue and are never cancelled. GitHub creates the package as private on the first push; it is made public once in the package settings (Change visibility), and from then on the host pulls it without a login. Do not build the image on the host.
+
 ```
-docker build -t angler-fills .
-docker run --rm -p 3000:3000 angler-fills
+docker pull ghcr.io/angler-network/angler-fills:main
+docker run --rm -p 3000:3000 ghcr.io/angler-network/angler-fills:main
 ```
+
+To pin a release, use `sha-<short commit>` instead of `main`.
 
 - The image uses Node 24 and pnpm from corepack. It runs the Next.js standalone server as the non-root user `app` (uid 1001).
 - The server listens on port **3000** (`PORT`) on all interfaces. The start command sets `HOSTNAME=0.0.0.0` itself, so a platform that sets `HOSTNAME` to the container name does not change the bind address. (Tested with `-e HOSTNAME=<name>`.)
@@ -60,7 +64,7 @@ Notes:
 
 Demo mode needs no key. It is on when `COINGECKO_API_KEY` is empty or `DEMO_MODE=true`. The server then reads `fixtures/` and calls no Coingecko endpoint. The swap button is disabled.
 
-Demo mode works only when `fixtures/` holds recorded data. Until the fixtures are committed to the repository, the report in demo mode answers with `no_demo_data` and the page says that the demo has no recorded wallet. Record them first (next section), commit them, then build the image.
+Demo mode works only when `fixtures/` holds recorded data. Until the fixtures are committed to the repository, the report in demo mode answers with `no_demo_data` and the page says that the demo has no recorded wallet. Record them first (next section) and commit them. The next push to `main` builds an image that holds them.
 
 ## Record the fixtures
 
@@ -76,7 +80,7 @@ pnpm fixtures:record
 - The recorder picks the demo wallet, the pools and the tokens from live Coingecko data. It writes to `fixtures.recording/` first. It replaces `fixtures/coingecko`, `fixtures/solana` and `fixtures/manifest.json` only when the whole run succeeds.
 - It also calls `SOLANA_RPC_URL` to record the swap transactions.
 - Commit `fixtures/`. Do not commit `fixtures.recording/` (Git and Docker both ignore it).
-- Build the image again after you record. The image holds the fixtures as they were at build time.
+- The image holds the fixtures as they were at build time. Merge the recorded fixtures to `main` to get an image that holds them.
 
 ## Memory and CPU
 
