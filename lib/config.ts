@@ -84,6 +84,7 @@ export const envSchema = z
     JUPITER_API_KEY: optionalSecret,
     ANGLER_API_BASE_URL: httpsUrl,
     ANGLER_API_KEY: optionalSecret,
+    APP_COMMIT: optionalSecret,
     SWAP_QUOTE_MAX_AGE_SECONDS: z.coerce.number().int().positive(),
     UPSTREAM_TIMEOUT_MS: z.coerce.number().int().positive(),
     NETWORK_FEE_ESTIMATE_LAMPORTS: z.coerce.number().int().nonnegative(),
@@ -152,6 +153,8 @@ export type AppConfig = {
   jupiterApiKey: string | undefined;
   /** A loaded quote cannot be signed after this age. */
   swapQuoteMaxAgeSeconds: number;
+  /** The git commit the image was built from (set by the image build), shown by /api/health. */
+  appCommit: string | undefined;
   angler: {
     baseUrl: string;
     /** Server only. Without it the news client has no live data: demo mode reads fixtures instead. */
@@ -250,6 +253,7 @@ export function parseConfig(env: Record<string, string | undefined>): AppConfig 
     solMint: e.SOL_MINT,
     jupiterApiBaseUrl: e.JUPITER_API_BASE_URL,
     jupiterApiKey: e.JUPITER_API_KEY,
+    appCommit: e.APP_COMMIT,
     angler: { baseUrl: e.ANGLER_API_BASE_URL, apiKey: e.ANGLER_API_KEY },
     swapQuoteMaxAgeSeconds: e.SWAP_QUOTE_MAX_AGE_SECONDS,
     upstreamTimeoutMs: e.UPSTREAM_TIMEOUT_MS,
