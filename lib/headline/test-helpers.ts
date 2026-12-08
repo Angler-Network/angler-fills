@@ -1,6 +1,8 @@
+import { expect } from "vitest";
+import { Money, parseDecimal, toDecimalString } from "@/lib/money";
 import { candle, MINUTE } from "@/lib/report/test-helpers";
 import type { MinuteCandle } from "@/lib/report/types";
-import type { BacktestInput, NewsInput, Rule } from "./types";
+import type { BacktestInput, NewsInput, Rule, TradeResult } from "./types";
 
 export { MINUTE };
 
@@ -40,4 +42,33 @@ export function input(overrides: Partial<BacktestInput> = {}): BacktestInput {
     maxGapMinutes: 5,
     ...overrides,
   };
+}
+
+/** The impact of a swap worked out from the pool sides, not from the closed form the engine uses: out = R x S / (R + S). */
+export function impactUsdFromReserves(sizeUsd: string, liquidityUsd: string): string {
+  const side = parseDecimal(liquidityUsd).div(2);
+  const size = parseDecimal(sizeUsd);
+  return toDecimalString(size.minus(side.times(size).div(side.plus(size))));
+}
+
+/** Realised cost of a trade in `POOL` whose exit sells `exitSizeUsd`: both impacts and two network fees of 0.001. */
+export function realisedUsd(exitSizeUsd: string): string {
+  const entry = parseDecimal(impactUsdFromReserves(RULE.sizeUsd, POOL.liquidityUsd));
+  const exit = parseDecimal(impactUsdFromReserves(exitSizeUsd, POOL.liquidityUsd));
+  return toDecimalString(entry.plus(exit).plus(new Money("0.002")));
+}
+
+const TOLERANCE = new Money("1e-40");
+
+/** Two routes to the same quotient round in the 60th digit; money figures are compared to 40 places. */
+export function closeTo(actual: string, expected: string): boolean {
+  return parseDecimal(actual).minus(parseDecimal(expected)).abs().lt(TOLERANCE);
+}
+
+export const at = (minute: number, seconds = 0) => MINUTE + minute * 60 + seconds;
+
+export function only<T extends TradeResult["status"]>(trades: TradeResult[], status: T): TradeResult & { status: T } {
+  const found = trades.filter((trade) => trade.status === status);
+  expect(found).toHaveLength(1);
+  return found[0] as TradeResult & { status: T };
 }

@@ -1,15 +1,19 @@
 import { describe, expect, it } from "vitest";
+import { Money } from "@/lib/money";
 import { runBacktest } from "./backtest";
-import { COST_TOTAL_BPS, COST_TOTAL_USD, input, MINUTE, minuteCandles, news, RULE } from "./test-helpers";
-import type { PricedTrade, TradeResult } from "./types";
-
-const at = (minute: number, seconds = 0) => MINUTE + minute * 60 + seconds;
-
-function only<T extends TradeResult["status"]>(trades: TradeResult[], status: T): TradeResult & { status: T } {
-  const found = trades.filter((trade) => trade.status === status);
-  expect(found).toHaveLength(1);
-  return found[0] as TradeResult & { status: T };
-}
+import {
+  at,
+  closeTo,
+  COST_TOTAL_BPS,
+  COST_TOTAL_USD,
+  input,
+  minuteCandles,
+  news,
+  only,
+  realisedUsd,
+  RULE,
+} from "./test-helpers";
+import type { PricedTrade } from "./types";
 
 describe("runBacktest entry and exit", () => {
   const candles = minuteCandles(60, { 1: "1", 2: "1.5", 11: "1.01", 12: "2" });
@@ -28,17 +32,18 @@ describe("runBacktest entry and exit", () => {
     expect(trade.exit).toEqual({ candleTime: at(12), price: "2" });
   });
 
-  it("shows exact gross, cost and net figures of the trade", () => {
+  it("shows exact gross, estimated and realised cost, and net figures of the trade", () => {
     const trade = only(runBacktest(input({ candles, news: [news("a", at(1))] })).trades, "taken");
-    expect(trade).toMatchObject({
-      newsId: "a",
-      ingestedAt: at(1),
-      grossReturn: "0.01",
-      grossUsd: "10",
-      netUsd: "7.998",
-      netReturn: "0.007998",
+    expect(trade).toMatchObject({ newsId: "a", ingestedAt: at(1), grossReturn: "0.01", grossUsd: "10" });
+    expect(trade.estimate).toMatchObject({
+      totalUsd: COST_TOTAL_USD,
+      estimatedCostBps: COST_TOTAL_BPS,
+      liquidityAsOf: "today",
     });
-    expect(trade.cost).toMatchObject({ totalUsd: COST_TOTAL_USD, totalBps: COST_TOTAL_BPS, liquidityAsOf: "today" });
+    expect(trade.realisedCost.exit.sizeUsd).toBe("1010");
+    expect(closeTo(trade.realisedCost.totalUsd, realisedUsd("1010"))).toBe(true);
+    expect(closeTo(trade.netUsd, new Money(10).minus(realisedUsd("1010")).toFixed())).toBe(true);
+    expect(closeTo(trade.netReturn, new Money(trade.netUsd).div(1000).toFixed())).toBe(true);
   });
 
   it("uses ingestedAt and not any publication time", () => {
@@ -106,7 +111,7 @@ describe("runBacktest skips and limits", () => {
     const rule = { ...RULE, maxCostBps: "20.01" };
     const result = runBacktest(input({ rule, news: [news("a", at(1))] }));
     const blocked = only(result.trades, "blocked_by_cost") as PricedTrade;
-    expect(blocked.cost.totalBps).toBe(COST_TOTAL_BPS);
+    expect(blocked.estimate.estimatedCostBps).toBe(COST_TOTAL_BPS);
     expect(result.totals).toMatchObject({ taken: 0, blockedByCost: 1, netPnlUsd: "0", hitRate: null });
   });
 
@@ -129,10 +134,20 @@ describe("runBacktest totals", () => {
   it("sums taken trades in exact decimals and takes the hit rate from the net return", () => {
     const candles = minuteCandles(60, { 1: "1", 11: "1.01", 21: "0.909" });
     const result = runBacktest(input({ candles, news: [news("a", at(1)), news("b", at(11)), news("c", at(40))] }));
-    // a: 1 to 1.01, gross +10, net 7.998. b: 1.01 to 0.909, gross -100, net -102.002. c: 1 to 1, gross 0, net -2.002.
     expect(result.trades.map((trade) => trade.status)).toEqual(["taken", "taken", "taken"]);
-    expect(result.totals).toEqual({
+    const [a, b, c] = result.trades as PricedTrade[];
+    // a: 1 to 1.01, gross +10. b: 1.01 to 0.909, gross -100, exit sells 900. c: 1 to 1, gross 0, exit sells 1000.
+    expect([a?.grossUsd, b?.grossUsd, c?.grossUsd]).toEqual(["10", "-100", "0"]);
+    expect(b?.realisedCost.exit.sizeUsd).toBe("900");
+    expect(c?.realisedCost.totalUsd).toBe(COST_TOTAL_USD);
+    expect(c?.netUsd).toBe("-2.002");
+    const cost = [realisedUsd("1010"), realisedUsd("900"), COST_TOTAL_USD].reduce(
+      (sum, usd) => sum.plus(usd),
+      new Money(0),
+    );
+    expect(result.totals).toMatchObject({
       newsItems: 3,
+      duplicateNews: 0,
       belowImportance: 0,
       taken: 3,
       blockedByCost: 0,
@@ -140,13 +155,52 @@ describe("runBacktest totals", () => {
       skippedLate: 0,
       skippedOverlap: 0,
       grossPnlUsd: "-90",
-      costUsd: "6.006",
-      netPnlUsd: "-96.006",
-      hitRate: "0.333333333333333333333333333333333333333333333333333333333333",
     });
+    expect(closeTo(result.totals.costUsd, cost.toFixed())).toBe(true);
+    expect(closeTo(result.totals.netPnlUsd, new Money(-90).minus(cost).toFixed())).toBe(true);
+    expect(closeTo(result.totals.hitRate ?? "", "0.3333333333333333333333333333333333333333333")).toBe(true);
+  });
+
+  it("gives a hit rate of 0.5 for one winner and one loser", () => {
+    const candles = minuteCandles(60, { 1: "1", 11: "1.1", 21: "1" });
+    const result = runBacktest(input({ candles, news: [news("a", at(1)), news("b", at(11))] }));
+    expect(result.totals).toMatchObject({ taken: 2, hitRate: "0.5" });
+  });
+
+  it("counts a trade that breaks even before cost as a loss", () => {
+    const result = runBacktest(input({ news: [news("a", at(1))] }));
+    expect(result.totals).toMatchObject({ taken: 1, hitRate: "0", netPnlUsd: "-2.002" });
+  });
+
+  it("leaves the network fee out of the totals without a SOL price", () => {
+    const candles = minuteCandles(60, { 1: "1", 11: "1.01" });
+    const result = runBacktest(
+      input({ candles, news: [news("a", at(1))], cost: { networkFeeLamports: 5000, solPriceUsd: null } }),
+    );
+    const trade = only(result.trades, "taken");
+    expect(trade.estimate.networkFee).toEqual({ lamports: 5000, usdPerLeg: null, solPriceUsd: null });
+    expect(trade.estimate.totalUsd).toBe("2");
+    expect(closeTo(result.totals.costUsd, new Money(realisedUsd("1010")).minus("0.002").toFixed())).toBe(true);
   });
 
   it("returns empty totals with a null hit rate for no news", () => {
     expect(runBacktest(input()).totals).toMatchObject({ taken: 0, netPnlUsd: "0", costUsd: "0", hitRate: null });
+  });
+});
+
+describe("runBacktest exit size", () => {
+  it("gates on the estimate at entry and reports the realised cost of the exit that sells more", () => {
+    const candles = minuteCandles(60, { 1: "1", 11: "10" });
+    const trade = only(runBacktest(input({ candles, news: [news("a", at(1))] })).trades, "taken");
+    expect(trade.estimate.estimatedCostBps).toBe(COST_TOTAL_BPS);
+    expect(trade.realisedCost.exit.sizeUsd).toBe("10000");
+    expect(new Money(trade.realisedCost.totalBps).gt(RULE.maxCostBps)).toBe(true);
+    expect(closeTo(trade.netUsd, new Money(trade.grossUsd).minus(trade.realisedCost.totalUsd).toFixed())).toBe(true);
+  });
+
+  it("sells less when the price fell", () => {
+    const candles = minuteCandles(60, { 1: "1", 11: "0.5" });
+    const trade = only(runBacktest(input({ candles, news: [news("a", at(1))] })).trades, "taken");
+    expect(trade.realisedCost.exit.sizeUsd).toBe("500");
   });
 });

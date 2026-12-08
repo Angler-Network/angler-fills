@@ -56,20 +56,43 @@ export type NetworkFee = {
   solPriceUsd: string | null;
 };
 
-/** Estimated, not a fill. Every field is an input or a product of the inputs shown. */
-export type TradeCost = {
+/** One swap of the round trip: the impact of `sizeUsd` in the pool. */
+export type LegCost = {
+  sizeUsd: string;
+  /** 2 x size / (liquidity + 2 x size). */
+  impactFraction: string;
+  impactUsd: string;
+};
+
+/**
+ * What the app knows before the trade, and the number the cost limit is checked against: both legs at the rule's size.
+ * Estimated, not a fill. Every field is an input or a product of the inputs shown.
+ */
+export type CostEstimate = {
   sizeUsd: string;
   /** Today's pool liquidity, not the liquidity at the time of the news. */
   poolLiquidityUsd: string;
   liquidityAsOf: "today";
-  /** 2 x size / (liquidity + 2 x size) of one leg. */
-  impactFraction: string;
-  impactUsdPerLeg: string;
   networkFee: NetworkFee;
-  legs: number;
+  entry: LegCost;
+  exit: LegCost;
+  /** Both impacts and both network fees. */
   totalUsd: string;
-  totalBps: string;
+  /** total / size x 10000. The gate. */
+  estimatedCostBps: string;
   limitBps: string;
+};
+
+/**
+ * The same estimate once the prices are known: the exit sells about size x exit price / entry price, not the size.
+ * `net = gross - totalUsd` holds with this cost.
+ */
+export type RealisedCost = {
+  entry: LegCost;
+  exit: LegCost;
+  totalUsd: string;
+  /** total / the rule's size x 10000. */
+  totalBps: string;
 };
 
 export type PricePoint = {
@@ -91,8 +114,9 @@ export type PricedTrade = {
   /** exit price / entry price - 1. */
   grossReturn: string;
   grossUsd: string;
-  cost: TradeCost;
-  /** gross - cost. A blocked trade shows what it would have made; no total counts it. */
+  estimate: CostEstimate;
+  realisedCost: RealisedCost;
+  /** gross - realised cost. A blocked trade shows what it would have made; no total counts it. */
   netUsd: string;
   netReturn: string;
 };
@@ -130,8 +154,10 @@ export type SkippedOverlapTrade = {
 export type TradeResult = PricedTrade | NoPriceTrade | SkippedLateTrade | SkippedOverlapTrade;
 
 export type Totals = {
-  /** News items given to the engine. */
+  /** Distinct news items given to the engine. */
   newsItems: number;
+  /** Items repeating the id of an earlier item (the earliest ingest time stays). Not listed. */
+  duplicateNews: number;
   /** Items under the rule's minimum importance. They are not listed. */
   belowImportance: number;
   taken: number;
@@ -140,6 +166,7 @@ export type Totals = {
   skippedLate: number;
   skippedOverlap: number;
   grossPnlUsd: string;
+  /** Realised cost of taken trades. */
   costUsd: string;
   /** gross - cost, over taken trades only. */
   netPnlUsd: string;
@@ -151,7 +178,7 @@ export type BacktestResult = {
   rule: Rule;
   pool: Pool;
   maxGapMinutes: number;
-  /** In input order of the matching news, sorted by ingest time. */
+  /** One entry per matching news item, by ingest time, then id. */
   trades: TradeResult[];
   totals: Totals;
 };

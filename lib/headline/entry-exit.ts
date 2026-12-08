@@ -1,17 +1,38 @@
-import { parseDecimal } from "@/lib/money";
+import { parseDecimal, toDecimalString } from "@/lib/money";
 import { SECONDS_PER_MINUTE } from "@/lib/report/market-price";
 import type { MinuteCandle } from "@/lib/report/types";
 import type { PricePoint } from "./types";
 
-/** Candles with a price above zero, oldest first, one per minute. A candle without a price counts as missing. */
-export function usableCandles(candles: readonly MinuteCandle[]): MinuteCandle[] {
-  const byTime = new Map<number, MinuteCandle>();
-  for (const candle of candles) {
-    if (!byTime.has(candle.timestamp) && parseDecimal(candle.open).gt(0)) {
-      byTime.set(candle.timestamp, candle);
-    }
+/** Only the open prices a trade, so the other fields of a duplicated minute cannot make the result depend on the order. */
+export type OpenCandle = Pick<MinuteCandle, "timestamp" | "open">;
+
+function openPrice(candle: MinuteCandle) {
+  try {
+    const price = parseDecimal(candle.open);
+    return price.gt(0) ? price : null;
+  } catch {
+    return null;
   }
-  return [...byTime.values()].sort((a, b) => a.timestamp - b.timestamp);
+}
+
+/**
+ * Candles with an open above zero, oldest first, one per minute, the same whatever the input order. A candle whose open
+ * is not a decimal or not above zero is missing. A minute seen twice counts once when the opens are equal and is
+ * missing when they differ: the engine cannot tell which one is right. The open is kept in plain notation.
+ */
+export function usableCandles(candles: readonly MinuteCandle[]): OpenCandle[] {
+  const byTime = new Map<number, OpenCandle | null>();
+  for (const candle of candles) {
+    const price = openPrice(candle);
+    if (price === null) continue;
+    const normalised = { timestamp: candle.timestamp, open: toDecimalString(price) };
+    const seen = byTime.get(candle.timestamp);
+    if (seen === undefined) byTime.set(candle.timestamp, normalised);
+    else if (seen !== null && seen.open !== normalised.open) byTime.set(candle.timestamp, null);
+  }
+  return [...byTime.values()]
+    .filter((candle): candle is OpenCandle => candle !== null)
+    .sort((a, b) => a.timestamp - b.timestamp);
 }
 
 /**
@@ -19,7 +40,7 @@ export function usableCandles(candles: readonly MinuteCandle[]): MinuteCandle[] 
  * `sorted` comes from `usableCandles`. A candle that opens at exactly `time` is the candle: one second later, the next.
  */
 export function firstCandleOpeningAtOrAfter(
-  sorted: readonly MinuteCandle[],
+  sorted: readonly OpenCandle[],
   time: number,
   maxGapMinutes: number,
 ): PricePoint | null {
@@ -27,7 +48,7 @@ export function firstCandleOpeningAtOrAfter(
   let high = sorted.length;
   while (low < high) {
     const middle = (low + high) >> 1;
-    if ((sorted[middle] as MinuteCandle).timestamp < time) low = middle + 1;
+    if ((sorted[middle] as OpenCandle).timestamp < time) low = middle + 1;
     else high = middle;
   }
   const candle = sorted[low];

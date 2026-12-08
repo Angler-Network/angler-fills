@@ -24,19 +24,59 @@ describe("firstCandleOpeningAtOrAfter", () => {
     expect(firstCandleOpeningAtOrAfter(sparse, MINUTE + 1, 4)).toBeNull();
   });
 
+  it("takes only the exact open with a gap of 0", () => {
+    expect(firstCandleOpeningAtOrAfter(sorted, MINUTE + 60, 0)?.candleTime).toBe(MINUTE + 60);
+    expect(firstCandleOpeningAtOrAfter(sorted, MINUTE + 61, 0)).toBeNull();
+  });
+
   it("finds nothing after the last candle or in an empty series", () => {
     expect(firstCandleOpeningAtOrAfter(sorted, MINUTE + 10 * 60, 5)).toBeNull();
     expect(firstCandleOpeningAtOrAfter([], MINUTE, 5)).toBeNull();
   });
 });
 
+describe("usableCandles duplicates and bad opens", () => {
+  const a = candle(MINUTE, "1", "1");
+  const b = candle(MINUTE, "2", "2");
+  const other = candle(MINUTE + 60, "3", "3");
+
+  it("counts identical duplicates once, whatever the order or the notation", () => {
+    const same = candle(MINUTE, "1.0", "1.0");
+    expect(usableCandles([a, same, other])).toEqual(usableCandles([other, same, a]));
+    expect(usableCandles([a, same, other]).map((item) => [item.timestamp, item.open])).toEqual([
+      [MINUTE, "1"],
+      [MINUTE + 60, "3"],
+    ]);
+  });
+
+  it("makes a minute with conflicting duplicates missing, in any order and with a third copy", () => {
+    for (const order of [
+      [a, b],
+      [b, a],
+      [a, b, a],
+      [a, a, b],
+    ]) {
+      expect(usableCandles([...order, other]).map((item) => item.timestamp)).toEqual([MINUTE + 60]);
+    }
+  });
+
+  it("makes a candle whose open is not a decimal missing instead of throwing", () => {
+    for (const open of ["abc", "", "NaN", "Infinity", "0x10", "-1", "0"]) {
+      expect(usableCandles([candle(MINUTE, open, "1"), other]).map((item) => item.timestamp)).toEqual([MINUTE + 60]);
+    }
+  });
+
+  it("lets a valid candle stand when its duplicate has a bad open", () => {
+    expect(usableCandles([candle(MINUTE, "abc", "1"), a]).map((item) => item.open)).toEqual(["1"]);
+  });
+});
+
 describe("usableCandles", () => {
-  it("drops candles without a price above zero, keeps the first of a duplicated minute and sorts", () => {
+  it("drops candles without a price above zero and sorts", () => {
     const result = usableCandles([
       candle(MINUTE + 120, "3", "3"),
       candle(MINUTE, "0", "0"),
       candle(MINUTE + 60, "2", "2"),
-      candle(MINUTE + 60, "9", "9"),
     ]);
     expect(result.map((item) => [item.timestamp, item.open])).toEqual([
       [MINUTE + 60, "2"],
