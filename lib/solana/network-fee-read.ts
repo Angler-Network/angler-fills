@@ -7,6 +7,12 @@ export type TokenChange = { owner: string; mint: string; units: bigint; decimals
  * time on every try: the fee exists, this app could not read it, and a later report may.
  */
 export type NetworkFeeRead =
-  | { status: "read"; lamports: string; tokenChanges: TokenChange[] }
+  | {
+      status: "read";
+      lamports: string;
+      tokenChanges: TokenChange[];
+      /** Epoch ms the RPC answered. Kept with a fee that is served from the fee cache, so it can be older than the report. Absent for a fixture. */
+      readAt?: number;
+    }
   | { status: "not_read" }
   | { status: "rpc_limited" };

@@ -139,6 +139,8 @@ const source = z.object({
 
 export const walletReportSchema = z.object({
   wallet: z.string(),
+  /** The Coingecko network id the report was read for: the pool pages of the rows are on it. */
+  network: z.string(),
   mode: z.enum(["live", "demo"]),
   /** UTC minutes, `YYYY-MM-DDTHH:MM`, as sent to Coingecko. */
   window: z.object({ from: z.string(), to: z.string() }),

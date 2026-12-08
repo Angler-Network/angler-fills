@@ -3,6 +3,7 @@ import { collectReadTime } from "@/lib/coingecko/read-time";
 import { reportWalletTradesRequest, type WalletWindow } from "@/lib/coingecko/report-requests";
 import { walletTradesSchema } from "@/lib/coingecko/wallet-trades";
 import { type AppConfig, getConfig } from "@/lib/config";
+import type { NetworkFeeRead } from "@/lib/solana/network-fee-read";
 import { readNetworkFee } from "@/lib/solana/transaction-fee";
 import { computeSwapCost } from "../swap-cost";
 import { computeTotals } from "../totals";
@@ -66,16 +67,22 @@ export async function buildWalletReport(
   now: Date = new Date(),
 ): Promise<WalletReport> {
   const window = await reportWindow(config, now);
-  const { value: report, upstreamReadAt } = await collectReadTime(() => readReport(address, window, config));
-  const provenance = await reportProvenance(config, now, upstreamReadAt);
-  return { ...report, dataAsOf: provenance.coingecko.readAt, provenance };
+  const { value, upstreamReadAt } = await collectReadTime(() => readReport(address, window, config));
+  const provenance = await reportProvenance(config, now, { coingecko: upstreamReadAt, solana: value.feesReadAt });
+  return { ...value.report, dataAsOf: provenance.coingecko.readAt, provenance };
+}
+
+/** The time of the oldest fee read the report used: a fee can come from the fee cache, read long before the report. */
+function oldestFeeRead(fees: readonly NetworkFeeRead[]): Date | null {
+  const times = fees.flatMap((fee) => (fee.status === "read" && fee.readAt !== undefined ? [fee.readAt] : []));
+  return times.length === 0 ? null : new Date(Math.min(...times));
 }
 
 async function readReport(
   address: string,
   window: WalletWindow,
   config: AppConfig,
-): Promise<Omit<WalletReport, "dataAsOf" | "provenance">> {
+): Promise<{ report: Omit<WalletReport, "dataAsOf" | "provenance">; feesReadAt: Date | null }> {
   const cache: ReadCache = new Map();
   const read = await readWalletTrades(
     (cursor) =>
@@ -124,8 +131,9 @@ async function readReport(
     costParams,
   );
 
-  return {
+  const report = {
     wallet: address,
+    network: config.coingecko.network,
     mode: config.demoMode ? "demo" : "live",
     window,
     counts: { tradesRead: read.tradesRead, swaps: swaps.length, truncated: read.truncated },
@@ -137,5 +145,6 @@ async function readReport(
     tokenSymbols: tokenSymbols(market),
     latency: await buildLatency(rows, config, cache, window),
     sources: reportSources(config, usedSolPools(market)),
-  };
+  } satisfies Omit<WalletReport, "dataAsOf" | "provenance">;
+  return { report, feesReadAt: oldestFeeRead(fees) };
 }

@@ -90,6 +90,7 @@ export function sampleReport(): WalletReport {
   ];
   return {
     wallet: SAMPLE_WALLET,
+    network: "solana",
     mode: "demo",
     window: { from: "2026-11-09T12:00", to: "2026-12-08T12:00" },
     dataAsOf: "2026-12-08T12:00:00.000Z",

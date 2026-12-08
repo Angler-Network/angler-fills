@@ -4,6 +4,7 @@ import { recordedAtText, recordedWallet } from "./support/recorded";
 import { savePageScreenshot } from "./support/screenshot";
 
 const TOLERANCE = new Dec("1e-12");
+const UNREAD_REASON = "rate_limited";
 
 test("the report opens the demo wallet with its swaps, its totals and its latency tax", async ({ page }) => {
   const wallet = recordedWallet();
@@ -118,4 +119,32 @@ test("each group of figures of the report names its source and when it was read,
 
   const latency = page.getByRole("region", { name: "Latency tax" });
   await expect(latency.getByText(`News: Angler news /v1/news · ${recorded}`)).toBeVisible();
+});
+
+test("a report with fees the RPC did not serve and news that was not read says so on its source lines", async ({
+  page,
+}) => {
+  await page.route("**/api/report/**", async (route) => {
+    const response = await route.fetch();
+    const body = await response.json();
+    body.totals.transactionsNetworkFeeRpcLimited = 2;
+    body.totals.swapsNetworkFeeRpcLimited = 2;
+    body.latency.news.unreadCoins = [{ symbol: "JUP", reason: UNREAD_REASON }];
+    await route.fulfill({ response, json: body });
+  });
+  await page.goto(`/report/${recordedWallet().address}`);
+
+  await expect(
+    page
+      .getByRole("region", { name: "What your swaps cost" })
+      .getByText(/^Network fees: .*2 transactions not read \(RPC limited\)$/),
+  ).toBeVisible();
+  await expect(
+    page
+      .getByRole("region", { name: "Swaps, most expensive first" })
+      .getByText(/^Network fee: .*2 transactions not read \(RPC limited\)$/),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("region", { name: "Latency tax" }).getByText(/^News: .*news of 1 coin not read: JUP$/),
+  ).toBeVisible();
 });

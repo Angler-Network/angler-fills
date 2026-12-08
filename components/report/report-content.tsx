@@ -43,8 +43,14 @@ export function ReportContent({ report }: ReportContentProps) {
         <TotalsBars title="Cost by venue" groups={report.totals.byVenue} provenance={report.provenance.coingecko} />
         <TotalsBars title="Cost by day (UTC)" groups={report.totals.byDay} provenance={report.provenance.coingecko} />
       </div>
-      <SwapTable rows={rows} mostExpensive={mostExpensiveRow(rows)} provenance={report.provenance} />
-      <LatencySection latency={report.latency} provenance={report.provenance} />
+      <SwapTable
+        rows={rows}
+        mostExpensive={mostExpensiveRow(rows)}
+        provenance={report.provenance}
+        network={report.network}
+        transactionsRpcLimited={report.totals.transactionsNetworkFeeRpcLimited}
+      />
+      <LatencySection latency={report.latency} network={report.network} provenance={report.provenance} />
       <ReportSources sources={report.sources} />
     </div>
   );

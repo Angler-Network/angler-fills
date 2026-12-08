@@ -119,8 +119,28 @@ describe("GET /api/report/[wallet]", () => {
       const { provenance, dataAsOf } = walletReportSchema.parse((await report(WALLET)).body);
       expect(provenance.coingecko).toMatchObject({ mode: "live", readAt: oldest.toISOString(), cacheSeconds: 60 });
       expect(dataAsOf).toBe(oldest.toISOString());
-      expect(provenance.solana).toMatchObject({ mode: "live", readAt: NOW.toISOString(), cacheSeconds: null });
+      expect(provenance.solana).toMatchObject({ mode: "live", readAt: NOW.toISOString(), cacheSeconds: 86_400 });
       expect(provenance.angler).toMatchObject({ mode: "live", readAt: NOW.toISOString(), cacheSeconds: null });
+    });
+
+    it("says the fees were read when the RPC answered, not when the fee cache served them", async () => {
+      installUpstreams({ [hosts.coingecko]: market, [hosts.angler]: market, [hosts.rpc]: market });
+      const { GET } = await loadRoute("report/[wallet]");
+      const read = async () =>
+        walletReportSchema.parse(
+          (
+            await answerOf(
+              await GET(getRequest(`/api/report/${WALLET}`), { params: Promise.resolve({ wallet: WALLET }) }),
+            )
+          ).body,
+        );
+      await read();
+      // The report cache has expired, the fee cache has not: the fees are served from it.
+      const later = new Date(NOW.getTime() + 5 * 60_000);
+      vi.setSystemTime(later);
+      const { provenance } = await read();
+      expect(provenance.solana).toMatchObject({ readAt: NOW.toISOString(), mode: "live" });
+      expect(provenance.angler.readAt).toBe(later.toISOString());
     });
 
     it.each(failureNames())(

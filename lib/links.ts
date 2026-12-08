@@ -7,11 +7,11 @@ export const PROVIDERS = {
 
 const SOLANA_EXPLORER_TX_BASE_URL = "https://solscan.io/tx";
 
-const POOL_PAGE_BASE_URL = "https://www.geckoterminal.com/solana/pools";
+const POOL_PAGE_BASE_URL = "https://www.geckoterminal.com";
 
-/** The pool's page at GeckoTerminal (Coingecko): its candles, liquidity and trades, the data the swap was priced from. */
-export function poolPageUrl(address: string): string {
-  return `${POOL_PAGE_BASE_URL}/${address}`;
+/** The pool's page at GeckoTerminal (Coingecko): its candles, liquidity and trades, the data the swap was priced from. `network` is the Coingecko network id. */
+export function poolPageUrl(network: string, address: string): string {
+  return `${POOL_PAGE_BASE_URL}/${network}/pools/${address}`;
 }
 
 export function explorerTxUrl(signature: string): string {

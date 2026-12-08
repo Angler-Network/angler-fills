@@ -38,6 +38,7 @@ describe("readNetworkFee", () => {
       status: "read",
       lamports: "5000",
       tokenChanges: [],
+      readAt: expect.any(Number),
     });
     const [url, init] = vi.mocked(fetch).mock.calls[0] ?? [];
     expect(String(url)).toBe(live.solanaRpcUrl);
@@ -89,6 +90,7 @@ describe("readNetworkFee", () => {
       status: "read",
       lamports: "5000",
       tokenChanges: [],
+      readAt: expect.any(Number),
     });
   });
 
@@ -98,6 +100,7 @@ describe("readNetworkFee", () => {
       status: "read",
       lamports: "5000",
       tokenChanges: [],
+      readAt: expect.any(Number),
     });
     expect(fetch).toHaveBeenCalledTimes(3);
   });
@@ -176,6 +179,7 @@ describe("readNetworkFee", () => {
       status: "read",
       lamports: "7000",
       tokenChanges: [],
+      readAt: expect.any(Number),
     });
     expect(fetch).not.toHaveBeenCalled();
   });
@@ -188,11 +192,13 @@ describe("readNetworkFee", () => {
       status: "read",
       lamports: "7000",
       tokenChanges: [],
+      readAt: expect.any(Number),
     });
     await expect(readNetworkFee(signature, live)).resolves.toEqual({
       status: "read",
       lamports: "7000",
       tokenChanges: [],
+      readAt: expect.any(Number),
     });
     expect(fetch).toHaveBeenCalledTimes(4);
   });

@@ -6,21 +6,28 @@ import type { WalletReport } from "./report-schema";
 
 /**
  * Where the three kinds of figure of a report were read and when. Coingecko is read through the Next fetch cache, so its
- * time is when Coingecko sent the oldest answer the report used (`upstreamReadAt`). The Solana RPC and Angler are not
- * cached: they were read while the report was built, which is `now`. In demo mode all three are the recording time.
+ * time is when Coingecko sent the oldest answer the report used. The Solana RPC's fees are kept in the fee cache for
+ * `SOLANA_FEE_CACHE_SECONDS`, so its time is when the oldest fee used was read (`solana`; `now` when none was read).
+ * Angler is not cached: it was read while the report was built, which is `now`. In demo mode all three are the
+ * recording time.
  */
 export async function reportProvenance(
   config: AppConfig,
   now: Date,
-  upstreamReadAt: Date | null,
+  readAt: { coingecko: Date | null; solana: Date | null },
 ): Promise<WalletReport["provenance"]> {
   const onchain = `/onchain/networks/${config.coingecko.network}`;
-  const uncached = async (source: string, endpoint: string): Promise<Provenance> => ({
+  const read = async (
+    source: string,
+    endpoint: string,
+    upstream: Date | null,
+    cacheSeconds: number | null,
+  ): Promise<Provenance> => ({
     source,
     endpoint,
-    readAt: await readTime(config, now),
+    readAt: await readTime(config, now, upstream),
     mode: config.demoMode ? "demo" : "live",
-    cacheSeconds: null,
+    cacheSeconds: config.demoMode ? null : cacheSeconds,
   });
   return {
     coingecko: await coingeckoProvenance(
@@ -30,9 +37,14 @@ export async function reportProvenance(
         endpoint: `${onchain}/wallets/{wallet}/trades, ${onchain}/pools/{pool}/ohlcv/minute, ${onchain}/pools/{pool}`,
       },
       now,
-      upstreamReadAt,
+      readAt.coingecko,
     ),
-    solana: await uncached("RPC getTransaction", "getTransaction: meta.fee"),
-    angler: await uncached("news /v1/news", "/v1/news"),
+    solana: await read(
+      "RPC getTransaction",
+      "getTransaction: meta.fee",
+      readAt.solana,
+      config.solanaRpc.feeCacheSeconds,
+    ),
+    angler: await read("news /v1/news", "/v1/news", null, null),
   };
 }

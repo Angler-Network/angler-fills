@@ -2,6 +2,7 @@ import { formatBps, formatUsd, parseDecimal, USD_PLACES } from "@/lib/money";
 import type { WalletReport } from "@/lib/report/ingest/report-schema";
 import { SourceLine } from "@/components/ui/source-line";
 import { PROVIDERS } from "@/lib/links";
+import { rpcLimitedText } from "@/lib/report/view/source-notes";
 import { costTextClass } from "./cost-tone";
 import { StatTile } from "./stat-tile";
 
@@ -82,7 +83,12 @@ export function ReportSummary({ totals, provenance }: ReportSummaryProps) {
           provenance={provenance.coingecko}
           detail="liquidity is today's value"
         />
-        <SourceLine subject="Network fees" provider={{ name: "Solana" }} provenance={provenance.solana} />
+        <SourceLine
+          subject="Network fees"
+          provider={{ name: "Solana" }}
+          provenance={provenance.solana}
+          detail={rpcLimitedText(totals.transactionsNetworkFeeRpcLimited)}
+        />
         <p className="text-label text-app-faint">
           The figures are computed by this app from the swaps below. Each row shows its own inputs.
         </p>

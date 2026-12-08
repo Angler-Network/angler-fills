@@ -5,10 +5,12 @@ import { shortAddress } from "@/lib/solana/tokens";
 
 type TransactionCellProps = {
   swap: Pick<RowSwap, "txSignature" | "timestamp" | "dex" | "poolAddress">;
+  /** The Coingecko network of the report: the pool link is a page on it. */
+  network: string;
   mostExpensive?: boolean;
 };
 
-export function TransactionCell({ swap, mostExpensive = false }: TransactionCellProps) {
+export function TransactionCell({ swap, network, mostExpensive = false }: TransactionCellProps) {
   return (
     <th scope="row" className="px-3 py-2 text-left font-normal">
       {mostExpensive && <div className="mb-1 text-label text-app-down">Most expensive swap</div>}
@@ -26,7 +28,7 @@ export function TransactionCell({ swap, mostExpensive = false }: TransactionCell
       <div className="text-label text-app-faint" title={swap.poolAddress}>
         {swap.dex} pool{" "}
         <a
-          href={poolPageUrl(swap.poolAddress)}
+          href={poolPageUrl(network, swap.poolAddress)}
           target="_blank"
           rel="noopener noreferrer"
           aria-label={`${swap.dex} pool ${shortAddress(swap.poolAddress)}, open its candles and liquidity at GeckoTerminal (new tab)`}

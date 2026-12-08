@@ -5,6 +5,7 @@ import { SourceLine } from "@/components/ui/source-line";
 import { PROVIDERS } from "@/lib/links";
 import type { ReportRow, WalletReport } from "@/lib/report/ingest/report-schema";
 import { ScrollTable } from "@/components/ui/scroll-table";
+import { rpcLimitedText } from "@/lib/report/view/source-notes";
 import { pageSwapRows, SWAP_PAGE_SIZE } from "@/lib/report/view/paging";
 import { AmountCell } from "./amount-cell";
 import { PricedCells } from "./priced-cells";
@@ -17,6 +18,9 @@ type SwapTableProps = {
   rows: readonly ReportRow[];
   mostExpensive: ReportRow | null;
   provenance: WalletReport["provenance"];
+  network: string;
+  /** Transactions whose fee the RPC did not serve: the fee line says so. */
+  transactionsRpcLimited: number;
 };
 
 const HEADINGS = [
@@ -31,7 +35,7 @@ const HEADINGS = [
 ] as const;
 
 /** Every swap with the inputs of its cost, so a reader can redo the figure from the row. */
-export function SwapTable({ rows, mostExpensive, provenance }: SwapTableProps) {
+export function SwapTable({ rows, mostExpensive, provenance, network, transactionsRpcLimited }: SwapTableProps) {
   const [shown, setShown] = useState(SWAP_PAGE_SIZE);
   const page = pageSwapRows(rows, shown);
   return (
@@ -45,7 +49,12 @@ export function SwapTable({ rows, mostExpensive, provenance }: SwapTableProps) {
           provider={PROVIDERS.coingecko}
           provenance={provenance.coingecko}
         />
-        <SourceLine subject="Network fee" provider={{ name: "Solana" }} provenance={provenance.solana} />
+        <SourceLine
+          subject="Network fee"
+          provider={{ name: "Solana" }}
+          provenance={provenance.solana}
+          detail={rpcLimitedText(transactionsRpcLimited)}
+        />
       </div>
       <ScrollTable label="Swap table, scrolls sideways">
         <table aria-labelledby="swaps-title" className="w-full min-w-[72rem] text-left text-body">
@@ -76,7 +85,7 @@ export function SwapTable({ rows, mostExpensive, provenance }: SwapTableProps) {
                 <tr
                   className={`border-t border-app-hairline align-top ${row === mostExpensive ? "bg-app-selected" : ""}`}
                 >
-                  <TransactionCell swap={row.swap} mostExpensive={row === mostExpensive} />
+                  <TransactionCell swap={row.swap} network={network} mostExpensive={row === mostExpensive} />
                   <AmountCell side={row.swap.sold} scaledUi={row.swap.scaledUi} />
                   <AmountCell side={row.swap.bought} scaledUi={row.swap.scaledUi} />
                   {row.status === "priced" || row.status === "unreliable_market_price" ? (
