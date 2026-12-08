@@ -1,0 +1,243 @@
+{
+  "request": {
+    "path": "/v1/news",
+    "query": {
+      "coin": "STONK",
+      "from": "2026-11-08T12:28:07.240Z",
+      "to": "2026-12-07T12:28:07.240Z",
+      "limit": 200
+    }
+  },
+  "body": {
+    "items": [
+      {
+        "id": 1095978,
+        "source_id": 9201,
+        "title": "​​📉 Market Overview",
+        "url": "https://t.me/cryptoranknews/13466",
+        "importance_score": 12,
+        "coins": [
+          "BTC",
+          "ETH",
+          "STONK"
+        ],
+        "entities": [
+          {
+            "type": "coin",
+            "name": "Bitcoin",
+            "symbol": "BTC",
+            "canonical_id": "BTC",
+            "confidence": 0.9997971653938293
+          },
+          {
+            "type": "coin",
+            "name": "Ethereum",
+            "symbol": "ETH",
+            "canonical_id": "ETH",
+            "confidence": 0.9978880286216736
+          }
+        ],
+        "summary_short": "Bitcoin traded at $60,324, down 0.43%, while Ethereum traded at $1,686, down 0.71%. Most major cryptocurrencies traded lower as renewed concerns over Nvidia stalled the recovery in AI stocks.",
+        "published_at": "2026-12-02T08:27:13Z",
+        "ingested_at": "2026-12-02T08:27:27.024556Z",
+        "late": false
+      },
+      {
+        "id": 744063,
+        "source_id": 9220,
+        "title": "StonkFun, the Solana ecosystem&#39;s Meme token issuance platform, announced that it has generated approximately $39.99 million in revenue, distributed approximately $102 million in rewards to ecosystem token holders, and spent approximately $22.35 million to buy back and burn STONK tokens. An additional $1.57 million worth of STONK was burned through asset trading pairs. To date, approximately 226 million STONK tokens have been burned, representing a significant portion of the total supply… x.com/i/web/status/2…",
+        "url": "https://x.com/wublockchain12/status/2122551524144668681",
+        "importance_score": 25,
+        "coins": [
+          "STONK",
+          "SOL"
+        ],
+        "entities": [
+          {
+            "type": "coin",
+            "name": "STONK",
+            "symbol": "STONK",
+            "confidence": 0.9985548853874207
+          },
+          {
+            "type": "coin",
+            "name": "Solana",
+            "symbol": "SOL",
+            "canonical_id": "SOL",
+            "confidence": 0.9910542368888855
+          }
+        ],
+        "summary_short": "StonkFun says it generated about $39.99 million in revenue, distributed roughly $102 million in rewards, and spent about $22.35 million buying and burning STONK. It reports approximately 226 million STONK burned to date.",
+        "published_at": "2026-11-17T04:44:53.113Z",
+        "ingested_at": "2026-11-17T04:44:54.635104Z",
+        "late": false
+      },
+      {
+        "id": 710556,
+        "source_id": 8489,
+        "title": "[DEX 리포트] 하루 거래량 108억 달러...급등 1위는 '저스트 어 재킷'",
+        "url": "https://www.tokenpost.kr/news/cryptocurrency/438759",
+        "importance_score": 12,
+        "coins": [
+          "PONS",
+          "STONK"
+        ],
+        "entities": [
+          {
+            "type": "coin",
+            "name": "PONS",
+            "symbol": "PONS",
+            "canonical_id": "PONS",
+            "confidence": 0.9952735304832458
+          },
+          {
+            "type": "coin",
+            "name": "STONK",
+            "symbol": "STONK",
+            "confidence": 0.9904576539993286
+          }
+        ],
+        "summary_short": "Daily DEX volume rose 8.2% day-over-day to $10.8 billion on November 14, according to DeFiLlama. BNB Chain meme token Just a Jacket surged 4,215%, while PONS led trending pairs on GeckoTerminal.",
+        "published_at": "2026-11-16T00:04:23Z",
+        "ingested_at": "2026-11-16T00:04:26.494805Z",
+        "late": false
+      },
+      {
+        "id": 574551,
+        "source_id": 8610,
+        "title": "Meme日报，一图了解过去24小时热门Meme（2026.11.10）\n\n过去24小时Meme榜：Solana Top10成交额2966.6万美元，STONK居首；BNB Chain达3293.1万美元，BNCB领跑；Robinhood C",
+        "url": "https://t.me/channelpanews/185475",
+        "importance_score": 10,
+        "coins": [
+          "SOL",
+          "BNB",
+          "STONK"
+        ],
+        "entities": [
+          {
+            "type": "coin",
+            "name": "Solana",
+            "symbol": "SOL",
+            "canonical_id": "SOL",
+            "confidence": 0.9990019202232361
+          },
+          {
+            "type": "coin",
+            "name": "BNB",
+            "symbol": "BNB",
+            "canonical_id": "BNB",
+            "confidence": 0.9972946047782898
+          },
+          {
+            "type": "coin",
+            "name": "STONK",
+            "symbol": "STONK",
+            "confidence": 0.6886315941810608
+          }
+        ],
+        "summary_short": "BNB Chain memecoin trading volume totaled $32.93 million over 24 hours, led by BNCB, while Solana’s top 10 recorded $29.67 million, led by STONK. Robinhood Chain and Base recorded $18.53 million and $992,000, respectively.",
+        "published_at": "2026-11-10T06:33:50Z",
+        "ingested_at": "2026-11-10T06:33:51.407035Z",
+        "late": false
+      },
+      {
+        "id": 539066,
+        "source_id": 8489,
+        "title": "[DEX 리포트] 하루 거래량 49억 달러...급등 1위는 '나바 랩스'",
+        "url": "https://www.tokenpost.kr/news/cryptocurrency/434904",
+        "importance_score": 15,
+        "coins": [
+          "STONK",
+          "SI",
+          "USDT",
+          "ETH",
+          "WBNB"
+        ],
+        "entities": [
+          {
+            "type": "coin",
+            "name": "STONK",
+            "symbol": "STONK",
+            "confidence": 0.9951856732368469
+          },
+          {
+            "type": "coin",
+            "name": "SI",
+            "symbol": "SI",
+            "confidence": 0.9838528633117676
+          },
+          {
+            "type": "coin",
+            "name": "Tether",
+            "symbol": "USDT",
+            "canonical_id": "USDT",
+            "confidence": 0.976324200630188
+          },
+          {
+            "type": "coin",
+            "name": "Ethereum",
+            "symbol": "ETH",
+            "canonical_id": "ETH",
+            "confidence": 0.9702085256576538
+          },
+          {
+            "type": "coin",
+            "name": "WBNB",
+            "symbol": "WBNB",
+            "confidence": 0.9691311120986938
+          }
+        ],
+        "summary_short": "DEX trading volume totaled $4.9 billion on November 7, down 41% from the previous day and 24% from a week earlier, according to DeFiLlama. GeckoTerminal data showed NAVA up 3,528% over 24 hours, while SI/WBNB led its trending pairs.",
+        "published_at": "2026-11-09T00:04:01Z",
+        "ingested_at": "2026-11-09T00:04:05.04412Z",
+        "late": false
+      },
+      {
+        "id": 533971,
+        "source_id": 8484,
+        "title": "Ignas：谨慎\"抄底\"PONS和STONK，多数代币发行平台难逃周期性衰退",
+        "url": "https://www.odaily.news/zh-CN/newsflash/532150",
+        "importance_score": 15,
+        "coins": [
+          "STONK",
+          "PONS",
+          "META",
+          "PUMP"
+        ],
+        "entities": [
+          {
+            "type": "coin",
+            "name": "STONK",
+            "symbol": "STONK",
+            "confidence": 0.9997091889381409
+          },
+          {
+            "type": "coin",
+            "name": "PONS",
+            "symbol": "PONS",
+            "canonical_id": "PONS",
+            "confidence": 0.9995586276054382
+          },
+          {
+            "type": "coin",
+            "name": "MetaDAO",
+            "symbol": "META",
+            "canonical_id": "META",
+            "confidence": 0.9
+          },
+          {
+            "type": "coin",
+            "name": "Pump.fun",
+            "symbol": "PUMP",
+            "canonical_id": "PUMP",
+            "confidence": 0.9
+          }
+        ],
+        "summary_short": "DeFi researcher Ignas warned against buying the dip on PONS and STONK, noting that token launch platforms face cyclical decline and rarely recover after initial hype fades.",
+        "published_at": "2026-11-08T12:49:49Z",
+        "ingested_at": "2026-11-08T12:49:53.434464Z",
+        "late": false
+      }
+    ]
+  }
+}

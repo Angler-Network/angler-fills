@@ -1,0 +1,215 @@
+{
+  "request": {
+    "path": "/v1/news",
+    "query": {
+      "coin": "AVA",
+      "from": "2026-11-08T12:28:07.240Z",
+      "to": "2026-12-07T12:28:07.240Z",
+      "limit": 200
+    }
+  },
+  "body": {
+    "items": [
+      {
+        "id": 1178431,
+        "source_id": 9220,
+        "title": "Your travel rewards do more than just save you money! 🌍",
+        "url": "https://x.com/travalacom/status/2129055671630889226",
+        "importance_score": 12,
+        "coins": [
+          "AVA"
+        ],
+        "entities": [
+          {
+            "type": "coin",
+            "name": "AVA (Travala)",
+            "symbol": "AVA",
+            "canonical_id": "AVA",
+            "confidence": 0.9852437973022461
+          }
+        ],
+        "summary_short": "Travala promotes AVA givebacks on bookings, matched 1x to 3x by its Buyback Multiplier, with matched AVA locked in the permanent AVA Strategic Reserve.",
+        "published_at": "2026-12-05T03:30:02.715Z",
+        "ingested_at": "2026-12-05T03:30:03.797309Z",
+        "late": false
+      },
+      {
+        "id": 1131446,
+        "source_id": 9220,
+        "title": "✅ Travala Strategic Reserve Buyback Complete",
+        "url": "https://x.com/travalacom/status/2128459247860293772",
+        "importance_score": 22,
+        "coins": [
+          "AVA"
+        ],
+        "entities": [
+          {
+            "type": "coin",
+            "name": "AVA (Travala)",
+            "symbol": "AVA",
+            "canonical_id": "AVA",
+            "confidence": 0.8351465463638306
+          }
+        ],
+        "summary_short": "Travala added 219,631 AVA to its Strategic Reserve, matching the AVA Foundation's buyback. The reserve holds 999,322.93 AVA, or 1.42% of circulating supply, and Travala says it will never be sold or transferred.",
+        "published_at": "2026-12-03T12:00:04.207Z",
+        "ingested_at": "2026-12-03T12:00:09.142963Z",
+        "late": false
+      },
+      {
+        "id": 1124755,
+        "source_id": 8575,
+        "title": "Travala Monthly Report: November 2026",
+        "url": "https://www.travala.com/blog/travala-monthly-report-november-2026-2/",
+        "importance_score": 22,
+        "coins": [
+          "BTC",
+          "AVA"
+        ],
+        "entities": [
+          {
+            "type": "coin",
+            "name": "Bitcoin",
+            "symbol": "BTC",
+            "canonical_id": "BTC",
+            "confidence": 0.9982852339744568
+          },
+          {
+            "type": "coin",
+            "name": "AVA (Travala)",
+            "symbol": "AVA",
+            "canonical_id": "AVA",
+            "confidence": 0.9839312434196472
+          }
+        ],
+        "summary_short": "Travala reported November 2026 gross revenue of $6,869,277 across accommodation, flights, car rentals, activities and concierge bookings.",
+        "published_at": "2026-12-03T06:59:34Z",
+        "ingested_at": "2026-12-03T06:59:37.889581Z",
+        "late": false
+      },
+      {
+        "id": 1100638,
+        "source_id": 9220,
+        "title": "✅ AVA Foundation Buyback Complete",
+        "url": "https://x.com/AVAFoundation/status/2128096856165302701",
+        "importance_score": 18,
+        "coins": [
+          "AVA"
+        ],
+        "entities": [
+          {
+            "type": "coin",
+            "name": "AVA (Travala)",
+            "symbol": "AVA",
+            "canonical_id": "AVA",
+            "confidence": 0.9989977478981018
+          }
+        ],
+        "summary_short": "AVA Foundation completed a buyback of 219,631 AVA, matching AVA given back to Smart members last month. Total AVA Foundation buybacks to date reach 5,824,045 AVA. Results of the travala.com matching buyback are to follow.",
+        "published_at": "2026-12-02T12:00:03.294Z",
+        "ingested_at": "2026-12-02T12:00:04.348497Z",
+        "late": false
+      },
+      {
+        "id": 1069358,
+        "source_id": 9220,
+        "title": "🔒 It's Buyback Week for AVA!",
+        "url": "https://x.com/AVAFoundation/status/2127734459822940407",
+        "importance_score": 12,
+        "coins": [
+          "AVA"
+        ],
+        "entities": [
+          {
+            "type": "coin",
+            "name": "AVA (Travala)",
+            "symbol": "AVA",
+            "canonical_id": "AVA",
+            "confidence": 0.9558472037315369
+          }
+        ],
+        "summary_short": "AVA Foundation and the travala.com Strategic Reserve each run a monthly AVA buyback. Results of both buybacks will be shared this week. The AVA Foundation buyback replenishes last month's Smart member AVA givebacks. The Strategic Reserve matches the AVA buyback and is committed to never selling AVA. Both buybacks are said to be verifiable on-chain.",
+        "published_at": "2026-12-01T12:00:01.273Z",
+        "ingested_at": "2026-12-01T12:00:02.344316Z",
+        "late": false
+      },
+      {
+        "id": 973397,
+        "source_id": 9220,
+        "title": "Double AVA lock requirements are officially LIVE 🎉",
+        "url": "https://x.com/AVAFoundation/status/2125847735849144486",
+        "importance_score": 25,
+        "coins": [
+          "AVA"
+        ],
+        "entities": [
+          {
+            "type": "coin",
+            "name": "AVA (Travala)",
+            "symbol": "AVA",
+            "canonical_id": "AVA",
+            "confidence": 0.9875161647796631
+          }
+        ],
+        "summary_short": "AVA lock requirements for new Travala Smart memberships have doubled across all tiers. Existing members retain their previous lock requirements and can lock additional AVA to increase their Smart Bonus.",
+        "published_at": "2026-11-26T07:02:51.224Z",
+        "ingested_at": "2026-11-26T07:02:51.921923Z",
+        "late": false
+      },
+      {
+        "id": 741922,
+        "source_id": 8489,
+        "title": "[TOKEN WATCH] “여행·블록체인·AI를 하나로 연결한다” — AVA·Travala, 실사용 기반 토큰 생태계 확장",
+        "url": "https://www.tokenpost.kr/news/insights/439512",
+        "importance_score": 8,
+        "coins": [
+          "AVA",
+          "BNB"
+        ],
+        "entities": [
+          {
+            "type": "coin",
+            "name": "AVA (Travala)",
+            "symbol": "AVA",
+            "canonical_id": "AVA",
+            "confidence": 0.9923442006111145
+          },
+          {
+            "type": "coin",
+            "name": "BNB",
+            "symbol": "BNB",
+            "canonical_id": "BNB",
+            "confidence": 0.9237083196640015
+          }
+        ],
+        "summary_short": "Token Post publishes a sponsored-style feature on AVA and Travala, outlining AVA 3.0, an AI Travel Agent built with BNB Chain and Binance Pay, Smart membership locks, a 2027 Q1 AVA+ Partners plan, and Bithumb's September listing of AVA. It cites October 2026 figures of $7.46M monthly revenue and 1.58M+ monthly active users.",
+        "published_at": "2026-11-17T02:04:39Z",
+        "ingested_at": "2026-11-17T02:04:42.696755Z",
+        "late": false
+      },
+      {
+        "id": 544344,
+        "source_id": 9220,
+        "title": "AVA+ Partners is coming soon, allowing crypto projects to integrate as a payment option on Travala by acquiring a Travel Tiger NFT and locking AVA 🤝\n\nReal-world utility that builds toward 30% of AVA circulating supply locked!\n\nFull feature by @finbold \n\nfinbold.com/travala-unveil…",
+        "url": "https://x.com/travalacom/status/2119686458722177261",
+        "importance_score": 8,
+        "coins": [
+          "AVA"
+        ],
+        "entities": [
+          {
+            "type": "coin",
+            "name": "AVA (Travala)",
+            "symbol": "AVA",
+            "canonical_id": "AVA",
+            "confidence": 0.9774222373962402
+          }
+        ],
+        "summary_short": "Travala highlighted its upcoming AVA+ Partners program, which requires partner projects to acquire Travel Tiger NFTs and lock AVA tokens.",
+        "published_at": "2026-11-09T07:00:08.286Z",
+        "ingested_at": "2026-11-09T07:00:09.163753Z",
+        "late": false
+      }
+    ]
+  }
+}

@@ -1,0 +1,2435 @@
+{
+  "request": {
+    "path": "/v1/news",
+    "query": {
+      "coin": "JUP",
+      "from": "2026-11-08T12:28:07.240Z",
+      "to": "2026-12-07T12:28:07.240Z",
+      "limit": 200
+    }
+  },
+  "body": {
+    "items": [
+      {
+        "id": 1210680,
+        "source_id": 8692,
+        "title": "Jupiter regains Solana aggregator dominance with 74% weekly volume share",
+        "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE01WF90ZDI3d2JSREMyWEFsT3BmZnkxNG9EWVgtWWFhZDJPUWdmOXB3LVJ3VFhTbmNhVU5KLVFXSXFGNjNxMkJIbmxUcGRhM0ZlLTZFTllVQ19LajV4VWtiVUYyS0FGRE5HanZoT2lPVVBXbWZsclhHR2V6ZjlxQTg?oc=5",
+        "importance_score": 18,
+        "coins": [
+          "SOL",
+          "JUP"
+        ],
+        "entities": [
+          {
+            "type": "coin",
+            "name": "Solana",
+            "symbol": "SOL",
+            "canonical_id": "SOL",
+            "confidence": 0.9990443587303162
+          },
+          {
+            "type": "coin",
+            "name": "Jupiter",
+            "symbol": "JUP",
+            "canonical_id": "JUP",
+            "confidence": 0.9991545677185059
+          }
+        ],
+        "summary_short": "Jupiter holds a 74% weekly volume share of Solana DEX aggregators.",
+        "published_at": "2026-12-07T12:03:06Z",
+        "ingested_at": "2026-12-07T12:13:07.240372Z",
+        "late": false
+      },
+      {
+        "id": 1193970,
+        "source_id": 8610,
+        "title": "DeFi及AI代币普涨，RAY近24小时涨超21%",
+        "url": "https://t.me/channelpanews/189695",
+        "importance_score": 38,
+        "coins": [
+          "RAY",
+          "WLD",
+          "JUP",
+          "TAO",
+          "AAVE",
+          "ENA",
+          "FET",
+          "UNI",
+          "VIRTUAL"
+        ],
+        "entities": [
+          {
+            "type": "coin",
+            "name": "Raydium",
+            "symbol": "RAY",
+            "canonical_id": "RAY",
+            "confidence": 0.9970146417617798
+          },
+          {
+            "type": "coin",
+            "name": "Worldcoin",
+            "symbol": "WLD",
+            "canonical_id": "WLD",
+            "confidence": 0.9511985778808594
+          },
+          {
+            "type": "coin",
+            "name": "Jupiter",
+            "symbol": "JUP",
+            "canonical_id": "JUP",
+            "confidence": 0.9479358792304993
+          },
+          {
+            "type": "coin",
+            "name": "Bittensor",
+            "symbol": "TAO",
+            "canonical_id": "TAO",
+            "confidence": 0.9380906224250793
+          },
+          {
+            "type": "coin",
+            "name": "Aave",
+            "symbol": "AAVE",
+            "canonical_id": "AAVE",
+            "confidence": 0.9376793503761292
+          },
+          {
+            "type": "coin",
+            "name": "Ethena",
+            "symbol": "ENA",
+            "canonical_id": "ENA",
+            "confidence": 0.9357509016990662
+          },
+          {
+            "type": "coin",
+            "name": "Artificial Superintelligence Alliance",
+            "symbol": "FET",
+            "canonical_id": "FET",
+            "confidence": 0.9298803806304932
+          },
+          {
+            "type": "coin",
+            "name": "Uniswap",
+            "symbol": "UNI",
+            "canonical_id": "UNI",
+            "confidence": 0.9286542534828186
+          },
+          {
+            "type": "coin",
+            "name": "Virtuals Protocol",
+            "symbol": "VIRTUAL",
+            "canonical_id": "VIRTUAL",
+            "confidence": 0.9269139170646667
+          }
+        ],
+        "summary_short": "Several DeFi and AI tokens rose over 24 hours on OKX spot market data as of 20:43 (Beijing time) on December 6. RAY rose 21.78% to 1.2586 USDT; JUP rose 19.14% to 0.2116 USDT; AAVE rose 14.52% to 85.16 USDT. WLD rose 11.49% to 0.2076 USDT; TAO rose 10.05% to 155.89 USDT; VIRTUAL rose 9.18% to 0.2746 USDT.",
+        "published_at": "2026-12-06T12:44:35Z",
+        "ingested_at": "2026-12-06T12:44:40.503436Z",
+        "late": false
+      },
+      {
+        "id": 1187493,
+        "source_id": 8693,
+        "title": "Jupiter accounts for 81% of $117.8 million in Solana perp DEX liquidations",
+        "url": "https://news.google.com/rss/articles/CBMie0FVX3lxTFBVeklMdkpHUmk2UnpCemtVUFJ2Q192bHJPMERzV2tnTVNlaUxIVldQQlBzWlJhbm0tX0p4a0NaVE9iMXdrRDloa2lkMHktcGp0NHRjLTAtUXlhd2xXOU82d0pYR2NVMGozbjh2MGFoTWM2bV9TUkI2REJaSQ?oc=5",
+        "importance_score": 24,
+        "coins": [
+          "SOL",
+          "JUP"
+        ],
+        "entities": [
+          {
+            "type": "coin",
+            "name": "Solana",
+            "symbol": "SOL",
+            "canonical_id": "SOL",
+            "confidence": 0.9991636276245117
+          },
+          {
+            "type": "coin",
+            "name": "Jupiter",
+            "symbol": "JUP",
+            "canonical_id": "JUP",
+            "confidence": 0.9987218976020813
+          }
+        ],
+        "summary_short": "Jupiter accounts for 81% of $117.8 million in Solana perp DEX liquidations.",
+        "published_at": "2026-12-05T20:56:59Z",
+        "ingested_at": "2026-12-05T21:02:54.798849Z",
+        "late": false
+      },
+      {
+        "id": 1187051,
+        "source_id": 102,
+        "title": "Solana DeFi sees $33M liquidations amid market selloff",
+        "url": "https://cryptobriefing.com/solana-defi-sees-33m-liquidations-amid-market-selloff/",
+        "importance_score": 30,
+        "coins": [
+          "SOL",
+          "JUP"
+        ],
+        "entities": [
+          {
+            "type": "coin",
+            "name": "Solana",
+            "symbol": "SOL",
+            "canonical_id": "SOL",
+            "confidence": 0.9999650716781616
+          },
+          {
+            "type": "coin",
+            "name": "Jupiter",
+            "symbol": "JUP",
+            "canonical_id": "JUP",
+            "confidence": 0.9
+          }
+        ],
+        "summary_short": "Solana DeFi lending liquidations reached $32.76M after a market selloff, third-largest daily liquidation total on record for Solana. Jupiter accounted for $19M of the liquidations. SOL fell to about $55.77, down 3.15% from previous close, intraday low $53.43.",
+        "published_at": "2026-12-05T19:46:44Z",
+        "ingested_at": "2026-12-05T19:48:16.269747Z",
+        "late": false
+      },
+      {
+        "id": 1180687,
+        "source_id": 120,
+        "title": "Iceberg ICE Rug Pull Nets Serial Deployer About $21k",
+        "url": "https://www.livebitcoinnews.com/iceberg-ice-liquidity-vanish-serial-deployer-21k/",
+        "importance_score": 12,
+        "coins": [
+          "ICE",
+          "ICE",
+          "SOL",
+          "JUP"
+        ],
+        "entities": [
+          {
+            "type": "coin",
+            "name": "$ICE",
+            "symbol": "ICE",
+            "confidence": 0.9832422733306885
+          },
+          {
+            "type": "coin",
+            "name": "ICE",
+            "symbol": "ICE",
+            "confidence": 0.9517843127250671
+          },
+          {
+            "type": "coin",
+            "name": "Solana",
+            "symbol": "SOL",
+            "canonical_id": "SOL",
+            "confidence": 0.9193367958068848
+          },
+          {
+            "type": "coin",
+            "name": "Jupiter",
+            "symbol": "JUP",
+            "canonical_id": "JUP",
+            "confidence": 0.9
+          }
+        ],
+        "summary_short": "Iceberg (ICE) Solana token on PumpSwap was fully drained of liquidity about 80 minutes after its 04:09 UTC launch on 2026-12-05, per on-chain monitors. About $33k left the pool, with roughly $21k in net insider profit; peak liquidity was about $63k. The creator wallet EaNhi1m1m23gndk2m7fpnp2YqDw6Rahww3KAiqC6H8bs is tied by RugPullRadar to at least ten other flagged Solana liquidity pulls.",
+        "published_at": "2026-12-05T08:16:09Z",
+        "ingested_at": "2026-12-05T08:16:13.148443Z",
+        "late": false
+      },
+      {
+        "id": 1175274,
+        "source_id": 8294,
+        "title": "Taurus Horoscope Today, December 5, 2026: The day favors a steady approach to business decisions connected with growth",
+        "url": "https://www.hindustantimes.com/astrology/horoscope/taurus-horoscope-today-december-5-2026-101796403610928.html",
+        "importance_score": 0,
+        "coins": [
+          "JUP"
+        ],
+        "entities": [
+          {
+            "type": "coin",
+            "name": "Jupiter",
+            "symbol": "JUP",
+            "canonical_id": "JUP",
+            "confidence": 0.9
+          }
+        ],
+        "summary_short": "Daily Taurus horoscope for December 5, 2026 advises a steady approach to business decisions connected with growth. The column forecasts a busy routine, family warmth, purposeful study and manageable spending.",
+        "published_at": "2026-12-04T22:32:35Z",
+        "ingested_at": "2026-12-04T22:40:01.13023Z",
+        "late": false
+      },
+      {
+        "id": 1163505,
+        "source_id": 9220,
+        "title": "Charts are red. Your yield doesn't have to be. 📈",
+        "url": "https://x.com/JupiterExchange/status/2128839405624299660",
+        "importance_score": 12,
+        "coins": [
+          "USDC",
+          "JUP"
+        ],
+        "entities": [
+          {
+            "type": "coin",
+            "name": "USDC",
+            "symbol": "USDC",
+            "canonical_id": "USDC",
+            "confidence": 0.9821650385856628
+          },
+          {
+            "type": "coin",
+            "name": "Jupiter",
+            "symbol": "JUP",
+            "canonical_id": "JUP",
+            "confidence": 0.9
+          }
+        ],
+        "summary_short": "Jupiter Vaults added $50K in new rewards for both @Re7Labs nOPAL vaults over the next 3 months, funded by @plumenetwork. Post cites over 20% APY for looping nOPAL and over 10% APY for lending USDC against it.",
+        "published_at": "2026-12-04T13:10:40.881Z",
+        "ingested_at": "2026-12-04T13:10:41.618495Z",
+        "late": false
+      },
+      {
+        "id": 1136788,
+        "source_id": 8857,
+        "title": "Jupiter adds Plume Vaults’ nOPAL strategy to its Solana Vaults Beta for USDC lending",
+        "url": "https://cryptobriefing.com/jupiter-plume-vaults-nopal-usdc-lending/",
+        "importance_score": 24,
+        "coins": [
+          "USDC",
+          "SOL",
+          "JUP"
+        ],
+        "entities": [
+          {
+            "type": "coin",
+            "name": "USDC",
+            "symbol": "USDC",
+            "canonical_id": "USDC",
+            "confidence": 0.9970531463623047
+          },
+          {
+            "type": "coin",
+            "name": "Solana",
+            "symbol": "SOL",
+            "canonical_id": "SOL",
+            "confidence": 0.9838016629219055
+          },
+          {
+            "type": "coin",
+            "name": "Jupiter",
+            "symbol": "JUP",
+            "canonical_id": "JUP",
+            "confidence": 0.9979550838470459
+          }
+        ],
+        "summary_short": "Jupiter added Plume Vaults’ nOPAL strategy to its Solana Vaults Beta for USDC lending.",
+        "published_at": "2026-12-03T14:48:09Z",
+        "ingested_at": "2026-12-03T14:49:07.713381Z",
+        "late": false
+      },
+      {
+        "id": 1116786,
+        "source_id": 8294,
+        "title": "Cancer Horoscope Today, December 3, 2026: Academic progress, suggests planetary reading",
+        "url": "https://www.hindustantimes.com/astrology/horoscope/cancer-horoscope-today-december-3-2026-101796226901592.html",
+        "importance_score": 0,
+        "coins": [
+          "JUP"
+        ],
+        "entities": [
+          {
+            "type": "coin",
+            "name": "Jupiter",
+            "symbol": "JUP",
+            "canonical_id": "JUP",
+            "confidence": 0.9
+          }
+        ],
+        "summary_short": "Daily Cancer horoscope for December 3, 2026 forecasts a sharp reply during a family conversation, a courageous decision giving direction to the day, and favored progress for students and children. The column is written by astrologer Dr Achary Kalki Krishnan and contains no corporate, market or economic news.",
+        "published_at": "2026-12-02T22:35:00Z",
+        "ingested_at": "2026-12-02T22:42:50.616025Z",
+        "late": false
+      },
+      {
+        "id": 1107009,
+        "source_id": 8612,
+        "title": "Jupiter Lend 推出 v2.5 版本，支持以抵押品偿还债务",
+        "url": "https://t.me/foresightnews/124458",
+        "importance_score": 24,
+        "coins": [
+          "JUP"
+        ],
+        "entities": [
+          {
+            "type": "coin",
+            "name": "Jupiter",
+            "symbol": "JUP",
+            "canonical_id": "JUP",
+            "confidence": 0.9883615374565125
+          }
+        ],
+        "summary_short": "Jupiter launched Jupiter Lend v2.5, adding a feature that lets users sell collateral to repay debt without depositing additional funds into their wallets. The update also adds market discovery and individual position pages, loan-option comparisons with historical rates and term previews, and one-click looping.",
+        "published_at": "2026-12-02T15:28:38Z",
+        "ingested_at": "2026-12-02T15:28:39.94165Z",
+        "late": false
+      },
+      {
+        "id": 1054804,
+        "source_id": 8294,
+        "title": "Taurus Horoscope Today, December 1, 2026: A vehicle purchase might be possible, bringing financial decisions into focus",
+        "url": "https://www.hindustantimes.com/astrology/horoscope/taurus-horoscope-today-december-1-2026-a-vehicle-purchase-might-be-possible-bringing-financial-decisions-into-focus-101796056175738.html",
+        "importance_score": 3,
+        "coins": [
+          "JUP"
+        ],
+        "entities": [
+          {
+            "type": "coin",
+            "name": "Jupiter",
+            "symbol": "JUP",
+            "canonical_id": "JUP",
+            "confidence": 0.9
+          }
+        ],
+        "summary_short": "Daily astrology horoscope column for Taurus, dated December 1, 2026, with generic predictions on home life, relationships, career, money and health. The column says a vehicle purchase and financial help from parents are possible, and that savings may be favored.",
+        "published_at": "2026-11-30T22:31:43Z",
+        "ingested_at": "2026-11-30T22:31:53.012421Z",
+        "late": false
+      },
+      {
+        "id": 1040251,
+        "source_id": 8857,
+        "title": "Jupiter reclaims 71% of Solana DEX aggregator volume, first time since July",
+        "url": "https://cryptobriefing.com/jupiter-reclaims-71-solana-aggregator-share/",
+        "importance_score": 12,
+        "coins": [
+          "SOL",
+          "JUP"
+        ],
+        "entities": [
+          {
+            "type": "coin",
+            "name": "Solana",
+            "symbol": "SOL",
+            "canonical_id": "SOL",
+            "confidence": 0.9991138577461243
+          },
+          {
+            "type": "coin",
+            "name": "Jupiter",
+            "symbol": "JUP",
+            "canonical_id": "JUP",
+            "confidence": 0.9973912239074707
+          }
+        ],
+        "summary_short": "Jupiter reclaimed 71% of Solana DEX aggregator volume, its first such share since July.",
+        "published_at": "2026-11-30T11:51:57Z",
+        "ingested_at": "2026-11-30T11:53:26.276823Z",
+        "late": false
+      },
+      {
+        "id": 1008328,
+        "source_id": 8294,
+        "title": "Leo Horoscope Today, November 28, 2026: Family support may help you through an emotionally sensitive day",
+        "url": "https://www.hindustantimes.com/astrology/horoscope/leo-horoscope-today-november-28-2026-family-support-may-help-you-through-an-emotionally-sensitive-day-101795716714731.html",
+        "importance_score": 0,
+        "coins": [
+          "JUP"
+        ],
+        "entities": [
+          {
+            "type": "coin",
+            "name": "Jupiter",
+            "symbol": "JUP",
+            "canonical_id": "JUP",
+            "confidence": 0.9
+          }
+        ],
+        "summary_short": "The horoscope says Leo’s expenses may exceed income on November 28, and a financial loss is possible. It advises keeping optional spending under control and prioritising rest.",
+        "published_at": "2026-11-27T22:34:38Z",
+        "ingested_at": "2026-11-27T22:40:52.534121Z",
+        "late": false
+      },
+      {
+        "id": 989441,
+        "source_id": 8610,
+        "title": "加密市场涨跌互现，RWA板块涨近4%，PayFi板块跌超1%\n\nPANews 11月27日消息，根据SoSoValue数据，加密市场板块涨跌互现，RWA板块表现突出，24小时上涨3.96%，其中，Sky（SKY）上涨9.07%，Ondo…",
+        "url": "https://t.me/channelpanews/188207",
+        "importance_score": 12,
+        "coins": [
+          "SKY",
+          "ONDO",
+          "ASTER",
+          "ZEC",
+          "POL",
+          "JUP",
+          "WIF"
+        ],
+        "entities": [
+          {
+            "type": "coin",
+            "name": "Sky",
+            "symbol": "SKY",
+            "canonical_id": "SKY",
+            "confidence": 0.9998593330383301
+          },
+          {
+            "type": "coin",
+            "name": "Ondo",
+            "symbol": "ONDO",
+            "canonical_id": "ONDO",
+            "confidence": 0.9993158578872681
+          },
+          {
+            "type": "coin",
+            "name": "Aster",
+            "symbol": "ASTER",
+            "canonical_id": "ASTER",
+            "confidence": 0.9980114698410034
+          },
+          {
+            "type": "coin",
+            "name": "Zcash",
+            "symbol": "ZEC",
+            "canonical_id": "ZEC",
+            "confidence": 0.9967681169509888
+          },
+          {
+            "type": "coin",
+            "name": "POL (ex-MATIC)",
+            "symbol": "POL",
+            "canonical_id": "POL",
+            "confidence": 0.9930896162986755
+          },
+          {
+            "type": "coin",
+            "name": "Jupiter",
+            "symbol": "JUP",
+            "canonical_id": "JUP",
+            "confidence": 0.9818731546401978
+          },
+          {
+            "type": "coin",
+            "name": "dogwifhat",
+            "symbol": "WIF",
+            "canonical_id": "WIF",
+            "confidence": 0.9
+          }
+        ],
+        "summary_short": "Crypto sectors traded mixed over 24 hours, with the RWA sector up 3.96%, led by Sky (SKY) +9.07% and Ondo Finance (ONDO) +1.26%, per SoSoValue data. DeFi rose 1.00% with Jupiter (JUP) +4.47%; Layer2 +0.42% (Polygon/POL +1.71%); CeFi +0.33% (Aster/ASTER +1.57%); Meme +0.05% (dogwifhat/WIF +5.22%). PayFi fell more than 1%, Layer1 slipped 0.23% with Zcash (ZEC) down 9.5%.",
+        "published_at": "2026-11-27T02:00:53Z",
+        "ingested_at": "2026-11-27T02:00:58.195485Z",
+        "late": false
+      },
+      {
+        "id": 987547,
+        "source_id": 8294,
+        "title": "Taurus Horoscope Today, November 27, 2026: A heated argument with your spouse could affect your mood and plans today",
+        "url": "https://www.hindustantimes.com/astrology/horoscope/taurus-horoscope-today-november-27-2026-a-heated-argument-with-your-spouse-could-affect-your-mood-and-plans-today-101795540398033.html",
+        "importance_score": 0,
+        "coins": [
+          "JUP"
+        ],
+        "entities": [
+          {
+            "type": "coin",
+            "name": "Jupiter",
+            "symbol": "JUP",
+            "canonical_id": "JUP",
+            "confidence": 0.9
+          }
+        ],
+        "summary_short": "The Taurus horoscope advises postponing a vehicle purchase and says a heated argument with a spouse could create tension.",
+        "published_at": "2026-11-26T22:26:42Z",
+        "ingested_at": "2026-11-26T22:48:40.75677Z",
+        "late": false
+      },
+      {
+        "id": 970935,
+        "source_id": 9102,
+        "title": "Multibagger railway stock Jupiter Wagons shares jump 30% in 2 days after South Korean JV; game changer for Vande Bharat?",
+        "url": "https://www.livemint.com/market/stock-market-news/multibagger-railway-stock-jupiter-wagons-shares-jump-30-in-2-days-after-south-korean-jv-game-changer-for-vande-bharat-11795665959629.html",
+        "importance_score": 38,
+        "coins": [
+          "JUP"
+        ],
+        "entities": [
+          {
+            "type": "coin",
+            "name": "Jupiter",
+            "symbol": "JUP",
+            "canonical_id": "JUP",
+            "confidence": 0.9
+          }
+        ],
+        "summary_short": "Jupiter Wagons shares rose 8.5% on Thursday, November 26, extending a 20% upper-circuit rally from the prior session, for about 30% in two sessions. Jupiter Wagons signed a joint venture with South Korea's Woojin Industrial Systems to manufacture metro coaches and propulsion systems in India, with Jupiter holding 80% and Woojin 20%. The JV covers metro coaches, propulsion, train control systems, automatic doors, bogies and aluminium car body shells, and positions Jupiter for Make in India metro tenders and Vande Bharat and high-speed rolling stock.",
+        "published_at": "2026-11-26T04:24:55Z",
+        "ingested_at": "2026-11-26T04:25:03.424145Z",
+        "late": false
+      },
+      {
+        "id": 938297,
+        "source_id": 8294,
+        "title": "Cancer Horoscope Today, November 25, 2026: A canceled trip may shift your plans and bring unexpected changes to the day",
+        "url": "https://www.hindustantimes.com/astrology/horoscope/cancer-horoscope-today-november-25-2026-a-canceled-trip-may-shift-your-plans-and-bring-unexpected-changes-to-the-day-101795422226300.html",
+        "importance_score": 0,
+        "coins": [
+          "JUP"
+        ],
+        "entities": [
+          {
+            "type": "coin",
+            "name": "Jupiter",
+            "symbol": "JUP",
+            "canonical_id": "JUP",
+            "confidence": 0.9
+          }
+        ],
+        "summary_short": "A daily Cancer horoscope column for November 25, 2026 offers general astrological advice on study, relationships, money and health. It reports no corporate, market or economic events.",
+        "published_at": "2026-11-24T22:41:35Z",
+        "ingested_at": "2026-11-24T23:04:38.659152Z",
+        "late": false
+      },
+      {
+        "id": 912462,
+        "source_id": 94,
+        "title": "New token alert: Jupiter (JUP) has arrived!",
+        "url": "https://blog.coinjar.com/new-token-alert-jupiter-jup-has-arrived-au/",
+        "importance_score": 30,
+        "coins": [
+          "JUP",
+          "SOL"
+        ],
+        "entities": [
+          {
+            "type": "coin",
+            "name": "Jupiter",
+            "symbol": "JUP",
+            "canonical_id": "JUP",
+            "confidence": 0.9999822378158569
+          },
+          {
+            "type": "coin",
+            "name": "Solana",
+            "symbol": "SOL",
+            "canonical_id": "SOL",
+            "confidence": 0.9988027811050415
+          }
+        ],
+        "summary_short": "CoinJar has listed Jupiter's JUP token, enabling customers to buy, sell, store and send it from today. JUP is also available for trading on CoinJar Exchange.",
+        "published_at": "2026-11-24T02:48:01Z",
+        "ingested_at": "2026-11-24T02:48:02.729352Z",
+        "late": false
+      },
+      {
+        "id": 904355,
+        "source_id": 8409,
+        "title": "7 Most Powerful Perps DEXs in 2026",
+        "url": "https://financefeeds.com/7-most-powerful-perps-dexs-in-2026/",
+        "importance_score": 10,
+        "coins": [
+          "HYPE",
+          "JUP"
+        ],
+        "entities": [
+          {
+            "type": "coin",
+            "name": "Hyperliquid",
+            "symbol": "HYPE",
+            "canonical_id": "HYPE",
+            "confidence": 0.9
+          },
+          {
+            "type": "coin",
+            "name": "Jupiter",
+            "symbol": "JUP",
+            "canonical_id": "JUP",
+            "confidence": 0.9
+          }
+        ],
+        "summary_short": "A 2026 overview compares seven perpetual DEXs—Hyperliquid, Aster, Lighter, Variational, GRVT, Jupiter Perps and GMX—highlighting their execution models, market access and trading risks. It cites November 21, 2026 data placing Hyperliquid, Lighter and Aster among leaders by 24-hour volume.",
+        "published_at": "2026-11-23T18:53:58Z",
+        "ingested_at": "2026-11-23T18:54:01.344285Z",
+        "late": false
+      },
+      {
+        "id": 893284,
+        "source_id": 8857,
+        "title": "Jupiter Exchange hits $4B weekly volume, leads Solana perps market",
+        "url": "https://cryptobriefing.com/jupiter-exchange-hits-4b-weekly-volume-leads-solana-perps-market/",
+        "importance_score": 23,
+        "coins": [
+          "SOL",
+          "JUP"
+        ],
+        "entities": [
+          {
+            "type": "coin",
+            "name": "Solana",
+            "symbol": "SOL",
+            "canonical_id": "SOL",
+            "confidence": 0.9969636797904968
+          },
+          {
+            "type": "coin",
+            "name": "Jupiter",
+            "symbol": "JUP",
+            "canonical_id": "JUP",
+            "confidence": 0.9
+          }
+        ],
+        "summary_short": "Jupiter Exchange reached $4 billion in weekly volume, solidifying its position as the leading perpetual futures market on Solana.",
+        "published_at": "2026-11-23T11:41:19Z",
+        "ingested_at": "2026-11-23T11:50:47.158717Z",
+        "late": false
+      },
+      {
+        "id": 882393,
+        "source_id": 8294,
+        "title": "Taurus Horoscope Today, November 23, 2026: Relationship with your spouse may turn bitter, and a disagreement could affect the atmosphere at home",
+        "url": "https://www.hindustantimes.com/astrology/horoscope/taurus-horoscope-today-november-23-2026-relationship-with-your-spouse-may-turn-bitter-and-a-disagreement-could-affect-the-atmosphere-at-home-101795194606055.html",
+        "importance_score": 0,
+        "coins": [
+          "JUP"
+        ],
+        "entities": [
+          {
+            "type": "coin",
+            "name": "Jupiter",
+            "symbol": "JUP",
+            "canonical_id": "JUP",
+            "confidence": 0.9
+          }
+        ],
+        "summary_short": "A daily horoscope column for Taurus outlines general personal lifestyle, relationship, and spending advice for November 23, 2026.",
+        "published_at": "2026-11-22T22:31:36Z",
+        "ingested_at": "2026-11-22T22:53:06.809026Z",
+        "late": false
+      },
+      {
+        "id": 860266,
+        "source_id": 8294,
+        "title": "Scorpio Horoscope Today, November 21, 2026: You may be drawn to conversation that leaves room for humor and imagination",
+        "url": "https://www.hindustantimes.com/astrology/scorpio-horoscope-today-november-21-2026-you-may-be-drawn-to-conversation-that-leaves-room-for-humor-and-imagination-101795009517037.html",
+        "importance_score": 0,
+        "coins": [
+          "JUP"
+        ],
+        "entities": [
+          {
+            "type": "coin",
+            "name": "Jupiter",
+            "symbol": "JUP",
+            "canonical_id": "JUP",
+            "confidence": 0.9
+          }
+        ],
+        "summary_short": "Hindustan Times published a daily Scorpio horoscope column for November 21, 2026. The article offers generic astrological advice across personal relationships, career, and finances.",
+        "published_at": "2026-11-20T22:39:04Z",
+        "ingested_at": "2026-11-20T22:41:57.219502Z",
+        "late": false
+      },
+      {
+        "id": 860269,
+        "source_id": 8294,
+        "title": "Cancer Horoscope Today, November 21, 2026: Your relationship with your partner may deteriorate today",
+        "url": "https://www.hindustantimes.com/astrology/horoscope/cancer-horoscope-today-november-21-2026-your-relationship-with-your-partner-may-deteriorate-today-101795007320204.html",
+        "importance_score": 0,
+        "coins": [
+          "JUP"
+        ],
+        "entities": [
+          {
+            "type": "coin",
+            "name": "Jupiter",
+            "symbol": "JUP",
+            "canonical_id": "JUP",
+            "confidence": 0.9
+          }
+        ],
+        "summary_short": "A daily horoscope column offers general astrological guidance for Cancer on relationships, study, and personal finances. The article contains no factual financial or market information.",
+        "published_at": "2026-11-20T22:34:43Z",
+        "ingested_at": "2026-11-20T22:41:58.15486Z",
+        "late": false
+      },
+      {
+        "id": 851373,
+        "source_id": 9204,
+        "title": "加密市场再暴跌创下本轮回调新低，比特币跌破6.1万美元，24小时全网爆仓突破10亿美元\n\nBlockBeats 消息，11 月 20 日，据 HTX 行情信息，加密市场再次重挫，创下本轮回调新低，比特币跌破 6.1 万美元，以太坊跌破 17",
+        "url": "https://t.me/theblockbeats/207062",
+        "importance_score": 45,
+        "coins": [
+          "BTC",
+          "ETH",
+          "HYPE",
+          "ZEC",
+          "SOL",
+          "INJ",
+          "ZRO",
+          "PYTH",
+          "NEAR",
+          "JUP",
+          "TRUMP"
+        ],
+        "entities": [
+          {
+            "type": "coin",
+            "name": "Bitcoin",
+            "symbol": "BTC",
+            "canonical_id": "BTC",
+            "confidence": 0.9995157718658447
+          },
+          {
+            "type": "coin",
+            "name": "Ethereum",
+            "symbol": "ETH",
+            "canonical_id": "ETH",
+            "confidence": 0.9989004135131836
+          },
+          {
+            "type": "coin",
+            "name": "Hyperliquid",
+            "symbol": "HYPE",
+            "canonical_id": "HYPE",
+            "confidence": 0.991953432559967
+          },
+          {
+            "type": "coin",
+            "name": "Zcash",
+            "symbol": "ZEC",
+            "canonical_id": "ZEC",
+            "confidence": 0.9914946556091309
+          },
+          {
+            "type": "coin",
+            "name": "Solana",
+            "symbol": "SOL",
+            "canonical_id": "SOL",
+            "confidence": 0.9902423024177551
+          },
+          {
+            "type": "coin",
+            "name": "Injective",
+            "symbol": "INJ",
+            "canonical_id": "INJ",
+            "confidence": 0.9167419672012329
+          },
+          {
+            "type": "coin",
+            "name": "LayerZero",
+            "symbol": "ZRO",
+            "canonical_id": "ZRO",
+            "confidence": 0.8847590684890747
+          },
+          {
+            "type": "coin",
+            "name": "Pyth Network",
+            "symbol": "PYTH",
+            "canonical_id": "PYTH",
+            "confidence": 0.8833503723144531
+          },
+          {
+            "type": "coin",
+            "name": "NEAR Protocol",
+            "symbol": "NEAR",
+            "canonical_id": "NEAR",
+            "confidence": 0.8648127913475037
+          },
+          {
+            "type": "coin",
+            "name": "Jupiter",
+            "symbol": "JUP",
+            "canonical_id": "JUP",
+            "confidence": 0.8429708480834961
+          },
+          {
+            "type": "coin",
+            "name": "Official Trump",
+            "symbol": "TRUMP",
+            "canonical_id": "TRUMP",
+            "confidence": 0.730816125869751
+          }
+        ],
+        "summary_short": "Bitcoin fell below $61,000 to set a new local low alongside widespread altcoin declines, driving total 24-hour liquidations above $1 billion. Ethereum slipped below $1,700 and SOL dropped below $70 as overall crypto market cap dropped under $2.2 trillion.",
+        "published_at": "2026-11-20T15:30:02Z",
+        "ingested_at": "2026-11-20T15:30:10.056932Z",
+        "late": false
+      },
+      {
+        "id": 837954,
+        "source_id": 94,
+        "title": "New tokens alert: HYPE, MORPHO, PUMP, JUP, ONDO & ENA have arrived!",
+        "url": "https://blog.coinjar.com/new-tokens-alert-hype-morpho-pump-jup-ondo-ena-have-arrived/",
+        "importance_score": 18,
+        "coins": [
+          "ONDO",
+          "PUMP",
+          "HYPE",
+          "JUP",
+          "ENA",
+          "MORPHO",
+          "USDE",
+          "ETH",
+          "SOL"
+        ],
+        "entities": [
+          {
+            "type": "coin",
+            "name": "Ondo",
+            "symbol": "ONDO",
+            "canonical_id": "ONDO",
+            "confidence": 0.9999263286590576
+          },
+          {
+            "type": "coin",
+            "name": "Pump.fun",
+            "symbol": "PUMP",
+            "canonical_id": "PUMP",
+            "confidence": 0.9999065399169922
+          },
+          {
+            "type": "coin",
+            "name": "Hyperliquid",
+            "symbol": "HYPE",
+            "canonical_id": "HYPE",
+            "confidence": 0.999674916267395
+          },
+          {
+            "type": "coin",
+            "name": "Jupiter",
+            "symbol": "JUP",
+            "canonical_id": "JUP",
+            "confidence": 0.9993919134140015
+          },
+          {
+            "type": "coin",
+            "name": "Ethena",
+            "symbol": "ENA",
+            "canonical_id": "ENA",
+            "confidence": 0.9992855191230774
+          },
+          {
+            "type": "coin",
+            "name": "Morpho",
+            "symbol": "MORPHO",
+            "canonical_id": "MORPHO",
+            "confidence": 0.9986876845359802
+          },
+          {
+            "type": "coin",
+            "name": "Ethena USDe",
+            "symbol": "USDE",
+            "canonical_id": "USDE",
+            "confidence": 0.9956172704696655
+          },
+          {
+            "type": "coin",
+            "name": "Ethereum",
+            "symbol": "ETH",
+            "canonical_id": "ETH",
+            "confidence": 0.9
+          },
+          {
+            "type": "coin",
+            "name": "Solana",
+            "symbol": "SOL",
+            "canonical_id": "SOL",
+            "confidence": 0.9
+          }
+        ],
+        "summary_short": "CoinJar has listed Hyperliquid (HYPE), Morpho (MORPHO), Pump.fun (PUMP), Jupiter (JUP), Ondo (ONDO), and Ethena (ENA) for spot trading on its platform.",
+        "published_at": "2026-11-20T04:25:52Z",
+        "ingested_at": "2026-11-20T04:25:54.299542Z",
+        "late": false
+      },
+      {
+        "id": 833206,
+        "source_id": 8294,
+        "title": "Sagittarius Horoscope Today, November 20, 2026: A peaceful evening at home may bring the comfort you've been seeking",
+        "url": "https://www.hindustantimes.com/astrology/horoscope/sagittarius-horoscope-today-november-20-2026-a-peaceful-evening-at-home-may-bring-the-comfort-youve-been-seeking-101795014515813.html",
+        "importance_score": 0,
+        "coins": [
+          "JUP"
+        ],
+        "entities": [
+          {
+            "type": "coin",
+            "name": "Jupiter",
+            "symbol": "JUP",
+            "canonical_id": "JUP",
+            "confidence": 0.9
+          }
+        ],
+        "summary_short": "A daily astrology column published horoscope predictions and personal advice for Sagittarius for November 20, 2026.",
+        "published_at": "2026-11-19T22:54:35Z",
+        "ingested_at": "2026-11-19T23:16:54.834604Z",
+        "late": false
+      },
+      {
+        "id": 830083,
+        "source_id": 8490,
+        "title": "アンソロピックが上場、ソラナ上のトークン化株は取引高92億円超",
+        "url": "https://coinpost.jp/?p=748817",
+        "importance_score": 38,
+        "coins": [
+          "BTC",
+          "SOL",
+          "JUP"
+        ],
+        "entities": [
+          {
+            "type": "coin",
+            "name": "Bitcoin",
+            "symbol": "BTC",
+            "canonical_id": "BTC",
+            "confidence": 0.9936366081237793
+          },
+          {
+            "type": "coin",
+            "name": "Solana",
+            "symbol": "SOL",
+            "canonical_id": "SOL",
+            "confidence": 0.977609395980835
+          },
+          {
+            "type": "coin",
+            "name": "Jupiter",
+            "symbol": "JUP",
+            "canonical_id": "JUP",
+            "confidence": 0.9
+          }
+        ],
+        "summary_short": "Anthropic debuted on Nasdaq at $111.50, up 34% from its $83 IPO price, before closing around $96 after raising a record $81 billion. On Solana, tokenized Anthropic shares generated over $58 million in trading volume, led by Backpack.",
+        "published_at": "2026-11-19T20:55:22Z",
+        "ingested_at": "2026-11-19T20:58:40.34484Z",
+        "late": false
+      },
+      {
+        "id": 821358,
+        "source_id": 8484,
+        "title": "Leaps Finance将期权引入Solana，覆盖式看涨期权采用全链上结算",
+        "url": "https://www.odaily.news/zh-CN/newsflash/536553",
+        "importance_score": 22,
+        "coins": [
+          "SOL",
+          "JUP",
+          "KMNO",
+          "PYTH"
+        ],
+        "entities": [
+          {
+            "type": "coin",
+            "name": "Solana",
+            "symbol": "SOL",
+            "canonical_id": "SOL",
+            "confidence": 0.9998741149902344
+          },
+          {
+            "type": "coin",
+            "name": "Jupiter",
+            "symbol": "JUP",
+            "canonical_id": "JUP",
+            "confidence": 0.9
+          },
+          {
+            "type": "coin",
+            "name": "Kamino",
+            "symbol": "KMNO",
+            "canonical_id": "KMNO",
+            "confidence": 0.9
+          },
+          {
+            "type": "coin",
+            "name": "Pyth Network",
+            "symbol": "PYTH",
+            "canonical_id": "PYTH",
+            "confidence": 0.9
+          }
+        ],
+        "summary_short": "Solana announced that Leaps Finance has launched on-chain options on the network, featuring fully on-chain settlement for covered calls. The protocol integrates infrastructure from Kamino, Pyth Network, Titan Exchange, and Jupiter Exchange.",
+        "published_at": "2026-11-19T15:13:17Z",
+        "ingested_at": "2026-11-19T15:13:21.663493Z",
+        "late": false
+      },
+      {
+        "id": 800721,
+        "source_id": 8294,
+        "title": "Taurus Horoscope Today, November 19, 2026: Happiness may find you even as an important decision leaves you unsure",
+        "url": "https://www.hindustantimes.com/astrology/horoscope/taurus-horoscope-today-november-19-2026-happiness-may-find-you-even-as-an-important-decision-leaves-you-unsure-101794926426905.html",
+        "importance_score": 0,
+        "coins": [
+          "JUP"
+        ],
+        "entities": [
+          {
+            "type": "coin",
+            "name": "Jupiter",
+            "symbol": "JUP",
+            "canonical_id": "JUP",
+            "confidence": 0.9
+          }
+        ],
+        "summary_short": "A daily Taurus astrology horoscope for November 19, 2026, offering predictions on home life, romance, career, money and health, with a biography of the astrologer. It describes no real economic, corporate or market event.",
+        "published_at": "2026-11-18T22:38:42Z",
+        "ingested_at": "2026-11-18T22:57:37.322633Z",
+        "late": false
+      },
+      {
+        "id": 773560,
+        "source_id": 9031,
+        "title": "Scope Check: token risk signals for EVM chains (BNB Chain and Base), same format as the Solana TokenWarnings file",
+        "url": "https://forum.cow.fi/t/scope-check-token-risk-signals-for-evm-chains-bnb-chain-and-base-same-format-as-the-solana-tokenwarnings-file/3792",
+        "importance_score": 12,
+        "coins": [
+          "SOL",
+          "BNB",
+          "JUP",
+          "UNI"
+        ],
+        "entities": [
+          {
+            "type": "coin",
+            "name": "Solana",
+            "symbol": "SOL",
+            "canonical_id": "SOL",
+            "confidence": 0.9985656142234802
+          },
+          {
+            "type": "coin",
+            "name": "BNB",
+            "symbol": "BNB",
+            "canonical_id": "BNB",
+            "confidence": 0.9493729472160339
+          },
+          {
+            "type": "coin",
+            "name": "Jupiter",
+            "symbol": "JUP",
+            "canonical_id": "JUP",
+            "confidence": 0.9
+          },
+          {
+            "type": "coin",
+            "name": "Uniswap",
+            "symbol": "UNI",
+            "canonical_id": "UNI",
+            "confidence": 0.9
+          }
+        ],
+        "summary_short": "A solver operator on BNB Chain proposed generating EVM token risk warnings (TokenWarnings.56.json and TokenWarnings.8453.json) for CoW Swap, matching the existing Solana format, after finding most BNB Chain and Base order flow touches unlisted tokens with taxes, sell blocks or bonding-curve risks. The post is a scope inquiry on a community forum, not a shipped change.",
+        "published_at": "2026-11-18T02:24:31Z",
+        "ingested_at": "2026-11-18T02:24:32.42421Z",
+        "late": false
+      },
+      {
+        "id": 758911,
+        "source_id": 9220,
+        "title": "Jupiter Gacha is now live on @moonshot \n\nRip packs right inside Moonshot:\n• Real graded cards, vaulted and onchain\n• Open a pack in a few taps\n• Keep it, sell it back, or have it shipped to you\n\nJust use Jupiter",
+        "url": "https://x.com/JupiterExchange/status/2122710691983368466",
+        "importance_score": 8,
+        "coins": [
+          "JUP"
+        ],
+        "entities": [
+          {
+            "type": "coin",
+            "name": "Jupiter",
+            "symbol": "JUP",
+            "canonical_id": "JUP",
+            "confidence": 0.9102044701576233
+          }
+        ],
+        "summary_short": "Jupiter has launched 'Jupiter Gacha' on the Moonshot platform, letting users open packs of graded trading cards that are vaulted onchain, with options to keep, sell back, or ship the cards. The announcement comes via a promotional social media post.",
+        "published_at": "2026-11-17T15:17:21.683Z",
+        "ingested_at": "2026-11-17T15:17:22.746065Z",
+        "late": false
+      },
+      {
+        "id": 753506,
+        "source_id": 8484,
+        "title": "MoonPay旗下@PayBox将Solana生态引入AI代理，新增插件支持Jupiter等项目",
+        "url": "https://www.odaily.news/zh-CN/newsflash/535679",
+        "importance_score": 18,
+        "coins": [
+          "SOL",
+          "CARDS",
+          "JUP",
+          "KMNO"
+        ],
+        "entities": [
+          {
+            "type": "coin",
+            "name": "Solana",
+            "symbol": "SOL",
+            "canonical_id": "SOL",
+            "confidence": 0.9996351003646851
+          },
+          {
+            "type": "coin",
+            "name": "Collector Crypt",
+            "symbol": "CARDS",
+            "canonical_id": "CARDS",
+            "confidence": 0.9
+          },
+          {
+            "type": "coin",
+            "name": "Jupiter",
+            "symbol": "JUP",
+            "canonical_id": "JUP",
+            "confidence": 0.9
+          },
+          {
+            "type": "coin",
+            "name": "Kamino",
+            "symbol": "KMNO",
+            "canonical_id": "KMNO",
+            "confidence": 0.9
+          }
+        ],
+        "summary_short": "Solana announced on X that MoonPay's PayBox is bringing the Solana ecosystem to AI agents, adding plugins that support Jupiter, Sunrise, Collector Crypt, Kamino and Phoenix. The item is an ecosystem integration with no price, volume or size figure attached.",
+        "published_at": "2026-11-17T12:19:37Z",
+        "ingested_at": "2026-11-17T12:19:42.192441Z",
+        "late": false
+      },
+      {
+        "id": 738812,
+        "source_id": 8294,
+        "title": "Cancer Horoscope Today, November 17, 2026: Businesspersons may receive new proposals or an opening for partnership today",
+        "url": "https://www.hindustantimes.com/astrology/horoscope/cancer-horoscope-today-november-17-2026-businesspersons-may-receive-new-proposals-or-an-opening-for-partnership-today-101794726447820.html",
+        "importance_score": 0,
+        "coins": [
+          "JUP"
+        ],
+        "entities": [
+          {
+            "type": "coin",
+            "name": "Jupiter",
+            "symbol": "JUP",
+            "canonical_id": "JUP",
+            "confidence": 0.9
+          }
+        ],
+        "summary_short": "This article is an astrological horoscope for Cancer zodiac signs and contains no financial or market-relevant information.",
+        "published_at": "2026-11-16T22:33:55Z",
+        "ingested_at": "2026-11-16T22:41:17.925034Z",
+        "late": false
+      },
+      {
+        "id": 736918,
+        "source_id": 8489,
+        "title": "주피터 퍼프스 ‘10개월 주간 최고’ 보도…3분기 거래량 13% 감소",
+        "url": "https://www.tokenpost.kr/news/cryptocurrency/439386",
+        "importance_score": 35,
+        "coins": [
+          "JUP"
+        ],
+        "entities": [
+          {
+            "type": "coin",
+            "name": "Jupiter",
+            "symbol": "JUP",
+            "canonical_id": "JUP",
+            "confidence": 0.9878901839256287
+          }
+        ],
+        "summary_short": "Reports on Jupiter (JUP) perpetuals trading volume show discrepancies, with conflicting data regarding recent weekly volume figures. Additionally, Pine Analytics estimates Jupiter's Q3 trading volume fell 13% quarter-on-quarter to $16.7 billion.",
+        "published_at": "2026-11-16T21:22:24Z",
+        "ingested_at": "2026-11-16T21:22:27.281222Z",
+        "late": false
+      },
+      {
+        "id": 732562,
+        "source_id": 9220,
+        "title": "🔥 NEW: Sunrise has announced a new API to bring tokenized stock trading to Solana apps, with Jupiter, 1inch, OKX DEX, Titan, and 0x among the platforms working toward integration, and tokenized stocks issued by Backpack Securities.",
+        "url": "https://x.com/Cointelegraph/status/2122386895707480258",
+        "importance_score": 18,
+        "coins": [
+          "SOL",
+          "JUP"
+        ],
+        "entities": [
+          {
+            "type": "coin",
+            "name": "Solana",
+            "symbol": "SOL",
+            "canonical_id": "SOL",
+            "confidence": 0.997643768787384
+          },
+          {
+            "type": "coin",
+            "name": "Jupiter",
+            "symbol": "JUP",
+            "canonical_id": "JUP",
+            "confidence": 0.9
+          }
+        ],
+        "summary_short": "Sunrise announced an API bringing Backpack Securities-issued tokenized stock trading to Solana apps, including Jupiter, 1inch, OKX DEX, and 0x.",
+        "published_at": "2026-11-16T17:50:42.635Z",
+        "ingested_at": "2026-11-16T17:50:43.811838Z",
+        "late": false
+      },
+      {
+        "id": 731107,
+        "source_id": 8484,
+        "title": "Jupiter推出代币化后续服务体系，涵盖Global Passport、流动性服务及股票借贷市场",
+        "url": "https://www.odaily.news/zh-CN/newsflash/535313",
+        "importance_score": 32,
+        "coins": [
+          "SOL",
+          "BTC",
+          "JUP"
+        ],
+        "entities": [
+          {
+            "type": "coin",
+            "name": "Solana",
+            "symbol": "SOL",
+            "canonical_id": "SOL",
+            "confidence": 0.9960620999336243
+          },
+          {
+            "type": "coin",
+            "name": "Bitcoin",
+            "symbol": "BTC",
+            "canonical_id": "BTC",
+            "confidence": 0.9478334188461304
+          },
+          {
+            "type": "coin",
+            "name": "Jupiter",
+            "symbol": "JUP",
+            "canonical_id": "JUP",
+            "confidence": 0.9
+          }
+        ],
+        "summary_short": "Jupiter unveiled a post-tokenization service suite featuring Global Passport access, liquidity tools, and an upcoming native equities lending market on Jupiter Lend in partnership with Bullish.",
+        "published_at": "2026-11-16T16:49:51Z",
+        "ingested_at": "2026-11-16T16:49:55.980759Z",
+        "late": false
+      },
+      {
+        "id": 730883,
+        "source_id": 8611,
+        "title": "[주피터, 불리시와 주식 담보용 허가형 BLSH 시장 출시 예정]\n탈중앙화 거래소 주피터(JUP)는 브레이크포인트(Breakpoint)에서 불리시(Bullish)와 전용 허가형 BLSH 시장 출시를 위한 파트너십을 ",
+        "url": "https://t.me/coinnesskr/238294",
+        "importance_score": 22,
+        "coins": [
+          "BLSH",
+          "JUP"
+        ],
+        "entities": [
+          {
+            "type": "coin",
+            "name": "Jupiter",
+            "symbol": "JUP",
+            "canonical_id": "JUP",
+            "confidence": 0.9
+          }
+        ],
+        "summary_short": "Jupiter announced a partnership with Bullish at Solana Breakpoint to launch a permissioned BLSH market on Jupiter Lend. The integration will allow Bullish's NYSE-listed shares to serve directly as collateral.",
+        "published_at": "2026-11-16T16:41:35Z",
+        "ingested_at": "2026-11-16T16:41:41.57133Z",
+        "late": false
+      },
+      {
+        "id": 730688,
+        "source_id": 9220,
+        "title": "BREAKING:\n\nA NYSE-listed company is bringing its own shares directly to Jupiter Lend.\n\nToday at Breakpoint, we announced our partnership with @Bullish to launch a dedicated, permissioned $BLSH market.\n\nFor the first time, Issuer Tokens can be used as collateral inside Solana’s…",
+        "url": "https://x.com/JupiterExchange/status/2122367569495564567",
+        "importance_score": 45,
+        "coins": [
+          "SOL",
+          "JUP"
+        ],
+        "entities": [
+          {
+            "type": "coin",
+            "name": "Solana",
+            "symbol": "SOL",
+            "canonical_id": "SOL",
+            "confidence": 0.9988201260566711
+          },
+          {
+            "type": "coin",
+            "name": "Jupiter",
+            "symbol": "JUP",
+            "canonical_id": "JUP",
+            "confidence": 0.9
+          }
+        ],
+        "summary_short": "Jupiter Lend announced a partnership at Solana Breakpoint with NYSE-listed Bullish to launch a permissioned BLSH token market, enabling issuer shares to serve as collateral on Solana.",
+        "published_at": "2026-11-16T16:33:54.907Z",
+        "ingested_at": "2026-11-16T16:33:55.94302Z",
+        "late": false
+      },
+      {
+        "id": 724718,
+        "source_id": 8489,
+        "title": "주피터 교환 확인 화면 13개서 3개로 줄일 수 있다",
+        "url": "https://www.tokenpost.kr/news/blockchain/439128",
+        "importance_score": 8,
+        "coins": [
+          "JUP",
+          "SOL"
+        ],
+        "entities": [
+          {
+            "type": "coin",
+            "name": "Jupiter",
+            "symbol": "JUP",
+            "canonical_id": "JUP",
+            "confidence": 0.9361768364906311
+          },
+          {
+            "type": "coin",
+            "name": "Solana",
+            "symbol": "SOL",
+            "canonical_id": "SOL",
+            "confidence": 0.909310519695282
+          }
+        ],
+        "summary_short": "Ledger has implemented clear signing for Solana-based DEX Jupiter, reducing transaction verification screens from 13 to three. The update improves transaction transparency by displaying asset flows and approvals directly on the hardware wallet.",
+        "published_at": "2026-11-16T13:29:37Z",
+        "ingested_at": "2026-11-16T13:29:40.606774Z",
+        "late": false
+      },
+      {
+        "id": 724453,
+        "source_id": 8484,
+        "title": "Jupiter兑换确认页面由13屏缩至3屏，显示资产流向及交易对方",
+        "url": "https://www.odaily.news/zh-CN/newsflash/535184",
+        "importance_score": 15,
+        "coins": [
+          "SOL",
+          "JUP"
+        ],
+        "entities": [
+          {
+            "type": "coin",
+            "name": "Solana",
+            "symbol": "SOL",
+            "canonical_id": "SOL",
+            "confidence": 0.9709482192993164
+          },
+          {
+            "type": "coin",
+            "name": "Jupiter",
+            "symbol": "JUP",
+            "canonical_id": "JUP",
+            "confidence": 0.9682881832122803
+          }
+        ],
+        "summary_short": "Ledger has reduced the transaction confirmation process for Jupiter swaps from 13 screens to three, according to executive Ian Rogers. The streamlined interface clearly displays asset flows and counterparty details on the hardware wallet.",
+        "published_at": "2026-11-16T13:18:39Z",
+        "ingested_at": "2026-11-16T13:18:43.550312Z",
+        "late": false
+      },
+      {
+        "id": 723513,
+        "source_id": 8484,
+        "title": "Ledger为Solana引入Clear Signing，首批支持Jupiter和Kamino",
+        "url": "https://www.odaily.news/zh-CN/newsflash/535159",
+        "importance_score": 22,
+        "coins": [
+          "SOL",
+          "JUP",
+          "KMNO"
+        ],
+        "entities": [
+          {
+            "type": "coin",
+            "name": "Solana",
+            "symbol": "SOL",
+            "canonical_id": "SOL",
+            "confidence": 0.9998213648796082
+          },
+          {
+            "type": "coin",
+            "name": "Jupiter",
+            "symbol": "JUP",
+            "canonical_id": "JUP",
+            "confidence": 0.9
+          },
+          {
+            "type": "coin",
+            "name": "Kamino",
+            "symbol": "KMNO",
+            "canonical_id": "KMNO",
+            "confidence": 0.9
+          }
+        ],
+        "summary_short": "Ledger has introduced Clear Signing for the Solana ecosystem, launching initial integration with Jupiter and Kamino. The feature allows users to verify transaction details directly on device hardware and supports pay.sh agent payments.",
+        "published_at": "2026-11-16T12:48:07Z",
+        "ingested_at": "2026-11-16T12:48:10.309337Z",
+        "late": false
+      },
+      {
+        "id": 720717,
+        "source_id": 9201,
+        "title": "​​📊 Top Crypto Gainers Over the Past Week\n\nDespite continued selling pressure across the crypto market, several tokens r",
+        "url": "https://t.me/cryptoranknews/13410",
+        "importance_score": 11,
+        "coins": [
+          "AKE",
+          "KITE",
+          "NIGHT",
+          "JUP",
+          "FF",
+          "ULTIMA",
+          "PIEVERSE"
+        ],
+        "entities": [
+          {
+            "type": "coin",
+            "name": "AKE",
+            "symbol": "AKE",
+            "confidence": 0.9990001320838928
+          },
+          {
+            "type": "coin",
+            "name": "Kite",
+            "symbol": "KITE",
+            "canonical_id": "KITE",
+            "confidence": 0.9985126852989197
+          },
+          {
+            "type": "coin",
+            "name": "Midnight",
+            "symbol": "NIGHT",
+            "canonical_id": "NIGHT",
+            "confidence": 0.9979020357131958
+          },
+          {
+            "type": "coin",
+            "name": "Jupiter",
+            "symbol": "JUP",
+            "canonical_id": "JUP",
+            "confidence": 0.9978081583976746
+          },
+          {
+            "type": "coin",
+            "name": "Falcon Finance",
+            "symbol": "FF",
+            "canonical_id": "FF",
+            "confidence": 0.9977802634239197
+          },
+          {
+            "type": "coin",
+            "name": "Ultima",
+            "symbol": "ULTIMA",
+            "canonical_id": "ULTIMA",
+            "confidence": 0.9976432919502258
+          },
+          {
+            "type": "coin",
+            "name": "Pieverse",
+            "symbol": "PIEVERSE",
+            "canonical_id": "PIEVERSE",
+            "confidence": 0.9976068735122681
+          }
+        ],
+        "summary_short": "AKE led weekly crypto gainers with a 132% increase, followed by KITE (+23%) and NIGHT (+18%). Several other altcoins logged double-digit percentage gains despite broader market selling pressure.",
+        "published_at": "2026-11-16T11:00:53Z",
+        "ingested_at": "2026-11-16T11:01:00.423746Z",
+        "late": false
+      },
+      {
+        "id": 709921,
+        "source_id": 8294,
+        "title": "Aquarius Horoscope Today, November 16, 2026: Quiet time and careful spending may restore balance in your life",
+        "url": "https://www.hindustantimes.com/astrology/horoscope/aquarius-horoscope-today-november-16-2026-quiet-time-and-careful-spending-may-restore-balance-in-your-life-101794685154524.html",
+        "importance_score": 0,
+        "coins": [
+          "JUP"
+        ],
+        "entities": [
+          {
+            "type": "coin",
+            "name": "Jupiter",
+            "symbol": "JUP",
+            "canonical_id": "JUP",
+            "confidence": 0.9
+          }
+        ],
+        "summary_short": "A daily horoscope for Aquarius offers personal guidance on spending, relationships, and health for November 16, 2026. The article contains general astrological commentary.",
+        "published_at": "2026-11-15T22:40:20Z",
+        "ingested_at": "2026-11-15T22:49:09.10264Z",
+        "late": false
+      },
+      {
+        "id": 709925,
+        "source_id": 8294,
+        "title": "Sagittarius Horoscope Today, November 16, 2026: Give yourself one clear question to take into a discussion with someone whose judgment you value",
+        "url": "https://www.hindustantimes.com/astrology/horoscope/sagittarius-horoscope-today-november-16-2026-courage-and-teacher-guidance-may-open-new-doors-for-you-101794684510988.html",
+        "importance_score": 0,
+        "coins": [
+          "JUP"
+        ],
+        "entities": [
+          {
+            "type": "coin",
+            "name": "Jupiter",
+            "symbol": "JUP",
+            "canonical_id": "JUP",
+            "confidence": 0.9
+          }
+        ],
+        "summary_short": "A daily astrology column published horoscope predictions and personal advice for Sagittarius for November 16, 2026.",
+        "published_at": "2026-11-15T22:38:40Z",
+        "ingested_at": "2026-11-15T22:49:09.483911Z",
+        "late": false
+      },
+      {
+        "id": 707871,
+        "source_id": 87,
+        "title": "LBank Exchange Listed VJRA (Vajra Coin)",
+        "url": "https://news.bitcoin.com/press-releases/lbank-exchange-listed-vjra-vajra-coin/",
+        "importance_score": 10,
+        "coins": [
+          "VJRA",
+          "JUP",
+          "SOL"
+        ],
+        "entities": [
+          {
+            "type": "coin",
+            "name": "VJRA",
+            "symbol": "VJRA",
+            "confidence": 0.9996764659881592
+          },
+          {
+            "type": "coin",
+            "name": "Jupiter",
+            "symbol": "JUP",
+            "canonical_id": "JUP",
+            "confidence": 0.9
+          },
+          {
+            "type": "coin",
+            "name": "Solana",
+            "symbol": "SOL",
+            "canonical_id": "SOL",
+            "confidence": 0.9
+          }
+        ],
+        "summary_short": "LBank Exchange listed Vajra Coin (VJRA), a Solana-based real-world asset token backed by an art and antiques fund, with the VJRA/USDT pair opened on November 13.",
+        "published_at": "2026-11-15T17:37:09Z",
+        "ingested_at": "2026-11-15T17:38:23.006035Z",
+        "late": false
+      },
+      {
+        "id": 699849,
+        "source_id": 8294,
+        "title": "Taurus Horoscope Today, November 15, 2026: Concentrated study and family warmth may bring satisfaction",
+        "url": "https://www.hindustantimes.com/astrology/horoscope/taurus-horoscope-today-november-15-2026-concentrated-study-and-family-warmth-may-bring-satisfaction-101794592016604.html",
+        "importance_score": 0,
+        "coins": [
+          "JUP"
+        ],
+        "entities": [
+          {
+            "type": "coin",
+            "name": "Jupiter",
+            "symbol": "JUP",
+            "canonical_id": "JUP",
+            "confidence": 0.9
+          }
+        ],
+        "summary_short": "A daily Taurus horoscope column offers general lifestyle, study, and domestic advice. It includes no market or financial news.",
+        "published_at": "2026-11-14T22:35:26Z",
+        "ingested_at": "2026-11-14T22:37:30.141611Z",
+        "late": false
+      },
+      {
+        "id": 681069,
+        "source_id": 8484,
+        "title": "稳定币持有者可通过Bitwise策划的3个新金库赚取收益",
+        "url": "https://www.odaily.news/zh-CN/newsflash/534331",
+        "importance_score": 12,
+        "coins": [
+          "JUP"
+        ],
+        "entities": [
+          {
+            "type": "coin",
+            "name": "Jupiter",
+            "symbol": "JUP",
+            "canonical_id": "JUP",
+            "confidence": 0.9
+          }
+        ],
+        "summary_short": "Jupiter is offering stablecoin holders three Bitwise-curated yield vaults, including the JupLend Optimizer and sUSDai Yield Vault, plus one for non-U.S. investors. An earlier report covered two of the vaults.",
+        "published_at": "2026-11-13T16:56:35Z",
+        "ingested_at": "2026-11-13T16:56:45.463348Z",
+        "late": false
+      },
+      {
+        "id": 680047,
+        "source_id": 9220,
+        "title": "Bringing GPU-backed credit to more onchain markets.",
+        "url": "https://x.com/USDai_Official/status/2121274915009826824",
+        "importance_score": 8,
+        "coins": [
+          "JUP",
+          "SOL"
+        ],
+        "entities": [
+          {
+            "type": "coin",
+            "name": "Jupiter",
+            "symbol": "JUP",
+            "canonical_id": "JUP",
+            "confidence": 0.9
+          },
+          {
+            "type": "coin",
+            "name": "Solana",
+            "symbol": "SOL",
+            "canonical_id": "SOL",
+            "confidence": 0.9
+          }
+        ],
+        "summary_short": "CHIP Foundation says Bitwise’s sUSDai vaults are live on Jupiter Vaults as part of its beta launch, offering access to GPU-backed credit strategies on Solana.",
+        "published_at": "2026-11-13T16:12:05.777Z",
+        "ingested_at": "2026-11-13T16:12:07.791403Z",
+        "late": false
+      },
+      {
+        "id": 678170,
+        "source_id": 9220,
+        "title": "Introducing two new Bitwise-curated vaults now live on Jupiter Vaults.\n\nBoth take USDC on @Solana and lend it out on different terms:\n\n↳ Bitwise JupLend Optimizer Vault—targeting 5–6% net yield. Lends into the highest-yielding stablecoin market available on Jupiter Lend, and…",
+        "url": "https://x.com/Bitwise/status/2121258594779779299",
+        "importance_score": 18,
+        "coins": [
+          "USDC",
+          "JUP",
+          "SOL"
+        ],
+        "entities": [
+          {
+            "type": "coin",
+            "name": "USDC",
+            "symbol": "USDC",
+            "canonical_id": "USDC",
+            "confidence": 0.9981750249862671
+          },
+          {
+            "type": "coin",
+            "name": "Jupiter",
+            "symbol": "JUP",
+            "canonical_id": "JUP",
+            "confidence": 0.9
+          },
+          {
+            "type": "coin",
+            "name": "Solana",
+            "symbol": "SOL",
+            "canonical_id": "SOL",
+            "confidence": 0.9
+          }
+        ],
+        "summary_short": "Bitwise has launched two curated USDC yield vaults on Jupiter Vaults on Solana, with the JupLend Optimizer Vault targeting 5-6% net yield by lending into the highest-yielding stablecoin market on Jupiter Lend. The second vault is described only as lending on different terms.",
+        "published_at": "2026-11-13T15:07:14.731Z",
+        "ingested_at": "2026-11-13T15:07:15.569159Z",
+        "late": false
+      },
+      {
+        "id": 668822,
+        "source_id": 8489,
+        "title": "7일간 6.90% 오른 주피터(JUP), 신제품 4종 발표",
+        "url": "https://www.tokenpost.kr/news/cryptocurrency/437769",
+        "importance_score": 8,
+        "coins": [
+          "JUP"
+        ],
+        "entities": [
+          {
+            "type": "coin",
+            "name": "Jupiter",
+            "symbol": "JUP",
+            "canonical_id": "JUP",
+            "confidence": 0.9970954656600952
+          }
+        ],
+        "summary_short": "Jupiter (JUP) announced a set of four product lines (Pulse, Baskets, Jupiter Vaults, Portfolio V3) under an 'Aggregate Everything' vision, to be rolled out in stages, plus a plan sending 50% of protocol revenue to a Litterbox Trust that accumulates JUP. JUP rose 6.90% over 7 days while the broader crypto market fell 8.70%.",
+        "published_at": "2026-11-13T08:49:33Z",
+        "ingested_at": "2026-11-13T08:49:38.8431Z",
+        "late": false
+      },
+      {
+        "id": 668395,
+        "source_id": 105,
+        "title": "Jupiter Crypto Trading on Its Own Fundamentals: JUP USD Breaks Away From Market Sell-Off",
+        "url": "https://cryptonews.com/news/jupiter-crypto-jup-usd-market-sell-off/",
+        "importance_score": 12,
+        "coins": [
+          "JUP",
+          "BTC",
+          "USDC",
+          "SOL"
+        ],
+        "entities": [
+          {
+            "type": "coin",
+            "name": "Jupiter",
+            "symbol": "JUP",
+            "canonical_id": "JUP",
+            "confidence": 0.999815046787262
+          },
+          {
+            "type": "coin",
+            "name": "Bitcoin",
+            "symbol": "BTC",
+            "canonical_id": "BTC",
+            "confidence": 0.9938119649887085
+          },
+          {
+            "type": "coin",
+            "name": "USDC",
+            "symbol": "USDC",
+            "canonical_id": "USDC",
+            "confidence": 0.8699085116386414
+          },
+          {
+            "type": "coin",
+            "name": "Solana",
+            "symbol": "SOL",
+            "canonical_id": "SOL",
+            "confidence": 0.9
+          }
+        ],
+        "summary_short": "Jupiter (JUP) is trading near $0.26 and outperforming a broader crypto sell-off, driven by new products (Baskets, Vaults, Pulse, Portfolio V3), a buyback program funded by 50% of certain revenues, and a $35M ParaFi Capital investment. The article is a sponsored-style piece that also promotes an unrelated presale token.",
+        "published_at": "2026-11-13T08:27:57Z",
+        "ingested_at": "2026-11-13T08:28:04.987377Z",
+        "late": false
+      },
+      {
+        "id": 665333,
+        "source_id": 9106,
+        "title": "Akash Network’s AKT goes live on Solana as Cosmos migration begins",
+        "url": "https://crypto.news/akash-networks-akt-goes-live-on-solana-as-cosmos-migration-begins/",
+        "importance_score": 9,
+        "coins": [
+          "SOL",
+          "AKT",
+          "JUP",
+          "KMNO",
+          "MET",
+          "RAY"
+        ],
+        "entities": [
+          {
+            "type": "coin",
+            "name": "Solana",
+            "symbol": "SOL",
+            "canonical_id": "SOL",
+            "confidence": 0.9998378753662109
+          },
+          {
+            "type": "coin",
+            "name": "Akash Network",
+            "symbol": "AKT",
+            "canonical_id": "AKT",
+            "confidence": 0.9996694326400757
+          },
+          {
+            "type": "coin",
+            "name": "Jupiter",
+            "symbol": "JUP",
+            "canonical_id": "JUP",
+            "confidence": 0.9
+          },
+          {
+            "type": "coin",
+            "name": "Kamino",
+            "symbol": "KMNO",
+            "canonical_id": "KMNO",
+            "confidence": 0.9
+          },
+          {
+            "type": "coin",
+            "name": "Meteora",
+            "symbol": "MET",
+            "canonical_id": "MET",
+            "confidence": 0.9
+          },
+          {
+            "type": "coin",
+            "name": "Raydium",
+            "symbol": "RAY",
+            "canonical_id": "RAY",
+            "confidence": 0.9
+          }
+        ],
+        "summary_short": "Akash Network's AKT token is now live on Solana via Sunrise, tradable on Jupiter, Raydium and other Solana apps, and a one-way migration portal opened with a two-year window. The move follows a governance vote with roughly 97% support to migrate Akash's blockchain infrastructure to Solana over about 24 months.",
+        "published_at": "2026-11-13T06:00:36Z",
+        "ingested_at": "2026-11-13T06:00:40.827317Z",
+        "late": false
+      },
+      {
+        "id": 661690,
+        "source_id": 8610,
+        "title": "加密市场持续下跌，CeFi板块跌超3%，仅DeFi 及NFT 板块相对坚挺\n\nPANews 11月13日消息，根据SoSoValue数据，加密市场板块持续下跌，CeFi板块24小时下跌3.21%，其中，Binance Coin（BNB）下跌",
+        "url": "https://t.me/channelpanews/186024",
+        "importance_score": 12,
+        "coins": [
+          "BNB",
+          "BTC",
+          "ETH",
+          "ASTER",
+          "GT",
+          "CRO",
+          "PYTH",
+          "JUP"
+        ],
+        "entities": [
+          {
+            "type": "coin",
+            "name": "BNB",
+            "symbol": "BNB",
+            "canonical_id": "BNB",
+            "confidence": 0.9995514750480652
+          },
+          {
+            "type": "coin",
+            "name": "Bitcoin",
+            "symbol": "BTC",
+            "canonical_id": "BTC",
+            "confidence": 0.9992812275886536
+          },
+          {
+            "type": "coin",
+            "name": "Ethereum",
+            "symbol": "ETH",
+            "canonical_id": "ETH",
+            "confidence": 0.9992163181304932
+          },
+          {
+            "type": "coin",
+            "name": "Aster",
+            "symbol": "ASTER",
+            "canonical_id": "ASTER",
+            "confidence": 0.9966621398925781
+          },
+          {
+            "type": "coin",
+            "name": "Gate",
+            "symbol": "GT",
+            "canonical_id": "GT",
+            "confidence": 0.9955291152000427
+          },
+          {
+            "type": "coin",
+            "name": "Cronos",
+            "symbol": "CRO",
+            "canonical_id": "CRO",
+            "confidence": 0.995344340801239
+          },
+          {
+            "type": "coin",
+            "name": "Pyth Network",
+            "symbol": "PYTH",
+            "canonical_id": "PYTH",
+            "confidence": 0.9921956062316895
+          },
+          {
+            "type": "coin",
+            "name": "Jupiter",
+            "symbol": "JUP",
+            "canonical_id": "JUP",
+            "confidence": 0.9
+          }
+        ],
+        "summary_short": "According to SoSoValue data reported by PANews, the crypto market kept falling on November 13, with the CeFi sector down 3.21% over 24 hours. BNB fell 3.65%, CRO 3.48% and GT 8.28%, while ASTER rose 1.46%; BTC dropped 3.77% below $71,000 and ETH fell 1.94% to around $2,000, while DeFi and NFT held up relatively well.",
+        "published_at": "2026-11-13T02:01:56Z",
+        "ingested_at": "2026-11-13T02:01:57.430204Z",
+        "late": false
+      },
+      {
+        "id": 650570,
+        "source_id": 8484,
+        "title": "AKT现可在多款Solana应用中使用",
+        "url": "https://www.odaily.news/zh-CN/newsflash/533830",
+        "importance_score": 9,
+        "coins": [
+          "SOL",
+          "AKT",
+          "JUP",
+          "KMNO",
+          "MET",
+          "RAY"
+        ],
+        "entities": [
+          {
+            "type": "coin",
+            "name": "Solana",
+            "symbol": "SOL",
+            "canonical_id": "SOL",
+            "confidence": 0.9994682669639587
+          },
+          {
+            "type": "coin",
+            "name": "Akash Network",
+            "symbol": "AKT",
+            "canonical_id": "AKT",
+            "confidence": 0.8547942638397217
+          },
+          {
+            "type": "coin",
+            "name": "Jupiter",
+            "symbol": "JUP",
+            "canonical_id": "JUP",
+            "confidence": 0.9
+          },
+          {
+            "type": "coin",
+            "name": "Kamino",
+            "symbol": "KMNO",
+            "canonical_id": "KMNO",
+            "confidence": 0.9
+          },
+          {
+            "type": "coin",
+            "name": "Meteora",
+            "symbol": "MET",
+            "canonical_id": "MET",
+            "confidence": 0.9
+          },
+          {
+            "type": "coin",
+            "name": "Raydium",
+            "symbol": "RAY",
+            "canonical_id": "RAY",
+            "confidence": 0.9
+          }
+        ],
+        "summary_short": "Solana announced that AKT, the Akash Network token, is now usable across a set of Solana apps including Phantom, Jupiter, Raydium, Meteora, and Kamino Swap. This is a follow-up to the earlier announcement that Akash was coming to Solana, not a new listing event.",
+        "published_at": "2026-11-12T17:17:14Z",
+        "ingested_at": "2026-11-12T17:17:24.342807Z",
+        "late": false
+      },
+      {
+        "id": 645768,
+        "source_id": 9220,
+        "title": "Jupiter adds Anchorage-backed USDGO to its $1 billion Solana lending platform",
+        "url": "https://www.coindesk.com/business/2026/11/12/jupiter-adds-anchorage-backed-usdgo-to-its-usd1-billion-solana-lending-platform",
+        "importance_score": 28,
+        "coins": [
+          "SOL",
+          "USDGO",
+          "JUP"
+        ],
+        "entities": [
+          {
+            "type": "coin",
+            "name": "Solana",
+            "symbol": "SOL",
+            "canonical_id": "SOL",
+            "confidence": 0.9904125332832336
+          },
+          {
+            "type": "coin",
+            "name": "USDGO",
+            "symbol": "USDGO",
+            "confidence": 0.9815953969955444
+          },
+          {
+            "type": "coin",
+            "name": "Jupiter",
+            "symbol": "JUP",
+            "canonical_id": "JUP",
+            "confidence": 0.9
+          }
+        ],
+        "summary_short": "Jupiter added OSL’s Anchorage-backed USDGO stablecoin to its Solana lending platform, which has about $1 billion in deposits. The market lets holders earn onchain yield at borrower-determined rates; OSL’s separate yield offering is limited to professional investors.",
+        "published_at": "2026-11-12T14:45:29.054Z",
+        "ingested_at": "2026-11-12T14:45:34.150904Z",
+        "late": false
+      },
+      {
+        "id": 641475,
+        "source_id": 8489,
+        "title": "하이퍼리퀴드 7억9100만달러 환매에도 유통량 0.43% 증가",
+        "url": "https://www.tokenpost.kr/news/cryptocurrency/437154",
+        "importance_score": 12,
+        "coins": [
+          "HYPE",
+          "AAVE",
+          "PUMP",
+          "JUP"
+        ],
+        "entities": [
+          {
+            "type": "coin",
+            "name": "Hyperliquid",
+            "symbol": "HYPE",
+            "canonical_id": "HYPE",
+            "confidence": 0.9930242300033569
+          },
+          {
+            "type": "coin",
+            "name": "Aave",
+            "symbol": "AAVE",
+            "canonical_id": "AAVE",
+            "confidence": 0.9786863923072815
+          },
+          {
+            "type": "coin",
+            "name": "Pump.fun",
+            "symbol": "PUMP",
+            "canonical_id": "PUMP",
+            "confidence": 0.9726836085319519
+          },
+          {
+            "type": "coin",
+            "name": "Jupiter",
+            "symbol": "JUP",
+            "canonical_id": "JUP",
+            "confidence": 0.9683753848075867
+          }
+        ],
+        "summary_short": "An analyst notes that Hyperliquid bought back $791 million of HYPE this year yet circulating supply still rose 0.43%, with Pump.fun showing a similar gap (buybacks of $407 million alongside a 29.5% supply increase). The piece argues buyback impact must be judged against net supply change, not buyback size alone.",
+        "published_at": "2026-11-12T12:36:10Z",
+        "ingested_at": "2026-11-12T12:36:23.912986Z",
+        "late": false
+      },
+      {
+        "id": 640637,
+        "source_id": 8484,
+        "title": "分析师：评估代币回购不能忽视通胀，HYPE回购表现优于PUMP、AAVE和JUP",
+        "url": "https://www.odaily.news/zh-CN/newsflash/533672",
+        "importance_score": 12,
+        "coins": [
+          "HYPE",
+          "PUMP",
+          "AAVE",
+          "JUP",
+          "MORPHO"
+        ],
+        "entities": [
+          {
+            "type": "coin",
+            "name": "Hyperliquid",
+            "symbol": "HYPE",
+            "canonical_id": "HYPE",
+            "confidence": 0.9996821880340576
+          },
+          {
+            "type": "coin",
+            "name": "Pump.fun",
+            "symbol": "PUMP",
+            "canonical_id": "PUMP",
+            "confidence": 0.9984388947486877
+          },
+          {
+            "type": "coin",
+            "name": "Aave",
+            "symbol": "AAVE",
+            "canonical_id": "AAVE",
+            "confidence": 0.9972564578056335
+          },
+          {
+            "type": "coin",
+            "name": "Jupiter",
+            "symbol": "JUP",
+            "canonical_id": "JUP",
+            "confidence": 0.9965800642967224
+          },
+          {
+            "type": "coin",
+            "name": "Morpho",
+            "symbol": "MORPHO",
+            "canonical_id": "MORPHO",
+            "confidence": 0.8805452585220337
+          }
+        ],
+        "summary_short": "Analyst Ignas argues token buybacks must be judged against inflation: PUMP bought back $407M YTD yet circulating supply rose 29.5%, while HYPE's $791M in buybacks left supply up only 0.43%. He adds that MORPHO's 81% YTD gain would be about 2.3x without dilution.",
+        "published_at": "2026-11-12T12:06:17Z",
+        "ingested_at": "2026-11-12T12:06:22.162887Z",
+        "late": false
+      },
+      {
+        "id": 607564,
+        "source_id": 9220,
+        "title": "what you can do on Jupiter today that you couldn’t last week:\n1️⃣ buy a whole basket of tokens in one deposit : jup.ag/spot/baskets?v…\n\n2️⃣ research tokenized stocks right where you trade : jup.ag/pulse\n\n3️⃣ see your full portfolio and act on it without switching tabs :…",
+        "url": "https://x.com/JupiterExchange/status/2120397587576758715",
+        "importance_score": 18,
+        "coins": [
+          "JUP"
+        ],
+        "entities": [
+          {
+            "type": "coin",
+            "name": "Jupiter",
+            "symbol": "JUP",
+            "canonical_id": "JUP",
+            "confidence": 0.9
+          }
+        ],
+        "summary_short": "Solana-based DEX aggregator Jupiter announced new platform features, including single-deposit token baskets, tokenized stock research, and integrated portfolio management.",
+        "published_at": "2026-11-11T06:05:54.617Z",
+        "ingested_at": "2026-11-11T06:05:55.529429Z",
+        "late": false
+      },
+      {
+        "id": 597124,
+        "source_id": 9220,
+        "title": "“I see tokenization as somewhat overrated, quite honestly.”  \n\n@JupiterExchange COO @kashdhanda says only $4–5 billion of roughly $390 billion in tokenized assets is actively traded or used in DeFi. Here’s where he thinks @solana and Jupiter start to excel.",
+        "url": "https://x.com/TheBlockCo/status/2120253825206362394",
+        "importance_score": 12,
+        "coins": [
+          "JUP",
+          "SOL"
+        ],
+        "entities": [
+          {
+            "type": "coin",
+            "name": "Jupiter",
+            "symbol": "JUP",
+            "canonical_id": "JUP",
+            "confidence": 0.9402791261672974
+          },
+          {
+            "type": "coin",
+            "name": "Solana",
+            "symbol": "SOL",
+            "canonical_id": "SOL",
+            "confidence": 0.9
+          }
+        ],
+        "summary_short": "Jupiter Exchange COO Kash Dhanda stated that real-world asset (RWA) tokenization is overrated, noting only $4-5 billion of an estimated $390 billion in tokenized assets is actively utilized in DeFi.",
+        "published_at": "2026-11-10T20:34:38.997Z",
+        "ingested_at": "2026-11-10T20:34:39.937242Z",
+        "late": false
+      },
+      {
+        "id": 590515,
+        "source_id": 8612,
+        "title": "【Jupiter 分批推出四项产品更新，Portfolio V3 已上线、Vaults 将于 11 月 11 日开放私测】\n\nForesight News 消息，据 Decrypt 报道，Solana 链上交易聚合平台 Jupiter 正分",
+        "url": "https://t.me/foresightnews/122692",
+        "importance_score": 16,
+        "coins": [
+          "SOL",
+          "USDC",
+          "JUP"
+        ],
+        "entities": [
+          {
+            "type": "coin",
+            "name": "Solana",
+            "symbol": "SOL",
+            "canonical_id": "SOL",
+            "confidence": 0.9961692690849304
+          },
+          {
+            "type": "coin",
+            "name": "USDC",
+            "symbol": "USDC",
+            "canonical_id": "USDC",
+            "confidence": 0.9829190969467163
+          },
+          {
+            "type": "coin",
+            "name": "Jupiter",
+            "symbol": "JUP",
+            "canonical_id": "JUP",
+            "confidence": 0.9
+          }
+        ],
+        "summary_short": "Jupiter is rolling out four product updates, launching Portfolio V3 immediately and scheduling private testing for its yield Vaults on November 11. The rollout also includes automated token Baskets and the Pulse market data suite.",
+        "published_at": "2026-11-10T15:59:29Z",
+        "ingested_at": "2026-11-10T15:59:34.836626Z",
+        "late": false
+      },
+      {
+        "id": 589345,
+        "source_id": 8610,
+        "title": "Jupiter推出代币篮子、收益金库等新产品，拓展交易外业务\n\nPANews 11月10日消息，据Decrypt报道，Solana生态交易平台Jupiter宣布推出四项新产品，将业务从交易拓展至资产发现、持有、收益和管理。其中，Basket",
+        "url": "https://t.me/channelpanews/185582",
+        "importance_score": 18,
+        "coins": [
+          "SOL",
+          "JUP"
+        ],
+        "entities": [
+          {
+            "type": "coin",
+            "name": "Solana",
+            "symbol": "SOL",
+            "canonical_id": "SOL",
+            "confidence": 0.996080219745636
+          },
+          {
+            "type": "coin",
+            "name": "Jupiter",
+            "symbol": "JUP",
+            "canonical_id": "JUP",
+            "confidence": 0.9
+          }
+        ],
+        "summary_short": "Solana-based DEX Jupiter announced four new products, including token Baskets, yield-generating Vaults, and a revamped market data terminal.",
+        "published_at": "2026-11-10T15:22:33Z",
+        "ingested_at": "2026-11-10T15:22:41.81041Z",
+        "late": false
+      },
+      {
+        "id": 588537,
+        "source_id": 9220,
+        "title": "Solana's Jupiter Expands Beyond Trading With Token Baskets, Yield Vaults and New Portfolio",
+        "url": "https://decrypt.co/382836/solanas-jupiter-expands-beyond-trading-with-token-baskets-yield-vaults-and-new-portfolio",
+        "importance_score": 35,
+        "coins": [
+          "SOL",
+          "JUP"
+        ],
+        "entities": [
+          {
+            "type": "coin",
+            "name": "Solana",
+            "symbol": "SOL",
+            "canonical_id": "SOL",
+            "confidence": 0.9994199275970459
+          },
+          {
+            "type": "coin",
+            "name": "Jupiter",
+            "symbol": "JUP",
+            "canonical_id": "JUP",
+            "confidence": 0.9
+          }
+        ],
+        "summary_short": "Solana-based decentralized exchange aggregator Jupiter has expanded its product suite beyond trading, introducing token baskets, yield vaults, and a new portfolio tracker.",
+        "published_at": "2026-11-10T15:01:08.256Z",
+        "ingested_at": "2026-11-10T15:01:13.424637Z",
+        "late": false
+      },
+      {
+        "id": 570007,
+        "source_id": 8610,
+        "title": "加密板块涨跌互现，AI板块涨近3%，PayFi板块跌超2%\n\nPANews 11月10日消息，根据SoSoValue数据，加密市场板块涨跌互现，AI板块表现亮眼，24小时上涨2.84%，其中，Pieverse（PIEVERSE）上涨39.0",
+        "url": "https://t.me/channelpanews/185429",
+        "importance_score": 12,
+        "coins": [
+          "PIEVERSE",
+          "KITE",
+          "GRAM",
+          "ASTER",
+          "JUP",
+          "VVV",
+          "UB",
+          "TIA"
+        ],
+        "entities": [
+          {
+            "type": "coin",
+            "name": "Pieverse",
+            "symbol": "PIEVERSE",
+            "canonical_id": "PIEVERSE",
+            "confidence": 0.9994206428527832
+          },
+          {
+            "type": "coin",
+            "name": "Kite",
+            "symbol": "KITE",
+            "canonical_id": "KITE",
+            "confidence": 0.9951542615890503
+          },
+          {
+            "type": "coin",
+            "name": "Gram (prev. Toncoin)",
+            "symbol": "GRAM",
+            "canonical_id": "GRAM",
+            "confidence": 0.9886578917503357
+          },
+          {
+            "type": "coin",
+            "name": "Aster",
+            "symbol": "ASTER",
+            "canonical_id": "ASTER",
+            "confidence": 0.9626775979995728
+          },
+          {
+            "type": "coin",
+            "name": "Jupiter",
+            "symbol": "JUP",
+            "canonical_id": "JUP",
+            "confidence": 0.9
+          },
+          {
+            "type": "coin",
+            "name": "Venice Token",
+            "symbol": "VVV",
+            "canonical_id": "VVV",
+            "confidence": 0.9
+          },
+          {
+            "type": "coin",
+            "name": "Unibase",
+            "symbol": "UB",
+            "canonical_id": "UB",
+            "confidence": 0.9
+          },
+          {
+            "type": "coin",
+            "name": "Celestia",
+            "symbol": "TIA",
+            "canonical_id": "TIA",
+            "confidence": 0.9
+          }
+        ],
+        "summary_short": "Crypto sectors traded mixed over 24 hours, with AI tokens up 2.84% and SocialFi up 3.63%, while PayFi fell more than 2%, according to SoSoValue. PIEVERSE gained 39%, KITE rose 8.46% and JUP advanced 7.36%.",
+        "published_at": "2026-11-10T02:00:42Z",
+        "ingested_at": "2026-11-10T02:00:45.953436Z",
+        "late": false
+      },
+      {
+        "id": 534475,
+        "source_id": 9220,
+        "title": "This time next week, you’ll be collecting your Breakpoint badge.\n\nIf you thought the ecosystem was saving everything for London, you forgot Solana builders are built different. A phone giant, a payments giant, and a 200-year-old asset manager all showed up seven days early.\n\nHere’s what shipped:\n\n📰 Headline News\n\n- Samsung Wallet stablecoin accounts went live enabling USDC on Solana across 82M compatible Galaxy devices\n\n- @Schroders partnered with @centrifuge to bring an emerging markets debt fund to Solana\n\n- Solana led all networks with $2.6B in RWA net inflows over the past 6 months\n\n📰 Launches\n\n- @stripe enabled USDC and OUSD payouts on Solana for US businesses across 160+ markets\n\n- @Securitize added 13 tokenized stocks including Disney and ExxonMobil backed 1:1 by real shares\n\n- @Sunrise listed $MNST and $SPY issued by @Backpackonchain\n\n- @jtx_trade launched tokenized-equity trading with direct quotes from @Backpack and @Ondo\n\n- @leapxyz by @solanalabs opened early access to its mobile trading app\n\n- @kamino launched the @ExponentFinance PT-reUSD market curated by @SteakhouseFi for @re reinsurance yield\n\n- @reflectmoney opened pre-deposits for Protected and Amplified nALPHA vaults for private credit, energy and payment financing\n\n- @akashnet community voted 97% YES to migrate its decentralized cloud to Solana\n\n- @harmonic_gg launched its Searcher Network public beta for non-toxic MEV auctions\n\n- @ArcherExchange_ open-sourced its Solana HFT market-making bot\n\n- @MeteoraAG upgraded Ape In and Zap In to support multi-hop routing for more reliable swaps\n\n- @solanamobile announced its daily SKR Buy and Burn, funded by a share of validator and Seed Vault Wallet revenue\n\n- @final_wallet introduced a non-custodial wallet with biometric sign-in and no seed phrase\n\n- @sanctumso introduced 2-of-3 smart accounts for all Sanctum wallets via @multisig with recovery secured by @turnkeyhq\n\n- @ocelot_fi opened its beta for liquidation resistant leveraged tokens powered by @PhoenixTrade\n\n- @r8rate debuted two-sided sentiment markets for tokens, memes and people\n\n- @benchdotmarkets opened early-access requests for its Trust Tokens platform\n\n- @mobyagent debuted an AI trading integration allowing agents to trade autonomously\n\n- @AnodosFinance opened its Freedom Banking platform to the public\n\n- Safirum launched its Swiss franc stablecoin CHF-S on Solana\n\n- @MetaDAOProject launched a fundraising program for consumer app founders\n\n- @multiliquid_xyz launched a treasury product linking yield to 3-month T-bills\n\n- @incubator opened applications for Cohort 6 in NYC starting March 2027\n\n- @MagicalQuests launched a quest platform for trying Solana apps, with rewards powered by @magicblock\n\n- @kamino teased an upcoming beta for its new platform experience\n\n- @doodles announced the DoodleBox activation for Solana Breakpoint\n\n- @Claynosaurz announced a Solana Breakpoint event in partnership with @MadLads and @opensea\n\n📰 Milestones\n\n- Solana processed an ATH of 3.4B successful transactions in October\n\n- Solana applications generated $153M in revenue during October\n\n- @Backpack Securities recorded an ATH of $2.3B in monthly volume and crossed 600K tokenized stock holders\n\n- $SPCX led all tokenized stocks on Solana with $600M+ in October trading volume\n\n- Tokenized stock holders on Solana surpassed 1.8M\n\n- $MNST recorded $10M+ volume and 100K+ trades in its first hour on Solana\n\n- @xStocksFi scaled to over 1,500 live tokenized stocks on Solana\n\n- Tokenized stock daily trading volume on Solana hit a new ATH of $657M\n\n- @PhoenixTrade surpassed $5B in cumulative perp volume on Solana\n\n- @kamino recorded $85M+ in fixed-rate loan originations and $35M+ in Auto Rollovers\n\n- @onrefinance crossed $10M in active fixed-rate loans against ONyc collateral on @kamino\n\n- @jupiter_trade bridge crossed $10M in total volume\n\n- Solana settled a record $141M in stablecoin card spend in October, up 7x YoY\n\n- Solana facilitated $5.5B in October trading volume for foreign assets\n\nSee you at Breakpoint.",
+        "url": "https://x.com/solana/status/2119429739760755105",
+        "importance_score": 35,
+        "coins": [
+          "SOL",
+          "CFG",
+          "JUP",
+          "KMNO"
+        ],
+        "entities": [
+          {
+            "type": "coin",
+            "name": "Solana",
+            "symbol": "SOL",
+            "canonical_id": "SOL",
+            "confidence": 0.9999949932098389
+          },
+          {
+            "type": "coin",
+            "name": "Centrifuge",
+            "symbol": "CFG",
+            "canonical_id": "CFG",
+            "confidence": 0.9
+          },
+          {
+            "type": "coin",
+            "name": "Jupiter",
+            "symbol": "JUP",
+            "canonical_id": "JUP",
+            "confidence": 0.9
+          },
+          {
+            "type": "coin",
+            "name": "Kamino",
+            "symbol": "KMNO",
+            "canonical_id": "KMNO",
+            "confidence": 0.9
+          }
+        ],
+        "summary_short": "A pre-Breakpoint ecosystem roundup highlights major Solana integrations including Samsung Wallet USDC support, Schroders partnering with Centrifuge, and Stripe USDC payouts.",
+        "published_at": "2026-11-08T14:00:01.716Z",
+        "ingested_at": "2026-11-08T14:00:04.439716Z",
+        "late": false
+      }
+    ]
+  }
+}

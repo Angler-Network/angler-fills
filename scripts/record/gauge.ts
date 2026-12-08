@@ -24,7 +24,8 @@ function isRateLimited(error: unknown): boolean {
 /**
  * The reads of the gauge. With `save`, each is recorded as it is made, and the news of a symbol is read once per window
  * and run, because the card's token and the tokens of similar liquidity share symbols. Without `save` (the search for
- * the gauge time) nothing is written, so no fixture is left that the card never reads. A candle series Coingecko answers
+ * the gauge time) nothing is written, so no fixture is left that the card never reads. A news read that fails stops the
+ * recording, as in `recordNews`: the gauge would otherwise be recorded as news_unavailable, with no news fixture. A candle series Coingecko answers
  * with 404 is not recorded: the gauge's own read of it finds no file in demo mode and treats that as "no candles".
  */
 function recordingReads(recorder: Recorder, config: AppConfig, fixturesDir: string, save: boolean): GaugeReads {
@@ -35,10 +36,17 @@ function recordingReads(recorder: Recorder, config: AppConfig, fixturesDir: stri
     if (newsCalls > 0) await sleep(NEWS_REQUEST_INTERVAL_MS);
     newsCalls += 1;
     const request = gaugeNewsRequest(symbol, window);
-    const body = await retryOnRateLimit(() => fetchLive(request, config), isRateLimited);
-    const stored = parseResponse(request, newsPageWireSchema, body);
-    if (save) await writeFixture(request, stored, fixturesDir);
-    return parseResponse(request, newsPageSchema, stored).items;
+    try {
+      const body = await retryOnRateLimit(() => fetchLive(request, config), isRateLimited);
+      const stored = parseResponse(request, newsPageWireSchema, body);
+      if (save) await writeFixture(request, stored, fixturesDir);
+      return parseResponse(request, newsPageSchema, stored).items;
+    } catch (error) {
+      // Not an AnglerError: `computeGauge` would turn that into a news_unavailable status and the run would record it.
+      if (error instanceof AnglerError)
+        throw new Error(`The news of ${symbol} was not read. ${error.message}`, { cause: error });
+      throw error;
+    }
   }
   return {
     tokenPools: (token) => recorder.record(tokenPoolsRequest(network, { tokenAddress: token }), tokenPoolsSchema),

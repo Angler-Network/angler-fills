@@ -1,7 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { gaugeSchema } from "@/lib/gauge/api";
 import { readManifest } from "@/lib/coingecko/manifest";
+import { SECONDS_PER_MINUTE } from "@/lib/report/market-price";
 import { JUP } from "./support/addresses";
-import { COINGECKO_BASE_PATH, FAKE_ANGLER_KEY, HOSTS, useDemoEnv, useLiveEnv } from "./support/env";
+import { COINGECKO_BASE_PATH, EXAMPLE, FAKE_ANGLER_KEY, HOSTS, useDemoEnv, useLiveEnv } from "./support/env";
 import {
   type UpstreamHandler,
   FAILURES,
@@ -52,16 +54,26 @@ describe("GET /api/gauge", () => {
     expect(calls).toEqual([]);
   });
 
-  it("answers in demo mode what the recording says for the token, as of the end of its gauge window", async () => {
+  it("answers in demo mode the ready gauge of the recording: its age, its sample and the tokens in it", async () => {
     useDemoEnv();
     const { calls } = installUpstreams({});
     const { gauge: recordedGauge } = await readManifest();
-    const recorded = recordedGauge?.tokens.find((token) => token.address === JUP);
-    expect(recorded).toBeDefined();
-    expect(await gauge()).toMatchObject({
+    const answer = await gauge();
+    expect(answer).toMatchObject({
       status: 200,
-      body: { status: recorded?.status, asOf: new Date(recordedGauge?.window.to ?? "").toISOString() },
+      body: {
+        status: "ready",
+        recorded: true,
+        symbol: "JUP",
+        asOf: new Date(recordedGauge?.window.to ?? "").toISOString(),
+        ageSeconds: Number(EXAMPLE["GAUGE_DEMO_AGE_MINUTES"]) * SECONDS_PER_MINUTE,
+      },
     });
+    const ready = gaugeSchema.parse(answer.body);
+    if (ready.status !== "ready") throw new Error(`the gauge is ${ready.status}`);
+    expect(ready.sample.size).toBeGreaterThanOrEqual(Number(EXAMPLE["GAUGE_MIN_SAMPLE"]));
+    expect(ready.sample.tokens.length).toBeGreaterThan(1);
+    expect(ready.medianShare).not.toBeNull();
     expect(calls).toEqual([]);
   });
 
