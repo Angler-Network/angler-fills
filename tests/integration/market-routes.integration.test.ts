@@ -218,30 +218,53 @@ describe("the live path and the demo path", () => {
 });
 
 describe("pretrade/prices", () => {
-  const PRICES = { [JUP]: "0.2015", [USDT]: "1.0005", [SOL]: "59.7" };
+  const PRICES = { [JUP]: "0.2015", [USDT]: "1.0005", [SOL]: "60.29" };
+  const POOL_ADDRESS = sampleAddress(60);
 
-  function coingeckoPrices({ url }: { url: URL }): Response {
-    const addresses = decodeURIComponent(url.pathname.split("/").at(-1) ?? "").split(",");
-    const known = Object.fromEntries(addresses.map((a) => [a, (PRICES as Record<string, string>)[a] ?? null]));
-    return jsonResponse({ data: { attributes: { token_prices: known } } });
+  /** The token pools list of a token: one pool of the token against USDC, the token as base at its price. */
+  function coingeckoPools({ url }: { url: URL }): Response {
+    const mint = url.pathname.split("/").at(-2) ?? "";
+    const price = (PRICES as Record<string, string>)[mint];
+    if (price === undefined) return jsonResponse({ status: { error_message: "not found" } }, 404);
+    const token = (id: string, address: string, symbol: string) => ({
+      id,
+      type: "token",
+      attributes: { address, name: symbol, symbol, decimals: 6, image_url: null, coingecko_coin_id: symbol },
+    });
+    return jsonResponse({
+      data: [
+        {
+          id: `solana_${POOL_ADDRESS}`,
+          type: "pool",
+          attributes: {
+            address: POOL_ADDRESS,
+            name: "TOK / USDC",
+            pool_created_at: null,
+            base_token_price_usd: price,
+            quote_token_price_usd: "1",
+            reserve_in_usd: "1000000",
+            volume_usd: { h24: "1000" },
+          },
+          relationships: {
+            base_token: { data: { id: "solana_base", type: "token" } },
+            quote_token: { data: { id: "solana_quote", type: "token" } },
+          },
+        },
+      ],
+      included: [token("solana_base", mint, "TOK"), token("solana_quote", sampleAddress(61), "QUOTE")],
+    });
   }
 
-  it("prices both tokens and SOL, and says null for a token Coingecko does not know", async () => {
+  it("prices both tokens and SOL from their pools, and answers 404 for a token with no pool", async () => {
     useLiveEnv();
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date("2026-12-08T12:00:00.000Z"));
-    installUpstreams({ [HOSTS.coingecko]: coingeckoPrices, [HOSTS.solanaRpc]: plainMintRpc });
+    installUpstreams({ [HOSTS.coingecko]: coingeckoPools, [HOSTS.solanaRpc]: plainMintRpc });
     const { GET } = await loadRoute("pretrade/prices");
 
     const known = await answerOf(await GET(getRequest("/api/pretrade/prices", { inputMint: USDT, outputMint: JUP })));
-    expect(known.body).toEqual({
-      provenance: {
-        source: "CG token prices",
-        endpoint: "/onchain/simple/networks/{network}/token_price/{addresses}",
-        readAt: "2026-12-08T12:00:00.000Z",
-        mode: "live",
-        cacheSeconds: 60,
-      },
+    expect(known.body).toMatchObject({
+      provenance: { source: "CG token pools", readAt: "2026-12-08T12:00:00.000Z", mode: "live", cacheSeconds: 60 },
       inputPriceUsd: PRICES[USDT],
       outputPriceUsd: PRICES[JUP],
       solPriceUsd: PRICES[SOL],
@@ -251,6 +274,9 @@ describe("pretrade/prices", () => {
     const unknown = await answerOf(
       await GET(getRequest("/api/pretrade/prices", { inputMint: USDT, outputMint: NOT_RECORDED })),
     );
-    expect(unknown.body).toMatchObject({ inputPriceUsd: PRICES[USDT], outputPriceUsd: null });
+    expect({ status: unknown.status, body: unknown.body }).toEqual({
+      status: 404,
+      body: { error: "No price for this token." },
+    });
   });
 });

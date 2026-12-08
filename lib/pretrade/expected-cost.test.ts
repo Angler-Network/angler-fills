@@ -73,15 +73,15 @@ describe("computeExpectedCost", () => {
     });
   });
 
-  it("has a negative price cost when the fill beats the Coingecko prices", () => {
+  it("counts a fill that beats the pool prices as a price cost of 0, so the total is never below the network fee", () => {
     const cost = computeExpectedCost(input({}, { outAmount: "100500000", otherAmountThreshold: "100000000" }));
     expect(cost).toMatchObject({
-      expected: { priceCostUsd: "-0.5", totalUsd: "-0.4995" },
+      expected: { priceCostUsd: "-0.5", totalUsd: "0.0005", totalBps: "0.05" },
       worstCase: { priceCostUsd: "0", totalUsd: "0.0005" },
     });
   });
 
-  it("leaves the network fee out of both totals when Coingecko has no SOL price", () => {
+  it("leaves the network fee out of both totals when there is no SOL pool price", () => {
     expect(computeExpectedCost(input({ solPriceUsd: null }))).toMatchObject({
       networkFee: { lamports: 5000, usd: null },
       expected: { totalUsd: "1", totalBps: "100" },
@@ -89,7 +89,7 @@ describe("computeExpectedCost", () => {
     });
   });
 
-  it("has no cost without a positive Coingecko price for both tokens, and says which is missing", () => {
+  it("has no cost without a positive pool price for both tokens, and says which is missing", () => {
     expect(computeExpectedCost(input({ input: { decimals: 9, priceUsd: null } }))).toEqual({
       status: "no_price",
       missing: ["input"],

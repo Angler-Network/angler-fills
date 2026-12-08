@@ -9,9 +9,9 @@ export const SMALL_IMPACT = "0.0004";
 export type QuotedPair = { inputMint: string; outputMint: string; amount: string };
 
 /**
- * A Jupiter quote that costs `costBps` against the recorded Coingecko prices, as the live route would answer:
- * the amount out is the amount in at the recorded prices, less that cost. Prices are those of the recorded response
- * for these two tokens and SOL, which the demo reads for the same request.
+ * A Jupiter quote that costs `costBps` against the recorded pool prices, as the live route would answer:
+ * the amount out is the amount in at the recorded prices, less that cost. Prices are those of each token's default
+ * pool in the recorded pool lists, which the demo reads for the same request.
  */
 export function quoteAtCost(
   { inputMint, outputMint, amount }: QuotedPair,

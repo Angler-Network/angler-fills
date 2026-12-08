@@ -51,8 +51,9 @@ export async function pickScreenTokens(recorder: Recorder, config: AppConfig, po
 /**
  * What the spot screen reads: search by token symbol, each token's pools, every timeframe of the top pools' candles on
  * the token's own side (the screen asks for the same side), prices.
- * The swap card's pre-trade cost also reads the prices of the sold token, the bought token and SOL in one call per pair,
- * and the first pool of the bought token, which is recorded above.
+ * The swap card's pre-trade cost prices the sold token, the bought token and SOL in their default pools: the pools of
+ * every token are recorded above, and those of a sell token that is not one of them below. The token prices of each pair
+ * are for the headline guard, which counts USDC and prices the network fee with SOL.
  */
 export async function recordSpotScreen(recorder: Recorder, config: AppConfig, tokens: PoolToken[]): Promise<void> {
   const network = config.coingecko.network;
@@ -71,10 +72,15 @@ export async function recordSpotScreen(recorder: Recorder, config: AppConfig, to
       }
     }
   }
+  const sellTokens = getSellTokens(config.solMint);
+  for (const sell of sellTokens) {
+    if (tokens.some((token) => token.address === sell.mint)) continue;
+    await recorder.record(tokenPoolsRequest(network, { tokenAddress: sell.mint }), tokenPoolsSchema);
+  }
   const addresses = [...tokens.map((token) => token.address), config.solMint];
   for (const request of tokenPriceRequests(network, addresses)) await recorder.record(request, tokenPriceSchema);
   for (const token of tokens) {
-    for (const sell of getSellTokens(config.solMint)) {
+    for (const sell of sellTokens) {
       if (sell.mint === token.address) continue;
       const pair = [sell.mint, token.address, config.solMint];
       for (const request of tokenPriceRequests(network, pair)) await recorder.record(request, tokenPriceSchema);

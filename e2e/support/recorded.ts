@@ -1,6 +1,8 @@
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { z } from "zod";
+import { poolListSchema } from "@/lib/coingecko/pool";
+import { defaultPool, tokenPriceUsd } from "@/lib/spot/pools";
 
 export const SOL_MINT = "So11111111111111111111111111111111111111112";
 export const USDC_MINT = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
@@ -13,21 +15,22 @@ function readJson(file: string): unknown {
   return JSON.parse(readFileSync(file, "utf8"));
 }
 
-const pricesEnvelope = z.object({
-  body: z.object({ data: z.object({ attributes: z.object({ token_prices: z.record(z.string(), z.string()) }) }) }),
-});
+const poolsEnvelope = z.object({ body: z.unknown() });
 
-/** The USD prices the demo reads for exactly these tokens: the recorded `token_price` response that lists them and no other. */
+/** The USD price of each token in its default pool in the recorded pool lists: the price the pre-trade card values it at. */
 export function recordedPrices(mints: readonly string[]): Record<string, string> {
   const dir = path.join(FIXTURES, "coingecko");
-  for (const name of readdirSync(dir).filter((file) => file.includes("__token_price__"))) {
-    const parsed = pricesEnvelope.safeParse(readJson(path.join(dir, name)));
-    if (!parsed.success) continue;
-    const prices = parsed.data.body.data.attributes.token_prices;
-    const keys = Object.keys(prices);
-    if (keys.length === mints.length && mints.every((mint) => keys.includes(mint))) return prices;
+  const prices: Record<string, string> = {};
+  for (const mint of mints) {
+    const name = readdirSync(dir).find((file) => file.startsWith(`onchain__networks__solana__tokens__${mint}__pools.`));
+    if (name === undefined) throw new Error(`No recorded pools fixture for ${mint}.`);
+    const pools = poolListSchema.parse(poolsEnvelope.parse(readJson(path.join(dir, name))).body);
+    const { pool } = defaultPool(pools, mint);
+    const price = pool === undefined ? null : tokenPriceUsd(pool, mint);
+    if (price === null) throw new Error(`The recorded pools of ${mint} give no price.`);
+    prices[mint] = price;
   }
-  throw new Error(`No recorded token price fixture for ${mints.join(", ")}.`);
+  return prices;
 }
 
 const manifestSchema = z.object({
@@ -39,7 +42,7 @@ export function recordedWallet(): { address: string; swaps: number } {
   return manifestSchema.parse(readJson(path.join(FIXTURES, "manifest.json"))).wallet;
 }
 
-const poolsEnvelope = z.object({
+const reserveEnvelope = z.object({
   body: z.object({ data: z.array(z.object({ id: z.string(), attributes: z.object({ reserve_in_usd: z.string() }) })) }),
 });
 
@@ -48,7 +51,7 @@ export function firstPoolReserveUsd(mint: string): string {
   const dir = path.join(FIXTURES, "coingecko");
   const name = readdirSync(dir).find((file) => file.startsWith(`onchain__networks__solana__tokens__${mint}__pools.`));
   if (name === undefined) throw new Error(`No recorded pools fixture for ${mint}.`);
-  const [first] = poolsEnvelope.parse(readJson(path.join(dir, name))).body.data;
+  const [first] = reserveEnvelope.parse(readJson(path.join(dir, name))).body.data;
   if (first === undefined) throw new Error(`The recorded pools of ${mint} are empty.`);
   return first.attributes.reserve_in_usd;
 }

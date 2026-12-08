@@ -10,9 +10,20 @@ const decimal = z.string();
 export const pricesQuerySchema = z.object({ inputMint: solanaAddress, outputMint: solanaAddress });
 export const poolQuerySchema = z.object({ token: solanaAddress });
 
-/** Coingecko USD prices of the trade's tokens and of SOL. A token Coingecko does not know is null. */
+/** The Coingecko pool a price was read from. */
+const pricePoolSchema = z.object({ address: z.string(), name: z.string(), dex: z.string().nullable() });
+
+export type PricePool = z.infer<typeof pricePoolSchema>;
+
+/** Coingecko USD prices of the trade's tokens and of SOL, each the price in the token's default pool. A token with no pool price is null. */
 export const tradePricesSchema = z.object({
   provenance: provenanceSchema,
+  /** The pool each price comes from, null when the token has no priced pool. */
+  pricePools: z.object({
+    input: pricePoolSchema.nullable(),
+    output: pricePoolSchema.nullable(),
+    sol: pricePoolSchema.nullable(),
+  }),
   /** USD per raw token, the unit of the quote's amounts. Null when Coingecko has none, or its unit cannot be decided. */
   inputPriceUsd: decimal.nullable(),
   outputPriceUsd: decimal.nullable(),

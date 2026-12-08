@@ -33,9 +33,9 @@ test("the pre-trade panel shows the cost of the recorded pair, the trade's share
   const totalBps = total.div(pay).times(BPS);
   const poolShare = pay.div(firstPoolReserveUsd(JUP_MINT)).times(100);
 
-  await expect(valueOf(page, "You pay (SOL at Coingecko price)")).toHaveText(usd(pay, 2));
-  await expect(valueOf(page, "You receive (JUP at Coingecko price)")).toHaveText(usd(receive, 2));
-  await expect(valueOf(page, "Price cost (pay minus receive)")).toHaveText(usd(priceCost, 4));
+  await expect(valueOf(page, "You pay (SOL at its pool price)")).toHaveText(usd(pay, 2));
+  await expect(valueOf(page, "You receive (JUP at its pool price)")).toHaveText(usd(receive, 2));
+  await expect(valueOf(page, "Price cost against the pool prices (pay minus receive)")).toHaveText(usd(priceCost, 4));
   await expect(valueOf(page, "Network fee, estimate (base fee only)")).toHaveText(usd(fee, 4));
   await expect(valueOf(page, "Total expected cost")).toHaveText(`${usd(total, 4)} (${totalBps.toFixed(1)} bps)`);
   await expect(valueOf(page, "This trade, as a share of the pool")).toHaveText(`${poolShare.toFixed(3)}%`);
@@ -81,7 +81,9 @@ test("every section of the pre-trade panel says its source and the time it was r
   const panel = page.getByRole("region", { name: "Swap" });
   const recorded = `Recorded ${recordedAtText()}`;
   await expect(
-    panel.getByText(/^Source: amounts from the Jupiter quote; token and SOL prices from Coingecko/),
+    panel.getByText(
+      /^Source: amounts from the Jupiter quote; prices from Coingecko, each token in its default pool: SOL in .+; JUP in /,
+    ),
   ).toContainText(recorded);
   await expect(panel.getByText(/^Source: Coingecko pool /)).toContainText(recorded);
   // The gauge's time is the end of the news window it was recorded for, not the time of the recording.

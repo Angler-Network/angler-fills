@@ -37,13 +37,6 @@ describe("priceGap", () => {
   ])("is %s", (_name, outAmount, expected) => {
     expect(priceGap(costFor(outAmount))).toEqual(expected);
   });
-
-  it("leaves the network fee out: a total cost of zero with a price gap still shows the gap", () => {
-    // Price cost -0.0005 USD cancels the 0.0005 USD fee, so the total is 0; the gap is 0.05 bps.
-    const cost = costFor("100000500");
-    expect(cost.expected.totalUsd).toBe("0");
-    expect(priceGap(cost)).toEqual({ kind: "better", bps: "0.05" });
-  });
 });
 
 describe("gapToken", () => {
