@@ -1,5 +1,6 @@
 import "server-only";
 import { getConfig } from "@/lib/config";
+import type { SwapSettings } from "@/lib/swap/env";
 import type { QuoteRequest } from "./requests";
 import { jupiterErrorSchema, quoteSchema, swapResponseSchema, type JupiterQuote } from "./schema";
 
@@ -22,10 +23,21 @@ export function buildQuoteUrl(baseUrl: string, request: QuoteRequest): URL {
   return url;
 }
 
-/** The swap body. The quote goes back to Jupiter as received; no fee account is ever set. */
-export function buildSwapBody(quote: JupiterQuote, userPublicKey: string) {
+/**
+ * The swap body. The quote goes back to Jupiter as received; no fee account is ever set. The compute unit limit is
+ * simulated by Jupiter, and the priority fee is bounded: a transaction with no compute budget is one a wallet cannot
+ * predict.
+ */
+export function buildSwapBody(quote: JupiterQuote, userPublicKey: string, priorityFee: SwapSettings["priorityFee"]) {
   if (quote.platformFee != null) throw new JupiterError("A quote with a platform fee is not accepted.", 400);
-  return { quoteResponse: quote, userPublicKey, dynamicComputeUnitLimit: true };
+  return {
+    quoteResponse: quote,
+    userPublicKey,
+    dynamicComputeUnitLimit: true,
+    prioritizationFeeLamports: {
+      priorityLevelWithMaxLamports: { priorityLevel: priorityFee.level, maxLamports: priorityFee.maxLamports },
+    },
+  };
 }
 
 function headers(apiKey: string | undefined): Record<string, string> {
@@ -56,7 +68,7 @@ export async function fetchSwapTransaction(quote: JupiterQuote, userPublicKey: s
   const response = await fetch(`${config.jupiterApiBaseUrl.replace(/\/+$/, "")}/swap`, {
     method: "POST",
     headers: { ...headers(config.jupiterApiKey), "content-type": "application/json" },
-    body: JSON.stringify(buildSwapBody(quote, userPublicKey)),
+    body: JSON.stringify(buildSwapBody(quote, userPublicKey, config.swap.priorityFee)),
     cache: "no-store",
     signal: AbortSignal.timeout(config.upstreamTimeoutMs),
   });

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readEnvExample } from "@/lib/test/env-example";
 import { gaugeEnv } from "@/lib/test/gauge-env";
+import { swapEnv } from "@/lib/test/swap-env";
 import { rateLimitEnv } from "@/lib/test/rate-limit-env";
 import { envSchema, parseConfig } from "./config";
 
@@ -37,6 +38,7 @@ const base = {
   HEADLINE_CACHE_MAX_TOKENS: "200",
   LATENCY_MAX_LOOKBACK_HOURS: "24",
   ...gaugeEnv,
+  ...swapEnv,
   ...rateLimitEnv,
 };
 
@@ -63,7 +65,7 @@ describe("parseConfig", () => {
   });
 
   it("reads the quote age and the upstream timeout", () => {
-    expect(parseConfig(base)).toMatchObject({ swapQuoteMaxAgeSeconds: 30, upstreamTimeoutMs: 10000 });
+    expect(parseConfig(base)).toMatchObject({ swap: { quoteMaxAgeSeconds: 30 }, upstreamTimeoutMs: 10000 });
     expect(() => parseConfig({ ...base, UPSTREAM_TIMEOUT_MS: "0" })).toThrowError(/UPSTREAM_TIMEOUT_MS/);
   });
 

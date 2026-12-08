@@ -6,6 +6,7 @@ import { buildQuoteUrl, buildSwapBody } from "./client";
 import example from "./quote.example.json";
 import { quoteSchema } from "./schema";
 import { gaugeEnv } from "@/lib/test/gauge-env";
+import { swapEnv } from "@/lib/test/swap-env";
 import { rateLimitEnv } from "@/lib/test/rate-limit-env";
 
 const SOL = "So11111111111111111111111111111111111111112";
@@ -47,6 +48,7 @@ const env = {
   HEADLINE_CACHE_MAX_TOKENS: "200",
   LATENCY_MAX_LOOKBACK_HOURS: "24",
   ...gaugeEnv,
+  ...swapEnv,
   ...rateLimitEnv,
 };
 
@@ -106,16 +108,6 @@ describe("GET /api/swap/quote", () => {
 describe("POST /api/swap/transaction", () => {
   const post = (body: unknown) =>
     POST(new NextRequest("http://localhost/api/swap/transaction", { method: "POST", body: JSON.stringify(body) }));
-
-  it("sends the quote unchanged and no fee account", async () => {
-    const fetchMock = stubJupiter({ swapTransaction: "AQAB", lastValidBlockHeight: 10 });
-    const response = await post({ quote: example, userPublicKey: WALLET });
-    expect(await response.json()).toEqual({ transaction: "AQAB", lastValidBlockHeight: 10 });
-    const [, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
-    const sent = JSON.parse(String(init.body)) as Record<string, unknown>;
-    expect(sent.quoteResponse).toEqual(example);
-    for (const name of FEE_PARAMS) expect(sent).not.toHaveProperty(name);
-  });
 
   it("refuses a quote that carries a platform fee", async () => {
     const fetchMock = stubJupiter({ swapTransaction: "AQAB", lastValidBlockHeight: 10 });
@@ -216,8 +208,13 @@ describe("Jupiter failures", () => {
 });
 
 describe("swap body", () => {
-  it("has exactly the quote, the wallet and the compute limit option", () => {
-    const body = buildSwapBody(quoteSchema.parse(example), WALLET);
-    expect(Object.keys(body).sort()).toEqual(["dynamicComputeUnitLimit", "quoteResponse", "userPublicKey"]);
+  it("has the quote, the wallet, a simulated compute limit and a bounded priority fee, and no fee account", () => {
+    const body = buildSwapBody(quoteSchema.parse(example), WALLET, { level: "high", maxLamports: 100_000 });
+    expect(body).toEqual({
+      quoteResponse: quoteSchema.parse(example),
+      userPublicKey: WALLET,
+      dynamicComputeUnitLimit: true,
+      prioritizationFeeLamports: { priorityLevelWithMaxLamports: { priorityLevel: "high", maxLamports: 100_000 } },
+    });
   });
 });

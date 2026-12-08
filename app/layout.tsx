@@ -4,9 +4,14 @@ import { AppHeader } from "@/components/layout/app-header";
 import { SolanaWalletProvider } from "@/hooks/use-solana-wallet";
 import "./globals.css";
 
+const TITLE = "Angler Fills";
+const DESCRIPTION = "See what your Solana swaps really cost you.";
+
+// Phantom shows the Open Graph title, or the title when there is none, and the apple touch icon, or the favicon, in its approval dialogs.
 export const metadata: Metadata = {
-  title: "Angler Fills",
-  description: "See what your Solana swaps really cost you.",
+  title: TITLE,
+  description: DESCRIPTION,
+  openGraph: { title: TITLE, description: DESCRIPTION, siteName: TITLE, type: "website" },
 };
 
 const NAV = [

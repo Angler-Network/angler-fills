@@ -1,10 +1,5 @@
 "use client";
 
-import { getBase58Decoder, getBase64Encoder } from "@solana/kit";
-import {
-  SolanaSignAndSendTransaction,
-  type SolanaSignAndSendTransactionFeature,
-} from "@solana/wallet-standard-features";
 import { getWallets } from "@wallet-standard/app";
 import type { Wallet, WalletAccount } from "@wallet-standard/base";
 import {
@@ -17,16 +12,20 @@ import {
 } from "@wallet-standard/features";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { SOLANA_CHAIN } from "@/lib/solana/tokens";
+import { canSignSwap, chooseSendPath, signAndSendSwap, type Relay } from "@/lib/solana/wallet-send";
 
 type SolanaWalletValue = {
-  /** Installed Solana wallets that can connect and sign-and-send on mainnet. */
+  /** Installed Solana wallets that can connect and sign a version 0 swap on mainnet. */
   wallets: readonly Wallet[];
   address: string | null;
   connectedName: string | null;
   connect: (wallet: Wallet) => Promise<void>;
   disconnect: () => Promise<void>;
-  /** Signs a base64 transaction with the connected account, sends it, and returns the base58 signature. Null when no wallet is connected. */
-  signAndSend: ((transactionBase64: string) => Promise<string>) | null;
+  /**
+   * Has the connected account sign a base64 transaction and sends it: through `relay` (our server) when the wallet only
+   * signs, by the wallet itself otherwise. Returns the base58 signature. Null when no wallet is connected.
+   */
+  sendSwap: ((transactionBase64: string, relay: Relay) => Promise<string>) | null;
 };
 
 const SolanaWalletContext = createContext<SolanaWalletValue | null>(null);
@@ -37,28 +36,12 @@ export function useSolanaWallet(): SolanaWalletValue {
   return value;
 }
 
-// Jupiter returns version 0 transactions (address lookup tables), which a legacy-only wallet cannot sign.
-const REQUIRED_TRANSACTION_VERSION = 0;
-
 function isUsableWallet(wallet: Wallet): boolean {
-  if (
-    !wallet.chains.includes(SOLANA_CHAIN) ||
-    !(StandardConnect in wallet.features) ||
-    !(SolanaSignAndSendTransaction in wallet.features)
-  ) {
-    return false;
-  }
-  const feature = (wallet.features as SolanaSignAndSendTransactionFeature)[SolanaSignAndSendTransaction];
-  return feature.supportedTransactionVersions.includes(REQUIRED_TRANSACTION_VERSION);
+  return wallet.chains.includes(SOLANA_CHAIN) && StandardConnect in wallet.features && chooseSendPath(wallet) !== null;
 }
 
-/** An account the wallet lets this app use on mainnet and sign-and-send with. */
 function mainnetAccount(accounts: readonly WalletAccount[]): WalletAccount | null {
-  return (
-    accounts.find(
-      (account) => account.chains.includes(SOLANA_CHAIN) && account.features.includes(SolanaSignAndSendTransaction),
-    ) ?? null
-  );
+  return accounts.find(canSignSwap) ?? null;
 }
 
 export function SolanaWalletProvider({ children }: { children: ReactNode }) {
@@ -105,19 +88,9 @@ export function SolanaWalletProvider({ children }: { children: ReactNode }) {
     setAccount(null);
   }, [wallet]);
 
-  const signAndSend = useMemo(() => {
+  const sendSwap = useMemo(() => {
     if (!wallet || !account) return null;
-    const feature = (wallet.features as SolanaSignAndSendTransactionFeature)[SolanaSignAndSendTransaction];
-    return async (transactionBase64: string) => {
-      const [output] = await feature.signAndSendTransaction({
-        account,
-        chain: SOLANA_CHAIN,
-        transaction: new Uint8Array(getBase64Encoder().encode(transactionBase64)),
-        options: { commitment: "confirmed" },
-      });
-      if (!output) throw new Error("The wallet returned no signature.");
-      return getBase58Decoder().decode(output.signature);
-    };
+    return (transactionBase64: string, relay: Relay) => signAndSendSwap({ wallet, account, transactionBase64, relay });
   }, [wallet, account]);
 
   const value = useMemo<SolanaWalletValue>(
@@ -127,9 +100,9 @@ export function SolanaWalletProvider({ children }: { children: ReactNode }) {
       connectedName: wallet?.name ?? null,
       connect,
       disconnect,
-      signAndSend,
+      sendSwap,
     }),
-    [wallets, account, wallet, connect, disconnect, signAndSend],
+    [wallets, account, wallet, connect, disconnect, sendSwap],
   );
   return <SolanaWalletContext.Provider value={value}>{children}</SolanaWalletContext.Provider>;
 }

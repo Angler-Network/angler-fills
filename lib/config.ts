@@ -1,12 +1,13 @@
-import { isAddress } from "@solana/kit";
 import "server-only";
 import { z } from "zod";
+import { addressList, solanaAddress } from "@/lib/address-list";
 import { MAX_WINDOW_GAP_MINUTES, OHLCV_MAX_LIMIT } from "@/lib/coingecko/ohlcv";
 import { ruleSchema } from "@/lib/headline/rule";
 import { rateLimitEnvShape, rateLimitSettings } from "@/lib/rate-limit/env";
 import type { RateLimitSettings } from "@/lib/rate-limit/request-limit";
 import { IMPORTANCE_MAX, IMPORTANCE_MIN } from "@/lib/headline/types";
 import { decimalAbove } from "@/lib/decimal-above";
+import { type SwapSettings, swapEnvShape, swapSettings } from "@/lib/swap/env";
 
 const booleanFromEnv = z
   .enum(["true", "false", ""])
@@ -19,18 +20,6 @@ const optionalSecret = z
   .transform((value) => (value && value.trim() !== "" ? value.trim() : undefined));
 
 const httpsUrl = z.url({ protocol: /^https$/ });
-
-const solanaAddress = z.string().refine((value): boolean => isAddress(value), "a Solana address");
-
-const addressList = z
-  .string()
-  .transform((value) =>
-    value
-      .split(",")
-      .map((item) => item.trim())
-      .filter((item) => item !== ""),
-  )
-  .pipe(z.array(solanaAddress).min(1));
 
 /** Upper bounds: a typo in the env must not turn one report into thousands of Coingecko calls. */
 const MAX_REPORT_TRADES = 2000;
@@ -76,7 +65,6 @@ export const envSchema = z
     ANGLER_API_BASE_URL: httpsUrl,
     ANGLER_API_KEY: optionalSecret,
     APP_COMMIT: optionalSecret,
-    SWAP_QUOTE_MAX_AGE_SECONDS: z.coerce.number().int().positive(),
     UPSTREAM_TIMEOUT_MS: z.coerce.number().int().positive(),
     NETWORK_FEE_ESTIMATE_LAMPORTS: z.coerce.number().int().nonnegative(),
     DEFAULT_TOKEN_MINT: solanaAddress,
@@ -113,6 +101,7 @@ export const envSchema = z
     GAUGE_FAILURE_CACHE_SECONDS: z.coerce.number().int().nonnegative(),
     GAUGE_CACHE_MAX_ENTRIES: z.coerce.number().int().positive().max(MAX_GAUGE_CACHE_ENTRIES),
     ...rateLimitEnvShape,
+    ...swapEnvShape,
   })
   .refine((e) => e.GAUGE_MIN_SAMPLE <= e.GAUGE_MAX_CANDLE_CALLS, {
     path: ["GAUGE_MIN_SAMPLE"],
@@ -143,8 +132,8 @@ export type AppConfig = {
   jupiterApiBaseUrl: string;
   /** Optional: Jupiter serves the quote and swap endpoints without a key at a lower rate limit. */
   jupiterApiKey: string | undefined;
-  /** A loaded quote cannot be signed after this age. */
-  swapQuoteMaxAgeSeconds: number;
+  /** Sending a signed swap and the priority fee Jupiter builds in. */
+  swap: SwapSettings;
   /** The git commit the image was built from (set by the image build), shown by /api/health. */
   appCommit: string | undefined;
   angler: {
@@ -247,9 +236,9 @@ export function parseConfig(env: Record<string, string | undefined>): AppConfig 
     solMint: e.SOL_MINT,
     jupiterApiBaseUrl: e.JUPITER_API_BASE_URL,
     jupiterApiKey: e.JUPITER_API_KEY,
+    swap: swapSettings(e),
     appCommit: e.APP_COMMIT,
     angler: { baseUrl: e.ANGLER_API_BASE_URL, apiKey: e.ANGLER_API_KEY },
-    swapQuoteMaxAgeSeconds: e.SWAP_QUOTE_MAX_AGE_SECONDS,
     upstreamTimeoutMs: e.UPSTREAM_TIMEOUT_MS,
     networkFeeEstimateLamports: e.NETWORK_FEE_ESTIMATE_LAMPORTS,
     defaultTokenMint: e.DEFAULT_TOKEN_MINT,

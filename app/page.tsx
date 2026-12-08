@@ -39,7 +39,7 @@ export default async function SpotPage({ searchParams }: SpotPageProps) {
       initialPoolAddress={addressParam(params.pool)}
       sellTokens={sellTokens}
       demoMode={config.demoMode}
-      quoteMaxAgeSeconds={config.swapQuoteMaxAgeSeconds}
+      quoteMaxAgeSeconds={config.swap.quoteMaxAgeSeconds}
       quoteAssets={config.quoteAssetAddresses}
     />
   );
