@@ -16,8 +16,19 @@ export const RATE_LIMIT_GROUPS = [
 
 export type RateLimitGroup = (typeof RATE_LIMIT_GROUPS)[number]["name"];
 
+/** The path as the router reads it: percent escapes decoded and repeated slashes collapsed. An undecodable path stays as it is. */
+function routedPath(pathname: string): string {
+  let decoded = pathname;
+  try {
+    decoded = decodeURIComponent(pathname);
+  } catch {
+    // A malformed escape matches no route, so the raw path is as good as any.
+  }
+  return decoded.replace(/\/{2,}/g, "/");
+}
+
 export function groupOf(pathname: string): RateLimitGroup | undefined {
-  return RATE_LIMIT_GROUPS.find(({ paths }) =>
-    paths.some((path) => pathname === path || pathname.startsWith(`${path}/`)),
-  )?.name;
+  const routed = routedPath(pathname);
+  return RATE_LIMIT_GROUPS.find(({ paths }) => paths.some((path) => routed === path || routed.startsWith(`${path}/`)))
+    ?.name;
 }

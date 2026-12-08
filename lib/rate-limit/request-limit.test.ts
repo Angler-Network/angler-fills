@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { type RateLimitSettings, clientIp, createRequestLimit } from "./request-limit";
+import { clientIp } from "./client-ip";
+import { type RateLimitSettings, createRequestLimit } from "./request-limit";
 
 const WINDOW_SECONDS = 60;
 const WINDOW_MS = WINDOW_SECONDS * 1000;
@@ -54,6 +55,15 @@ describe("request limit", () => {
     }
   });
 
+  it("drops an expired window before a live one when the cap is full", () => {
+    const limit = createRequestLimit({ ...settings, maxClients: 2 });
+    limit("/api/gauge", from("203.0.113.1"), START_MS);
+    limit("/api/gauge", from("203.0.113.2"), START_MS + 30_000);
+    limit("/api/gauge", from("203.0.113.2"), START_MS + 30_000);
+    limit("/api/gauge", from("203.0.113.3"), START_MS + WINDOW_MS + 1000);
+    expect(limit("/api/gauge", from("203.0.113.2"), START_MS + WINDOW_MS + 1000).allowed).toBe(false);
+  });
+
   it("drops the oldest client at the cap, so the memory stays bounded", () => {
     const limit = createRequestLimit({ ...settings, maxClients: 2 });
     limit("/api/gauge", from("203.0.113.1"), START_MS);
@@ -64,12 +74,27 @@ describe("request limit", () => {
   });
 });
 
-describe("without a trusted header", () => {
-  it("counts a caller who sends its own forwarded-for as a new client each time, so the port must not be public", () => {
+describe("paths", () => {
+  const cases: Array<[string, string]> = [
+    ["a percent-encoded letter", "/api/%67auge"],
+    ["a doubled slash", "/api//gauge"],
+    ["a trailing slash", "/api/gauge/"],
+    ["a doubled slash and an encoded slash", "/api/%2F/gauge"],
+  ];
+
+  it.each(cases)("limits %s as its group", (_name, path) => {
     const limit = createRequestLimit(settings);
-    for (let call = 0; call < 10; call += 1) {
-      expect(limit("/api/gauge", from(`198.51.100.${call}`), START_MS).allowed).toBe(true);
-    }
+    limit("/api/gauge", from(CALLER), START_MS);
+    limit(path, from(CALLER), START_MS);
+    expect(limit("/api/gauge", from(CALLER), START_MS).allowed).toBe(false);
+  });
+
+  it("limits a report path with a wallet, and leaves a malformed escape to the router", () => {
+    const limit = createRequestLimit(settings);
+    limit("/api/report/Wallet111", from(CALLER), START_MS);
+    limit("/api/report/Wallet222", from(CALLER), START_MS);
+    expect(limit("/api/report/Wallet333", from(CALLER), START_MS).allowed).toBe(false);
+    expect(limit("/api/%E0%A4%A", from(CALLER), START_MS).allowed).toBe(true);
   });
 });
 
@@ -83,11 +108,36 @@ describe("clientIp", () => {
       CALLER,
     ],
     [
-      "the last forwarded-for entry when the trusted header is missing",
+      "one shared client, not the caller's forwarded-for, when the trusted header is missing",
       { "x-forwarded-for": `9.9.9.9, ${CALLER}` },
       "cf-connecting-ip",
+      "unknown",
+    ],
+    [
+      "the last forwarded-for entry when no header is configured",
+      { "x-forwarded-for": `9.9.9.9, ${CALLER}` },
+      undefined,
       CALLER,
     ],
+    [
+      "an IPv6 client by its /64",
+      { "cf-connecting-ip": "2001:db8:1:2:aaaa:bbbb:cccc:dddd" },
+      "cf-connecting-ip",
+      "2001:db8:1:2::/64",
+    ],
+    [
+      "another address of the same /64 as the same client",
+      { "cf-connecting-ip": "2001:DB8:1:2::7" },
+      "cf-connecting-ip",
+      "2001:db8:1:2::/64",
+    ],
+    [
+      "a compressed IPv6 address by its /64",
+      { "cf-connecting-ip": "2001:db8::1" },
+      "cf-connecting-ip",
+      "2001:db8:0:0::/64",
+    ],
+    ["an IPv4-mapped IPv6 address as its IPv4", { "cf-connecting-ip": `::ffff:${CALLER}` }, "cf-connecting-ip", CALLER],
     [
       "the proxy's entry, not a forged one, when no header is trusted",
       { "cf-connecting-ip": "9.9.9.9", "x-forwarded-for": `1.2.3.4, ${CALLER}` },
