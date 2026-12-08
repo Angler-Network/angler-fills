@@ -1,5 +1,5 @@
 {
-  "recordedAt": "2026-12-08T10:13:35.272Z",
+  "recordedAt": "2026-12-08T10:35:54.421Z",
   "network": "solana",
   "sources": {
     "spot": "geckoterminal-public",
@@ -13,29 +13,19 @@
       "pickedBy": "The token the spot screen opens with (DEFAULT_TOKEN_MINT)."
     },
     {
-      "address": "8dusxw3ypZFFQ8Cv5eSY7QqrcyN3JtyEeeQKS5y3DzFv",
-      "symbol": "ՍЅᎠТ",
-      "pickedBy": "Base token of a top pool, used for the spot screen."
-    },
-    {
       "address": "So11111111111111111111111111111111111111112",
       "symbol": "SOL",
-      "pickedBy": "Base token of a top pool, used for the spot screen."
+      "pickedBy": "Base token of a top pool that Coingecko links to a listed coin (coingecko_coin_id), used for the spot screen."
     },
     {
       "address": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
       "symbol": "USDT",
-      "pickedBy": "Base token of a top pool, used for the spot screen."
+      "pickedBy": "Base token of a top pool that Coingecko links to a listed coin (coingecko_coin_id), used for the spot screen."
     },
     {
-      "address": "BcHwWcAq7yLpXjbERHwqgTGy7NAtcyoTLGTNW1xces7H",
-      "symbol": "Poppy",
-      "pickedBy": "Base token of a top pool, used for the spot screen."
-    },
-    {
-      "address": "ANTBTZQ1EUuTxUs3tfeampxdqTWPHmwyJmcWj4xoAyNe",
-      "symbol": "ANT",
-      "pickedBy": "Base token of a top pool, used for the spot screen."
+      "address": "cbbtcf3aa214zXHbiAZQwf4122FBYbraNdFqgw4iMij",
+      "symbol": "cbBTC",
+      "pickedBy": "Base token of a top pool that Coingecko links to a listed coin (coingecko_coin_id), used for the spot screen."
     }
   ],
   "pools": [
@@ -92,6 +82,12 @@
       "name": "cbBTC / USDC",
       "dex": "orca",
       "pickedBy": "Rank 9 of the network's pools by h24_volume_usd_desc with at least 100000 USD of liquidity."
+    },
+    {
+      "address": "5ZrNpAXSR2NoqKga4FcSmTw3SiJosoXzkbbNMKm3gpe3",
+      "name": "BackPay / SOL",
+      "dex": "pumpswap",
+      "pickedBy": "Rank 10 of the network's pools by h24_volume_usd_desc with at least 100000 USD of liquidity."
     }
   ],
   "swapTxHashes": []

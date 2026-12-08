@@ -38,7 +38,14 @@ export const poolItem = z.object({
 });
 
 /** `symbol` and `name` fall back to the address when Coingecko has none (long-tail tokens). */
-export type PoolToken = { address: string; symbol: string; name: string; decimals: number | undefined };
+export type PoolToken = {
+  address: string;
+  symbol: string;
+  name: string;
+  decimals: number | undefined;
+  /** Set when Coingecko links the token to a listed coin. Look-alike tokens have none. */
+  coingeckoCoinId: string | undefined;
+};
 
 export type Pool = {
   address: string;
@@ -62,10 +69,16 @@ function resolveToken(id: string, items: Included, ctx: z.RefinementCtx): PoolTo
   const parsed = tokenIncluded.safeParse(found);
   if (!parsed.success) {
     ctx.addIssue({ code: "custom", message: `token ${id} is not in "included"` });
-    return { address: id, symbol: "", name: "", decimals: undefined };
+    return { address: id, symbol: "", name: "", decimals: undefined, coingeckoCoinId: undefined };
   }
-  const { address, symbol, name, decimals } = parsed.data.attributes;
-  return { address, symbol: symbol ?? address, name: name ?? address, decimals: decimals ?? undefined };
+  const { address, symbol, name, decimals, coingecko_coin_id } = parsed.data.attributes;
+  return {
+    address,
+    symbol: symbol ?? address,
+    name: name ?? address,
+    decimals: decimals ?? undefined,
+    coingeckoCoinId: coingecko_coin_id ?? undefined,
+  };
 }
 
 export function toPool(item: PoolItem, items: Included, ctx: z.RefinementCtx): Pool {

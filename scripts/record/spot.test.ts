@@ -4,13 +4,13 @@ import { type AppConfig, parseConfig } from "@/lib/config";
 import { reportEnv } from "@/lib/test/report-env";
 import { sampleAddress } from "@/lib/test/solana-samples";
 import type { Recorder } from "./recorder";
-import { pickScreenTokens } from "./spot";
+import { pickScreenTokens, pickSpotTokens } from "./spot";
 
 const DEFAULT = sampleAddress(1);
 const config: AppConfig = parseConfig({ ...reportEnv, DEFAULT_TOKEN_MINT: DEFAULT });
 
-function token(seed: number, symbol: string): PoolToken {
-  return { address: sampleAddress(seed), symbol, name: symbol, decimals: 6 };
+function token(seed: number, symbol: string, coingeckoCoinId: string | undefined = symbol.toLowerCase()): PoolToken {
+  return { address: sampleAddress(seed), symbol, name: symbol, decimals: 6, coingeckoCoinId };
 }
 
 function pool(base: PoolToken, quote: PoolToken): Pool {
@@ -50,5 +50,13 @@ describe("pickScreenTokens", () => {
 
   it("fails when Coingecko lists no pool for the default token", async () => {
     await expect(pickScreenTokens(recorderReturning([]), config, top)).rejects.toThrow(/DEFAULT_TOKEN_MINT/);
+  });
+});
+
+describe("pickSpotTokens", () => {
+  it("keeps only tokens Coingecko links to a listed coin, so a look-alike with a top pool is left out", () => {
+    const lookAlike = { ...token(3, "ՍЅᎠТ"), coingeckoCoinId: undefined };
+    const pools = [pool(lookAlike, token(9, "USD")), pool(token(2, "AAA"), token(9, "USD"))];
+    expect(pickSpotTokens(pools).map((entry) => entry.symbol)).toEqual(["AAA"]);
   });
 });

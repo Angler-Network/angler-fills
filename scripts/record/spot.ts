@@ -12,12 +12,16 @@ import type { Recorder } from "./recorder";
 
 export type ScreenToken = { token: PoolToken; pickedBy: string };
 
-/** The base tokens of the top pools, first come first kept. */
+/**
+ * The base tokens of the top pools, first come first kept, only those Coingecko links to a listed coin. A look-alike
+ * token (a USDT symbol in other letters) can have a top pool by volume but has no listed coin.
+ */
 export function pickSpotTokens(pools: Pool[]): PoolToken[] {
   const tokens = new Map<string, PoolToken>();
   for (const pool of pools) {
-    if (tokens.size < SPOT_TOKEN_COUNT && !tokens.has(pool.baseToken.address))
-      tokens.set(pool.baseToken.address, pool.baseToken);
+    const { baseToken } = pool;
+    if (tokens.size < SPOT_TOKEN_COUNT && baseToken.coingeckoCoinId !== undefined && !tokens.has(baseToken.address))
+      tokens.set(baseToken.address, baseToken);
   }
   return [...tokens.values()];
 }
