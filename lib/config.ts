@@ -22,7 +22,11 @@ export const envSchema = z.object({
   COINGECKO_NETWORK: z.string().min(1),
   COINGECKO_CACHE_SECONDS: z.coerce.number().int().nonnegative(),
   DEMO_MODE: booleanFromEnv,
-  DEMO_WALLET_ADDRESS: z.string().min(32).max(44),
+  DEMO_WALLET_ADDRESS: z
+    .string()
+    .optional()
+    .transform((value) => (value && value.trim() !== "" ? value.trim() : undefined))
+    .pipe(z.string().min(32).max(44).optional()),
   SOLANA_RPC_URL: httpsUrl,
   SOL_MINT: solanaAddress,
   JUPITER_API_BASE_URL: httpsUrl,
@@ -42,7 +46,8 @@ export type AppConfig = {
     cacheSeconds: number;
   };
   demoMode: boolean;
-  demoWalletAddress: string;
+  /** Empty means: read the wallet recorded in fixtures/manifest.json. */
+  demoWalletAddress: string | undefined;
   solanaRpcUrl: string;
   solMint: string;
   jupiterApiBaseUrl: string;

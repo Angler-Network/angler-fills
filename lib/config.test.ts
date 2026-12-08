@@ -51,6 +51,11 @@ describe("parseConfig", () => {
     expect(() => parseConfig({ ...base, UPSTREAM_TIMEOUT_MS: "0" })).toThrowError(/UPSTREAM_TIMEOUT_MS/);
   });
 
+  it("treats an empty demo wallet as unset, so the recorded one is used", () => {
+    expect(parseConfig({ ...base, DEMO_WALLET_ADDRESS: "" }).demoWalletAddress).toBeUndefined();
+    expect(() => parseConfig({ ...base, DEMO_WALLET_ADDRESS: "short" })).toThrowError(/DEMO_WALLET_ADDRESS/);
+  });
+
   it("names the invalid fields without printing their values", () => {
     expect(() => parseConfig({ ...base, SOLANA_RPC_URL: "secret-not-a-url" })).toThrowError(/SOLANA_RPC_URL/);
     expect(() => parseConfig({ ...base, SOLANA_RPC_URL: "secret-not-a-url" })).not.toThrowError(/secret/);

@@ -1,0 +1,16 @@
+export type CoingeckoErrorKind = "http" | "network" | "schema" | "fixture" | "config";
+
+/** Carries the failing endpoint path and status. It never carries the API key: the key travels in a header and is stripped from any text echoed back. */
+export class CoingeckoError extends Error {
+  readonly kind: CoingeckoErrorKind;
+  readonly endpoint: string;
+  readonly status: number | undefined;
+
+  constructor(kind: CoingeckoErrorKind, endpoint: string, detail: string, status?: number) {
+    super(`Coingecko ${kind} error on ${endpoint}${status === undefined ? "" : ` (${status})`}: ${detail}`);
+    this.name = "CoingeckoError";
+    this.kind = kind;
+    this.endpoint = endpoint;
+    this.status = status;
+  }
+}

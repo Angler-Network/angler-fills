@@ -17,7 +17,8 @@
     "typecheck": "tsc6 --noEmit",
     "test": "vitest run",
     "check": "pnpm lint && pnpm format:check && pnpm typecheck && pnpm test",
-    "prepare": "git config core.hooksPath .githooks || true"
+    "prepare": "git config core.hooksPath .githooks || true",
+    "fixtures:record": "tsx --conditions=react-server --env-file=.env.example --env-file-if-exists=.env.local scripts/record-fixtures.ts"
   },
   "dependencies": {
     "@solana/kit": "8.6.0",
@@ -42,6 +43,7 @@
     "postcss": "8.5.34",
     "prettier": "3.10.2",
     "tailwindcss": "4.3.5",
+    "tsx": "4.23.15",
     "typescript": "npm:@typescript/typescript6@6.0.2",
     "vitest": "5.1.2"
   }

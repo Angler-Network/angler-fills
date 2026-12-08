@@ -32,6 +32,7 @@ Built from 8 December 2026 for the hackathon:
 - Wallet connect (Wallet Standard) and a swap card on the spot page: Jupiter quote and swap through server routes, no platform fee, signed and sent by the user's wallet.
 - The project setup: Next.js app, strict TypeScript, lint, tests, CI with a secret scan, typed configuration, demo mode design.
 - The report math in `lib/report/` and `lib/money.ts`: market price per swap from minute candles, cost per swap in USD with its inputs, thin-liquidity flag, and totals by token, venue and day. Pure functions on decimal.js, with tests.
+- The Coingecko server client in `lib/coingecko/` (one module and zod schema per endpoint, typed errors, demo mode on recorded fixtures) and the fixture recorder `pnpm fixtures:record`, which picks its tokens, pools and demo wallet from live Coingecko data. Written from scratch; nothing ported from Angler Terminal.
 - The execution-quality report, and everything else not listed above. Each pull request adds its line here.
 
 ## Setup

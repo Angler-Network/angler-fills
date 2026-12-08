@@ -1,0 +1,50 @@
+import type { PoolTrade } from "@/lib/coingecko/pool-trades";
+import type { WalletTrade } from "@/lib/coingecko/wallet-trades";
+import { MAX_SWAPS, MAX_WALLET_CANDIDATES, MIN_DEXES, MIN_SWAPS, MIN_TOKENS } from "./criteria";
+
+export type WalletSummary = { swaps: number; tokens: number; dexes: number };
+
+/**
+ * Tokens are counted without the wallet's most traded token, its counter asset (SOL or a stablecoin),
+ * so a wallet that only swaps one memecoin against SOL counts one token, not two.
+ */
+export function summarizeWallet(trades: WalletTrade[]): WalletSummary {
+  const uses = new Map<string, number>();
+  for (const trade of trades) {
+    for (const address of new Set([trade.fromTokenAddress, trade.toTokenAddress])) {
+      uses.set(address, (uses.get(address) ?? 0) + 1);
+    }
+  }
+  const counterAsset = [...uses.entries()].sort((a, b) => b[1] - a[1])[0]?.[0];
+  const tokens = [...uses.keys()].filter((address) => address !== counterAsset).length;
+  return { swaps: trades.length, tokens, dexes: new Set(trades.map((trade) => trade.poolDex)).size };
+}
+
+export function isDemoWallet(summary: WalletSummary, allPagesRead: boolean): boolean {
+  return (
+    allPagesRead &&
+    summary.swaps >= MIN_SWAPS &&
+    summary.swaps <= MAX_SWAPS &&
+    summary.tokens >= MIN_TOKENS &&
+    summary.dexes >= MIN_DEXES
+  );
+}
+
+/** Wallets seen in the most pools first, then the ones with the fewest trades seen (least bot-like). */
+export function rankCandidates(samples: { trades: PoolTrade[] }[]): string[] {
+  const seen = new Map<string, { pools: number; trades: number }>();
+  for (const sample of samples) {
+    const inThisPool = new Map<string, number>();
+    for (const trade of sample.trades) {
+      if (!trade.isAnomalous) inThisPool.set(trade.txFromAddress, (inThisPool.get(trade.txFromAddress) ?? 0) + 1);
+    }
+    for (const [address, count] of inThisPool) {
+      const entry = seen.get(address) ?? { pools: 0, trades: 0 };
+      seen.set(address, { pools: entry.pools + 1, trades: entry.trades + count });
+    }
+  }
+  return [...seen.entries()]
+    .sort((a, b) => b[1].pools - a[1].pools || a[1].trades - b[1].trades)
+    .slice(0, MAX_WALLET_CANDIDATES)
+    .map(([address]) => address);
+}
