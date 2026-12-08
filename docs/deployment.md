@@ -36,6 +36,11 @@ To pin a release, use `sha-<short commit>` instead of `main`.
 | `UPSTREAM_TIMEOUT_MS`                | no                        | yes      | `10000`                                                                              |
 | `SOLANA_RPC_URL`                     | yes, if the URL has a key | yes      | `https://api.mainnet-beta.solana.com`                                                |
 | `SOLANA_COMMITMENT`                  | no                        | yes      | `confirmed` (the level a sent swap must reach; the preflight is always `confirmed`)  |
+| `SOLANA_RPC_CONCURRENCY`             | no                        | yes      | `2` (at most 10; transactions read at the same time for the network fees)            |
+| `SOLANA_RPC_RETRIES`                 | no                        | yes      | `3` (at most 8; tries after the first for a read the RPC limited or let time out)    |
+| `SOLANA_RPC_RETRY_BASE_DELAY_MS`     | no                        | yes      | `500` (the pause before the first retry; it doubles, with jitter)                    |
+| `SOLANA_RPC_READ_BUDGET_MS`          | no                        | yes      | `30000` (at most 120000; all the fee reads of one report together)                   |
+| `SOLANA_FEE_CACHE_SECONDS`           | no                        | yes      | `86400` (how long a read network fee is kept; a fee never changes)                   |
 | `SOL_MINT`                           | no                        | yes      | `So11111111111111111111111111111111111111112`                                        |
 | `JUPITER_API_BASE_URL`               | no                        | yes      | `https://api.jup.ag/swap/v1`                                                         |
 | `JUPITER_API_KEY`                    | yes                       | no       | empty (lower Jupiter rate limit)                                                     |
@@ -68,6 +73,7 @@ To pin a release, use `sha-<short commit>` instead of `main`.
 | `REPORT_CACHE_MAX_WALLETS`           | no                        | yes      | `50` (at most 500)                                                                   |
 | `REPORT_MIN_POOL_LIQUIDITY_USD`      | no                        | yes      | `1000` (a decimal above 0)                                                           |
 | `REPORT_MAX_PRICE_DEVIATION_BPS`     | no                        | yes      | `1000` (at most 100000)                                                              |
+| `REPORT_LIMITED_CACHE_SECONDS`       | no                        | yes      | `15` (at most 3600; how long a report that lacks limited fees stays cached)          |
 | `SOL_FEE_POOL_FALLBACKS`             | no                        | yes      | `2` (at most 5)                                                                      |
 | `HEADLINE_CANDLE_PAGES`              | no                        | yes      | `3` (at most 6)                                                                      |
 | `HEADLINE_DEFAULT_MIN_IMPORTANCE`    | no                        | yes      | `30` (0 to 100)                                                                      |
@@ -97,6 +103,7 @@ To pin a release, use `sha-<short commit>` instead of `main`.
 Notes:
 
 - Most paid Solana RPC providers put the API key in the URL. If yours does, treat `SOLANA_RPC_URL` as a secret.
+- Set a dedicated `SOLANA_RPC_URL` for the live report. The free endpoint `https://api.mainnet-beta.solana.com` is shared and rate limits by IP (it answers `429` past about 40 `getTransaction` calls per 10 seconds from one address). A report of an active wallet reads one transaction per swap, so on the free endpoint the report cannot read every fee. The app reads with `SOLANA_RPC_CONCURRENCY` calls at a time and retries a `429`, a `5xx`, a timeout or a dropped connection up to `SOLANA_RPC_RETRIES` times with a doubling pause and jitter. No call runs past `SOLANA_RPC_READ_BUDGET_MS` for the whole report. The first read the RPC still will not serve (after its retries, or refused with a `403` or an error body) ends the fee reads of that report: the rest make no call. A fee that was read is kept for `SOLANA_FEE_CACHE_SECONDS`, so loading the report again reads only the missing ones. The swaps without a fee show "Unavailable: the Solana RPC did not serve the read", and the summary says "Total cost excludes the network fee of N swaps (M transactions to read again)". Only a transaction the RPC answers as missing counts as "could not be read". Such a report stays in the report cache for `REPORT_LIMITED_CACHE_SECONDS` only (reloads in a row do not rebuild it), then a reload reads the missing fees. With a dedicated endpoint you can raise `SOLANA_RPC_CONCURRENCY` to the plan's limit.
 - `DEMO_MODE` accepts `true`, `false` or empty.
 - The app does not read the environment at build time, so one image works for every deployment.
 - Keep `REPORT_CONCURRENCY` under the requests per minute of the Coingecko plan.

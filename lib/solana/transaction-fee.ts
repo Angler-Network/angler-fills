@@ -3,26 +3,35 @@ import { setTimeout as sleep } from "node:timers/promises";
 import { z } from "zod";
 import type { AppConfig } from "@/lib/config";
 import { FIXTURES_DIR } from "@/lib/fixtures-dir";
+import { HTTP_INTERNAL_SERVER_ERROR, HTTP_TOO_MANY_REQUESTS } from "@/lib/http-status";
+import { MS_PER_SECOND } from "@/lib/time";
+import { TtlCache } from "@/lib/ttl-cache";
+import type { NetworkFeeRead } from "./network-fee-read";
 import { readTransactionFixture } from "./transaction-fixtures";
 import { MAX_SUPPORTED_TRANSACTION_VERSION } from "./transaction-version";
-import { HTTP_TOO_MANY_REQUESTS } from "@/lib/http-status";
 
-/** Pause before the one retry, so a rate-limited RPC has a moment to recover. */
-const RETRY_DELAY_MS = 500;
-
-const getTransactionSchema = z.object({
+const answerSchema = z.object({
   result: z.object({ meta: z.object({ fee: z.number().int().nonnegative() }).nullable() }).nullable(),
 });
 
-class RetryableRpcError extends Error {}
+/** What one call to the RPC gave. Only `missing` says the RPC has no such transaction. */
+type Attempt =
+  | { kind: "fee"; lamports: string }
+  | { kind: "missing" }
+  /** The RPC limited the call, failed, or did not answer in time: the same call may work a moment later. */
+  | { kind: "retry" }
+  /** The RPC refused the call or answered something this app does not understand: another try gives the same. */
+  | { kind: "refused" };
 
-function feeOf(body: unknown): string | null {
-  const parsed = getTransactionSchema.safeParse(body);
-  const fee = parsed.success ? parsed.data.result?.meta?.fee : undefined;
-  return fee === undefined ? null : String(fee);
+function attemptFrom(body: unknown): Attempt {
+  const parsed = answerSchema.safeParse(body);
+  if (!parsed.success) return { kind: "refused" };
+  const fee = parsed.data.result?.meta?.fee;
+  return fee === undefined ? { kind: "missing" } : { kind: "fee", lamports: String(fee) };
 }
 
-async function fetchTransaction(signature: string, config: AppConfig): Promise<unknown> {
+/** The RPC url can carry a provider key, so nothing from the failure leaves this function. */
+async function attempt(signature: string, config: AppConfig, timeoutMs: number): Promise<Attempt> {
   let response: Response;
   try {
     response = await fetch(config.solanaRpcUrl, {
@@ -34,45 +43,93 @@ async function fetchTransaction(signature: string, config: AppConfig): Promise<u
         method: "getTransaction",
         params: [signature, { maxSupportedTransactionVersion: MAX_SUPPORTED_TRANSACTION_VERSION }],
       }),
-      signal: AbortSignal.timeout(config.upstreamTimeoutMs),
+      signal: AbortSignal.timeout(timeoutMs),
     });
-  } catch (error) {
-    if (error instanceof DOMException && error.name === "TimeoutError") throw new RetryableRpcError();
-    throw error;
+  } catch {
+    return { kind: "retry" };
   }
-  if (response.status === HTTP_TOO_MANY_REQUESTS) throw new RetryableRpcError();
-  return response.ok ? response.json() : undefined;
-}
-
-async function fetchWithOneRetry(signature: string, config: AppConfig, retryDelayMs: number): Promise<unknown> {
+  if (response.status === HTTP_TOO_MANY_REQUESTS || response.status >= HTTP_INTERNAL_SERVER_ERROR) {
+    return { kind: "retry" };
+  }
+  if (!response.ok) return { kind: "refused" };
   try {
-    return await fetchTransaction(signature, config);
-  } catch (error) {
-    if (!(error instanceof RetryableRpcError)) throw error;
-    await sleep(retryDelayMs);
-    return fetchTransaction(signature, config);
+    return attemptFrom(await response.json());
+  } catch {
+    return { kind: "refused" };
   }
 }
 
-export type NetworkFeeOptions = { fixturesDir?: string; retryDelayMs?: number };
+/** Half of the doubled pause is fixed and half is random, so the reads of one report do not retry in step. */
+function backoffMs(baseDelayMs: number, retry: number): number {
+  const ceiling = baseDelayMs * 2 ** retry;
+  return ceiling / 2 + Math.random() * (ceiling / 2);
+}
 
 /**
- * The network fee of a transaction in lamports (`meta.fee`), as integer text. A rate limit or a timeout is tried
- * once more. Null when the transaction still cannot be read (pruned, bad answer, second failure): the report then
- * shows the fee as unavailable instead of failing. The RPC url can carry a provider key, so no error text from
- * here leaves the function.
+ * What the fee reads of one report share. `deadlineMs` (epoch milliseconds) ends them all: a call never runs past it.
+ * `exhausted` is set by the first read that the RPC would not serve after its retries: the reads that follow make no
+ * call, so a rate limited endpoint is not hit by the rest of the report.
  */
-export async function readNetworkFeeLamports(
+export type FeeReadBudget = { deadlineMs: number; exhausted: boolean };
+
+export type NetworkFeeOptions = { fixturesDir?: string; budget?: FeeReadBudget };
+
+/** Tries the RPC up to `1 + retries` times with a growing pause, while the budget lasts. */
+async function readFromRpc(signature: string, config: AppConfig, budget: FeeReadBudget): Promise<NetworkFeeRead> {
+  const { retries, retryBaseDelayMs } = config.solanaRpc;
+  for (let tried = 0; tried <= retries; tried++) {
+    const timeoutMs = Math.min(config.upstreamTimeoutMs, budget.deadlineMs - Date.now());
+    if (budget.exhausted || timeoutMs < 1) break;
+    const result = await attempt(signature, config, timeoutMs);
+    if (result.kind === "fee") return { status: "read", lamports: result.lamports };
+    if (result.kind === "missing") return { status: "not_read" };
+    if (result.kind === "refused") break;
+    const pause = backoffMs(retryBaseDelayMs, tried);
+    if (tried === retries || Date.now() + pause >= budget.deadlineMs) break;
+    await sleep(pause);
+  }
+  budget.exhausted = true;
+  return { status: "rpc_limited" };
+}
+
+/** Only finished reads are kept, so a read cut short by one report's budget never answers another report. */
+let feeCache: TtlCache<string> | undefined;
+
+async function readLive(signature: string, config: AppConfig, budget: FeeReadBudget): Promise<NetworkFeeRead> {
+  const { report, solanaRpc } = config;
+  feeCache ??= new TtlCache<string>(
+    solanaRpc.feeCacheSeconds * MS_PER_SECOND,
+    0,
+    report.maxTrades * report.cacheMaxWallets,
+  );
+  const kept = feeCache.peek(signature);
+  if (kept !== undefined) return { status: "read", lamports: await kept };
+  const read = await readFromRpc(signature, config, budget);
+  if (read.status === "read") {
+    const { lamports } = read;
+    await feeCache.get(signature, () => Promise.resolve(lamports));
+  }
+  return read;
+}
+
+/**
+ * The network fee of a transaction in lamports (`meta.fee`), as integer text. A fee that was read is kept, because it
+ * never changes. `not_read` is a transaction the RPC answers as missing (pruned). `rpc_limited` is every other way the
+ * RPC did not serve the read: rate limit, error status, error body, timeout, a dropped connection, or the budget of
+ * the report spent. Neither fails the report: the row shows the fee as unavailable.
+ */
+export async function readNetworkFee(
   signature: string,
   config: AppConfig,
-  { fixturesDir = FIXTURES_DIR, retryDelayMs = RETRY_DELAY_MS }: NetworkFeeOptions = {},
-): Promise<string | null> {
-  try {
-    const body = config.demoMode
-      ? await readTransactionFixture(signature, fixturesDir)
-      : await fetchWithOneRetry(signature, config, retryDelayMs);
-    return feeOf(body);
-  } catch {
-    return null;
+  { fixturesDir = FIXTURES_DIR, budget = { deadlineMs: Infinity, exhausted: false } }: NetworkFeeOptions = {},
+): Promise<NetworkFeeRead> {
+  if (config.demoMode) {
+    try {
+      const attempted = attemptFrom(await readTransactionFixture(signature, fixturesDir));
+      return attempted.kind === "fee" ? { status: "read", lamports: attempted.lamports } : { status: "not_read" };
+    } catch {
+      return { status: "not_read" };
+    }
   }
+  return readLive(signature, config, budget);
 }

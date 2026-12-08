@@ -8,6 +8,7 @@ import { rateLimitEnvShape, rateLimitSettings } from "@/lib/rate-limit/env";
 import type { RateLimitSettings } from "@/lib/rate-limit/request-limit";
 import { booleanFromEnv, nonNegativeInt, optionalText, positiveInt, positiveIntMax } from "@/lib/env-parsers";
 import { reportEnvShape, type ReportSettings, reportSettings } from "@/lib/report/env";
+import { type SolanaRpcSettings, solanaRpcEnvShape, solanaRpcSettings } from "@/lib/solana/env";
 import { type SwapSettings, swapEnvShape, swapSettings } from "@/lib/swap/env";
 import { priorityCap } from "@/lib/swap/limits";
 
@@ -43,6 +44,7 @@ export const envSchema = z
     ...headlineEnvShape,
     ...gaugeEnvShape,
     ...rateLimitEnvShape,
+    ...solanaRpcEnvShape,
     ...swapEnvShape,
   })
   .refine((e) => e.GAUGE_MIN_SAMPLE <= e.GAUGE_MAX_CANDLE_CALLS, {
@@ -78,6 +80,8 @@ export type AppConfig = {
   /** Empty means: read the wallet recorded in fixtures/manifest.json. */
   demoWalletAddress: string | undefined;
   solanaRpcUrl: string;
+  /** How the server reads transactions from the RPC: concurrency, retries, budget and the fee cache. */
+  solanaRpc: SolanaRpcSettings;
   solMint: string;
   jupiterApiBaseUrl: string;
   /** Optional: Jupiter serves the quote and swap endpoints without a key at a lower rate limit. */
@@ -129,6 +133,7 @@ export function parseConfig(env: Record<string, string | undefined>): AppConfig 
     demoMode: e.DEMO_MODE || e.COINGECKO_API_KEY === undefined,
     demoWalletAddress: e.DEMO_WALLET_ADDRESS,
     solanaRpcUrl: e.SOLANA_RPC_URL,
+    solanaRpc: solanaRpcSettings(e),
     solMint: e.SOL_MINT,
     jupiterApiBaseUrl: e.JUPITER_API_BASE_URL,
     jupiterApiKey: e.JUPITER_API_KEY,

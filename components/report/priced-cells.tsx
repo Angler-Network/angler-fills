@@ -20,7 +20,11 @@ function NetworkFee({ fee, swapTimestamp }: { fee: CostRow["networkFee"]; swapTi
     return (
       <>
         <div className="text-app-muted">Unavailable</div>
-        <div className="text-label text-app-faint">The transaction could not be read; not in the cost</div>
+        <div className="text-label text-app-faint">
+          {fee.reason === "rpc_limited"
+            ? "The Solana RPC limited the read; not in the cost. Reload the report to retry"
+            : "The transaction could not be read; not in the cost"}
+        </div>
       </>
     );
   }

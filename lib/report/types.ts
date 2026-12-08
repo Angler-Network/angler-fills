@@ -22,6 +22,8 @@ export type Swap = {
   executedBoughtPriceUsd: string | null;
   /** Integer lamports from the transaction (`meta.fee`), or null when the transaction could not be read. */
   networkFeeLamports: string | null;
+  /** The lamports are null because the RPC rate limited the reads, not because the transaction is missing. */
+  networkFeeRpcLimited: boolean;
   /**
    * True for the second and later swaps of one transaction (a route through several pools). The transaction paid
    * its fee once, so only its first swap adds the fee to its cost. The others show the lamports and add nothing.

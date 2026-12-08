@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { parseConfig } from "@/lib/config";
 import { Money } from "@/lib/money";
 import { REPORT_SOL, REPORT_USDC, reportEnv } from "@/lib/test/report-env";
@@ -8,6 +8,12 @@ import { config, NOW, POOLS, route, SOL_POOLS, stubNetwork, TOKEN, WALLET } from
 import { ohlcvBody, poolListBody } from "./test-fixtures";
 
 afterEach(() => vi.unstubAllGlobals());
+// The fee cache lives in the module of the fee reader: a test of unreadable fees needs a module that has read none.
+beforeEach(() => vi.resetModules());
+
+async function freshBuildWalletReport() {
+  return (await import("./build-report")).buildWalletReport;
+}
 
 describe("buildWalletReport", () => {
   it("reads every page, prices each swap against the market and sums the rows into the totals", async () => {
@@ -158,12 +164,42 @@ describe("buildWalletReport", () => {
     const fetchMock = stubNetwork();
     fetchMock.mockImplementation(async (input, init) => {
       const url = new URL(String(input));
-      if (url.origin === new URL(reportEnv.SOLANA_RPC_URL).origin) return new Response("{}", { status: 500 });
+      if (url.origin === new URL(reportEnv.SOLANA_RPC_URL).origin) {
+        return new Response(JSON.stringify({ jsonrpc: "2.0", id: 1, result: null }));
+      }
       return new Response(JSON.stringify(route(url, init)));
     });
-    const degraded = await buildWalletReport(WALLET, config, NOW);
+    const degraded = await (await freshBuildWalletReport())(WALLET, config, NOW);
     expect(degraded.totals.swapsWithoutNetworkFee).toBe(3);
+    expect(degraded.totals.swapsNetworkFeeRpcLimited).toBe(0);
     expect(degraded.totals.overall.networkFee).toBe("0");
     expect(degraded.totals.overall.totalCost).toBe("9");
+  });
+
+  it("counts the swaps whose fee the RPC limited, and reads them on the next report", async () => {
+    const fetchMock = stubNetwork();
+    const answer = fetchMock.getMockImplementation() as (input: string, init?: RequestInit) => Promise<Response>;
+    let limited = true;
+    fetchMock.mockImplementation(async (input, init) =>
+      limited && new URL(String(input)).origin === new URL(reportEnv.SOLANA_RPC_URL).origin
+        ? new Response("{}", { status: 429 })
+        : answer(String(input), init),
+    );
+    const build = await freshBuildWalletReport();
+
+    const first = await build(WALLET, config, NOW);
+    expect(first.totals).toMatchObject({ swapsNetworkFeeRpcLimited: 3, transactionsNetworkFeeRpcLimited: 3 });
+    // The first limited read stops the rest: only the reads already running finish their tries, the third makes no call.
+    const rpcCalls = () =>
+      fetchMock.mock.calls.filter(([url]) => new URL(String(url)).origin === new URL(reportEnv.SOLANA_RPC_URL).origin);
+    expect(rpcCalls().length).toBeLessThanOrEqual(config.solanaRpc.concurrency * (1 + config.solanaRpc.retries));
+    expect(first.totals.overall.networkFee).toBe("0");
+    const fees = first.rows.flatMap((row) => (row.status === "priced" ? [row.networkFee] : []));
+    expect(fees).toEqual(Array(3).fill({ status: "unavailable", reason: "rpc_limited" }));
+
+    limited = false;
+    const second = await build(WALLET, config, NOW);
+    expect(second.totals.swapsNetworkFeeRpcLimited).toBe(0);
+    expect(second.totals.overall.networkFee).toBe("0.00225");
   });
 });

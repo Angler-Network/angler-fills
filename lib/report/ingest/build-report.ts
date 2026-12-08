@@ -2,7 +2,7 @@ import "server-only";
 import { reportWalletTradesRequest } from "@/lib/coingecko/report-requests";
 import { walletTradesSchema } from "@/lib/coingecko/wallet-trades";
 import { type AppConfig, getConfig } from "@/lib/config";
-import { readNetworkFeeLamports } from "@/lib/solana/transaction-fee";
+import { readNetworkFee } from "@/lib/solana/transaction-fee";
 import { computeSwapCost } from "../swap-cost";
 import { computeTotals } from "../totals";
 import type { SolPool, SwapMarketData } from "../types";
@@ -47,12 +47,13 @@ export async function buildWalletReport(
   );
 
   const concurrency = config.report.concurrency;
+  const budget = { deadlineMs: Date.now() + config.solanaRpc.readBudgetMs, exhausted: false };
   const fees = await networkFeesByTrade(
     read.trades,
-    (signature) => readNetworkFeeLamports(signature, config),
-    concurrency,
+    (signature) => readNetworkFee(signature, config, { budget }),
+    config.solanaRpc.concurrency,
   );
-  const swaps = read.trades.map((trade, index) => toSwap(trade, fees[index] ?? null));
+  const swaps = read.trades.map((trade, index) => toSwap(trade, fees[index] ?? { status: "not_read" }));
 
   const costParams = {
     marketPriceMaxGapMinutes: config.marketPriceMaxGapMinutes,

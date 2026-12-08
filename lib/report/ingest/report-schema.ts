@@ -37,7 +37,7 @@ const networkFee = z.discriminatedUnion("status", [
     usd: decimal,
   }),
   z.object({ status: z.literal("counted_on_another_swap"), lamports: z.string() }),
-  z.object({ status: z.literal("unavailable"), reason: z.literal("unknown_lamports") }),
+  z.object({ status: z.literal("unavailable"), reason: z.enum(["unknown_lamports", "rpc_limited"]) }),
 ]);
 
 const thinLiquidity = z.object({
@@ -110,6 +110,8 @@ const totals = z.object({
   unreliableNetworkFee: decimal,
   swapsWithInvalidAmount: z.number().int(),
   swapsWithoutNetworkFee: z.number().int(),
+  swapsNetworkFeeRpcLimited: z.number().int(),
+  transactionsNetworkFeeRpcLimited: z.number().int(),
   excludedAnomalous: z.number().int(),
 });
 

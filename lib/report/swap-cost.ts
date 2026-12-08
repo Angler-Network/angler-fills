@@ -22,7 +22,7 @@ type NetworkFee =
   | { status: "priced"; lamports: string; solBenchmark: MarketPrice; solPool: SolPool; usd: string }
   /** The lamports are the transaction's whole fee. Another swap of the same transaction adds it to its cost. */
   | { status: "counted_on_another_swap"; lamports: string }
-  | { status: "unavailable"; reason: "unknown_lamports" };
+  | { status: "unavailable"; reason: "unknown_lamports" | "rpc_limited" };
 
 /** Every figure of a swap that has a market price. A row that is not in the totals shows the same figures. */
 type CostFields = {
@@ -78,7 +78,7 @@ function positiveAmount(value: string): Decimal | null {
 /** Null when the lamports are known but no SOL price is within the gap: the swap then has no market price. */
 function priceNetworkFee(swap: Swap, market: SwapMarketData, params: SwapCostParams): NetworkFee | null {
   if (swap.networkFeeLamports === null) {
-    return { status: "unavailable", reason: "unknown_lamports" };
+    return { status: "unavailable", reason: swap.networkFeeRpcLimited ? "rpc_limited" : "unknown_lamports" };
   }
   if (swap.networkFeeCountedOnAnotherSwap) {
     return { status: "counted_on_another_swap", lamports: swap.networkFeeLamports };
