@@ -25,7 +25,7 @@ export function reportSources(config: AppConfig, solPools: readonly SolPool[]): 
           : `${onchain}/pools/${first.address}/ohlcv/minute?token=${config.solMint}&currency=usd`,
       note:
         first === undefined
-          ? `No SOL price was needed, or none of ${qualifying} had a candle within the gap limit of a swap (${tried}).`
+          ? `None of ${qualifying} had a candle within the gap limit of a swap (${tried}), so a swap has no SOL price and is listed as not priced.`
           : `Minute candles of the SOL side of ${solPools.map((pool) => pool.name).join(", ")}. A swap uses the first of ${qualifying} that has a candle within the gap limit of the swap (${tried}). Each row names the pool it used. Prices the network fee.`,
     },
     networkFee: {
