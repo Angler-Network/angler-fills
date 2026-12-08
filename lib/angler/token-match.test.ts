@@ -42,6 +42,20 @@ describe("newsForToken", () => {
   it("drops an item with no coin entity, because it cannot be told from a same-ticker coin", () => {
     expect(newsForToken([item(1)], jupiter)).toEqual([]);
   });
+
+  it.each([
+    { name: "keeps a score at the minimum", confidence: 0.91, kept: true },
+    { name: "keeps a score above it", confidence: 0.948, kept: true },
+    {
+      name: "drops Angler's flat score of a plain name hit (a railway stock, a horoscope)",
+      confidence: 0.9,
+      kept: false,
+    },
+  ])("with a minimum score of 0.91, $name", ({ confidence, kept }) => {
+    const items = [item(1, { ...coin("Jupiter", "JUP"), confidence })];
+    expect(newsForToken(items, jupiter, 0.91)).toHaveLength(kept ? 1 : 0);
+    expect(newsForToken(items, jupiter)).toHaveLength(1);
+  });
 });
 
 describe("newsForSymbol", () => {
@@ -49,5 +63,10 @@ describe("newsForSymbol", () => {
     const items = [item(1, coin("Solana", "SOL")), item(2, coin("Solana Name Service", "SNS")), item(3)];
     expect(newsForToken(items, { symbol: "SOL", name: "Wrapped SOL" })).toEqual([]);
     expect(newsForSymbol(items, "sol").map((entry) => entry.id)).toEqual([1]);
+  });
+
+  it("applies the minimum score too", () => {
+    const items = [item(1, { ...coin("Solana", "SOL"), confidence: 0.9 })];
+    expect(newsForSymbol(items, "SOL", 0.91)).toEqual([]);
   });
 });

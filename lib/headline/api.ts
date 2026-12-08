@@ -75,7 +75,11 @@ export const backtestResponseSchema = z.object({
     truncated: z.boolean(),
     /** Items Angler returned for the token's symbol, before the name check. */
     fetched: z.number().int(),
-    /** Items left after the name check. */
+    /** Items that name the token's coin (the name check), whatever Angler scored them. */
+    named: z.number().int(),
+    /** Angler's score of the coin (0 to 1) an item needs to count: `HEADLINE_MIN_COIN_CONFIDENCE`. */
+    minCoinConfidence: z.number(),
+    /** Items linked to the coin: named, and scored at `minCoinConfidence` or more. The engine runs on these. */
     matched: z.number().int(),
     /** Of those, the items ingested before the oldest candle: counted here, not run. The engine ran on `matched - beforeCandles`. */
     beforeCandles: z.number().int(),

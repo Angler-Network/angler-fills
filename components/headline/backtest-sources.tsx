@@ -1,4 +1,5 @@
 import type { BacktestResponse } from "@/lib/headline/api";
+import { linkRuleText } from "@/lib/headline/view/news-counts";
 import { candleSpanText, newsSpanText } from "@/lib/headline/view/spans";
 import { priceUnitText } from "@/lib/solana/scaled-unit";
 import { formatUsd, formatUsdPrice, LIQUIDITY_USD_PLACES } from "@/lib/money";
@@ -20,8 +21,8 @@ export function BacktestSources({ response }: BacktestSourcesProps) {
           <dt className="text-app-ink">News of {token.coinName ?? token.symbol}</dt>
           <dd className="text-label text-app-muted">{newsSpanText(news)}</dd>
           <dd className="text-label text-app-faint">
-            {news.fetched} items for the ticker {token.symbol}, {news.matched} that name the coin. A trade is entered
-            from the time Angler read the news (ingested), never from its publication time.
+            {linkRuleText(news, token.symbol)} A trade is entered from the time Angler read the news (ingested), never
+            from its publication time.
           </dd>
         </div>
         <div>

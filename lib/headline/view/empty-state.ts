@@ -11,11 +11,7 @@ export function emptyNotices(response: BacktestResponse): string[] {
   const notices: string[] = [];
   if (news.unavailable !== null) notices.push(news.unavailable);
   else if (news.matched === 0) {
-    notices.push(
-      news.fetched === 0
-        ? `Angler has no news about ${response.token.symbol} in the window.`
-        : `Angler returned ${news.fetched} items for the ticker ${response.token.symbol}, and none names ${response.token.coinName ?? "the coin"}: they are about another coin with the same ticker, so they are left out.`,
-    );
+    notices.push(noMatchedNews(response));
   } else if (news.beforeCandles === news.matched && candles.count > 0) {
     notices.push(
       `All ${news.matched} news items were ingested before the candles start, so there is nothing to trade on.`,
@@ -26,6 +22,15 @@ export function emptyNotices(response: BacktestResponse): string[] {
   if (candles.count === 0) notices.push("Coingecko has no minute candles for this pool, so no trade has a price.");
   else if (result.trades.length > 0 && totals.taken === 0) notices.push(noTradeTaken(response));
   return notices;
+}
+
+function noMatchedNews({ news, token }: BacktestResponse): string {
+  const coin = token.coinName ?? "the coin";
+  if (news.fetched === 0) return `Angler has no news about ${token.symbol} in the window.`;
+  if (news.named === 0) {
+    return `Angler returned ${news.fetched} items for the ticker ${token.symbol}, and none names ${coin}: they are about another coin with the same ticker, so they are left out.`;
+  }
+  return `Angler returned ${news.fetched} items for the ticker ${token.symbol}, and ${news.named} name ${coin}, but Angler scored its coin below ${news.minCoinConfidence} in all of them: they are namesakes or passing mentions, so they are left out.`;
 }
 
 function plural(count: number, noun: string): string {
