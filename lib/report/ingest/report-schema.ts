@@ -18,6 +18,15 @@ const swap = z.object({
   executedSoldPriceUsd: decimal.nullable(),
   executedBoughtPriceUsd: decimal.nullable(),
   networkFeeLamports: z.string().nullable(),
+  /** Set for a swap of a scaled token (Token-2022 scaled UI amount): the multiplier, its source, and what was done with the amounts. */
+  scaledUi: z
+    .object({
+      mint: z.string(),
+      multiplier: decimal,
+      readAt: z.string(),
+      unit: z.enum(["converted", "converted_assumed", "already_ui"]),
+    })
+    .optional(),
 });
 
 const marketPrice = z.object({

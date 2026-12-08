@@ -10,17 +10,69 @@ import { HTTP_TOO_MANY_REQUESTS } from "@/lib/http-status";
 /** Pause before the one retry, so a rate-limited RPC has a moment to recover. */
 const RETRY_DELAY_MS = 500;
 
-const getTransactionSchema = z.object({
-  result: z.object({ meta: z.object({ fee: z.number().int().nonnegative() }).nullable() }).nullable(),
+const tokenBalance = z.object({
+  mint: z.string(),
+  owner: z.string().optional(),
+  uiTokenAmount: z.object({ amount: z.string().regex(/^\d+$/), decimals: z.number().int().nonnegative() }),
 });
 
-class RetryableRpcError extends Error {}
+const getTransactionSchema = z.object({
+  result: z
+    .object({
+      meta: z
+        .object({
+          fee: z.number().int().nonnegative(),
+          preTokenBalances: z.array(tokenBalance).nullish(),
+          postTokenBalances: z.array(tokenBalance).nullish(),
+        })
+        .nullable(),
+    })
+    .nullable(),
+});
 
-function feeOf(body: unknown): string | null {
-  const parsed = getTransactionSchema.safeParse(body);
-  const fee = parsed.success ? parsed.data.result?.meta?.fee : undefined;
-  return fee === undefined ? null : String(fee);
+/** What a transaction changed for one owner of one mint, in base units: negative when the owner paid. */
+export type TokenChange = { owner: string; mint: string; units: bigint; decimals: number };
+
+export type TransactionFacts = {
+  /** The whole fee in lamports, as integer text. */
+  feeLamports: string;
+  tokenChanges: TokenChange[];
+};
+
+/** The change of every (owner, mint) pair between the balances before and after the transaction. */
+function tokenChangesOf(
+  before: readonly z.infer<typeof tokenBalance>[],
+  after: readonly z.infer<typeof tokenBalance>[],
+): TokenChange[] {
+  const changes = new Map<string, TokenChange>();
+  const add = (balance: z.infer<typeof tokenBalance>, sign: 1n | -1n) => {
+    if (balance.owner === undefined) return;
+    const key = `${balance.owner}:${balance.mint}`;
+    const known = changes.get(key);
+    const units = sign * BigInt(balance.uiTokenAmount.amount);
+    changes.set(key, {
+      owner: balance.owner,
+      mint: balance.mint,
+      decimals: balance.uiTokenAmount.decimals,
+      units: (known?.units ?? 0n) + units,
+    });
+  };
+  before.forEach((balance) => add(balance, -1n));
+  after.forEach((balance) => add(balance, 1n));
+  return [...changes.values()];
 }
+
+function factsOf(body: unknown): TransactionFacts | null {
+  const parsed = getTransactionSchema.safeParse(body);
+  const meta = parsed.success ? parsed.data.result?.meta : undefined;
+  if (!meta) return null;
+  return {
+    feeLamports: String(meta.fee),
+    tokenChanges: tokenChangesOf(meta.preTokenBalances ?? [], meta.postTokenBalances ?? []),
+  };
+}
+
+class RetryableRpcError extends Error {}
 
 async function fetchTransaction(signature: string, config: AppConfig): Promise<unknown> {
   let response: Response;
@@ -54,24 +106,24 @@ async function fetchWithOneRetry(signature: string, config: AppConfig, retryDela
   }
 }
 
-export type NetworkFeeOptions = { fixturesDir?: string; retryDelayMs?: number };
+export type TransactionFactsOptions = { fixturesDir?: string; retryDelayMs?: number };
 
 /**
- * The network fee of a transaction in lamports (`meta.fee`), as integer text. A rate limit or a timeout is tried
- * once more. Null when the transaction still cannot be read (pruned, bad answer, second failure): the report then
- * shows the fee as unavailable instead of failing. The RPC url can carry a provider key, so no error text from
- * here leaves the function.
+ * The network fee of a transaction in lamports (`meta.fee`) and what it changed in token balances. A rate limit or a
+ * timeout is tried once more. Null when the transaction still cannot be read (pruned, bad answer, second failure): the
+ * report then shows the fee as unavailable instead of failing. The RPC url can carry a provider key, so no error text
+ * from here leaves the function.
  */
-export async function readNetworkFeeLamports(
+export async function readTransactionFacts(
   signature: string,
   config: AppConfig,
-  { fixturesDir = FIXTURES_DIR, retryDelayMs = RETRY_DELAY_MS }: NetworkFeeOptions = {},
-): Promise<string | null> {
+  { fixturesDir = FIXTURES_DIR, retryDelayMs = RETRY_DELAY_MS }: TransactionFactsOptions = {},
+): Promise<TransactionFacts | null> {
   try {
     const body = config.demoMode
       ? await readTransactionFixture(signature, fixturesDir)
       : await fetchWithOneRetry(signature, config, retryDelayMs);
-    return feeOf(body);
+    return factsOf(body);
   } catch {
     return null;
   }

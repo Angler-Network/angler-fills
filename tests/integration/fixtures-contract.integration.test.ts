@@ -16,7 +16,7 @@ import { tokenPoolsSchema } from "@/lib/coingecko/token-pools";
 import { tokenPriceSchema } from "@/lib/coingecko/token-price";
 import { trendingPoolsSchema } from "@/lib/coingecko/trending-pools";
 import { walletTradesSchema } from "@/lib/coingecko/wallet-trades";
-import { readNetworkFeeLamports } from "@/lib/solana/transaction-fee";
+import { readTransactionFacts } from "@/lib/solana/transaction-fee";
 import { isSolanaSignature } from "@/lib/solana/signature";
 import { parseConfig } from "@/lib/config";
 import { EXAMPLE } from "./support/env";
@@ -100,7 +100,7 @@ describe("the committed fixtures", () => {
     const problems: string[] = [];
     for (const { relative } of inDir("solana")) {
       const signature = path.basename(relative, ".json");
-      const fee = isSolanaSignature(signature) ? await readNetworkFeeLamports(signature, config) : null;
+      const fee = isSolanaSignature(signature) ? await readTransactionFacts(signature, config) : null;
       if (fee === null) problems.push(`${relative}: no fee can be read`);
     }
     expect(problems).toEqual([]);
