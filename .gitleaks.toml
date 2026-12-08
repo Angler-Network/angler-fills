@@ -23,4 +23,4 @@ condition = "AND"
 targetRules = ["generic-api-key"]
 paths = ['''^fixtures/coingecko/[^/]+\.json$''']
 regexTarget = "match"
-regexes = ['''^(?:[a-z]+_)*(?:address|tx_hash)":\s*"[1-9A-HJ-NP-Za-km-z]{32,88}"$''', '''^token":\s*"[1-9A-HJ-NP-Za-km-z]{32,44}"$''']
+regexes = ['''^(?:address|token_address|pool_address|from_token_address|to_token_address|tx_from_address)":\s*"[1-9A-HJ-NP-Za-km-z]{32,44}"$''', '''^tx_hash":\s*"[1-9A-HJ-NP-Za-km-z]{64,88}"$''', '''^token":\s*"[1-9A-HJ-NP-Za-km-z]{32,44}"$''']
