@@ -22,6 +22,12 @@ function Message({ symbol, children }: { symbol: string; children: string }) {
   );
 }
 
+function unpricedText(count: number): string {
+  return count === 0
+    ? ""
+    : ` ${count} ${count === 1 ? "swap is" : "swaps are"} in the report but not priced: no market price, an unreliable one, or an invalid amount.`;
+}
+
 /** Every state says what it is, so the reader knows whether the report ran and what it found. */
 export function OwnCostSection({ own, buyToken }: OwnCostSectionProps) {
   const { symbol } = buyToken;
@@ -37,7 +43,7 @@ export function OwnCostSection({ own, buyToken }: OwnCostSectionProps) {
     case "none":
       return (
         <Message symbol={symbol}>
-          {`No past swaps on ${symbol} in this wallet's report, which covers ${own.window.from.slice(0, 10)} to ${own.window.to.slice(0, 10)}.`}
+          {`No priced swaps on ${symbol} in this wallet's report (${own.window.from.slice(0, 10)} to ${own.window.to.slice(0, 10)}).${unpricedText(own.unpriced)}`}
         </Message>
       );
     case "ready":

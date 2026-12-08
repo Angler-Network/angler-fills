@@ -6,6 +6,7 @@ import { useNow } from "@/hooks/use-now";
 import type { QuoteState } from "@/hooks/use-swap-quote";
 import type { JupiterQuote } from "@/lib/jupiter/schema";
 import type { SwapToken } from "@/lib/solana/tokens";
+import { quoteBadge } from "@/lib/swap/quote-badge";
 import { MS_PER_SECOND } from "@/lib/time";
 import { QuoteDetails } from "./quote-details";
 
@@ -25,18 +26,8 @@ type QuoteBlockProps = {
 
 function StateBadge({ state, maxAgeSeconds }: Pick<QuoteBlockProps, "state" | "maxAgeSeconds">) {
   const now = useNow(COUNTDOWN_TICK_MS);
-  switch (state.status) {
-    case "ready": {
-      const left = Math.max(0, Math.ceil((state.fetchedAt + maxAgeSeconds * MS_PER_SECOND - now) / MS_PER_SECOND));
-      return <Badge tone="live">{`Fresh, ${left} s left`}</Badge>;
-    }
-    case "expired":
-      return <Badge tone="warn">Expired</Badge>;
-    case "error":
-      return <Badge tone="warn">Failed</Badge>;
-    default:
-      return <Badge tone="neutral">Refreshing</Badge>;
-  }
+  const { tone, text } = quoteBadge(state, maxAgeSeconds, now);
+  return <Badge tone={tone}>{text}</Badge>;
 }
 
 /** The Jupiter quote of the card: what it says, where it was read, when, how long it stays valid, and its state. */

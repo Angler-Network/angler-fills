@@ -42,7 +42,7 @@ export function usePreTrade({ quote, sellToken, buyToken, wallet, quoteAssets }:
   const prices = useTradePrices({ inputMint: sellToken.mint, outputMint: buyToken.mint });
   const pool = useMainPool(buyToken.mint);
   const isQuoteAsset = quoteAssets.includes(buyToken.mint);
-  const own = useOwnTokenCost(wallet, buyToken.mint, !isQuoteAsset);
+  const own = useOwnTokenCost(wallet, buyToken.mint, quoteAssets, !isQuoteAsset);
   const gauge = useGauge(isQuoteAsset ? null : buyToken.mint);
 
   const cost =

@@ -9,11 +9,16 @@ import { useApiQuery } from "./use-api-query";
  * (the server keeps it for a minute), not once per amount typed. `applicable` is false for a quote asset: the report
  * counts a swap under its other side, so its totals for USDC or SOL are another token's.
  */
-export function useOwnTokenCost(wallet: string | null, tokenMint: string, applicable: boolean): OwnCostState {
+export function useOwnTokenCost(
+  wallet: string | null,
+  tokenMint: string,
+  quoteAssets: readonly string[],
+  applicable: boolean,
+): OwnCostState {
   const report = useApiQuery(wallet === null || !applicable ? null : reportUrl(wallet), walletReportSchema);
   if (!applicable) return { status: "not_applicable" };
   if (wallet === null) return { status: "no_wallet" };
   if (report.status === "error") return { status: "error", message: report.message };
   if (report.status !== "ready") return { status: "loading" };
-  return ownCostFromReport(report.data, tokenMint);
+  return ownCostFromReport(report.data, tokenMint, new Set(quoteAssets));
 }

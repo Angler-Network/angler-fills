@@ -47,7 +47,7 @@ export type TotalsOptions = {
 };
 
 /** The non-quote side of a swap. When both or neither side is a quote asset, the bought side. */
-export function tokenOf(swap: Swap, quoteAssets: ReadonlySet<string>): string {
+export function tokenOf(swap: Pick<Swap, "sold" | "bought">, quoteAssets: ReadonlySet<string>): string {
   const soldIsQuote = quoteAssets.has(swap.sold.address);
   const boughtIsQuote = quoteAssets.has(swap.bought.address);
   return boughtIsQuote && !soldIsQuote ? swap.sold.address : swap.bought.address;
