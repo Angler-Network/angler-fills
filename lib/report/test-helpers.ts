@@ -1,0 +1,44 @@
+import type { SwapCostParams } from "./swap-cost";
+import type { MinuteCandle, Swap, SwapMarketData } from "./types";
+
+export const MINUTE = Date.UTC(2026, 11, 8, 12, 0, 0) / 1000;
+
+export const PARAMS: SwapCostParams = { marketPriceMaxGapMinutes: 15, thinLiquidityTradeShare: "0.01" };
+
+export const USDC = "USDC1111111111111111111111111111111111111111";
+export const TOKEN_A = "TokenA11111111111111111111111111111111111111";
+export const TOKEN_B = "TokenB11111111111111111111111111111111111111";
+
+export function candle(timestamp: number, open: string, close: string): MinuteCandle {
+  return { timestamp, open, high: open, low: open, close };
+}
+
+/** A previous-minute candle for the swaps in these tests: `close` is the benchmark. */
+export function prevCandle(close: string): MinuteCandle[] {
+  return [candle(MINUTE - 60, close, close)];
+}
+
+export function swap(overrides: Partial<Swap> = {}): Swap {
+  return {
+    txSignature: "sig-1",
+    poolAddress: "pool-1",
+    dex: "orca",
+    timestamp: MINUTE + 30,
+    sold: { address: USDC, amount: "100" },
+    bought: { address: TOKEN_A, amount: "0.5" },
+    executedSoldPriceUsd: null,
+    executedBoughtPriceUsd: null,
+    networkFeeLamports: "5000",
+    ...overrides,
+  };
+}
+
+export function marketData(overrides: Partial<SwapMarketData> = {}): SwapMarketData {
+  return {
+    soldCandles: prevCandle("1"),
+    boughtCandles: prevCandle("199.5"),
+    solCandles: prevCandle("150"),
+    poolLiquidityUsd: "1000000",
+    ...overrides,
+  };
+}
