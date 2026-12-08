@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fractionToPercent, fromBaseUnits, toBaseUnits } from "./base-units";
+import { fitsU64, fractionToPercent, fromBaseUnits, toBaseUnits } from "./base-units";
 
 describe("toBaseUnits", () => {
   it("scales exactly where a float would not", () => {
@@ -13,7 +13,22 @@ describe("toBaseUnits", () => {
   });
 
   it("returns null for text that is not a positive amount", () => {
-    for (const text of ["", ".", "0", "0.0", "-1", "abc", "1.2.3", "NaN", "Infinity", "0x1f"]) expect(toBaseUnits(text, 6)).toBeNull();
+    for (const text of ["", ".", "0", "0.0", "-1", "abc", "1.2.3", "NaN", "Infinity", "0x1f"])
+      expect(toBaseUnits(text, 6)).toBeNull();
+  });
+});
+
+describe("toBaseUnits exponent", () => {
+  it("accepts exponent notation exactly, as parseDecimal does", () => {
+    expect(toBaseUnits("1e3", 6)).toBe("1000000000");
+  });
+});
+
+describe("fitsU64", () => {
+  it("accepts the u64 maximum and rejects one more, signs and decimals", () => {
+    expect(fitsU64("18446744073709551615")).toBe(true);
+    expect(fitsU64("18446744073709551616")).toBe(false);
+    for (const text of ["", "-1", "1.5", "1e3", "abc"]) expect(fitsU64(text)).toBe(false);
   });
 });
 

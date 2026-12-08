@@ -46,6 +46,7 @@ export async function fetchQuote(request: QuoteRequest): Promise<JupiterQuote> {
   const response = await fetch(buildQuoteUrl(config.jupiterApiBaseUrl, request), {
     headers: headers(config.jupiterApiKey),
     cache: "no-store",
+    signal: AbortSignal.timeout(config.upstreamTimeoutMs),
   });
   return quoteSchema.parse(await readJson(response));
 }
@@ -57,6 +58,7 @@ export async function fetchSwapTransaction(quote: JupiterQuote, userPublicKey: s
     headers: { ...headers(config.jupiterApiKey), "content-type": "application/json" },
     body: JSON.stringify(buildSwapBody(quote, userPublicKey)),
     cache: "no-store",
+    signal: AbortSignal.timeout(config.upstreamTimeoutMs),
   });
   const swap = swapResponseSchema.parse(await readJson(response));
   return { transaction: swap.swapTransaction, lastValidBlockHeight: swap.lastValidBlockHeight };

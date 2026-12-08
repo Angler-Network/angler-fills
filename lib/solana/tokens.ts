@@ -1,5 +1,3 @@
-// Protocol constants: these mints and decimals are fixed on Solana mainnet, so they are not configuration.
-
 export const SOLANA_CHAIN = "solana:mainnet";
 
 export type SwapToken = {
@@ -8,11 +6,17 @@ export type SwapToken = {
   decimals: number;
 };
 
-/** The tokens a user can sell in the swap card. SOL is swapped as wrapped SOL, which Jupiter wraps and unwraps itself. */
-export const SELL_TOKENS: readonly SwapToken[] = [
-  { mint: "So11111111111111111111111111111111111111112", symbol: "SOL", decimals: 9 },
-  { mint: "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v", symbol: "USDC", decimals: 6 },
-];
+// Protocol constants: USDC's mint and the decimals of SOL and USDC are fixed on Solana mainnet.
+const USDC: SwapToken = { mint: "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v", symbol: "USDC", decimals: 6 };
+const SOL_DECIMALS = 9;
+
+/**
+ * The tokens a user can sell in the swap card. SOL is swapped as wrapped SOL, which Jupiter wraps and unwraps itself.
+ * The SOL mint is configuration, so the server passes it in and hands the list to the client.
+ */
+export function getSellTokens(solMint: string): readonly SwapToken[] {
+  return [{ mint: solMint, symbol: "SOL", decimals: SOL_DECIMALS }, USDC];
+}
 
 const SHORT_ADDRESS_EDGE = 4;
 

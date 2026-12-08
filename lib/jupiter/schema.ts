@@ -1,6 +1,7 @@
 import { z } from "zod";
+import { fitsU64 } from "@/lib/base-units";
 
-const baseUnits = z.string().regex(/^\d+$/, "integer base units");
+const baseUnits = z.string().refine(fitsU64, "integer base units that fit in a u64");
 
 const routeLegSchema = z.looseObject({
   swapInfo: z.looseObject({ label: z.string().nullish() }),

@@ -37,16 +37,28 @@ export function useSolanaWallet(): SolanaWalletValue {
   return value;
 }
 
+// Jupiter returns version 0 transactions (address lookup tables), which a legacy-only wallet cannot sign.
+const REQUIRED_TRANSACTION_VERSION = 0;
+
 function isUsableWallet(wallet: Wallet): boolean {
-  return (
-    wallet.chains.includes(SOLANA_CHAIN) &&
-    StandardConnect in wallet.features &&
-    SolanaSignAndSendTransaction in wallet.features
-  );
+  if (
+    !wallet.chains.includes(SOLANA_CHAIN) ||
+    !(StandardConnect in wallet.features) ||
+    !(SolanaSignAndSendTransaction in wallet.features)
+  ) {
+    return false;
+  }
+  const feature = (wallet.features as SolanaSignAndSendTransactionFeature)[SolanaSignAndSendTransaction];
+  return feature.supportedTransactionVersions.includes(REQUIRED_TRANSACTION_VERSION);
 }
 
+/** An account the wallet lets this app use on mainnet and sign-and-send with. */
 function mainnetAccount(accounts: readonly WalletAccount[]): WalletAccount | null {
-  return accounts.find((account) => account.chains.includes(SOLANA_CHAIN)) ?? null;
+  return (
+    accounts.find(
+      (account) => account.chains.includes(SOLANA_CHAIN) && account.features.includes(SolanaSignAndSendTransaction),
+    ) ?? null
+  );
 }
 
 export function SolanaWalletProvider({ children }: { children: ReactNode }) {

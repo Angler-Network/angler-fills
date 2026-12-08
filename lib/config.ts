@@ -1,3 +1,4 @@
+import { isAddress } from "@solana/kit";
 import "server-only";
 import { z } from "zod";
 
@@ -13,6 +14,8 @@ const optionalSecret = z
 
 const httpsUrl = z.url({ protocol: /^https$/ });
 
+const solanaAddress = z.string().refine((value): boolean => isAddress(value), "a Solana address");
+
 export const envSchema = z.object({
   COINGECKO_API_KEY: optionalSecret,
   COINGECKO_PRO_BASE_URL: httpsUrl,
@@ -21,10 +24,12 @@ export const envSchema = z.object({
   DEMO_MODE: booleanFromEnv,
   DEMO_WALLET_ADDRESS: z.string().min(32).max(44),
   SOLANA_RPC_URL: httpsUrl,
-  SOL_MINT: z.string().min(32).max(44),
+  SOL_MINT: solanaAddress,
   JUPITER_API_BASE_URL: httpsUrl,
   JUPITER_API_KEY: optionalSecret,
-  DEFAULT_TOKEN_MINT: z.string().min(32).max(44),
+  SWAP_QUOTE_MAX_AGE_SECONDS: z.coerce.number().int().positive(),
+  UPSTREAM_TIMEOUT_MS: z.coerce.number().int().positive(),
+  DEFAULT_TOKEN_MINT: solanaAddress,
   THIN_LIQUIDITY_TRADE_SHARE: z.string().regex(/^(0?\.\d*[1-9]\d*|1(\.0+)?)$/, "a decimal share above 0 and at most 1"),
   MARKET_PRICE_MAX_GAP_MINUTES: z.coerce.number().int().positive(),
 });
@@ -43,6 +48,10 @@ export type AppConfig = {
   jupiterApiBaseUrl: string;
   /** Optional: Jupiter serves the quote and swap endpoints without a key at a lower rate limit. */
   jupiterApiKey: string | undefined;
+  /** A loaded quote cannot be signed after this age. */
+  swapQuoteMaxAgeSeconds: number;
+  /** Limit for every server call to Jupiter and the Solana RPC. */
+  upstreamTimeoutMs: number;
   /** The token the spot screen opens with when the page has no `token` query parameter. */
   defaultTokenMint: string;
   /** Decimal string, so the report compares it with decimal.js and not with a float. */
@@ -70,6 +79,8 @@ export function parseConfig(env: Record<string, string | undefined>): AppConfig 
     solMint: e.SOL_MINT,
     jupiterApiBaseUrl: e.JUPITER_API_BASE_URL,
     jupiterApiKey: e.JUPITER_API_KEY,
+    swapQuoteMaxAgeSeconds: e.SWAP_QUOTE_MAX_AGE_SECONDS,
+    upstreamTimeoutMs: e.UPSTREAM_TIMEOUT_MS,
     defaultTokenMint: e.DEFAULT_TOKEN_MINT,
     thinLiquidityTradeShare: e.THIN_LIQUIDITY_TRADE_SHARE,
     marketPriceMaxGapMinutes: e.MARKET_PRICE_MAX_GAP_MINUTES,

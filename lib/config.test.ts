@@ -12,6 +12,8 @@ const base = {
   SOL_MINT: "So11111111111111111111111111111111111111112",
   JUPITER_API_BASE_URL: "https://jup.example.test/swap/v1",
   DEFAULT_TOKEN_MINT: "DemoToken1111111111111111111111111111111111",
+  SWAP_QUOTE_MAX_AGE_SECONDS: "30",
+  UPSTREAM_TIMEOUT_MS: "10000",
   THIN_LIQUIDITY_TRADE_SHARE: "0.01",
   MARKET_PRICE_MAX_GAP_MINUTES: "15",
 };
@@ -36,6 +38,17 @@ describe("parseConfig", () => {
     expect(parseConfig(base).jupiterApiKey).toBeUndefined();
     expect(parseConfig({ ...base, JUPITER_API_KEY: " fake-key " }).jupiterApiKey).toBe("fake-key");
     expect(parseConfig(base).defaultTokenMint).toBe(base.DEFAULT_TOKEN_MINT);
+  });
+
+  it.each(["SOL_MINT", "DEFAULT_TOKEN_MINT"])("requires a real Solana address for %s", (key) => {
+    const lookAlike = "So1111111111111111111111111111111111111111l";
+    expect(() => parseConfig({ ...base, [key]: lookAlike })).toThrowError(new RegExp(key));
+    expect(() => parseConfig({ ...base, [key]: "x".repeat(40) })).toThrowError(new RegExp(key));
+  });
+
+  it("reads the quote age and the upstream timeout", () => {
+    expect(parseConfig(base)).toMatchObject({ swapQuoteMaxAgeSeconds: 30, upstreamTimeoutMs: 10000 });
+    expect(() => parseConfig({ ...base, UPSTREAM_TIMEOUT_MS: "0" })).toThrowError(/UPSTREAM_TIMEOUT_MS/);
   });
 
   it("names the invalid fields without printing their values", () => {

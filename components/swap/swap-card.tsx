@@ -5,23 +5,31 @@ import { useSolanaWallet } from "@/hooks/use-solana-wallet";
 import { useSwapQuote } from "@/hooks/use-swap-quote";
 import { useSwapSubmit } from "@/hooks/use-swap-submit";
 import { toBaseUnits } from "@/lib/base-units";
-import { SELL_TOKENS, type SwapToken } from "@/lib/solana/tokens";
+import type { SwapToken } from "@/lib/solana/tokens";
+import { isQuoteFresh, quoteMatchesForm } from "@/lib/swap/quote-guard";
+import { MintAddress } from "./mint-address";
 import { QuoteDetails } from "./quote-details";
 import { SlippageSettings } from "./slippage-settings";
 import { SwapResult } from "./swap-result";
 
 type SwapCardProps = {
-  /** The token to buy. The seller pays in SOL or USDC. */
+  /** The token to buy. */
   buyToken: SwapToken;
+  /** The tokens the user can pay with, from the server's configuration. */
+  sellTokens: readonly SwapToken[];
   /** Quotes still load in demo mode; only signing and sending is off. */
   demoMode: boolean;
+  /** A loaded quote cannot be signed after this age. */
+  quoteMaxAgeSeconds: number;
 };
+
+const MS_PER_SECOND = 1000;
 
 const primaryButton =
   "h-10 w-full rounded-cta bg-app-brand text-title text-app-on-brand disabled:cursor-not-allowed disabled:opacity-50";
 
-export function SwapCard({ buyToken, demoMode }: SwapCardProps) {
-  const sellOptions = SELL_TOKENS.filter((token) => token.mint !== buyToken.mint);
+export function SwapCard({ buyToken, sellTokens, demoMode, quoteMaxAgeSeconds }: SwapCardProps) {
+  const sellOptions = sellTokens.filter((token) => token.mint !== buyToken.mint);
   const [sellMint, setSellMint] = useState(sellOptions[0]?.mint);
   const [amountText, setAmountText] = useState("");
   const [slippageBps, setSlippageBps] = useState<number | null>(null);
@@ -30,23 +38,19 @@ export function SwapCard({ buyToken, demoMode }: SwapCardProps) {
 
   const sellToken = sellOptions.find((token) => token.mint === sellMint) ?? sellOptions[0];
   const amount = sellToken ? toBaseUnits(amountText, sellToken.decimals) : null;
-  const quoteState = useSwapQuote({
+  const quoteMaxAgeMs = quoteMaxAgeSeconds * MS_PER_SECOND;
+  const form = {
     inputMint: sellToken?.mint ?? "",
     outputMint: buyToken.mint,
     amount: sellToken ? amount : null,
     slippageBps,
-  });
+  };
+  const { state: quoteState, refresh: refreshQuote } = useSwapQuote(form, quoteMaxAgeMs);
 
   if (!sellToken) return null;
 
   // A quote that no longer matches the form must not be signed: the effect that refetches runs after the render.
-  const quote =
-    quoteState.status === "ready" &&
-    quoteState.quote.inputMint === sellToken.mint &&
-    quoteState.quote.inAmount === amount &&
-    (slippageBps === null || quoteState.quote.slippageBps === slippageBps)
-      ? quoteState.quote
-      : null;
+  const quote = quoteState.status === "ready" && quoteMatchesForm(quoteState.quote, form) ? quoteState.quote : null;
 
   const note = demoMode
     ? "Swapping is disabled in demo mode. Quotes are live."
@@ -54,6 +58,20 @@ export function SwapCard({ buyToken, demoMode }: SwapCardProps) {
       ? "Connect a wallet to swap."
       : null;
   const busy = submitState.status === "signing";
+  const expired = quoteState.status === "expired";
+
+  async function handleSwap() {
+    if (quoteState.status !== "ready" || !quote) return;
+    if (!isQuoteFresh(quoteState.fetchedAt, Date.now(), quoteMaxAgeMs)) {
+      refreshQuote();
+      return;
+    }
+    // One quote, one swap: after a send the form is emptied and the loaded quote is dropped, so a second click has nothing to sign.
+    if (await submit(quote)) {
+      setAmountText("");
+      refreshQuote();
+    }
+  }
 
   return (
     <section className="flex w-full max-w-md flex-col gap-3 rounded-card bg-app-card p-4" aria-label="Swap">
@@ -69,6 +87,7 @@ export function SwapCard({ buyToken, demoMode }: SwapCardProps) {
             inputMode="decimal"
             placeholder="0.0"
             autoComplete="off"
+            disabled={busy}
             value={amountText}
             onChange={(event) => {
               setAmountText(event.target.value.replace(/[^0-9.]/g, ""));
@@ -78,6 +97,7 @@ export function SwapCard({ buyToken, demoMode }: SwapCardProps) {
           />
           <select
             aria-label="Token to sell"
+            disabled={busy}
             value={sellToken.mint}
             onChange={(event) => {
               setSellMint(event.target.value);
@@ -95,9 +115,11 @@ export function SwapCard({ buyToken, demoMode }: SwapCardProps) {
         <p className="text-label text-app-muted">
           You buy <span className="font-semibold text-app-ink">{buyToken.symbol}</span>
         </p>
+        <MintAddress mint={buyToken.mint} />
       </div>
 
       <SlippageSettings
+        disabled={busy}
         value={slippageBps}
         onChange={(bps) => {
           setSlippageBps(bps);
@@ -114,15 +136,16 @@ export function SwapCard({ buyToken, demoMode }: SwapCardProps) {
           {quoteState.message}
         </p>
       )}
+      {expired && <p className="text-label text-app-muted">This quote expired. Get a new one before you swap.</p>}
       {quote && <QuoteDetails quote={quote} buyToken={buyToken} auto={slippageBps === null} />}
 
       <button
         type="button"
         className={primaryButton}
-        disabled={demoMode || !address || !quote || busy}
-        onClick={() => quote && void submit(quote)}
+        disabled={expired ? busy : demoMode || !address || !quote || busy}
+        onClick={() => (expired ? refreshQuote() : void handleSwap())}
       >
-        {busy ? "Confirm in your wallet…" : "Swap"}
+        {busy ? "Confirm in your wallet…" : expired ? "Refresh quote" : "Swap"}
       </button>
       {note && <p className="text-label text-app-muted">{note}</p>}
       <SwapResult state={submitState} />

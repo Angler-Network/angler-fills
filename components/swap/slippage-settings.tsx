@@ -7,15 +7,17 @@ type SlippageSettingsProps = {
   /** Null is Auto: Jupiter's default tolerance. */
   value: number | null;
   onChange: (bps: number | null) => void;
+  /** True while a swap is being signed: the tolerance must not change under it. */
+  disabled: boolean;
 };
 
 function chipClass(active: boolean): string {
   return `h-7 shrink-0 rounded-control px-2 text-label font-semibold ${
     active ? "bg-app-brand text-app-on-brand" : "bg-app-chip text-app-muted hover:text-app-ink"
-  }`;
+  } disabled:cursor-not-allowed disabled:opacity-50`;
 }
 
-export function SlippageSettings({ value, onChange }: SlippageSettingsProps) {
+export function SlippageSettings({ value, onChange, disabled }: SlippageSettingsProps) {
   const [custom, setCustom] = useState("");
   const warning = slippageWarning(value);
 
@@ -30,6 +32,7 @@ export function SlippageSettings({ value, onChange }: SlippageSettingsProps) {
       <div className="flex items-center gap-1.5">
         <button
           type="button"
+          disabled={disabled}
           onClick={() => {
             setCustom("");
             onChange(null);
@@ -42,6 +45,7 @@ export function SlippageSettings({ value, onChange }: SlippageSettingsProps) {
           <button
             key={bps}
             type="button"
+            disabled={disabled}
             onClick={() => {
               setCustom("");
               onChange(bps);
@@ -58,6 +62,7 @@ export function SlippageSettings({ value, onChange }: SlippageSettingsProps) {
         >
           <input
             aria-label="Custom max slippage in percent"
+            disabled={disabled}
             inputMode="decimal"
             placeholder="Custom"
             value={custom}
