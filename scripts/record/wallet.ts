@@ -1,6 +1,15 @@
+import { parseDecimal } from "@/lib/money";
 import type { PoolTrade } from "@/lib/coingecko/pool-trades";
 import type { WalletTrade } from "@/lib/coingecko/wallet-trades";
-import { MAX_SWAPS, MAX_WALLET_CANDIDATES, MIN_DEXES, MIN_SWAPS, MIN_TOKENS } from "./criteria";
+import {
+  LONG_TAIL_POOL_LIQUIDITY_USD,
+  MAX_SWAPS,
+  MAX_WALLET_CANDIDATES,
+  MIN_DEXES,
+  MIN_LONG_TAIL_SWAPS,
+  MIN_SWAPS,
+  MIN_TOKENS,
+} from "./criteria";
 
 export type WalletSummary = { swaps: number; tokens: number; dexes: number };
 
@@ -30,7 +39,28 @@ export function isDemoWallet(summary: WalletSummary, allPagesRead: boolean): boo
   );
 }
 
-/** Wallets seen in the most pools first, then the ones with the fewest trades seen (least bot-like). */
+/**
+ * Swaps that show what the report is for: a token outside the quote assets, in a pool whose liquidity is known and low.
+ * `poolLiquidity` maps a pool address to its current liquidity in USD; a pool missing from it counts as unknown, not thin.
+ */
+export function countLongTailSwaps(
+  trades: WalletTrade[],
+  poolLiquidity: ReadonlyMap<string, string>,
+  quoteAssets: readonly string[],
+): number {
+  return trades.filter((trade) => {
+    const liquidity = poolLiquidity.get(trade.poolAddress);
+    const hasOtherToken = ![trade.fromTokenAddress, trade.toTokenAddress].every((address) =>
+      quoteAssets.includes(address),
+    );
+    return hasOtherToken && liquidity !== undefined && parseDecimal(liquidity).lt(LONG_TAIL_POOL_LIQUIDITY_USD);
+  }).length;
+}
+
+/**
+ * Wallets with the fewest trades in the sample first (least bot-like), then the ones seen in more pools.
+ * Top pools are mostly bots, and a bot shows up in many of them, so pool count alone ranks bots first.
+ */
 export function rankCandidates(samples: { trades: PoolTrade[] }[]): string[] {
   const seen = new Map<string, { pools: number; trades: number }>();
   for (const sample of samples) {
@@ -44,7 +74,22 @@ export function rankCandidates(samples: { trades: PoolTrade[] }[]): string[] {
     }
   }
   return [...seen.entries()]
-    .sort((a, b) => b[1].pools - a[1].pools || a[1].trades - b[1].trades)
+    .sort((a, b) => a[1].trades - b[1].trades || b[1].pools - a[1].pools)
     .slice(0, MAX_WALLET_CANDIDATES)
     .map(([address]) => address);
+}
+
+/** A pool listed in both the top and the trending lists is sampled once. */
+export function uniquePools<T extends { address: string }>(pools: readonly T[]): T[] {
+  return [...new Map(pools.map((pool) => [pool.address, pool])).values()];
+}
+
+export function hasLongTailSwap(fit: { longTailSwaps: number }): boolean {
+  return fit.longTailSwaps >= MIN_LONG_TAIL_SWAPS;
+}
+
+/** The first fit wins, unless a later one has a long-tail swap and the best so far has none. */
+export function preferFit<T extends { longTailSwaps: number }>(best: T | undefined, next: T): T {
+  if (best === undefined) return next;
+  return !hasLongTailSwap(best) && hasLongTailSwap(next) ? next : best;
 }

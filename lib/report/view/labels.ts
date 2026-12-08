@@ -31,9 +31,12 @@ export const SOURCE_LABELS: Record<keyof WalletReport["sources"], string> = {
   networkFee: "Network fee",
   poolLiquidity: "Pool liquidity",
   executedPrice: "Executed price",
+  publicationPrice: "Price at publication",
+  news: "News",
 };
 
 export const PROVIDER_LABELS: Record<WalletReport["sources"]["marketPrice"]["provider"], string> = {
   coingecko: "CoinGecko",
   solana: "Solana",
+  angler: "Angler",
 };

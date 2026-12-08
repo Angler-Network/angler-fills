@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 import type { PoolTrade } from "@/lib/coingecko/pool-trades";
 import type { WalletTrade } from "@/lib/coingecko/wallet-trades";
-import { isDemoWallet, rankCandidates, summarizeWallet } from "./wallet";
+import { countLongTailSwaps, isDemoWallet, preferFit, rankCandidates, summarizeWallet, uniquePools } from "./wallet";
 
-function walletTrade(from: string, to: string, poolDex: string): WalletTrade {
-  return { poolDex, fromTokenAddress: from, toTokenAddress: to } as WalletTrade;
+function walletTrade(from: string, to: string, poolDex: string, poolAddress = "pool"): WalletTrade {
+  return { poolDex, poolAddress, fromTokenAddress: from, toTokenAddress: to } as WalletTrade;
 }
 
 function poolTrade(txFromAddress: string, isAnomalous = false): PoolTrade {
@@ -43,12 +43,62 @@ describe("isDemoWallet", () => {
   });
 });
 
+describe("countLongTailSwaps", () => {
+  const quoteAssets = ["SOL", "USDC"];
+  const liquidity = new Map([
+    ["thin", "50000"],
+    ["deep", "90000000"],
+  ]);
+
+  it("counts a swap of a non-quote token in a thin pool", () => {
+    const trades = [walletTrade("SOL", "BONK", "raydium", "thin"), walletTrade("SOL", "BONK", "raydium", "thin")];
+    expect(countLongTailSwaps(trades, liquidity, quoteAssets)).toBe(2);
+  });
+
+  it("skips quote-only swaps, deep pools and pools with unknown liquidity", () => {
+    const trades = [
+      walletTrade("SOL", "USDC", "orca", "thin"),
+      walletTrade("SOL", "BONK", "orca", "deep"),
+      walletTrade("SOL", "BONK", "orca", "unknown"),
+    ];
+    expect(countLongTailSwaps(trades, liquidity, quoteAssets)).toBe(0);
+  });
+});
+
 describe("rankCandidates", () => {
-  it("puts wallets seen in more pools first, then the ones with fewer trades, and skips anomalous trades", () => {
+  it("puts wallets with fewer trades first, then the ones seen in more pools, and skips anomalous trades", () => {
     const samples = [
       { trades: [poolTrade("a"), poolTrade("b"), poolTrade("b"), poolTrade("c"), poolTrade("d", true)] },
       { trades: [poolTrade("a"), poolTrade("b"), poolTrade("d", true)] },
     ];
-    expect(rankCandidates(samples)).toEqual(["a", "b", "c"]);
+    expect(rankCandidates(samples)).toEqual(["c", "a", "b"]);
+  });
+});
+
+describe("wallet selection", () => {
+  const plain = { address: "first", longTailSwaps: 0 };
+  const longTail = { address: "later", longTailSwaps: 2 };
+
+  it("keeps the first fit when no candidate has a long-tail swap", () => {
+    const best = [plain, { address: "second", longTailSwaps: 0 }].reduce<typeof plain | undefined>(
+      preferFit,
+      undefined,
+    );
+    expect(best).toBe(plain);
+  });
+
+  it("lets a later wallet with a long-tail swap beat the first fit", () => {
+    const best = [plain, longTail].reduce<typeof plain | undefined>(preferFit, undefined);
+    expect(best).toBe(longTail);
+  });
+
+  it("keeps the first of two wallets that both have a long-tail swap", () => {
+    const other = { address: "other", longTailSwaps: 5 };
+    expect(preferFit(longTail, other)).toBe(longTail);
+  });
+
+  it("counts a pool listed as top and as trending once", () => {
+    const pool = { address: "p1" };
+    expect(uniquePools([pool, { address: "p2" }, { address: "p1" }])).toEqual([pool, { address: "p2" }]);
   });
 });

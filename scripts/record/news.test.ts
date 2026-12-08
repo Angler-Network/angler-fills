@@ -64,10 +64,11 @@ describe("recordNews", () => {
     const recorded = await recordNews(config, dir, ["JUP", "jup", " Jup "], now);
 
     expect(fetch).toHaveBeenCalledTimes(1);
-    expect(recorded).toEqual({
+    expect(recorded?.manifest).toEqual({
       window: { from: from.toISOString(), to: now.toISOString() },
       coins: [{ symbol: "JUP", coveredFrom: from.toISOString(), truncated: false }],
     });
+    expect(recorded?.items.get("JUP")?.map((item) => item.id)).toEqual([1]);
     const body = await readFixture(newsRequest({ coin: "JUP", from, to: now }), dir);
     expect(JSON.stringify(body)).not.toContain("Full article text");
     expect(body).toMatchObject({ items: [{ id: 1, title: "Headline 1" }] });
@@ -77,7 +78,7 @@ describe("recordNews", () => {
     const recorded = await recordNews(config, dir, ["SOL"], now);
 
     expect(fetch).toHaveBeenCalledTimes(NEWS_MAX_PAGES);
-    expect(recorded?.coins).toEqual([
+    expect(recorded?.manifest.coins).toEqual([
       { symbol: "SOL", coveredFrom: `2026-12-0${8 - NEWS_MAX_PAGES}T10:00:00.000Z`, truncated: true },
     ]);
     const second = await readFixture(newsRequest({ coin: "SOL", from, to: now, cursor: "2" }), dir);

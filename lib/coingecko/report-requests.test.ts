@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { sampleAddress } from "@/lib/test/solana-samples";
 import { fixtureName, requestKey } from "./request";
 import {
+  publicationCandlesRequest,
   reportWalletTradesRequest,
   solCandlesRequest,
   solPoolsRequest,
@@ -75,5 +76,13 @@ describe("report requests", () => {
     expect(requestKey(at(2))).toContain(`/pools/${pool}/ohlcv/minute`);
     expect(requestKey(at(2))).toContain(`token=${solMint}`);
     expect(requestKey(at(2))).toContain("limit=31");
+  });
+
+  it("centres the candles at publication on the publication, not on the swap, for one token of the pool", () => {
+    const published = Date.UTC(2026, 11, 8, 9, 59, 55) / 1000;
+    const request = publicationCandlesRequest("solana", { poolAddress: pool, tokenAddress: wallet }, published, 15);
+    expect(requestKey(request)).toBe(
+      `/onchain/networks/solana/pools/${pool}/ohlcv/minute?aggregate=1&before_timestamp=${Date.UTC(2026, 11, 8, 10, 14, 0) / 1000}&currency=usd&limit=31&token=${wallet}`,
+    );
   });
 });

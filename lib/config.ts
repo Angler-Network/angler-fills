@@ -36,6 +36,7 @@ const MAX_REPORT_CACHE_WALLETS = 500;
 const MAX_SOL_FEE_POOL_FALLBACKS = 5;
 /** Each page is one Pro call, and one anonymous backtest reads all of them. */
 const MAX_HEADLINE_CANDLE_PAGES = 6;
+const MAX_LATENCY_LOOKBACK_HOURS = 24 * 30;
 
 export const envSchema = z.object({
   COINGECKO_API_KEY: optionalSecret,
@@ -73,6 +74,7 @@ export const envSchema = z.object({
   HEADLINE_DEFAULT_SIZE_USD: ruleSchema.shape.sizeUsd,
   HEADLINE_DEFAULT_HOLDING_MINUTES: z.coerce.number().int().positive(),
   HEADLINE_DEFAULT_MAX_COST_BPS: ruleSchema.shape.maxCostBps,
+  LATENCY_MAX_LOOKBACK_HOURS: z.coerce.number().int().positive().max(MAX_LATENCY_LOOKBACK_HOURS),
 });
 
 export type AppConfig = {
@@ -122,6 +124,8 @@ export type AppConfig = {
     cacheMaxWallets: number;
     /** SOL pools tried per swap for the network fee, best first: the next one is read when the one before has no candle within the gap. */
     solFeePoolFallbacks: number;
+    /** An article older than this at the swap (from its ingest) is not joined to it: the delay cost would be the price trend. */
+    latencyMaxLookbackHours: number;
   };
   headline: {
     /** Pages of 1000 minute candles one backtest reads, newest first. The span they cover depends on how often the pool trades. */
@@ -167,6 +171,7 @@ export function parseConfig(env: Record<string, string | undefined>): AppConfig 
       concurrency: e.REPORT_CONCURRENCY,
       cacheMaxWallets: e.REPORT_CACHE_MAX_WALLETS,
       solFeePoolFallbacks: e.SOL_FEE_POOL_FALLBACKS,
+      latencyMaxLookbackHours: e.LATENCY_MAX_LOOKBACK_HOURS,
     },
     headline: {
       candlePages: e.HEADLINE_CANDLE_PAGES,

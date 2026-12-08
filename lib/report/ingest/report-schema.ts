@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { latencySchema } from "./latency-schema";
 
 // The JSON of GET /api/report/[wallet]. The page parses it with this schema and takes its types from here.
 // Every amount, price and sum is a decimal string, never a JSON number.
@@ -89,7 +90,11 @@ const totals = z.object({
   excludedAnomalous: z.number().int(),
 });
 
-const source = z.object({ provider: z.enum(["coingecko", "solana"]), endpoint: z.string(), note: z.string() });
+const source = z.object({
+  provider: z.enum(["coingecko", "solana", "angler"]),
+  endpoint: z.string(),
+  note: z.string(),
+});
 
 export const walletReportSchema = z.object({
   wallet: z.string(),
@@ -107,6 +112,8 @@ export const walletReportSchema = z.object({
   }),
   rows: z.array(row),
   totals,
+  /** The news before each swap and what the delay cost. Unavailable when the news could not be read: the rest still holds. */
+  latency: latencySchema,
   /** Where each kind of price comes from, so a row can be redone. */
   sources: z.object({
     marketPrice: source,
@@ -114,6 +121,8 @@ export const walletReportSchema = z.object({
     networkFee: source,
     poolLiquidity: source,
     executedPrice: source,
+    publicationPrice: source,
+    news: source,
   }),
 });
 

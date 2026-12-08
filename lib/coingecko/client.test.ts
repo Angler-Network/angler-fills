@@ -33,6 +33,7 @@ const env = {
   HEADLINE_DEFAULT_SIZE_USD: "1000",
   HEADLINE_DEFAULT_HOLDING_MINUTES: "60",
   HEADLINE_DEFAULT_MAX_COST_BPS: "50",
+  LATENCY_MAX_LOOKBACK_HOURS: "24",
 };
 const config: AppConfig = parseConfig(env);
 const POOL = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";

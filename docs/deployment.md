@@ -53,6 +53,7 @@ docker run --rm -p 3000:3000 angler-fills
 | `HEADLINE_DEFAULT_HOLDING_MINUTES` | no                        | yes      | `60`                                                  |
 | `HEADLINE_DEFAULT_MAX_COST_BPS`    | no                        | yes      | `50`                                                  |
 | `COINGECKO_PUBLIC_API_BASE_URL`    | no                        | yes      | `https://api.coingecko.com/api/v3` (recorder only)    |
+| `LATENCY_MAX_LOOKBACK_HOURS`       | no                        | yes      | `24` (at most 720)                                    |
 
 Notes:
 

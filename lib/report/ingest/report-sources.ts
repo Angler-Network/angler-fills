@@ -43,5 +43,15 @@ export function reportSources(config: AppConfig, solPools: readonly SolPool[]): 
       endpoint: `${onchain}/wallets/{wallet}/trades`,
       note: "price_from_in_usd and price_to_in_usd of the trade. Shown only, never used as the market price.",
     },
+    publicationPrice: {
+      provider: "coingecko",
+      endpoint: `${onchain}/pools/{pool}/ohlcv/minute?token={traded token}&currency=usd`,
+      note: "Minute candles of the swap's pool for the token the swap was counted under. The price at publication is the open of the first candle that opens at or after the article's published_at, within the gap limit.",
+    },
+    news: {
+      provider: "angler",
+      endpoint: "/v1/news?coin={symbol}&from={window start}&to={window end}&limit=200",
+      note: "Items that name a coin with the token's symbol and Coingecko name, not late, ingested strictly before the swap. The newest by ingested_at is used. Only the pages read count: each coin's coverage is listed with the section.",
+    },
   };
 }
