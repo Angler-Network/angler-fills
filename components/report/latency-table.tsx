@@ -1,5 +1,5 @@
 import type { LatencyEntry } from "@/lib/report/ingest/latency-schema";
-import { OUTCOME_TEXT, PUBLICATION_TEXT } from "@/lib/report/view/latency-view";
+import { OUTCOME_TEXT, PUBLICATION_TEXT, UNREAD_TEXT } from "@/lib/report/view/latency-view";
 import { DelayCell, DelayCostCells } from "./latency-delay-cells";
 import { LatencyNewsCell } from "./latency-news-cell";
 import { LatencyTokenCell } from "./latency-token-cell";
@@ -75,6 +75,13 @@ function EntryCells({ entry }: { entry: LatencyEntry }) {
         <>
           <LatencyTokenCell token={entry.token} />
           <Outcome text={OUTCOME_TEXT.news_not_covered} detail={`Read back to ${entry.coveredFrom}`} />
+        </>
+      );
+    case "news_not_read":
+      return (
+        <>
+          <LatencyTokenCell token={entry.token} />
+          <Outcome text={OUTCOME_TEXT.news_not_read} detail={UNREAD_TEXT[entry.reason]} />
         </>
       );
     case "quote_swap":

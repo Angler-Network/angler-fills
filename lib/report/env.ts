@@ -1,5 +1,6 @@
 import type { z } from "zod";
-import { nonNegativeInt, positiveDecimalText, positiveIntMax } from "@/lib/env-parsers";
+import { NEWS_MAX_PAGES } from "@/lib/angler/news-window";
+import { nonNegativeInt, positiveDecimalText, positiveInt, positiveIntMax } from "@/lib/env-parsers";
 
 /** Upper bounds: a typo in the env must not turn one report into thousands of Coingecko calls. */
 const MAX_REPORT_TRADES = 2000;
@@ -9,6 +10,8 @@ const MAX_SOL_FEE_POOL_FALLBACKS = 5;
 const MAX_LATENCY_LOOKBACK_HOURS = 24 * 30;
 const MAX_PRICE_DEVIATION_BPS = 100_000;
 const MAX_LIMITED_CACHE_SECONDS = 3600;
+const MAX_LATENCY_NEWS_CONCURRENCY = 10;
+const MAX_LATENCY_NEWS_CALLS = 1000;
 
 export const reportEnvShape = {
   REPORT_MAX_TRADES: positiveIntMax(MAX_REPORT_TRADES),
@@ -19,6 +22,9 @@ export const reportEnvShape = {
   REPORT_MIN_POOL_LIQUIDITY_USD: positiveDecimalText,
   REPORT_MAX_PRICE_DEVIATION_BPS: positiveIntMax(MAX_PRICE_DEVIATION_BPS),
   REPORT_LIMITED_CACHE_SECONDS: nonNegativeInt.max(MAX_LIMITED_CACHE_SECONDS),
+  LATENCY_NEWS_CONCURRENCY: positiveIntMax(MAX_LATENCY_NEWS_CONCURRENCY),
+  // A coin reads up to NEWS_MAX_PAGES pages, so a smaller budget could not read even one coin.
+  LATENCY_NEWS_MAX_CALLS: positiveInt.min(NEWS_MAX_PAGES).max(MAX_LATENCY_NEWS_CALLS),
 };
 
 export type ReportSettings = {
@@ -38,6 +44,10 @@ export type ReportSettings = {
   maxPriceDeviationBps: number;
   /** How long a report that lacks fees the Solana RPC limited stays in the cache (at most `COINGECKO_CACHE_SECONDS`). 0 keeps none. A reload after it reads only the missing fees. */
   limitedCacheSeconds: number;
+  /** Coins whose news is read from Angler at the same time for the latency section. */
+  latencyNewsConcurrency: number;
+  /** Angler calls one report may spend on the news of its coins. A coin that cannot get its pages out of what is left is skipped and listed. */
+  latencyNewsMaxCalls: number;
 };
 
 export function reportSettings(e: z.output<z.ZodObject<typeof reportEnvShape>>): ReportSettings {
@@ -50,5 +60,7 @@ export function reportSettings(e: z.output<z.ZodObject<typeof reportEnvShape>>):
     minPoolLiquidityUsd: e.REPORT_MIN_POOL_LIQUIDITY_USD,
     maxPriceDeviationBps: e.REPORT_MAX_PRICE_DEVIATION_BPS,
     limitedCacheSeconds: e.REPORT_LIMITED_CACHE_SECONDS,
+    latencyNewsConcurrency: e.LATENCY_NEWS_CONCURRENCY,
+    latencyNewsMaxCalls: e.LATENCY_NEWS_MAX_CALLS,
   };
 }

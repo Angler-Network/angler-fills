@@ -94,8 +94,8 @@ async function entryOf(
   cache: ReadCache,
 ): Promise<LatencyEntry> {
   const token = listed(traded);
-  const found =
-    token === null ? null : lookup(news.byCoin.get(normalizeSymbol(token.coin.symbol)), token, row.swap.timestamp);
+  const symbol = token === null ? null : normalizeSymbol(token.coin.symbol);
+  const found = token === null || symbol === null ? null : lookup(news.byCoin.get(symbol), token, row.swap.timestamp);
   const publication =
     token !== null &&
     found?.item &&
@@ -106,6 +106,7 @@ async function entryOf(
     row,
     traded,
     news: found,
+    newsNotRead: symbol === null ? undefined : news.unread.get(symbol),
     publication,
     maxLookbackHours: config.report.latencyMaxLookbackHours,
   });
@@ -113,8 +114,9 @@ async function entryOf(
 
 /**
  * The latency tax of the report's swaps: for each, the newest news about the token before it, the delay, and what the
- * delay cost against the price at publication. The news is read once per distinct symbol. A failure to read the news
- * (no key, no recording, Angler down) leaves the report without this section and never fails it.
+ * delay cost against the price at publication. The news is read once per distinct symbol. A coin whose news cannot be
+ * read is listed with the reason and its swaps are "news not read". Only when no coin can be read (no key, no
+ * recording, Angler down) is the section unavailable. Neither fails the report.
  */
 export async function buildLatency(
   rows: readonly SwapCost[],
@@ -141,6 +143,7 @@ export async function buildLatency(
     news: {
       window: { from: news.range.from.toISOString(), to: news.range.to.toISOString() },
       coins: [...news.byCoin].map(([symbol, { coveredFrom, truncated }]) => ({ symbol, coveredFrom, truncated })),
+      unreadCoins: [...news.unread].map(([symbol, reason]) => ({ symbol, reason })),
     },
     swaps,
     totals: computeLatencyTotals(swaps),

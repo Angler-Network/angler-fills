@@ -1,5 +1,5 @@
 import { parseDecimal } from "../../money";
-import type { Latency, LatencyEntry } from "../ingest/latency-schema";
+import type { Latency, LatencyEntry, UnreadReason } from "../ingest/latency-schema";
 import { HOURS_PER_DAY, MINUTES_PER_HOUR, SECONDS_PER_MINUTE } from "@/lib/time";
 
 /** Whole seconds as the two largest units: `2 d 3 h`, `5 min 12 s`, `42 s`. The exact seconds belong in a tooltip. */
@@ -20,9 +20,10 @@ const STATUS_ORDER: Record<LatencyEntry["status"], number> = {
   no_recent_news: 2,
   no_news: 3,
   news_not_covered: 4,
-  no_listed_coin: 5,
-  quote_swap: 6,
-  swap_not_priced: 7,
+  news_not_read: 5,
+  no_listed_coin: 6,
+  quote_swap: 7,
+  swap_not_priced: 8,
 };
 
 function compareText(a: string, b: string): number {
@@ -51,11 +52,19 @@ export const OUTCOME_TEXT: Record<Exclude<LatencyEntry["status"], "matched" | "n
     "The newest article before this swap is too old to be about it: the cost would be the price trend, not the delay.",
   no_news: "No news before this swap.",
   news_not_covered: "Not checked: the news pages read do not reach back to this swap.",
+  news_not_read: "Not checked: the news of this token's coin could not be read, so nothing is claimed about it.",
   no_listed_coin:
     "No listed coin, news not matched. Coingecko links this token to no coin, so a headline about a coin with its ticker is not used.",
   quote_swap: "Both sides are quote assets: this swap trades no token.",
   swap_not_priced:
     "The swap is not priced in the report above (no market price, or an invalid amount), so there is no fill to compare.",
+};
+
+export const UNREAD_TEXT: Record<UnreadReason, string> = {
+  rate_limited: "Angler limited the calls, so the news was not read",
+  failed: "the read from Angler failed",
+  not_recorded: "the demo recording holds no news for this coin",
+  over_budget: "skipped: the report's Angler call budget (LATENCY_NEWS_MAX_CALLS) was spent",
 };
 
 export const PUBLICATION_TEXT: Record<Extract<LatencyEntry, { status: "no_publication_price" }>["reason"], string> = {
