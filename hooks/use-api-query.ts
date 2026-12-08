@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import type { z } from "zod";
-import { readApiJson } from "@/lib/api/read-json";
+import { getApiJson } from "@/lib/api/read-json";
 
 export type QueryState<T> =
   { status: "idle" } | { status: "loading" } | { status: "ready"; data: T } | { status: "error"; message: string };
@@ -23,13 +23,8 @@ export function useApiQuery<T>(url: string | null, schema: z.ZodType<T>, attempt
   useEffect(() => {
     if (url === null) return;
     const controller = new AbortController();
-    fetch(url, { signal: controller.signal })
-      .then((response) => readApiJson(response, REQUEST_FAILED))
-      .then((body) => {
-        const parsed = schema.safeParse(body);
-        if (!parsed.success) throw new Error(RESPONSE_UNREADABLE);
-        setSettled({ key, state: { status: "ready", data: parsed.data } });
-      })
+    getApiJson(url, schema, controller.signal, { failed: REQUEST_FAILED, unreadable: RESPONSE_UNREADABLE })
+      .then((data) => setSettled({ key, state: { status: "ready", data } }))
       .catch((error: unknown) => {
         if (controller.signal.aborted) return;
         const message = error instanceof Error ? error.message : REQUEST_FAILED;

@@ -129,6 +129,8 @@ export const walletReportSchema = z.object({
 export type WalletReport = z.infer<typeof walletReportSchema>;
 export type ReportRow = WalletReport["rows"][number];
 
+export const reportUrl = (wallet: string): string => `/api/report/${encodeURIComponent(wallet)}`;
+
 export const reportErrorSchema = z.object({
   error: z.enum(["invalid_wallet", "no_demo_data", "rate_limited", "upstream_failed", "report_failed"]),
   message: z.string(),

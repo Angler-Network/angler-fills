@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { reportErrorSchema, walletReportSchema, type WalletReport } from "@/lib/report/ingest/report-schema";
+import { getApiJson } from "@/lib/api/read-json";
+import { reportErrorSchema, reportUrl, walletReportSchema, type WalletReport } from "@/lib/report/ingest/report-schema";
 
 export type ReportState =
   { status: "loading" } | { status: "ready"; report: WalletReport } | { status: "error"; message: string };
@@ -11,16 +12,18 @@ type Settled = { wallet: string; state: Exclude<ReportState, { status: "loading"
 const REPORT_FAILED = "The report could not be loaded.";
 const REPORT_UNREADABLE = "The report came back in a format this app does not understand.";
 
-async function loadReport(wallet: string, signal: AbortSignal): Promise<WalletReport> {
-  const response = await fetch(`/api/report/${encodeURIComponent(wallet)}`, { signal });
-  const body: unknown = await response.json().catch(() => null);
-  if (!response.ok) {
-    const error = reportErrorSchema.safeParse(body);
-    throw new Error(error.success ? error.data.message : REPORT_FAILED);
-  }
-  const parsed = walletReportSchema.safeParse(body);
-  if (!parsed.success) throw new Error(REPORT_UNREADABLE);
-  return parsed.data;
+/** The report route answers `{ error: <code>, message }`: the text is the message. */
+function reportErrorText(body: unknown): string | undefined {
+  const error = reportErrorSchema.safeParse(body);
+  return error.success ? error.data.message : undefined;
+}
+
+function loadReport(wallet: string, signal: AbortSignal): Promise<WalletReport> {
+  return getApiJson(reportUrl(wallet), walletReportSchema, signal, {
+    failed: REPORT_FAILED,
+    unreadable: REPORT_UNREADABLE,
+    readError: reportErrorText,
+  });
 }
 
 /** Fetches the report of one wallet from our own route and validates it. A change of wallet cancels the request. */
