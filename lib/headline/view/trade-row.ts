@@ -3,6 +3,7 @@ import type { PricedTrade, PricePoint, TradeResult } from "@/lib/headline/types"
 import { formatBps, formatPercent, formatUsd, formatUsdPrice, parseDecimal, USD_PLACES } from "@/lib/money";
 import type { ExactValue } from "@/lib/report/view/exact-values";
 import { formatUtcSecond } from "@/lib/report/view/format-time";
+import { formatDelay } from "@/lib/report/view/latency-view";
 import { MS_PER_SECOND } from "@/lib/time";
 
 /** The name of the cost column and of its lines in the exact values: only the exit leg grows with the gross, the entry stays at the rule's size. */
@@ -44,6 +45,8 @@ export type TradeRowView = {
   /** The ingest time the engine used, rounded up to the second: the entry candle is the first that opens at or after it. */
   ingestedText: string;
   entry: PointView | null;
+  /** How long after the ingest the entry candle opens. The price may be older than the news: the candle series is sparse. Null with no entry candle. */
+  entryWaitText: string | null;
   exit: PointView | null;
   money: MoneyView | null;
 };
@@ -55,6 +58,11 @@ export function toneOf(value: string): Tone {
 
 function point(candle: PricePoint): PointView {
   return { timeText: formatUtcSecond(candle.candleTime), priceText: formatUsdPrice(candle.price) };
+}
+
+function entryWait(trade: TradeResult): string | null {
+  const entry = isPriced(trade) || (trade.status === "no_price" && trade.entry !== null) ? trade.entry : null;
+  return entry === null ? null : formatDelay(String(Math.max(0, entry.candleTime - trade.ingestedAt)));
 }
 
 function seconds(iso: string): number {
@@ -147,6 +155,7 @@ export function tradeRowView(trade: TradeResult, article: Article | undefined): 
     newsId: trade.newsId,
     article: article === undefined ? null : articleView(article),
     ingestedText: formatUtcSecond(trade.ingestedAt),
+    entryWaitText: entryWait(trade),
   };
   if (isPriced(trade)) {
     const blocked = trade.status === "blocked_by_cost";
