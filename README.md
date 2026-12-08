@@ -20,13 +20,16 @@ To be written.
 
 ## What is new in this repository
 
-Reused from our existing Angler Terminal (built before 1 December 2026):
+The code in this repository was written from 8 December 2026. Parts reused from our existing apps (built before 1 December 2026) are listed here, each with what was taken.
 
-- The spot screen: token search, pool candle chart, pool list and swap flow, and the visual design.
+Reused from Angler Terminal (our private trading app):
+
+- Design tokens: the colors of its "deepnavy" theme, the radius and type scale, and the Sora font files (SIL OFL 1.1), in `app/globals.css` and `public/fonts/`.
 
 Built from 8 December 2026 for the hackathon:
 
-- The execution-quality report, and everything else not listed above. The exact list is completed as features land.
+- The project setup: Next.js app, strict TypeScript, lint, tests, CI with a secret scan, typed configuration, demo mode design.
+- The execution-quality report, and everything else not listed above. Each pull request adds its line here.
 
 ## Setup
 

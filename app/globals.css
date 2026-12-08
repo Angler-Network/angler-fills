@@ -1,0 +1,142 @@
+@import "tailwindcss";
+
+/* Sora (SIL OFL 1.1, public/fonts/OFL.txt), self-hosted. Ported from Angler Terminal with its design tokens. */
+@font-face {
+  font-family: "Sora";
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url("/fonts/sora-latin.3dc379dc.woff2") format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC,
+    U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Sora";
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url("/fonts/sora-latin-ext.c5f10e9e.woff2") format("woff2");
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F,
+    U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "Sora Fallback";
+  src: local("Arial");
+  ascent-override: 85.29%;
+  descent-override: 25.5%;
+  line-gap-override: 0%;
+  size-adjust: 113.73%;
+}
+
+@theme {
+  --font-sans: "Sora", "Sora Fallback", system-ui, sans-serif;
+
+  --color-app-accent: rgb(var(--app-accent));
+  --color-app-card: rgb(var(--app-card));
+  --color-app-chip: rgb(var(--app-chip));
+  --color-app-danger: rgb(var(--app-danger));
+  --color-app-dialog: rgb(var(--app-dialog));
+  --color-app-down: rgb(var(--app-down));
+  --color-app-faint: rgb(var(--app-faint));
+  --color-app-field: rgb(var(--app-field));
+  --color-app-field-border: rgb(var(--app-field-border));
+  --color-app-field-hover: rgb(var(--app-field-hover));
+  --color-app-focus: rgb(var(--app-focus));
+  --color-app-hairline: rgb(var(--app-hairline));
+  --color-app-hairline-strong: rgb(var(--app-hairline-strong));
+  --color-app-ink: rgb(var(--app-ink));
+  --color-app-line: rgb(var(--app-line));
+  --color-app-muted: rgb(var(--app-muted));
+  --color-app-on-accent: rgb(var(--app-on-accent));
+  --color-app-panel: rgb(var(--app-panel));
+  --color-app-ring: rgb(var(--app-ring));
+  --color-app-selected: rgb(var(--app-selected));
+  --color-app-shell-bottom: rgb(var(--app-shell-bottom));
+  --color-app-shell-top: rgb(var(--app-shell-top));
+  --color-app-toggle-off: rgb(var(--app-toggle-off));
+  --color-app-up: rgb(var(--app-up));
+  /* A row under the pointer (ledger lists): the chip tone, see-through. */
+  --color-app-hover: rgb(var(--app-chip) / 0.55);
+  /*
+    The accent (--app-brand, the same on every theme; --app-accent stays the user's appearance pick): the interaction
+    colour, and only that. #6ea8ff with navy text reads 7.72:1 (WCAG AA). Use it for exactly:
+      - the selected state of tabs and segmented controls: a 2px accent underline, the label in --app-ink (accent-tab);
+      - the primary call to action (bg-app-brand + text-app-on-brand);
+      - a live-data dot;
+      - focus rings, and a 2px accent left edge on a hovered or focused table row (accent-row, accent-focus).
+    Never for decoration, numbers or icons. Green and red (--app-up / --app-down) stay for price direction and PnL only.
+  */
+  --color-app-brand: rgb(var(--app-brand));
+  --color-app-on-brand: rgb(var(--app-on-brand));
+
+  /* Radius scale: cards, boxes inside a card (stats, code fields), controls (buttons, chips). */
+  --radius-card: 1rem;
+  --radius-inset: 0.75rem;
+  --radius-control: 0.5rem;
+  /* Solid call-to-action buttons. */
+  --radius-cta: 6px;
+
+  /* Type scale. Metrics (prices, points, volume) are tabular with a slight negative tracking. */
+  --text-metric-lg: 1.75rem;
+  --text-metric-lg--line-height: 2.125rem;
+  --text-metric-lg--letter-spacing: -0.025em;
+  --text-metric-lg--font-weight: 600;
+  --text-metric: 1.125rem;
+  --text-metric--line-height: 1.5rem;
+  --text-metric--letter-spacing: -0.015em;
+  --text-metric--font-weight: 600;
+  --text-title: 0.8125rem;
+  --text-title--line-height: 1.25rem;
+  --text-title--font-weight: 600;
+  --text-body: 0.75rem;
+  --text-body--line-height: 1.125rem;
+  --text-label: 0.6875rem;
+  --text-label--line-height: 1rem;
+}
+
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+/* Angler Terminal's "deepnavy" theme, the only theme here. */
+:root {
+  --app-shell-top: 3 12 21;
+  --app-shell-bottom: 3 12 21;
+  --app-panel: 3 12 21;
+  --app-card: 10 22 35;
+  --app-chip: 17 33 49;
+  --app-hairline: 23 42 61;
+  --app-hairline-strong: 34 56 79;
+  --app-ink: 243 247 253;
+  --app-muted: 159 176 198;
+  --app-faint: 112 130 151;
+  --app-dialog: 10 22 35;
+  --app-line: 23 42 61;
+  --app-selected: 23 42 61;
+  --app-field: 17 33 49;
+  --app-field-hover: 23 42 61;
+  --app-field-border: 34 56 79;
+  --app-toggle-off: 34 56 79;
+  --app-ring: 34 56 79;
+  --app-focus: 34 56 79;
+  --app-danger: 240 129 120;
+  --app-up: 38 166 154;
+  --app-down: 239 83 80;
+  --app-accent: 11 19 32;
+  --app-on-accent: 255 255 255;
+  --app-brand: 110 168 255;
+  --app-on-brand: 11 19 32;
+  color-scheme: dark;
+}
+
+body {
+  background: rgb(var(--app-panel));
+  color: rgb(var(--app-ink));
+}
