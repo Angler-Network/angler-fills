@@ -7,6 +7,7 @@ import { PoolChart } from "@/components/chart/pool-chart";
 import type { QueryState } from "@/hooks/use-api-query";
 import type { OhlcvTimeframe } from "@/lib/coingecko/ohlcv";
 import { PROVIDERS } from "@/lib/links";
+import type { Provenance } from "@/lib/provenance";
 import { formatUtcMinute } from "@/lib/report/view/format-time";
 import type { CandlesAnswer, PoolsAnswer, PoolView } from "@/lib/spot/api";
 import { type ChartCandle, toChartCandles } from "@/lib/spot/chart-data";
@@ -21,6 +22,8 @@ type ChartPanelProps = {
   pool: PoolView | undefined;
   /** The pools request, to say why there is no pool to draw and where the price was read. */
   pools: QueryState<PoolsAnswer>;
+  /** Where and when the shown pool's price was read: the answer the pool came from (the pool list or a search). */
+  priceProvenance: Provenance | undefined;
   /** The token on screen: the chart shows its side of the pool. */
   token: { mint: string; symbol: string };
   /** Says why the shown pool is not the one asked for. */
@@ -59,7 +62,16 @@ function candleDetail(candles: readonly ChartCandle[], intervalLabel: string): s
   return `${candles.length} ${intervalLabel} candles, last ${formatUtcMinute(last.time)}`;
 }
 
-export function ChartPanel({ pool, pools, token, notice, timeframe, onTimeframeChange, candles }: ChartPanelProps) {
+export function ChartPanel({
+  pool,
+  pools,
+  priceProvenance,
+  token,
+  notice,
+  timeframe,
+  onTimeframeChange,
+  candles,
+}: ChartPanelProps) {
   const chartCandles = useMemo(
     () => (candles.status === "ready" ? toChartCandles(candles.data.candles) : NO_CANDLES),
     [candles],
@@ -91,8 +103,8 @@ export function ChartPanel({ pool, pools, token, notice, timeframe, onTimeframeC
               )}
             </p>
           )}
-          {pool && pools.status === "ready" && (
-            <SourceLine subject="Price" provider={PROVIDERS.coingecko} provenance={pools.data.provenance} />
+          {pool && priceProvenance !== undefined && (
+            <SourceLine subject="Price" provider={PROVIDERS.coingecko} provenance={priceProvenance} />
           )}
         </div>
         <IntervalButtons intervals={SPOT_INTERVALS} value={timeframe} onChange={onTimeframeChange} />

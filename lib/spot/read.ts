@@ -1,5 +1,6 @@
 import "server-only";
 import { coingeckoProvenance } from "@/lib/coingecko/provenance";
+import { collectReadTime } from "@/lib/coingecko/read-time";
 import { getPoolOhlcv, type PoolOhlcvArgs } from "@/lib/coingecko/pool-ohlcv";
 import { searchPools } from "@/lib/coingecko/search-pools";
 import { tokenPools } from "@/lib/coingecko/token-pools";
@@ -18,9 +19,9 @@ export async function readTokenPools(
   config: AppConfig = getConfig(),
   now: Date = new Date(),
 ): Promise<PoolsAnswer> {
-  const pools = await tokenPools({ tokenAddress }, config);
+  const { value: pools, upstreamReadAt } = await collectReadTime(() => tokenPools({ tokenAddress }, config));
   return {
-    provenance: await coingeckoProvenance(config, POOLS_SOURCE, now),
+    provenance: await coingeckoProvenance(config, POOLS_SOURCE, now, upstreamReadAt),
     thinPoolLiquidityUsd: config.report.minPoolLiquidityUsd,
     pools,
   };
@@ -31,9 +32,9 @@ export async function readSearch(
   config: AppConfig = getConfig(),
   now: Date = new Date(),
 ): Promise<PoolsAnswer> {
-  const pools = await searchPools({ query }, config);
+  const { value: pools, upstreamReadAt } = await collectReadTime(() => searchPools({ query }, config));
   return {
-    provenance: await coingeckoProvenance(config, SEARCH_SOURCE, now),
+    provenance: await coingeckoProvenance(config, SEARCH_SOURCE, now, upstreamReadAt),
     thinPoolLiquidityUsd: config.report.minPoolLiquidityUsd,
     pools,
   };
@@ -44,6 +45,6 @@ export async function readCandles(
   config: AppConfig = getConfig(),
   now: Date = new Date(),
 ): Promise<CandlesAnswer> {
-  const { candles } = await getPoolOhlcv(args, config);
-  return { provenance: await coingeckoProvenance(config, CANDLES_SOURCE, now), candles };
+  const { value, upstreamReadAt } = await collectReadTime(() => getPoolOhlcv(args, config));
+  return { provenance: await coingeckoProvenance(config, CANDLES_SOURCE, now, upstreamReadAt), candles: value.candles };
 }

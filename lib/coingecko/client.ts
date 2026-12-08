@@ -3,6 +3,7 @@ import { z } from "zod";
 import { type AppConfig, getConfig } from "@/lib/config";
 import { CoingeckoError } from "./errors";
 import { readFixture } from "./fixtures";
+import { recordReadTime } from "./read-time";
 import { type CoingeckoRequest, isOnchain, publicRequestUrl, requestUrl } from "./request";
 import { type Fail, httpFailureKind, parseBody, readJsonBody, transportFailure } from "@/lib/upstream/http";
 
@@ -66,6 +67,7 @@ async function fetchJson(
   if (!response.ok) {
     throw fail(httpFailureKind(response.status), await describeFailure(response, apiKey), response.status);
   }
+  recordReadTime(response);
   return readJsonBody(response, apiKey, timeoutMs, "Coingecko", fail);
 }
 

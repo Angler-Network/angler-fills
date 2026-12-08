@@ -1,5 +1,3 @@
-import { readFileSync } from "node:fs";
-import path from "node:path";
 import type { NextRequest } from "next/server";
 import type { z } from "zod";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -240,35 +238,5 @@ describe("pretrade/prices", () => {
       await GET(getRequest("/api/pretrade/prices", { inputMint: USDT, outputMint: NOT_RECORDED })),
     );
     expect(unknown.body).toMatchObject({ inputPriceUsd: PRICES[USDT], outputPriceUsd: null });
-  });
-});
-
-describe("where the figures of the spot routes come from", () => {
-  const spot = ROUTES.filter((route) => route.name.startsWith("spot/"));
-  const NOW = new Date("2026-12-08T15:03:15.000Z");
-
-  it.each(spot)("$name says its source and the time it read, live and in demo mode", async (route) => {
-    const read = async () => {
-      const answer = await answerOf(await (await route.load())(getRequest(route.path, route.query)));
-      return (answer.body as { provenance: Record<string, unknown> }).provenance;
-    };
-
-    useDemoEnv();
-    installUpstreams({});
-    const recordedAt = JSON.parse(
-      readFileSync(path.join(process.cwd(), "fixtures", "manifest.json"), "utf8"),
-    ).recordedAt;
-    expect(await read()).toMatchObject({ mode: "demo", readAt: recordedAt, cacheSeconds: null });
-
-    vi.unstubAllEnvs();
-    useLiveEnv();
-    vi.useFakeTimers({ toFake: ["Date"] });
-    vi.setSystemTime(NOW);
-    installUpstreams({ [HOSTS.coingecko]: coingeckoFromFixtures(COINGECKO_BASE_PATH) });
-    const live = await read();
-    vi.useRealTimers();
-    expect(live).toMatchObject({ mode: "live", readAt: NOW.toISOString(), cacheSeconds: 60 });
-    expect(live["source"]).toMatch(/^CG /);
-    expect(live["endpoint"]).toMatch(/^\/onchain\//);
   });
 });

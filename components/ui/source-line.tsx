@@ -1,9 +1,8 @@
 "use client";
 
 import { useNow } from "@/hooks/use-now";
-import { formatAge } from "@/lib/format-age";
+import { cacheText, readTimeText } from "@/lib/format-read-time";
 import type { Provenance } from "@/lib/provenance";
-import { formatUtcClock, formatUtcSecond } from "@/lib/report/view/format-time";
 import { MS_PER_SECOND } from "@/lib/time";
 
 const AGE_TICK_MS = 5 * MS_PER_SECOND;
@@ -24,12 +23,8 @@ type SourceLineProps = {
  */
 export function SourceLine({ subject, provider, provenance, detail }: SourceLineProps) {
   const now = useNow(AGE_TICK_MS);
-  const readAtSeconds = Date.parse(provenance.readAt) / MS_PER_SECOND;
-  const read =
-    provenance.mode === "demo"
-      ? `recorded ${formatUtcSecond(readAtSeconds)}`
-      : `read ${formatUtcClock(readAtSeconds)} (${formatAge(now / MS_PER_SECOND - readAtSeconds)})`;
-  const cache = provenance.cacheSeconds === null ? null : `cache up to ${provenance.cacheSeconds} s`;
+  const read = readTimeText(provenance, now);
+  const cache = cacheText(provenance.cacheSeconds);
   return (
     <p className="text-label text-app-faint tabular-nums">
       {subject}:{" "}
