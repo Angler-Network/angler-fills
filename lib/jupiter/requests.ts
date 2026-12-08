@@ -1,17 +1,15 @@
-import { isAddress } from "@solana/kit";
 import { z } from "zod";
+import { solanaAddress } from "@/lib/address-list";
 import { fitsU64 } from "@/lib/base-units";
 import { BPS_SCALE } from "@/lib/money";
 import { MAX_SLIPPAGE_BPS, MIN_SLIPPAGE_BPS } from "@/lib/swap/slippage";
 import { quoteSchema } from "./schema";
 
-const mint = z.string().refine((value): boolean => isAddress(value), "a Solana address");
-
 /** Query of our own GET /api/swap/quote. A missing slippageBps is Auto: Jupiter picks its default. */
 export const quoteRequestSchema = z
   .object({
-    inputMint: mint,
-    outputMint: mint,
+    inputMint: solanaAddress,
+    outputMint: solanaAddress,
     amount: z
       .string()
       .regex(/^[1-9]\d*$/, "positive integer base units")
@@ -46,5 +44,5 @@ const signableQuoteSchema = quoteSchema
 /** Body of our own POST /api/swap/transaction: the quote the user saw and the wallet that signs. */
 export const transactionRequestSchema = z.object({
   quote: signableQuoteSchema,
-  userPublicKey: mint,
+  userPublicKey: solanaAddress,
 });
