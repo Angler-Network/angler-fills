@@ -31,7 +31,12 @@ const pages: PageUnderTest[] = [
     open: async (page) => {
       await page.goto("/");
       await page.getByLabel("Search a token or pool").fill("JUP");
-      await expect(page.getByRole("button", { name: /liquidity$/ }).first()).toBeVisible();
+      await expect(
+        page
+          .getByRole("listbox")
+          .getByRole("option", { name: /liquidity$/ })
+          .first(),
+      ).toBeVisible();
     },
   },
   {
