@@ -94,8 +94,9 @@ export function SpotScreen({
         quoteAssets={quoteAssets}
         onSelect={openFromSearch}
       />
+      {/* One column on a phone: the chart, the swap card, then the pools. From lg the card is a second column over both rows. */}
       <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_24rem]">
-        <div className="flex min-w-0 flex-col gap-4">
+        <div className="flex min-w-0 flex-col gap-4 lg:col-start-1 lg:row-start-1">
           {token.scaledUi && <ScaledTokenNote symbol={symbol} scaledUi={token.scaledUi} />}
           <ChartPanel
             pool={pool}
@@ -107,6 +108,17 @@ export function SpotScreen({
             onTimeframeChange={setTimeframe}
             candles={candles}
           />
+        </div>
+        <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1">
+          <SwapCard
+            buyToken={{ ...token, symbol }}
+            sellTokens={sellTokens}
+            demoMode={demoMode}
+            quoteMaxAgeSeconds={quoteMaxAgeSeconds}
+            quoteAssets={quoteAssets}
+          />
+        </div>
+        <div className="min-w-0 lg:col-start-1 lg:row-start-2">
           <PoolsPanel
             pools={pools}
             selectedAddress={pool?.address}
@@ -114,13 +126,6 @@ export function SpotScreen({
             onSelect={(poolRow) => poolsProvenance && setPicked({ pool: poolRow, provenance: poolsProvenance })}
           />
         </div>
-        <SwapCard
-          buyToken={{ ...token, symbol }}
-          sellTokens={sellTokens}
-          demoMode={demoMode}
-          quoteMaxAgeSeconds={quoteMaxAgeSeconds}
-          quoteAssets={quoteAssets}
-        />
       </div>
     </div>
   );

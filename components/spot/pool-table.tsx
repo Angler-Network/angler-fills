@@ -1,3 +1,6 @@
+"use client";
+
+import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { ScrollTable } from "@/components/ui/scroll-table";
 import type { PoolView } from "@/lib/spot/api";
@@ -25,56 +28,76 @@ const UNIT_MARK = {
 const head = "px-2 py-1.5 text-left text-label font-medium text-app-faint";
 const cell = "px-2 py-2 text-body tabular-nums text-app-ink";
 
+/** Rows a phone shows before "Show all": the list can be 20 rows long, and the swap card sits next to it. */
+const PHONE_ROWS = 5;
+
 export function PoolTable({ pools, tokenAddress, selectedAddress, thinLiquidityUsd, onSelect }: PoolTableProps) {
+  const [showAll, setShowAll] = useState(false);
+  const hidden = (pool: PoolView, index: number) => !showAll && index >= PHONE_ROWS && pool.address !== selectedAddress;
   return (
-    <ScrollTable label="Pool table, scrolls sideways">
-      <table className="w-full border-collapse">
-        <thead>
-          <tr className="border-b border-app-hairline">
-            <th className={head}>Pool</th>
-            <th className={`${head} hidden sm:table-cell`}>Venue</th>
-            <th className={`${head} text-right`}>Price (USD)</th>
-            <th className={`${head} text-right`}>Liquidity (USD)</th>
-            <th className={`${head} text-right`}>24h volume (USD)</th>
-          </tr>
-        </thead>
-        <tbody>
-          {pools.map((pool) => (
-            <tr
-              key={pool.address}
-              aria-selected={pool.address === selectedAddress}
-              className={`border-b border-app-hairline last:border-b-0 hover:bg-app-hover ${
-                pool.address === selectedAddress ? "bg-app-selected" : ""
-              }`}
-            >
-              <td className={cell}>
-                <button type="button" onClick={() => onSelect(pool)} className="text-left text-app-ink hover:underline">
-                  {pool.name}
-                </button>
-                <span className="block text-label text-app-muted sm:hidden">{pool.dex?.name ?? "Unknown"}</span>
-              </td>
-              <td className={`${cell} hidden text-app-muted sm:table-cell`}>{pool.dex?.name ?? "Unknown"}</td>
-              <td className={`${cell} text-right`}>
-                {formatTokenPrice(tokenPriceUsd(pool, tokenAddress))}
-                {pool.scaledUi && (
-                  <span className="block text-label text-app-faint">{UNIT_MARK[pool.scaledUi.unit]}</span>
-                )}
-              </td>
-              <td className={`${cell} text-right`}>
-                {isThinPool(pool, thinLiquidityUsd) && (
-                  <span className="mr-2">
-                    <Badge tone="warn" title="Less liquidity than the limit: its price moves with a small trade.">
-                      Thin
-                    </Badge>
-                  </span>
-                )}
-                {formatUsdCompact(pool.reserveInUsd)}
-              </td>
-              <td className={`${cell} text-right`}>{formatUsdCompact(pool.volumeH24Usd)}</td>
+    <>
+      <ScrollTable label="Pool table, scrolls sideways">
+        <table className="w-full border-collapse">
+          <thead>
+            <tr className="border-b border-app-hairline">
+              <th className={head}>Pool</th>
+              <th className={`${head} hidden sm:table-cell`}>Venue</th>
+              <th className={`${head} text-right`}>Price (USD)</th>
+              <th className={`${head} text-right`}>Liquidity (USD)</th>
+              <th className={`${head} text-right`}>24h volume (USD)</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
-    </ScrollTable>
+          </thead>
+          <tbody>
+            {pools.map((pool, index) => (
+              <tr
+                key={pool.address}
+                aria-selected={pool.address === selectedAddress}
+                className={`border-b border-app-hairline last:border-b-0 hover:bg-app-hover ${
+                  pool.address === selectedAddress ? "bg-app-selected" : ""
+                } ${hidden(pool, index) ? "max-lg:hidden" : ""}`}
+              >
+                <td className={cell}>
+                  <button
+                    type="button"
+                    onClick={() => onSelect(pool)}
+                    className="text-left text-app-ink hover:underline"
+                  >
+                    {pool.name}
+                  </button>
+                  <span className="block text-label text-app-muted sm:hidden">{pool.dex?.name ?? "Unknown"}</span>
+                </td>
+                <td className={`${cell} hidden text-app-muted sm:table-cell`}>{pool.dex?.name ?? "Unknown"}</td>
+                <td className={`${cell} text-right`}>
+                  {formatTokenPrice(tokenPriceUsd(pool, tokenAddress))}
+                  {pool.scaledUi && (
+                    <span className="block text-label text-app-faint">{UNIT_MARK[pool.scaledUi.unit]}</span>
+                  )}
+                </td>
+                <td className={`${cell} text-right`}>
+                  {isThinPool(pool, thinLiquidityUsd) && (
+                    <span className="mr-2">
+                      <Badge tone="warn" title="Less liquidity than the limit: its price moves with a small trade.">
+                        Thin
+                      </Badge>
+                    </span>
+                  )}
+                  {formatUsdCompact(pool.reserveInUsd)}
+                </td>
+                <td className={`${cell} text-right`}>{formatUsdCompact(pool.volumeH24Usd)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </ScrollTable>
+      {pools.length > PHONE_ROWS && !showAll && (
+        <button
+          type="button"
+          onClick={() => setShowAll(true)}
+          className="h-9 rounded-control bg-app-chip px-3 text-body text-app-ink lg:hidden"
+        >
+          Show all {pools.length} pools
+        </button>
+      )}
+    </>
   );
 }

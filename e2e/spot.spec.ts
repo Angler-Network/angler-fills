@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { expectChartDrawn } from "./support/chart";
+import { fakeQuotes } from "./support/jupiter";
 import { USDC_MINT } from "./support/recorded";
 import { savePageScreenshot } from "./support/screenshot";
 
@@ -120,4 +121,48 @@ test("the sideways-scroll hint shows only where the pool table overflows", async
   const hint = page.getByText("Scroll sideways: the table has more columns.");
   if (overflows) await expect(hint).toBeVisible();
   else await expect(hint).toHaveCount(0);
+});
+
+test("the swap card is next to the chart on a desktop and right after it on a phone, with the pools last", async ({
+  page,
+  isMobile,
+}) => {
+  await page.goto("/");
+  const box = async (name: string) => {
+    const region = page.getByRole("region", { name, exact: true });
+    await expect(region).toBeVisible();
+    const found = await region.boundingBox();
+    if (found === null) throw new Error(`${name} has no box`);
+    return found;
+  };
+  const chart = await box("Price chart");
+  const swap = await box("Swap");
+  const pools = await box("Pools");
+  if (isMobile) {
+    expect(swap.y).toBeGreaterThan(chart.y + chart.height - 1);
+    expect(pools.y).toBeGreaterThan(swap.y + swap.height - 1);
+  } else {
+    expect(swap.x).toBeGreaterThan(chart.x + chart.width - 1);
+    expect(pools.y).toBeGreaterThan(chart.y + chart.height - 1);
+  }
+});
+
+test("a phone shows 5 pools until Show all, and the Swap button stays in view once a quote is shown", async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, "The phone layout only.");
+  await fakeQuotes(page, 80);
+  await page.goto("/");
+  const rows = page.getByRole("region", { name: "Pools" }).locator("tbody tr");
+  await expect(rows.filter({ visible: true })).toHaveCount(5);
+  await page.getByRole("button", { name: /^Show all \d+ pools$/ }).click();
+  expect(await rows.filter({ visible: true }).count()).toBeGreaterThan(5);
+
+  await page.getByLabel("You pay").fill("1");
+  await expect(page.getByText("Expected cost of this trade")).toBeVisible();
+  await page.getByText("Expected cost of this trade").scrollIntoViewIfNeeded();
+  const swap = page.getByRole("button", { name: "Swap", exact: true });
+  await expect(swap).toBeInViewport();
+  await savePageScreenshot(page, "spot-phone-swap-sticky");
 });
