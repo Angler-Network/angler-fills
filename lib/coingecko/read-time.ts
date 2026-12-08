@@ -6,13 +6,14 @@ const reads = new AsyncLocalStorage<Date[]>();
 /**
  * Records when a Coingecko answer was produced upstream. The fetch goes through the Next data cache, so an answer served
  * now can be up to `COINGECKO_CACHE_SECONDS` older; the `Date` header of the response is kept with the cached answer and
- * is the time Coingecko sent it. A response with no readable `Date` counts as read now.
+ * is the time Coingecko sent it. A response with no readable `Date` records nothing: the answer then counts as read when
+ * it was served.
  */
-export function recordReadTime(response: Response, now: Date = new Date()): void {
+export function recordReadTime(response: Response): void {
   const stored = reads.getStore();
   if (stored === undefined) return;
   const header = Date.parse(response.headers.get("date") ?? "");
-  stored.push(Number.isNaN(header) ? now : new Date(header));
+  if (!Number.isNaN(header)) stored.push(new Date(header));
 }
 
 /**
