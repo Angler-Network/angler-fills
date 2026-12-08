@@ -13,13 +13,16 @@ const fixedServerText: ErrorReader = (body) => {
 
 export const NO_CONNECTION = "No connection. Try again.";
 
-/** `fetch` for one of our own routes: a request that never reached the server says so in words, not with the browser's "Failed to fetch". An abort stays an abort. */
+/**
+ * `fetch` for one of our own routes: a request that never reached the server says so in words, not with the browser's
+ * "Failed to fetch" (a `TypeError`). Any other rejection, an abort included, is thrown as it is.
+ */
 export async function fetchRoute(url: string, init?: RequestInit): Promise<Response> {
   try {
     return await fetch(url, init);
   } catch (error) {
-    if (error instanceof DOMException && error.name === "AbortError") throw error;
-    throw new Error(NO_CONNECTION);
+    if (error instanceof TypeError) throw new Error(NO_CONNECTION);
+    throw error;
   }
 }
 

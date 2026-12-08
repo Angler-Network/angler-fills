@@ -53,4 +53,14 @@ describe("getApiJson when the request never reaches the server", () => {
       name: "AbortError",
     });
   });
+
+  it("keeps the message of any other rejection", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(() => Promise.reject(new Error("proxy refused"))),
+    );
+    await expect(getApiJson("/api/x", schema, NO_SIGNAL, { failed: "f", unreadable: "u" })).rejects.toThrow(
+      "proxy refused",
+    );
+  });
 });

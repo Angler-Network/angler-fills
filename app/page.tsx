@@ -2,6 +2,7 @@ import { SpotScreen } from "@/components/spot/spot-screen";
 import { getConfig } from "@/lib/config";
 import { resolveBuyToken } from "@/lib/solana/buy-token";
 import { isMintAddress } from "@/lib/solana/mint";
+import { readTokenParam } from "@/lib/solana/token-param";
 import { getSellTokens } from "@/lib/solana/tokens";
 
 type SpotPageProps = {
@@ -25,17 +26,13 @@ function addressParam(value: string | string[] | undefined): string | undefined 
   return typeof value === "string" && isMintAddress(value) ? value : undefined;
 }
 
-/** A `token` in the link that is not a mint address. The page says so instead of showing the default token as if it was asked for. */
-function badTokenParam(value: string | string[] | undefined): boolean {
-  return value !== undefined && addressParam(value) === undefined;
-}
-
 export default async function SpotPage({ searchParams }: SpotPageProps) {
   // Read the query first: it makes the page dynamic, so the Solana RPC is never called at build time.
   const params = await searchParams;
-  if (badTokenParam(params.token)) return <BadToken text={BUY_TOKEN_ERRORS["not-a-mint"]} />;
+  const tokenParam = readTokenParam(params.token);
+  if (tokenParam.kind === "invalid") return <BadToken text={BUY_TOKEN_ERRORS["not-a-mint"]} />;
   const config = getConfig();
-  const requested = addressParam(params.token) ?? config.defaultTokenMint;
+  const requested = tokenParam.kind === "mint" ? tokenParam.mint : config.defaultTokenMint;
   const sellTokens = getSellTokens(config.solMint);
   const buyToken = await resolveBuyToken(requested, sellTokens);
 

@@ -4,7 +4,8 @@ import { z } from "zod";
 export const transactionErrorSchema = z.union([z.string(), z.record(z.string(), z.unknown())]);
 export type TransactionError = z.infer<typeof transactionErrorSchema>;
 
-const NO_SOL_FOR_FEE = "This wallet has no SOL to pay the network fee.";
+const NO_SOL = "This wallet has no SOL to pay the network fee.";
+const LITTLE_SOL = "This wallet does not hold enough SOL to pay the network fee.";
 // Error 6001 of the Jupiter program.
 const SLIPPAGE_LOG = /slippage tolerance exceeded|0x1771/i;
 const FAILED_PROGRAM_LOG = /^Program \w+ failed: (.+)$/;
@@ -24,9 +25,10 @@ function lastProgramFailure(logs: readonly string[]): string | undefined {
  */
 export function describeTransactionError(error: TransactionError, logs: readonly string[] | null): string {
   const text = (logs ?? []).join("\n");
-  if (error === "InsufficientFundsForFee" || error === "AccountNotFound" || error === "InvalidAccountForFee") {
-    return NO_SOL_FOR_FEE;
-  }
+  // The wallet has some SOL, but less than the fee.
+  if (error === "InsufficientFundsForFee") return LITTLE_SOL;
+  // The fee payer has no account with SOL in it.
+  if (error === "AccountNotFound" || error === "InvalidAccountForFee") return NO_SOL;
   if (error === "BlockhashNotFound")
     return "The transaction expired before it reached the network. Ask for a new quote.";
   if (typeof error !== "string" && "InsufficientFundsForRent" in error) {

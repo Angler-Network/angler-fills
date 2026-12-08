@@ -8,7 +8,12 @@ const TOKEN_FAILED = [
 ];
 
 const CASES: [string, TransactionError, string[] | null, RegExp][] = [
-  ["a wallet with no SOL for the fee", "InsufficientFundsForFee", null, /has no SOL to pay the network fee/],
+  [
+    "a wallet with some SOL, less than the fee",
+    "InsufficientFundsForFee",
+    null,
+    /does not hold enough SOL to pay the network fee/,
+  ],
   ["a wallet that does not exist on chain", "AccountNotFound", null, /has no SOL to pay the network fee/],
   [
     "an unfunded fee payer, as the preflight names it",
