@@ -15,6 +15,7 @@ const env = {
   COINGECKO_PRO_BASE_URL: "https://pro.example.test/api/v3",
   COINGECKO_NETWORK: "solana",
   COINGECKO_CACHE_SECONDS: "60",
+  COINGECKO_TIMEOUT_MS: "10000",
   DEMO_WALLET_ADDRESS: "DemoWa11et1111111111111111111111111111111111",
   SOLANA_RPC_URL: "https://rpc.example.test",
   SOL_MINT: SOL,

@@ -60,7 +60,7 @@ Coingecko onchain API. The network id comes from `COINGECKO_NETWORK` (`solana`):
 | Token USD price now      | `/onchain/simple/networks/{network}/token_price/{addresses}` (spot screen only, never a report benchmark)     |
 | SOL price at a minute    | `/onchain/networks/{network}/tokens/{SOL mint}/ohlcv/minute` (network fee in USD)                             |
 
-Every pool endpoint (search, network pools, token pools, pool details) is called with `include=base_token,quote_token,dex`, so a pool arrives with its tokens and dex in one response. Addresses go into a path only after a base58 check and `encodeURIComponent`; `token_price` takes at most 100 addresses per call and the client splits longer lists. OHLCV `limit` is at most 1000, so `MARKET_PRICE_MAX_GAP_MINUTES` is at most 499 (`2 x gap + 1` candles).
+Every pool endpoint (search, network pools, token pools, pool details) is called with `include=base_token,quote_token,dex`, so a pool arrives with its tokens and dex in one response. Addresses go into a path only after `isAddress` from `@solana/kit` and `encodeURIComponent`; `token_price` takes at most 100 addresses per call and the client splits longer lists. OHLCV `limit` is at most 1000, so `MARKET_PRICE_MAX_GAP_MINUTES` is at most 499 (`2 x gap + 1` candles).
 
 With `COINGECKO_API_KEY` the client calls `COINGECKO_PRO_BASE_URL` with the `x-cg-pro-api-key` header. Without a key the app is in demo mode. A call that gets no answer within `COINGECKO_TIMEOUT_MS` fails with a `timeout` error, and a 429 fails with a `rate_limit` error. Responses are cached on the server for `COINGECKO_CACHE_SECONDS` (minutes, not days, per the Coingecko terms).
 

@@ -2,7 +2,7 @@ import "server-only";
 import { z } from "zod";
 import { type AppConfig, getConfig } from "@/lib/config";
 import { coingeckoGet } from "./client";
-import { solanaSignatureSchema } from "@/lib/solana/base58";
+import { solanaSignatureSchema } from "@/lib/solana/signature";
 import { decimalString } from "./decimal-string";
 import { addressSegment, networkSegment } from "./path";
 import type { CoingeckoRequest } from "./request";

@@ -1,9 +1,9 @@
-import { isSolanaAddress } from "@/lib/solana/base58";
+import { isAddress } from "@solana/kit";
 import { CoingeckoError } from "./errors";
 
 /** One path segment from a Solana address. Anything else could reach another endpoint, so it is refused. */
 export function addressSegment(address: string, endpoint: string): string {
-  if (!isSolanaAddress(address)) {
+  if (!isAddress(address)) {
     throw new CoingeckoError("input", endpoint, "an address is not a base58 Solana address");
   }
   return encodeURIComponent(address);
