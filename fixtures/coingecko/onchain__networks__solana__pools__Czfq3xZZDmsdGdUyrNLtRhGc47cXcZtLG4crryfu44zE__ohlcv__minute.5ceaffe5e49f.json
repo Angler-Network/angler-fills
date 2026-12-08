@@ -1,0 +1,44 @@
+{
+  "request": {
+    "path": "/onchain/networks/solana/pools/Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE/ohlcv/minute",
+    "query": {
+      "aggregate": 1,
+      "currency": "usd",
+      "token": "base",
+      "before_timestamp": 1796735160,
+      "limit": 1
+    }
+  },
+  "body": {
+    "data": {
+      "id": "3f2730ed-96d9-457c-84c1-56a99623544a",
+      "type": "ohlcv_request_response",
+      "attributes": {
+        "ohlcv_list": [
+          [
+            1796735160,
+            59.91996768505425,
+            59.91996768505425,
+            59.9154799410479,
+            59.915674461209136,
+            12857.653132336163
+          ]
+        ]
+      }
+    },
+    "meta": {
+      "base": {
+        "name": "Wrapped SOL",
+        "symbol": "SOL",
+        "coingecko_coin_id": "wrapped-solana",
+        "address": "So11111111111111111111111111111111111111112"
+      },
+      "quote": {
+        "name": "USD Coin",
+        "symbol": "USDC",
+        "coingecko_coin_id": "usd-coin",
+        "address": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+      }
+    }
+  }
+}

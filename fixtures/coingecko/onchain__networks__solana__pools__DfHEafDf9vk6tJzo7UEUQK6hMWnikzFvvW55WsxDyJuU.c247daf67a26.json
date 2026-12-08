@@ -1,0 +1,144 @@
+{
+  "request": {
+    "path": "/onchain/networks/solana/pools/DfHEafDf9vk6tJzo7UEUQK6hMWnikzFvvW55WsxDyJuU",
+    "query": {
+      "include": "base_token,quote_token,dex"
+    }
+  },
+  "body": {
+    "data": {
+      "id": "solana_DfHEafDf9vk6tJzo7UEUQK6hMWnikzFvvW55WsxDyJuU",
+      "type": "pool",
+      "attributes": {
+        "base_token_price_usd": "0.0121422276371493386967860767634228921170504351211097251879388375",
+        "base_token_price_native_currency": "0.000205651385214744",
+        "quote_token_price_usd": "59.964644817883793139197781747178880091665279625",
+        "quote_token_price_native_currency": "1.0",
+        "base_token_price_quote_token": "0.0002056513852",
+        "quote_token_price_base_token": "4862.597929772",
+        "address": "DfHEafDf9vk6tJzo7UEUQK6hMWnikzFvvW55WsxDyJuU",
+        "name": "CLAUDIA / SOL",
+        "pool_name": "CLAUDIA / SOL",
+        "pool_fee_percentage": null,
+        "pool_created_at": "2026-10-07T03:39:45Z",
+        "fdv_usd": "11489114.0822371",
+        "market_cap_usd": "11489114.0822378",
+        "price_change_percentage": {
+          "m5": "-4.071",
+          "m15": "-7.691",
+          "m30": "-7.722",
+          "h1": "-7.958",
+          "h6": "-6.428",
+          "h24": "13.482"
+        },
+        "transactions": {
+          "m5": {
+            "buys": 0,
+            "sells": 3,
+            "buyers": 0,
+            "sellers": 3,
+            "unique_traders": 3
+          },
+          "m15": {
+            "buys": 0,
+            "sells": 7,
+            "buyers": 0,
+            "sellers": 6,
+            "unique_traders": 6
+          },
+          "m30": {
+            "buys": 0,
+            "sells": 8,
+            "buyers": 0,
+            "sellers": 7,
+            "unique_traders": 7
+          },
+          "h1": {
+            "buys": 4,
+            "sells": 8,
+            "buyers": 4,
+            "sellers": 7,
+            "unique_traders": 10
+          },
+          "h6": {
+            "buys": 19,
+            "sells": 23,
+            "buyers": 19,
+            "sellers": 17,
+            "unique_traders": 32
+          },
+          "h24": {
+            "buys": 138,
+            "sells": 153,
+            "buyers": 75,
+            "sellers": 70,
+            "unique_traders": 124
+          }
+        },
+        "volume_usd": {
+          "m5": "626.8071638638",
+          "m15": "1224.1066914592",
+          "m30": "1417.9318922978",
+          "h1": "2152.7757267981",
+          "h6": "4972.6630377097",
+          "h24": "18235.083425276"
+        },
+        "reserve_in_usd": "31823.9153",
+        "locked_liquidity_percentage": null
+      },
+      "relationships": {
+        "base_token": {
+          "data": {
+            "id": "solana_2j5SaS7xy776qCBpyPQbZjyQSAtKiFgrwjfErthnW2ZM",
+            "type": "token"
+          }
+        },
+        "quote_token": {
+          "data": {
+            "id": "solana_So11111111111111111111111111111111111111112",
+            "type": "token"
+          }
+        },
+        "dex": {
+          "data": {
+            "id": "meteora",
+            "type": "dex"
+          }
+        }
+      }
+    },
+    "included": [
+      {
+        "id": "solana_2j5SaS7xy776qCBpyPQbZjyQSAtKiFgrwjfErthnW2ZM",
+        "type": "token",
+        "attributes": {
+          "address": "2j5SaS7xy776qCBpyPQbZjyQSAtKiFgrwjfErthnW2ZM",
+          "name": "Claudia",
+          "symbol": "CLAUDIA",
+          "decimals": 6,
+          "image_url": "https://coin-images.coingecko.com/coins/images/102179377/large/claudia.png?1795766808",
+          "coingecko_coin_id": "claudia-2"
+        }
+      },
+      {
+        "id": "solana_So11111111111111111111111111111111111111112",
+        "type": "token",
+        "attributes": {
+          "address": "So11111111111111111111111111111111111111112",
+          "name": "Wrapped SOL",
+          "symbol": "SOL",
+          "decimals": 9,
+          "image_url": "https://coin-images.coingecko.com/coins/images/21629/large/solana.jpg?1696520989",
+          "coingecko_coin_id": "wrapped-solana"
+        }
+      },
+      {
+        "id": "meteora",
+        "type": "dex",
+        "attributes": {
+          "name": "Meteora"
+        }
+      }
+    ]
+  }
+}

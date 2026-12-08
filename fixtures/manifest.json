@@ -1,11 +1,21 @@
 {
-  "recordedAt": "2026-12-08T10:35:54.421Z",
+  "recordedAt": "2026-12-08T13:06:35.188Z",
   "network": "solana",
   "sources": {
-    "spot": "geckoterminal-public",
-    "report": null
+    "spot": "coingecko-pro",
+    "report": "coingecko-pro"
   },
-  "wallet": null,
+  "wallet": {
+    "address": "FapKH9zrVMQzwA4zGkXEuj5z3BGpTCbfSfHXcbmFpBxS",
+    "pickedBy": "Traded in the 7d trades of the 10 top pools or of the 10 trending pools (24h, at least 25000 USD of liquidity, both tokens listed); 5 candidate wallets checked, fewest sampled trades first. Picked with 8 to 40 swaps, 2 tokens and 2 dexes in the last 29 days; 14 of its swaps are in a token outside the quote assets, in a pool below 1000000 USD of liquidity.",
+    "window": {
+      "from": "2026-11-09T13:06",
+      "to": "2026-12-08T13:06"
+    },
+    "swaps": 28,
+    "tokens": 2,
+    "dexes": 4
+  },
   "tokens": [
     {
       "address": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
@@ -21,101 +31,89 @@
       "address": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
       "symbol": "USDT",
       "pickedBy": "Base token of a top pool that Coingecko links to a listed coin (coingecko_coin_id), used for the spot screen."
-    },
-    {
-      "address": "cbbtcf3aa214zXHbiAZQwf4122FBYbraNdFqgw4iMij",
-      "symbol": "cbBTC",
-      "pickedBy": "Base token of a top pool that Coingecko links to a listed coin (coingecko_coin_id), used for the spot screen."
     }
   ],
   "pools": [
     {
-      "address": "EDJdCNijPJwEL28mHWQteNDoRC1RfZG1iqB5XezW9bp7",
-      "name": "ՍЅᎠТ / ՍЅᎠТ",
-      "dex": "meteora-damm-v2",
-      "pickedBy": "Rank 1 of the network's pools by h24_volume_usd_desc with at least 100000 USD of liquidity."
-    },
-    {
       "address": "Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE",
       "name": "SOL / USDC",
       "dex": "orca",
-      "pickedBy": "Rank 2 of the network's pools by h24_volume_usd_desc with at least 100000 USD of liquidity."
+      "pickedBy": "Rank 1 of the network's pools by h24_volume_usd_desc with at least 100000 USD of liquidity and both tokens listed on Coingecko."
     },
     {
       "address": "5rCf1DM8LjKTw4YqhnoLcngyZYeNnQqztScTogYHAS6",
       "name": "SOL / USDC",
       "dex": "meteora",
-      "pickedBy": "Rank 3 of the network's pools by h24_volume_usd_desc with at least 100000 USD of liquidity."
+      "pickedBy": "Rank 2 of the network's pools by h24_volume_usd_desc with at least 100000 USD of liquidity and both tokens listed on Coingecko."
     },
     {
       "address": "23XoPQqGw9WMsLoqTu8HMzJLD6RnXsufbKyWPLJywsCT",
       "name": "USDT / USDC",
       "dex": "byreal",
-      "pickedBy": "Rank 4 of the network's pools by h24_volume_usd_desc with at least 100000 USD of liquidity."
-    },
-    {
-      "address": "3P5HyiyUMdu6dXuwEPyZwJPsK57uSuHShdbgCdQtDvDf",
-      "name": "Poppy / SOL",
-      "dex": "pumpswap",
-      "pickedBy": "Rank 5 of the network's pools by h24_volume_usd_desc with at least 100000 USD of liquidity."
-    },
-    {
-      "address": "FJs4LN9SpSUW5gdePMbBitncsLfh7ZvE7r4XaVUQ7LXt",
-      "name": "ANT / USDC",
-      "dex": "meteora",
-      "pickedBy": "Rank 6 of the network's pools by h24_volume_usd_desc with at least 100000 USD of liquidity."
+      "pickedBy": "Rank 3 of the network's pools by h24_volume_usd_desc with at least 100000 USD of liquidity and both tokens listed on Coingecko."
     },
     {
       "address": "8sKQHfjNhvmAw94PhfvfMcytmqW6jmxvwieYyzXCCPu",
       "name": "SOL / USDC",
       "dex": "humidifi",
-      "pickedBy": "Rank 7 of the network's pools by h24_volume_usd_desc with at least 100000 USD of liquidity."
-    },
-    {
-      "address": "3ucNos4NbumPLZNWztqGHNFFgkHeRMBQAVemeeomsUxv",
-      "name": "SOL / USDC",
-      "dex": "raydium-clmm",
-      "pickedBy": "Rank 8 of the network's pools by h24_volume_usd_desc with at least 100000 USD of liquidity."
-    },
-    {
-      "address": "HxA6SKW5qA4o12fjVgTpXdq2YnZ5Zv1s7SB4FFomsyLM",
-      "name": "cbBTC / USDC",
-      "dex": "orca",
-      "pickedBy": "Rank 9 of the network's pools by h24_volume_usd_desc with at least 100000 USD of liquidity."
-    },
-    {
-      "address": "5ZrNpAXSR2NoqKga4FcSmTw3SiJosoXzkbbNMKm3gpe3",
-      "name": "BackPay / SOL",
-      "dex": "pumpswap",
-      "pickedBy": "Rank 10 of the network's pools by h24_volume_usd_desc with at least 100000 USD of liquidity."
+      "pickedBy": "Rank 4 of the network's pools by h24_volume_usd_desc with at least 100000 USD of liquidity and both tokens listed on Coingecko."
     }
   ],
-  "swapTxHashes": [],
+  "swapTxHashes": [
+    "2JuPHdk6XsEdrf5ngQQNrFsZnfbysN34zKwvFxMypAcHKcTqxsPzZnDZ9JXsmpD7soHhJKevB3KUq5N5i2fGbZbK",
+    "Bj9nPFhc31T6TFULuw36gC6uxrdngUJoTNGakmya7L52YJaJQvNa5Bx5v9s7qCZcWYvLDtzD6K8gDQ4E5reeQoh",
+    "3HSjFQAPDuMVi5AzVBt9vteccVbim7dnhuDZ5dViA6GD2vekpwTuEbPjL2KxzGuxyiywdtgyDfE4QZfKBRxuVxUu",
+    "3CnWrdExy8yLJ6Qg8jxeyJvgwwzqtirTcY8UzN7RWNHYnpZXJEQXAhc3rNT372Pk5GKePpBYEyECLg24PnSCcMKU",
+    "3TMshEtvfUGue9HRN21p2hKoAayMNtPMqD5DNt6rtaLLnvRoKnRLHtfuq9A3jc388wCDMyK3ZG8WP25jY3pFs52n",
+    "59RxxE3cYRZhcxfadRREJjFLfNHRYNGjYruWH9AFnKeagMWYA1TzxfCEmb8V2PX1kdaF5g8iRDBcKuEaqTzowibV",
+    "4fbpuBqrF7rUCazmzsS6RH8wnJnjhmpG8fe5q6pkvmRtLb8bt8rECFLogpZgqfYYEn6GUTgjz9VJqrrmYAokvRYe",
+    "4JTE1YU4wjok4zwZsEWiWPHVKfcNt6qeL9oXoerxmL9C7zwz2vnJgpDxzNi7kGwNDRBsRDKFyhB5omq9HE7zrt8J",
+    "4fyhJS5X4JjJiLq3PS6Y4PQJgGgseKdxBKsk8mpLLviJ24pVedhZgfEvXC5gaoaY37f1ycZjL4oqMnGmUJ5TiZnL",
+    "5gKWqrMTRbYsVTtp9PFn2ck5s9C9yPopzevqAbp67TsSY8YKnENxi9BWn65gqREcPbV7DxjRS9kFfJHBid2HUA7N",
+    "guPGiszTEudL532F7ELPPdaJFAtpqkuEuxvGyPgJwwT9M4P3WQDAdQ9R7idyurdqE3WSCbqYyVdFQsGcRN66Azb",
+    "5Bw1PUic9zkALA4imYGiREgBPiKLA45HcbYJM5vRfa1CHopXfjmwwXB1ounVgWvpg9e6sdjmrdfNzRpuobQNQobT",
+    "3spbYtG81phsqKKPxQuKhhPqZKAKJMMV522oXcCHGp7xjcsKMGpg1w74tZdAkcjafVgZbnzmuXJs64MSVfFrYnRS",
+    "2u1rRBLXZ1rwqaURMRGMJbS4tdF8BAxYgvj6a2148JJjb27N2A5nsA9ccgeFEDCHnZ1pUHFNNzmAVSMZekhmXZHs"
+  ],
   "news": {
     "window": {
-      "from": "2026-11-09T10:35:00.000Z",
-      "to": "2026-12-08T10:35:00.000Z"
+      "from": "2026-11-09T13:06:00.000Z",
+      "to": "2026-12-08T13:06:00.000Z"
     },
     "coins": [
       {
         "symbol": "JUP",
-        "coveredFrom": "2026-11-09T10:35:00.000Z",
+        "coveredFrom": "2026-11-09T13:06:00.000Z",
         "truncated": false
       },
       {
         "symbol": "SOL",
-        "coveredFrom": "2026-11-24T20:14:23.000Z",
+        "coveredFrom": "2026-11-24T22:25:17.496Z",
         "truncated": true
       },
       {
         "symbol": "USDT",
-        "coveredFrom": "2026-11-17T06:21:46.225Z",
+        "coveredFrom": "2026-11-17T09:00:35.000Z",
         "truncated": true
       },
       {
-        "symbol": "CBBTC",
-        "coveredFrom": "2026-11-09T10:35:00.000Z",
+        "symbol": "CLAUDIA",
+        "coveredFrom": "2026-11-09T13:06:00.000Z",
         "truncated": false
+      }
+    ]
+  },
+  "gauge": {
+    "window": {
+      "from": "2026-11-08T12:28:07.240Z",
+      "to": "2026-12-07T12:28:07.240Z"
+    },
+    "pickedBy": "15 minutes after the ingest of the newest non-late news of JUP, the first demo token whose gauge is ready.",
+    "tokens": [
+      {
+        "address": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
+        "symbol": "JUP",
+        "status": "news_unavailable"
       }
     ]
   }

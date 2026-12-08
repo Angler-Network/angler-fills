@@ -1,0 +1,50 @@
+{
+  "request": {
+    "path": "/onchain/networks/solana/pools/2a22SAbsT9Scvzzb5fJ2DG8eQEaKtmknbrvJiaK8GzWr/ohlcv/day",
+    "query": {
+      "aggregate": 1,
+      "currency": "usd",
+      "token": "quote"
+    }
+  },
+  "body": {
+    "data": {
+      "id": "8d5082c0-e5a3-4b31-b6f3-c8917df490cb",
+      "type": "ohlcv_request_response",
+      "attributes": {
+        "ohlcv_list": [
+          [
+            1796688000,
+            1.003891761875423,
+            1.0071135586341773,
+            0.9879215303238278,
+            0.9964745209110356,
+            5303.44816418137
+          ],
+          [
+            1796601600,
+            0.9971542140909817,
+            1.005036584048655,
+            0.9940916467559219,
+            1.003891761875423,
+            2868.1675335206833
+          ]
+        ]
+      }
+    },
+    "meta": {
+      "base": {
+        "name": "USDT",
+        "symbol": "USDT",
+        "coingecko_coin_id": "tether",
+        "address": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB"
+      },
+      "quote": {
+        "name": "YUTAKA COIN",
+        "symbol": "YTK",
+        "coingecko_coin_id": null,
+        "address": "5W1Jrr6YqLJfWyGaQ5V4jpSR1ZsVLVEotPBkkKMnehTv"
+      }
+    }
+  }
+}

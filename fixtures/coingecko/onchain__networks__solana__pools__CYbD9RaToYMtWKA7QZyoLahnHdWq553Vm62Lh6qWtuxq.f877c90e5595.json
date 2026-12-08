@@ -1,0 +1,144 @@
+{
+  "request": {
+    "path": "/onchain/networks/solana/pools/CYbD9RaToYMtWKA7QZyoLahnHdWq553Vm62Lh6qWtuxq",
+    "query": {
+      "include": "base_token,quote_token,dex"
+    }
+  },
+  "body": {
+    "data": {
+      "id": "solana_CYbD9RaToYMtWKA7QZyoLahnHdWq553Vm62Lh6qWtuxq",
+      "type": "pool",
+      "attributes": {
+        "base_token_price_usd": "59.915479940911716569298028637",
+        "base_token_price_native_currency": "1.0",
+        "quote_token_price_usd": "1.00093165792515130315423215268979852310744521",
+        "quote_token_price_native_currency": "0.0167076212909958",
+        "base_token_price_quote_token": "59.852924757",
+        "quote_token_price_base_token": "0.01670762129",
+        "address": "CYbD9RaToYMtWKA7QZyoLahnHdWq553Vm62Lh6qWtuxq",
+        "name": "SOL / USDC",
+        "pool_name": "SOL / USDC",
+        "pool_fee_percentage": null,
+        "pool_created_at": "2026-05-01T00:00:00Z",
+        "fdv_usd": "828176779.594616",
+        "market_cap_usd": "830392647.879201",
+        "price_change_percentage": {
+          "m5": "-0.008",
+          "m15": "-0.231",
+          "m30": "-0.628",
+          "h1": "-0.558",
+          "h6": "0.412",
+          "h24": "-2.591"
+        },
+        "transactions": {
+          "m5": {
+            "buys": 14,
+            "sells": 20,
+            "buyers": 9,
+            "sellers": 15,
+            "unique_traders": 21
+          },
+          "m15": {
+            "buys": 176,
+            "sells": 140,
+            "buyers": 77,
+            "sellers": 72,
+            "unique_traders": 124
+          },
+          "m30": {
+            "buys": 312,
+            "sells": 304,
+            "buyers": 118,
+            "sellers": 127,
+            "unique_traders": 212
+          },
+          "h1": {
+            "buys": 640,
+            "sells": 646,
+            "buyers": 191,
+            "sellers": 225,
+            "unique_traders": 359
+          },
+          "h6": {
+            "buys": 3958,
+            "sells": 3558,
+            "buyers": 812,
+            "sellers": 1006,
+            "unique_traders": 1669
+          },
+          "h24": {
+            "buys": 25594,
+            "sells": 22683,
+            "buyers": 4651,
+            "sellers": 5182,
+            "unique_traders": 8970
+          }
+        },
+        "volume_usd": {
+          "m5": "497.5752720263",
+          "m15": "6099.4749094591",
+          "m30": "11111.2631980254",
+          "h1": "24719.773174386",
+          "h6": "144352.827740116",
+          "h24": "983054.230217546"
+        },
+        "reserve_in_usd": "239074.4167",
+        "locked_liquidity_percentage": null
+      },
+      "relationships": {
+        "base_token": {
+          "data": {
+            "id": "solana_So11111111111111111111111111111111111111112",
+            "type": "token"
+          }
+        },
+        "quote_token": {
+          "data": {
+            "id": "solana_EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "type": "token"
+          }
+        },
+        "dex": {
+          "data": {
+            "id": "raydium-clmm",
+            "type": "dex"
+          }
+        }
+      }
+    },
+    "included": [
+      {
+        "id": "solana_So11111111111111111111111111111111111111112",
+        "type": "token",
+        "attributes": {
+          "address": "So11111111111111111111111111111111111111112",
+          "name": "Wrapped SOL",
+          "symbol": "SOL",
+          "decimals": 9,
+          "image_url": "https://coin-images.coingecko.com/coins/images/21629/large/solana.jpg?1696520989",
+          "coingecko_coin_id": "wrapped-solana"
+        }
+      },
+      {
+        "id": "solana_EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "type": "token",
+        "attributes": {
+          "address": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+          "name": "USD Coin",
+          "symbol": "USDC",
+          "decimals": 6,
+          "image_url": "https://coin-images.coingecko.com/coins/images/6319/large/USDC.png?1769615602",
+          "coingecko_coin_id": "usd-coin"
+        }
+      },
+      {
+        "id": "raydium-clmm",
+        "type": "dex",
+        "attributes": {
+          "name": "Raydium (CLMM)"
+        }
+      }
+    ]
+  }
+}

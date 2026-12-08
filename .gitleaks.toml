@@ -18,9 +18,9 @@ regexTarget = "match"
 regexes = ['''^ammKey"''']
 
 [[allowlists]]
-description = "Recorded Coingecko responses hold public Solana addresses and signatures (base58) under address and hash keys. A secret under any other key is still a finding."
+description = "Recorded Coingecko responses hold public Solana addresses and signatures (base58) under address and hash keys, and the OHLCV request's `token` query (a mint address). Pretty-printed fixtures put a space after the colon. A secret under any other key is still a finding."
 condition = "AND"
 targetRules = ["generic-api-key"]
 paths = ['''^fixtures/coingecko/[^/]+\.json$''']
 regexTarget = "match"
-regexes = ['''^(?:[a-z]+_)*(?:address|tx_hash)":"[1-9A-HJ-NP-Za-km-z]{32,88}"$''']
+regexes = ['''^(?:address|token_address|pool_address|from_token_address|to_token_address|tx_from_address)":\s*"[1-9A-HJ-NP-Za-km-z]{32,44}"$''', '''^tx_hash":\s*"[1-9A-HJ-NP-Za-km-z]{64,88}"$''', '''^token":\s*"[1-9A-HJ-NP-Za-km-z]{32,44}"$''']
