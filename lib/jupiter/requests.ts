@@ -22,6 +22,9 @@ export const quoteRequestSchema = z
 
 export type QuoteRequest = z.infer<typeof quoteRequestSchema>;
 
+// Jupiter's rounding of the minimum received differs by a base unit or so; one basis point covers it and still rejects a tampered value.
+const ROUNDING_TOLERANCE_BPS = 1;
+
 /**
  * The quote arrives from the browser, so it is not trusted: it must be one our own quote route could have
  * produced. Jupiter builds the swap from `otherAmountThreshold`, so a threshold of 0 would sign away the whole output.
@@ -36,7 +39,7 @@ const signableQuoteSchema = quoteSchema
     (quote) =>
       BigInt(quote.otherAmountThreshold) <= BigInt(quote.outAmount) &&
       BigInt(quote.otherAmountThreshold) >=
-        (BigInt(quote.outAmount) * BigInt(BPS_SCALE - quote.slippageBps)) / BigInt(BPS_SCALE),
+        (BigInt(quote.outAmount) * BigInt(BPS_SCALE - quote.slippageBps - ROUNDING_TOLERANCE_BPS)) / BigInt(BPS_SCALE),
     "minimum received does not match the output and the slippage",
   );
 
