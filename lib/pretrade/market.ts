@@ -4,7 +4,10 @@ import { collectReadTime } from "@/lib/coingecko/read-time";
 import { getTokenPrices } from "@/lib/coingecko/token-price";
 import { tokenPools } from "@/lib/coingecko/token-pools";
 import { type AppConfig, getConfig } from "@/lib/config";
+import { MS_PER_SECOND } from "@/lib/time";
 import { defaultPool } from "@/lib/spot/pools";
+import { readScaledPricing } from "@/lib/spot/scaled-pricing";
+import { priceForCost } from "./scaled-price";
 import type { MainPool, TradePrices } from "./api";
 
 const PRICES_SOURCE = {
@@ -20,13 +23,21 @@ export async function readTradePrices(
   config: AppConfig = getConfig(),
   now: Date = new Date(),
 ): Promise<TradePrices> {
-  const { value: prices, upstreamReadAt } = await collectReadTime(() =>
-    getTokenPrices([inputMint, outputMint, config.solMint], config),
-  );
+  const [{ value: prices, upstreamReadAt }, inputPricing, outputPricing] = await Promise.all([
+    collectReadTime(() => getTokenPrices([inputMint, outputMint, config.solMint], config)),
+    readScaledPricing(inputMint, config),
+    readScaledPricing(outputMint, config),
+  ]);
+  const seconds = Math.floor(now.getTime() / MS_PER_SECOND);
+  const { unitTolerancePercent } = config.scaledUi;
+  const input = priceForCost(inputMint, prices[inputMint] ?? null, inputPricing, unitTolerancePercent, seconds);
+  const output = priceForCost(outputMint, prices[outputMint] ?? null, outputPricing, unitTolerancePercent, seconds);
   return {
     provenance: await coingeckoProvenance(config, PRICES_SOURCE, now, upstreamReadAt),
-    inputPriceUsd: prices[inputMint] ?? null,
-    outputPriceUsd: prices[outputMint] ?? null,
+    inputPriceUsd: input.priceUsd,
+    outputPriceUsd: output.priceUsd,
+    ...(input.scaledUi && { inputScaledUi: input.scaledUi }),
+    ...(output.scaledUi && { outputScaledUi: output.scaledUi }),
     solPriceUsd: prices[config.solMint] ?? null,
     networkFeeEstimateLamports: config.networkFeeEstimateLamports,
   };

@@ -3,6 +3,7 @@ import path from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { JUP, JUP_POOL } from "./support/addresses";
 import { COINGECKO_BASE_PATH, HOSTS, useDemoEnv, useLiveEnv } from "./support/env";
+import { plainMintRpc } from "./support/fake-rpc";
 import { coingeckoFromFixtures, installUpstreams } from "./support/fake-upstream";
 import { answerOf, getRequest, loadRoute, type RouteName } from "./support/routes";
 
@@ -37,7 +38,10 @@ describe("where the figures of the spot routes come from", () => {
     useLiveEnv();
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(NOW);
-    installUpstreams({ [HOSTS.coingecko]: coingeckoFromFixtures(COINGECKO_BASE_PATH) });
+    installUpstreams({
+      [HOSTS.coingecko]: coingeckoFromFixtures(COINGECKO_BASE_PATH),
+      [HOSTS.solanaRpc]: plainMintRpc,
+    });
     const live = await read();
     vi.useRealTimers();
     expect(live).toMatchObject({ mode: "live", readAt: NOW.toISOString(), cacheSeconds: 60 });
@@ -55,6 +59,7 @@ describe("where the figures of the spot routes come from", () => {
       const fromFixtures = coingeckoFromFixtures(COINGECKO_BASE_PATH);
       // The Next fetch cache keeps the headers of the answer: a cached one still carries the `Date` it was sent with.
       installUpstreams({
+        [HOSTS.solanaRpc]: plainMintRpc,
         [HOSTS.coingecko]: async (call) => {
           const answer = await fromFixtures(call);
           return new Response(answer.body, {

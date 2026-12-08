@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { JUP, recordedAt } from "./support/addresses";
 import { COINGECKO_BASE_PATH, FAKE_ANGLER_KEY, FAKE_COINGECKO_KEY, HOSTS, useLiveEnv } from "./support/env";
+import { plainMintRpc } from "./support/fake-rpc";
 import { coingeckoFromFixtures, installUpstreams, jsonResponse, type UpstreamHandler } from "./support/fake-upstream";
 import { answerOf, getRequest, loadRoute } from "./support/routes";
 
@@ -20,7 +21,7 @@ function echoingKey(inner: UpstreamHandler, field: string, key: string): Upstrea
 describe("a key an upstream echoes back", () => {
   it("never reaches the browser from Coingecko", async () => {
     const echoed = echoingKey(coingeckoFromFixtures(COINGECKO_BASE_PATH), "name", FAKE_COINGECKO_KEY);
-    installUpstreams({ [HOSTS.coingecko]: echoed });
+    installUpstreams({ [HOSTS.coingecko]: echoed, [HOSTS.solanaRpc]: plainMintRpc });
     const answer = await answerOf(
       await (await loadRoute("spot/pools")).GET(getRequest("/api/spot/pools", { token: JUP })),
     );
@@ -48,6 +49,7 @@ describe("a key an upstream echoes back", () => {
     installUpstreams({
       [HOSTS.coingecko]: coingeckoFromFixtures(COINGECKO_BASE_PATH),
       [HOSTS.angler]: echoingKey(news, "title", FAKE_ANGLER_KEY),
+      [HOSTS.solanaRpc]: plainMintRpc,
     });
     const rule = { token: JUP, minImportance: "70", sizeUsd: "1000", holdingMinutes: "60", maxCostBps: "50" };
     const answer = await answerOf(

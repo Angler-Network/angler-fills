@@ -2,6 +2,7 @@ import { fractionToPercent } from "@/lib/base-units";
 import { formatBps, formatUsd, parseDecimal, USD_PLACES } from "@/lib/money";
 import type { PreTrade } from "@/hooks/use-pre-trade";
 import { gapToken, priceGap } from "@/lib/pretrade/price-gap";
+import { tradePriceUnitText } from "@/lib/solana/scaled-unit";
 import type { SwapToken } from "@/lib/solana/tokens";
 import { Row } from "./row";
 import { SourceNote } from "./source-note";
@@ -25,12 +26,25 @@ export function ExpectedCostSection({ prices, cost, sellToken, buyToken, quoteAs
     return <p className="text-label text-app-muted">The cost in USD is unavailable. {prices.message}</p>;
   }
   if (cost === null) return null;
+  const unitNotes = [
+    prices.data.inputScaledUi && tradePriceUnitText(prices.data.inputScaledUi, sellToken.symbol),
+    prices.data.outputScaledUi && tradePriceUnitText(prices.data.outputScaledUi, buyToken.symbol),
+  ].filter((note): note is string => Boolean(note));
   if (cost.status === "no_price") {
     const symbols = cost.missing.map((side) => (side === "input" ? sellToken.symbol : buyToken.symbol));
     return (
-      <p className="text-label text-app-muted">
-        The cost in USD is unavailable: Coingecko has no price for {symbols.join(" and ")}.
-      </p>
+      <div className="flex flex-col gap-1">
+        <p className="text-label text-app-muted">
+          {unitNotes.length > 0
+            ? "The cost in USD is unavailable."
+            : `The cost in USD is unavailable: Coingecko has no price for ${symbols.join(" and ")}.`}
+        </p>
+        {unitNotes.map((note) => (
+          <p key={note} className="text-label text-app-muted">
+            {note}
+          </p>
+        ))}
+      </div>
     );
   }
   const { expected, worstCase, networkFee, jupiter } = cost;
@@ -66,6 +80,11 @@ export function ExpectedCostSection({ prices, cost, sellToken, buyToken, quoteAs
           ? `${usd(routeFees.usd)} + ${routeFees.unpricedLegs} not priced`
           : usd(routeFees.usd)}
       </Row>
+      {unitNotes.map((note) => (
+        <p key={note} className="text-label text-app-muted">
+          {note}
+        </p>
+      ))}
       <SourceNote read={prices.data.provenance}>
         amounts from the Jupiter quote; token and SOL prices from Coingecko. The network fee is the base fee of
         {` ${networkFee.lamports} lamports only: a priority fee is not included. `}

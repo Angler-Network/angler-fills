@@ -5,6 +5,8 @@ import { coingeckoProvenance } from "@/lib/coingecko/provenance";
 import { tokenPoolsRequest } from "@/lib/coingecko/token-pools";
 import { readRecordedManifest } from "@/lib/coingecko/manifest";
 import { type AppConfig, getConfig } from "@/lib/config";
+import { readScaledPricing } from "@/lib/spot/scaled-pricing";
+import { MS_PER_SECOND } from "@/lib/time";
 import type { BacktestResponse } from "@/lib/headline/api";
 import { runBacktest } from "@/lib/headline/backtest";
 import { highestImportance, suggestMinImportance } from "@/lib/headline/suggest";
@@ -14,6 +16,7 @@ import { toNewsInput } from "./news-input";
 import { articlesById, splitByCandleSpan } from "./news-span";
 import { readHeadlineMarket } from "./read-market";
 import { readHeadlineNews } from "./read-news";
+import { backtestCandles } from "./scaled-candles";
 import { timedGet } from "./timed-get";
 import { headlineWindow } from "./window";
 
@@ -44,6 +47,8 @@ export async function buildBacktest(
 ): Promise<BacktestResponse> {
   const asOf = await readTime(config, now);
   const window = headlineWindow(asOf);
+  // The mint read does not wait for the Coingecko reads; it never rejects.
+  const pricingRead = readScaledPricing(rule.token, config);
   const read = timedGet(
     (request, schema) => coingeckoGet(request, schema, config),
     tokenPoolsRequest(config.coingecko.network, { tokenAddress: rule.token }).path,
@@ -60,12 +65,20 @@ export async function buildBacktest(
   }
   const news = await readHeadlineNews(token, coin, window, config);
   const { inside, before } = splitByCandleSpan(news.items, candles.coveredFrom);
+  const scaled = backtestCandles(
+    pool,
+    token.address,
+    candles.candles,
+    await pricingRead,
+    config,
+    Math.floor(asOf.getTime() / MS_PER_SECOND),
+  );
 
   const engineInput: BacktestInput = {
     rule,
     news: inside.map(toNewsInput),
     pool: { address: pool.address, liquidityUsd: pool.reserveInUsd },
-    candles: candles.candles,
+    candles: scaled.candles,
     cost: { networkFeeLamports: config.networkFeeEstimateLamports, solPriceUsd: sol?.priceUsd ?? null },
     maxGapMinutes: config.marketPriceMaxGapMinutes,
   };
@@ -84,7 +97,13 @@ export async function buildBacktest(
     poolProvenance: await coingeckoProvenance(config, POOL_SOURCE, asOf, readTimes.pools),
     newsProvenance: anglerProvenance(config, asOf),
     token: { address: token.address, symbol: token.symbol, coinName: coin?.name ?? null },
-    pool: { address: pool.address, name: pool.name, dex: pool.dex?.name ?? null, notice: poolNotice ?? null },
+    pool: {
+      address: pool.address,
+      name: pool.name,
+      dex: pool.dex?.name ?? null,
+      notice: poolNotice ?? null,
+      ...(scaled.scaledUi && { scaledUi: scaled.scaledUi }),
+    },
     news: {
       from: window.from.toISOString(),
       to: window.to.toISOString(),

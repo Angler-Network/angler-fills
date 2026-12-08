@@ -5,7 +5,10 @@ import { getPoolOhlcv, type PoolOhlcvArgs } from "@/lib/coingecko/pool-ohlcv";
 import { searchPools } from "@/lib/coingecko/search-pools";
 import { tokenPools } from "@/lib/coingecko/token-pools";
 import { type AppConfig, getConfig } from "@/lib/config";
+import { MS_PER_SECOND } from "@/lib/time";
 import type { CandlesAnswer, PoolsAnswer } from "./api";
+import { withScaledUnits } from "./scaled-pools";
+import { readScaledPricing } from "./scaled-pricing";
 
 const POOLS_SOURCE = { source: "CG token pools", endpoint: "/onchain/networks/{network}/tokens/{token}/pools" };
 const SEARCH_SOURCE = { source: "CG pool search", endpoint: "/onchain/search/pools" };
@@ -19,11 +22,20 @@ export async function readTokenPools(
   config: AppConfig = getConfig(),
   now: Date = new Date(),
 ): Promise<PoolsAnswer> {
-  const { value: pools, upstreamReadAt } = await collectReadTime(() => tokenPools({ tokenAddress }, config));
+  const [{ value: pools, upstreamReadAt }, pricing] = await Promise.all([
+    collectReadTime(() => tokenPools({ tokenAddress }, config)),
+    readScaledPricing(tokenAddress, config),
+  ]);
   return {
     provenance: await coingeckoProvenance(config, POOLS_SOURCE, now, upstreamReadAt),
     thinPoolLiquidityUsd: config.report.minPoolLiquidityUsd,
-    pools,
+    pools: withScaledUnits(
+      pools,
+      tokenAddress,
+      pricing,
+      config.scaledUi.unitTolerancePercent,
+      Math.floor(now.getTime() / MS_PER_SECOND),
+    ),
   };
 }
 

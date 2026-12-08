@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { solanaAddress } from "@/lib/address-list";
 import { provenanceSchema } from "@/lib/provenance";
+import { priceScaledUiSchema } from "@/lib/solana/scaled-unit";
 
 // Query and answer of our own /api/pretrade routes. The server builds the answer, the browser parses it with the same schema.
 
@@ -12,8 +13,12 @@ export const poolQuerySchema = z.object({ token: solanaAddress });
 /** Coingecko USD prices of the trade's tokens and of SOL. A token Coingecko does not know is null. */
 export const tradePricesSchema = z.object({
   provenance: provenanceSchema,
+  /** USD per raw token, the unit of the quote's amounts. Null when Coingecko has none, or its unit cannot be decided. */
   inputPriceUsd: decimal.nullable(),
   outputPriceUsd: decimal.nullable(),
+  /** Set for a scaled UI amount token: what was decided about the unit of its price. */
+  inputScaledUi: priceScaledUiSchema.optional(),
+  outputScaledUi: priceScaledUiSchema.optional(),
   solPriceUsd: decimal.nullable(),
   /** From configuration. It travels with the SOL price because the fee in USD needs both. */
   networkFeeEstimateLamports: z.number().int().nonnegative(),
