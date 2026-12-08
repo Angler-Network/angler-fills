@@ -1,26 +1,23 @@
+import Decimal from "decimal.js";
 import { networkPoolsRequest, networkPoolsSchema } from "@/lib/coingecko/network-pools";
 import type { Pool } from "@/lib/coingecko/pool";
 import { poolTradesRequest, poolTradesSchema } from "@/lib/coingecko/pool-trades";
-import { type WalletTrade, walletTradesRequest, walletTradesSchema } from "@/lib/coingecko/wallet-trades";
+import { reportWalletTradesRequest, walletWindow, type WalletWindow } from "@/lib/coingecko/report-requests";
+import { type WalletTrade, walletTradesSchema } from "@/lib/coingecko/wallet-trades";
 import type { CoingeckoRequest } from "@/lib/coingecko/request";
 import type { AppConfig } from "@/lib/config";
 import {
   MIN_POOL_LIQUIDITY_USD,
   POOL_TRADES_MIN_VOLUME_USD,
   POOL_TRADES_PER_PAGE,
+  POOL_RANK_SORT,
   POOL_TRADES_PERIOD,
   TOP_POOL_COUNT,
   WALLET_MAX_PAGES,
-  WALLET_TRADES_PER_PAGE,
-  WALLET_WINDOW_DAYS,
 } from "./criteria";
 import type { Recorder } from "./recorder";
 import { isDemoWallet, rankCandidates, summarizeWallet, type WalletSummary } from "./wallet";
 
-const MS_PER_DAY = 86_400_000;
-const ISO_MINUTE_LENGTH = "YYYY-MM-DDTHH:MM".length;
-
-export type WalletWindow = { from: string; to: string };
 export type PickedWallet = {
   address: string;
   window: WalletWindow;
@@ -31,19 +28,14 @@ export type PickedWallet = {
 
 /** Most traded pools of the network that are deep enough to have usable candles. */
 export async function pickPools(recorder: Recorder, config: AppConfig): Promise<Pool[]> {
-  const request = networkPoolsRequest(config.coingecko.network, { sort: "h24_volume_usd_desc" });
+  const request = networkPoolsRequest(config.coingecko.network, { sort: POOL_RANK_SORT });
   const pools = await recorder.record(request, networkPoolsSchema);
   const deep = pools.filter(
-    (pool) => pool.reserveInUsd !== null && Number(pool.reserveInUsd) >= MIN_POOL_LIQUIDITY_USD,
+    (pool) => pool.reserveInUsd !== null && new Decimal(pool.reserveInUsd).gte(MIN_POOL_LIQUIDITY_USD),
   );
   if (deep.length === 0)
     throw new Error(`No ${config.coingecko.network} pool has ${MIN_POOL_LIQUIDITY_USD} USD of liquidity.`);
   return deep.slice(0, TOP_POOL_COUNT);
-}
-
-function walletWindow(now: Date): WalletWindow {
-  const format = (date: Date) => date.toISOString().slice(0, ISO_MINUTE_LENGTH);
-  return { from: format(new Date(now.getTime() - WALLET_WINDOW_DAYS * MS_PER_DAY)), to: format(now) };
 }
 
 async function readWalletPages(
@@ -57,13 +49,7 @@ async function readWalletPages(
   const pages: { request: CoingeckoRequest; body: unknown }[] = [];
   let cursor: string | undefined;
   for (let page = 0; page < WALLET_MAX_PAGES; page += 1) {
-    const request = walletTradesRequest(config.coingecko.network, {
-      address,
-      ...window,
-      includeAnomalous: includeAnomalous || undefined,
-      cursor,
-      perPage: WALLET_TRADES_PER_PAGE,
-    });
+    const request = reportWalletTradesRequest(config.coingecko.network, { address, window, includeAnomalous, cursor });
     const { data, body } = await recorder.fetch(request, walletTradesSchema);
     trades.push(...data.trades);
     pages.push({ request, body });

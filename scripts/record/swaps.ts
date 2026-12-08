@@ -1,8 +1,6 @@
-import { ohlcvSchema, minuteWindowAround } from "@/lib/coingecko/ohlcv";
-import { poolRequest } from "@/lib/coingecko/pool-details";
-import { poolOhlcvRequest } from "@/lib/coingecko/pool-ohlcv";
-import { tokenOhlcvRequest } from "@/lib/coingecko/token-ohlcv";
+import { ohlcvSchema } from "@/lib/coingecko/ohlcv";
 import { poolSchema } from "@/lib/coingecko/pool";
+import { swapMarketRequests } from "@/lib/coingecko/report-requests";
 import type { WalletTrade } from "@/lib/coingecko/wallet-trades";
 import type { AppConfig } from "@/lib/config";
 import type { Recorder } from "./recorder";
@@ -18,23 +16,13 @@ export async function recordSwapData(
   trades: WalletTrade[],
   fixturesDir: string,
 ): Promise<string[]> {
-  const network = config.coingecko.network;
-  const poolAddresses = [...new Set(trades.map((trade) => trade.poolAddress))];
-  for (const poolAddress of poolAddresses) await recorder.record(poolRequest(network, poolAddress), poolSchema);
-
+  const options = { gapMinutes: config.marketPriceMaxGapMinutes, solMint: config.solMint };
   for (const trade of trades) {
-    const window = minuteWindowAround(trade.timestamp, config.marketPriceMaxGapMinutes);
-    for (const token of ["base", "quote"]) {
-      const request = poolOhlcvRequest(network, {
-        poolAddress: trade.poolAddress,
-        timeframe: "minute",
-        token,
-        ...window,
-      });
-      await recorder.record(request, ohlcvSchema);
+    const requests = swapMarketRequests(config.coingecko.network, trade, options);
+    await recorder.record(requests.pool, poolSchema);
+    for (const candles of [requests.baseCandles, requests.quoteCandles, requests.solCandles]) {
+      await recorder.record(candles, ohlcvSchema);
     }
-    const sol = tokenOhlcvRequest(network, { tokenAddress: config.solMint, timeframe: "minute", ...window });
-    await recorder.record(sol, ohlcvSchema);
   }
 
   const txHashes = [...new Set(trades.map((trade) => trade.txHash))];

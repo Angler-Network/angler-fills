@@ -1,6 +1,8 @@
 // How the recorder picks its data. These are selection rules applied to live Coingecko data, not data lists.
 
 export const TOP_POOL_COUNT = 10;
+/** Order of the network pools the recorder ranks. */
+export const POOL_RANK_SORT = "h24_volume_usd_desc";
 /** Pools below this liquidity are skipped: their candles are too sparse for a demo. */
 export const MIN_POOL_LIQUIDITY_USD = 100_000;
 export const POOL_TRADES_PERIOD = "7d";
@@ -9,9 +11,6 @@ export const POOL_TRADES_PER_PAGE = 300;
 export const POOL_TRADES_MIN_VOLUME_USD = 50;
 
 export const MAX_WALLET_CANDIDATES = 30;
-/** The wallet endpoint allows 30 days at most. One day less avoids a boundary error. */
-export const WALLET_WINDOW_DAYS = 29;
-export const WALLET_TRADES_PER_PAGE = 100;
 /** A wallet with more trades than this many pages is a bot, not a demo user. */
 export const WALLET_MAX_PAGES = 3;
 export const MIN_SWAPS = 5;
@@ -21,6 +20,7 @@ export const MIN_DEXES = 2;
 
 export const SPOT_TOKEN_COUNT = 5;
 export const SPOT_POOLS_PER_TOKEN = 3;
+export const SPOT_CANDLE_TIMEFRAMES = ["hour", "day"] as const;
 
 export const REQUEST_INTERVAL_MS = 150;
 export const RATE_LIMIT_RETRIES = 3;

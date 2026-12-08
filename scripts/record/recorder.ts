@@ -4,12 +4,11 @@ import { CoingeckoError } from "@/lib/coingecko/errors";
 import { writeFixture } from "@/lib/coingecko/fixtures";
 import { type CoingeckoRequest, requestKey } from "@/lib/coingecko/request";
 import type { AppConfig } from "@/lib/config";
-import { RATE_LIMIT_RETRIES, RATE_LIMIT_WAIT_MS, REQUEST_INTERVAL_MS } from "./criteria";
+import { REQUEST_INTERVAL_MS } from "./criteria";
+import { retryOnRateLimit, sleep } from "./retry";
 
-const HTTP_TOO_MANY_REQUESTS = 429;
-
-function sleep(ms: number): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, ms));
+function isRateLimited(error: unknown): boolean {
+  return error instanceof CoingeckoError && error.kind === "rate_limit";
 }
 
 export type Recorder = {
@@ -26,20 +25,14 @@ export function createRecorder(config: AppConfig, fixturesDir: string): Recorder
   let lastCallAt = 0;
   let calls = 0;
 
-  async function fetchBody(request: CoingeckoRequest): Promise<unknown> {
-    for (let attempt = 0; ; attempt += 1) {
+  function fetchBody(request: CoingeckoRequest): Promise<unknown> {
+    return retryOnRateLimit(async () => {
       const wait = lastCallAt + REQUEST_INTERVAL_MS - Date.now();
       if (wait > 0) await sleep(wait);
       lastCallAt = Date.now();
       calls += 1;
-      try {
-        return await fetchLive(request, config);
-      } catch (error) {
-        const tooMany = error instanceof CoingeckoError && error.status === HTTP_TOO_MANY_REQUESTS;
-        if (!tooMany || attempt >= RATE_LIMIT_RETRIES) throw error;
-        await sleep(RATE_LIMIT_WAIT_MS * (attempt + 1));
-      }
-    }
+      return fetchLive(request, config);
+    }, isRateLimited);
   }
 
   const recorder: Recorder = {

@@ -1,15 +1,18 @@
-import { writeFile } from "node:fs/promises";
+import { mkdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { MANIFEST_FILE, type FixtureManifest } from "@/lib/coingecko/manifest";
-import { getConfig } from "@/lib/config";
+import { type AppConfig, getConfig } from "@/lib/config";
 import { FIXTURES_DIR } from "@/lib/fixtures-dir";
 import { pickPools, pickWallet, recordAnomalousVariant } from "./record/pick";
+import { poolPickedBy, SPOT_TOKEN_PICKED_BY, walletPickedBy } from "./record/picked-by";
 import { createRecorder } from "./record/recorder";
 import { pickSpotTokens, recordSpotScreen } from "./record/spot";
+import { publishStaged, stagingDir } from "./record/stage";
 import { recordSwapData } from "./record/swaps";
 
 // Run with `pnpm fixtures:record`. Needs COINGECKO_API_KEY (Analyst plan) in the environment of that one command.
-// `--out <dir>` writes somewhere other than fixtures/.
+// `--out <dir>` writes somewhere other than fixtures/. The run records into a staging directory next to the target and
+// replaces the recorded files only when everything succeeded.
 
 function outputDir(): string {
   const flag = process.argv.indexOf("--out");
@@ -23,6 +26,18 @@ async function main(): Promise<void> {
     throw new Error("COINGECKO_API_KEY is empty. Recording needs a live Coingecko key (Analyst plan or above).");
   }
   const fixturesDir = outputDir();
+  const staging = stagingDir(fixturesDir);
+  await rm(staging, { recursive: true, force: true });
+  await mkdir(staging, { recursive: true });
+  try {
+    await record(config, staging);
+    await publishStaged(staging, fixturesDir);
+  } finally {
+    await rm(staging, { recursive: true, force: true });
+  }
+}
+
+async function record(config: AppConfig, fixturesDir: string): Promise<void> {
   const recorder = createRecorder(config, fixturesDir);
   const now = new Date();
 
@@ -48,7 +63,7 @@ async function main(): Promise<void> {
     network: config.coingecko.network,
     wallet: {
       address: wallet.address,
-      pickedBy: `Traded in several of the top pools' 7-day trades; ${wallet.candidatesChecked} candidate wallets checked, first one with 5 to 40 swaps, 2 tokens and 2 dexes in the last 29 days.`,
+      pickedBy: walletPickedBy(wallet.candidatesChecked),
       window: wallet.window,
       swaps: wallet.summary.swaps,
       tokens: wallet.summary.tokens,
@@ -57,13 +72,13 @@ async function main(): Promise<void> {
     tokens: tokens.map((token) => ({
       address: token.address,
       symbol: token.symbol,
-      pickedBy: "Base token of a top pool by volume, used for the spot screen.",
+      pickedBy: SPOT_TOKEN_PICKED_BY,
     })),
     pools: pools.map((pool, index) => ({
       address: pool.address,
       name: pool.name,
       dex: pool.dex?.id ?? null,
-      pickedBy: `Rank ${index + 1} of the network's pools by 24h volume with at least the minimum liquidity.`,
+      pickedBy: poolPickedBy(index + 1),
     })),
     swapTxHashes,
   };

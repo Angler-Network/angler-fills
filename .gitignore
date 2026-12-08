@@ -46,3 +46,6 @@ android/local.properties
 # Next.js
 .next/
 next-env.d.ts
+
+# Fixture recorder staging directory
+/fixtures.recording/

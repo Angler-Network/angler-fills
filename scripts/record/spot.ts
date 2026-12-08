@@ -3,9 +3,9 @@ import type { Pool, PoolToken } from "@/lib/coingecko/pool";
 import { poolOhlcvRequest } from "@/lib/coingecko/pool-ohlcv";
 import { searchPoolsRequest, searchPoolsSchema } from "@/lib/coingecko/search-pools";
 import { tokenPoolsRequest, tokenPoolsSchema } from "@/lib/coingecko/token-pools";
-import { tokenPriceRequest, tokenPriceSchema } from "@/lib/coingecko/token-price";
+import { tokenPriceRequests, tokenPriceSchema } from "@/lib/coingecko/token-price";
 import type { AppConfig } from "@/lib/config";
-import { SPOT_POOLS_PER_TOKEN, SPOT_TOKEN_COUNT } from "./criteria";
+import { SPOT_CANDLE_TIMEFRAMES, SPOT_POOLS_PER_TOKEN, SPOT_TOKEN_COUNT } from "./criteria";
 import type { Recorder } from "./recorder";
 
 /** The base tokens of the top pools, first come first kept. */
@@ -27,11 +27,11 @@ export async function recordSpotScreen(recorder: Recorder, config: AppConfig, to
   for (const token of tokens) {
     const pools = await recorder.record(tokenPoolsRequest(network, { tokenAddress: token.address }), tokenPoolsSchema);
     for (const pool of pools.slice(0, SPOT_POOLS_PER_TOKEN)) {
-      for (const timeframe of ["hour", "day"] as const) {
+      for (const timeframe of SPOT_CANDLE_TIMEFRAMES) {
         await recorder.record(poolOhlcvRequest(network, { poolAddress: pool.address, timeframe }), ohlcvSchema);
       }
     }
   }
   const addresses = [...tokens.map((token) => token.address), config.solMint];
-  await recorder.record(tokenPriceRequest(network, addresses), tokenPriceSchema);
+  for (const request of tokenPriceRequests(network, addresses)) await recorder.record(request, tokenPriceSchema);
 }
