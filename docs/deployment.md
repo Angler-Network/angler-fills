@@ -1,0 +1,120 @@
+# Deployment
+
+This document tells the person who hosts Angler Fills what the app needs. The app is one Next.js server. It has no database and no disk writes.
+
+## Run the image
+
+```
+docker build -t angler-fills .
+docker run --rm -p 3000:3000 angler-fills
+```
+
+- The image uses Node 24 and pnpm from corepack. It runs the Next.js standalone server as the non-root user `app` (uid 1001).
+- The server listens on port **3000** (`PORT`) on all interfaces (`HOSTNAME=0.0.0.0`).
+- The health check calls `GET /api/health`. It calls no upstream service. It returns 200 when the environment is valid and 500 when it is not.
+- The image holds `.env.example` and starts Node with `--env-file=.env.example`. Every key has its default. A variable that you set on the container replaces the default.
+- The image holds `fixtures/` as it was at build time. The `.dockerignore` file keeps `.env` files, `fixtures.recording/` and `node_modules` out of the build.
+- Set `COINGECKO_API_KEY` when you run the container, never at build time. A build argument stays in the image history.
+
+## Environment
+
+"Required" means the app does not start without the value. In the image every required key has its default from `.env.example`, so you set only what you want to change. The check is in `lib/config.ts`.
+
+| Key                            | Secret                    | Required | Default                                               |
+| ------------------------------ | ------------------------- | -------- | ----------------------------------------------------- |
+| `COINGECKO_API_KEY`            | yes                       | no       | empty (demo mode)                                     |
+| `COINGECKO_PRO_BASE_URL`       | no                        | yes      | `https://pro-api.coingecko.com/api/v3`                |
+| `COINGECKO_NETWORK`            | no                        | yes      | `solana`                                              |
+| `DEMO_MODE`                    | no                        | no       | `false`                                               |
+| `DEMO_WALLET_ADDRESS`          | no                        | no       | empty (the wallet in `fixtures/manifest.json`)        |
+| `UPSTREAM_TIMEOUT_MS`          | no                        | yes      | `10000`                                               |
+| `SOLANA_RPC_URL`               | yes, if the URL has a key | yes      | `https://api.mainnet-beta.solana.com`                 |
+| `SOL_MINT`                     | no                        | yes      | `So11111111111111111111111111111111111111112`         |
+| `JUPITER_API_BASE_URL`         | no                        | yes      | `https://api.jup.ag/swap/v1`                          |
+| `JUPITER_API_KEY`              | yes                       | no       | empty (lower Jupiter rate limit)                      |
+| `SWAP_QUOTE_MAX_AGE_SECONDS`   | no                        | yes      | `30`                                                  |
+| `DEFAULT_TOKEN_MINT`           | no                        | yes      | `JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN`         |
+| `THIN_LIQUIDITY_TRADE_SHARE`   | no                        | yes      | `0.01`                                                |
+| `MARKET_PRICE_MAX_GAP_MINUTES` | no                        | yes      | `15` (at most 499)                                    |
+| `COINGECKO_CACHE_SECONDS`      | no                        | yes      | `60`                                                  |
+| `COINGECKO_TIMEOUT_MS`         | no                        | yes      | `10000`                                               |
+| `QUOTE_ASSET_ADDRESSES`        | no                        | yes      | USDC, USDT and wrapped SOL addresses, comma separated |
+| `REPORT_MAX_TRADES`            | no                        | yes      | `200` (at most 2000)                                  |
+| `REPORT_CONCURRENCY`           | no                        | yes      | `5` (at most 20)                                      |
+| `REPORT_CACHE_MAX_WALLETS`     | no                        | yes      | `50` (at most 500)                                    |
+
+Notes:
+
+- Most paid Solana RPC providers put the API key in the URL. If yours does, treat `SOLANA_RPC_URL` as a secret.
+- `DEMO_MODE` accepts `true`, `false` or empty.
+- The app does not read the environment at build time, so one image works for every deployment.
+- Keep `REPORT_CONCURRENCY` under the requests per minute of the Coingecko plan.
+
+## Demo mode
+
+Demo mode needs no key. It is on when `COINGECKO_API_KEY` is empty or `DEMO_MODE=true`. The server then reads `fixtures/` and calls no Coingecko endpoint. The swap button is disabled.
+
+Demo mode works only when `fixtures/` holds recorded data. Until the fixtures are committed to the repository, the report in demo mode answers with `no_demo_data` and the page says that the demo has no recorded wallet. Record them first (next section), commit them, then build the image.
+
+## Record the fixtures
+
+You need a Coingecko key on the Analyst plan or above, because the recorder reads wallet trades.
+
+```
+cp .env.example .env.local
+# put the key in .env.local as COINGECKO_API_KEY=...
+pnpm install
+pnpm fixtures:record
+```
+
+- The recorder picks the demo wallet, the pools and the tokens from live Coingecko data. It writes to `fixtures.recording/` first. It replaces `fixtures/coingecko`, `fixtures/solana` and `fixtures/manifest.json` only when the whole run succeeds.
+- It also calls `SOLANA_RPC_URL` to record the swap transactions.
+- Commit `fixtures/`. Do not commit `fixtures.recording/` (Git and Docker both ignore it).
+- Build the image again after you record. The image holds the fixtures as they were at build time.
+
+## Memory and CPU
+
+Measured on 8 December 2026 with the image in demo mode, no limit on the container, Node 24, Docker 29.7.2:
+
+| Moment                                                                                               | Resident memory (RSS)  |
+| ---------------------------------------------------------------------------------------------------- | ---------------------- |
+| Started and healthy, no request                                                                      | 92 MB                  |
+| After one request to `/`, `/?token=<mint>`, `/report`, `/report/<wallet>` and `/api/report/<wallet>` | 120 MB                 |
+| After 200 more requests, up to 40 at the same time                                                   | 178 MB (peak, `VmHWM`) |
+
+- 195 requests to `/`, `/report` and `/api/report/<wallet>`, sent at the same time, used 2.0 s of CPU in 1.9 s of wall time. One vCPU is enough for a demo. The server was idle (0.02% CPU) between requests.
+- Recommended limit: **512 MB** of memory and **1 vCPU**. The measured peak is a third of that.
+
+Not measured: the report for a wallet with recorded data. The repository holds no `fixtures/manifest.json` yet, so `/api/report/<wallet>` answered with an error in this test. A live report keeps its result in memory for `COINGECKO_CACHE_SECONDS`, for at most `REPORT_CACHE_MAX_WALLETS` wallets. Measure the memory again after the fixtures are in the image, or after the first live report.
+
+## What the public instance must add
+
+The app has no rate limit and no TLS. Add both in front of it.
+
+### Rate limit per IP
+
+Set a per-IP rate limit on these paths:
+
+- `/api/report/*`. One report that is not in the cache reads up to `REPORT_MAX_TRADES` swaps. Each swap can cause a pool read, two candle reads and a `getTransaction` call. That is up to about 800 calls to Coingecko and the Solana RPC with the default settings, on the server key. The cache is per wallet, so a caller who sends a new wallet each time skips it.
+- `/api/swap/*`. Each call goes to Jupiter and the Solana RPC on the server.
+- `/` with `?token=<mint>`. A mint that is not a known sell token makes the server read the mint from the Solana RPC.
+
+Start values (change them after you see real traffic): 10 requests per minute per IP for `/api/report/*`, 30 requests per minute per IP for `/api/swap/*`. Answer with `429`.
+
+Also:
+
+- Use the real client IP. Behind a proxy or CDN, read it from the header that your proxy sets, and trust that header only from the proxy.
+- Watch the Coingecko monthly credits and the RPC quota. A limit per IP does not stop many IPs.
+- Run one instance, or accept that each instance has its own report cache.
+
+### HTTPS
+
+Terminate TLS at the proxy or the platform. Wallet extensions need a secure page (HTTPS) to connect and sign. The app itself serves plain HTTP on port 3000.
+
+## Checklist for the lead
+
+1. Record the fixtures with a key and commit `fixtures/`.
+2. Build the image: `docker build -t angler-fills .`.
+3. Run it with 512 MB and 1 vCPU, port 3000, health check `GET /api/health`.
+4. For the live report: set `COINGECKO_API_KEY` (and `JUPITER_API_KEY`, and a paid `SOLANA_RPC_URL` if you have one) as runtime secrets.
+5. Put a per-IP rate limit and HTTPS in front.

@@ -1,0 +1,28 @@
+# Secrets: never in the build context.
+.env
+.env.*
+!.env.example
+*.pem
+*.p12
+*.jks
+*.keystore
+
+# Fixture recorder staging directory: partial recordings.
+fixtures.recording/
+
+# Dependencies and builds are made inside the image.
+node_modules/
+.next/
+coverage/
+*.tsbuildinfo
+
+.git/
+.github/
+.githooks/
+.orca/
+.claude/
+docs/
+Dockerfile
+.dockerignore
+*.log
+.DS_Store
