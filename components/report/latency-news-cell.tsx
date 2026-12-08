@@ -18,7 +18,7 @@ export function LatencyNewsCell({ news }: LatencyNewsCellProps) {
           target="_blank"
           rel="noopener noreferrer"
           aria-label={`${news.title} (opens the article in a new tab)`}
-          className="text-app-ink underline-offset-2 hover:underline"
+          className="text-app-ink underline underline-offset-2"
         >
           {news.title}
         </a>

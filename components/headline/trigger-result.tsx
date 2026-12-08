@@ -26,7 +26,7 @@ function Article({ item }: { item: ArmNews }) {
         {item.url === null ? (
           item.title
         ) : (
-          <a href={item.url} target="_blank" rel="noopener noreferrer" className="underline-offset-2 hover:underline">
+          <a href={item.url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">
             {item.title}
           </a>
         )}

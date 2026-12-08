@@ -13,7 +13,7 @@ export function CoingeckoAttribution({ subject }: CoingeckoAttributionProps) {
         href={COINGECKO_ATTRIBUTION_URL}
         target="_blank"
         rel="noopener noreferrer"
-        className="text-app-muted underline-offset-2 hover:underline"
+        className="text-app-muted underline underline-offset-2"
       >
         CoinGecko
       </a>

@@ -45,6 +45,7 @@ android/local.properties
 
 # Playwright
 /test-results/
+/screenshots/
 /playwright-report/
 
 # Next.js

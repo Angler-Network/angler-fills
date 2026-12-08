@@ -53,5 +53,5 @@ export function PoolChart({ candles }: PoolChartProps) {
     current.chart.timeScale().fitContent();
   }, [candles]);
 
-  return <div ref={containerRef} className="h-full w-full" role="img" aria-label="Pool price candles" />;
+  return <div ref={containerRef} className="h-full w-full" role="group" aria-label="Pool price candles" />;
 }

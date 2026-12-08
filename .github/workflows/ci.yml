@@ -87,3 +87,11 @@ jobs:
           path: test-results
           if-no-files-found: ignore
           retention-days: 7
+      # One screenshot of each page and state, on every run: the acceptance pass and the README use them.
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: e2e-screenshots
+          path: screenshots
+          if-no-files-found: ignore
+          retention-days: 14
