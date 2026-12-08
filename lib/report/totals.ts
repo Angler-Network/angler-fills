@@ -70,13 +70,24 @@ function groupTotals(rows: readonly PricedSwap[], keyOf: (row: PricedSwap) => st
   const groups = new Map<string, PricedSwap[]>();
   for (const row of rows) {
     const key = keyOf(row);
-    groups.set(key, [...(groups.get(key) ?? []), row]);
+    const group = groups.get(key);
+    if (group === undefined) {
+      groups.set(key, [row]);
+    } else {
+      group.push(row);
+    }
   }
   return [...groups].map(([key, group]) => ({ key, ...sumRows(group) }));
 }
 
+// Plain code-unit order, the same on every machine. localeCompare depends on the ICU data and the locale.
+function byKey(a: KeyedTotals, b: KeyedTotals): number {
+  if (a.key === b.key) return 0;
+  return a.key < b.key ? -1 : 1;
+}
+
 function byCostDescending(a: KeyedTotals, b: KeyedTotals): number {
-  return parseDecimal(b.totalCost).cmp(a.totalCost) || a.key.localeCompare(b.key);
+  return parseDecimal(b.totalCost).cmp(a.totalCost) || byKey(a, b);
 }
 
 /** Totals are sums of the per-swap decimals. Swaps without a market price or with an invalid amount are counted and left out. */
@@ -86,7 +97,7 @@ export function computeTotals(results: readonly SwapCost[], options: TotalsOptio
     overall: sumRows(priced),
     byToken: groupTotals(priced, (row) => tokenOf(row.swap, options.quoteAssets)).sort(byCostDescending),
     byVenue: groupTotals(priced, (row) => row.swap.dex).sort(byCostDescending),
-    byDay: groupTotals(priced, (row) => utcDay(row.swap.timestamp)).sort((a, b) => a.key.localeCompare(b.key)),
+    byDay: groupTotals(priced, (row) => utcDay(row.swap.timestamp)).sort(byKey),
     swapsWithoutMarketPrice: results.filter((result) => result.status === "no_market_price").length,
     swapsWithInvalidAmount: results.filter((result) => result.status === "invalid_amount").length,
     swapsWithoutNetworkFee: priced.filter((row) => row.networkFee.status !== "priced").length,
