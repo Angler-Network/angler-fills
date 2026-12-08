@@ -23,6 +23,13 @@ export function ReportSummary({ totals }: ReportSummaryProps) {
       <h2 id="summary-title" className="mb-3 text-title">
         What your swaps cost
       </h2>
+      {totals.swapsNetworkFeeRpcLimited > 0 && (
+        <p role="status" className="mb-3 rounded-card bg-app-field p-3 text-label text-app-muted">
+          Total cost excludes the network fee of {totals.swapsNetworkFeeRpcLimited}{" "}
+          {totals.swapsNetworkFeeRpcLimited === 1 ? "swap" : "swaps"}: the Solana RPC limited the reads. Reload the
+          report in a minute to read the rest; the fees already read are kept. A dedicated SOLANA_RPC_URL avoids this.
+        </p>
+      )}
       <dl className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <StatTile
           label="Total cost"

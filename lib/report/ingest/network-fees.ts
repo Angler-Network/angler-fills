@@ -1,14 +1,15 @@
 import type { WalletTrade } from "@/lib/coingecko/wallet-trades";
 import { mapLimit } from "@/lib/map-limit";
+import type { NetworkFeeRead } from "@/lib/solana/network-fee-read";
 
-/** The whole fee of each trade's transaction in lamports, in the order of `trades`. Null when it could not be read. */
+/** The fee read of each trade's transaction, in the order of `trades`. A transaction shared by several trades is read once. */
 export async function networkFeesByTrade(
   trades: readonly WalletTrade[],
-  readFee: (signature: string) => Promise<string | null>,
+  readFee: (signature: string) => Promise<NetworkFeeRead>,
   concurrency: number,
-): Promise<(string | null)[]> {
+): Promise<NetworkFeeRead[]> {
   const signatures = [...new Set(trades.map((trade) => trade.txHash))];
-  const fees = await mapLimit(signatures, concurrency, readFee);
-  const feeBySignature = new Map(signatures.map((signature, index) => [signature, fees[index] ?? null]));
-  return trades.map((trade) => feeBySignature.get(trade.txHash) ?? null);
+  const reads = await mapLimit(signatures, concurrency, readFee);
+  const readBySignature = new Map(signatures.map((signature, index) => [signature, reads[index]]));
+  return trades.map((trade) => readBySignature.get(trade.txHash) ?? { status: "not_read" });
 }

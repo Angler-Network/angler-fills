@@ -16,6 +16,10 @@ export class TtlCache<T> {
     private readonly now: () => number = Date.now,
   ) {}
 
+  delete(key: string): void {
+    this.entries.delete(key);
+  }
+
   get(key: string, build: () => Promise<T>): Promise<T> {
     const found = this.entries.get(key);
     if (found !== undefined && found.expiresAt > this.now()) return found.value;

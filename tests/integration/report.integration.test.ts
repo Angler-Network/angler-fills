@@ -128,5 +128,20 @@ describe("GET /api/report/[wallet]", () => {
       expect(walletReportSchema.parse(answer.body).totals.swapsWithoutNetworkFee).toBe(3);
       expect(answer.text).not.toContain(RPC_SECRET);
     });
+
+    it("says how many swaps lack their fee when the RPC rate limits the reads, and reads them on the next load", async () => {
+      let limited = true;
+      installUpstreams({
+        [hosts.coingecko]: market,
+        [hosts.angler]: market,
+        [hosts.rpc]: (call) => (limited ? jsonResponse({}, 429) : market(call)),
+      });
+      const first = walletReportSchema.parse((await report(WALLET)).body);
+      expect(first.totals).toMatchObject({ swapsWithoutNetworkFee: 3, swapsNetworkFeeRpcLimited: 3 });
+
+      limited = false;
+      const second = walletReportSchema.parse((await report(WALLET)).body);
+      expect(second.totals).toMatchObject({ swapsWithoutNetworkFee: 0, swapsNetworkFeeRpcLimited: 0 });
+    });
   });
 });

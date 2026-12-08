@@ -32,6 +32,8 @@ export type ReportTotals = {
   swapsWithInvalidAmount: number;
   /** Priced swaps whose total_cost has no network fee, because the transaction's lamports are unknown. */
   swapsWithoutNetworkFee: number;
+  /** The part of `swapsWithoutNetworkFee` the Solana RPC would not serve: the fee exists and a later report may read it. */
+  swapsNetworkFeeRpcLimited: number;
   excludedAnomalous: number;
 };
 
@@ -121,6 +123,9 @@ export function computeTotals(results: readonly SwapCost[], options: TotalsOptio
     unreliableNetworkFee: unreliableFee(results),
     swapsWithInvalidAmount: results.filter((result) => result.status === "invalid_amount").length,
     swapsWithoutNetworkFee: priced.filter((row) => row.networkFee.status === "unavailable").length,
+    swapsNetworkFeeRpcLimited: priced.filter(
+      (row) => row.networkFee.status === "unavailable" && row.networkFee.reason === "rpc_limited",
+    ).length,
     excludedAnomalous: options.excludedAnomalous,
   };
 }

@@ -3,7 +3,10 @@ import { parseConfig } from "@/lib/config";
 import { reportEnv } from "@/lib/test/report-env";
 import type { WalletReport } from "./report-schema";
 
-vi.mock("./build-report", () => ({ buildWalletReport: vi.fn(async (wallet: string) => ({ wallet }) as WalletReport) }));
+const complete = (wallet: string) => ({ wallet, totals: { swapsNetworkFeeRpcLimited: 0 } }) as WalletReport;
+const incomplete = (wallet: string) => ({ wallet, totals: { swapsNetworkFeeRpcLimited: 2 } }) as WalletReport;
+
+vi.mock("./build-report", () => ({ buildWalletReport: vi.fn(async (wallet: string) => complete(wallet)) }));
 
 const configWith = (cacheSeconds: number) =>
   parseConfig({ ...reportEnv, COINGECKO_API_KEY: "fake-key", COINGECKO_CACHE_SECONDS: String(cacheSeconds) });
@@ -27,5 +30,15 @@ describe("cachedWalletReport", () => {
     await cachedWalletReport("w", config);
     await cachedWalletReport("w", config);
     expect(build).toHaveBeenCalledTimes(row.builds);
+  });
+
+  it("builds a report again when the RPC limited some fees, so a reload can read the rest", async () => {
+    const { cachedWalletReport, build } = await load();
+    const config = configWith(60);
+    build.mockImplementationOnce(async (wallet) => incomplete(wallet));
+    await expect(cachedWalletReport("w", config)).resolves.toMatchObject({ totals: { swapsNetworkFeeRpcLimited: 2 } });
+    await expect(cachedWalletReport("w", config)).resolves.toMatchObject({ totals: { swapsNetworkFeeRpcLimited: 0 } });
+    await cachedWalletReport("w", config);
+    expect(build).toHaveBeenCalledTimes(2);
   });
 });

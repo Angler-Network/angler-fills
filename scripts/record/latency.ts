@@ -23,7 +23,7 @@ async function listedTrades(
   const found: LatencyTrade[] = [];
   for (const trade of trades) {
     const pool = await recorder.record(poolRequest(config.coingecko.network, trade.poolAddress), poolSchema);
-    const traded = tradedToken(toSwap(trade, null), pool, quoteAssets);
+    const traded = tradedToken(toSwap(trade, { status: "not_read" }), pool, quoteAssets);
     if (traded !== null && isListed(traded)) found.push({ trade, token: traded });
   }
   return found;
