@@ -5,7 +5,7 @@ import type { Pool } from "@/lib/coingecko/pool";
 import { type AppConfig, getConfig } from "@/lib/config";
 import { FIXTURES_DIR } from "@/lib/fixtures-dir";
 import { recordNews } from "./record/news";
-import { pickPools, pickWallet, recordAnomalousVariant } from "./record/pick";
+import { type PickedWallet, pickPools, pickTrendingPools, pickWallet, recordAnomalousVariant } from "./record/pick";
 import { poolPickedBy, walletPickedBy } from "./record/picked-by";
 import { createRecorder, type Recorder } from "./record/recorder";
 import { pickScreenTokens, recordSpotScreen } from "./record/spot";
@@ -14,7 +14,8 @@ import { recordSwapData } from "./record/swaps";
 
 // Run with `pnpm fixtures:record`. With COINGECKO_API_KEY (Analyst plan) in the environment of that one command it records
 // everything. Without a key it records the spot screen only, from the keyless GeckoTerminal API (Coingecko's own).
-// `--out <dir>` writes somewhere other than fixtures/. The run records into a staging directory next to the target and
+// `--out <dir>` writes somewhere other than fixtures/. `--pick-only` (needs a key) picks the pools and the wallet,
+// prints the choice and writes nothing. The run records into a staging directory next to the target and
 // replaces the recorded files only when everything succeeded.
 
 function outputDir(): string {
@@ -22,6 +23,8 @@ function outputDir(): string {
   const value = flag === -1 ? undefined : process.argv[flag + 1];
   return value === undefined ? FIXTURES_DIR : path.resolve(value);
 }
+
+const PICK_ONLY = process.argv.includes("--pick-only");
 
 async function main(): Promise<void> {
   const config = getConfig();
@@ -31,13 +34,25 @@ async function main(): Promise<void> {
   await mkdir(staging, { recursive: true });
   try {
     await record(config, staging);
-    await publishStaged(staging, fixturesDir);
+    if (!PICK_ONLY) await publishStaged(staging, fixturesDir);
   } finally {
     await rm(staging, { recursive: true, force: true });
   }
 }
 
 type RecordedReport = Pick<FixtureManifest, "wallet" | "swapTxHashes">;
+
+async function pickDemoWallet(recorder: Recorder, config: AppConfig, pools: Pool[], now: Date): Promise<PickedWallet> {
+  const trending = await pickTrendingPools(recorder, config);
+  console.log(`Picking a demo wallet from the trades of ${pools.length} top and ${trending.length} trending pools`);
+  const wallet = await pickWallet(recorder, config, [...trending, ...pools], now);
+  const { address, summary, longTailSwaps, candidatesChecked } = wallet;
+  console.log(
+    `Wallet ${address}: ${summary.swaps} swaps, ${summary.tokens} tokens, ${summary.dexes} dexes, ` +
+      `${longTailSwaps} long-tail swaps, ${candidatesChecked} candidates checked`,
+  );
+  return wallet;
+}
 
 async function recordReport(
   recorder: Recorder,
@@ -46,19 +61,15 @@ async function recordReport(
   now: Date,
   fixturesDir: string,
 ): Promise<RecordedReport> {
-  console.log(`Picking a demo wallet from the trades of ${pools.length} pools`);
-  const wallet = await pickWallet(recorder, config, pools, now);
-  console.log(
-    `Wallet ${wallet.address}: ${wallet.summary.swaps} swaps, ${wallet.summary.tokens} tokens, ${wallet.summary.dexes} dexes`,
-  );
+  const wallet = await pickDemoWallet(recorder, config, pools, now);
   await recordAnomalousVariant(recorder, config, wallet);
 
   console.log("Recording pools, candles and transactions of the wallet's swaps");
   const swapTxHashes = await recordSwapData(recorder, config, wallet.trades, fixturesDir);
-  const { address, window, summary, candidatesChecked } = wallet;
+  const { address, window, summary, candidatesChecked, longTailSwaps } = wallet;
   const picked = {
     address,
-    pickedBy: walletPickedBy(candidatesChecked),
+    pickedBy: walletPickedBy(candidatesChecked, longTailSwaps),
     window,
     swaps: summary.swaps,
     tokens: summary.tokens,
@@ -77,6 +88,12 @@ async function record(config: AppConfig, fixturesDir: string): Promise<void> {
 
   console.log(`Picking top ${config.coingecko.network} pools by volume and liquidity`);
   const pools = await pickPools(recorder, config);
+  if (PICK_ONLY) {
+    if (!withReport) throw new Error("--pick-only needs COINGECKO_API_KEY.");
+    await pickDemoWallet(recorder, config, pools, now);
+    console.log(`Dry run: ${recorder.requestCount()} requests, nothing written.`);
+    return;
+  }
   const report = withReport ? await recordReport(recorder, config, pools, now, fixturesDir) : undefined;
 
   console.log("Recording the spot screen");

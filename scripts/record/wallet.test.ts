@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 import type { PoolTrade } from "@/lib/coingecko/pool-trades";
 import type { WalletTrade } from "@/lib/coingecko/wallet-trades";
-import { isDemoWallet, rankCandidates, summarizeWallet } from "./wallet";
+import { countLongTailSwaps, isDemoWallet, rankCandidates, summarizeWallet } from "./wallet";
 
-function walletTrade(from: string, to: string, poolDex: string): WalletTrade {
-  return { poolDex, fromTokenAddress: from, toTokenAddress: to } as WalletTrade;
+function walletTrade(from: string, to: string, poolDex: string, poolAddress = "pool"): WalletTrade {
+  return { poolDex, poolAddress, fromTokenAddress: from, toTokenAddress: to } as WalletTrade;
 }
 
 function poolTrade(txFromAddress: string, isAnomalous = false): PoolTrade {
@@ -40,6 +40,28 @@ describe("isDemoWallet", () => {
     expect(isDemoWallet({ ...good, tokens: 1 }, true)).toBe(false);
     expect(isDemoWallet({ ...good, dexes: 1 }, true)).toBe(false);
     expect(isDemoWallet(good, false)).toBe(false);
+  });
+});
+
+describe("countLongTailSwaps", () => {
+  const quoteAssets = ["SOL", "USDC"];
+  const liquidity = new Map([
+    ["thin", "50000"],
+    ["deep", "90000000"],
+  ]);
+
+  it("counts a swap of a non-quote token in a thin pool", () => {
+    const trades = [walletTrade("SOL", "BONK", "raydium", "thin"), walletTrade("SOL", "BONK", "raydium", "thin")];
+    expect(countLongTailSwaps(trades, liquidity, quoteAssets)).toBe(2);
+  });
+
+  it("skips quote-only swaps, deep pools and pools with unknown liquidity", () => {
+    const trades = [
+      walletTrade("SOL", "USDC", "orca", "thin"),
+      walletTrade("SOL", "BONK", "orca", "deep"),
+      walletTrade("SOL", "BONK", "orca", "unknown"),
+    ];
+    expect(countLongTailSwaps(trades, liquidity, quoteAssets)).toBe(0);
   });
 });
 

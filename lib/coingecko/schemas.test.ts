@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { parseDecimal, toDecimalString } from "@/lib/money";
 import { sampleAddress, sampleSignature } from "@/lib/test/solana-samples";
 import { networkPoolsSchema } from "./network-pools";
+import { trendingPoolsRequest, trendingPoolsSchema } from "./trending-pools";
 import { poolOhlcvSchema } from "./pool-ohlcv";
 import { poolListSchema, poolSchema } from "./pool";
 import { poolTradesSchema } from "./pool-trades";
@@ -58,7 +59,7 @@ const poolItem = {
 describe("pool schemas", () => {
   it("resolves tokens and dex from included for every pool endpoint", () => {
     const body = { data: [poolItem], included: [tokenA, tokenB, dex] };
-    for (const schema of [searchPoolsSchema, networkPoolsSchema, tokenPoolsSchema]) {
+    for (const schema of [searchPoolsSchema, networkPoolsSchema, tokenPoolsSchema, trendingPoolsSchema]) {
       const [pool] = schema.parse(body);
       expect(pool).toMatchObject({
         address: "0x395f",
@@ -86,6 +87,15 @@ describe("pool schemas", () => {
   it("rejects a liquidity value that is not a decimal", () => {
     const bad = { ...poolItem, attributes: { ...poolItem.attributes, reserve_in_usd: "lots" } };
     expect(() => poolSchema.parse({ data: bad, included: [tokenA, tokenB] })).toThrow();
+  });
+});
+
+describe("trending pools request", () => {
+  it("asks for the network's trending pools with their tokens and dex", () => {
+    expect(trendingPoolsRequest("solana", { duration: "24h" })).toEqual({
+      path: "/onchain/networks/solana/trending_pools",
+      query: { include: "base_token,quote_token,dex", duration: "24h", page: undefined },
+    });
   });
 });
 

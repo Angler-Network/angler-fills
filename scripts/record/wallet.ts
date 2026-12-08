@@ -1,6 +1,14 @@
+import { parseDecimal } from "@/lib/money";
 import type { PoolTrade } from "@/lib/coingecko/pool-trades";
 import type { WalletTrade } from "@/lib/coingecko/wallet-trades";
-import { MAX_SWAPS, MAX_WALLET_CANDIDATES, MIN_DEXES, MIN_SWAPS, MIN_TOKENS } from "./criteria";
+import {
+  LONG_TAIL_POOL_LIQUIDITY_USD,
+  MAX_SWAPS,
+  MAX_WALLET_CANDIDATES,
+  MIN_DEXES,
+  MIN_SWAPS,
+  MIN_TOKENS,
+} from "./criteria";
 
 export type WalletSummary = { swaps: number; tokens: number; dexes: number };
 
@@ -28,6 +36,24 @@ export function isDemoWallet(summary: WalletSummary, allPagesRead: boolean): boo
     summary.tokens >= MIN_TOKENS &&
     summary.dexes >= MIN_DEXES
   );
+}
+
+/**
+ * Swaps that show what the report is for: a token outside the quote assets, in a pool whose liquidity is known and low.
+ * `poolLiquidity` maps a pool address to its current liquidity in USD; a pool missing from it counts as unknown, not thin.
+ */
+export function countLongTailSwaps(
+  trades: WalletTrade[],
+  poolLiquidity: ReadonlyMap<string, string>,
+  quoteAssets: readonly string[],
+): number {
+  return trades.filter((trade) => {
+    const liquidity = poolLiquidity.get(trade.poolAddress);
+    const hasOtherToken = ![trade.fromTokenAddress, trade.toTokenAddress].every((address) =>
+      quoteAssets.includes(address),
+    );
+    return hasOtherToken && liquidity !== undefined && parseDecimal(liquidity).lt(LONG_TAIL_POOL_LIQUIDITY_USD);
+  }).length;
 }
 
 /**
