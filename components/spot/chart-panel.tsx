@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
-import { CoingeckoAttribution } from "@/components/attribution/coingecko-attribution";
+import { CoingeckoAttribution } from "@/components/ui/attribution";
 import { PoolChart } from "@/components/chart/pool-chart";
 import type { QueryState } from "@/hooks/use-api-query";
 import type { Candle, OhlcvTimeframe } from "@/lib/coingecko/ohlcv";

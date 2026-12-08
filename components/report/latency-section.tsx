@@ -1,4 +1,4 @@
-import { CoingeckoAttribution } from "@/components/attribution/coingecko-attribution";
+import { CoingeckoAttribution } from "@/components/ui/attribution";
 import type { Latency } from "@/lib/report/ingest/latency-schema";
 import { formatUtcIso } from "@/lib/report/view/format-time";
 import { sortLatency, UNAVAILABLE_TEXT } from "@/lib/report/view/latency-view";

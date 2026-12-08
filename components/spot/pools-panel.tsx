@@ -1,5 +1,5 @@
 import type { QueryState } from "@/hooks/use-api-query";
-import { CoingeckoAttribution } from "@/components/attribution/coingecko-attribution";
+import { CoingeckoAttribution } from "@/components/ui/attribution";
 import type { PoolView } from "@/lib/spot/api";
 import { PoolTable } from "./pool-table";
 import { QueryNote } from "./query-note";
