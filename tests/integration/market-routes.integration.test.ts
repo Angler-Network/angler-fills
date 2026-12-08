@@ -121,8 +121,7 @@ const ROUTES: MarketRoute[] = [
   },
 ];
 
-/** The committed fixtures hold no price pair the swap card can ask for: see the last test of this file. */
-const ROUTES_WITH_DEMO_ANSWER = ROUTES.filter((route) => route.name !== "pretrade/prices");
+const ROUTES_WITH_DEMO_ANSWER = ROUTES;
 
 beforeEach(() => {
   vi.spyOn(console, "error").mockImplementation(() => undefined);
@@ -228,10 +227,7 @@ describe("pretrade/prices", () => {
     expect(unknown.body).toMatchObject({ inputPriceUsd: PRICES[USDT], outputPriceUsd: null });
   });
 
-  // The recorder saves one token_price file with the four demo tokens, and this route asks for the input, the output and
-  // SOL only, so no pair the swap card can ask for has a fixture and demo mode shows no pre-trade cost. Re-record the
-  // pairs (spot.ts records them), then remove `.fails`.
-  it.fails("answers the swap card's default pair from the committed fixtures", async () => {
+  it("answers the swap card's default pair from the committed fixtures with no key", async () => {
     useDemoEnv();
     installUpstreams({});
     const answer = await answerOf(

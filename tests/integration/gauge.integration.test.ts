@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { JUP, recordedAt } from "./support/addresses";
+import { readManifest } from "@/lib/coingecko/manifest";
+import { JUP } from "./support/addresses";
 import { COINGECKO_BASE_PATH, FAKE_ANGLER_KEY, HOSTS, useDemoEnv, useLiveEnv } from "./support/env";
 import {
   type UpstreamHandler,
@@ -51,12 +52,15 @@ describe("GET /api/gauge", () => {
     expect(calls).toEqual([]);
   });
 
-  it("says the news is not recorded in demo mode, and the swap card still gets an answer", async () => {
+  it("answers in demo mode what the recording says for the token, as of the end of its gauge window", async () => {
     useDemoEnv();
     const { calls } = installUpstreams({});
+    const { gauge: recordedGauge } = await readManifest();
+    const recorded = recordedGauge?.tokens.find((token) => token.address === JUP);
+    expect(recorded).toBeDefined();
     expect(await gauge()).toMatchObject({
       status: 200,
-      body: { status: "news_unavailable", reason: "no_news_recording", asOf: (await recordedAt()).toISOString() },
+      body: { status: recorded?.status, asOf: new Date(recordedGauge?.window.to ?? "").toISOString() },
     });
     expect(calls).toEqual([]);
   });

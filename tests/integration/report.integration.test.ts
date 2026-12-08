@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { readManifest } from "@/lib/coingecko/manifest";
 import { walletReportSchema } from "@/lib/report/ingest/report-schema";
 import { NOW, route, WALLET } from "@/lib/report/ingest/report-stub";
 import { reportEnv } from "@/lib/test/report-env";
@@ -57,6 +58,20 @@ describe("GET /api/report/[wallet]", () => {
       expect(calls).toEqual([]);
     },
   );
+
+  it("shows the recorded wallet's swaps, priced and totalled, with no key and no network", async () => {
+    useDemoEnv();
+    const { calls } = installUpstreams({});
+    const { wallet } = await readManifest();
+    expect(wallet).not.toBeNull();
+    const answer = await report(wallet?.address ?? "");
+    expect(answer.status).toBe(200);
+    const parsed = walletReportSchema.parse(answer.body);
+    expect(parsed).toMatchObject({ wallet: wallet?.address, mode: "demo", counts: { swaps: wallet?.swaps } });
+    expect(parsed.rows.length).toBeGreaterThan(0);
+    expect(parsed.totals.overall.swaps).toBeGreaterThan(0);
+    expect(calls).toEqual([]);
+  });
 
   it("says demo mode has no recorded swaps for a wallet, and calls no network", async () => {
     useDemoEnv();

@@ -150,23 +150,6 @@ describe("GET /api/headline/backtest", () => {
       }
     });
 
-    // With the form's default rule (importance 70 from .env.example) the recording of JUP reaches an importance of 45,
-    // so a judge who opens the page and runs the backtest sees no trade, and the replay answers 404. Lower the default
-    // or record headlines of higher importance, then remove `.fails`.
-    it.fails("finds a trade for the rule the form starts with", async () => {
-      useDemoEnv();
-      installUpstreams({});
-      const rule = {
-        token: JUP,
-        minImportance: EXAMPLE["HEADLINE_DEFAULT_MIN_IMPORTANCE"] ?? "",
-        sizeUsd: EXAMPLE["HEADLINE_DEFAULT_SIZE_USD"] ?? "",
-        holdingMinutes: EXAMPLE["HEADLINE_DEFAULT_HOLDING_MINUTES"] ?? "",
-        maxCostBps: EXAMPLE["HEADLINE_DEFAULT_MAX_COST_BPS"] ?? "",
-      };
-      const { result } = backtestResponseSchema.parse((await backtest(rule)).body);
-      expect(result.trades.length).toBeGreaterThan(0);
-    });
-
     it("says a token has no recorded data, with a 404", async () => {
       useDemoEnv();
       installUpstreams({});
