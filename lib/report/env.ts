@@ -1,6 +1,7 @@
-import type { z } from "zod";
 import { NEWS_MAX_PAGES } from "@/lib/angler/news-window";
-import { nonNegativeInt, positiveDecimalText, positiveInt, positiveIntMax } from "@/lib/env-parsers";
+import { z } from "zod";
+import { addressList } from "@/lib/address-list";
+import { nonNegativeInt, optionalText, positiveDecimalText, positiveInt, positiveIntMax } from "@/lib/env-parsers";
 
 /** Upper bounds: a typo in the env must not turn one report into thousands of Coingecko calls. */
 const MAX_REPORT_TRADES = 2000;
@@ -11,6 +12,7 @@ const MAX_PRICE_DEVIATION_BPS = 100_000;
 const MAX_LIMITED_CACHE_SECONDS = 3600;
 const MAX_LATENCY_NEWS_CONCURRENCY = 10;
 const MAX_LATENCY_NEWS_CALLS = 1000;
+const MAX_EXAMPLE_WALLETS = 3;
 
 export const reportEnvShape = {
   REPORT_MAX_TRADES: positiveIntMax(MAX_REPORT_TRADES),
@@ -20,6 +22,8 @@ export const reportEnvShape = {
   REPORT_MIN_POOL_LIQUIDITY_USD: positiveDecimalText,
   REPORT_MAX_PRICE_DEVIATION_BPS: positiveIntMax(MAX_PRICE_DEVIATION_BPS),
   REPORT_LIMITED_CACHE_SECONDS: nonNegativeInt.max(MAX_LIMITED_CACHE_SECONDS),
+  // Blank means no examples on the report page.
+  REPORT_EXAMPLE_WALLETS: optionalText.pipe(addressList.pipe(z.array(z.string()).max(MAX_EXAMPLE_WALLETS)).optional()),
   LATENCY_NEWS_CONCURRENCY: positiveIntMax(MAX_LATENCY_NEWS_CONCURRENCY),
   // A coin reads up to NEWS_MAX_PAGES pages, so a smaller budget could not always read even one coin.
   LATENCY_NEWS_MAX_CALLS: positiveInt.min(NEWS_MAX_PAGES).max(MAX_LATENCY_NEWS_CALLS),
@@ -40,6 +44,8 @@ export type ReportSettings = {
   maxPriceDeviationBps: number;
   /** How long a report that lacks fees the Solana RPC limited stays in the cache (at most `COINGECKO_CACHE_SECONDS`). 0 keeps none. A reload after it reads only the missing fees. */
   limitedCacheSeconds: number;
+  /** Wallets with swaps that the report page offers as examples, next to the address field. Empty shows none. */
+  exampleWallets: string[];
   /** Coins whose news is read from Angler at the same time for the latency section. */
   latencyNewsConcurrency: number;
   /** Angler calls (one per page) one report may spend on the news of its coins. A coin that meets an empty budget is skipped and listed. */
@@ -55,6 +61,7 @@ export function reportSettings(e: z.output<z.ZodObject<typeof reportEnvShape>>):
     minPoolLiquidityUsd: e.REPORT_MIN_POOL_LIQUIDITY_USD,
     maxPriceDeviationBps: e.REPORT_MAX_PRICE_DEVIATION_BPS,
     limitedCacheSeconds: e.REPORT_LIMITED_CACHE_SECONDS,
+    exampleWallets: e.REPORT_EXAMPLE_WALLETS ?? [],
     latencyNewsConcurrency: e.LATENCY_NEWS_CONCURRENCY,
     latencyNewsMaxCalls: e.LATENCY_NEWS_MAX_CALLS,
   };

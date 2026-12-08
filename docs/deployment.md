@@ -33,6 +33,7 @@ To pin a release, use `sha-<short commit>` instead of `main`.
 | `COINGECKO_NETWORK`                  | no                        | yes      | `solana`                                                                             |
 | `DEMO_MODE`                          | no                        | no       | `false`                                                                              |
 | `DEMO_WALLET_ADDRESS`                | no                        | no       | empty (the wallet in `fixtures/manifest.json`)                                       |
+| `REPORT_EXAMPLE_WALLETS`             | no                        | no       | empty (up to 3 wallets, comma separated, shown as examples on the report page)       |
 | `UPSTREAM_TIMEOUT_MS`                | no                        | yes      | `10000`                                                                              |
 | `SOLANA_RPC_URL`                     | yes, if the URL has a key | yes      | `https://api.mainnet-beta.solana.com`                                                |
 | `SOLANA_COMMITMENT`                  | no                        | yes      | `confirmed` (the level a sent swap must reach; the preflight is always `confirmed`)  |

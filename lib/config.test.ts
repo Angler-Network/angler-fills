@@ -1,3 +1,4 @@
+import { sampleAddress } from "@/lib/test/solana-samples";
 import { describe, expect, it } from "vitest";
 import { readEnvExample } from "@/lib/test/env-example";
 import { gaugeEnv } from "@/lib/test/gauge-env";
@@ -85,6 +86,15 @@ describe("parseConfig", () => {
   it("treats an empty demo wallet as unset, so the recorded one is used", () => {
     expect(parseConfig({ ...base, DEMO_WALLET_ADDRESS: "" }).demoWalletAddress).toBeUndefined();
     expect(() => parseConfig({ ...base, DEMO_WALLET_ADDRESS: "short" })).toThrowError(/DEMO_WALLET_ADDRESS/);
+  });
+
+  it("reads the example wallets of the report page: none when blank, a list of addresses otherwise, never a wrong one", () => {
+    const [a, b, c, d] = [1, 2, 3, 4].map(sampleAddress) as [string, string, string, string];
+    const examples = (value: string) => parseConfig({ ...base, REPORT_EXAMPLE_WALLETS: value }).report.exampleWallets;
+    expect(examples("")).toEqual([]);
+    expect(examples(` ${a} , ${b} `)).toEqual([a, b]);
+    expect(() => examples(`${a},not-an-address`)).toThrowError(/REPORT_EXAMPLE_WALLETS/);
+    expect(() => examples([a, b, c, d].join(","))).toThrowError(/REPORT_EXAMPLE_WALLETS/);
   });
 
   it("names the invalid fields without printing their values", () => {
