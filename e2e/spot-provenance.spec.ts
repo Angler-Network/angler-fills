@@ -82,7 +82,10 @@ test("the price of a pool picked from the search names the search as its source,
   await expectChartDrawn(page);
   // A pool of the token on screen is charted from the search result: its price was read by the search, not the pool list.
   await page.getByLabel("Search a token or pool").fill("JUP");
-  const result = page.getByRole("button", { name: /^JUP \S+…\S+/ }).first();
+  const result = page
+    .getByRole("listbox")
+    .getByRole("option", { name: /^JUP\b/ })
+    .first();
   await expect(result).toContainText("liquidity");
   await result.click();
 

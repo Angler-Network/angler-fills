@@ -26,7 +26,10 @@ test("searching another token and picking its pool opens that pool and charts it
   await expectChartDrawn(page);
 
   await page.getByLabel("Search a token or pool").fill("USDT");
-  const result = page.getByRole("button", { name: /^USDT / }).first();
+  const result = page
+    .getByRole("listbox")
+    .getByRole("option", { name: /^USDT / })
+    .first();
   await expect(result).toContainText("liquidity");
   const [pickedCandles] = await Promise.all([
     page.waitForRequest((request) => request.url().includes(CANDLES_ROUTE)),
@@ -174,7 +177,7 @@ test("the demo lists the recorded tokens and finds one by its symbol in any case
     await expect(recorded.getByRole("button", { name: symbol })).toBeVisible();
 
   await page.getByLabel("Search a token or pool").fill("jup");
-  await expect(page.locator("ul button", { hasText: "JUP" }).first()).toBeVisible();
+  await expect(page.getByRole("listbox").getByRole("option", { name: /^JUP/ }).first()).toBeVisible();
   await expect(page.getByText("Demo mode has recorded")).toHaveCount(0);
 
   await page.getByLabel("Search a token or pool").fill("");
@@ -189,4 +192,41 @@ test("a search the demo has no recording for names the tokens it has", async ({ 
     page.getByText("Demo mode has recorded JUP, SOL and USDT only. Run with COINGECKO_API_KEY for any token."),
   ).toBeVisible();
   await savePageScreenshot(page, "spot-demo-search-unrecorded");
+});
+
+test("the search is a combobox: arrow keys move the highlight, Enter opens the highlighted token, no row is cut", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const search = page.getByLabel("Search a token or pool");
+  await search.fill("SOL");
+  const list = page.getByRole("listbox", { name: "Search results" });
+  const options = list.getByRole("option");
+  await expect(options.nth(1)).toBeVisible();
+  await expect(options.first()).toHaveAttribute("aria-selected", "true");
+
+  const [rowHeight, listHeight, listScroll] = await Promise.all([
+    options.first().evaluate((row) => row.getBoundingClientRect().height),
+    list.evaluate((element) => element.clientHeight),
+    list.evaluate((element) => element.scrollHeight),
+  ]);
+  expect(listScroll).toBeGreaterThan(listHeight);
+  expect(listHeight % rowHeight).toBeLessThan(1);
+
+  await search.press("ArrowDown");
+  await expect(options.nth(1)).toHaveAttribute("aria-selected", "true");
+  await expect(search).toHaveAttribute("aria-activedescendant", (await options.nth(1).getAttribute("id")) ?? "");
+  await search.press("ArrowUp");
+  await expect(options.first()).toHaveAttribute("aria-selected", "true");
+  await search.press("ArrowUp");
+  await expect(options.last()).toHaveAttribute("aria-selected", "true");
+  await expect(options.last()).toBeInViewport();
+  await savePageScreenshot(page, "spot-search-keyboard");
+
+  const mint = await options
+    .last()
+    .getByTitle(/^[1-9A-HJ-NP-Za-km-z]{32,44}$/)
+    .getAttribute("title");
+  await search.press("Enter");
+  await expect(page).toHaveURL(new RegExp(`token=${mint}`));
 });

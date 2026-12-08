@@ -1,3 +1,6 @@
+"use client";
+
+import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import type { QueryState } from "@/hooks/use-api-query";
 import { Badge } from "@/components/ui/badge";
 import { SourceLine } from "@/components/ui/source-line";
@@ -5,7 +8,7 @@ import { PROVIDERS } from "@/lib/links";
 import { type PoolsAnswer, type PoolView, SEARCH_MIN_LENGTH } from "@/lib/spot/api";
 import { shortAddress } from "@/lib/solana/tokens";
 import { formatTokenPrice, formatUsdCompact } from "@/lib/spot/format";
-import { searchTokens } from "@/lib/spot/search-tokens";
+import { type SearchToken, searchTokens } from "@/lib/spot/search-tokens";
 import { isThinPool } from "@/lib/spot/pools";
 import { Notice } from "@/components/ui/notice";
 
@@ -19,9 +22,42 @@ type TokenSearchProps = {
   onSelect: (pool: PoolView) => void;
 };
 
+/** Each row is this tall and the list shows this many, so no row is cut by the edge of the box. */
+const ROW_REM = 3;
+const ROWS_SHOWN = 6;
+
 export function TokenSearch({ text, onTextChange, results, quoteAssets, onSelect }: TokenSearchProps) {
   const searching = text.trim().length >= SEARCH_MIN_LENGTH;
   const tokens = results.status === "ready" ? searchTokens(results.data.pools, text, new Set(quoteAssets)) : [];
+  const [highlighted, setHighlighted] = useState(0);
+  const listRef = useRef<HTMLUListElement>(null);
+  const id = useId();
+  const optionId = (index: number) => `${id}-option-${index}`;
+  const active = Math.min(highlighted, tokens.length - 1);
+  const open = searching && results.status === "ready" && tokens.length > 0;
+
+  useEffect(() => {
+    listRef.current?.children[active]?.scrollIntoView({ block: "nearest" });
+  }, [active]);
+
+  function choose(token: SearchToken) {
+    onSelect(token.pool);
+  }
+
+  function onKeyDown(event: KeyboardEvent<HTMLInputElement>) {
+    if (!open) return;
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault();
+      const step = event.key === "ArrowDown" ? 1 : -1;
+      setHighlighted((active + step + tokens.length) % tokens.length);
+    } else if (event.key === "Enter") {
+      event.preventDefault();
+      const token = tokens[active];
+      if (token) choose(token);
+    } else if (event.key === "Escape") {
+      onTextChange("");
+    }
+  }
 
   return (
     <div className="relative">
@@ -31,10 +67,19 @@ export function TokenSearch({ text, onTextChange, results, quoteAssets, onSelect
       <input
         id="token-search"
         type="search"
+        role="combobox"
+        aria-expanded={open}
+        aria-controls={`${id}-list`}
+        aria-autocomplete="list"
+        aria-activedescendant={open ? optionId(active) : undefined}
         autoComplete="off"
         placeholder="Search a token or pool"
         value={text}
-        onChange={(event) => onTextChange(event.target.value)}
+        onChange={(event) => {
+          setHighlighted(0);
+          onTextChange(event.target.value);
+        }}
+        onKeyDown={onKeyDown}
         className="h-10 w-full max-w-md rounded-inset border border-app-field-border bg-app-field px-3 text-body text-app-ink outline-hidden placeholder:text-app-faint"
       />
       {searching && (
@@ -43,26 +88,44 @@ export function TokenSearch({ text, onTextChange, results, quoteAssets, onSelect
           {(results.status === "loading" || results.status === "idle") && <Notice>Searching…</Notice>}
           {results.status === "ready" && tokens.length === 0 && <Notice>No tokens found.</Notice>}
           {results.status === "ready" && tokens.length > 0 && (
-            <ul className="max-h-80 overflow-y-auto">
-              {tokens.map((token) => (
-                <li key={token.address}>
-                  <button
-                    type="button"
-                    onClick={() => onSelect(token.pool)}
-                    className="flex w-full items-center justify-between gap-3 rounded-control px-2 py-1.5 text-left hover:bg-app-hover"
-                  >
-                    <span className="text-body text-app-ink">
-                      {token.symbol}{" "}
-                      <span className="text-label text-app-muted" title={token.address}>
-                        {shortAddress(token.address)}
-                      </span>
+            <ul
+              ref={listRef}
+              id={`${id}-list`}
+              role="listbox"
+              aria-label="Search results"
+              className="overflow-y-auto"
+              style={{ maxHeight: `${ROW_REM * ROWS_SHOWN}rem` }}
+            >
+              {tokens.map((token, index) => (
+                <li
+                  key={token.address}
+                  id={optionId(index)}
+                  role="option"
+                  aria-selected={index === active}
+                  onMouseEnter={() => setHighlighted(index)}
+                  onClick={() => choose(token)}
+                  style={{ height: `${ROW_REM}rem` }}
+                  className={`flex cursor-pointer items-center justify-between gap-3 rounded-control px-2 ${
+                    index === active ? "bg-app-hover" : ""
+                  }`}
+                >
+                  <span className="min-w-0">
+                    <span className="block truncate text-body text-app-ink">
+                      {token.symbol}
+                      {token.name !== token.symbol && <span className="text-label text-app-muted"> {token.name}</span>}
                     </span>
-                    <span className="flex items-center gap-2 text-label tabular-nums text-app-muted">
+                    <span className="block text-label text-app-muted" title={token.address}>
+                      {shortAddress(token.address)}
+                    </span>
+                  </span>
+                  <span className="flex shrink-0 flex-col items-end text-label tabular-nums text-app-muted">
+                    <span className="flex items-center gap-2">
                       {!token.listed && <Badge tone="warn">Not a listed coin</Badge>}
                       {isThinPool(token.pool, results.data.thinPoolLiquidityUsd) && <Badge tone="warn">Thin</Badge>}
-                      {formatTokenPrice(token.priceUsd)} · {formatUsdCompact(token.liquidityUsd)} liquidity
+                      {formatTokenPrice(token.priceUsd)}
                     </span>
-                  </button>
+                    <span>{formatUsdCompact(token.liquidityUsd)} liquidity</span>
+                  </span>
                 </li>
               ))}
             </ul>
