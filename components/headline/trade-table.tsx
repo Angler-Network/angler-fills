@@ -12,7 +12,7 @@ const HEADINGS = [
   "Exit candle (open)",
   "Gross",
   "Estimated cost, the gate",
-  "Realised cost",
+  "Cost at the exit size (estimate)",
   "Net",
 ] as const;
 

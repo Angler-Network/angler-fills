@@ -32,7 +32,7 @@ export function BacktestContent({ response, onUseSuggestion }: BacktestContentPr
           )}
         </div>
       )}
-      <BacktestTotals totals={response.result.totals} />
+      <BacktestTotals response={response} />
       <TradeTable rows={rows} />
       <BacktestSources response={response} />
     </div>
