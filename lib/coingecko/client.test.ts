@@ -3,6 +3,7 @@ import { type AppConfig, parseConfig } from "@/lib/config";
 import { coingeckoGet, fetchPublic } from "./client";
 import { CoingeckoError } from "./errors";
 import { z } from "zod";
+import { gaugeEnv } from "@/lib/test/gauge-env";
 
 const KEY = "fakefakefakefakefake";
 const env = {
@@ -34,6 +35,7 @@ const env = {
   HEADLINE_DEFAULT_HOLDING_MINUTES: "60",
   HEADLINE_DEFAULT_MAX_COST_BPS: "50",
   LATENCY_MAX_LOOKBACK_HOURS: "24",
+  ...gaugeEnv,
 };
 const config: AppConfig = parseConfig(env);
 const POOL = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";

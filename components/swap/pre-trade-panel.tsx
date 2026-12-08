@@ -4,6 +4,7 @@ import { usePreTrade } from "@/hooks/use-pre-trade";
 import type { JupiterQuote } from "@/lib/jupiter/schema";
 import type { SwapToken } from "@/lib/solana/tokens";
 import { ExpectedCostSection } from "./expected-cost-section";
+import { GaugeSection } from "./gauge-section";
 import { LiquiditySection } from "./liquidity-section";
 import { OwnCostSection } from "./own-cost-section";
 
@@ -37,7 +38,8 @@ export function PreTradePanel({ quote, quoteLoading, sellToken, buyToken, wallet
       <ExpectedCostSection prices={preTrade.prices} cost={preTrade.cost} sellToken={sellToken} buyToken={buyToken} />
       <LiquiditySection pool={preTrade.pool} liquidity={preTrade.liquidity} buyToken={buyToken} />
       <OwnCostSection own={preTrade.own} buyToken={buyToken} />
-      <CoingeckoAttribution subject="Prices and pool liquidity" />
+      <GaugeSection gauge={preTrade.gauge} buyToken={buyToken} />
+      <CoingeckoAttribution subject="Prices, pool liquidity and minute candles" />
     </div>
   );
 }

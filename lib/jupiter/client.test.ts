@@ -5,6 +5,7 @@ import { NextRequest } from "next/server";
 import { buildQuoteUrl, buildSwapBody } from "./client";
 import example from "./quote.example.json";
 import { quoteSchema } from "./schema";
+import { gaugeEnv } from "@/lib/test/gauge-env";
 
 const SOL = "So11111111111111111111111111111111111111112";
 const USDC = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
@@ -41,6 +42,7 @@ const env = {
   HEADLINE_DEFAULT_HOLDING_MINUTES: "60",
   HEADLINE_DEFAULT_MAX_COST_BPS: "50",
   LATENCY_MAX_LOOKBACK_HOURS: "24",
+  ...gaugeEnv,
 };
 
 function stubJupiter(body: unknown) {

@@ -1,9 +1,10 @@
 import { isAddress } from "@solana/kit";
 import "server-only";
 import { z } from "zod";
-import { MAX_WINDOW_GAP_MINUTES } from "@/lib/coingecko/ohlcv";
+import { MAX_WINDOW_GAP_MINUTES, OHLCV_MAX_LIMIT } from "@/lib/coingecko/ohlcv";
 import { ruleSchema } from "@/lib/headline/rule";
 import { IMPORTANCE_MAX, IMPORTANCE_MIN } from "@/lib/headline/types";
+import { parseDecimal } from "@/lib/money";
 
 const booleanFromEnv = z
   .enum(["true", "false", ""])
@@ -37,45 +38,89 @@ const MAX_SOL_FEE_POOL_FALLBACKS = 5;
 /** Each page is one Pro call, and one anonymous backtest reads all of them. */
 const MAX_HEADLINE_CANDLE_PAGES = 6;
 const MAX_LATENCY_LOOKBACK_HOURS = 24 * 30;
+/** The gauge's candle window is the horizon plus the gap plus two candles, and one OHLCV call returns at most OHLCV_MAX_LIMIT. */
+const MAX_GAUGE_HORIZON_MINUTES = OHLCV_MAX_LIMIT - MAX_WINDOW_GAP_MINUTES - 2;
+const MAX_GAUGE_TOKENS = 20;
+const MAX_GAUGE_CANDLE_CALLS = 200;
+const MAX_GAUGE_ITEMS_PER_TOKEN = 200;
+const MAX_GAUGE_CACHE_ENTRIES = 2000;
+const MAX_GAUGE_CANDLE_REACH_DAYS = 365;
+const MAX_PERCENT = 100;
 
-export const envSchema = z.object({
-  COINGECKO_API_KEY: optionalSecret,
-  COINGECKO_PRO_BASE_URL: httpsUrl,
-  COINGECKO_PUBLIC_BASE_URL: httpsUrl,
-  COINGECKO_PUBLIC_API_BASE_URL: httpsUrl,
-  COINGECKO_NETWORK: z.string().min(1),
-  COINGECKO_CACHE_SECONDS: z.coerce.number().int().nonnegative(),
-  COINGECKO_TIMEOUT_MS: z.coerce.number().int().positive(),
-  DEMO_MODE: booleanFromEnv,
-  DEMO_WALLET_ADDRESS: z
-    .string()
-    .optional()
-    .transform((value) => (value && value.trim() !== "" ? value.trim() : undefined))
-    .pipe(z.string().min(32).max(44).optional()),
-  SOLANA_RPC_URL: httpsUrl,
-  SOL_MINT: solanaAddress,
-  JUPITER_API_BASE_URL: httpsUrl,
-  JUPITER_API_KEY: optionalSecret,
-  ANGLER_API_BASE_URL: httpsUrl,
-  ANGLER_API_KEY: optionalSecret,
-  SWAP_QUOTE_MAX_AGE_SECONDS: z.coerce.number().int().positive(),
-  UPSTREAM_TIMEOUT_MS: z.coerce.number().int().positive(),
-  NETWORK_FEE_ESTIMATE_LAMPORTS: z.coerce.number().int().nonnegative(),
-  DEFAULT_TOKEN_MINT: solanaAddress,
-  THIN_LIQUIDITY_TRADE_SHARE: z.string().regex(/^(0?\.\d*[1-9]\d*|1(\.0+)?)$/, "a decimal share above 0 and at most 1"),
-  MARKET_PRICE_MAX_GAP_MINUTES: z.coerce.number().int().positive().max(MAX_WINDOW_GAP_MINUTES),
-  QUOTE_ASSET_ADDRESSES: addressList,
-  REPORT_MAX_TRADES: z.coerce.number().int().positive().max(MAX_REPORT_TRADES),
-  REPORT_CONCURRENCY: z.coerce.number().int().positive().max(MAX_REPORT_CONCURRENCY),
-  REPORT_CACHE_MAX_WALLETS: z.coerce.number().int().positive().max(MAX_REPORT_CACHE_WALLETS),
-  SOL_FEE_POOL_FALLBACKS: z.coerce.number().int().positive().max(MAX_SOL_FEE_POOL_FALLBACKS),
-  HEADLINE_CANDLE_PAGES: z.coerce.number().int().positive().max(MAX_HEADLINE_CANDLE_PAGES),
-  HEADLINE_DEFAULT_MIN_IMPORTANCE: z.coerce.number().int().min(IMPORTANCE_MIN).max(IMPORTANCE_MAX),
-  HEADLINE_DEFAULT_SIZE_USD: ruleSchema.shape.sizeUsd,
-  HEADLINE_DEFAULT_HOLDING_MINUTES: z.coerce.number().int().positive(),
-  HEADLINE_DEFAULT_MAX_COST_BPS: ruleSchema.shape.maxCostBps,
-  LATENCY_MAX_LOOKBACK_HOURS: z.coerce.number().int().positive().max(MAX_LATENCY_LOOKBACK_HOURS),
-});
+/** A decimal string above `floor`, kept as text so the gauge compares it with decimal.js. */
+function decimalAbove(floor: number, label: string) {
+  return z.string().refine((value): boolean => {
+    try {
+      return parseDecimal(value).gt(floor);
+    } catch {
+      return false;
+    }
+  }, label);
+}
+
+export const envSchema = z
+  .object({
+    COINGECKO_API_KEY: optionalSecret,
+    COINGECKO_PRO_BASE_URL: httpsUrl,
+    COINGECKO_PUBLIC_BASE_URL: httpsUrl,
+    COINGECKO_PUBLIC_API_BASE_URL: httpsUrl,
+    COINGECKO_NETWORK: z.string().min(1),
+    COINGECKO_CACHE_SECONDS: z.coerce.number().int().nonnegative(),
+    COINGECKO_TIMEOUT_MS: z.coerce.number().int().positive(),
+    DEMO_MODE: booleanFromEnv,
+    DEMO_WALLET_ADDRESS: z
+      .string()
+      .optional()
+      .transform((value) => (value && value.trim() !== "" ? value.trim() : undefined))
+      .pipe(z.string().min(32).max(44).optional()),
+    SOLANA_RPC_URL: httpsUrl,
+    SOL_MINT: solanaAddress,
+    JUPITER_API_BASE_URL: httpsUrl,
+    JUPITER_API_KEY: optionalSecret,
+    ANGLER_API_BASE_URL: httpsUrl,
+    ANGLER_API_KEY: optionalSecret,
+    SWAP_QUOTE_MAX_AGE_SECONDS: z.coerce.number().int().positive(),
+    UPSTREAM_TIMEOUT_MS: z.coerce.number().int().positive(),
+    NETWORK_FEE_ESTIMATE_LAMPORTS: z.coerce.number().int().nonnegative(),
+    DEFAULT_TOKEN_MINT: solanaAddress,
+    THIN_LIQUIDITY_TRADE_SHARE: z
+      .string()
+      .regex(/^(0?\.\d*[1-9]\d*|1(\.0+)?)$/, "a decimal share above 0 and at most 1"),
+    MARKET_PRICE_MAX_GAP_MINUTES: z.coerce.number().int().positive().max(MAX_WINDOW_GAP_MINUTES),
+    QUOTE_ASSET_ADDRESSES: addressList,
+    REPORT_MAX_TRADES: z.coerce.number().int().positive().max(MAX_REPORT_TRADES),
+    REPORT_CONCURRENCY: z.coerce.number().int().positive().max(MAX_REPORT_CONCURRENCY),
+    REPORT_CACHE_MAX_WALLETS: z.coerce.number().int().positive().max(MAX_REPORT_CACHE_WALLETS),
+    SOL_FEE_POOL_FALLBACKS: z.coerce.number().int().positive().max(MAX_SOL_FEE_POOL_FALLBACKS),
+    HEADLINE_CANDLE_PAGES: z.coerce.number().int().positive().max(MAX_HEADLINE_CANDLE_PAGES),
+    HEADLINE_DEFAULT_MIN_IMPORTANCE: z.coerce.number().int().min(IMPORTANCE_MIN).max(IMPORTANCE_MAX),
+    HEADLINE_DEFAULT_SIZE_USD: ruleSchema.shape.sizeUsd,
+    HEADLINE_DEFAULT_HOLDING_MINUTES: z.coerce.number().int().positive(),
+    HEADLINE_DEFAULT_MAX_COST_BPS: ruleSchema.shape.maxCostBps,
+    LATENCY_MAX_LOOKBACK_HOURS: z.coerce.number().int().positive().max(MAX_LATENCY_LOOKBACK_HOURS),
+    GAUGE_HORIZON_MINUTES: z.coerce.number().int().positive().max(MAX_GAUGE_HORIZON_MINUTES),
+    GAUGE_MIN_MOVE_BPS: decimalAbove(0, "a decimal above 0"),
+    GAUGE_IMPORTANCE_BAND: z.coerce.number().int().nonnegative().max(MAX_PERCENT),
+    GAUGE_LIQUIDITY_BAND: decimalAbove(1, "a decimal ratio above 1"),
+    GAUGE_MAX_TOKENS: z.coerce.number().int().positive().max(MAX_GAUGE_TOKENS),
+    GAUGE_MIN_SAMPLE: z.coerce.number().int().positive(),
+    GAUGE_CACHE_MINUTES: z.coerce.number().int().positive(),
+    GAUGE_MAX_CANDLE_CALLS: z.coerce.number().int().positive().max(MAX_GAUGE_CANDLE_CALLS),
+    GAUGE_MAX_ITEMS_PER_TOKEN: z.coerce.number().int().positive().max(MAX_GAUGE_ITEMS_PER_TOKEN),
+    GAUGE_LOOKBACK_DAYS: z.coerce.number().int().positive(),
+    GAUGE_CANDLE_REACH_DAYS: z.coerce.number().int().positive().max(MAX_GAUGE_CANDLE_REACH_DAYS),
+    GAUGE_DEMO_AGE_MINUTES: z.coerce.number().int().nonnegative(),
+    GAUGE_FAILURE_CACHE_SECONDS: z.coerce.number().int().nonnegative(),
+    GAUGE_CACHE_MAX_ENTRIES: z.coerce.number().int().positive().max(MAX_GAUGE_CACHE_ENTRIES),
+  })
+  .refine((e) => e.GAUGE_MIN_SAMPLE <= e.GAUGE_MAX_CANDLE_CALLS, {
+    path: ["GAUGE_MIN_SAMPLE"],
+    message: "a sample can never reach a minimum above GAUGE_MAX_CANDLE_CALLS",
+  })
+  .refine((e) => e.GAUGE_LOOKBACK_DAYS <= e.GAUGE_CANDLE_REACH_DAYS, {
+    path: ["GAUGE_LOOKBACK_DAYS"],
+    message: "news older than the minute candles reach has no price",
+  });
 
 export type AppConfig = {
   coingecko: {
@@ -133,6 +178,36 @@ export type AppConfig = {
     /** What the rule form starts with. */
     defaults: { minImportance: number; sizeUsd: string; holdingMinutes: number; maxCostBps: string };
   };
+  /** The "Am I late?" gauge on the swap card. */
+  gauge: {
+    /** The move of a past news item is its price change from publication to this many minutes later. */
+    horizonMinutes: number;
+    /** Decimal string. A past item that moved less than this many bps over the horizon has no move to be late for. */
+    minMoveBps: string;
+    /** A past item counts when its importance is within this many points of the newest item's. */
+    importanceBand: number;
+    /** Decimal ratio above 1. A token counts when its pool liquidity is within a factor of this of the card token's. */
+    liquidityBand: string;
+    /** Tokens one sample reads, the card token included. */
+    maxTokens: number;
+    /** Below this many past items the gauge says "not enough data". */
+    minSample: number;
+    /** How long a sample is kept. Coingecko terms: minutes, not days. */
+    cacheMinutes: number;
+    /** Minute-candle calls one sample may make. Items beyond it are not read. */
+    maxCandleCalls: number;
+    maxItemsPerToken: number;
+    /** Days of news one sample reads. */
+    lookbackDays: number;
+    /** How far back Coingecko's minute candles reach. Live check, 8 December 2026: 3 candles at 60 days, none at 75. */
+    candleReachDays: number;
+    /** The recorder sets the demo's gauge time this many minutes after the ingest of the newest news of a demo token. */
+    demoAgeMinutes: number;
+    /** How long a failed read is kept, so a rate limit is not answered by a new burst of calls. */
+    failureCacheSeconds: number;
+    /** Reads kept in memory at most. */
+    cacheMaxEntries: number;
+  };
 };
 
 export function parseConfig(env: Record<string, string | undefined>): AppConfig {
@@ -181,6 +256,22 @@ export function parseConfig(env: Record<string, string | undefined>): AppConfig 
         holdingMinutes: e.HEADLINE_DEFAULT_HOLDING_MINUTES,
         maxCostBps: e.HEADLINE_DEFAULT_MAX_COST_BPS,
       },
+    },
+    gauge: {
+      horizonMinutes: e.GAUGE_HORIZON_MINUTES,
+      minMoveBps: e.GAUGE_MIN_MOVE_BPS,
+      importanceBand: e.GAUGE_IMPORTANCE_BAND,
+      liquidityBand: e.GAUGE_LIQUIDITY_BAND,
+      maxTokens: e.GAUGE_MAX_TOKENS,
+      minSample: e.GAUGE_MIN_SAMPLE,
+      cacheMinutes: e.GAUGE_CACHE_MINUTES,
+      maxCandleCalls: e.GAUGE_MAX_CANDLE_CALLS,
+      maxItemsPerToken: e.GAUGE_MAX_ITEMS_PER_TOKEN,
+      lookbackDays: e.GAUGE_LOOKBACK_DAYS,
+      candleReachDays: e.GAUGE_CANDLE_REACH_DAYS,
+      demoAgeMinutes: e.GAUGE_DEMO_AGE_MINUTES,
+      failureCacheSeconds: e.GAUGE_FAILURE_CACHE_SECONDS,
+      cacheMaxEntries: e.GAUGE_CACHE_MAX_ENTRIES,
     },
   };
 }

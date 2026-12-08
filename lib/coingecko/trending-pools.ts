@@ -1,5 +1,7 @@
 import "server-only";
-import { POOL_INCLUDE, poolListSchema } from "./pool";
+import { type AppConfig, getConfig } from "@/lib/config";
+import { coingeckoGet } from "./client";
+import { POOL_INCLUDE, type Pool, poolListSchema } from "./pool";
 import { networkSegment } from "./path";
 import type { CoingeckoRequest } from "./request";
 
@@ -14,3 +16,7 @@ export function trendingPoolsRequest(network: string, { duration }: TrendingPool
 }
 
 export { poolListSchema as trendingPoolsSchema };
+
+export function trendingPools(args: TrendingPoolsArgs = {}, config: AppConfig = getConfig()): Promise<Pool[]> {
+  return coingeckoGet(trendingPoolsRequest(config.coingecko.network, args), poolListSchema, config);
+}

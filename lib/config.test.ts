@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readEnvExample } from "@/lib/test/env-example";
+import { gaugeEnv } from "@/lib/test/gauge-env";
 import { envSchema, parseConfig } from "./config";
 
 const base = {
@@ -31,6 +32,7 @@ const base = {
   HEADLINE_DEFAULT_HOLDING_MINUTES: "60",
   HEADLINE_DEFAULT_MAX_COST_BPS: "50",
   LATENCY_MAX_LOOKBACK_HOURS: "24",
+  ...gaugeEnv,
 };
 
 describe("parseConfig", () => {
@@ -137,6 +139,25 @@ describe("report settings", () => {
     expect(() => parseConfig({ ...base, LATENCY_MAX_LOOKBACK_HOURS: "721" })).toThrowError(
       /LATENCY_MAX_LOOKBACK_HOURS/,
     );
+  });
+});
+
+describe("gauge settings", () => {
+  it.each([
+    [
+      "a horizon whose candle window needs more than one OHLCV call",
+      { GAUGE_HORIZON_MINUTES: "500" },
+      /GAUGE_HORIZON_MINUTES/,
+    ],
+    ["a liquidity band that holds no other token", { GAUGE_LIQUIDITY_BAND: "1" }, /GAUGE_LIQUIDITY_BAND/],
+    ["a minimum sample the candle calls can never reach", { GAUGE_MIN_SAMPLE: "61" }, /GAUGE_MIN_SAMPLE/],
+    ["news older than the candles reach", { GAUGE_LOOKBACK_DAYS: "61" }, /GAUGE_LOOKBACK_DAYS/],
+  ])("refuses %s", (_name, env, message) => {
+    expect(() => parseConfig({ ...base, ...env })).toThrowError(message);
+  });
+
+  it("accepts a minimum sample equal to the candle calls", () => {
+    expect(parseConfig({ ...base, GAUGE_MIN_SAMPLE: "60" }).gauge.minSample).toBe(60);
   });
 });
 

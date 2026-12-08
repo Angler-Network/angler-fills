@@ -43,6 +43,19 @@ export const manifestSchema = z.object({
     })
     .nullable()
     .default(null),
+  /**
+   * What the "Am I late?" gauge was recorded for: the news window (the gauge's "now" in demo mode is its end) and the
+   * tokens whose gauge was computed. Null when it was not recorded: the card then says the news is not recorded.
+   */
+  gauge: z
+    .object({
+      window: z.object({ from: z.iso.datetime(), to: z.iso.datetime() }),
+      /** How the gauge time was picked: from the data, by the recorder. */
+      pickedBy: z.string(),
+      tokens: z.array(z.object({ address: z.string(), symbol: z.string(), status: z.string() })),
+    })
+    .nullable()
+    .default(null),
 });
 
 export type FixtureManifest = z.infer<typeof manifestSchema>;
