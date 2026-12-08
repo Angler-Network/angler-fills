@@ -10,6 +10,8 @@ type PoolChartProps = {
   candles: readonly ChartCandle[];
   /** The timeframe's label ("1h"), which the widget's legend shows next to the prices. */
   intervalLabel: string;
+  /** True until the candles are there: the widget's summary would say "no data" for an empty chart that is only waiting. */
+  loading: boolean;
 };
 
 /** `data-chart` on the chart's container: "loading" until the widget draws, then "ready", or "error" when the browser cannot. */
@@ -22,7 +24,7 @@ function toBars(candles: readonly ChartCandle[]): Bar[] {
 }
 
 /** Candles of one pool on @angler-network/charts, in the theme's colors. The widget is made once, then fed on every change. */
-export function PoolChart({ candles, intervalLabel }: PoolChartProps) {
+export function PoolChart({ candles, intervalLabel, loading }: PoolChartProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [widget, setWidget] = useState<ChartWidget | null>(null);
   const [state, setState] = useState<ChartState>("loading");
@@ -63,7 +65,13 @@ export function PoolChart({ candles, intervalLabel }: PoolChartProps) {
   }, [widget, candles]);
 
   return (
-    <div className="relative h-full w-full" role="group" aria-label="Pool price candles" data-candles={candles.length}>
+    <div
+      className="relative h-full w-full"
+      role="group"
+      aria-label="Pool price candles"
+      aria-hidden={loading || undefined}
+      data-candles={candles.length}
+    >
       <div ref={containerRef} data-chart={state} className="absolute inset-0" />
       {state === "error" && (
         <p className="absolute inset-0 flex items-center justify-center bg-app-card px-6 text-center text-label text-app-muted">

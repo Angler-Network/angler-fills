@@ -40,7 +40,7 @@ const NO_CANDLES: readonly ChartCandle[] = [];
 function NoPoolNote({ pools }: { pools: QueryState<PoolsAnswer> }) {
   if (pools.status === "error") return <Notice tone="error">{pools.message}</Notice>;
   if (pools.status === "ready") return <Notice>Coingecko lists no pool for this token, so there is no chart.</Notice>;
-  return <Notice>Loading pools…</Notice>;
+  return <Notice>Loading the pool of this token, then its candles…</Notice>;
 }
 
 /** Why the chart cannot be shown right now: a note that covers it. `null` when it can, or while it loads. */
@@ -115,11 +115,19 @@ export function ChartPanel({
       </div>
       {notice && <Notice>{notice}</Notice>}
       <div className="relative h-80">
-        {(pool || poolsPending) && <PoolChart candles={chartCandles} intervalLabel={intervalLabel} />}
-        {blocking && <div className="absolute inset-0 bg-app-card">{blocking}</div>}
+        {(pool || poolsPending) && (
+          <PoolChart candles={chartCandles} intervalLabel={intervalLabel} loading={poolsPending || Boolean(loading)} />
+        )}
+        {blocking && (
+          <div className="absolute inset-0 flex items-center justify-center bg-app-card px-6 text-center">
+            {blocking}
+          </div>
+        )}
         {loading && (
-          <div className="pointer-events-none absolute left-3 top-3 rounded-card bg-app-card/90 px-2 py-1">
-            <Notice>Loading candles…</Notice>
+          <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+            <div className="rounded-card bg-app-card/90 px-3 py-2">
+              <Notice>Loading candles…</Notice>
+            </div>
           </div>
         )}
       </div>

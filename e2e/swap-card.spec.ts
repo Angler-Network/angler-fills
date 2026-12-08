@@ -123,3 +123,29 @@ test("a wallet with no report in demo mode is told so in words, and no report is
   expect(reportRequests).toEqual([]);
   await savePageScreenshot(page, "swap-card-demo-no-report");
 });
+
+test("while the quote loads the card shows a placeholder for the cost block, and the real block replaces it", async ({
+  page,
+}) => {
+  let release: () => void = () => undefined;
+  const gate = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await fakeQuotes(page, COST_BPS);
+  await page.route("**/api/swap/quote?**", async (route) => {
+    await gate;
+    await route.fallback();
+  });
+  await page.goto("/");
+  await page.getByLabel("You pay").fill(AMOUNT_SOL);
+
+  const placeholder = page.getByRole("status", { name: "Reading the cost of this trade" });
+  await expect(placeholder).toBeVisible();
+  await expect(page.getByText("Getting a quote from Jupiter…")).toBeVisible();
+  await expect(page.getByText("Expected cost of this trade")).toHaveCount(0);
+  await savePageScreenshot(page, "swap-card-loading");
+
+  release();
+  await expect(page.getByText("Expected cost of this trade")).toBeVisible();
+  await expect(placeholder).toHaveCount(0);
+});
