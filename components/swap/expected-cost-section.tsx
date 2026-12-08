@@ -1,6 +1,7 @@
 import { fractionToPercent } from "@/lib/base-units";
-import { formatBps, formatUsd, USD_PLACES } from "@/lib/money";
+import { formatBps, formatUsd, parseDecimal, USD_PLACES } from "@/lib/money";
 import type { PreTrade } from "@/hooks/use-pre-trade";
+import { gapToken, priceGap } from "@/lib/pretrade/price-gap";
 import type { SwapToken } from "@/lib/solana/tokens";
 import { Row } from "./row";
 import { SourceNote } from "./source-note";
@@ -10,12 +11,13 @@ type ExpectedCostSectionProps = {
   cost: PreTrade["cost"];
   sellToken: SwapToken;
   buyToken: SwapToken;
+  quoteAssets: readonly string[];
 };
 
 /** Costs are cents or less on small trades, so they show four places. */
 const usd = (value: string) => formatUsd(value, USD_PLACES);
 
-export function ExpectedCostSection({ prices, cost, sellToken, buyToken }: ExpectedCostSectionProps) {
+export function ExpectedCostSection({ prices, cost, sellToken, buyToken, quoteAssets }: ExpectedCostSectionProps) {
   if (prices.status === "loading" || prices.status === "idle") {
     return <p className="text-label text-app-muted">Reading Coingecko prices…</p>;
   }
@@ -33,6 +35,9 @@ export function ExpectedCostSection({ prices, cost, sellToken, buyToken }: Expec
   }
   const { expected, worstCase, networkFee, jupiter } = cost;
   const { routeFees } = jupiter;
+  const gap = priceGap(cost);
+  const gapSymbol = gapToken(sellToken, buyToken, quoteAssets).symbol;
+  const plan = parseDecimal(worstCase.totalUsd).lt(0) ? "The minimum received" : "The worst case below";
   return (
     <div className="flex flex-col gap-1.5">
       <h3 className="text-label font-semibold text-app-ink">Expected cost of this trade</h3>
@@ -43,6 +48,13 @@ export function ExpectedCostSection({ prices, cost, sellToken, buyToken }: Expec
         {networkFee.usd === null ? "unavailable" : usd(networkFee.usd)}
       </Row>
       <Row label="Total expected cost">{`${usd(expected.totalUsd)} (${formatBps(expected.totalBps)})`}</Row>
+      {gap !== null && (
+        <p className="text-label text-app-muted">
+          {gap.kind === "same"
+            ? `The price is about the same as the Coingecko price of ${gapSymbol}. The small negative price cost is the difference between two sources.`
+            : `Better than the Coingecko price of ${gapSymbol} by ${formatBps(gap.bps)}: this is not a discount. The route prices ${gapSymbol} at its pool, Coingecko at an aggregate of pools, and Coingecko's price can be up to a minute old, so the two sources differ. ${plan} is the figure to plan with.`}
+        </p>
+      )}
       <Row label="Worst case, at the minimum received">
         {`${usd(worstCase.totalUsd)} (${formatBps(worstCase.totalBps)})`}
       </Row>
