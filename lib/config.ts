@@ -1,45 +1,16 @@
 import "server-only";
 import { z } from "zod";
 import { addressList, solanaAddress } from "@/lib/address-list";
-import { MAX_WINDOW_GAP_MINUTES, OHLCV_MAX_LIMIT } from "@/lib/coingecko/ohlcv";
-import { ruleSchema } from "@/lib/headline/rule";
+import { MAX_WINDOW_GAP_MINUTES } from "@/lib/coingecko/ohlcv";
+import { gaugeEnvShape, type GaugeSettings, gaugeSettings } from "@/lib/gauge/env";
+import { headlineEnvShape, type HeadlineSettings, headlineSettings } from "@/lib/headline/env";
 import { rateLimitEnvShape, rateLimitSettings } from "@/lib/rate-limit/env";
 import type { RateLimitSettings } from "@/lib/rate-limit/request-limit";
-import { IMPORTANCE_MAX, IMPORTANCE_MIN } from "@/lib/headline/types";
-import { decimalAbove } from "@/lib/decimal-above";
-import {
-  booleanFromEnv,
-  nonNegativeInt,
-  optionalText,
-  positiveInt,
-  positiveIntMax,
-  wholeNumber,
-} from "@/lib/env-parsers";
+import { booleanFromEnv, nonNegativeInt, optionalText, positiveInt, positiveIntMax } from "@/lib/env-parsers";
+import { reportEnvShape, type ReportSettings, reportSettings } from "@/lib/report/env";
 import { type SwapSettings, swapEnvShape, swapSettings } from "@/lib/swap/env";
 
 const httpsUrl = z.url({ protocol: /^https$/ });
-
-/** Upper bounds: a typo in the env must not turn one report into thousands of Coingecko calls. */
-const MAX_REPORT_TRADES = 2000;
-const MAX_REPORT_CONCURRENCY = 20;
-const MAX_REPORT_CACHE_WALLETS = 500;
-const MAX_SOL_FEE_POOL_FALLBACKS = 5;
-/** Each page is one Pro call, and one anonymous backtest reads all of them. */
-const MAX_HEADLINE_CANDLE_PAGES = 6;
-const MAX_LATENCY_LOOKBACK_HOURS = 24 * 30;
-/** The gauge's candle window is the horizon plus the gap plus two candles, and one OHLCV call returns at most OHLCV_MAX_LIMIT. */
-const MAX_GAUGE_HORIZON_MINUTES = OHLCV_MAX_LIMIT - MAX_WINDOW_GAP_MINUTES - 2;
-const MAX_GAUGE_TOKENS = 20;
-const MAX_GAUGE_CANDLE_CALLS = 200;
-const MAX_GAUGE_ITEMS_PER_TOKEN = 200;
-const MAX_GAUGE_CACHE_ENTRIES = 2000;
-const MAX_GAUGE_CANDLE_REACH_DAYS = 365;
-const MAX_PERCENT = 100;
-/** Angler rate limits are not published: an armed tab never polls faster than every 10 seconds, whatever the env says. */
-const MIN_HEADLINE_POLL_SECONDS = 10;
-const MAX_HEADLINE_POLL_SECONDS = 3600;
-const MAX_HEADLINE_POLL_LOOKBACK_MINUTES = 24 * 60;
-const MAX_HEADLINE_CACHE_TOKENS = 2000;
 
 export const envSchema = z
   .object({
@@ -67,33 +38,9 @@ export const envSchema = z
       .regex(/^(0?\.\d*[1-9]\d*|1(\.0+)?)$/, "a decimal share above 0 and at most 1"),
     MARKET_PRICE_MAX_GAP_MINUTES: positiveIntMax(MAX_WINDOW_GAP_MINUTES),
     QUOTE_ASSET_ADDRESSES: addressList,
-    REPORT_MAX_TRADES: positiveIntMax(MAX_REPORT_TRADES),
-    REPORT_CONCURRENCY: positiveIntMax(MAX_REPORT_CONCURRENCY),
-    REPORT_CACHE_MAX_WALLETS: positiveIntMax(MAX_REPORT_CACHE_WALLETS),
-    SOL_FEE_POOL_FALLBACKS: positiveIntMax(MAX_SOL_FEE_POOL_FALLBACKS),
-    HEADLINE_CANDLE_PAGES: positiveIntMax(MAX_HEADLINE_CANDLE_PAGES),
-    HEADLINE_DEFAULT_MIN_IMPORTANCE: wholeNumber.min(IMPORTANCE_MIN).max(IMPORTANCE_MAX),
-    HEADLINE_DEFAULT_SIZE_USD: ruleSchema.shape.sizeUsd,
-    HEADLINE_DEFAULT_HOLDING_MINUTES: positiveInt,
-    HEADLINE_DEFAULT_MAX_COST_BPS: ruleSchema.shape.maxCostBps,
-    HEADLINE_POLL_SECONDS: wholeNumber.min(MIN_HEADLINE_POLL_SECONDS).max(MAX_HEADLINE_POLL_SECONDS),
-    HEADLINE_POLL_LOOKBACK_MINUTES: positiveIntMax(MAX_HEADLINE_POLL_LOOKBACK_MINUTES),
-    HEADLINE_CACHE_MAX_TOKENS: positiveIntMax(MAX_HEADLINE_CACHE_TOKENS),
-    LATENCY_MAX_LOOKBACK_HOURS: positiveIntMax(MAX_LATENCY_LOOKBACK_HOURS),
-    GAUGE_HORIZON_MINUTES: positiveIntMax(MAX_GAUGE_HORIZON_MINUTES),
-    GAUGE_MIN_MOVE_BPS: decimalAbove(0, "a decimal above 0"),
-    GAUGE_IMPORTANCE_BAND: nonNegativeInt.max(MAX_PERCENT),
-    GAUGE_LIQUIDITY_BAND: decimalAbove(1, "a decimal ratio above 1"),
-    GAUGE_MAX_TOKENS: positiveIntMax(MAX_GAUGE_TOKENS),
-    GAUGE_MIN_SAMPLE: positiveInt,
-    GAUGE_CACHE_MINUTES: positiveInt,
-    GAUGE_MAX_CANDLE_CALLS: positiveIntMax(MAX_GAUGE_CANDLE_CALLS),
-    GAUGE_MAX_ITEMS_PER_TOKEN: positiveIntMax(MAX_GAUGE_ITEMS_PER_TOKEN),
-    GAUGE_LOOKBACK_DAYS: positiveInt,
-    GAUGE_CANDLE_REACH_DAYS: positiveIntMax(MAX_GAUGE_CANDLE_REACH_DAYS),
-    GAUGE_DEMO_AGE_MINUTES: nonNegativeInt,
-    GAUGE_FAILURE_CACHE_SECONDS: nonNegativeInt,
-    GAUGE_CACHE_MAX_ENTRIES: positiveIntMax(MAX_GAUGE_CACHE_ENTRIES),
+    ...reportEnvShape,
+    ...headlineEnvShape,
+    ...gaugeEnvShape,
     ...rateLimitEnvShape,
     ...swapEnvShape,
   })
@@ -146,63 +93,9 @@ export type AppConfig = {
   marketPriceMaxGapMinutes: number;
   /** Stablecoins and SOL: the side of a swap that is not the token it is counted under. The report math holds no list. */
   quoteAssetAddresses: string[];
-  report: {
-    /** Most wallet trades one report reads, anomalous ones included. A wallet with more is cut and the report says so. */
-    maxTrades: number;
-    /** Swaps whose transaction and market data are read at the same time. */
-    concurrency: number;
-    /** Finished reports kept in memory, one per wallet, for `COINGECKO_CACHE_SECONDS`. */
-    cacheMaxWallets: number;
-    /** SOL pools tried per swap for the network fee, best first: the next one is read when the one before has no candle within the gap. */
-    solFeePoolFallbacks: number;
-    /** An article older than this at the swap (from its ingest) is not joined to it: the delay cost would be the price trend. */
-    latencyMaxLookbackHours: number;
-  };
-  headline: {
-    /** Pages of 1000 minute candles one backtest reads, newest first. The span they cover depends on how often the pool trades. */
-    candlePages: number;
-    /** What the rule form starts with. */
-    defaults: { minImportance: number; sizeUsd: string; holdingMinutes: number; maxCostBps: string };
-    /** Seconds between two polls of an armed rule, counted from the end of the last one. */
-    pollSeconds: number;
-    /**
-     * Angler's `from` filters on `published_at`, and a news item is ingested after it is published. A poll asks from this far
-     * before its cursor, so an item published before the cursor and ingested after it is still read.
-     */
-    pollLookbackMinutes: number;
-    /** Tokens whose pool, coin and guard inputs the arm routes keep in memory, for `COINGECKO_CACHE_SECONDS`. The token is the caller's. */
-    cacheMaxTokens: number;
-  };
-  /** The "Am I late?" gauge on the swap card. */
-  gauge: {
-    /** The move of a past news item is its price change from publication to this many minutes later. */
-    horizonMinutes: number;
-    /** Decimal string. A past item that moved less than this many bps over the horizon has no move to be late for. */
-    minMoveBps: string;
-    /** A past item counts when its importance is within this many points of the newest item's. */
-    importanceBand: number;
-    /** Decimal ratio above 1. A token counts when its pool liquidity is within a factor of this of the card token's. */
-    liquidityBand: string;
-    /** Tokens one sample reads, the card token included. */
-    maxTokens: number;
-    /** Below this many past items the gauge says "not enough data". */
-    minSample: number;
-    /** How long a sample is kept. Coingecko terms: minutes, not days. */
-    cacheMinutes: number;
-    /** Minute-candle calls one sample may make. Items beyond it are not read. */
-    maxCandleCalls: number;
-    maxItemsPerToken: number;
-    /** Days of news one sample reads. */
-    lookbackDays: number;
-    /** How far back Coingecko's minute candles reach. Live check, 8 December 2026: 3 candles at 60 days, none at 75. */
-    candleReachDays: number;
-    /** The recorder sets the demo's gauge time this many minutes after the ingest of the newest news of a demo token. */
-    demoAgeMinutes: number;
-    /** How long a failed read is kept, so a rate limit is not answered by a new burst of calls. */
-    failureCacheSeconds: number;
-    /** Reads kept in memory at most. */
-    cacheMaxEntries: number;
-  };
+  report: ReportSettings;
+  headline: HeadlineSettings;
+  gauge: GaugeSettings;
   /** Per-IP limit on the /api routes that spend upstream calls. */
   rateLimit: RateLimitSettings;
 };
@@ -239,41 +132,9 @@ export function parseConfig(env: Record<string, string | undefined>): AppConfig 
     thinLiquidityTradeShare: e.THIN_LIQUIDITY_TRADE_SHARE,
     marketPriceMaxGapMinutes: e.MARKET_PRICE_MAX_GAP_MINUTES,
     quoteAssetAddresses: e.QUOTE_ASSET_ADDRESSES,
-    report: {
-      maxTrades: e.REPORT_MAX_TRADES,
-      concurrency: e.REPORT_CONCURRENCY,
-      cacheMaxWallets: e.REPORT_CACHE_MAX_WALLETS,
-      solFeePoolFallbacks: e.SOL_FEE_POOL_FALLBACKS,
-      latencyMaxLookbackHours: e.LATENCY_MAX_LOOKBACK_HOURS,
-    },
-    headline: {
-      candlePages: e.HEADLINE_CANDLE_PAGES,
-      defaults: {
-        minImportance: e.HEADLINE_DEFAULT_MIN_IMPORTANCE,
-        sizeUsd: e.HEADLINE_DEFAULT_SIZE_USD,
-        holdingMinutes: e.HEADLINE_DEFAULT_HOLDING_MINUTES,
-        maxCostBps: e.HEADLINE_DEFAULT_MAX_COST_BPS,
-      },
-      pollSeconds: e.HEADLINE_POLL_SECONDS,
-      pollLookbackMinutes: e.HEADLINE_POLL_LOOKBACK_MINUTES,
-      cacheMaxTokens: e.HEADLINE_CACHE_MAX_TOKENS,
-    },
-    gauge: {
-      horizonMinutes: e.GAUGE_HORIZON_MINUTES,
-      minMoveBps: e.GAUGE_MIN_MOVE_BPS,
-      importanceBand: e.GAUGE_IMPORTANCE_BAND,
-      liquidityBand: e.GAUGE_LIQUIDITY_BAND,
-      maxTokens: e.GAUGE_MAX_TOKENS,
-      minSample: e.GAUGE_MIN_SAMPLE,
-      cacheMinutes: e.GAUGE_CACHE_MINUTES,
-      maxCandleCalls: e.GAUGE_MAX_CANDLE_CALLS,
-      maxItemsPerToken: e.GAUGE_MAX_ITEMS_PER_TOKEN,
-      lookbackDays: e.GAUGE_LOOKBACK_DAYS,
-      candleReachDays: e.GAUGE_CANDLE_REACH_DAYS,
-      demoAgeMinutes: e.GAUGE_DEMO_AGE_MINUTES,
-      failureCacheSeconds: e.GAUGE_FAILURE_CACHE_SECONDS,
-      cacheMaxEntries: e.GAUGE_CACHE_MAX_ENTRIES,
-    },
+    report: reportSettings(e),
+    headline: headlineSettings(e),
+    gauge: gaugeSettings(e),
     rateLimit: rateLimitSettings(e),
   };
 }
