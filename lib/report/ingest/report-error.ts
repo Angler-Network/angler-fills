@@ -1,10 +1,10 @@
 import { CoingeckoError } from "@/lib/coingecko/errors";
 import type { ReportError } from "./report-schema";
 import {
-  HTTP_BAD_GATEWAY,
   HTTP_BAD_REQUEST,
   HTTP_INTERNAL_SERVER_ERROR,
   HTTP_NOT_FOUND,
+  HTTP_SERVICE_UNAVAILABLE,
   HTTP_TOO_MANY_REQUESTS,
 } from "@/lib/http-status";
 
@@ -32,8 +32,11 @@ export function toReportFailure(error: unknown): ReportFailure {
     }
     if (error.kind !== "config" && error.kind !== "input") {
       return {
-        status: HTTP_BAD_GATEWAY,
-        body: { error: "upstream_failed", message: "Coingecko did not answer with usable data." },
+        status: HTTP_SERVICE_UNAVAILABLE,
+        body: {
+          error: "upstream_failed",
+          message: "Coingecko did not answer with usable data. Try again in a moment.",
+        },
       };
     }
   }

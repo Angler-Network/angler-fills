@@ -229,11 +229,11 @@ describe("GET /api/headline/backtest", () => {
         const answer = await backtest();
         const rateLimited = failure === "rate limits";
         expect({ status: answer.status, body: answer.body }).toEqual({
-          status: rateLimited ? 429 : 502,
+          status: rateLimited ? 429 : 503,
           body: {
             error: rateLimited
               ? "Coingecko or Angler is rate limiting this app. Try again in a minute."
-              : "Coingecko or Angler did not answer with usable data.",
+              : "Coingecko or Angler did not answer with usable data. Try again in a moment.",
           },
         });
         expect(answer.text).not.toContain(FAKE_COINGECKO_KEY);

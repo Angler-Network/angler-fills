@@ -143,7 +143,10 @@ const RATE_LIMITED = {
   status: 429,
   body: { error: "Coingecko or Angler is rate limiting this app. Try again in a minute." },
 };
-const UNUSABLE = { status: 502, body: { error: "Coingecko or Angler did not answer with usable data." } };
+const UNUSABLE = {
+  status: 503,
+  body: { error: "Coingecko or Angler did not answer with usable data. Try again in a moment." },
+};
 
 describe("GET /api/headline/replay", () => {
   it("refuses a bad query before it reads anything", async () => {

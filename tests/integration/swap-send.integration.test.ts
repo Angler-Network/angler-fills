@@ -109,7 +109,7 @@ describe("POST /api/swap/send", () => {
         getSignatureStatuses: () => NOT_SEEN,
         getBlockHeight: () => BEFORE_EXPIRY,
       },
-      504,
+      503,
       /not confirmed yet\. It may still land\. Check the signature/,
     ],
     [
@@ -125,7 +125,7 @@ describe("POST /api/swap/send", () => {
     [
       "the RPC refuses the call with an error code and its message carries the key",
       { sendTransaction: () => ({ error: { code: -32005, message: `bad key ${RPC_SECRET}` } }) },
-      502,
+      503,
       /may have been sent\. Check the signature before you try again/,
     ],
   ])("answers the signature to check when %s", async (_name, methods, status, message) => {
@@ -167,7 +167,7 @@ describe("POST /api/swap/send", () => {
 
     const answer = await send(base64);
 
-    expect(answer.status).toBe(502);
+    expect(answer.status).toBe(503);
     expect(answer.body).toMatchObject({ signature });
     expect((answer.body as { error: string }).error).toMatch(/may have been sent/);
     expect(answer.text).not.toMatch(/was not sent/);
@@ -187,7 +187,7 @@ describe("POST /api/swap/send", () => {
     const started = Date.now();
     const answer = await send(base64);
 
-    expect(answer.status).toBe(504);
+    expect(answer.status).toBe(503);
     expect(Date.now() - started).toBeLessThan(2500);
   });
 

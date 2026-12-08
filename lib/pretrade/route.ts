@@ -1,21 +1,14 @@
 import "server-only";
 import type { z } from "zod";
 import { describeError } from "@/lib/api/describe-error";
-import { json } from "@/lib/api/json";
 import { queryRoute } from "@/lib/api/query-route";
-import { CoingeckoError } from "@/lib/coingecko/errors";
-import { HTTP_BAD_GATEWAY } from "@/lib/http-status";
+import { errorResponse } from "@/lib/coingecko/http";
 
 const BAD_REQUEST = "Invalid request.";
-const BUSY = "Market data is busy. Try again in a moment.";
-const UNAVAILABLE = "Market data is unavailable.";
 
 function onError(error: unknown): Response {
   console.error("pretrade failed:", describeError(error));
-  return json(
-    { error: error instanceof CoingeckoError && error.kind === "rate_limit" ? BUSY : UNAVAILABLE },
-    HTTP_BAD_GATEWAY,
-  );
+  return errorResponse(error);
 }
 
 /**

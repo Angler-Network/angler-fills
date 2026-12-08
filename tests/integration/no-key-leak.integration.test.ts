@@ -24,7 +24,7 @@ describe("a key an upstream echoes back", () => {
     const answer = await answerOf(
       await (await loadRoute("spot/pools")).GET(getRequest("/api/spot/pools", { token: JUP })),
     );
-    expect(answer.status).toBe(502);
+    expect(answer.status).toBe(503);
     expect(answer.text).not.toContain(FAKE_COINGECKO_KEY);
   });
 
@@ -53,7 +53,7 @@ describe("a key an upstream echoes back", () => {
     const answer = await answerOf(
       await (await loadRoute("headline/backtest")).GET(getRequest("/api/headline/backtest", rule)),
     );
-    expect(answer.status).toBe(502);
+    expect(answer.status).toBe(503);
     expect(answer.text).not.toContain(FAKE_ANGLER_KEY);
   });
 });

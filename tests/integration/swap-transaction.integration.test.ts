@@ -166,14 +166,14 @@ describe("POST /api/swap/transaction", () => {
     [
       "answers HTTP 500",
       () => jsonResponse({ error: "node is behind" }, 500),
-      502,
+      503,
       "The Solana network service is unavailable. Nothing was signed or sent.",
     ],
-    ["times out", timeout, 504, "The swap service took too long to answer."],
+    ["times out", timeout, 503, "The swap service took too long to answer."],
     [
       "sends an answer this app does not understand",
       () => jsonResponse({ jsonrpc: "2.0", id: 1, result: { unexpected: true } }),
-      502,
+      503,
       "The Solana network service is unavailable. Nothing was signed or sent.",
     ],
   ])("refuses to hand over a swap it could not check when the RPC %s", async (_name, rpc, status, error) => {
@@ -211,7 +211,7 @@ describe("POST /api/swap/transaction", () => {
       await (await loadRoute("swap/transaction")).POST(postRequest(TRANSACTION_PATH, body)),
     );
     expect(answer).toMatchObject({
-      status: 502,
+      status: 503,
       body: { error: "Jupiter returned a response this app does not understand." },
     });
   });

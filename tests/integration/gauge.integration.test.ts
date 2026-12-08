@@ -117,9 +117,9 @@ describe("GET /api/gauge", () => {
     });
 
     it.each([
-      ["answers 500", 502, "Market data is unavailable."],
-      ["rate limits", 502, "Market data is busy. Try again in a moment."],
-      ["times out", 502, "Market data is unavailable."],
+      ["answers 500", 503, "The market data service did not answer. Try again in a moment."],
+      ["rate limits", 429, "Market data is busy. Try again in a moment."],
+      ["times out", 503, "The market data service took too long to answer. Try again in a moment."],
     ] as const)("answers a fixed text when Coingecko %s", async (failure, status, error) => {
       installUpstreams({ [HOSTS.coingecko]: FAILURES[failure], [HOSTS.angler]: angler([]) });
       const answer = await gauge();

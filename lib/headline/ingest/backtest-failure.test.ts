@@ -1,0 +1,18 @@
+import { describe, expect, it } from "vitest";
+import { AnglerError } from "@/lib/angler/errors";
+import { CoingeckoError } from "@/lib/coingecko/errors";
+import { toBacktestFailure } from "./backtest-failure";
+
+// Cloudflare replaces an origin 502 or 504 with its own page and drops our JSON: an upstream failure answers 503.
+describe("toBacktestFailure", () => {
+  it.each([
+    ["Coingecko has no such token", new CoingeckoError("http", "/x", "not found", 404), 404, "no_pool"],
+    ["Coingecko answers 500", new CoingeckoError("http", "/x", "boom", 500), 503, "upstream_failed"],
+    ["Coingecko times out", new CoingeckoError("timeout", "/x", "slow"), 503, "upstream_failed"],
+    ["Angler cannot be reached", new AnglerError("network", "/v1/news", "down"), 503, "upstream_failed"],
+    ["Coingecko rate limits", new CoingeckoError("rate_limit", "/x", "slow down", 429), 429, "rate_limited"],
+    ["the app itself fails", new Error("bug"), 500, "backtest_failed"],
+  ])("answers %s with %i and %s", (_name, error, status, kind) => {
+    expect(toBacktestFailure(error)).toMatchObject({ status, kind });
+  });
+});
