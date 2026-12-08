@@ -39,6 +39,22 @@ const SOL_POOLS = {
   small: { address: sampleAddress(51), base: REPORT_SOL, quote: REPORT_USDC, reserve: "3000000", price: 999 },
   best: { address: sampleAddress(52), base: REPORT_SOL, quote: REPORT_USDC, reserve: "14000000", price: 150 },
 };
+const TOKEN_SYMBOL = TOKEN.slice(0, 4);
+// Angler's answer for the token: one article, ingested half an hour before the swaps.
+const NEWS_BODY = {
+  items: [
+    {
+      id: 7,
+      title: "AAA lists on a big exchange",
+      importance_score: 80,
+      coins: [TOKEN_SYMBOL],
+      entities: [{ type: "coin", name: TOKEN_SYMBOL, symbol: TOKEN_SYMBOL, confidence: 0.9 }],
+      published_at: "2026-12-08T11:29:50Z",
+      ingested_at: "2026-12-08T11:30:00Z",
+      late: false,
+    },
+  ],
+};
 const FEES: Record<string, number> = { [sampleSignature(1)]: 5000, [sampleSignature(3)]: 10_000 };
 
 const trade = (id: string, tx: number, pool: keyof typeof POOLS, side: Partial<TradeBody>): TradeBody => ({
@@ -71,6 +87,7 @@ function route(url: URL, init: RequestInit | undefined): unknown {
     const [signature] = JSON.parse(String(init?.body)).params as [string];
     return rpcTransactionBody(FEES[signature] ?? null);
   }
+  if (url.origin === new URL(reportEnv.ANGLER_API_BASE_URL).origin) return NEWS_BODY;
   const query = url.searchParams;
   if (url.pathname.endsWith("/trades")) return PAGES[query.get("cursor") ?? "first"];
   const pool = Object.values(POOLS).find((p) => url.pathname.includes(p.address));
@@ -87,7 +104,7 @@ function route(url: URL, init: RequestInit | undefined): unknown {
   if (pool === undefined) throw new Error(`unexpected url ${url}`);
   if (url.pathname.includes("/ohlcv/"))
     return ohlcvBody(pool.prices[query.get("token") === "quote" ? 1 : 0] ?? null, ...window);
-  return poolBody(pool.address, pool.base, pool.quote, pool.reserve);
+  return poolBody(pool.address, pool.base, pool.quote, pool.reserve, { [TOKEN]: "token-a" });
 }
 
 function stubNetwork() {
@@ -257,5 +274,45 @@ describe("buildWalletReport", () => {
     expect(degraded.totals.swapsWithoutNetworkFee).toBe(3);
     expect(degraded.totals.overall.networkFee).toBe("0");
     expect(degraded.totals.overall.totalCost).toBe("9");
+  });
+
+  describe("latency", () => {
+    it("is unavailable, and the report still builds, without an Angler key", async () => {
+      stubNetwork();
+      const report = walletReportSchema.parse(await buildWalletReport(WALLET, config, NOW));
+      expect(report.latency).toEqual({ status: "unavailable", reason: "no_angler_key" });
+      expect(report.sources.news.provider).toBe("angler");
+    });
+
+    it("joins the article to each swap of the listed token and lists every other swap", async () => {
+      const fetchMock = stubNetwork();
+      const withNews = parseConfig({
+        ...reportEnv,
+        COINGECKO_API_KEY: "fakefakefakefake",
+        ANGLER_API_KEY: "fakefakefake",
+      });
+      const report = walletReportSchema.parse(await buildWalletReport(WALLET, withNews, NOW));
+
+      expect(report.latency.status).toBe("ready");
+      if (report.latency.status !== "ready") return;
+      // t1 and t4 buy the listed token, t3 swaps two quote assets, t5 has no market price.
+      expect(report.latency.swaps.map((entry) => entry.status)).toEqual([
+        "matched",
+        "quote_swap",
+        "matched",
+        "swap_not_priced",
+      ]);
+      // 100 USDC for 49 tokens priced $2 at publication: 100 - 49 x 2. The same for 50 USDC and 24 tokens: 50 - 24 x 2.
+      expect(report.latency.swaps.flatMap((entry) => (entry.status === "matched" ? [entry.delayCostUsd] : []))).toEqual(
+        ["2", "2"],
+      );
+      expect(report.latency.totals).toMatchObject({
+        swapsWithNews: 2,
+        totalDelayCostUsd: "4",
+        medianDelaySeconds: "1830",
+      });
+      const news = fetchMock.mock.calls.filter(([url]) => new URL(String(url)).pathname.endsWith("/v1/news"));
+      expect(news).toHaveLength(1);
+    });
   });
 });
