@@ -36,7 +36,7 @@ test("every value of the pre-trade panel is shown in full inside the swap card",
 
   for (const label of ROW_LABELS) {
     const value = card.getByText(label).first().locator("xpath=following-sibling::span");
-    await expect(value, String(label)).toBeVisible();
+    await expect(value, String(label)).toHaveText(/\d/);
     const box = await value.boundingBox();
     expect(
       box && cardBox && box.x + box.width <= cardBox.x + cardBox.width,
