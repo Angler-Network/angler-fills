@@ -48,18 +48,21 @@ scripts/                fixture recorder
 
 Coingecko onchain API. The network id comes from `COINGECKO_NETWORK` (`solana`):
 
-| Use                     | Endpoint                                                                                                  |
-| ----------------------- | --------------------------------------------------------------------------------------------------------- |
-| Token search            | `/onchain/search/pools?query=&network={network}`                                                          |
-| Pools of a token        | `/onchain/networks/{network}/tokens/{token}/pools`                                                        |
-| Pool details, liquidity | `/onchain/networks/{network}/pools/{pool}` (`reserve_in_usd`)                                             |
-| Chart and market price  | `/onchain/networks/{network}/pools/{pool}/ohlcv/{minute\|hour\|day}`                                      |
-| Pool trades             | `/onchain/networks/{network}/pools/{pool}/trades`                                                         |
-| Wallet swaps            | `/onchain/networks/{network}/wallets/{address}/trades` (Analyst plan)                                     |
-| Token USD price now     | `/onchain/simple/networks/{network}/token_price/{addresses}` (spot screen only, never a report benchmark) |
-| SOL price at a minute   | `/onchain/networks/{network}/tokens/{SOL mint}/ohlcv/minute` (network fee in USD)                         |
+| Use                      | Endpoint                                                                                                      |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------- |
+| Token search             | `/onchain/search/pools?query=&network={network}`                                                              |
+| Top pools of the network | `/onchain/networks/{network}/pools?include=base_token,quote_token,dex&sort=` (recorder: picks the demo pools) |
+| Pools of a token         | `/onchain/networks/{network}/tokens/{token}/pools`                                                            |
+| Pool details, liquidity  | `/onchain/networks/{network}/pools/{pool}` (`reserve_in_usd`)                                                 |
+| Chart and market price   | `/onchain/networks/{network}/pools/{pool}/ohlcv/{minute\|hour\|day}`                                          |
+| Pool trades              | `/onchain/networks/{network}/pools/{pool}/trades`                                                             |
+| Wallet swaps             | `/onchain/networks/{network}/wallets/{address}/trades` (Analyst plan)                                         |
+| Token USD price now      | `/onchain/simple/networks/{network}/token_price/{addresses}` (spot screen only, never a report benchmark)     |
+| SOL price at a minute    | `/onchain/networks/{network}/tokens/{SOL mint}/ohlcv/minute` (network fee in USD)                             |
 
-With `COINGECKO_API_KEY` the client calls `COINGECKO_PRO_BASE_URL` with the `x-cg-pro-api-key` header. Without a key the app is in demo mode. Responses are cached on the server for `COINGECKO_CACHE_SECONDS` (minutes, not days, per the Coingecko terms).
+Every pool endpoint (search, network pools, token pools, pool details) is called with `include=base_token,quote_token,dex`, so a pool arrives with its tokens and dex in one response. Addresses go into a path only after a base58 check and `encodeURIComponent`; `token_price` takes at most 100 addresses per call and the client splits longer lists. OHLCV `limit` is at most 1000, so `MARKET_PRICE_MAX_GAP_MINUTES` is at most 499 (`2 x gap + 1` candles).
+
+With `COINGECKO_API_KEY` the client calls `COINGECKO_PRO_BASE_URL` with the `x-cg-pro-api-key` header. Without a key the app is in demo mode. A call that gets no answer within `COINGECKO_TIMEOUT_MS` fails with a `timeout` error, and a 429 fails with a `rate_limit` error. Responses are cached on the server for `COINGECKO_CACHE_SECONDS` (minutes, not days, per the Coingecko terms).
 
 Solana RPC (`SOLANA_RPC_URL`): `getTransaction` for each swap, to read the network fee (`meta.fee`) and to confirm the token balance changes of the wallet.
 
@@ -67,7 +70,7 @@ Jupiter Swap API v1 (`JUPITER_API_BASE_URL`, default `https://api.jup.ag/swap/v1
 
 ## Demo mode
 
-Demo mode is on when `COINGECKO_API_KEY` is empty or `DEMO_MODE=true`. The Coingecko client and the Solana transaction reader then read `fixtures/` instead of the network. A fixture file name is derived from the request path and its sorted query, so one function maps a request to a file. `fixtures/coingecko/<path>.<hash of path and sorted query>.json` holds `{ request, body }`; `fixtures/solana/<signature>.json` holds the `getTransaction` answer. `pnpm fixtures:record` (`scripts/record-fixtures.ts`, needs a key) records them from the live APIs and picks everything from Coingecko data, with no list in code: the top network pools by volume and liquidity, then a demo wallet from their recent trades (a few dozen swaps in the last 29 days across at least two tokens and two dexes), then for each swap its pool, the minute candles of both sides, the SOL candles and the Solana transaction, then the spot screen data for the picked tokens. `fixtures/manifest.json` records when, which wallet, tokens and pools, and how each was picked. When `DEMO_WALLET_ADDRESS` is empty the demo opens the manifest's wallet. In demo mode a request with no recorded fixture fails with a typed error that names it; the report must build its requests exactly as the recorder does (`minuteWindowAround`, the manifest's wallet window). The spot screen's swap button is disabled in demo mode. A judge runs `cp .env.example .env.local && pnpm install && pnpm dev` and sees the demo report.
+Demo mode is on when `COINGECKO_API_KEY` is empty or `DEMO_MODE=true`. The Coingecko client and the Solana transaction reader then read `fixtures/` instead of the network. A fixture file name is derived from the request path and its sorted query, so one function maps a request to a file. `fixtures/coingecko/<path>.<hash of path and sorted query>.json` holds `{ request, body }`; `fixtures/solana/<signature>.json` holds the `getTransaction` answer. `pnpm fixtures:record` (`scripts/record-fixtures.ts`, needs a key) records them from the live APIs and picks everything from Coingecko data, with no list in code: the top network pools by volume and liquidity, then a demo wallet from their recent trades (a few dozen swaps in the last 29 days across at least two tokens and two dexes), then for each swap its pool, the minute candles of both sides, the SOL candles and the Solana transaction, then the spot screen data for the picked tokens. The recorder writes into `fixtures.recording/` and replaces `fixtures/coingecko`, `fixtures/solana` and the manifest only when the whole run succeeded. `fixtures/manifest.json` records when, which wallet, tokens and pools, and how each was picked. When `DEMO_WALLET_ADDRESS` is empty the demo opens the manifest's wallet. In demo mode a request with no recorded fixture fails with a typed error that names it; the report must build its requests exactly as the recorder does, with the builders in `lib/coingecko/report-requests.ts` (`reportWalletTradesRequest`, `swapMarketRequests`, `walletWindow`) and the manifest's wallet window. The spot screen's swap button is disabled in demo mode. A judge runs `cp .env.example .env.local && pnpm install && pnpm dev` and sees the demo report.
 
 ## The execution-quality report
 
