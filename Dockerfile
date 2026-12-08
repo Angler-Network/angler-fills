@@ -19,6 +19,8 @@ COPY . .
 RUN mkdir -p fixtures && pnpm build
 
 FROM node:${NODE_VERSION}-slim AS runtime
+ARG APP_COMMIT=
+ENV APP_COMMIT=${APP_COMMIT}
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
 ENV PORT=3000
