@@ -3,6 +3,7 @@ import { formatUsd, LIQUIDITY_USD_PLACES } from "@/lib/money";
 import type { PreTrade } from "@/hooks/use-pre-trade";
 import { shortAddress, type SwapToken } from "@/lib/solana/tokens";
 import { Row } from "./row";
+import { Section } from "./section";
 import { SourceNote } from "./source-note";
 
 type LiquiditySectionProps = {
@@ -26,8 +27,7 @@ export function LiquiditySection({ pool, liquidity, buyToken }: LiquiditySection
   }
   const poolName = `${main.name}${main.dex === null ? "" : ` on ${main.dex}`}`;
   return (
-    <div className="flex flex-col gap-1.5">
-      <h3 className="text-label font-semibold text-app-ink">Trade size against pool liquidity</h3>
+    <Section title="Trade size against pool liquidity">
       <Row label={`Main pool on Coingecko: ${poolName}`}>
         {main.reserveInUsd === null ? "liquidity unknown" : formatUsd(main.reserveInUsd, LIQUIDITY_USD_PLACES)}
       </Row>
@@ -45,6 +45,6 @@ export function LiquiditySection({ pool, liquidity, buyToken }: LiquiditySection
         reserve in USD. The warning uses the report&apos;s threshold, but the report measures each swap against the pool
         that swap used.
       </SourceNote>
-    </div>
+    </Section>
   );
 }
