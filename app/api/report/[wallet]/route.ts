@@ -1,5 +1,5 @@
 import { isAddress } from "@solana/kit";
-import { CoingeckoError } from "@/lib/coingecko/errors";
+import { describeError } from "@/lib/api/describe-error";
 import { cachedWalletReport } from "@/lib/report/ingest/report-cache";
 import { INVALID_WALLET, toReportFailure } from "@/lib/report/ingest/report-error";
 import { walletReportSchema } from "@/lib/report/ingest/report-schema";
@@ -12,8 +12,7 @@ export async function GET(_request: Request, context: { params: Promise<{ wallet
   try {
     return Response.json(walletReportSchema.parse(await cachedWalletReport(wallet)));
   } catch (error) {
-    // CoingeckoError texts never carry the key. Other errors are logged by type only.
-    console.error("report failed:", error instanceof CoingeckoError ? error.message : (error as Error).name);
+    console.error("report failed:", describeError(error));
     const failure = toReportFailure(error);
     return Response.json(failure.body, { status: failure.status });
   }

@@ -1,26 +1,23 @@
-import { CoingeckoError } from "@/lib/coingecko/errors";
-import { AnglerError } from "@/lib/angler/errors";
+import { describeError } from "@/lib/api/describe-error";
+import { json } from "@/lib/api/json";
+import { queryParams } from "@/lib/api/query-route";
 import { backtestQuerySchema } from "@/lib/headline/api";
 import { invalidRule, toBacktestFailure } from "@/lib/headline/ingest/backtest-failure";
 import { buildBacktest } from "@/lib/headline/ingest/build-backtest";
 
 export const dynamic = "force-dynamic";
 
-const NO_STORE = { "cache-control": "no-store" };
-
 export async function GET(request: Request): Promise<Response> {
-  const rule = backtestQuerySchema.safeParse(Object.fromEntries(new URL(request.url).searchParams));
+  const rule = backtestQuerySchema.safeParse(queryParams(request));
   if (!rule.success) {
     const failure = invalidRule(rule.error.issues.map((issue) => `${issue.path.join(".")}: ${issue.message}`));
-    return Response.json(failure.body, { status: failure.status, headers: NO_STORE });
+    return json(failure.body, failure.status);
   }
   try {
-    return Response.json(await buildBacktest(rule.data), { headers: NO_STORE });
+    return json(await buildBacktest(rule.data));
   } catch (error) {
-    // The texts of these errors never carry a key. Other errors are logged by type only.
-    const known = error instanceof CoingeckoError || error instanceof AnglerError;
     const failure = toBacktestFailure(error);
-    console.error("backtest failed:", failure.kind, known ? error.message : (error as Error).name);
-    return Response.json(failure.body, { status: failure.status, headers: NO_STORE });
+    console.error("backtest failed:", failure.kind, describeError(error));
+    return json(failure.body, failure.status);
   }
 }
