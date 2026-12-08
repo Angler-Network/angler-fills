@@ -1,11 +1,12 @@
 import { formatUsdPrice } from "@/lib/money";
 import { formatUtcMinute } from "@/lib/report/view/format-time";
 import { ruleLabel } from "@/lib/report/view/labels";
-import type { PricedRow } from "@/lib/report/view/row-types";
+import { ageText } from "@/lib/report/view/unreliable-text";
+import type { CostRow } from "@/lib/report/view/row-types";
 
 type BenchmarkLineProps = {
   label: string;
-  benchmark: PricedRow["soldBenchmark"];
+  benchmark: CostRow["soldBenchmark"];
   swapTimestamp: number;
 };
 
@@ -18,7 +19,8 @@ export function BenchmarkLine({ label, benchmark, swapTimestamp }: BenchmarkLine
         <span title={benchmark.price}>{formatUsdPrice(benchmark.price)}</span>
       </div>
       <div className="text-label text-app-faint">
-        {ruleLabel(benchmark, swapTimestamp)}, candle {formatUtcMinute(benchmark.candleTimestamp)}
+        {ruleLabel(benchmark, swapTimestamp)}, candle {formatUtcMinute(benchmark.candleTimestamp)},{" "}
+        {ageText(benchmark.ageSeconds)}
       </div>
     </div>
   );

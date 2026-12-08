@@ -1,19 +1,21 @@
 import { formatBps, formatDecimal, formatUsd, formatUsdPrice, USD_PLACES } from "@/lib/money";
 import { marketRatio } from "@/lib/report/view/exact-values";
 import { shortAddress } from "@/lib/solana/tokens";
-import type { PricedRow } from "@/lib/report/view/row-types";
+import type { CostRow } from "@/lib/report/view/row-types";
 import { BenchmarkLine } from "./benchmark-line";
 import { costTextClass } from "./cost-tone";
 import { ExactValues } from "./exact-values";
 import { ThinLiquidityCell } from "./thin-liquidity-cell";
 
 export const PRICED_COLUMNS = 5;
+/** Transaction, sold and bought, then the priced cells. */
+export const TABLE_COLUMNS = PRICED_COLUMNS + 3;
 
 type PricedCellsProps = {
-  row: PricedRow;
+  row: CostRow;
 };
 
-function NetworkFee({ fee, swapTimestamp }: { fee: PricedRow["networkFee"]; swapTimestamp: number }) {
+function NetworkFee({ fee, swapTimestamp }: { fee: CostRow["networkFee"]; swapTimestamp: number }) {
   if (fee.status === "unavailable") {
     return (
       <>
@@ -46,7 +48,7 @@ function NetworkFee({ fee, swapTimestamp }: { fee: PricedRow["networkFee"]; swap
   );
 }
 
-/** The cells that make a priced swap checkable: fill, benchmarks, fee, cost and the thin-liquidity flag. */
+/** The cells that make a swap with a cost checkable: fill, benchmarks, fee, cost and the thin-liquidity flag. */
 export function PricedCells({ row }: PricedCellsProps) {
   const { swap } = row;
   return (
@@ -83,6 +85,15 @@ export function PricedCells({ row }: PricedCellsProps) {
         <div className="text-label text-app-muted tabular-nums" title={row.costBps}>
           {formatBps(row.costBps)}
         </div>
+        {row.status === "unreliable_market_price" && (
+          <div className="text-label text-app-down">Not in totals: market price unreliable</div>
+        )}
+        {row.deviation.flagged && (
+          <div className="text-label text-app-down tabular-nums" title={row.deviation.bps}>
+            Large deviation: the fill is {formatBps(row.deviation.bps)} from the market price, above the limit of{" "}
+            {formatBps(String(row.deviation.maxBps))}
+          </div>
+        )}
         <ExactValues row={row} />
         <div className="text-label text-app-faint tabular-nums">
           Sold worth {formatUsd(row.valueIn, USD_PLACES)}, bought worth {formatUsd(row.valueOut, USD_PLACES)}, price

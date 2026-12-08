@@ -24,6 +24,7 @@ const marketPrice = z.object({
   price: decimal,
   rule: z.enum(["prev_close", "own_open", "nearest"]),
   candleTimestamp: z.number().int(),
+  ageSeconds: z.number().int().nullable(),
 });
 
 const networkFee = z.discriminatedUnion("status", [
@@ -46,21 +47,41 @@ const thinLiquidity = z.object({
   threshold: decimal,
 });
 
-const row = z.discriminatedUnion("status", [
+const unreliableReason = z.discriminatedUnion("rule", [
   z.object({
-    status: z.literal("priced"),
-    swap,
-    fillPrice: decimal,
-    soldBenchmark: marketPrice,
-    boughtBenchmark: marketPrice,
-    valueIn: decimal,
-    valueOut: decimal,
-    priceCost: decimal,
-    networkFee,
-    totalCost: decimal,
-    costBps: decimal,
-    thinLiquidity,
+    rule: z.literal("stale_price"),
+    side: z.enum(["sold_token", "bought_token"]),
+    ageSeconds: z.number().int().nullable(),
+    maxAgeSeconds: z.number().int(),
   }),
+  z.object({
+    rule: z.literal("thin_pool_far_fill"),
+    poolLiquidityUsd: decimal,
+    minPoolLiquidityUsd: decimal,
+    deviationBps: decimal,
+    maxPriceDeviationBps: z.number().int(),
+  }),
+]);
+
+/** Every figure of a swap that has a market price; the rows that are not in the totals carry them too. */
+const costFields = z.object({
+  swap,
+  fillPrice: decimal,
+  soldBenchmark: marketPrice,
+  boughtBenchmark: marketPrice,
+  valueIn: decimal,
+  valueOut: decimal,
+  priceCost: decimal,
+  networkFee,
+  totalCost: decimal,
+  costBps: decimal,
+  thinLiquidity,
+  deviation: z.object({ bps: decimal, maxBps: z.number().int(), flagged: z.boolean() }),
+});
+
+const row = z.discriminatedUnion("status", [
+  costFields.extend({ status: z.literal("priced") }),
+  costFields.extend({ status: z.literal("unreliable_market_price"), reasons: z.array(unreliableReason).readonly() }),
   z.object({
     status: z.literal("no_market_price"),
     swap,
@@ -85,6 +106,8 @@ const totals = z.object({
   byVenue: z.array(keyedTotals),
   byDay: z.array(keyedTotals),
   swapsWithoutMarketPrice: z.number().int(),
+  swapsWithUnreliableMarketPrice: z.number().int(),
+  unreliableNetworkFee: decimal,
   swapsWithInvalidAmount: z.number().int(),
   swapsWithoutNetworkFee: z.number().int(),
   excludedAnomalous: z.number().int(),

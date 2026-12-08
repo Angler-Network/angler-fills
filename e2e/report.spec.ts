@@ -20,7 +20,9 @@ test("the report opens the demo wallet with its swaps, its totals and its latenc
       .getByText(label, { exact: true })
       .locator("xpath=following-sibling::dd[1]");
   const counted = await Promise.all(
-    ["Swaps priced", "No market price", "Invalid amount"].map(async (label) => Number(await tile(label).innerText())),
+    ["Swaps priced", "No market price", "Unreliable market price", "Invalid amount"].map(async (label) =>
+      Number(await tile(label).innerText()),
+    ),
   );
   expect(counted.reduce((sum, count) => sum + count, 0)).toBe(wallet.swaps);
   await expect(tile("Total cost")).toHaveText(/^\$[\d,]+\.\d+$/);

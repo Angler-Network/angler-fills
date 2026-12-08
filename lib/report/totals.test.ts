@@ -2,12 +2,14 @@ import Decimal from "decimal.js";
 import { describe, expect, it } from "vitest";
 import { minuteStart } from "./market-price";
 import { computeSwapCost, type SwapCost } from "./swap-cost";
-import { candle, marketData, PARAMS, swap, TOKEN_A, TOKEN_B, USDC } from "./test-helpers";
+import { afterIdle, candle, marketData, PARAMS, swap, TOKEN_A, TOKEN_B, USDC } from "./test-helpers";
 import { computeTotals, tokenOf } from "./totals";
 
 const TOKEN_C = "TokenC11111111111111111111111111111111111111";
 const WSOL = "So11111111111111111111111111111111111111112";
 const QUOTE_ASSETS = new Set([USDC, WSOL]);
+// The fills below are far from the market on purpose, to give round sums. They are not the subject of these tests.
+const WIDE = { ...PARAMS, maxPriceDeviationBps: 100_000 };
 
 type Leg = { address: string; amount: string };
 
@@ -18,7 +20,7 @@ function row(timestamp: number, dex: string, sold: Leg, bought: Leg, lamports: s
   return computeSwapCost(
     swap({ timestamp, dex, sold, bought, networkFeeLamports: lamports }),
     marketData({ soldCandles: previous, boughtCandles: previous, solCandles: solPrevious }),
-    PARAMS,
+    WIDE,
   );
 }
 
@@ -67,8 +69,10 @@ describe("computeTotals", () => {
       { address: USDC, amount: "1.5" },
       "10000",
     ),
-    computeSwapCost(swap(), marketData({ soldCandles: [] }), PARAMS),
-    computeSwapCost(swap({ bought: { address: TOKEN_A, amount: "0" } }), marketData(), PARAMS),
+    computeSwapCost(swap(), marketData({ soldCandles: [] }), WIDE),
+    // An old price: counted, with its fee, and in no sum.
+    computeSwapCost(swap(), marketData(afterIdle(20)), WIDE),
+    computeSwapCost(swap({ bought: { address: TOKEN_A, amount: "0" } }), marketData(), WIDE),
   ];
   const totals = computeTotals(rows, { quoteAssets: QUOTE_ASSETS, excludedAnomalous: 2 });
 
@@ -114,6 +118,8 @@ describe("computeTotals", () => {
   it("counts what it left out", () => {
     expect(totals.overall.swaps).toBe(5);
     expect(totals.swapsWithoutMarketPrice).toBe(1);
+    expect(totals.swapsWithUnreliableMarketPrice).toBe(1);
+    expect(totals.unreliableNetworkFee).toBe("0.00075");
     expect(totals.swapsWithInvalidAmount).toBe(1);
     expect(totals.swapsWithoutNetworkFee).toBe(3);
     expect(totals.excludedAnomalous).toBe(2);

@@ -3,7 +3,12 @@ import type { MinuteCandle, Swap, SwapMarketData } from "./types";
 
 export const MINUTE = Date.UTC(2026, 11, 8, 12, 0, 0) / 1000;
 
-export const PARAMS: SwapCostParams = { marketPriceMaxGapMinutes: 15, thinLiquidityTradeShare: "0.01" };
+export const PARAMS: SwapCostParams = {
+  marketPriceMaxGapMinutes: 15,
+  thinLiquidityTradeShare: "0.01",
+  minPoolLiquidityUsd: "1000",
+  maxPriceDeviationBps: 1000,
+};
 
 export const USDC = "USDC1111111111111111111111111111111111111111";
 export const TOKEN_A = "TokenA11111111111111111111111111111111111111";
@@ -45,4 +50,13 @@ export function marketData(overrides: Partial<SwapMarketData> = {}): SwapMarketD
     poolLiquidityUsd: "1000000",
     ...overrides,
   };
+}
+
+/**
+ * Both sides priced from the open of the swap's own minute, after a candle that ended `idleMinutes` before it: the
+ * price is that old. The prices are the ones of `marketData`.
+ */
+export function afterIdle(idleMinutes: number, boughtPrice = "199.5"): Partial<SwapMarketData> {
+  const at = (price: string) => [candle(MINUTE - (idleMinutes + 1) * 60, price, price), candle(MINUTE, price, price)];
+  return { soldCandles: at("1"), boughtCandles: at(boughtPrice) };
 }

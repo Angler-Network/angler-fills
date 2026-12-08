@@ -1,9 +1,9 @@
 import type { WalletReport } from "../ingest/report-schema";
 import { minuteStart } from "../market-price";
-import type { PricedRow, UnpricedRow } from "./row-types";
+import type { CostRow, UnpricedRow } from "./row-types";
 
 /** The rule that chose a benchmark. A nearest candle before the swap gives its close, one after it gives its open. */
-export function ruleLabel(benchmark: PricedRow["soldBenchmark"], swapTimestamp: number): string {
+export function ruleLabel(benchmark: CostRow["soldBenchmark"], swapTimestamp: number): string {
   switch (benchmark.rule) {
     case "prev_close":
       return "Previous minute close";

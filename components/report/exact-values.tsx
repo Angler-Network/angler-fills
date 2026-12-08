@@ -1,8 +1,8 @@
 import { exactValues } from "@/lib/report/view/exact-values";
-import type { PricedRow } from "@/lib/report/view/row-types";
+import type { CostRow } from "@/lib/report/view/row-types";
 
 type ExactValuesProps = {
-  row: PricedRow;
+  row: CostRow;
 };
 
 export function ExactValues({ row }: ExactValuesProps) {

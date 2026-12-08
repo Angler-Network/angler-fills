@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { Money } from "../money";
 import { computeSwapCost, type PricedSwap } from "./swap-cost";
+import { flagThinLiquidity } from "./thin-liquidity";
 import { candle, marketData, MINUTE, PARAMS, prevCandle, SOL_POOL, swap, TOKEN_A, TOKEN_B, USDC } from "./test-helpers";
 
 function priced(result: ReturnType<typeof computeSwapCost>): PricedSwap {
@@ -54,8 +56,7 @@ describe("computeSwapCost", () => {
     expect(atThreshold.thinLiquidity).toMatchObject({ flagged: true, tradeShare: "0.01" });
     const justBelow = priced(computeSwapCost(swap(), marketData({ poolLiquidityUsd: "10000.01" }), PARAMS));
     expect(justBelow.thinLiquidity.flagged).toBe(false);
-    const zero = priced(computeSwapCost(swap(), marketData({ poolLiquidityUsd: "0" }), PARAMS));
-    expect(zero.thinLiquidity).toMatchObject({ flagged: null, tradeShare: null, poolLiquidityUsd: "0" });
+    expect(flagThinLiquidity(new Money(100), "0", "0.01")).toMatchObject({ flagged: null, tradeShare: null });
     const unknown = priced(computeSwapCost(swap(), marketData({ poolLiquidityUsd: null }), PARAMS));
     expect(unknown.thinLiquidity).toEqual({
       flagged: null,
@@ -94,7 +95,7 @@ describe("computeSwapCost", () => {
     expect(row.networkFee).toEqual({
       status: "priced",
       lamports: "5000",
-      solBenchmark: { price: "160", rule: "own_open", candleTimestamp: MINUTE },
+      solBenchmark: { price: "160", rule: "own_open", candleTimestamp: MINUTE, ageSeconds: null },
       solPool: SOL_POOL,
       usd: "0.0008",
     });

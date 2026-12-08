@@ -57,6 +57,8 @@ export async function buildWalletReport(
   const costParams = {
     marketPriceMaxGapMinutes: config.marketPriceMaxGapMinutes,
     thinLiquidityTradeShare: config.thinLiquidityTradeShare,
+    minPoolLiquidityUsd: config.report.minPoolLiquidityUsd,
+    maxPriceDeviationBps: config.report.maxPriceDeviationBps,
   };
   const market = await mapLimit(swaps, concurrency, (swap) => readSwapMarketData(swap, config, cache));
   const rows = assignFeeCarriers(

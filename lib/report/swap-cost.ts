@@ -1,13 +1,19 @@
 import type Decimal from "decimal.js";
 import { parseDecimal, parsePositiveDecimal, ratioToBps, toDecimalString } from "../money";
 import { marketPrice, type MarketPrice } from "./market-price";
+import {
+  type PriceDeviation,
+  priceDeviation,
+  type ReliabilityParams,
+  type UnreliableReason,
+  unreliableReasons,
+} from "./reliability";
 import { flagThinLiquidity, type ThinLiquidity } from "./thin-liquidity";
 import type { SolPool, Swap, SwapMarketData } from "./types";
 
 export const LAMPORTS_PER_SOL = 1_000_000_000;
 
-export type SwapCostParams = {
-  marketPriceMaxGapMinutes: number;
+export type SwapCostParams = ReliabilityParams & {
   /** Decimal string, for example "0.01" for 1%. */
   thinLiquidityTradeShare: string;
 };
@@ -18,8 +24,8 @@ type NetworkFee =
   | { status: "counted_on_another_swap"; lamports: string }
   | { status: "unavailable"; reason: "unknown_lamports" };
 
-export type PricedSwap = {
-  status: "priced";
+/** Every figure of a swap that has a market price. A row that is not in the totals shows the same figures. */
+type CostFields = {
   swap: Swap;
   /** Sold token per bought token, from the swap's own amounts. */
   fillPrice: string;
@@ -33,7 +39,11 @@ export type PricedSwap = {
   totalCost: string;
   costBps: string;
   thinLiquidity: ThinLiquidity;
+  /** A deviation above the limit is a flag next to the cost. Only with a thin pool, or an old price, it is unreliable. */
+  deviation: PriceDeviation;
 };
+
+export type PricedSwap = CostFields & { status: "priced" };
 
 type MissingBenchmark = "sold_token" | "bought_token" | "sol";
 
@@ -43,13 +53,19 @@ type UnpricedSwap = {
   missing: readonly MissingBenchmark[];
 };
 
+/**
+ * The method gives a cost, but the market price fails a rule of `unreliableReasons`. The row shows that cost, marked
+ * as not in the totals, with the figures behind it and every failed rule. No total counts it.
+ */
+type UnreliableSwap = CostFields & { status: "unreliable_market_price"; reasons: readonly UnreliableReason[] };
+
 /** A sold or bought amount that is zero, negative or not a decimal. One bad swap must not stop the report. */
 type InvalidAmountSwap = {
   status: "invalid_amount";
   swap: Swap;
 };
 
-export type SwapCost = PricedSwap | UnpricedSwap | InvalidAmountSwap;
+export type SwapCost = PricedSwap | UnpricedSwap | UnreliableSwap | InvalidAmountSwap;
 
 function positiveAmount(value: string): Decimal | null {
   try {
@@ -91,6 +107,8 @@ function priceNetworkFee(swap: Swap, market: SwapMarketData, params: SwapCostPar
  *   total_cost  = price_cost + network_fee
  *   cost_bps    = total_cost / value_in x 10000
  * The executed USD prices of the swap are not an input of any formula.
+ * A swap whose benchmarks fail a reliability rule is "unreliable_market_price": it has the figures of a priced swap
+ * and the failed rules, and no total counts it.
  */
 export function computeSwapCost(swap: Swap, market: SwapMarketData, params: SwapCostParams): SwapCost {
   const soldAmount = positiveAmount(swap.sold.amount);
@@ -114,13 +132,13 @@ export function computeSwapCost(swap: Swap, market: SwapMarketData, params: Swap
 
   const valueIn = soldAmount.times(parseDecimal(soldBenchmark.price));
   const valueOut = boughtAmount.times(parseDecimal(boughtBenchmark.price));
+  const fillPrice = soldAmount.div(boughtAmount);
   const priceCost = valueIn.minus(valueOut);
   const totalCost = networkFee.status === "priced" ? priceCost.plus(networkFee.usd) : priceCost;
-
-  return {
-    status: "priced",
+  const deviation = priceDeviation(valueIn, valueOut, params.maxPriceDeviationBps);
+  const fields: CostFields = {
     swap,
-    fillPrice: toDecimalString(soldAmount.div(boughtAmount)),
+    fillPrice: toDecimalString(fillPrice),
     soldBenchmark,
     boughtBenchmark,
     valueIn: toDecimalString(valueIn),
@@ -130,5 +148,14 @@ export function computeSwapCost(swap: Swap, market: SwapMarketData, params: Swap
     totalCost: toDecimalString(totalCost),
     costBps: toDecimalString(ratioToBps(totalCost, valueIn)),
     thinLiquidity: flagThinLiquidity(valueIn, market.poolLiquidityUsd, params.thinLiquidityTradeShare),
+    deviation,
   };
+
+  const reasons = unreliableReasons(
+    { soldBenchmark, boughtBenchmark, poolLiquidityUsd: market.poolLiquidityUsd, deviation },
+    params,
+  );
+  return reasons.length > 0
+    ? { ...fields, status: "unreliable_market_price", reasons }
+    : { ...fields, status: "priced" };
 }
