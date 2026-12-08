@@ -1,5 +1,6 @@
 import "server-only";
 import { getNews, type NewsItem } from "@/lib/angler/news";
+import { collectNews, NEWS_MAX_PAGES } from "@/lib/angler/news-window";
 import { coingeckoGet } from "@/lib/coingecko/client";
 import { readRecordedManifest } from "@/lib/coingecko/manifest";
 import { type AppConfig, getConfig } from "@/lib/config";
@@ -31,7 +32,7 @@ async function resolveToken(tokenAddress: string, config: AppConfig): Promise<To
 /**
  * One poll of an armed rule. The first poll (no `since`) reads no news: it checks that the token can be matched to its
  * news at all and returns the server's clock as the cursor, so arming never fires on an item from before it. Each next
- * poll reads one page of the token's news from `since` minus the lookback (Angler filters on the publication time and an
+ * poll reads the token's news (the pages the recorder reads, at most `NEWS_MAX_PAGES`, so a busy token cannot push items out of the cursor unseen) from `since` minus the lookback (Angler filters on the publication time and an
  * item is ingested after it), keeps the items of the token (`newsOfToken`) and answers with the ones that match.
  * Live only: demo mode replays (`replayNews`).
  */
@@ -40,8 +41,9 @@ export async function pollNews(query: ArmQuery, config: AppConfig = getConfig(),
   if (query.since === undefined) return { asOf: now.toISOString(), cursor: now.toISOString(), items: [] };
   const sinceMs = Date.parse(query.since);
   const from = new Date(sinceMs - config.headline.pollLookbackMinutes * MS_PER_MINUTE);
-  const page = await getNews({ coin: token.symbol, from, to: now }, config);
-  const items = newsOfToken(page.items, token, coin, config);
+  const args = { coin: token.symbol, from, to: now };
+  const news = await collectNews(args, NEWS_MAX_PAGES, (cursor) => getNews({ ...args, cursor }, config));
+  const items = newsOfToken(news.items, token, coin, config);
   const matches = matchNews(items, { minImportance: query.minImportance, sinceMs, seen: NO_SEEN });
   return {
     asOf: now.toISOString(),
