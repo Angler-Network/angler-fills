@@ -63,7 +63,7 @@ export function HeadlineScreen({
         demoMode={demoMode}
         armed={arm.armed}
         armBlock={arm.armBlock}
-        hasRule={rule !== null}
+        rule={rule}
         busy={arm.trigger.status === "checking"}
         pollSeconds={pollSeconds}
         poll={arm.poll}

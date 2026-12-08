@@ -6,6 +6,8 @@ import { PROVIDERS } from "@/lib/links";
 import { formatUtcIso, formatUtcSecond } from "@/lib/report/view/format-time";
 import { MS_PER_SECOND } from "@/lib/time";
 import { Notice } from "@/components/ui/notice";
+import type { Rule } from "@/lib/headline/types";
+import { ruleSummary } from "@/lib/headline/view/rule-summary";
 import { Card } from "@/components/ui/card";
 
 type ArmPanelProps = {
@@ -13,8 +15,8 @@ type ArmPanelProps = {
   armed: boolean;
   /** Why the rule cannot be armed now. Null when it can. */
   armBlock: string | null;
-  /** Whether a rule has been run: a recorded headline can be replayed against it. */
-  hasRule: boolean;
+  /** The rule that was run: the one that is armed, or replayed against a recorded headline. Null when none was. */
+  rule: Rule | null;
   busy: boolean;
   pollSeconds: number;
   poll: NewsPollState;
@@ -28,7 +30,7 @@ export function ArmPanel({
   demoMode,
   armed,
   armBlock,
-  hasRule,
+  rule,
   busy,
   pollSeconds,
   poll,
@@ -50,10 +52,15 @@ export function ArmPanel({
           ? "Demo mode does not poll live news. Replay a recorded headline to see the trigger and the cost guard."
           : `While this page is open, the rule asks for new news every ${pollSeconds} seconds. A match gets a real Jupiter quote and the cost guard; if the guard allows it, your wallet is asked to sign. The app never signs by itself.`}
       </p>
+      {rule !== null && (
+        <p className="text-body text-app-ink">
+          {armed ? "Armed rule" : "Rule to arm"}: {ruleSummary(rule)}.
+        </p>
+      )}
       <p className="text-body text-app-ink">Nothing runs when this tab is closed.</p>
       <div className="flex flex-wrap items-center gap-3">
         {demoMode ? (
-          <Button type="button" variant="primary" disabled={!hasRule || busy} onClick={onReplay}>
+          <Button type="button" variant="primary" disabled={rule === null || busy} onClick={onReplay}>
             {busy ? "Checking…" : "Replay a recorded headline"}
           </Button>
         ) : armed ? (

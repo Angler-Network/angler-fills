@@ -87,8 +87,8 @@ test("a trade row links its article and shows the ingest time, an entry candle a
   await expect(link).not.toBeEmpty();
 
   const ingested = unixSeconds(await row.getByText(/^Ingested .* \(rounded up to the second\)$/).textContent());
-  const entry = unixSeconds(await row.locator("td").nth(2).textContent());
-  const exit = unixSeconds(await row.locator("td").nth(3).textContent());
+  const entry = unixSeconds(await row.locator('td[data-label="Entry candle (open, USD)"]').textContent());
+  const exit = unixSeconds(await row.locator('td[data-label="Exit candle (open, USD)"]').textContent());
   // Each candle is the first to open at or after its time, within the gap the env allows (MARKET_PRICE_MAX_GAP_MINUTES).
   expect(entry).toBeGreaterThanOrEqual(ingested);
   expect(entry - ingested).toBeLessThanOrEqual(MAX_GAP_SECONDS);
@@ -135,8 +135,8 @@ test("the headline screen says it shows a recording, and the result says where i
   const trades = result.getByRole("table");
   for (const header of [
     "Gross (USD, % of size)",
-    "Estimated cost, the gate (bps)",
-    /^Cost, entry at the rule size and exit at the exit size \(estimate\) \(USD, bps\)$/,
+    "Entry cost (gate, bps)",
+    "Round-trip cost (est., USD, bps)",
     "Net (USD)",
   ]) {
     // On a phone a trade is a card: the column title is inside each value, and the headings are not drawn.
