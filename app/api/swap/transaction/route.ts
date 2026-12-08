@@ -1,4 +1,5 @@
 import type { NextRequest } from "next/server";
+import { HTTP_BAD_REQUEST, HTTP_UNPROCESSABLE_ENTITY } from "@/lib/http-status";
 import { fetchSwapTransaction } from "@/lib/jupiter/client";
 import { json } from "@/lib/api/json";
 import { getConfig } from "@/lib/config";
@@ -15,12 +16,12 @@ export const dynamic = "force-dynamic";
 export async function POST(request: NextRequest) {
   const body: unknown = await request.json().catch(() => null);
   const parsed = transactionRequestSchema.safeParse(body);
-  if (!parsed.success) return json({ error: "Invalid swap request." }, 400);
+  if (!parsed.success) return json({ error: "Invalid swap request." }, HTTP_BAD_REQUEST);
   try {
     const swap = await fetchSwapTransaction(parsed.data.quote, parsed.data.userPublicKey);
     const config = getConfig();
     const simulation = await simulateSwap(swap.transaction, config);
-    if (!simulation.ok) return json({ error: `${simulation.reason} Nothing was signed.` }, 422);
+    if (!simulation.ok) return json({ error: `${simulation.reason} Nothing was signed.` }, HTTP_UNPROCESSABLE_ENTITY);
     return json({ ...swap, sendTimeoutSeconds: config.swap.confirm.clientWaitSeconds });
   } catch (error) {
     return swapErrorResponse(error);

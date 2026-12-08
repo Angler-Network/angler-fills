@@ -1,11 +1,12 @@
 import { CoingeckoError } from "@/lib/coingecko/errors";
 import type { ReportError } from "./report-schema";
-
-const HTTP_BAD_REQUEST = 400;
-const HTTP_NOT_FOUND = 404;
-const HTTP_TOO_MANY_REQUESTS = 429;
-const HTTP_INTERNAL_SERVER_ERROR = 500;
-const HTTP_BAD_GATEWAY = 502;
+import {
+  HTTP_BAD_GATEWAY,
+  HTTP_BAD_REQUEST,
+  HTTP_INTERNAL_SERVER_ERROR,
+  HTTP_NOT_FOUND,
+  HTTP_TOO_MANY_REQUESTS,
+} from "@/lib/http-status";
 
 export type ReportFailure = { status: number; body: ReportError };
 

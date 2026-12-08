@@ -6,8 +6,7 @@ import { AnglerError } from "./errors";
 import { FIXTURES_DIR } from "@/lib/fixtures-dir";
 import { readFixture } from "./fixtures";
 import type { AnglerRequest } from "./request";
-
-const HTTP_TOO_MANY_REQUESTS = 429;
+import { HTTP_TOO_MANY_REQUESTS } from "@/lib/http-status";
 
 function transportFailure(request: AnglerRequest, error: unknown, timeoutMs: number): AnglerError {
   if (error instanceof DOMException && error.name === "TimeoutError") {

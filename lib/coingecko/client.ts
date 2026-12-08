@@ -4,9 +4,9 @@ import { type AppConfig, getConfig } from "@/lib/config";
 import { CoingeckoError } from "./errors";
 import { readFixture } from "./fixtures";
 import { type CoingeckoRequest, isOnchain, publicRequestUrl, requestUrl } from "./request";
+import { HTTP_TOO_MANY_REQUESTS } from "@/lib/http-status";
 
 const API_KEY_HEADER = "x-cg-pro-api-key";
-const HTTP_TOO_MANY_REQUESTS = 429;
 
 const apiErrorSchema = z.object({ status: z.object({ error_message: z.string() }) });
 

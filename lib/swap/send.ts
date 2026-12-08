@@ -3,6 +3,7 @@ import { setTimeout as sleep } from "node:timers/promises";
 import { getBase64Encoder } from "@solana/kit";
 import { z } from "zod";
 import type { AppConfig } from "@/lib/config";
+import { HTTP_BAD_GATEWAY, HTTP_BAD_REQUEST, HTTP_GATEWAY_TIMEOUT, HTTP_UNPROCESSABLE_ENTITY } from "@/lib/http-status";
 import { RpcError, rpcCall } from "@/lib/solana/rpc";
 import { signatureOfTransaction } from "@/lib/solana/signature";
 import { topLevelPrograms, unlistedPrograms } from "./programs";
@@ -66,10 +67,10 @@ function checkedSignature(signedBase64: string, config: SendConfig): string {
     signature = signatureOfTransaction(bytes);
     programs = topLevelPrograms(bytes);
   } catch {
-    throw new SwapSendError(UNREADABLE, 400);
+    throw new SwapSendError(UNREADABLE, HTTP_BAD_REQUEST);
   }
   if (programs === null || unlistedPrograms(programs, config.swap.allowedPrograms).length > 0) {
-    throw new SwapSendError(NOT_A_SWAP, 400);
+    throw new SwapSendError(NOT_A_SWAP, HTTP_BAD_REQUEST);
   }
   return signature;
 }
@@ -93,9 +94,9 @@ async function broadcast(signedBase64: string, signature: string, config: SendCo
         : undefined;
     if (preflight?.success) {
       const reason = describeTransactionError(preflight.data.err, preflight.data.logs ?? null);
-      throw new SwapSendError(`${reason} The transaction was not sent.`, 422, signature);
+      throw new SwapSendError(`${reason} The transaction was not sent.`, HTTP_UNPROCESSABLE_ENTITY, signature);
     }
-    throw new SwapSendError(UNCERTAIN, error instanceof RpcError ? 502 : 504, signature);
+    throw new SwapSendError(UNCERTAIN, error instanceof RpcError ? HTTP_BAD_GATEWAY : HTTP_GATEWAY_TIMEOUT, signature);
   }
 }
 
@@ -122,7 +123,7 @@ async function chainPassed(lastValidBlockHeight: number, config: SendConfig): Pr
 function reached(status: Status | null | undefined, signature: string, config: SendConfig): boolean {
   if (status?.err) {
     const reason = describeTransactionError(status.err, null);
-    throw new SwapSendError(`${reason} The swap failed on the network.`, 422, signature);
+    throw new SwapSendError(`${reason} The swap failed on the network.`, HTTP_UNPROCESSABLE_ENTITY, signature);
   }
   return status?.confirmationStatus != null && RANK[status.confirmationStatus] >= RANK[config.swap.commitment];
 }
@@ -135,10 +136,10 @@ async function confirm(signature: string, lastValidBlockHeight: number, deadline
       // The last block the transaction could land in has passed. One more read closes the race with its landing.
       const last = await readStatus(signature, within(config, deadline));
       if (reached(last, signature, config)) return;
-      if (last === null) throw new SwapSendError(EXPIRED, 422, signature);
+      if (last === null) throw new SwapSendError(EXPIRED, HTTP_UNPROCESSABLE_ENTITY, signature);
     }
     const left = deadline - Date.now();
-    if (left <= 0) throw new SwapSendError(NOT_CONFIRMED, 504, signature);
+    if (left <= 0) throw new SwapSendError(NOT_CONFIRMED, HTTP_GATEWAY_TIMEOUT, signature);
     await sleep(Math.min(config.swap.confirm.pollMs, left));
   }
 }

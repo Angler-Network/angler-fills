@@ -1,5 +1,6 @@
 import "server-only";
 import { getConfig } from "@/lib/config";
+import { HTTP_BAD_REQUEST } from "@/lib/http-status";
 import type { SwapSettings } from "@/lib/swap/env";
 import type { QuoteRequest } from "./requests";
 import { jupiterErrorSchema, quoteSchema, swapResponseSchema, type JupiterQuote } from "./schema";
@@ -29,7 +30,8 @@ export function buildQuoteUrl(baseUrl: string, request: QuoteRequest): URL {
  * predict.
  */
 function buildSwapBody(quote: JupiterQuote, userPublicKey: string, priorityFee: SwapSettings["priorityFee"]) {
-  if (quote.platformFee != null) throw new JupiterError("A quote with a platform fee is not accepted.", 400);
+  if (quote.platformFee != null)
+    throw new JupiterError("A quote with a platform fee is not accepted.", HTTP_BAD_REQUEST);
   return {
     quoteResponse: quote,
     userPublicKey,
