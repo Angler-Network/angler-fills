@@ -221,6 +221,20 @@ See `AGENTS.md`. In short: one module, one job; components do not fetch; `lib/co
 
 `e2e/` drives the built app (`pnpm build`, then `next start` on port 3100) in a real Chromium, in demo mode with `cp .env.example .env.local` and no key: `pnpm test:e2e`, CI job `e2e`. It runs on a desktop and a 390x844 phone viewport. The Headline Orders test sets a minimum importance above every recorded item, runs the backtest and checks that the result heading is focused and in the viewport, that the reason names the highest importance and a suggestion, and that the suggestion gives at least one trade row; it runs again with unchanged inputs and checks that a new request goes out. On failure CI uploads `test-results/` (screenshots and traces). `RATE_LIMIT_BACKTEST` is raised for the test server only.
 
+## System checks
+
+`scripts/system/system.sh` checks the built app from outside, with plain HTTP. It does not repeat the route logic and the response shapes of the integration layer: it proves the built artifact. CI job `system` builds the image from the `Dockerfile` on the runner, runs it in demo mode with no key and `RATE_LIMIT_GUARD=3`, waits for its `HEALTHCHECK` and then checks:
+
+- `/api/health` answers `ok` with the commit that the image was built from.
+- `/`, `/report` (which redirects to the demo wallet), `/report/<demo wallet>` and `/headline` answer 200.
+- The report of the demo wallet holds the swap count of `fixtures/manifest.json`: the fixtures are in the image.
+- One `/_next/static/` script or style linked from `/` and `/.well-known/security.txt` answer 200: `.next/static` and `public/` are in the image.
+- `/api/headline/guard` lets exactly 3 requests through and answers the next with 429, a `Retry-After` in seconds and the JSON error: a container variable reaches the config.
+- The memory of the container (`docker stats`) after the checks is at most 512 MiB, the limit that `docs/deployment.md` recommends.
+- A second container started with `SOLANA_RPC_URL=http://rpc.invalid/v1/<secret>` (a secret-shaped value that the config refuses) answers `/api/health` with 500, its log says `Invalid environment: SOLANA_RPC_URL`, and neither the log nor the response holds the secret.
+
+The job summary lists every check. `scripts/system/system.sh app <base-url>` runs the checks that need no docker against any running server in demo mode, for example `pnpm build && pnpm start` after `cp .env.example .env.local`. The `image` mode starts docker and refuses to run outside GitHub Actions. The script is split into `lib.sh` (helpers), `checks.sh` (the checks of a running server) and `image.sh` (the image mode).
+
 ## Integration tests
 
 `tests/integration/` runs the real route handlers of `app/api/` with a `Request`, against the committed fixtures and an in-memory fake at the `fetch` boundary (Coingecko, Angler, Solana RPC, Jupiter). No call reaches a network: a call to a host the test did not fake fails the test. `pnpm test:integration` runs them, in their own CI job.
