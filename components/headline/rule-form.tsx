@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
 import { readRuleForm, type RuleFormValues } from "@/lib/headline/view/rule-form";
 
 export type TokenOption = { address: string; symbol: string };
@@ -123,13 +124,9 @@ export function RuleForm({ values, onChange, tokens, busy, lastRun, onRun }: Rul
         </ul>
       )}
       <div className="flex flex-wrap items-center gap-3">
-        <button
-          type="submit"
-          disabled={busy || checked.rule === null}
-          className="h-10 rounded-cta bg-app-brand px-4 text-title text-app-on-brand disabled:cursor-not-allowed disabled:opacity-50"
-        >
+        <Button type="submit" variant="primary" disabled={busy || checked.rule === null}>
           {busy ? "Running…" : "Run backtest"}
-        </button>
+        </Button>
         {lastRun !== null && <span className="text-label text-app-muted">Last run {lastRun}</span>}
       </div>
     </form>

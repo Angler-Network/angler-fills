@@ -1,4 +1,5 @@
 import { SwapResult } from "@/components/swap/swap-result";
+import { Button } from "@/components/ui/button";
 import type { Evaluation } from "@/lib/headline/arm/evaluate-trigger";
 import type { TriggerState } from "@/hooks/use-headline-arm";
 import type { SubmitState } from "@/hooks/use-swap-submit";
@@ -116,9 +117,9 @@ export function TriggerResult({ trigger, sign, demoMode, sizeUsd, canRetry, onRe
       )}
       {canRetry && (
         <div>
-          <button type="button" onClick={onRetry} className="h-10 rounded-cta bg-app-chip px-4 text-title text-app-ink">
+          <Button type="button" variant="secondary" onClick={onRetry}>
             Try this headline again
-          </button>
+          </Button>
         </div>
       )}
     </section>
