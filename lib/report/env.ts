@@ -30,9 +30,9 @@ export type ReportSettings = {
   solFeePoolFallbacks: number;
   /** An article older than this at the swap (from its ingest) is not joined to it: the delay cost would be the price trend. */
   latencyMaxLookbackHours: number;
-  /** A swap in a pool whose current liquidity (USD, decimal string) is below this has an unreliable market price. */
+  /** With `maxPriceDeviationBps`: a swap in a pool whose current liquidity (USD, decimal string) is below this, and whose fill is further off, has an unreliable market price. */
   minPoolLiquidityUsd: string;
-  /** A swap whose fill is more than this many bps from the fill the benchmarks imply has an unreliable market price. */
+  /** A fill more than this many bps from the fill the benchmarks imply is flagged; in a pool below `minPoolLiquidityUsd` it is unreliable. */
   maxPriceDeviationBps: number;
 };
 

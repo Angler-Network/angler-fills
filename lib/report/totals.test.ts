@@ -2,7 +2,7 @@ import Decimal from "decimal.js";
 import { describe, expect, it } from "vitest";
 import { minuteStart } from "./market-price";
 import { computeSwapCost, type SwapCost } from "./swap-cost";
-import { candle, marketData, PARAMS, swap, TOKEN_A, TOKEN_B, USDC } from "./test-helpers";
+import { afterIdle, candle, marketData, PARAMS, swap, TOKEN_A, TOKEN_B, USDC } from "./test-helpers";
 import { computeTotals, tokenOf } from "./totals";
 
 const TOKEN_C = "TokenC11111111111111111111111111111111111111";
@@ -70,7 +70,8 @@ describe("computeTotals", () => {
       "10000",
     ),
     computeSwapCost(swap(), marketData({ soldCandles: [] }), WIDE),
-    computeSwapCost(swap(), marketData({ poolLiquidityUsd: "999.99" }), WIDE),
+    // An old price: counted, with its fee, and in no sum.
+    computeSwapCost(swap(), marketData(afterIdle(20)), WIDE),
     computeSwapCost(swap({ bought: { address: TOKEN_A, amount: "0" } }), marketData(), WIDE),
   ];
   const totals = computeTotals(rows, { quoteAssets: QUOTE_ASSETS, excludedAnomalous: 2 });
@@ -118,6 +119,7 @@ describe("computeTotals", () => {
     expect(totals.overall.swaps).toBe(5);
     expect(totals.swapsWithoutMarketPrice).toBe(1);
     expect(totals.swapsWithUnreliableMarketPrice).toBe(1);
+    expect(totals.unreliableNetworkFee).toBe("0.00075");
     expect(totals.swapsWithInvalidAmount).toBe(1);
     expect(totals.swapsWithoutNetworkFee).toBe(3);
     expect(totals.excludedAnomalous).toBe(2);

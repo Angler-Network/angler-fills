@@ -1,9 +1,10 @@
+import { Fragment } from "react";
 import type { ReportRow } from "@/lib/report/ingest/report-schema";
 import { AmountCell } from "./amount-cell";
 import { PricedCells } from "./priced-cells";
 import { TransactionCell } from "./transaction-cell";
 import { UnpricedCell } from "./unpriced-cell";
-import { UnreliableCell } from "./unreliable-cell";
+import { UnreliableReasons } from "./unreliable-reasons";
 
 type SwapTableProps = {
   /** Sorted by the caller. */
@@ -21,17 +22,6 @@ const HEADINGS = [
   "Cost",
   "Thin liquidity",
 ] as const;
-
-function RowCells({ row }: { row: ReportRow }) {
-  switch (row.status) {
-    case "priced":
-      return <PricedCells row={row} />;
-    case "unreliable_market_price":
-      return <UnreliableCell row={row} />;
-    default:
-      return <UnpricedCell row={row} />;
-  }
-}
 
 /** Every swap with the inputs of its cost, so a reader can redo the figure from the row. */
 export function SwapTable({ rows, mostExpensive }: SwapTableProps) {
@@ -56,15 +46,25 @@ export function SwapTable({ rows, mostExpensive }: SwapTableProps) {
             </thead>
             <tbody>
               {rows.map((row, index) => (
-                <tr
-                  key={`${row.swap.txSignature}-${index}`}
-                  className={`border-t border-app-hairline align-top ${row === mostExpensive ? "bg-app-selected" : ""}`}
-                >
-                  <TransactionCell swap={row.swap} mostExpensive={row === mostExpensive} />
-                  <AmountCell side={row.swap.sold} />
-                  <AmountCell side={row.swap.bought} />
-                  <RowCells row={row} />
-                </tr>
+                <Fragment key={`${row.swap.txSignature}-${index}`}>
+                  <tr
+                    className={`border-t border-app-hairline align-top ${row === mostExpensive ? "bg-app-selected" : ""}`}
+                  >
+                    <TransactionCell swap={row.swap} mostExpensive={row === mostExpensive} />
+                    <AmountCell side={row.swap.sold} />
+                    <AmountCell side={row.swap.bought} />
+                    {row.status === "priced" || row.status === "unreliable_market_price" ? (
+                      <PricedCells row={row} />
+                    ) : (
+                      <UnpricedCell row={row} />
+                    )}
+                  </tr>
+                  {row.status === "unreliable_market_price" && (
+                    <tr>
+                      <UnreliableReasons row={row} />
+                    </tr>
+                  )}
+                </Fragment>
               ))}
             </tbody>
           </table>

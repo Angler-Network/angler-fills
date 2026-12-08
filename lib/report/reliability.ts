@@ -3,15 +3,21 @@ import { BPS_SCALE, parseDecimal, toDecimalString } from "../money";
 import { SECONDS_PER_MINUTE } from "@/lib/time";
 import type { MarketPrice } from "./market-price";
 
-/** Why a swap's market price cannot be trusted. Each reason carries the inputs of its comparison. */
+/** How far the fill is from the fill the two benchmarks imply. A large deviation alone only gets a flag. */
+export type PriceDeviation = {
+  /** `|fill - benchmark fill| / benchmark fill x 10000`. */
+  bps: string;
+  maxBps: number;
+  flagged: boolean;
+};
+
+/** Why a swap's market price cannot be trusted. Each reason carries the inputs and the limits of its comparison. */
 export type UnreliableReason =
-  | { rule: "low_liquidity"; poolLiquidityUsd: string; minPoolLiquidityUsd: string }
   | { rule: "stale_price"; side: "sold_token" | "bought_token"; ageSeconds: number | null; maxAgeSeconds: number }
   | {
-      rule: "price_deviation";
-      /** Sold token per bought token the swap executed at, and the same ratio from the two benchmarks. */
-      fillPrice: string;
-      benchmarkFillPrice: string;
+      rule: "thin_pool_far_fill";
+      poolLiquidityUsd: string;
+      minPoolLiquidityUsd: string;
       deviationBps: string;
       maxPriceDeviationBps: number;
     };
@@ -23,29 +29,32 @@ export type ReliabilityParams = {
   maxPriceDeviationBps: number;
 };
 
-export type ReliabilityInput = {
-  fillPrice: Decimal;
+/**
+ * fill / benchmark fill = value_in / value_out, so the check needs no division:
+ * |in - out| x 10000 > max x out. Equal to the limit passes.
+ */
+export function priceDeviation(valueIn: Decimal, valueOut: Decimal, maxBps: number): PriceDeviation {
+  const gap = valueIn.minus(valueOut).abs();
+  return {
+    bps: toDecimalString(gap.div(valueOut).times(BPS_SCALE)),
+    maxBps,
+    flagged: gap.times(BPS_SCALE).gt(valueOut.times(maxBps)),
+  };
+}
+
+type ReliabilityInput = {
   soldBenchmark: MarketPrice;
   boughtBenchmark: MarketPrice;
-  valueIn: Decimal;
-  valueOut: Decimal;
   poolLiquidityUsd: string | null;
+  deviation: PriceDeviation;
 };
 
 /**
- * The rules of docs/architecture.md, in step 6. Every rule that fails is returned, so the row shows all of them.
- * Unknown pool liquidity is not a reason: it is shown as unknown, as in the thin-liquidity check.
+ * The rules of docs/architecture.md, step 6. Every rule that fails is returned, so the row shows all of them.
+ * Unknown pool liquidity is not low liquidity. A deviation alone, or low liquidity alone, is not a reason.
  */
 export function unreliableReasons(input: ReliabilityInput, params: ReliabilityParams): UnreliableReason[] {
   const reasons: UnreliableReason[] = [];
-
-  if (input.poolLiquidityUsd !== null && parseDecimal(input.poolLiquidityUsd).lt(params.minPoolLiquidityUsd)) {
-    reasons.push({
-      rule: "low_liquidity",
-      poolLiquidityUsd: input.poolLiquidityUsd,
-      minPoolLiquidityUsd: params.minPoolLiquidityUsd,
-    });
-  }
 
   const maxAgeSeconds = params.marketPriceMaxGapMinutes * SECONDS_PER_MINUTE;
   const sides = [
@@ -58,15 +67,14 @@ export function unreliableReasons(input: ReliabilityInput, params: ReliabilityPa
     }
   }
 
-  // fill / benchmark fill = value_in / value_out, so the comparison needs no division: |in - out| x 10000 > max x out.
-  const gap = input.valueIn.minus(input.valueOut).abs();
-  if (gap.times(BPS_SCALE).gt(input.valueOut.times(params.maxPriceDeviationBps))) {
+  const { poolLiquidityUsd, deviation } = input;
+  if (poolLiquidityUsd !== null && parseDecimal(poolLiquidityUsd).lt(params.minPoolLiquidityUsd) && deviation.flagged) {
     reasons.push({
-      rule: "price_deviation",
-      fillPrice: toDecimalString(input.fillPrice),
-      benchmarkFillPrice: toDecimalString(parseDecimal(input.boughtBenchmark.price).div(input.soldBenchmark.price)),
-      deviationBps: toDecimalString(gap.div(input.valueOut).times(BPS_SCALE)),
-      maxPriceDeviationBps: params.maxPriceDeviationBps,
+      rule: "thin_pool_far_fill",
+      poolLiquidityUsd,
+      minPoolLiquidityUsd: params.minPoolLiquidityUsd,
+      deviationBps: deviation.bps,
+      maxPriceDeviationBps: deviation.maxBps,
     });
   }
 

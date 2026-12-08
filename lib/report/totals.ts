@@ -23,6 +23,12 @@ export type ReportTotals = {
   byDay: KeyedTotals[];
   swapsWithoutMarketPrice: number;
   swapsWithUnreliableMarketPrice: number;
+  /**
+   * Network fee, in USD, of the unreliable swaps that carry it: a transaction whose swaps are all unreliable has no
+   * swap in the totals to take its fee. The fee of an unreliable swap in a transaction with a priced swap is not here:
+   * the priced swap carries it.
+   */
+  unreliableNetworkFee: string;
   swapsWithInvalidAmount: number;
   /** Priced swaps whose total_cost has no network fee, because the transaction's lamports are unknown. */
   swapsWithoutNetworkFee: number;
@@ -92,6 +98,16 @@ function byCostDescending(a: KeyedTotals, b: KeyedTotals): number {
   return parseDecimal(b.totalCost).cmp(a.totalCost) || byKey(a, b);
 }
 
+function unreliableFee(results: readonly SwapCost[]): string {
+  let fee: Decimal = new Money(0);
+  for (const result of results) {
+    if (result.status === "unreliable_market_price" && result.networkFee.status === "priced") {
+      fee = fee.plus(result.networkFee.usd);
+    }
+  }
+  return toDecimalString(fee);
+}
+
 /** Totals are sums of the per-swap decimals. Swaps without a market price, with an unreliable one or with an invalid amount are counted and left out. */
 export function computeTotals(results: readonly SwapCost[], options: TotalsOptions): ReportTotals {
   const priced = results.filter((result): result is PricedSwap => result.status === "priced");
@@ -102,6 +118,7 @@ export function computeTotals(results: readonly SwapCost[], options: TotalsOptio
     byDay: groupTotals(priced, (row) => utcDay(row.swap.timestamp)).sort(byKey),
     swapsWithoutMarketPrice: results.filter((result) => result.status === "no_market_price").length,
     swapsWithUnreliableMarketPrice: results.filter((result) => result.status === "unreliable_market_price").length,
+    unreliableNetworkFee: unreliableFee(results),
     swapsWithInvalidAmount: results.filter((result) => result.status === "invalid_amount").length,
     swapsWithoutNetworkFee: priced.filter((row) => row.networkFee.status === "unavailable").length,
     excludedAnomalous: options.excludedAnomalous,

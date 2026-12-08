@@ -51,3 +51,12 @@ export function marketData(overrides: Partial<SwapMarketData> = {}): SwapMarketD
     ...overrides,
   };
 }
+
+/**
+ * Both sides priced from the open of the swap's own minute, after a candle that ended `idleMinutes` before it: the
+ * price is that old. The prices are the ones of `marketData`.
+ */
+export function afterIdle(idleMinutes: number, boughtPrice = "199.5"): Partial<SwapMarketData> {
+  const at = (price: string) => [candle(MINUTE - (idleMinutes + 1) * 60, price, price), candle(MINUTE, price, price)];
+  return { soldCandles: at("1"), boughtCandles: at(boughtPrice) };
+}

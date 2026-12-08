@@ -1,4 +1,4 @@
-import { formatBps, formatUsd, USD_PLACES } from "@/lib/money";
+import { formatBps, formatUsd, parseDecimal, USD_PLACES } from "@/lib/money";
 import type { WalletReport } from "@/lib/report/ingest/report-schema";
 import { costTextClass } from "./cost-tone";
 import { StatTile } from "./stat-tile";
@@ -6,6 +6,13 @@ import { StatTile } from "./stat-tile";
 type ReportSummaryProps = {
   totals: WalletReport["totals"];
 };
+
+function unreliableHint(totals: ReportSummaryProps["totals"]): string {
+  const base =
+    "An old market price, or a thin pool with a fill far from the market: listed with their cost and the reason, left out of the totals";
+  const fee = totals.unreliableNetworkFee;
+  return parseDecimal(fee).gt(0) ? `${base}. Their network fee, ${formatUsd(fee, USD_PLACES)}, is left out too` : base;
+}
 
 /** The overall figures and the counts of swaps that are not in them. */
 export function ReportSummary({ totals }: ReportSummaryProps) {
@@ -43,7 +50,7 @@ export function ReportSummary({ totals }: ReportSummaryProps) {
         <StatTile
           label="Unreliable market price"
           value={String(totals.swapsWithUnreliableMarketPrice)}
-          hint="Thin pool, old candle or a fill far from the market price: listed with the reason, left out of the totals"
+          hint={unreliableHint(totals)}
         />
         <StatTile
           label="Invalid amount"

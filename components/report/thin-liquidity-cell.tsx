@@ -1,8 +1,8 @@
 import { formatPercent, formatUsd, LIQUIDITY_USD_PLACES } from "@/lib/money";
-import type { PricedRow } from "@/lib/report/view/row-types";
+import type { CostRow } from "@/lib/report/view/row-types";
 
 type ThinLiquidityCellProps = {
-  thin: PricedRow["thinLiquidity"];
+  thin: CostRow["thinLiquidity"];
 };
 
 function verdict(flagged: boolean | null): { text: string; className: string } {

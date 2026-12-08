@@ -48,7 +48,6 @@ const thinLiquidity = z.object({
 });
 
 const unreliableReason = z.discriminatedUnion("rule", [
-  z.object({ rule: z.literal("low_liquidity"), poolLiquidityUsd: decimal, minPoolLiquidityUsd: decimal }),
   z.object({
     rule: z.literal("stale_price"),
     side: z.enum(["sold_token", "bought_token"]),
@@ -56,42 +55,37 @@ const unreliableReason = z.discriminatedUnion("rule", [
     maxAgeSeconds: z.number().int(),
   }),
   z.object({
-    rule: z.literal("price_deviation"),
-    fillPrice: decimal,
-    benchmarkFillPrice: decimal,
+    rule: z.literal("thin_pool_far_fill"),
+    poolLiquidityUsd: decimal,
+    minPoolLiquidityUsd: decimal,
     deviationBps: decimal,
     maxPriceDeviationBps: z.number().int(),
   }),
 ]);
 
+/** Every figure of a swap that has a market price; the rows that are not in the totals carry them too. */
+const costFields = z.object({
+  swap,
+  fillPrice: decimal,
+  soldBenchmark: marketPrice,
+  boughtBenchmark: marketPrice,
+  valueIn: decimal,
+  valueOut: decimal,
+  priceCost: decimal,
+  networkFee,
+  totalCost: decimal,
+  costBps: decimal,
+  thinLiquidity,
+  deviation: z.object({ bps: decimal, maxBps: z.number().int(), flagged: z.boolean() }),
+});
+
 const row = z.discriminatedUnion("status", [
-  z.object({
-    status: z.literal("priced"),
-    swap,
-    fillPrice: decimal,
-    soldBenchmark: marketPrice,
-    boughtBenchmark: marketPrice,
-    valueIn: decimal,
-    valueOut: decimal,
-    priceCost: decimal,
-    networkFee,
-    totalCost: decimal,
-    costBps: decimal,
-    thinLiquidity,
-  }),
+  costFields.extend({ status: z.literal("priced") }),
+  costFields.extend({ status: z.literal("unreliable_market_price"), reasons: z.array(unreliableReason).readonly() }),
   z.object({
     status: z.literal("no_market_price"),
     swap,
     missing: z.array(z.enum(["sold_token", "bought_token", "sol"])).readonly(),
-  }),
-  z.object({
-    status: z.literal("unreliable_market_price"),
-    swap,
-    fillPrice: decimal,
-    soldBenchmark: marketPrice,
-    boughtBenchmark: marketPrice,
-    poolLiquidityUsd: decimal.nullable(),
-    reasons: z.array(unreliableReason).readonly(),
   }),
   z.object({ status: z.literal("invalid_amount"), swap }),
 ]);
@@ -113,6 +107,7 @@ const totals = z.object({
   byDay: z.array(keyedTotals),
   swapsWithoutMarketPrice: z.number().int(),
   swapsWithUnreliableMarketPrice: z.number().int(),
+  unreliableNetworkFee: decimal,
   swapsWithInvalidAmount: z.number().int(),
   swapsWithoutNetworkFee: z.number().int(),
   excludedAnomalous: z.number().int(),
