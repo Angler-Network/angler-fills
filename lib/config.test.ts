@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readEnvExample } from "@/lib/test/env-example";
 import { gaugeEnv } from "@/lib/test/gauge-env";
+import { rateLimitEnv } from "@/lib/test/rate-limit-env";
 import { envSchema, parseConfig } from "./config";
 
 const base = {
@@ -36,6 +37,7 @@ const base = {
   HEADLINE_CACHE_MAX_TOKENS: "200",
   LATENCY_MAX_LOOKBACK_HOURS: "24",
   ...gaugeEnv,
+  ...rateLimitEnv,
 };
 
 describe("parseConfig", () => {
@@ -161,6 +163,18 @@ describe("gauge settings", () => {
 
   it("accepts a minimum sample equal to the candle calls", () => {
     expect(parseConfig({ ...base, GAUGE_MIN_SAMPLE: "60" }).gauge.minSample).toBe(60);
+  });
+});
+
+describe("rate limit settings", () => {
+  it("reads an empty client IP header as none and refuses a name that would break every request", () => {
+    expect(parseConfig(base).rateLimit.clientIpHeader).toBeUndefined();
+    expect(parseConfig({ ...base, RATE_LIMIT_CLIENT_IP_HEADER: " cf-connecting-ip " }).rateLimit.clientIpHeader).toBe(
+      "cf-connecting-ip",
+    );
+    expect(() => parseConfig({ ...base, RATE_LIMIT_CLIENT_IP_HEADER: "x forwarded" })).toThrowError(
+      /RATE_LIMIT_CLIENT_IP_HEADER/,
+    );
   });
 });
 

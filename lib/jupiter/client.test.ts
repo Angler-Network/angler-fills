@@ -6,6 +6,7 @@ import { buildQuoteUrl, buildSwapBody } from "./client";
 import example from "./quote.example.json";
 import { quoteSchema } from "./schema";
 import { gaugeEnv } from "@/lib/test/gauge-env";
+import { rateLimitEnv } from "@/lib/test/rate-limit-env";
 
 const SOL = "So11111111111111111111111111111111111111112";
 const USDC = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
@@ -46,6 +47,7 @@ const env = {
   HEADLINE_CACHE_MAX_TOKENS: "200",
   LATENCY_MAX_LOOKBACK_HOURS: "24",
   ...gaugeEnv,
+  ...rateLimitEnv,
 };
 
 function stubJupiter(body: unknown) {
