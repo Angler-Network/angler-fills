@@ -4,6 +4,8 @@ import type { RowSwap } from "@/lib/report/view/row-types";
 
 type AmountCellProps = {
   side: RowSwap["sold"];
+  /** The symbol Coingecko gives the token, when it names it: shown first, with the mint behind it. */
+  symbol: string | undefined;
   /** The swap's scaled tokens: the cell of one of them says what unit its amount is in. */
   scaledUi: RowSwap["scaledUi"];
 };
@@ -22,12 +24,20 @@ function unitNote(entry: ScaledEntry): string {
   return `${UNIT_NOTE[entry.unit]} ${entry.multiplier}${asRead}`;
 }
 
-export function AmountCell({ side, scaledUi }: AmountCellProps) {
+export function AmountCell({ side, symbol, scaledUi }: AmountCellProps) {
   const shown = formatAmount(side.amount);
   const entry = scaledUi?.find((item) => item.mint === side.address);
   return (
     <td className="px-3 py-2">
-      <div className="tabular-nums">{shown}</div>
+      <div className="tabular-nums">
+        {shown}
+        {symbol !== undefined && (
+          <>
+            {" "}
+            <span title={side.address}>{symbol}</span>
+          </>
+        )}
+      </div>
       {shown !== side.amount && <div className="break-all font-mono text-label text-app-faint">{side.amount}</div>}
       {entry && <div className="text-label text-app-muted">{unitNote(entry)}</div>}
       <div className="font-mono text-label text-app-muted" title={side.address}>

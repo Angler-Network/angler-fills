@@ -20,6 +20,8 @@ type SwapTableProps = {
   mostExpensive: ReportRow | null;
   provenance: WalletReport["provenance"];
   network: string;
+  /** The symbol of each token mint that Coingecko names. */
+  symbols: WalletReport["tokenSymbols"];
   /** Transactions whose fee the RPC did not serve: the fee line says so. */
   transactionsRpcLimited: number;
 };
@@ -36,7 +38,14 @@ const HEADINGS = [
 ] as const;
 
 /** Every swap with the inputs of its cost, so a reader can redo the figure from the row. */
-export function SwapTable({ rows, mostExpensive, provenance, network, transactionsRpcLimited }: SwapTableProps) {
+export function SwapTable({
+  rows,
+  mostExpensive,
+  provenance,
+  network,
+  symbols,
+  transactionsRpcLimited,
+}: SwapTableProps) {
   const [shown, setShown] = useState(SWAP_PAGE_SIZE);
   const page = pageSwapRows(rows, shown);
   return (
@@ -71,8 +80,12 @@ export function SwapTable({ rows, mostExpensive, provenance, network, transactio
             )}
             <tr className={`${DATA_ROW} ${row === mostExpensive ? "bg-app-selected" : ""}`}>
               <TransactionCell swap={row.swap} network={network} mostExpensive={row === mostExpensive} />
-              <AmountCell side={row.swap.sold} scaledUi={row.swap.scaledUi} />
-              <AmountCell side={row.swap.bought} scaledUi={row.swap.scaledUi} />
+              <AmountCell side={row.swap.sold} symbol={symbols[row.swap.sold.address]} scaledUi={row.swap.scaledUi} />
+              <AmountCell
+                side={row.swap.bought}
+                symbol={symbols[row.swap.bought.address]}
+                scaledUi={row.swap.scaledUi}
+              />
               {row.status === "priced" || row.status === "unreliable_market_price" ? (
                 <PricedCells row={row} />
               ) : (

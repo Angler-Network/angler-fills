@@ -35,6 +35,15 @@ test("the report opens the demo wallet with its swaps, its totals and its latenc
   await expect(tile("Total cost")).toHaveText(/^\$[\d,]+\.\d+$/);
   await expect(tile("Cost")).toHaveText(/^-?[\d.]+ bps$/);
 
+  // The swap table names each token by the symbol Coingecko gives it, not only by a shortened mint.
+  const { tokenSymbols } = (await (await page.request.get(`/api/report/${wallet.address}`)).json()) as {
+    tokenSymbols: Record<string, string>;
+  };
+  const symbols = Object.values(tokenSymbols);
+  expect(symbols.length).toBeGreaterThan(0);
+  const tableText = await page.getByRole("table", { name: "Swaps, most expensive first" }).innerText();
+  expect(symbols.some((symbol) => tableText.includes(symbol))).toBe(true);
+
   await expect(page.getByRole("table", { name: "Latency tax by swap" }).locator("tbody tr")).toHaveCount(wallet.swaps);
   await savePageScreenshot(page, "report");
 });
