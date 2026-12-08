@@ -1,4 +1,5 @@
 import type { WalletReport } from "@/lib/report/ingest/report-schema";
+import { emptyReportText } from "@/lib/report/view/empty-report";
 import { mostExpensiveRow, sortRows } from "@/lib/report/view/sort-rows";
 import { shortAddress } from "@/lib/solana/tokens";
 import { LatencySection } from "./latency-section";
@@ -14,6 +15,18 @@ type ReportContentProps = {
 
 export function ReportContent({ report }: ReportContentProps) {
   const rows = sortRows(report.rows);
+  const empty = emptyReportText(report);
+  if (empty !== null) {
+    return (
+      <div className="flex flex-col gap-4">
+        <ReportHeader report={report} />
+        <p role="status" className="rounded-card bg-app-card p-4 text-body">
+          {empty}
+        </p>
+        <ReportSources sources={report.sources} />
+      </div>
+    );
+  }
   return (
     <div className="flex flex-col gap-4">
       <ReportHeader report={report} />
