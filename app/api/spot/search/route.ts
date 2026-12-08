@@ -1,19 +1,14 @@
-import type { NextRequest } from "next/server";
-import { json } from "@/lib/api/json";
+import { queryRoute } from "@/lib/api/query-route";
 import { errorResponse } from "@/lib/coingecko/http";
 import { searchPools } from "@/lib/coingecko/search-pools";
-import { HTTP_BAD_REQUEST } from "@/lib/http-status";
 import { type PoolView, searchQuerySchema } from "@/lib/spot/api";
 
 export const dynamic = "force-dynamic";
 
-export async function GET(request: NextRequest) {
-  const parsed = searchQuerySchema.safeParse(Object.fromEntries(request.nextUrl.searchParams));
-  if (!parsed.success) return json({ error: "Invalid search." }, HTTP_BAD_REQUEST);
-  try {
-    const pools: PoolView[] = await searchPools({ query: parsed.data.q });
-    return json(pools);
-  } catch (error) {
-    return errorResponse(error);
-  }
+export function GET(request: Request): Promise<Response> {
+  return queryRoute(request, searchQuerySchema, {
+    invalid: "Invalid search.",
+    read: ({ q }): Promise<PoolView[]> => searchPools({ query: q }),
+    onError: errorResponse,
+  });
 }
