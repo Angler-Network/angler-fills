@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import type { QueryState } from "@/hooks/use-api-query";
 import type { BacktestResponse } from "@/lib/headline/api";
 import { BacktestContent } from "./backtest-content";
+import { Notice } from "@/components/ui/notice";
 
 type BacktestPanelProps = {
   state: QueryState<BacktestResponse>;
@@ -30,14 +31,12 @@ export function BacktestPanel({ state, runId, onUseSuggestion }: BacktestPanelPr
         Backtest result
       </h2>
       {state.status === "loading" && (
-        <p role="status" className="rounded-card bg-app-card p-4 text-body text-app-muted">
-          Reading the news and the pool&apos;s minute candles, then replaying the rule…
-        </p>
+        <Notice boxed>Reading the news and the pool&apos;s minute candles, then replaying the rule…</Notice>
       )}
       {state.status === "error" && (
-        <p role="alert" className="rounded-card bg-app-card p-4 text-body text-app-down">
+        <Notice tone="error" boxed>
           {state.message}
-        </p>
+        </Notice>
       )}
       {state.status === "ready" && <BacktestContent response={state.data} onUseSuggestion={onUseSuggestion} />}
     </section>

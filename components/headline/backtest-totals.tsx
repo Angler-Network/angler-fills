@@ -4,6 +4,7 @@ import type { BacktestResponse } from "@/lib/headline/api";
 import { newsCounts } from "@/lib/headline/view/news-counts";
 import { toneOf } from "@/lib/headline/view/trade-row";
 import { toneClass } from "./tone";
+import { Card } from "@/components/ui/card";
 
 type BacktestTotalsProps = {
   response: Pick<BacktestResponse, "news" | "result">;
@@ -13,10 +14,7 @@ type BacktestTotalsProps = {
 export function BacktestTotals({ response }: BacktestTotalsProps) {
   const { totals } = response.result;
   return (
-    <section aria-labelledby="totals-title" className="rounded-card bg-app-card p-4">
-      <h2 id="totals-title" className="mb-3 text-title">
-        Totals
-      </h2>
+    <Card gap="none" titleId="totals-title" title="Totals">
       <dl className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <StatTile
           label="Net PnL"
@@ -56,6 +54,6 @@ export function BacktestTotals({ response }: BacktestTotalsProps) {
           <StatTile key={count.label} label={count.label} value={String(count.value)} hint={count.hint} />
         ))}
       </dl>
-    </section>
+    </Card>
   );
 }

@@ -9,6 +9,7 @@ import type { SwapToken } from "@/lib/solana/tokens";
 import { quoteBadge } from "@/lib/swap/quote-badge";
 import { MS_PER_SECOND } from "@/lib/time";
 import { QuoteDetails } from "./quote-details";
+import { Notice } from "@/components/ui/notice";
 
 const COUNTDOWN_TICK_MS = MS_PER_SECOND;
 const JUPITER = { name: "Jupiter" } as const;
@@ -52,16 +53,20 @@ export function QuoteBlock({ state, quote, buyToken, auto, maxAgeSeconds }: Quot
           />
         </>
       )}
-      {state.status === "loading" && <p className="text-label text-app-muted">Getting a quote from Jupiter…</p>}
+      {state.status === "loading" && (
+        <Notice size="label" announce={false}>
+          Getting a quote from Jupiter…
+        </Notice>
+      )}
       {state.status === "error" && (
-        <p role="alert" className="text-label text-app-down">
+        <Notice tone="error" size="label">
           {state.message}
-        </p>
+        </Notice>
       )}
       {state.status === "expired" && (
-        <p className="text-label text-app-muted">
+        <Notice size="label" announce={false}>
           This quote is older than {maxAgeSeconds} s and can no longer be signed. Get a new one before you swap.
-        </p>
+        </Notice>
       )}
     </section>
   );

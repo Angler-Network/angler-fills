@@ -4,6 +4,7 @@ import { resolveBuyToken } from "@/lib/solana/buy-token";
 import { isMintAddress } from "@/lib/solana/mint";
 import { readTokenParam } from "@/lib/solana/token-param";
 import { getSellTokens } from "@/lib/solana/tokens";
+import { Notice } from "@/components/ui/notice";
 
 type SpotPageProps = {
   searchParams: Promise<{ token?: string | string[]; pool?: string | string[] }>;
@@ -15,11 +16,7 @@ const BUY_TOKEN_ERRORS = {
 } as const;
 
 function BadToken({ text }: { text: string }) {
-  return (
-    <p role="alert" className="text-body text-app-down">
-      {text}
-    </p>
-  );
+  return <Notice tone="error">{text}</Notice>;
 }
 
 function addressParam(value: string | string[] | undefined): string | undefined {

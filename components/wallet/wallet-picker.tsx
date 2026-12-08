@@ -1,3 +1,5 @@
+import { Notice } from "@/components/ui/notice";
+
 type WalletChoice = {
   name: string;
   icon: string;
@@ -35,10 +37,10 @@ export function WalletPicker({ wallets, pendingName, error, onSelect, onClose }:
           </button>
         </div>
         {wallets.length === 0 ? (
-          <p className="text-body text-app-muted">
+          <Notice announce={false}>
             No Solana wallet found in this browser. Install a Wallet Standard wallet such as Phantom, Solflare or
             Backpack, then reload.
-          </p>
+          </Notice>
         ) : (
           <ul className="flex flex-col gap-2">
             {wallets.map((wallet) => (

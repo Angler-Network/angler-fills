@@ -4,6 +4,7 @@ import { priceUnitText } from "@/lib/solana/scaled-unit";
 import { formatUsd, formatUsdPrice, LIQUIDITY_USD_PLACES } from "@/lib/money";
 import { readStampText } from "@/lib/format-read-time";
 import { formatUtcSecond } from "@/lib/report/view/format-time";
+import { Card } from "@/components/ui/card";
 
 type BacktestSourcesProps = {
   response: BacktestResponse;
@@ -13,10 +14,7 @@ type BacktestSourcesProps = {
 export function BacktestSources({ response }: BacktestSourcesProps) {
   const { token, pool, news, candles, sol, result } = response;
   return (
-    <section aria-labelledby="sources-title" className="flex flex-col gap-3 rounded-card bg-app-card p-4">
-      <h2 id="sources-title" className="text-title">
-        What the backtest ran on
-      </h2>
+    <Card titleId="sources-title" title="What the backtest ran on">
       <dl className="flex flex-col gap-3 text-body">
         <div>
           <dt className="text-app-ink">News of {token.coinName ?? token.symbol}</dt>
@@ -53,6 +51,6 @@ export function BacktestSources({ response }: BacktestSourcesProps) {
         The cost is an estimate, not a fill: the price impact of the size on the pool&apos;s liquidity (constant
         product) plus the network fee, for the entry swap and the exit swap.
       </p>
-    </section>
+    </Card>
   );
 }

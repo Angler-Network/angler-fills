@@ -1,7 +1,9 @@
+import { Notice } from "@/components/ui/notice";
+
 export default function NotAWallet() {
   return (
-    <p role="alert" className="rounded-card bg-app-card p-4 text-body text-app-down">
+    <Notice tone="error" boxed>
       This is not a Solana address. Check the address in the link.
-    </p>
+    </Notice>
   );
 }

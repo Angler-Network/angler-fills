@@ -16,7 +16,8 @@ import { formatTokenPrice } from "@/lib/spot/format";
 import { SPOT_INTERVALS } from "@/lib/spot/intervals";
 import { isThinPool, tokenPriceUsd } from "@/lib/spot/pools";
 import { IntervalButtons } from "./interval-buttons";
-import { QueryNote } from "./query-note";
+import { Notice } from "@/components/ui/notice";
+import { Card } from "@/components/ui/card";
 
 type ChartPanelProps = {
   /** The pool the candles belong to. */
@@ -37,10 +38,9 @@ type ChartPanelProps = {
 const NO_CANDLES: readonly ChartCandle[] = [];
 
 function NoPoolNote({ pools }: { pools: QueryState<PoolsAnswer> }) {
-  if (pools.status === "error") return <QueryNote tone="error">{pools.message}</QueryNote>;
-  if (pools.status === "ready")
-    return <QueryNote>Coingecko lists no pool for this token, so there is no chart.</QueryNote>;
-  return <QueryNote>Loading pools…</QueryNote>;
+  if (pools.status === "error") return <Notice tone="error">{pools.message}</Notice>;
+  if (pools.status === "ready") return <Notice>Coingecko lists no pool for this token, so there is no chart.</Notice>;
+  return <Notice>Loading pools…</Notice>;
 }
 
 /** Why the chart cannot be shown right now: a note that covers it. `null` when it can, or while it loads. */
@@ -51,8 +51,8 @@ function blockingNote(
   candleCount: number,
 ) {
   if (!pool) return <NoPoolNote pools={pools} />;
-  if (candles.status === "error") return <QueryNote tone="error">{candles.message}</QueryNote>;
-  if (candles.status === "ready" && candleCount === 0) return <QueryNote>This pool has no candles yet.</QueryNote>;
+  if (candles.status === "error") return <Notice tone="error">{candles.message}</Notice>;
+  if (candles.status === "ready" && candleCount === 0) return <Notice>This pool has no candles yet.</Notice>;
   return null;
 }
 
@@ -88,7 +88,7 @@ export function ChartPanel({
   const thin = pool !== undefined && pools.status === "ready" && isThinPool(pool, pools.data.thinPoolLiquidityUsd);
 
   return (
-    <section className="flex flex-col gap-3 rounded-card bg-app-card p-4" aria-label="Price chart">
+    <Card label="Price chart">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 className="text-title text-app-ink">{pool?.name ?? "Price"}</h2>
@@ -113,13 +113,13 @@ export function ChartPanel({
         </div>
         <IntervalButtons intervals={SPOT_INTERVALS} value={timeframe} onChange={onTimeframeChange} />
       </div>
-      {notice && <QueryNote>{notice}</QueryNote>}
+      {notice && <Notice>{notice}</Notice>}
       <div className="relative h-80">
         {(pool || poolsPending) && <PoolChart candles={chartCandles} intervalLabel={intervalLabel} />}
         {blocking && <div className="absolute inset-0 bg-app-card">{blocking}</div>}
         {loading && (
           <div className="pointer-events-none absolute left-3 top-3 rounded-card bg-app-card/90 px-2 py-1">
-            <QueryNote>Loading candles…</QueryNote>
+            <Notice>Loading candles…</Notice>
           </div>
         )}
       </div>
@@ -131,6 +131,6 @@ export function ChartPanel({
           detail={candleDetail(chartCandles, intervalLabel)}
         />
       )}
-    </section>
+    </Card>
   );
 }

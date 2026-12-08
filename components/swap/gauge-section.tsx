@@ -7,6 +7,7 @@ import type { SwapToken } from "@/lib/solana/tokens";
 import { Row } from "./row";
 import { Section } from "./section";
 import { SourceNote } from "./source-note";
+import { Notice } from "@/components/ui/notice";
 
 type GaugeSectionProps = {
   gauge: PreTrade["gauge"];
@@ -24,7 +25,9 @@ const TITLE = "Am I late?";
 function Message({ children }: { children: string }) {
   return (
     <Section title={TITLE}>
-      <p className="text-label text-app-muted">{children}</p>
+      <Notice size="label" announce={false}>
+        {children}
+      </Notice>
     </Section>
   );
 }
@@ -39,10 +42,10 @@ function ReadyGauge({ data }: { data: GaugeReady }) {
     <Section title={TITLE}>
       <Row label={`Newest news on ${data.symbol}, ingested by Angler`}>{age}</Row>
       {data.medianShare === null ? (
-        <p className="text-label text-app-muted">
+        <Notice size="label" announce={false}>
           Not enough data: {sample.size} past {sample.size === 1 ? "item" : "items"} priced at this age, at least{" "}
           {settings.minSample} needed.
-        </p>
+        </Notice>
       ) : (
         <>
           <Row label="Median share of the move already done at this age">{formatPercent(data.medianShare)}</Row>
@@ -68,7 +71,11 @@ function ReadyGauge({ data }: { data: GaugeReady }) {
 export function GaugeSection({ gauge, buyToken }: GaugeSectionProps) {
   if (gauge.status === "idle") return null;
   if (gauge.status === "loading")
-    return <p className="text-label text-app-muted">Reading the news on {buyToken.symbol}…</p>;
+    return (
+      <Notice size="label" announce={false}>
+        Reading the news on {buyToken.symbol}…
+      </Notice>
+    );
   if (gauge.status === "error") {
     return <Message>{gauge.message}</Message>;
   }
