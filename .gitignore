@@ -43,6 +43,10 @@ android/local.properties
 .orca/
 .claude/settings.local.json
 
+# Playwright
+/test-results/
+/playwright-report/
+
 # Next.js
 .next/
 next-env.d.ts
