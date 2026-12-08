@@ -2,11 +2,15 @@
 
 import { useCallback, useEffect, useState } from "react";
 import type { JupiterQuote } from "@/lib/jupiter/schema";
+import type { Provenance } from "@/lib/provenance";
 import { loadQuote, QUOTE_FAILED, quoteQuery } from "@/lib/swap/load-quote";
 import type { SwapForm } from "@/lib/swap/quote-guard";
 
-/** `fetchedAt` is the client clock when the response arrived: a quote carries no time of its own. */
-type ReadyQuote = { status: "ready"; quote: JupiterQuote; fetchedAt: number };
+/**
+ * `fetchedAt` is the client clock when the response arrived: the quote's validity counts from it, so a browser clock that
+ * is off cannot make an old quote look fresh. `provenance` is the server's read time and source, shown next to the quote.
+ */
+type ReadyQuote = { status: "ready"; quote: JupiterQuote; provenance: Provenance; fetchedAt: number };
 type FailedQuote = { status: "error"; message: string };
 
 export type QuoteState = { status: "idle" } | { status: "loading" } | ReadyQuote | { status: "expired" } | FailedQuote;
@@ -32,7 +36,9 @@ export function useSwapQuote(form: SwapForm, maxAgeMs: number): { state: QuoteSt
     const controller = new AbortController();
     const timer = setTimeout(() => {
       loadQuote({ inputMint, outputMint, amount, slippageBps }, controller.signal)
-        .then((quote) => setSettled({ key, nonce, result: { status: "ready", quote, fetchedAt: Date.now() } }))
+        .then(({ quote, provenance }) =>
+          setSettled({ key, nonce, result: { status: "ready", quote, provenance, fetchedAt: Date.now() } }),
+        )
         .catch((error: unknown) => {
           if (controller.signal.aborted) return;
           const message = error instanceof Error ? error.message : QUOTE_FAILED;

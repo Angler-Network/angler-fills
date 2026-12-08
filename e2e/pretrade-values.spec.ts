@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import example from "../lib/jupiter/quote.example.json";
+import { quoteAnswer } from "./support/jupiter";
 
 const SELL_AMOUNT = "1";
 /** The row labels whose values hold the longest text: dollars with four places and bps, and the pool liquidity. */
@@ -17,14 +18,14 @@ test("every value of the pre-trade panel is shown in full inside the swap card",
   await page.route("**/api/swap/quote?*", (route) => {
     const query = new URL(route.request().url()).searchParams;
     return route.fulfill({
-      json: {
+      json: quoteAnswer({
         ...example,
         inputMint: query.get("inputMint"),
         outputMint: query.get("outputMint"),
         inAmount: query.get("amount"),
         outAmount: "600000000",
         otherAmountThreshold: "597000000",
-      },
+      }),
     });
   });
   await page.goto("/");

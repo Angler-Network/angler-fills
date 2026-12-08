@@ -50,6 +50,20 @@ export function quoteAtCost(
   };
 }
 
+/** The answer of /api/swap/quote: the quote and where and when the server read it, as the route sends them. */
+export function quoteAnswer(quote: Record<string, unknown>, readAt = new Date()): Record<string, unknown> {
+  return {
+    quote,
+    provenance: {
+      source: "swap API /quote",
+      endpoint: "/swap/v1/quote",
+      readAt: readAt.toISOString(),
+      mode: "live",
+      cacheSeconds: null,
+    },
+  };
+}
+
 /** Answers /api/swap/quote in the browser, so the demo never asks Jupiter. */
 export async function fakeQuotes(page: Page, costBps: number, priceImpactPct = SMALL_IMPACT): Promise<void> {
   await page.route("**/api/swap/quote?**", (route) => {
@@ -59,6 +73,6 @@ export async function fakeQuotes(page: Page, costBps: number, priceImpactPct = S
       outputMint: params.get("outputMint") ?? "",
       amount: params.get("amount") ?? "",
     };
-    return route.fulfill({ json: quoteAtCost(pair, costBps, priceImpactPct) });
+    return route.fulfill({ json: quoteAnswer(quoteAtCost(pair, costBps, priceImpactPct)) });
   });
 }

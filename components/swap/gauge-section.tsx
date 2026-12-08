@@ -52,7 +52,7 @@ function ReadyGauge({ data }: { data: GaugeReady }) {
           <Row label="Past items it comes from">{`${sample.size} items on ${tokens}`}</Row>
         </>
       )}
-      <SourceNote asOf={data.asOf} recorded={data.recorded}>
+      <SourceNote read={{ readAt: data.asOf, mode: data.recorded ? "demo" : "live" }}>
         Angler news and Coingecko minute candles. Newest item: importance {newest.importanceScore}, published{" "}
         {formatUtcIso(newest.publishedAt)}. Past items: importance within {settings.importanceBand} points, on tokens
         whose pool liquidity is within {settings.liquidityBand}x of this one&apos;s

@@ -1,7 +1,7 @@
 import { getBase58Decoder } from "@solana/kit";
 import { expect, test, type Page, type Request, type Route } from "@playwright/test";
 import { unsignedTransaction } from "@/lib/test/signed-transaction";
-import { quoteAtCost } from "./support/jupiter";
+import { quoteAnswer, quoteAtCost } from "./support/jupiter";
 import {
   installMockWallet,
   MOCK_WALLET_ADDRESS,
@@ -44,7 +44,9 @@ async function fakeSwapApi(page: Page, send: SendAnswer): Promise<Swapped> {
   const sent: Request[] = [];
   const confirmed: Request[] = [];
   await page.route("**/api/swap/quote?**", (route) =>
-    route.fulfill({ json: quoteAtCost({ inputMint: SOL_MINT, outputMint: JUP_MINT, amount: LAMPORTS }, COST_BPS) }),
+    route.fulfill({
+      json: quoteAnswer(quoteAtCost({ inputMint: SOL_MINT, outputMint: JUP_MINT, amount: LAMPORTS }, COST_BPS)),
+    }),
   );
   await page.route("**/api/swap/transaction", (route) =>
     route.fulfill({

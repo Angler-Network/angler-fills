@@ -19,7 +19,17 @@ describe("GET /api/swap/quote", () => {
     const answer = await answerOf(await (await loadRoute("swap/quote")).GET(getRequest(QUOTE_PATH, QUOTE_QUERY)));
 
     expect(answer.status).toBe(200);
-    expect(answer.body).toEqual(quoteExample);
+    // The quote itself is untouched (it goes back to Jupiter as received); the read time and source sit beside it.
+    expect(answer.body).toEqual({
+      quote: quoteExample,
+      provenance: {
+        source: "swap API /quote",
+        endpoint: "/swap/v1/quote",
+        readAt: expect.stringMatching(/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/),
+        mode: "live",
+        cacheSeconds: null,
+      },
+    });
     expect(calls).toHaveLength(1);
     expect(calls[0]?.headers.get("x-api-key")).toBe(FAKE_JUPITER_KEY);
     expect([...(calls[0]?.url.searchParams.keys() ?? [])].sort()).toEqual([

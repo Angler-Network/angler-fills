@@ -20,7 +20,7 @@ export function LiquiditySection({ pool, liquidity, buyToken }: LiquiditySection
   if (pool.status === "error") {
     return <p className="text-label text-app-muted">Pool liquidity is unavailable. {pool.message}</p>;
   }
-  const { pool: main, asOf } = pool.data;
+  const { pool: main, provenance } = pool.data;
   if (main === null) {
     return <p className="text-label text-app-muted">Coingecko lists no pool for {buyToken.symbol}.</p>;
   }
@@ -40,7 +40,7 @@ export function LiquiditySection({ pool, liquidity, buyToken }: LiquiditySection
           Expect a worse fill, or trade a smaller amount.
         </p>
       )}
-      <SourceNote asOf={asOf}>
+      <SourceNote read={provenance}>
         Coingecko pool {shortAddress(main.address)}, the first pool it lists for the token. The liquidity is its current
         reserve in USD. The warning uses the report&apos;s threshold, but the report measures each swap against the pool
         that swap used.
