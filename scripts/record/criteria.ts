@@ -32,8 +32,6 @@ export const SPOT_POOLS_PER_TOKEN = 3;
 
 /** The recorder reads the news of each demo token over the last WALLET_WINDOW_DAYS days. */
 export const NEWS_REQUEST_INTERVAL_MS = 500;
-/** Pages of 200 items the recorder reads for one coin. A coin with more news than that is cut, and the manifest says from when. */
-export const NEWS_MAX_PAGES = 3;
 
 export const REQUEST_INTERVAL_MS = 150;
 /** The keyless GeckoTerminal API allows about 30 calls a minute. */

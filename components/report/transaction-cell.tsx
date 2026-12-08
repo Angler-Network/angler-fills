@@ -4,11 +4,11 @@ import type { RowSwap } from "@/lib/report/view/row-types";
 import { shortAddress } from "@/lib/solana/tokens";
 
 type TransactionCellProps = {
-  swap: RowSwap;
-  mostExpensive: boolean;
+  swap: Pick<RowSwap, "txSignature" | "timestamp" | "dex" | "poolAddress">;
+  mostExpensive?: boolean;
 };
 
-export function TransactionCell({ swap, mostExpensive }: TransactionCellProps) {
+export function TransactionCell({ swap, mostExpensive = false }: TransactionCellProps) {
   return (
     <th scope="row" className="px-3 py-2 text-left font-normal">
       {mostExpensive && <div className="mb-1 text-label text-app-down">Most expensive swap</div>}

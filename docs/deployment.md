@@ -47,6 +47,7 @@ docker run --rm -p 3000:3000 angler-fills
 | `REPORT_CONCURRENCY`           | no                        | yes      | `5` (at most 20)                                      |
 | `REPORT_CACHE_MAX_WALLETS`     | no                        | yes      | `50` (at most 500)                                    |
 | `SOL_FEE_POOL_FALLBACKS`       | no                        | yes      | `2` (at most 5)                                       |
+| `LATENCY_MAX_LOOKBACK_HOURS`   | no                        | yes      | `24` (at most 720)                                    |
 
 Notes:
 

@@ -115,11 +115,24 @@ export function poolListBody(pools: PoolSpec[], coinIds: Record<string, string>)
   };
 }
 
-export function poolBody(address: string, base: string, quote: string, reserveInUsd: string | null) {
+/** `coinIds` as for `poolListBody`: a token missing there has no listed coin. */
+export function poolBody(
+  address: string,
+  base: string,
+  quote: string,
+  reserveInUsd: string | null,
+  coinIds: Record<string, string> = {},
+) {
   const token = (id: string) => ({
     id: `solana_${id}`,
     type: "token",
-    attributes: { address: id, name: id.slice(0, 4), symbol: id.slice(0, 4), decimals: 6 },
+    attributes: {
+      address: id,
+      name: id.slice(0, 4),
+      symbol: id.slice(0, 4),
+      decimals: 6,
+      ...(coinIds[id] === undefined ? {} : { coingecko_coin_id: coinIds[id] }),
+    },
   });
   return {
     data: {

@@ -1,6 +1,7 @@
 import type { WalletReport } from "@/lib/report/ingest/report-schema";
 import { mostExpensiveRow, sortRows } from "@/lib/report/view/sort-rows";
 import { shortAddress } from "@/lib/solana/tokens";
+import { LatencySection } from "./latency-section";
 import { ReportHeader } from "./report-header";
 import { ReportSources } from "./report-sources";
 import { ReportSummary } from "./report-summary";
@@ -23,6 +24,7 @@ export function ReportContent({ report }: ReportContentProps) {
         <TotalsBars title="Cost by day (UTC)" groups={report.totals.byDay} />
       </div>
       <SwapTable rows={rows} mostExpensive={mostExpensiveRow(rows)} />
+      <LatencySection latency={report.latency} />
       <ReportSources sources={report.sources} />
     </div>
   );

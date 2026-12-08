@@ -7,6 +7,7 @@ import { computeSwapCost } from "../swap-cost";
 import { computeTotals } from "../totals";
 import type { SolPool, SwapMarketData } from "../types";
 import { assignFeeCarriers } from "./fee-carrier";
+import { buildLatency } from "./latency";
 import { readSwapMarketData } from "./market-data";
 import { mapLimit } from "./map-limit";
 import { networkFeesByTrade } from "./network-fees";
@@ -75,6 +76,7 @@ export async function buildWalletReport(
       quoteAssets: new Set(config.quoteAssetAddresses),
       excludedAnomalous: read.excludedAnomalous,
     }),
+    latency: await buildLatency(rows, config, cache, window),
     sources: reportSources(config, usedSolPools(market)),
   };
 }
