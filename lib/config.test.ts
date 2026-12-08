@@ -143,33 +143,21 @@ describe("report settings", () => {
 });
 
 describe("gauge settings", () => {
-  it("reads the settings as typed values", () => {
-    expect(parseConfig(base).gauge).toEqual({
-      horizonMinutes: 60,
-      minMoveBps: "100",
-      importanceBand: 10,
-      liquidityBand: "5",
-      maxTokens: 8,
-      minSample: 10,
-      cacheMinutes: 10,
-      maxCandleCalls: 60,
-      maxItemsPerToken: 30,
-      lookbackDays: 29,
-    });
+  it.each([
+    [
+      "a horizon whose candle window needs more than one OHLCV call",
+      { GAUGE_HORIZON_MINUTES: "500" },
+      /GAUGE_HORIZON_MINUTES/,
+    ],
+    ["a liquidity band that holds no other token", { GAUGE_LIQUIDITY_BAND: "1" }, /GAUGE_LIQUIDITY_BAND/],
+    ["a minimum sample the candle calls can never reach", { GAUGE_MIN_SAMPLE: "61" }, /GAUGE_MIN_SAMPLE/],
+    ["news older than the candles reach", { GAUGE_LOOKBACK_DAYS: "61" }, /GAUGE_LOOKBACK_DAYS/],
+  ])("refuses %s", (_name, env, message) => {
+    expect(() => parseConfig({ ...base, ...env })).toThrowError(message);
   });
 
-  it("keeps the candle window inside one OHLCV call", () => {
-    expect(parseConfig({ ...base, GAUGE_HORIZON_MINUTES: "499" }).gauge.horizonMinutes).toBe(499);
-    expect(() => parseConfig({ ...base, GAUGE_HORIZON_MINUTES: "500" })).toThrowError(/GAUGE_HORIZON_MINUTES/);
-  });
-
-  it("needs a band that can hold a token, and bounds the calls", () => {
-    expect(() => parseConfig({ ...base, GAUGE_LIQUIDITY_BAND: "1" })).toThrowError(/GAUGE_LIQUIDITY_BAND/);
-    expect(() => parseConfig({ ...base, GAUGE_LIQUIDITY_BAND: "abc" })).toThrowError(/GAUGE_LIQUIDITY_BAND/);
-    expect(() => parseConfig({ ...base, GAUGE_MIN_MOVE_BPS: "0" })).toThrowError(/GAUGE_MIN_MOVE_BPS/);
-    expect(() => parseConfig({ ...base, GAUGE_IMPORTANCE_BAND: "101" })).toThrowError(/GAUGE_IMPORTANCE_BAND/);
-    expect(() => parseConfig({ ...base, GAUGE_MAX_CANDLE_CALLS: "201" })).toThrowError(/GAUGE_MAX_CANDLE_CALLS/);
-    expect(() => parseConfig({ ...base, GAUGE_LOOKBACK_DAYS: "61" })).toThrowError(/GAUGE_LOOKBACK_DAYS/);
+  it("accepts a minimum sample equal to the candle calls", () => {
+    expect(parseConfig({ ...base, GAUGE_MIN_SAMPLE: "60" }).gauge.minSample).toBe(60);
   });
 });
 

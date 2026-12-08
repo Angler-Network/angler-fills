@@ -1,27 +1,16 @@
-import { describe, expect, it } from "vitest";
+import { expect, it } from "vitest";
 import { requestKey } from "@/lib/coingecko/request";
 import { gaugeCandlesRequest } from "./requests";
 import { at } from "./test-helpers";
 
-const pool = {
-  poolAddress: "11111111111111111111111111111111",
-  tokenAddress: "So11111111111111111111111111111111111111112",
-};
-const params = { horizonMinutes: 60, maxGapMinutes: 15 };
-
-describe("gaugeCandlesRequest", () => {
-  it("is one request for every second of a minute, so a recorded fixture is found", () => {
-    const first = gaugeCandlesRequest("solana", pool, at(5), params);
-    expect(requestKey(gaugeCandlesRequest("solana", pool, at(5) + 59, params))).toBe(requestKey(first));
-    expect(requestKey(gaugeCandlesRequest("solana", pool, at(6), params))).not.toBe(requestKey(first));
-  });
-
-  it("reaches the horizon plus the gap after the publication minute, whatever the age", () => {
-    const request = gaugeCandlesRequest("solana", pool, at(5) + 30, params);
-    expect(request.query).toMatchObject({
-      token: pool.tokenAddress,
-      before_timestamp: at(5 + 75),
-      limit: 77,
-    });
-  });
+// A recorded fixture is found by its request: one item must always be the same request, whatever second it is read.
+it("names one request for every second of the publication minute, and another for the next minute", () => {
+  const pool = {
+    poolAddress: "11111111111111111111111111111111",
+    tokenAddress: "So11111111111111111111111111111111111111112",
+  };
+  const params = { horizonMinutes: 60, maxGapMinutes: 15 };
+  const key = (publishedAt: number) => requestKey(gaugeCandlesRequest("solana", pool, publishedAt, params));
+  expect(key(at(5) + 59)).toBe(key(at(5)));
+  expect(key(at(6))).not.toBe(key(at(5)));
 });

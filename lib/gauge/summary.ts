@@ -17,8 +17,8 @@ export function median(values: readonly Decimal[]): Decimal | null {
 export type GaugeSummary = {
   /** Past items that have a price at this age: the sample the median comes from. */
   size: number;
-  /** The symbols those items are about, each once, in the order of first appearance. */
-  tokens: string[];
+  /** The tokens those items are about, each once by mint, in the order of first appearance. */
+  tokens: { mint: string; symbol: string }[];
   /** Median share of the move done at this age, a decimal string from 0 to 1. Null below `minSample`. */
   medianShare: string | null;
 };
@@ -34,13 +34,13 @@ export function summarize(
 ): GaugeSummary {
   const priced = items.flatMap((item) => {
     const share = shareDoneAt(item, ageSeconds, params);
-    return share === null ? [] : [{ symbol: item.symbol, share }];
+    return share === null ? [] : [{ mint: item.mint, symbol: item.symbol, share }];
   });
   const shares = priced.map((entry) => entry.share);
   const middle = shares.length < params.minSample ? null : median(shares);
   return {
     size: shares.length,
-    tokens: [...new Set(priced.map((entry) => entry.symbol))],
+    tokens: [...new Map(priced.map((entry) => [entry.mint, { mint: entry.mint, symbol: entry.symbol }])).values()],
     medianShare: middle === null ? null : toDecimalString(middle),
   };
 }

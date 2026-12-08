@@ -28,6 +28,7 @@ export function minuteCandles(prices: readonly string[]): OpenCandle[] {
 export function sampleItem(overrides: Partial<SampleItem> = {}): SampleItem {
   return {
     newsId: 1,
+    mint: "mint-AAA",
     symbol: "AAA",
     ingestedAt: at(1),
     publishedAt: at(0),

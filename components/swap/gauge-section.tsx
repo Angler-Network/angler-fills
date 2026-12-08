@@ -33,10 +33,13 @@ function Message({ children }: { children: string }) {
 function ReadyGauge({ data }: { data: GaugeReady }) {
   const { sample, settings, newest } = data;
   const tokens = `${sample.tokens.length} ${sample.tokens.length === 1 ? "token" : "tokens"}`;
+  const age = data.recorded
+    ? `${formatAge(data.ageSeconds)}, as of ${data.asOf.slice(0, 16).replace("T", " ")} UTC (recorded)`
+    : `${formatAge(data.ageSeconds)} ago`;
   return (
     <div className="flex flex-col gap-1.5">
       <Title />
-      <Row label={`Newest news on ${data.symbol}, ingested by Angler`}>{`${formatAge(data.ageSeconds)} ago`}</Row>
+      <Row label={`Newest news on ${data.symbol}, ingested by Angler`}>{age}</Row>
       {data.medianShare === null ? (
         <p className="text-label text-app-muted">
           Not enough data: {sample.size} past {sample.size === 1 ? "item" : "items"} priced at this age, at least{" "}
@@ -48,13 +51,16 @@ function ReadyGauge({ data }: { data: GaugeReady }) {
           <Row label="Past items it comes from">{`${sample.size} items on ${tokens}`}</Row>
         </>
       )}
-      <SourceNote asOf={data.asOf}>
+      <SourceNote asOf={data.asOf} recorded={data.recorded}>
         Angler news and Coingecko minute candles. Newest item: importance {newest.importanceScore}, published{" "}
         {newest.publishedAt.slice(0, 16).replace("T", " ")} UTC. Past items: importance within {settings.importanceBand}{" "}
         points, on tokens whose pool liquidity is within {settings.liquidityBand}x of this one&apos;s
-        {sample.tokens.length === 0 ? "" : ` (${sample.tokens.join(", ")})`}, that moved at least{" "}
-        {formatBps(settings.minMoveBps, 0)} in the {settings.horizonMinutes} minutes after publication. The share is the
-        price at this age after the ingest, over the whole move of those {settings.horizonMinutes} minutes.
+        {sample.tokens.length === 0 ? "" : ` (${sample.tokens.map((entry) => entry.symbol).join(", ")})`}, that moved at
+        least {formatBps(settings.minMoveBps, 0)} in the {settings.horizonMinutes} minutes after publication. The share
+        is the price at this age after the ingest, over the whole move of those {settings.horizonMinutes} minutes.
+        {data.recorded
+          ? " The other tokens come from the trending and top pools at the time of the recording, not of the news."
+          : ""}
       </SourceNote>
     </div>
   );

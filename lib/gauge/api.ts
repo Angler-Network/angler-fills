@@ -41,8 +41,13 @@ export const gaugeSchema = z.discriminatedUnion("status", [
   z.object({
     status: z.literal("ready"),
     ...newestFields,
+    /** True in demo mode: `asOf` is the time of the recording, and the age is the age then. */
+    recorded: z.boolean(),
     /** Past items with a price at this age, and the tokens they are about. */
-    sample: z.object({ size: z.number().int().nonnegative(), tokens: z.array(z.string()) }),
+    sample: z.object({
+      size: z.number().int().nonnegative(),
+      tokens: z.array(z.object({ mint: z.string(), symbol: z.string() })),
+    }),
     /** Decimal from 0 to 1. Null when the sample is below `settings.minSample`. */
     medianShare: z.string().nullable(),
     settings: settingsSchema,

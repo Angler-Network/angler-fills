@@ -68,6 +68,10 @@ To pin a release, use `sha-<short commit>` instead of `main`.
 | `GAUGE_CACHE_MINUTES`              | no                        | yes      | `10`                                                  |
 | `GAUGE_MAX_CANDLE_CALLS`           | no                        | yes      | `60` (at most 200)                                    |
 | `GAUGE_LOOKBACK_DAYS`              | no                        | yes      | `29` (at most 60)                                     |
+| `GAUGE_CANDLE_REACH_DAYS`          | no                        | yes      | `60` (at most 365)                                    |
+| `GAUGE_DEMO_AGE_MINUTES`           | no                        | yes      | `15` (recorder only)                                  |
+| `GAUGE_FAILURE_CACHE_SECONDS`      | no                        | yes      | `30`                                                  |
+| `GAUGE_CACHE_MAX_ENTRIES`          | no                        | yes      | `200` (at most 2000)                                  |
 
 Notes:
 
@@ -124,9 +128,10 @@ Set a per-IP rate limit on these paths:
 - `/api/report/*`. One report that is not in the cache reads up to `REPORT_MAX_TRADES` swaps. Each swap can cause a pool read, two candle reads and a `getTransaction` call. That is up to about 800 calls to Coingecko and the Solana RPC with the default settings, on the server key. The cache is per wallet, so a caller who sends a new wallet each time skips it.
 - `/api/swap/*`. Each call goes to Jupiter and the Solana RPC on the server.
 - `/api/headline/backtest`. One backtest that is not in the server cache makes up to `HEADLINE_CANDLE_PAGES` candle reads, a token pools read, a coin read, a SOL pools read and up to `SOL_FEE_POOL_FALLBACKS` SOL candle reads on the Pro key (at most about 12 calls), and up to 3 Angler calls. The end of the window is cut to the minute, so repeated reads of one token within a minute hit the cache, and a caller who changes the token or the minute skips it. The app has no limiter; this one is required before the instance is public.
+- `/api/gauge`. One computation that is not in the server cache makes 1 token pools read and 1 Angler news read, and, when the newest news is under `GAUGE_HORIZON_MINUTES` old, 2 pool list reads, up to `GAUGE_MAX_TOKENS - 1` Angler reads and up to `GAUGE_MAX_CANDLE_CALLS` minute-candle reads on the Pro key (at most about 63 Coingecko calls). The cache holds both for `GAUGE_CACHE_MINUTES`, and a caller who changes the token skips it. The app has no limiter; this one is required before the instance is public.
 - `/` with `?token=<mint>`. A mint that is not a known sell token makes the server read the mint from the Solana RPC.
 
-Start values (change them after you see real traffic): 10 requests per minute per IP for `/api/report/*`, 6 requests per minute per IP for `/api/headline/backtest`, 30 requests per minute per IP for `/api/swap/*`. Answer with `429`.
+Start values (change them after you see real traffic): 10 requests per minute per IP for `/api/report/*`, 6 requests per minute per IP for `/api/headline/backtest`, 6 requests per minute per IP for `/api/gauge`, 30 requests per minute per IP for `/api/swap/*`. Answer with `429`.
 
 Also:
 

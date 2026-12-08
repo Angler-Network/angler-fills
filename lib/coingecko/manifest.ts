@@ -50,6 +50,8 @@ export const manifestSchema = z.object({
   gauge: z
     .object({
       window: z.object({ from: z.iso.datetime(), to: z.iso.datetime() }),
+      /** How the gauge time was picked: from the data, by the recorder. */
+      pickedBy: z.string(),
       tokens: z.array(z.object({ address: z.string(), symbol: z.string(), status: z.string() })),
     })
     .nullable()

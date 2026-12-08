@@ -15,7 +15,8 @@ export type GaugeParams = {
 /** One past news item whose move the gauge could price. Times are unix seconds, prices plain decimal strings. */
 export type SampleItem = {
   newsId: number;
-  /** The symbol of the token the item is about. */
+  /** The mint and the symbol of the token the item is about. The mint tells two tokens with one ticker apart. */
+  mint: string;
   symbol: string;
   ingestedAt: number;
   publishedAt: number;

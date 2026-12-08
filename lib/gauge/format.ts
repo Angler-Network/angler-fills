@@ -1,4 +1,5 @@
-const SECONDS_PER_MINUTE = 60;
+import { SECONDS_PER_MINUTE } from "@/lib/report/market-price";
+
 const MINUTES_PER_HOUR = 60;
 const HOURS_PER_DAY = 24;
 

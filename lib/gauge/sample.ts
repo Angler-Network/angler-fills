@@ -1,15 +1,17 @@
 import type { NewsItem } from "@/lib/angler/news";
 import { newsForToken } from "@/lib/angler/token-match";
 import type { Pool, PoolToken } from "@/lib/coingecko/pool";
-import { type AppConfig } from "@/lib/config";
+import type { AppConfig } from "@/lib/config";
 import { usableCandles } from "@/lib/headline/entry-exit";
 import { mapLimit } from "@/lib/report/ingest/map-limit";
-import { type GaugeReads, type NewsWindow } from "./reads";
+import type { GaugeReads, NewsWindow } from "./reads";
 import { gaugeCandlesRequest } from "./requests";
 import { pastMove } from "./share";
-import type { Sample } from "./sample-cache";
 import { type Candidate, pastItems, pickCandidates, seconds, withinCandleBudget } from "./select";
 import type { GaugeParams, SampleItem } from "./types";
+
+/** The past items one computation priced, and how many candle calls it made. */
+export type Sample = { items: SampleItem[]; candleCalls: number };
 
 export type SampleInput = {
   /** The card's token and the pool its liquidity comes from. */
@@ -44,6 +46,18 @@ async function itemsOf(
   }));
 }
 
+/** An article that names two tokens of the sample is one event: it stays with the first token that has it. */
+function onceById(groups: readonly (readonly Reading[])[]): Reading[][] {
+  const seen = new Set<number>();
+  return groups.map((group) =>
+    group.filter((reading) => {
+      if (seen.has(reading.item.id)) return false;
+      seen.add(reading.item.id);
+      return true;
+    }),
+  );
+}
+
 async function priceItem(reading: Reading, reads: GaugeReads, config: AppConfig): Promise<SampleItem | null> {
   const params = gaugeParams(config);
   const publishedAt = seconds(reading.item.publishedAt);
@@ -63,6 +77,7 @@ async function priceItem(reading: Reading, reads: GaugeReads, config: AppConfig)
   return {
     ...move.item,
     newsId: reading.item.id,
+    mint: reading.token.address,
     symbol: reading.token.symbol,
     ingestedAt: seconds(reading.item.ingestedAt),
   };
@@ -88,7 +103,7 @@ export async function buildSample(input: SampleInput, reads: GaugeReads, config:
   const groups = await mapLimit([input.own, ...candidates], concurrency, (entry) =>
     itemsOf(entry, input, reads, config),
   );
-  const chosen = withinCandleBudget(groups, config.gauge.maxCandleCalls);
+  const chosen = withinCandleBudget(onceById(groups), config.gauge.maxCandleCalls);
   const priced = await mapLimit(chosen, concurrency, (reading) => priceItem(reading, reads, config));
   return { items: priced.filter((item): item is SampleItem => item !== null), candleCalls: chosen.length };
 }

@@ -2,9 +2,8 @@ import type { NewsItem } from "@/lib/angler/news";
 import type { Pool, PoolToken } from "@/lib/coingecko/pool";
 import { parseDecimal } from "@/lib/money";
 import { SECONDS_PER_MINUTE } from "@/lib/report/market-price";
+import { MS_PER_SECOND } from "@/lib/time";
 import type { GaugeParams } from "./types";
-
-const MS_PER_SECOND = 1000;
 
 export function seconds(time: string): number {
   return Date.parse(time) / MS_PER_SECOND;
@@ -65,7 +64,8 @@ export function newestNews(items: readonly NewsItem[], now: Date): NewsItem | nu
 
 /**
  * The past items of one token that can enter the sample, newest first and at most `limit`: not the newest item itself,
- * not `late`, importance in the band, and old enough that the horizon has run out (`publishedAt` + horizon is not after `now`).
+ * not `late`, known at `now` (ingested at or before it: a gauge as of a past time must not see what came after), importance
+ * in the band, and old enough that the horizon has run out (`publishedAt` + horizon is not after `now`).
  */
 export function pastItems(
   items: readonly NewsItem[],
@@ -80,6 +80,7 @@ export function pastItems(
       (item) =>
         item.id !== newest.id &&
         !item.late &&
+        Date.parse(item.ingestedAt) <= now.getTime() &&
         inImportanceBand(item.importanceScore, newest.importanceScore, params.importanceBand) &&
         seconds(item.publishedAt) <= horizonEnd,
     )

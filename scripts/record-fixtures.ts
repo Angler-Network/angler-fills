@@ -19,8 +19,7 @@ import { recordSwapData } from "./record/swaps";
 // Run with `pnpm fixtures:record`. With COINGECKO_API_KEY (Analyst plan) in the environment of that one command it records
 // everything. Without a key it records the spot screen only, from the keyless GeckoTerminal API (Coingecko's own).
 // `--out <dir>` writes somewhere other than fixtures/. `--pick-only` (needs a key) picks the pools and the wallet,
-// prints the choice and writes nothing. `--gauge-at <ISO time>` computes the gauge as of that time in the past (the news of the
-// 29 days before it and the age counted to it) instead of now, to record a moment when a demo token had fresh news. `--gauge-only` (needs ANGLER_API_KEY) adds the "Am I late?" gauge to the
+// prints the choice and writes nothing. `--gauge-only` (needs ANGLER_API_KEY) adds the "Am I late?" gauge to the
 // recording already in the target directory: it writes the gauge's files next to the others and then the manifest. The run records into a staging directory next to the target and
 // replaces the recorded files only when everything succeeded.
 
@@ -32,15 +31,6 @@ function outputDir(): string {
 
 const PICK_ONLY = process.argv.includes("--pick-only");
 const GAUGE_ONLY = process.argv.includes("--gauge-only");
-
-function gaugeTime(now: Date): Date {
-  const flag = process.argv.indexOf("--gauge-at");
-  if (flag === -1) return now;
-  const at = new Date(process.argv[flag + 1] ?? "");
-  if (Number.isNaN(at.getTime()) || at.getTime() > now.getTime())
-    throw new Error("--gauge-at needs an ISO time in the past.");
-  return at;
-}
 
 async function main(): Promise<void> {
   const config = getConfig();
@@ -61,7 +51,7 @@ async function main(): Promise<void> {
 async function addGauge(config: AppConfig, fixturesDir: string): Promise<void> {
   const recorder = createRecorder(config, fixturesDir);
   const manifest = await readManifest(fixturesDir);
-  const gauge = await recordGauge(recorder, config, fixturesDir, manifest.tokens, gaugeTime(new Date()));
+  const gauge = await recordGauge(recorder, config, fixturesDir, manifest.tokens, new Date());
   if (gauge === null) throw new Error("--gauge-only needs ANGLER_API_KEY.");
   await writeFile(path.join(fixturesDir, MANIFEST_FILE), `${JSON.stringify({ ...manifest, gauge }, null, 2)}\n`);
   console.log(`Done: ${recorder.requestCount()} requests, gauge added to the manifest.`);
@@ -158,7 +148,7 @@ async function record(config: AppConfig, fixturesDir: string): Promise<void> {
     config,
     fixturesDir,
     screenTokens.map((entry) => entry.token),
-    gaugeTime(now),
+    now,
   );
 
   const manifest: FixtureManifest = {

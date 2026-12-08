@@ -5,7 +5,7 @@ import { SECONDS_PER_MINUTE } from "@/lib/report/market-price";
 import type { GaugeParams, SampleItem } from "./types";
 
 export type PastMove =
-  | { status: "priced"; item: Omit<SampleItem, "newsId" | "symbol" | "ingestedAt"> }
+  | { status: "priced"; item: Omit<SampleItem, "newsId" | "mint" | "symbol" | "ingestedAt"> }
   | { status: "no_price" }
   | { status: "small_move" };
 
