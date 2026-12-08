@@ -7,20 +7,33 @@ import { TradeTable } from "./trade-table";
 
 type BacktestContentProps = {
   response: BacktestResponse;
+  onUseSuggestion: (minImportance: number) => void;
 };
 
 /** One backtest: what it ran on, the totals and every trade. */
-export function BacktestContent({ response }: BacktestContentProps) {
+export function BacktestContent({ response, onUseSuggestion }: BacktestContentProps) {
   const rows = response.result.trades.map((trade) => tradeRowView(trade, response.articles[trade.newsId]));
   const notices = emptyNotices(response);
+  const { suggestion } = response;
   return (
     <div className="flex flex-col gap-4">
       {notices.length > 0 && (
-        <ul role="status" className="flex flex-col gap-1 rounded-card bg-app-card p-4 text-body text-app-muted">
-          {notices.map((notice) => (
-            <li key={notice}>{notice}</li>
-          ))}
-        </ul>
+        <div className="flex flex-col items-start gap-3 rounded-card bg-app-card p-4 text-body text-app-muted">
+          <ul role="status" className="flex flex-col gap-1">
+            {notices.map((notice) => (
+              <li key={notice}>{notice}</li>
+            ))}
+          </ul>
+          {suggestion !== null && (
+            <button
+              type="button"
+              onClick={() => onUseSuggestion(suggestion.minImportance)}
+              className="h-10 rounded-cta bg-app-brand px-4 text-title text-app-on-brand"
+            >
+              Use {suggestion.minImportance}
+            </button>
+          )}
+        </div>
       )}
       <BacktestTotals totals={response.result.totals} />
       <TradeTable rows={rows} />

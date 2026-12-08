@@ -1,11 +1,60 @@
 "use client";
 
+import { useState } from "react";
 import { backtestResponseSchema, backtestUrl } from "@/lib/headline/api";
 import type { BacktestResponse } from "@/lib/headline/api";
 import type { Rule } from "@/lib/headline/types";
+import { readRuleForm, type RuleFormValues } from "@/lib/headline/view/rule-form";
 import { type QueryState, useApiQuery } from "./use-api-query";
 
-/** The backtest of a rule, run by our own route. `null` means there is no rule to run yet. */
-export function useHeadlineBacktest(rule: Rule | null): QueryState<BacktestResponse> {
-  return useApiQuery(rule === null ? null : backtestUrl(rule), backtestResponseSchema);
+type Run = {
+  /** Null when the form holds no valid rule. */
+  rule: Rule | null;
+  /** 0 for the run the page starts with, then one more for each run the user starts. */
+  id: number;
+  /** Epoch milliseconds when the user started the run. Null for the run the page starts with. */
+  startedAt: number | null;
+};
+
+export type HeadlineBacktest = {
+  values: RuleFormValues;
+  change: (name: keyof RuleFormValues, value: string) => void;
+  /** Runs the form's rule. Every call asks the route again, also when nothing changed. */
+  run: () => void;
+  /** Sets the minimum importance and runs. */
+  runWithMinImportance: (minImportance: number) => void;
+  state: QueryState<BacktestResponse>;
+  /** The rule of the last run: what the arm panel arms. */
+  rule: Rule | null;
+  runId: number;
+  startedAt: number | null;
+};
+
+/** The rule form and the backtest of the rule the user ran last. The page runs the form's start values once. */
+export function useHeadlineBacktest(initial: RuleFormValues): HeadlineBacktest {
+  const [values, setValues] = useState(initial);
+  const [last, setLast] = useState<Run>(() => ({ rule: readRuleForm(initial).rule, id: 0, startedAt: null }));
+  const state = useApiQuery(last.rule === null ? null : backtestUrl(last.rule), backtestResponseSchema, last.id);
+
+  function start(next: RuleFormValues) {
+    const { rule } = readRuleForm(next);
+    if (rule === null) return;
+    const startedAt = Date.now();
+    setLast((previous) => ({ rule, id: previous.id + 1, startedAt }));
+  }
+
+  return {
+    values,
+    change: (name, value) => setValues((current) => ({ ...current, [name]: value })),
+    run: () => start(values),
+    runWithMinImportance: (minImportance) => {
+      const next = { ...values, minImportance: String(minImportance) };
+      setValues(next);
+      start(next);
+    },
+    state,
+    rule: last.rule,
+    runId: last.id,
+    startedAt: last.startedAt,
+  };
 }

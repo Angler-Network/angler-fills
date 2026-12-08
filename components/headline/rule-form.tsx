@@ -1,17 +1,18 @@
 "use client";
 
-import { useState } from "react";
 import { readRuleForm, type RuleFormValues } from "@/lib/headline/view/rule-form";
-import type { Rule } from "@/lib/headline/types";
 
 export type TokenOption = { address: string; symbol: string };
 
 type RuleFormProps = {
-  initial: RuleFormValues;
+  values: RuleFormValues;
+  onChange: (name: keyof RuleFormValues, value: string) => void;
   /** Tokens the demo has data for. Any other mint can be typed. */
   tokens: readonly TokenOption[];
   busy: boolean;
-  onRun: (rule: Rule) => void;
+  /** When the last run started, as text. Null before the first run the user starts. */
+  lastRun: string | null;
+  onRun: () => void;
 };
 
 const INPUT =
@@ -50,13 +51,8 @@ function Field({ name, label, hint, value, onChange, list, inputMode }: FieldPro
 }
 
 /** The rule of a Headline Order. The page checks it with the route's schema before it asks for a backtest. */
-export function RuleForm({ initial, tokens, busy, onRun }: RuleFormProps) {
-  const [values, setValues] = useState(initial);
+export function RuleForm({ values, onChange, tokens, busy, lastRun, onRun }: RuleFormProps) {
   const checked = readRuleForm(values);
-
-  function change(name: keyof RuleFormValues, value: string) {
-    setValues((current) => ({ ...current, [name]: value }));
-  }
 
   return (
     <form
@@ -64,7 +60,7 @@ export function RuleForm({ initial, tokens, busy, onRun }: RuleFormProps) {
       className="flex flex-col gap-3 rounded-card bg-app-card p-4"
       onSubmit={(event) => {
         event.preventDefault();
-        if (checked.rule !== null) onRun(checked.rule);
+        if (checked.rule !== null) onRun();
       }}
     >
       <h2 id="rule-title" className="text-title">
@@ -76,7 +72,7 @@ export function RuleForm({ initial, tokens, busy, onRun }: RuleFormProps) {
           label="Token (mint address)"
           hint="One of the recorded tokens, or any Solana mint"
           value={values.token}
-          onChange={change}
+          onChange={onChange}
           list="rule-tokens"
         />
         <Field
@@ -84,7 +80,7 @@ export function RuleForm({ initial, tokens, busy, onRun }: RuleFormProps) {
           label="Minimum importance"
           hint="News at or above this score, 0 to 100"
           value={values.minImportance}
-          onChange={change}
+          onChange={onChange}
           inputMode="numeric"
         />
         <Field
@@ -92,7 +88,7 @@ export function RuleForm({ initial, tokens, busy, onRun }: RuleFormProps) {
           label="Size (USD)"
           hint="Of each trade, entry and exit"
           value={values.sizeUsd}
-          onChange={change}
+          onChange={onChange}
           inputMode="decimal"
         />
         <Field
@@ -100,7 +96,7 @@ export function RuleForm({ initial, tokens, busy, onRun }: RuleFormProps) {
           label="Holding time (minutes)"
           hint="From the entry candle to the exit"
           value={values.holdingMinutes}
-          onChange={change}
+          onChange={onChange}
           inputMode="numeric"
         />
         <Field
@@ -108,7 +104,7 @@ export function RuleForm({ initial, tokens, busy, onRun }: RuleFormProps) {
           label="Maximum cost (bps)"
           hint="A trade estimated above this is blocked"
           value={values.maxCostBps}
-          onChange={change}
+          onChange={onChange}
           inputMode="decimal"
         />
       </div>
@@ -126,7 +122,7 @@ export function RuleForm({ initial, tokens, busy, onRun }: RuleFormProps) {
           ))}
         </ul>
       )}
-      <div>
+      <div className="flex flex-wrap items-center gap-3">
         <button
           type="submit"
           disabled={busy || checked.rule === null}
@@ -134,6 +130,7 @@ export function RuleForm({ initial, tokens, busy, onRun }: RuleFormProps) {
         >
           {busy ? "Running…" : "Run backtest"}
         </button>
+        {lastRun !== null && <span className="text-label text-app-muted">Last run {lastRun}</span>}
       </div>
     </form>
   );
