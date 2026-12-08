@@ -160,7 +160,7 @@ Each route group has its own budget, in requests per client per window:
 | `RATE_LIMIT_REPORT`   | 10      | `/api/report/*`                               |
 | `RATE_LIMIT_SWAP`     | 30      | `/api/swap/*`                                 |
 | `RATE_LIMIT_BACKTEST` | 6       | `/api/headline/backtest`                      |
-| `RATE_LIMIT_GAUGE`    | 6       | `/api/gauge`                                  |
+| `RATE_LIMIT_GAUGE`    | 20      | `/api/gauge`                                  |
 | `RATE_LIMIT_ARM`      | 12      | `/api/headline/arm`, `/api/headline/replay`   |
 | `RATE_LIMIT_GUARD`    | 6       | `/api/headline/guard`                         |
 | `RATE_LIMIT_SPOT`     | 60      | `/api/spot/*` (search is typed, so it bursts) |
@@ -182,7 +182,7 @@ The paths below spend upstream calls, so they are limited. This is what one call
 - `/api/headline/guard`. One trigger makes 1 token pools read and 1 token price read on the Pro key (2 calls), kept per token for `COINGECKO_CACHE_SECONDS`; a caller who changes the token skips the cache.
 - `/` with `?token=<mint>`. A mint that is not a known sell token makes the server read the mint from the Solana RPC. The app does not limit this path (the limiter covers `/api/*` only), so a limit in front of the app should cover it.
 
-Start values (change them after you see real traffic): 10 requests per minute per IP for `/api/report/*`, 6 requests per minute per IP for `/api/headline/backtest`, 6 requests per minute per IP for `/api/gauge`, 12 requests per minute per IP for `/api/headline/arm` (one armed tab needs 2), 6 requests per minute per IP for `/api/headline/guard`, 30 requests per minute per IP for `/api/swap/*`. The app answers with `429`.
+Start values (change them after you see real traffic): 10 requests per minute per IP for `/api/report/*`, 6 requests per minute per IP for `/api/headline/backtest`, 20 requests per minute per IP for `/api/gauge` (the swap card asks once per token it shows, so browsing must not reach it; a cached token costs no upstream call), 12 requests per minute per IP for `/api/headline/arm` (one armed tab needs 2), 6 requests per minute per IP for `/api/headline/guard`, 30 requests per minute per IP for `/api/swap/*`. The app answers with `429`.
 
 Also:
 
