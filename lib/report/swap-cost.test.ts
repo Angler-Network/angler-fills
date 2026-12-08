@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { computeSwapCost, type PricedSwap } from "./swap-cost";
-import { marketData, PARAMS, prevCandle, swap, TOKEN_A, TOKEN_B, USDC } from "./test-helpers";
+import { candle, marketData, MINUTE, PARAMS, prevCandle, swap, TOKEN_A, TOKEN_B, USDC } from "./test-helpers";
 
 function priced(result: ReturnType<typeof computeSwapCost>): PricedSwap {
   if (result.status !== "priced") {
@@ -54,8 +54,24 @@ describe("computeSwapCost", () => {
     expect(atThreshold.thinLiquidity).toMatchObject({ flagged: true, tradeShare: "0.01" });
     const justBelow = priced(computeSwapCost(swap(), marketData({ poolLiquidityUsd: "10000.01" }), PARAMS));
     expect(justBelow.thinLiquidity.flagged).toBe(false);
-    const unknown = priced(computeSwapCost(swap(), marketData({ poolLiquidityUsd: "0" }), PARAMS));
-    expect(unknown.thinLiquidity).toMatchObject({ flagged: null, tradeShare: null });
+    const zero = priced(computeSwapCost(swap(), marketData({ poolLiquidityUsd: "0" }), PARAMS));
+    expect(zero.thinLiquidity).toMatchObject({ flagged: null, tradeShare: null, poolLiquidityUsd: "0" });
+    const unknown = priced(computeSwapCost(swap(), marketData({ poolLiquidityUsd: null }), PARAMS));
+    expect(unknown.thinLiquidity).toEqual({
+      flagged: null,
+      tradeShare: null,
+      poolLiquidityUsd: null,
+      threshold: PARAMS.thinLiquidityTradeShare,
+    });
+  });
+
+  it("keeps the sign when the fill beats the benchmark: a negative cost and negative bps", () => {
+    const better = swap({ bought: { address: TOKEN_A, amount: "0.5" } });
+    const row = priced(computeSwapCost(better, marketData({ boughtCandles: prevCandle("201") }), PARAMS));
+    expect(row.valueOut).toBe("100.5");
+    expect(row.priceCost).toBe("-0.5");
+    expect(row.totalCost).toBe("-0.49925");
+    expect(row.costBps).toBe("-49.925");
   });
 
   it("never uses the executed USD prices as the benchmark", () => {
@@ -72,9 +88,44 @@ describe("computeSwapCost", () => {
     });
   });
 
-  it("keeps a swap with a missing SOL price and marks its fee as unavailable", () => {
-    const row = priced(computeSwapCost(swap(), marketData({ solCandles: [] }), PARAMS));
-    expect(row.networkFee).toEqual({ status: "unavailable", reason: "no_sol_price" });
+  it("reads the SOL price of the fee from the open of the swap's own minute when there is no earlier candle", () => {
+    const solCandles = [candle(MINUTE, "160", "170")];
+    const row = priced(computeSwapCost(swap(), marketData({ solCandles }), PARAMS));
+    expect(row.networkFee).toEqual({
+      status: "priced",
+      lamports: "5000",
+      solBenchmark: { price: "160", rule: "own_open", candleTimestamp: MINUTE },
+      usd: "0.0008",
+    });
+    expect(row.totalCost).toBe("0.2508");
+  });
+
+  it("gives no market price when the fee is known but no SOL candle is within the gap", () => {
+    const result = computeSwapCost(swap(), marketData({ solCandles: [] }), PARAMS);
+    expect(result).toEqual({ status: "no_market_price", swap: swap(), missing: ["sol"] });
+  });
+
+  it("lists every missing benchmark together", () => {
+    const result = computeSwapCost(swap(), marketData({ soldCandles: [], boughtCandles: [], solCandles: [] }), PARAMS);
+    expect(result).toMatchObject({ status: "no_market_price", missing: ["sold_token", "bought_token", "sol"] });
+  });
+
+  it("does not need a SOL price when the lamports are unknown", () => {
+    const row = priced(computeSwapCost(swap({ networkFeeLamports: null }), marketData({ solCandles: [] }), PARAMS));
+    expect(row.networkFee).toEqual({ status: "unavailable", reason: "unknown_lamports" });
     expect(row.totalCost).toBe(row.priceCost);
+  });
+
+  it.each(["0", "-1", "abc", ""])("returns invalid_amount instead of throwing for a sold amount of %j", (amount) => {
+    const bad = swap({ sold: { address: USDC, amount } });
+    expect(computeSwapCost(bad, marketData(), PARAMS)).toEqual({ status: "invalid_amount", swap: bad });
+  });
+
+  it("returns invalid_amount for a bought amount of zero, before it looks for any market price", () => {
+    const bad = swap({ bought: { address: TOKEN_A, amount: "0" } });
+    expect(computeSwapCost(bad, marketData({ soldCandles: [] }), PARAMS)).toEqual({
+      status: "invalid_amount",
+      swap: bad,
+    });
   });
 });

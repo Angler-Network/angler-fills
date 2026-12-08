@@ -13,7 +13,7 @@ export type SwapCostParams = {
 
 export type NetworkFee =
   | { status: "priced"; lamports: string; solBenchmark: MarketPrice; usd: string }
-  | { status: "unavailable"; reason: "unknown_lamports" | "no_sol_price" };
+  | { status: "unavailable"; reason: "unknown_lamports" };
 
 export type ThinLiquidity = {
   /** Null when the pool liquidity is unknown or zero: the share cannot be computed. */
@@ -40,7 +40,7 @@ export type PricedSwap = {
   thinLiquidity: ThinLiquidity;
 };
 
-export type MissingBenchmark = "sold_token" | "bought_token";
+export type MissingBenchmark = "sold_token" | "bought_token" | "sol";
 
 export type UnpricedSwap = {
   status: "no_market_price";
@@ -48,17 +48,31 @@ export type UnpricedSwap = {
   missing: readonly MissingBenchmark[];
 };
 
-export type SwapCost = PricedSwap | UnpricedSwap;
+/** A sold or bought amount that is zero, negative or not a decimal. One bad swap must not stop the report. */
+export type InvalidAmountSwap = {
+  status: "invalid_amount";
+  swap: Swap;
+};
 
-function priceNetworkFee(swap: Swap, market: SwapMarketData, params: SwapCostParams): NetworkFee {
+export type SwapCost = PricedSwap | UnpricedSwap | InvalidAmountSwap;
+
+function positiveAmount(value: string): Decimal | null {
+  try {
+    return parsePositiveDecimal(value);
+  } catch {
+    return null;
+  }
+}
+
+/** Null when the lamports are known but no SOL price is within the gap: the swap then has no market price. */
+function priceNetworkFee(swap: Swap, market: SwapMarketData, params: SwapCostParams): NetworkFee | null {
   if (swap.networkFeeLamports === null) {
     return { status: "unavailable", reason: "unknown_lamports" };
   }
   const solBenchmark = marketPrice(market.solCandles, swap.timestamp, params.marketPriceMaxGapMinutes);
   if (solBenchmark === null) {
-    return { status: "unavailable", reason: "no_sol_price" };
+    return null;
   }
-  // network_fee = lamports / 1e9 x benchmark(SOL)
   const usd = parseDecimal(swap.networkFeeLamports).div(LAMPORTS_PER_SOL).times(parseDecimal(solBenchmark.price));
   return { status: "priced", lamports: swap.networkFeeLamports, solBenchmark, usd: toDecimalString(usd) };
 }
@@ -89,22 +103,28 @@ function flagThinLiquidity(valueIn: Decimal, poolLiquidityUsd: string | null, th
  * The executed USD prices of the swap are not an input of any formula.
  */
 export function computeSwapCost(swap: Swap, market: SwapMarketData, params: SwapCostParams): SwapCost {
-  const soldAmount = parsePositiveDecimal(swap.sold.amount);
-  const boughtAmount = parsePositiveDecimal(swap.bought.amount);
+  const soldAmount = positiveAmount(swap.sold.amount);
+  const boughtAmount = positiveAmount(swap.bought.amount);
+  if (soldAmount === null || boughtAmount === null) {
+    return { status: "invalid_amount", swap };
+  }
+
   const soldBenchmark = marketPrice(market.soldCandles, swap.timestamp, params.marketPriceMaxGapMinutes);
   const boughtBenchmark = marketPrice(market.boughtCandles, swap.timestamp, params.marketPriceMaxGapMinutes);
 
-  if (soldBenchmark === null || boughtBenchmark === null) {
+  const networkFee = priceNetworkFee(swap, market, params);
+
+  if (soldBenchmark === null || boughtBenchmark === null || networkFee === null) {
     const missing: MissingBenchmark[] = [];
     if (soldBenchmark === null) missing.push("sold_token");
     if (boughtBenchmark === null) missing.push("bought_token");
+    if (networkFee === null) missing.push("sol");
     return { status: "no_market_price", swap, missing };
   }
 
   const valueIn = soldAmount.times(parseDecimal(soldBenchmark.price));
   const valueOut = boughtAmount.times(parseDecimal(boughtBenchmark.price));
   const priceCost = valueIn.minus(valueOut);
-  const networkFee = priceNetworkFee(swap, market, params);
   const totalCost = networkFee.status === "priced" ? priceCost.plus(networkFee.usd) : priceCost;
 
   return {

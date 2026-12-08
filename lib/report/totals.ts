@@ -21,7 +21,8 @@ export type ReportTotals = {
   byVenue: KeyedTotals[];
   byDay: KeyedTotals[];
   swapsWithoutMarketPrice: number;
-  /** Priced swaps whose total_cost has no network fee, because it was unknown or had no SOL price. */
+  swapsWithInvalidAmount: number;
+  /** Priced swaps whose total_cost has no network fee, because the transaction's lamports are unknown. */
   swapsWithoutNetworkFee: number;
   excludedAnomalous: number;
 };
@@ -78,7 +79,7 @@ function byCostDescending(a: KeyedTotals, b: KeyedTotals): number {
   return parseDecimal(b.totalCost).cmp(a.totalCost) || a.key.localeCompare(b.key);
 }
 
-/** Totals are sums of the per-swap decimals. Swaps without a market price are counted and left out. */
+/** Totals are sums of the per-swap decimals. Swaps without a market price or with an invalid amount are counted and left out. */
 export function computeTotals(results: readonly SwapCost[], options: TotalsOptions): ReportTotals {
   const priced = results.filter((result): result is PricedSwap => result.status === "priced");
   return {
@@ -86,7 +87,8 @@ export function computeTotals(results: readonly SwapCost[], options: TotalsOptio
     byToken: groupTotals(priced, (row) => tokenOf(row.swap, options.quoteAssets)).sort(byCostDescending),
     byVenue: groupTotals(priced, (row) => row.swap.dex).sort(byCostDescending),
     byDay: groupTotals(priced, (row) => utcDay(row.swap.timestamp)).sort((a, b) => a.key.localeCompare(b.key)),
-    swapsWithoutMarketPrice: results.length - priced.length,
+    swapsWithoutMarketPrice: results.filter((result) => result.status === "no_market_price").length,
+    swapsWithInvalidAmount: results.filter((result) => result.status === "invalid_amount").length,
     swapsWithoutNetworkFee: priced.filter((row) => row.networkFee.status !== "priced").length,
     excludedAnomalous: options.excludedAnomalous,
   };

@@ -2,23 +2,21 @@ import Decimal from "decimal.js";
 import { describe, expect, it } from "vitest";
 import { minuteStart } from "./market-price";
 import { computeSwapCost, type SwapCost } from "./swap-cost";
-import { computeTotals } from "./totals";
 import { candle, marketData, PARAMS, swap, TOKEN_A, TOKEN_B, USDC } from "./test-helpers";
+import { computeTotals, tokenOf } from "./totals";
 
-const QUOTE_ASSETS = new Set([USDC]);
+const TOKEN_C = "TokenC11111111111111111111111111111111111111";
+const WSOL = "So11111111111111111111111111111111111111112";
+const QUOTE_ASSETS = new Set([USDC, WSOL]);
 
-// Sells 1 USDC worth and receives `received` of a token priced at 1 USD, so price_cost is 1 - received.
-function row(timestamp: number, dex: string, token: string, received: string, lamports: string | null): SwapCost {
+type Leg = { address: string; amount: string };
+
+// Every token is worth 1 USD and SOL 150, so price_cost is sold amount minus bought amount.
+function row(timestamp: number, dex: string, sold: Leg, bought: Leg, lamports: string | null): SwapCost {
   const previous = [candle(minuteStart(timestamp) - 60, "1", "1")];
   const solPrevious = [candle(minuteStart(timestamp) - 60, "150", "150")];
   return computeSwapCost(
-    swap({
-      timestamp,
-      dex,
-      sold: { address: USDC, amount: "1" },
-      bought: { address: token, amount: received },
-      networkFeeLamports: lamports,
-    }),
+    swap({ timestamp, dex, sold, bought, networkFeeLamports: lamports }),
     marketData({ soldCandles: previous, boughtCandles: previous, solCandles: solPrevious }),
     PARAMS,
   );
@@ -27,19 +25,58 @@ function row(timestamp: number, dex: string, token: string, received: string, la
 const unix = (...parts: [number, number, number, number, number, number]) => Date.UTC(...parts) / 1000;
 
 describe("computeTotals", () => {
+  // The rows are in the opposite order of every sort: the highest cost of a token and of a venue comes last,
+  // and the days run backwards. Without the sorts the assertions below fail.
   const rows: SwapCost[] = [
-    row(unix(2026, 11, 8, 12, 0, 30), "orca", TOKEN_A, "0.9", null),
-    row(unix(2026, 11, 8, 23, 59, 59), "orca", TOKEN_A, "0.8", "5000"),
-    row(unix(2026, 11, 9, 0, 0, 0), "raydium", TOKEN_B, "0.999999999999999999", null),
+    // buy, day 9
+    row(
+      unix(2026, 11, 9, 0, 0, 0),
+      "raydium",
+      { address: USDC, amount: "1" },
+      { address: TOKEN_B, amount: "0.999999999999999999" },
+      null,
+    ),
+    // token to token, neither side is a quote asset: counted under the bought token. The fill beats the benchmark.
+    row(
+      unix(2026, 11, 9, 1, 0, 0),
+      "raydium",
+      { address: TOKEN_A, amount: "1" },
+      { address: TOKEN_B, amount: "1.01" },
+      null,
+    ),
+    // buys, day 8
+    row(
+      unix(2026, 11, 8, 12, 0, 30),
+      "orca",
+      { address: USDC, amount: "1" },
+      { address: TOKEN_A, amount: "0.9" },
+      null,
+    ),
+    row(
+      unix(2026, 11, 8, 23, 59, 59),
+      "orca",
+      { address: USDC, amount: "1" },
+      { address: TOKEN_A, amount: "0.8" },
+      "5000",
+    ),
+    // sell, day 7: counted under the sold token
+    row(
+      unix(2026, 11, 7, 23, 0, 0),
+      "meteora",
+      { address: TOKEN_C, amount: "2" },
+      { address: USDC, amount: "1.5" },
+      "10000",
+    ),
     computeSwapCost(swap(), marketData({ soldCandles: [] }), PARAMS),
+    computeSwapCost(swap({ bought: { address: TOKEN_A, amount: "0" } }), marketData(), PARAMS),
   ];
   const totals = computeTotals(rows, { quoteAssets: QUOTE_ASSETS, excludedAnomalous: 2 });
 
   it("sums the rows to the last digit, with none of the float error of 0.1 + 0.2", () => {
-    expect(totals.overall.priceCost).toBe("0.300000000000000001");
-    expect(totals.overall.networkFee).toBe("0.00075");
-    expect(totals.overall.totalCost).toBe("0.300750000000000001");
-    expect(totals.overall.valueIn).toBe("3");
+    expect(totals.overall.priceCost).toBe("0.790000000000000001");
+    expect(totals.overall.networkFee).toBe("0.00225");
+    expect(totals.overall.totalCost).toBe("0.792250000000000001");
+    expect(totals.overall.valueIn).toBe("6");
 
     const priced = rows.flatMap((result) => (result.status === "priced" ? [result] : []));
     const sumOfRows = priced.reduce((sum, result) => sum.plus(result.totalCost), new Decimal(0));
@@ -50,25 +87,51 @@ describe("computeTotals", () => {
     }
   });
 
-  it("groups by the non-quote token, by venue and by UTC day", () => {
-    expect(totals.byToken.map((item) => [item.key, item.swaps])).toEqual([
-      [TOKEN_A, 2],
-      [TOKEN_B, 1],
+  it("groups by token, sold side for a sell, highest cost first", () => {
+    expect(totals.byToken.map((item) => [item.key, item.swaps, item.totalCost])).toEqual([
+      [TOKEN_C, 1, "0.5015"],
+      [TOKEN_A, 2, "0.30075"],
+      [TOKEN_B, 2, "-0.009999999999999999"],
     ]);
-    expect(totals.byVenue.map((item) => [item.key, item.totalCost])).toEqual([
-      ["orca", "0.30075"],
-      ["raydium", "0.000000000000000001"],
+  });
+
+  it("groups by venue, highest cost first, and keeps the sign of a cost below zero", () => {
+    expect(totals.byVenue.map((item) => [item.key, item.totalCost, item.costBps])).toEqual([
+      ["meteora", "0.5015", "2507.5"],
+      ["orca", "0.30075", "1503.75"],
+      ["raydium", "-0.009999999999999999", "-49.999999999999995"],
     ]);
+  });
+
+  it("groups by UTC day, oldest first", () => {
     expect(totals.byDay.map((item) => [item.key, item.swaps])).toEqual([
+      ["2026-12-07", 1],
       ["2026-12-08", 2],
-      ["2026-12-09", 1],
+      ["2026-12-09", 2],
     ]);
   });
 
   it("counts what it left out", () => {
-    expect(totals.overall.swaps).toBe(3);
+    expect(totals.overall.swaps).toBe(5);
     expect(totals.swapsWithoutMarketPrice).toBe(1);
-    expect(totals.swapsWithoutNetworkFee).toBe(2);
+    expect(totals.swapsWithInvalidAmount).toBe(1);
+    expect(totals.swapsWithoutNetworkFee).toBe(3);
     expect(totals.excludedAnomalous).toBe(2);
+  });
+});
+
+describe("tokenOf", () => {
+  const pair = (sold: string, bought: string) =>
+    swap({ sold: { address: sold, amount: "1" }, bought: { address: bought, amount: "1" } });
+
+  it("takes the non-quote side of a buy and of a sell", () => {
+    expect(tokenOf(pair(USDC, TOKEN_A), QUOTE_ASSETS)).toBe(TOKEN_A);
+    expect(tokenOf(pair(TOKEN_A, USDC), QUOTE_ASSETS)).toBe(TOKEN_A);
+  });
+
+  it("takes the bought side when both or neither side is a quote asset", () => {
+    expect(tokenOf(pair(USDC, WSOL), QUOTE_ASSETS)).toBe(WSOL);
+    expect(tokenOf(pair(WSOL, USDC), QUOTE_ASSETS)).toBe(USDC);
+    expect(tokenOf(pair(TOKEN_A, TOKEN_B), QUOTE_ASSETS)).toBe(TOKEN_B);
   });
 });
