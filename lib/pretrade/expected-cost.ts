@@ -3,36 +3,37 @@ import type { JupiterQuote } from "@/lib/jupiter/schema";
 import { LAMPORTS_PER_SOL } from "@/lib/report/swap-cost";
 import { Money, parseDecimal, ratioToBps, toDecimalString } from "@/lib/money";
 
-/** A token of the trade: its decimals, and its Coingecko USD price or null when Coingecko has none. */
+/** A token of the trade: its decimals, and its USD price in its default Coingecko pool or null when it has none. */
 type PricedToken = { decimals: number; priceUsd: string | null };
 
 export type ExpectedCostInput = {
   quote: JupiterQuote;
   input: PricedToken;
   output: PricedToken;
-  /** Coingecko USD price of SOL, for the network fee. */
+  /** USD price of SOL in its default Coingecko pool, for the network fee. */
   solPriceUsd: string | null;
   networkFeeLamports: number;
 };
 
 type CostFigure = {
-  /** Value the trade is worth when the output is priced at Coingecko's price. */
+  /** Value the trade is worth when the output is priced at its pool price. */
   valueOutUsd: string;
-  /** value_in - value_out: what the fill gives up against the Coingecko prices. Negative means the fill beats them. */
+  /** value_in - value_out: what the fill gives up against the pool prices. Negative means the fill beats them: the route's pools are not the priced pools. */
   priceCostUsd: string;
+  /** Network fee plus the price cost, a negative price cost counted as 0: the headline never reads as a discount. */
   totalUsd: string;
   /** total / value in x 10000, the same denominator as `cost_bps` in the report. */
   totalBps: string;
 };
 
 export type ExpectedCost =
-  /** The cost needs a positive Coingecko price for both tokens of the trade. */
+  /** The cost needs a positive pool price for both tokens of the trade. */
   | { status: "no_price"; missing: ("input" | "output")[] }
   | {
       status: "priced";
-      /** Input amount of the quote times the Coingecko price of the input token. The base of every bps figure. */
+      /** Input amount of the quote times the pool price of the input token. The base of every bps figure. */
       valueInUsd: string;
-      /** Null usd when Coingecko has no SOL price: the totals then leave the network fee out. */
+      /** Null usd when there is no SOL pool price: the totals then leave the network fee out. */
       networkFee: { lamports: number; usd: string | null };
       /** At the quote's `outAmount`. */
       expected: CostFigure;
@@ -81,7 +82,7 @@ function routeFees(quote: JupiterQuote, input: PricedToken, output: PricedToken)
 
 function costFigure(valueIn: Decimal, valueOut: Decimal, networkFeeUsd: Decimal | null): CostFigure {
   const priceCost = valueIn.minus(valueOut);
-  const total = priceCost.plus(networkFeeUsd ?? 0);
+  const total = (priceCost.lt(0) ? new Money(0) : priceCost).plus(networkFeeUsd ?? 0);
   return {
     valueOutUsd: toDecimalString(valueOut),
     priceCostUsd: toDecimalString(priceCost),
@@ -91,12 +92,13 @@ function costFigure(valueIn: Decimal, valueOut: Decimal, networkFeeUsd: Decimal 
 }
 
 /**
- * Expected cost of the trade in USD against Coingecko prices, with the report's own definition (docs/architecture.md):
+ * Expected cost of the trade in USD against the tokens' pool prices (docs/architecture.md): every price is the token's
+ * price in its default Coingecko pool, one source and one read, so a gap between two sources cannot pass for a cost.
  *   value_in    = inAmount  x price(input token)
  *   value_out   = outAmount x price(output token)
  *   price_cost  = value_in - value_out
  *   network_fee = lamports / 1e9 x price(SOL)
- *   total       = price_cost + network_fee
+ *   total       = max(price_cost, 0) + network_fee
  *   total_bps   = total / value_in x 10000
  * `outAmount` is already after the price impact and the pool fees, so Jupiter's price impact and route fees are
  * shown as information and never added. The worst case is the same sum at `otherAmountThreshold`.

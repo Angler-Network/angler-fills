@@ -1,44 +1,59 @@
 import "server-only";
 import { coingeckoProvenance } from "@/lib/coingecko/provenance";
 import { collectReadTime } from "@/lib/coingecko/read-time";
-import { getTokenPrices } from "@/lib/coingecko/token-price";
+import type { Pool } from "@/lib/coingecko/pool";
 import { tokenPools } from "@/lib/coingecko/token-pools";
 import { type AppConfig, getConfig } from "@/lib/config";
 import { MS_PER_SECOND } from "@/lib/time";
-import { defaultPool } from "@/lib/spot/pools";
+import { defaultPool, tokenPriceUsd } from "@/lib/spot/pools";
 import { readScaledPricing } from "@/lib/spot/scaled-pricing";
 import { priceForCost } from "./scaled-price";
-import type { MainPool, TradePrices } from "./api";
+import type { MainPool, PricePool, TradePrices } from "./api";
 
-const PRICES_SOURCE = {
-  source: "CG token prices",
-  endpoint: "/onchain/simple/networks/{network}/token_price/{addresses}",
-};
-const POOL_SOURCE = { source: "CG token pools", endpoint: "/onchain/networks/{network}/tokens/{token}/pools" };
+/** Both reads are the token pools list: a price is the token's price in its default pool, and the main pool is the bought token's default pool. */
+const POOLS_SOURCE = { source: "CG token pools", endpoint: "/onchain/networks/{network}/tokens/{token}/pools" };
 
-/** One Coingecko call for the input token, the output token and SOL. The set is sorted, so it names one fixture. */
+type PricedFrom = { priceUsd: string | null; pool: PricePool | null };
+
+/** The price of the token in its default pool (the spot screen's, the backtest's) and that pool. */
+function poolPrice(pools: readonly Pool[], mint: string): PricedFrom {
+  const { pool } = defaultPool(pools, mint);
+  const priceUsd = pool === undefined ? null : tokenPriceUsd(pool, mint);
+  if (pool === undefined || priceUsd === null) return { priceUsd: null, pool: null };
+  return { priceUsd, pool: { address: pool.address, name: pool.name, dex: pool.dex?.name ?? null } };
+}
+
+/**
+ * The input token, the output token and SOL priced the way the spot screen prices a token: the price in its default
+ * pool. The cost compares the quote with these, so both sides of the trade come from one source and one read. Coingecko's
+ * aggregate token price is a different source: it priced SOL 2.2% under the SOL pools and showed a normal trade as a gain.
+ */
 export async function readTradePrices(
   inputMint: string,
   outputMint: string,
   config: AppConfig = getConfig(),
   now: Date = new Date(),
 ): Promise<TradePrices> {
-  const [{ value: prices, upstreamReadAt }, inputPricing, outputPricing] = await Promise.all([
-    collectReadTime(() => getTokenPrices([inputMint, outputMint, config.solMint], config)),
+  const mints = [...new Set([inputMint, outputMint, config.solMint])];
+  const [{ value: poolLists, upstreamReadAt }, inputPricing, outputPricing] = await Promise.all([
+    collectReadTime(() => Promise.all(mints.map((token) => tokenPools({ tokenAddress: token }, config)))),
     readScaledPricing(inputMint, config),
     readScaledPricing(outputMint, config),
   ]);
+  const priced = new Map(mints.map((mint, index) => [mint, poolPrice(poolLists[index] ?? [], mint)]));
+  const from = (mint: string): PricedFrom => priced.get(mint) ?? { priceUsd: null, pool: null };
   const seconds = Math.floor(now.getTime() / MS_PER_SECOND);
   const { unitTolerancePercent } = config.scaledUi;
-  const input = priceForCost(inputMint, prices[inputMint] ?? null, inputPricing, unitTolerancePercent, seconds);
-  const output = priceForCost(outputMint, prices[outputMint] ?? null, outputPricing, unitTolerancePercent, seconds);
+  const input = priceForCost(inputMint, from(inputMint).priceUsd, inputPricing, unitTolerancePercent, seconds);
+  const output = priceForCost(outputMint, from(outputMint).priceUsd, outputPricing, unitTolerancePercent, seconds);
   return {
-    provenance: await coingeckoProvenance(config, PRICES_SOURCE, now, upstreamReadAt),
+    provenance: await coingeckoProvenance(config, POOLS_SOURCE, now, upstreamReadAt),
+    pricePools: { input: from(inputMint).pool, output: from(outputMint).pool, sol: from(config.solMint).pool },
     inputPriceUsd: input.priceUsd,
     outputPriceUsd: output.priceUsd,
     ...(input.scaledUi && { inputScaledUi: input.scaledUi }),
     ...(output.scaledUi && { outputScaledUi: output.scaledUi }),
-    solPriceUsd: prices[config.solMint] ?? null,
+    solPriceUsd: from(config.solMint).priceUsd,
     networkFeeEstimateLamports: config.networkFeeEstimateLamports,
   };
 }
@@ -52,7 +67,7 @@ export async function readMainPool(
   const { value: pools, upstreamReadAt } = await collectReadTime(() => tokenPools({ tokenAddress: token }, config));
   const main = defaultPool(pools, token).pool;
   return {
-    provenance: await coingeckoProvenance(config, POOL_SOURCE, now, upstreamReadAt),
+    provenance: await coingeckoProvenance(config, POOLS_SOURCE, now, upstreamReadAt),
     thinLiquidityTradeShare: config.thinLiquidityTradeShare,
     pool:
       main === undefined

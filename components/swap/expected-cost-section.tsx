@@ -1,6 +1,7 @@
 import { fractionToPercent } from "@/lib/base-units";
-import { formatBps, formatUsd, parseDecimal, USD_PLACES } from "@/lib/money";
+import { formatBps, formatUsd, USD_PLACES } from "@/lib/money";
 import type { PreTrade } from "@/hooks/use-pre-trade";
+import type { PricePool, TradePrices } from "@/lib/pretrade/api";
 import { gapToken, priceGap } from "@/lib/pretrade/price-gap";
 import { tradePriceUnitText } from "@/lib/solana/scaled-unit";
 import type { SwapToken } from "@/lib/solana/tokens";
@@ -16,6 +17,22 @@ type ExpectedCostSectionProps = {
   buyToken: SwapToken;
   quoteAssets: readonly string[];
 };
+
+function poolText(pools: TradePrices["pricePools"], sell: SwapToken, buy: SwapToken): string {
+  const entries: [string, PricePool | null][] = [
+    [sell.symbol, pools.input],
+    [buy.symbol, pools.output],
+    ["SOL, for the network fee", pools.sol],
+  ];
+  const seen = new Set<string>();
+  const parts: string[] = [];
+  for (const [symbol, pool] of entries) {
+    if (pool === null || seen.has(pool.address)) continue;
+    seen.add(pool.address);
+    parts.push(`${symbol} in ${pool.name}${pool.dex === null ? "" : ` (${pool.dex})`}`);
+  }
+  return parts.join("; ");
+}
 
 /** Costs are cents or less on small trades, so they show four places. */
 const usd = (value: string) => formatUsd(value, USD_PLACES);
@@ -61,12 +78,11 @@ export function ExpectedCostSection({ prices, cost, sellToken, buyToken, quoteAs
   const { routeFees } = jupiter;
   const gap = priceGap(cost);
   const gapSymbol = gapToken(sellToken, buyToken, quoteAssets).symbol;
-  const plan = parseDecimal(worstCase.totalUsd).lt(0) ? "The minimum received" : "The worst case below";
   return (
     <Section title="Expected cost of this trade">
-      <Row label={`You pay (${sellToken.symbol} at Coingecko price)`}>{formatUsd(cost.valueInUsd)}</Row>
-      <Row label={`You receive (${buyToken.symbol} at Coingecko price)`}>{formatUsd(expected.valueOutUsd)}</Row>
-      <Row label="Price cost (pay minus receive)">{usd(expected.priceCostUsd)}</Row>
+      <Row label={`You pay (${sellToken.symbol} at its pool price)`}>{formatUsd(cost.valueInUsd)}</Row>
+      <Row label={`You receive (${buyToken.symbol} at its pool price)`}>{formatUsd(expected.valueOutUsd)}</Row>
+      <Row label="Price cost against the pool prices (pay minus receive)">{usd(expected.priceCostUsd)}</Row>
       <Row label="Network fee, estimate (base fee only)">
         {networkFee.usd === null ? "unavailable" : usd(networkFee.usd)}
       </Row>
@@ -74,8 +90,8 @@ export function ExpectedCostSection({ prices, cost, sellToken, buyToken, quoteAs
       {gap !== null && (
         <Notice size="label" announce={false}>
           {gap.kind === "same"
-            ? `The price is about the same as the Coingecko price of ${gapSymbol}. The small negative price cost is the difference between two sources.`
-            : `Better than the Coingecko price of ${gapSymbol} by ${formatBps(gap.bps)}: this is not a discount. The route prices ${gapSymbol} at its pool, Coingecko at an aggregate of pools, and Coingecko's price can be up to a minute old, so the two sources differ. ${plan} is the figure to plan with.`}
+            ? `The route fills at about the pool price of ${gapSymbol}.`
+            : `The route fills ${formatBps(gap.bps)} above the pool price of ${gapSymbol} used here: this is not a discount. The route trades in other pools, and a pool price can be up to a minute old, so the prices differ. The total counts the price cost as 0, and the worst case is the figure to plan with.`}
         </Notice>
       )}
       <Row label="Worst case, at the minimum received">
@@ -95,7 +111,8 @@ export function ExpectedCostSection({ prices, cost, sellToken, buyToken, quoteAs
         </Notice>
       ))}
       <SourceNote read={prices.data.provenance}>
-        amounts from the Jupiter quote; token and SOL prices from Coingecko. The network fee is the base fee of
+        amounts from the Jupiter quote; prices from Coingecko, each token in its default pool:{" "}
+        {poolText(prices.data.pricePools, sellToken, buyToken)}. The network fee is the base fee of
         {` ${networkFee.lamports} lamports only: a priority fee is not included. `}
         Jupiter&apos;s price impact and route fees are already inside the amount you receive, so they are shown for
         information and not added.

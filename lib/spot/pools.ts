@@ -2,6 +2,7 @@ import { parseDecimal } from "@/lib/money";
 import type { PoolView, TokenSide } from "./api";
 
 type PoolSides = { baseToken: { address: string }; quoteToken: { address: string } };
+type PricedPool = PoolSides & { baseTokenPriceUsd: string | null; quoteTokenPriceUsd: string | null };
 
 /** Which side of the pool the token is. Coingecko prices a pool's candles by side, so the chart asks for this one. */
 export function tokenSide(pool: PoolSides, mint: string): TokenSide {
@@ -9,7 +10,7 @@ export function tokenSide(pool: PoolSides, mint: string): TokenSide {
 }
 
 /** The USD price of the token in this pool. A pool of another token shows its base price. */
-export function tokenPriceUsd(pool: PoolView, mint: string): string | null {
+export function tokenPriceUsd(pool: PricedPool, mint: string): string | null {
   return tokenSide(pool, mint) === "quote" ? pool.quoteTokenPriceUsd : pool.baseTokenPriceUsd;
 }
 
