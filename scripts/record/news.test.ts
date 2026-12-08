@@ -7,6 +7,7 @@ import { newsRequest } from "@/lib/angler/news";
 import { manifestSchema } from "@/lib/coingecko/manifest";
 import { parseConfig } from "@/lib/config";
 import { reportEnv } from "@/lib/test/report-env";
+import { NEWS_MAX_PAGES } from "./criteria";
 import { recordNews } from "./news";
 
 vi.mock("./criteria", async (importOriginal) => ({
@@ -15,23 +16,37 @@ vi.mock("./criteria", async (importOriginal) => ({
 }));
 
 const now = new Date("2026-12-08T12:00:00.000Z");
-const article = {
-  id: 1,
-  title: "Headline",
-  content: "Full article text.",
-  importance_score: 50,
-  coins: ["JUP"],
-  published_at: "2026-12-01T10:00:00Z",
-  ingested_at: "2026-12-01T10:00:03Z",
-  late: false,
-};
+const from = new Date("2026-11-09T12:00:00.000Z");
+const config = parseConfig({ ...reportEnv, ANGLER_API_KEY: "fakefakefake" });
+
+function article(id: number, publishedAt: string) {
+  return {
+    id,
+    title: `Headline ${id}`,
+    content: "Full article text.",
+    importance_score: 50,
+    coins: ["JUP"],
+    published_at: publishedAt,
+    ingested_at: publishedAt,
+    late: false,
+  };
+}
+
+/** Answers by coin and cursor. `SOL` always has a next page; every other coin has one page. */
+function answer(url: string): unknown {
+  const query = new URL(url).searchParams;
+  if (query.get("coin") !== "SOL") return { items: [article(1, "2026-12-01T10:00:00Z")] };
+  const page = query.get("cursor") === null ? 1 : Number(query.get("cursor"));
+  return { items: [article(100 + page, `2026-12-0${8 - page}T10:00:00Z`)], next_cursor: String(page + 1) };
+}
+
 let dir: string;
 
 beforeEach(async () => {
   dir = await mkdtemp(path.join(tmpdir(), "fills-record-news-"));
   vi.stubGlobal(
     "fetch",
-    vi.fn(async () => new Response(JSON.stringify({ items: [article] }), { status: 200 })),
+    vi.fn(async (url: string) => new Response(JSON.stringify(answer(String(url))), { status: 200 })),
   );
 });
 afterEach(async () => {
@@ -41,24 +56,40 @@ afterEach(async () => {
 
 describe("recordNews", () => {
   it("does nothing without an Angler key", async () => {
-    const config = parseConfig(reportEnv);
-    await expect(recordNews(config, dir, ["JUP"], now)).resolves.toBeNull();
+    await expect(recordNews(parseConfig(reportEnv), dir, ["JUP"], now)).resolves.toBeNull();
     expect(fetch).not.toHaveBeenCalled();
   });
 
-  it("records one page per distinct symbol over the wallet window, without the article text", async () => {
-    const config = parseConfig({ ...reportEnv, ANGLER_API_KEY: "fakefakefake" });
-    const recorded = await recordNews(config, dir, ["JUP", "BONK", "JUP"], now);
+  it("records one page per distinct symbol, whatever its case, without the article text", async () => {
+    const recorded = await recordNews(config, dir, ["JUP", "jup", " Jup "], now);
 
-    expect(fetch).toHaveBeenCalledTimes(2);
+    expect(fetch).toHaveBeenCalledTimes(1);
     expect(recorded).toEqual({
-      window: { from: "2026-11-09T12:00:00.000Z", to: "2026-12-08T12:00:00.000Z" },
-      coins: ["JUP", "BONK"],
+      window: { from: from.toISOString(), to: now.toISOString() },
+      coins: [{ symbol: "JUP", coveredFrom: from.toISOString(), truncated: false }],
     });
-    const request = newsRequest({ coin: "JUP", from: new Date(recorded?.window.from ?? ""), to: now });
-    const body = await readFixture(request, dir);
+    const body = await readFixture(newsRequest({ coin: "JUP", from, to: now }), dir);
     expect(JSON.stringify(body)).not.toContain("Full article text");
-    expect(body).toMatchObject({ items: [{ id: 1, title: "Headline" }] });
+    expect(body).toMatchObject({ items: [{ id: 1, title: "Headline 1" }] });
+  });
+
+  it("follows the cursor up to the page cap and records the span the pages cover", async () => {
+    const recorded = await recordNews(config, dir, ["SOL"], now);
+
+    expect(fetch).toHaveBeenCalledTimes(NEWS_MAX_PAGES);
+    expect(recorded?.coins).toEqual([
+      { symbol: "SOL", coveredFrom: `2026-12-0${8 - NEWS_MAX_PAGES}T10:00:00.000Z`, truncated: true },
+    ]);
+    const second = await readFixture(newsRequest({ coin: "SOL", from, to: now, cursor: "2" }), dir);
+    expect(second).toMatchObject({ items: [{ id: 102 }], next_cursor: "3" });
+  });
+
+  it("stops on the first failed call, so the run publishes nothing", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response("{}", { status: 500 })),
+    );
+    await expect(recordNews(config, dir, ["JUP"], now)).rejects.toMatchObject({ kind: "http" });
   });
 });
 

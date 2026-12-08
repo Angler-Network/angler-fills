@@ -17,7 +17,10 @@ const item = {
   published_at: "2026-12-05T10:15:00Z",
   ingested_at: "2026-12-05T10:15:07.5Z",
   is_unique: true,
-  entities: [{ type: "coin", name: "Solana", symbol: "SOL", confidence: 0.95 }],
+  entities: [
+    { type: "coin", name: "Solana", symbol: "SOL", canonical_id: "SOL", role: "primary", confidence: 0.95 },
+    { type: "country", name: "United States", confidence: 0.9 },
+  ],
   late: false,
 };
 
@@ -34,6 +37,7 @@ describe("newsPageSchema", () => {
           url: "https://example.test/post",
           importanceScore: 92,
           coins: ["SOL", "BTC"],
+          coinEntities: [{ name: "Solana", symbol: "SOL", canonicalId: "SOL", confidence: 0.95 }],
           summary: "The SEC approved a spot SOL ETF.",
           publishedAt: "2026-12-05T10:15:00Z",
           ingestedAt: "2026-12-05T10:15:07.5Z",
@@ -53,6 +57,10 @@ describe("newsPageSchema", () => {
 
   it("accepts an empty page, which is what a plan without coin entities gets", () => {
     expect(newsPageSchema.parse({ items: [] })).toEqual({ items: [], nextCursor: null });
+  });
+
+  it("reads items: null, which Angler answers for a coin it does not know, as an empty page", () => {
+    expect(newsPageSchema.parse({ items: null })).toEqual({ items: [], nextCursor: null });
   });
 
   it("keeps an item whose link is not http(s), without the link", () => {
@@ -81,7 +89,10 @@ describe("newsPageWireSchema", () => {
     const stored = newsPageWireSchema.parse({ items: [item] });
     expect(JSON.stringify(stored)).not.toContain("Full article text");
     expect(stored.items[0]).not.toHaveProperty("content");
-    expect(stored.items[0]).not.toHaveProperty("entities");
+    expect(JSON.stringify(stored)).not.toContain("United States");
+    expect(stored.items[0]?.entities).toEqual([
+      { type: "coin", name: "Solana", symbol: "SOL", canonical_id: "SOL", confidence: 0.95 },
+    ]);
     expect(newsPageSchema.parse(stored).items[0]?.title).toBe(item.title);
   });
 });
@@ -95,6 +106,17 @@ describe("newsRequest", () => {
       path: "/v1/news",
       query: { coin: "SOL", from: "2026-11-09T11:25:21.172Z", to: "2026-12-08T11:25:21.172Z", limit: NEWS_MAX_LIMIT },
     });
+  });
+
+  it("writes the symbol in uppercase, the case the API documents, so any case gives one request", () => {
+    const upper = newsRequest({ coin: "BONK", from, to });
+    expect(newsRequest({ coin: " bonk ", from, to })).toEqual(upper);
+    expect(newsRequest({ coin: "Bonk", from, to })).toEqual(upper);
+  });
+
+  it("adds the cursor of the previous page", () => {
+    expect(newsRequest({ coin: "SOL", from, to, cursor: "abc" }).query).toMatchObject({ cursor: "abc" });
+    expect(newsRequest({ coin: "SOL", from, to }).query).not.toHaveProperty("cursor", expect.anything());
   });
 
   it("keeps the same request for the same window, whoever builds it", () => {
