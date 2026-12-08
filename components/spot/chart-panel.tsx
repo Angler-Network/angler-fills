@@ -1,9 +1,12 @@
+"use client";
+
+import { useMemo } from "react";
 import { CoingeckoAttribution } from "@/components/attribution/coingecko-attribution";
 import { PoolChart } from "@/components/chart/pool-chart";
 import type { QueryState } from "@/hooks/use-api-query";
 import type { Candle, OhlcvTimeframe } from "@/lib/coingecko/ohlcv";
 import type { PoolView } from "@/lib/spot/api";
-import { toChartCandles } from "@/lib/spot/chart-data";
+import { type ChartCandle, toChartCandles } from "@/lib/spot/chart-data";
 import { formatTokenPrice } from "@/lib/spot/format";
 import { SPOT_INTERVALS } from "@/lib/spot/intervals";
 import { tokenPriceUsd } from "@/lib/spot/pools";
@@ -24,6 +27,8 @@ type ChartPanelProps = {
   candles: QueryState<Candle[]>;
 };
 
+const NO_CANDLES: readonly ChartCandle[] = [];
+
 function NoPoolNote({ pools }: { pools: QueryState<PoolView[]> }) {
   if (pools.status === "error") return <QueryNote tone="error">{pools.message}</QueryNote>;
   if (pools.status === "ready")
@@ -31,8 +36,29 @@ function NoPoolNote({ pools }: { pools: QueryState<PoolView[]> }) {
   return <QueryNote>Loading pools…</QueryNote>;
 }
 
+/** Why the chart cannot be shown right now: a note that covers it. `null` when it can, or while it loads. */
+function blockingNote(
+  pool: PoolView | undefined,
+  pools: QueryState<PoolView[]>,
+  candles: QueryState<Candle[]>,
+  candleCount: number,
+) {
+  if (!pool) return <NoPoolNote pools={pools} />;
+  if (candles.status === "error") return <QueryNote tone="error">{candles.message}</QueryNote>;
+  if (candles.status === "ready" && candleCount === 0) return <QueryNote>This pool has no candles yet.</QueryNote>;
+  return null;
+}
+
 export function ChartPanel({ pool, pools, token, notice, timeframe, onTimeframeChange, candles }: ChartPanelProps) {
-  const chartCandles = candles.status === "ready" ? toChartCandles(candles.data) : [];
+  const chartCandles = useMemo(
+    () => (candles.status === "ready" ? toChartCandles(candles.data) : NO_CANDLES),
+    [candles],
+  );
+  const intervalLabel = SPOT_INTERVALS.find((interval) => interval.timeframe === timeframe)?.label ?? timeframe;
+  const blocking = blockingNote(pool, pools, candles, chartCandles.length);
+  // Mounted while pools load too, so a token change keeps the widget. Not drawn when the token has no pool to draw.
+  const poolsPending = pools.status === "idle" || pools.status === "loading";
+  const loading = pool && !blocking && (candles.status === "loading" || candles.status === "idle");
 
   return (
     <section className="flex flex-col gap-3 rounded-card bg-app-card p-4" aria-label="Price chart">
@@ -48,14 +74,14 @@ export function ChartPanel({ pool, pools, token, notice, timeframe, onTimeframeC
         <IntervalButtons intervals={SPOT_INTERVALS} value={timeframe} onChange={onTimeframeChange} />
       </div>
       {notice && <QueryNote>{notice}</QueryNote>}
-      <div className="h-80">
-        {!pool && <NoPoolNote pools={pools} />}
-        {pool && candles.status === "error" && <QueryNote tone="error">{candles.message}</QueryNote>}
-        {pool && (candles.status === "loading" || candles.status === "idle") && <QueryNote>Loading candles…</QueryNote>}
-        {pool && candles.status === "ready" && chartCandles.length === 0 && (
-          <QueryNote>This pool has no candles yet.</QueryNote>
+      <div className="relative h-80">
+        {(pool || poolsPending) && <PoolChart candles={chartCandles} intervalLabel={intervalLabel} />}
+        {blocking && <div className="absolute inset-0 bg-app-card">{blocking}</div>}
+        {loading && (
+          <div className="pointer-events-none absolute left-3 top-3 rounded-card bg-app-card/90 px-2 py-1">
+            <QueryNote>Loading candles…</QueryNote>
+          </div>
         )}
-        {chartCandles.length > 0 && <PoolChart candles={chartCandles} />}
       </div>
       <CoingeckoAttribution subject="Pool candles" />
     </section>

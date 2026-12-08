@@ -22,7 +22,7 @@ describe("toChartCandles", () => {
 });
 
 describe("pricePrecision", () => {
-  const at = (low: number) => [{ time: 1, open: low, high: low, low, close: low }];
+  const at = (low: number) => [{ time: 1, open: low, high: low, low, close: low, volume: 0 }];
 
   it("shows 4 significant digits of the lowest price", () => {
     expect(pricePrecision(at(0.25))).toBe(4);
