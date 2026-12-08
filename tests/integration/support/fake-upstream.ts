@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { vi } from "vitest";
-import { envelopeSchema } from "@/lib/coingecko/fixtures";
+import { envelopeSchema } from "@/lib/upstream/fixtures";
 import { requestKey } from "@/lib/coingecko/request";
 
 export type UpstreamCall = { method: string; url: URL; headers: Headers; body: string | undefined };
