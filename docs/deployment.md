@@ -26,92 +26,94 @@ To pin a release, use `sha-<short commit>` instead of `main`.
 
 "Required" means the app does not start without the value. In the image every required key has its default from `.env.example`, so you set only what you want to change. The check is in `lib/config.ts`.
 
-| Key                                  | Secret                    | Required | Default                                                                              |
-| ------------------------------------ | ------------------------- | -------- | ------------------------------------------------------------------------------------ |
-| `COINGECKO_API_KEY`                  | yes                       | no       | empty (demo mode)                                                                    |
-| `COINGECKO_PRO_BASE_URL`             | no                        | yes      | `https://pro-api.coingecko.com/api/v3`                                               |
-| `COINGECKO_NETWORK`                  | no                        | yes      | `solana`                                                                             |
-| `DEMO_MODE`                          | no                        | no       | `false`                                                                              |
-| `DEMO_WALLET_ADDRESS`                | no                        | no       | empty (the wallet in `fixtures/manifest.json`)                                       |
-| `REPORT_EXAMPLE_WALLETS`             | no                        | no       | empty (up to 3 wallets, comma separated, shown as examples on the report page)       |
-| `UPSTREAM_TIMEOUT_MS`                | no                        | yes      | `10000`                                                                              |
-| `SOLANA_RPC_URL`                     | yes, if the URL has a key | yes      | `https://api.mainnet-beta.solana.com`                                                |
-| `SOLANA_COMMITMENT`                  | no                        | yes      | `confirmed` (the level a sent swap must reach; the preflight is always `confirmed`)  |
-| `SOLANA_RPC_CONCURRENCY`             | no                        | yes      | `2` (at most 10; transactions read at the same time for the network fees)            |
-| `SOLANA_RPC_RETRIES`                 | no                        | yes      | `3` (at most 8; tries after the first for a read the RPC limited or let time out)    |
-| `SOLANA_RPC_RETRY_BASE_DELAY_MS`     | no                        | yes      | `500` (the pause before the first retry; it doubles, with jitter)                    |
-| `SOLANA_RPC_READ_BUDGET_MS`          | no                        | yes      | `30000` (at most 120000; all the fee reads of one report together)                   |
-| `SOLANA_FEE_CACHE_SECONDS`           | no                        | yes      | `86400` (how long a read network fee is kept; a fee never changes)                   |
-| `SOL_MINT`                           | no                        | yes      | `So11111111111111111111111111111111111111112`                                        |
-| `JUPITER_API_BASE_URL`               | no                        | yes      | `https://api.jup.ag/swap/v1`                                                         |
-| `JUPITER_API_KEY`                    | yes                       | no       | empty (lower Jupiter rate limit)                                                     |
-| `SWAP_COMPUTE_MARGIN_PERCENT`        | no                        | yes      | `15` (compute limit = simulated units + this share + the units below)                |
-| `SWAP_COMPUTE_MARGIN_UNITS`          | no                        | yes      | `20000`                                                                              |
-| `SWAP_COMPUTE_MIN_UNITS`             | no                        | yes      | `200000` (Phantom's own figure, room for its guard instructions)                     |
-| `SWAP_LOADED_MARGIN_PERCENT`         | no                        | yes      | `25` (loaded account data limit = simulated bytes + this share + the bytes below)    |
-| `SWAP_LOADED_MARGIN_BYTES`           | no                        | yes      | `16384`                                                                              |
-| `SWAP_LOADED_MIN_BYTES`              | no                        | yes      | `1048576` (1 MiB)                                                                    |
-| `SWAP_PRIORITY_PERCENTILE`           | no                        | yes      | `75` (percentile of the recent fees on the swap's writable accounts, 1 to 100)       |
-| `SWAP_PRIORITY_MIN_MICROLAMPORTS`    | no                        | yes      | `20000` (the lowest compute unit price)                                              |
-| `SWAP_PRIORITY_MAX_LAMPORTS`         | no                        | yes      | `500000` (the most the priority fee may cost: 0.0005 SOL)                            |
-| `SWAP_TRANSACTION_SIZE_MARGIN_BYTES` | no                        | yes      | `100` (bytes left free of the 1232 of a packet, for the wallet's guard instructions) |
-| `ANGLER_API_BASE_URL`                | no                        | yes      | `https://api.angler.network`                                                         |
-| `ANGLER_API_KEY`                     | yes                       | no       | empty (news is read from fixtures)                                                   |
-| `APP_COMMIT`                         | no                        | no       | set by the image build to the git commit; `/api/health` reports it                   |
-| `SWAP_QUOTE_MAX_AGE_SECONDS`         | no                        | yes      | `30`                                                                                 |
-| `SWAP_CONFIRM_TIMEOUT_SECONDS`       | no                        | yes      | `60` (at most 90)                                                                    |
-| `SWAP_CONFIRM_POLL_MS`               | no                        | yes      | `1000`                                                                               |
-| `SWAP_CONFIRM_MAX_BLOCKS_AHEAD`      | no                        | yes      | `300` (how far past the block height a swap to confirm may claim to be valid)        |
-| `SWAP_ALLOWED_PROGRAMS`              | no                        | yes      | Jupiter v6, Compute Budget, Token, Token-2022, ATA, System, Lighthouse               |
-| `DEFAULT_TOKEN_MINT`                 | no                        | yes      | `JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN`                                        |
-| `THIN_LIQUIDITY_TRADE_SHARE`         | no                        | yes      | `0.01`                                                                               |
-| `MARKET_PRICE_MAX_GAP_MINUTES`       | no                        | yes      | `15` (at most 499)                                                                   |
-| `COINGECKO_CACHE_SECONDS`            | no                        | yes      | `60`                                                                                 |
-| `COINGECKO_TIMEOUT_MS`               | no                        | yes      | `10000`                                                                              |
-| `QUOTE_ASSET_ADDRESSES`              | no                        | yes      | USDC, USDT and wrapped SOL addresses, comma separated                                |
-| `REPORT_MAX_TRADES`                  | no                        | yes      | `200` (at most 2000)                                                                 |
-| `REPORT_CONCURRENCY`                 | no                        | yes      | `5` (at most 20)                                                                     |
-| `REPORT_CACHE_MAX_WALLETS`           | no                        | yes      | `50` (at most 500)                                                                   |
-| `REPORT_MIN_POOL_LIQUIDITY_USD`      | no                        | yes      | `1000` (a decimal above 0)                                                           |
-| `REPORT_MAX_PRICE_DEVIATION_BPS`     | no                        | yes      | `1000` (at most 100000)                                                              |
-| `REPORT_LIMITED_CACHE_SECONDS`       | no                        | yes      | `15` (at most 3600; how long a report that lacks limited fees stays cached)          |
-| `SOL_FEE_POOL_FALLBACKS`             | no                        | yes      | `2` (at most 5)                                                                      |
-| `HEADLINE_CANDLE_PAGES`              | no                        | yes      | `3` (at most 6)                                                                      |
-| `HEADLINE_DEFAULT_MIN_IMPORTANCE`    | no                        | yes      | `30` (0 to 100)                                                                      |
-| `HEADLINE_DEFAULT_SIZE_USD`          | no                        | yes      | `1000`                                                                               |
-| `HEADLINE_DEFAULT_HOLDING_MINUTES`   | no                        | yes      | `60`                                                                                 |
-| `HEADLINE_DEFAULT_MAX_COST_BPS`      | no                        | yes      | `50`                                                                                 |
-| `HEADLINE_POLL_SECONDS`              | no                        | yes      | `30` (10 to 3600)                                                                    |
-| `HEADLINE_POLL_LOOKBACK_MINUTES`     | no                        | yes      | `30` (at most 1440)                                                                  |
-| `HEADLINE_CACHE_MAX_TOKENS`          | no                        | yes      | `200` (at most 2000)                                                                 |
-| `HEADLINE_MIN_COIN_CONFIDENCE`       | no                        | yes      | `0.91` (above 0, at most 1; Angler's score of the coin an article needs to count)    |
-| `COINGECKO_PUBLIC_API_BASE_URL`      | no                        | yes      | `https://api.coingecko.com/api/v3` (recorder only)                                   |
-| `LATENCY_NEWS_CONCURRENCY`           | no                        | yes      | `2` (at most 10; coins whose news is read from Angler at the same time)              |
-| `LATENCY_NEWS_MAX_CALLS`             | no                        | yes      | `120` (3 to 1000; Angler calls one report may spend on the news of its coins)        |
-| `GAUGE_HORIZON_MINUTES`              | no                        | yes      | `60` (at most 499)                                                                   |
-| `GAUGE_MIN_MOVE_BPS`                 | no                        | yes      | `100`                                                                                |
-| `GAUGE_IMPORTANCE_BAND`              | no                        | yes      | `10` (0 to 100)                                                                      |
-| `GAUGE_LIQUIDITY_BAND`               | no                        | yes      | `5` (a ratio above 1)                                                                |
-| `GAUGE_MAX_TOKENS`                   | no                        | yes      | `8` (at most 20)                                                                     |
-| `GAUGE_MAX_ITEMS_PER_TOKEN`          | no                        | yes      | `30` (at most 200)                                                                   |
-| `GAUGE_MIN_SAMPLE`                   | no                        | yes      | `10`                                                                                 |
-| `GAUGE_CACHE_MINUTES`                | no                        | yes      | `10`                                                                                 |
-| `GAUGE_MAX_CANDLE_CALLS`             | no                        | yes      | `60` (at most 200)                                                                   |
-| `GAUGE_LOOKBACK_DAYS`                | no                        | yes      | `29` (at most 60)                                                                    |
-| `GAUGE_CANDLE_REACH_DAYS`            | no                        | yes      | `60` (at most 365)                                                                   |
-| `GAUGE_DEMO_AGE_MINUTES`             | no                        | yes      | `15` (recorder only)                                                                 |
-| `GAUGE_FAILURE_CACHE_SECONDS`        | no                        | yes      | `30`                                                                                 |
-| `GAUGE_MAX_UNCACHED_PER_HOUR`        | no                        | yes      | `60` (at most 10000; uncached gauge reads, all clients together)                     |
-| `SCALED_UI_ANCHOR_USDC`              | no                        | yes      | `10` (USDC size of the Jupiter quote that anchors the unit of a scaled token price)  |
-| `SCALED_UI_UNIT_TOLERANCE_PERCENT`   | no                        | yes      | `20` (at most 99; a price is in a unit when within this share of the anchor)         |
-| `SCALED_UI_CACHE_SECONDS`            | no                        | yes      | `60` (how long the multiplier and the anchor of a mint are kept)                     |
-| `SCALED_UI_FAILURE_CACHE_SECONDS`    | no                        | yes      | `30` (how long a failed mint or quote read is kept)                                  |
-| `GAUGE_CACHE_MAX_ENTRIES`            | no                        | yes      | `200` (at most 2000)                                                                 |
+| Key                                  | Secret                    | Required | Default                                                                                   |
+| ------------------------------------ | ------------------------- | -------- | ----------------------------------------------------------------------------------------- |
+| `COINGECKO_API_KEY`                  | yes                       | no       | empty (demo mode)                                                                         |
+| `COINGECKO_PRO_BASE_URL`             | no                        | yes      | `https://pro-api.coingecko.com/api/v3`                                                    |
+| `COINGECKO_NETWORK`                  | no                        | yes      | `solana`                                                                                  |
+| `DEMO_MODE`                          | no                        | no       | `false`                                                                                   |
+| `DEMO_WALLET_ADDRESS`                | no                        | no       | empty (the wallet in `fixtures/manifest.json`)                                            |
+| `REPORT_EXAMPLE_WALLETS`             | no                        | no       | empty (up to 3 wallets, comma separated, shown as examples on the report page)            |
+| `UPSTREAM_TIMEOUT_MS`                | no                        | yes      | `10000`                                                                                   |
+| `SOLANA_RPC_URL`                     | yes, if the URL has a key | yes      | `https://api.mainnet-beta.solana.com`                                                     |
+| `SOLANA_COMMITMENT`                  | no                        | yes      | `confirmed` (the level a sent swap must reach; the preflight is always `confirmed`)       |
+| `SOLANA_RPC_CONCURRENCY`             | no                        | yes      | `2` (at most 10; transactions read at the same time for the network fees)                 |
+| `SOLANA_RPC_RETRIES`                 | no                        | yes      | `3` (at most 8; tries after the first for a read the RPC limited or let time out)         |
+| `SOLANA_RPC_RETRY_BASE_DELAY_MS`     | no                        | yes      | `500` (the pause before the first retry; it doubles, with jitter)                         |
+| `SOLANA_RPC_READ_BUDGET_MS`          | no                        | yes      | `30000` (at most 120000; all the fee reads of one report together)                        |
+| `SOLANA_RPC_MIN_INTERVAL_MS`         | no                        | yes      | `400` (at most 10000; the least time between two RPC calls of the server; 0 is no pacing) |
+| `SOLANA_RPC_TRY_TIMEOUT_MS`          | no                        | yes      | `3000` (at most 30000; how long one try of a read waits for the RPC)                      |
+| `SOLANA_FEE_CACHE_SECONDS`           | no                        | yes      | `86400` (how long a read network fee is kept; a fee never changes)                        |
+| `SOL_MINT`                           | no                        | yes      | `So11111111111111111111111111111111111111112`                                             |
+| `JUPITER_API_BASE_URL`               | no                        | yes      | `https://api.jup.ag/swap/v1`                                                              |
+| `JUPITER_API_KEY`                    | yes                       | no       | empty (lower Jupiter rate limit)                                                          |
+| `SWAP_COMPUTE_MARGIN_PERCENT`        | no                        | yes      | `15` (compute limit = simulated units + this share + the units below)                     |
+| `SWAP_COMPUTE_MARGIN_UNITS`          | no                        | yes      | `20000`                                                                                   |
+| `SWAP_COMPUTE_MIN_UNITS`             | no                        | yes      | `200000` (Phantom's own figure, room for its guard instructions)                          |
+| `SWAP_LOADED_MARGIN_PERCENT`         | no                        | yes      | `25` (loaded account data limit = simulated bytes + this share + the bytes below)         |
+| `SWAP_LOADED_MARGIN_BYTES`           | no                        | yes      | `16384`                                                                                   |
+| `SWAP_LOADED_MIN_BYTES`              | no                        | yes      | `1048576` (1 MiB)                                                                         |
+| `SWAP_PRIORITY_PERCENTILE`           | no                        | yes      | `75` (percentile of the recent fees on the swap's writable accounts, 1 to 100)            |
+| `SWAP_PRIORITY_MIN_MICROLAMPORTS`    | no                        | yes      | `20000` (the lowest compute unit price)                                                   |
+| `SWAP_PRIORITY_MAX_LAMPORTS`         | no                        | yes      | `500000` (the most the priority fee may cost: 0.0005 SOL)                                 |
+| `SWAP_TRANSACTION_SIZE_MARGIN_BYTES` | no                        | yes      | `100` (bytes left free of the 1232 of a packet, for the wallet's guard instructions)      |
+| `ANGLER_API_BASE_URL`                | no                        | yes      | `https://api.angler.network`                                                              |
+| `ANGLER_API_KEY`                     | yes                       | no       | empty (news is read from fixtures)                                                        |
+| `APP_COMMIT`                         | no                        | no       | set by the image build to the git commit; `/api/health` reports it                        |
+| `SWAP_QUOTE_MAX_AGE_SECONDS`         | no                        | yes      | `30`                                                                                      |
+| `SWAP_CONFIRM_TIMEOUT_SECONDS`       | no                        | yes      | `60` (at most 90)                                                                         |
+| `SWAP_CONFIRM_POLL_MS`               | no                        | yes      | `1000`                                                                                    |
+| `SWAP_CONFIRM_MAX_BLOCKS_AHEAD`      | no                        | yes      | `300` (how far past the block height a swap to confirm may claim to be valid)             |
+| `SWAP_ALLOWED_PROGRAMS`              | no                        | yes      | Jupiter v6, Compute Budget, Token, Token-2022, ATA, System, Lighthouse                    |
+| `DEFAULT_TOKEN_MINT`                 | no                        | yes      | `JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN`                                             |
+| `THIN_LIQUIDITY_TRADE_SHARE`         | no                        | yes      | `0.01`                                                                                    |
+| `MARKET_PRICE_MAX_GAP_MINUTES`       | no                        | yes      | `15` (at most 499)                                                                        |
+| `COINGECKO_CACHE_SECONDS`            | no                        | yes      | `60`                                                                                      |
+| `COINGECKO_TIMEOUT_MS`               | no                        | yes      | `10000`                                                                                   |
+| `QUOTE_ASSET_ADDRESSES`              | no                        | yes      | USDC, USDT and wrapped SOL addresses, comma separated                                     |
+| `REPORT_MAX_TRADES`                  | no                        | yes      | `200` (at most 2000)                                                                      |
+| `REPORT_CONCURRENCY`                 | no                        | yes      | `5` (at most 20)                                                                          |
+| `REPORT_CACHE_MAX_WALLETS`           | no                        | yes      | `50` (at most 500)                                                                        |
+| `REPORT_MIN_POOL_LIQUIDITY_USD`      | no                        | yes      | `1000` (a decimal above 0)                                                                |
+| `REPORT_MAX_PRICE_DEVIATION_BPS`     | no                        | yes      | `1000` (at most 100000)                                                                   |
+| `REPORT_LIMITED_CACHE_SECONDS`       | no                        | yes      | `15` (at most 3600; how long a report that lacks limited fees stays cached)               |
+| `SOL_FEE_POOL_FALLBACKS`             | no                        | yes      | `2` (at most 5)                                                                           |
+| `HEADLINE_CANDLE_PAGES`              | no                        | yes      | `3` (at most 6)                                                                           |
+| `HEADLINE_DEFAULT_MIN_IMPORTANCE`    | no                        | yes      | `30` (0 to 100)                                                                           |
+| `HEADLINE_DEFAULT_SIZE_USD`          | no                        | yes      | `1000`                                                                                    |
+| `HEADLINE_DEFAULT_HOLDING_MINUTES`   | no                        | yes      | `60`                                                                                      |
+| `HEADLINE_DEFAULT_MAX_COST_BPS`      | no                        | yes      | `50`                                                                                      |
+| `HEADLINE_POLL_SECONDS`              | no                        | yes      | `30` (10 to 3600)                                                                         |
+| `HEADLINE_POLL_LOOKBACK_MINUTES`     | no                        | yes      | `30` (at most 1440)                                                                       |
+| `HEADLINE_CACHE_MAX_TOKENS`          | no                        | yes      | `200` (at most 2000)                                                                      |
+| `HEADLINE_MIN_COIN_CONFIDENCE`       | no                        | yes      | `0.91` (above 0, at most 1; Angler's score of the coin an article needs to count)         |
+| `COINGECKO_PUBLIC_API_BASE_URL`      | no                        | yes      | `https://api.coingecko.com/api/v3` (recorder only)                                        |
+| `LATENCY_NEWS_CONCURRENCY`           | no                        | yes      | `2` (at most 10; coins whose news is read from Angler at the same time)                   |
+| `LATENCY_NEWS_MAX_CALLS`             | no                        | yes      | `120` (3 to 1000; Angler calls one report may spend on the news of its coins)             |
+| `GAUGE_HORIZON_MINUTES`              | no                        | yes      | `60` (at most 499)                                                                        |
+| `GAUGE_MIN_MOVE_BPS`                 | no                        | yes      | `100`                                                                                     |
+| `GAUGE_IMPORTANCE_BAND`              | no                        | yes      | `10` (0 to 100)                                                                           |
+| `GAUGE_LIQUIDITY_BAND`               | no                        | yes      | `5` (a ratio above 1)                                                                     |
+| `GAUGE_MAX_TOKENS`                   | no                        | yes      | `8` (at most 20)                                                                          |
+| `GAUGE_MAX_ITEMS_PER_TOKEN`          | no                        | yes      | `30` (at most 200)                                                                        |
+| `GAUGE_MIN_SAMPLE`                   | no                        | yes      | `10`                                                                                      |
+| `GAUGE_CACHE_MINUTES`                | no                        | yes      | `10`                                                                                      |
+| `GAUGE_MAX_CANDLE_CALLS`             | no                        | yes      | `60` (at most 200)                                                                        |
+| `GAUGE_LOOKBACK_DAYS`                | no                        | yes      | `29` (at most 60)                                                                         |
+| `GAUGE_CANDLE_REACH_DAYS`            | no                        | yes      | `60` (at most 365)                                                                        |
+| `GAUGE_DEMO_AGE_MINUTES`             | no                        | yes      | `15` (recorder only)                                                                      |
+| `GAUGE_FAILURE_CACHE_SECONDS`        | no                        | yes      | `30`                                                                                      |
+| `GAUGE_MAX_UNCACHED_PER_HOUR`        | no                        | yes      | `60` (at most 10000; uncached gauge reads, all clients together)                          |
+| `SCALED_UI_ANCHOR_USDC`              | no                        | yes      | `10` (USDC size of the Jupiter quote that anchors the unit of a scaled token price)       |
+| `SCALED_UI_UNIT_TOLERANCE_PERCENT`   | no                        | yes      | `20` (at most 99; a price is in a unit when within this share of the anchor)              |
+| `SCALED_UI_CACHE_SECONDS`            | no                        | yes      | `60` (how long the multiplier and the anchor of a mint are kept)                          |
+| `SCALED_UI_FAILURE_CACHE_SECONDS`    | no                        | yes      | `30` (how long a failed mint or quote read is kept)                                       |
+| `GAUGE_CACHE_MAX_ENTRIES`            | no                        | yes      | `200` (at most 2000)                                                                      |
 
 Notes:
 
 - Most paid Solana RPC providers put the API key in the URL. If yours does, treat `SOLANA_RPC_URL` as a secret.
-- Set a dedicated `SOLANA_RPC_URL` for the live report. The free endpoint `https://api.mainnet-beta.solana.com` is shared and rate limits by IP (it answers `429` past about 40 `getTransaction` calls per 10 seconds from one address). A report of an active wallet reads one transaction per swap, so on the free endpoint the report cannot read every fee. The app reads with `SOLANA_RPC_CONCURRENCY` calls at a time and retries a `429`, a `5xx`, a timeout or a dropped connection up to `SOLANA_RPC_RETRIES` times with a doubling pause and jitter. No call runs past `SOLANA_RPC_READ_BUDGET_MS` for the whole report. The first read the RPC still will not serve (after its retries, or refused with a `403` or an error body) ends the fee reads of that report: the rest make no call. A fee that was read is kept for `SOLANA_FEE_CACHE_SECONDS`, so loading the report again reads only the missing ones. The swaps without a fee show "Unavailable: the Solana RPC did not serve the read", and the summary says "Total cost excludes the network fee of N swaps (M transactions to read again)". Only a transaction the RPC answers as missing counts as "could not be read". Such a report stays in the report cache for `REPORT_LIMITED_CACHE_SECONDS` only (reloads in a row do not rebuild it), then a reload reads the missing fees. With a dedicated endpoint you can raise `SOLANA_RPC_CONCURRENCY` to the plan's limit.
+- Set a dedicated `SOLANA_RPC_URL` for the live report. The free endpoint `https://api.mainnet-beta.solana.com` is shared and rate limits by IP (it answers `429` past about 40 `getTransaction` calls per 10 seconds from one address). A report of an active wallet reads one transaction per swap, so on the free endpoint the report cannot read every fee in one load. Measured on 8 December from a home connection (60 calls in a row, 6 s limit per call): at 300 ms between calls 8 calls got `429` and 4 got no answer; at 1 s between calls none got `429` and 4 of 40 still got no answer. The free endpoint is for development only (https://solana.com/docs/references/clusters). The app starts the calls of all reports of one server at least `SOLANA_RPC_MIN_INTERVAL_MS` apart, with at most `SOLANA_RPC_CONCURRENCY` in flight. A `429`, a `5xx`, a timeout or a dropped connection makes every call wait (a pause that starts at `SOLANA_RPC_RETRY_BASE_DELAY_MS`, doubles with each such call in a row, has jitter and stops at the pause before the last retry, `SOLANA_RPC_RETRY_BASE_DELAY_MS` times 2 to the power of `SOLANA_RPC_RETRIES`), and the read is tried again up to `SOLANA_RPC_RETRIES` times. One try waits `SOLANA_RPC_TRY_TIMEOUT_MS` for the RPC. No call starts after `SOLANA_RPC_READ_BUDGET_MS` for the whole report. A read the RPC still does not serve after its tries does not stop the others. A read the RPC refuses (a `403` or an error body) ends the fee reads of that report: the rest make no call. A fee that was read is kept for `SOLANA_FEE_CACHE_SECONDS`, so loading the report again reads only the missing ones. The swaps without a fee show "Unavailable: the Solana RPC did not serve the read", and the summary says "Total cost excludes the network fee of N swaps (M transactions to read again)". Only a transaction the RPC answers as missing counts as "could not be read". Such a report stays in the report cache for `REPORT_LIMITED_CACHE_SECONDS` only (reloads in a row do not rebuild it), then a reload reads the missing fees. With a dedicated endpoint set `SOLANA_RPC_MIN_INTERVAL_MS` to 0 (or to the plan's limit) and raise `SOLANA_RPC_CONCURRENCY` to the plan's limit: one load then reads every fee.
 - `DEMO_MODE` accepts `true`, `false` or empty.
 - The app does not read the environment at build time, so one image works for every deployment.
 - Keep `REPORT_CONCURRENCY` under the requests per minute of the Coingecko plan.

@@ -164,24 +164,41 @@ describe("readNetworkFee", () => {
     expect(fetch).not.toHaveBeenCalled();
   });
 
-  it("stops the rest of the report after a read the RPC would not serve, but still answers from the kept fees", async () => {
+  it("goes on with the next transactions after one read the RPC limited on every try, and keeps the fees it read", async () => {
     const budget = { deadlineMs: Date.now() + 60_000, exhausted: false };
-    const kept = nextSignature();
-    rpcAnswers(withFee(7000));
-    await readNetworkFee(kept, live);
+    const limited = nextSignature();
+    const next = nextSignature();
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (_url: string, init?: RequestInit) =>
+        String(init?.body).includes(limited) ? rateLimited() : withFee(7000)(),
+      ),
+    );
+    await expect(readNetworkFee(limited, live, { budget })).resolves.toEqual({ status: "rpc_limited" });
+    expect(budget.exhausted).toBe(false);
+    await expect(readNetworkFee(next, live, { budget })).resolves.toMatchObject({ status: "read", lamports: "7000" });
+  });
 
-    rpcAnswers(rateLimited);
+  it("makes no call for the rest of the report after a read the RPC refused", async () => {
+    const budget = { deadlineMs: Date.now() + 60_000, exhausted: false };
+    rpcAnswers(() => new Response("{}", { status: 403 }));
     await expect(readNetworkFee(nextSignature(), live, { budget })).resolves.toEqual({ status: "rpc_limited" });
     expect(budget.exhausted).toBe(true);
     vi.mocked(fetch).mockClear();
     await expect(readNetworkFee(nextSignature(), live, { budget })).resolves.toEqual({ status: "rpc_limited" });
-    await expect(readNetworkFee(kept, live, { budget })).resolves.toEqual({
-      status: "read",
-      lamports: "7000",
-      tokenChanges: [],
-      readAt: expect.any(Number),
-    });
     expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it("reads a transaction the RPC let time out on its first try, with the next try", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi
+        .fn()
+        .mockRejectedValueOnce(new DOMException("timed out", "TimeoutError"))
+        .mockImplementation(async () => withFee(5000)()),
+    );
+    await expect(readNetworkFee(nextSignature(), live)).resolves.toMatchObject({ status: "read", lamports: "5000" });
+    expect(fetch).toHaveBeenCalledTimes(2);
   });
 
   it("keeps a fee it read, and asks again for a fee it could not read", async () => {

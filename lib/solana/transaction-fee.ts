@@ -1,5 +1,4 @@
 import "server-only";
-import { setTimeout as sleep } from "node:timers/promises";
 import { z } from "zod";
 import type { AppConfig } from "@/lib/config";
 import { FIXTURES_DIR } from "@/lib/fixtures-dir";
@@ -7,6 +6,7 @@ import { HTTP_INTERNAL_SERVER_ERROR, HTTP_TOO_MANY_REQUESTS } from "@/lib/http-s
 import { MS_PER_SECOND } from "@/lib/time";
 import { TtlCache } from "@/lib/ttl-cache";
 import type { NetworkFeeRead, TokenChange } from "./network-fee-read";
+import { RpcGate } from "./rpc-gate";
 import { readTransactionFixture } from "./transaction-fixtures";
 import { MAX_SUPPORTED_TRANSACTION_VERSION } from "./transaction-version";
 
@@ -105,38 +105,48 @@ async function attempt(signature: string, config: AppConfig, timeoutMs: number):
   }
 }
 
-/** Half of the doubled pause is fixed and half is random, so the reads of one report do not retry in step. */
-function backoffMs(baseDelayMs: number, retry: number): number {
-  const ceiling = baseDelayMs * 2 ** retry;
-  return ceiling / 2 + Math.random() * (ceiling / 2);
-}
-
 /**
- * What the fee reads of one report share. `deadlineMs` (epoch milliseconds) ends them all: a call never runs past it.
- * `exhausted` is set by the first read that the RPC would not serve after its retries: the reads that follow make no
- * call, so a rate limited endpoint is not hit by the rest of the report.
+ * What the fee reads of one report share. `deadlineMs` (epoch milliseconds) ends them all: a call never starts after it.
+ * `exhausted` is set by a read the RPC refused (a key or an address it does not accept): another try gives the same,
+ * so the reads that follow make no call. A read the RPC only limited does not set it: the gate paces the next calls.
  */
 export type FeeReadBudget = { deadlineMs: number; exhausted: boolean };
 
 export type NetworkFeeOptions = { fixturesDir?: string; budget?: FeeReadBudget };
 
-/** Tries the RPC up to `1 + retries` times with a growing pause, while the budget lasts. */
+let gate: RpcGate | undefined;
+
+/** The pace of every call this process makes to the RPC for a report: the RPC counts calls by address, not by report. */
+export function rpcGate({ solanaRpc }: AppConfig): RpcGate {
+  gate ??= new RpcGate({
+    minIntervalMs: solanaRpc.minIntervalMs,
+    coolDownBaseMs: solanaRpc.retryBaseDelayMs,
+    coolDownMaxMs: solanaRpc.readBudgetMs,
+  });
+  return gate;
+}
+
+/** Tries the RPC up to `1 + retries` times, each when the gate lets it start, while the budget lasts. */
 async function readFromRpc(signature: string, config: AppConfig, budget: FeeReadBudget): Promise<NetworkFeeRead> {
-  const { retries, retryBaseDelayMs } = config.solanaRpc;
+  const { retries, tryTimeoutMs } = config.solanaRpc;
+  const calls = rpcGate(config);
   for (let tried = 0; tried <= retries; tried++) {
-    const timeoutMs = Math.min(config.upstreamTimeoutMs, budget.deadlineMs - Date.now());
-    if (budget.exhausted || timeoutMs < 1) break;
+    if (budget.exhausted || !(await calls.enter(budget.deadlineMs - Date.now()))) break;
+    const timeoutMs = Math.min(tryTimeoutMs, budget.deadlineMs - Date.now());
+    if (timeoutMs < 1) break;
     const result = await attempt(signature, config, timeoutMs);
-    if (result.kind === "fee") {
-      return { status: "read", lamports: result.lamports, tokenChanges: result.tokenChanges, readAt: Date.now() };
+    if (result.kind === "refused") {
+      budget.exhausted = true;
+      break;
     }
+    if (result.kind === "retry") {
+      calls.limited();
+      continue;
+    }
+    calls.served();
     if (result.kind === "missing") return { status: "not_read" };
-    if (result.kind === "refused") break;
-    const pause = backoffMs(retryBaseDelayMs, tried);
-    if (tried === retries || Date.now() + pause >= budget.deadlineMs) break;
-    await sleep(pause);
+    return { status: "read", lamports: result.lamports, tokenChanges: result.tokenChanges, readAt: Date.now() };
   }
-  budget.exhausted = true;
   return { status: "rpc_limited" };
 }
 
