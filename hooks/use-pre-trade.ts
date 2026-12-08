@@ -23,20 +23,21 @@ export type PreTrade = {
 };
 
 type PreTradeArgs = {
-  /** The quote the card would sign, or null while there is none. */
+  /** The quote to price, or null while there is none. */
   quote: JupiterQuote | null;
   sellToken: SwapToken;
   buyToken: SwapToken;
   wallet: string | null;
+  /** The report counts a swap under its non-quote side, so for a quote asset its totals are another token's. */
+  quoteAssets: readonly string[];
 };
 
 /** The three sources behind the pre-trade panel, and the numbers computed from them. */
-export function usePreTrade({ quote, sellToken, buyToken, wallet }: PreTradeArgs): PreTrade {
-  // Nothing is read before the user has a quote: the report behind the own cost is the heaviest call of the app.
-  const hasQuote = quote !== null;
-  const prices = useTradePrices(hasQuote ? { inputMint: quote.inputMint, outputMint: quote.outputMint } : null);
-  const pool = useMainPool(hasQuote ? buyToken.mint : null);
-  const own = useOwnTokenCost(hasQuote ? wallet : null, buyToken.mint);
+export function usePreTrade({ quote, sellToken, buyToken, wallet, quoteAssets }: PreTradeArgs): PreTrade {
+  // Each read is keyed on what it is about, not on the quote: a new amount or slippage reads nothing again.
+  const prices = useTradePrices({ inputMint: sellToken.mint, outputMint: buyToken.mint });
+  const pool = useMainPool(buyToken.mint);
+  const own = useOwnTokenCost(quoteAssets.includes(buyToken.mint) ? null : wallet, buyToken.mint);
 
   const cost =
     quote !== null && prices.status === "ready"

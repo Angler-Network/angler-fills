@@ -40,6 +40,7 @@ export default async function SpotPage({ searchParams }: SpotPageProps) {
       sellTokens={sellTokens}
       demoMode={config.demoMode}
       quoteMaxAgeSeconds={config.swapQuoteMaxAgeSeconds}
+      quoteAssets={config.quoteAssetAddresses}
     />
   );
 }

@@ -28,7 +28,7 @@ export function LiquiditySection({ pool, liquidity, buyToken }: LiquiditySection
   return (
     <div className="flex flex-col gap-1.5">
       <h3 className="text-label font-semibold text-app-ink">Trade size against pool liquidity</h3>
-      <Row label={`Main pool: ${poolName}`}>
+      <Row label={`Main pool on Coingecko: ${poolName}`}>
         {main.reserveInUsd === null ? "liquidity unknown" : formatUsd(main.reserveInUsd, 0)}
       </Row>
       {liquidity?.tradeShare != null && (
@@ -42,7 +42,8 @@ export function LiquiditySection({ pool, liquidity, buyToken }: LiquiditySection
       )}
       <SourceNote asOf={asOf}>
         Coingecko pool {main.address.slice(0, 4)}…{main.address.slice(-4)}, the first pool it lists for the token. The
-        liquidity is its current reserve in USD. The warning uses the same threshold as the report.
+        liquidity is its current reserve in USD. The warning uses the report&apos;s threshold, but the report measures
+        each swap against the pool that swap used.
       </SourceNote>
     </div>
   );

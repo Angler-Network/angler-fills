@@ -23,10 +23,19 @@ type SpotScreenProps = {
   sellTokens: readonly SwapToken[];
   demoMode: boolean;
   quoteMaxAgeSeconds: number;
+  /** Addresses of the quote assets, for the swap card. */
+  quoteAssets: readonly string[];
 };
 
 /** The spot screen: search, the token's pools, one pool's candles and the swap card. */
-export function SpotScreen({ token, initialPoolAddress, sellTokens, demoMode, quoteMaxAgeSeconds }: SpotScreenProps) {
+export function SpotScreen({
+  token,
+  initialPoolAddress,
+  sellTokens,
+  demoMode,
+  quoteMaxAgeSeconds,
+  quoteAssets,
+}: SpotScreenProps) {
   const router = useRouter();
   const search = useTokenSearch();
   const pools = useTokenPools(token.mint);
@@ -83,6 +92,7 @@ export function SpotScreen({ token, initialPoolAddress, sellTokens, demoMode, qu
           sellTokens={sellTokens}
           demoMode={demoMode}
           quoteMaxAgeSeconds={quoteMaxAgeSeconds}
+          quoteAssets={quoteAssets}
         />
       </div>
     </div>

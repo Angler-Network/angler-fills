@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { CoingeckoError } from "@/lib/coingecko/errors";
 import { REPORT_SOL, REPORT_USDC } from "@/lib/test/report-env";
-import { pricesQuerySchema } from "./api";
+import { poolQuerySchema, pricesQuerySchema } from "./api";
 import { pretradeResponse } from "./route";
 
 const url = (query: string) => new Request(`http://localhost/api/pretrade/prices?${query}`);
@@ -14,6 +14,22 @@ describe("pretradeResponse", () => {
     const read = vi.fn();
     const response = await pretradeResponse(url("inputMint=../../x&outputMint=y"), pricesQuerySchema, read);
     expect(response.status).toBe(400);
+    expect(read).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["inputMint", `inputMint=not-an-address&outputMint=${REPORT_USDC}`],
+    ["outputMint", `inputMint=${REPORT_SOL}&outputMint=not-an-address`],
+    ["a missing outputMint", `inputMint=${REPORT_SOL}`],
+  ])("answers 400 for a bad %s on the prices route", async (_name, query) => {
+    const read = vi.fn();
+    expect((await pretradeResponse(url(query), pricesQuerySchema, read)).status).toBe(400);
+    expect(read).not.toHaveBeenCalled();
+  });
+
+  it.each(["token=not-an-address", "token=", ""])("answers 400 for the pool query %j", async (query) => {
+    const read = vi.fn();
+    expect((await pretradeResponse(url(query), poolQuerySchema, read)).status).toBe(400);
     expect(read).not.toHaveBeenCalled();
   });
 

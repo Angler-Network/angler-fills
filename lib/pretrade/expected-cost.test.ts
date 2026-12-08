@@ -15,13 +15,15 @@ function leg(fee?: { amount: string; mint: string }) {
   };
 }
 
-/** 1 SOL (100 USD) into USDC with a 1% price impact, so every figure is a round decimal. */
+/** 1 SOL (100 USD) into 99 USDC, at most 0.5% less within slippage, so every figure is a round decimal. */
 function input(overrides: Partial<ExpectedCostInput> = {}, quoteOverrides: Record<string, unknown> = {}) {
   const quote = quoteSchema.parse({
     ...example,
     inputMint: REPORT_SOL,
     outputMint: REPORT_USDC,
     inAmount: "1000000000",
+    outAmount: "99000000",
+    otherAmountThreshold: "98505000",
     priceImpactPct: "0.01",
     routePlan: [leg()],
     ...quoteOverrides,
@@ -37,19 +39,18 @@ function input(overrides: Partial<ExpectedCostInput> = {}, quoteOverrides: Recor
 }
 
 describe("computeExpectedCost", () => {
-  it("adds price impact and the network fee, and divides by the value in like the report", () => {
+  it("is value in minus value out plus the network fee, as the report defines a swap's cost", () => {
     expect(computeExpectedCost(input())).toEqual({
       status: "priced",
       valueInUsd: "100",
-      priceImpact: { fraction: "0.01", usd: "1" },
-      routeFees: { usd: "0", unpricedLegs: 0 },
       networkFee: { lamports: 5000, usd: "0.0005" },
-      totalUsd: "1.0005",
-      totalBps: "100.05",
+      expected: { valueOutUsd: "99", priceCostUsd: "1", totalUsd: "1.0005", totalBps: "100.05" },
+      worstCase: { valueOutUsd: "98.505", priceCostUsd: "1.495", totalUsd: "1.4955", totalBps: "149.55" },
+      jupiter: { priceImpact: { fraction: "0.01", usd: "1" }, routeFees: { usd: "0", unpricedLegs: 0 } },
     });
   });
 
-  it("prices a route fee paid in the output token, and counts one it cannot price", () => {
+  it("shows Jupiter's route fees as information and never adds them to the total", () => {
     const quote = {
       routePlan: [
         leg({ amount: "250000", mint: REPORT_USDC }),
@@ -58,26 +59,45 @@ describe("computeExpectedCost", () => {
       ],
     };
     const cost = computeExpectedCost(input({}, quote));
-    expect(cost).toMatchObject({ routeFees: { usd: "0.25", unpricedLegs: 1 }, totalUsd: "1.2505", totalBps: "125.05" });
-  });
-
-  it("counts the same cost for a negative price impact, so a loss is never shown as a gain", () => {
-    const positive = computeExpectedCost(input());
-    expect(computeExpectedCost(input({}, { priceImpactPct: "-0.01" }))).toEqual(positive);
-  });
-
-  it("leaves the network fee out of the total when Coingecko has no SOL price", () => {
-    expect(computeExpectedCost(input({ solPriceUsd: null }))).toMatchObject({
-      networkFee: { lamports: 5000, usd: null },
-      totalUsd: "1",
-      totalBps: "100",
+    expect(cost).toMatchObject({
+      expected: { totalUsd: "1.0005", totalBps: "100.05" },
+      jupiter: { routeFees: { usd: "0.25", unpricedLegs: 1 } },
     });
   });
 
-  it("has no cost in USD without a positive Coingecko price for the input token", () => {
-    for (const priceUsd of [null, "0"]) {
-      expect(computeExpectedCost(input({ input: { decimals: 9, priceUsd } }))).toEqual({ status: "no_input_price" });
-    }
+  it("shows the magnitude of the price impact for either sign, and does not use it in the total", () => {
+    const positive = computeExpectedCost(input());
+    expect(computeExpectedCost(input({}, { priceImpactPct: "-0.01" }))).toEqual(positive);
+    expect(computeExpectedCost(input({}, { priceImpactPct: "0.5" }))).toMatchObject({
+      expected: { totalUsd: "1.0005" },
+    });
+  });
+
+  it("has a negative price cost when the fill beats the Coingecko prices", () => {
+    const cost = computeExpectedCost(input({}, { outAmount: "100500000", otherAmountThreshold: "100000000" }));
+    expect(cost).toMatchObject({
+      expected: { priceCostUsd: "-0.5", totalUsd: "-0.4995" },
+      worstCase: { priceCostUsd: "0", totalUsd: "0.0005" },
+    });
+  });
+
+  it("leaves the network fee out of both totals when Coingecko has no SOL price", () => {
+    expect(computeExpectedCost(input({ solPriceUsd: null }))).toMatchObject({
+      networkFee: { lamports: 5000, usd: null },
+      expected: { totalUsd: "1", totalBps: "100" },
+      worstCase: { totalUsd: "1.495" },
+    });
+  });
+
+  it("has no cost without a positive Coingecko price for both tokens, and says which is missing", () => {
+    expect(computeExpectedCost(input({ input: { decimals: 9, priceUsd: null } }))).toEqual({
+      status: "no_price",
+      missing: ["input"],
+    });
+    expect(computeExpectedCost(input({ output: { decimals: 6, priceUsd: "0" } }))).toEqual({
+      status: "no_price",
+      missing: ["output"],
+    });
   });
 
   it("works on the documented Jupiter quote", () => {
@@ -88,6 +108,11 @@ describe("computeExpectedCost", () => {
       solPriceUsd: "59.7094939746357",
       networkFeeLamports: 5000,
     });
-    expect(cost).toMatchObject({ status: "priced", valueInUsd: "0.597094939746357", routeFees: { usd: "0" } });
+    expect(cost).toMatchObject({
+      status: "priced",
+      valueInUsd: "0.597094939746357",
+      expected: { valueOutUsd: "0.59724" },
+      worstCase: { valueOutUsd: "0.594254" },
+    });
   });
 });

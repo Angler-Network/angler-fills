@@ -22,6 +22,8 @@ type SwapCardProps = {
   demoMode: boolean;
   /** A loaded quote cannot be signed after this age. */
   quoteMaxAgeSeconds: number;
+  /** Addresses of the quote assets (stablecoins, SOL), from the server's configuration. */
+  quoteAssets: readonly string[];
 };
 
 const MS_PER_SECOND = 1000;
@@ -29,7 +31,7 @@ const MS_PER_SECOND = 1000;
 const primaryButton =
   "h-10 w-full rounded-cta bg-app-brand text-title text-app-on-brand disabled:cursor-not-allowed disabled:opacity-50";
 
-export function SwapCard({ buyToken, sellTokens, demoMode, quoteMaxAgeSeconds }: SwapCardProps) {
+export function SwapCard({ buyToken, sellTokens, demoMode, quoteMaxAgeSeconds, quoteAssets }: SwapCardProps) {
   const sellOptions = sellTokens.filter((token) => token.mint !== buyToken.mint);
   const [sellMint, setSellMint] = useState(sellOptions[0]?.mint);
   const [amountText, setAmountText] = useState("");
@@ -139,7 +141,14 @@ export function SwapCard({ buyToken, sellTokens, demoMode, quoteMaxAgeSeconds }:
       )}
       {expired && <p className="text-label text-app-muted">This quote expired. Get a new one before you swap.</p>}
       {quote && <QuoteDetails quote={quote} buyToken={buyToken} auto={slippageBps === null} />}
-      <PreTradePanel quote={quote} sellToken={sellToken} buyToken={buyToken} wallet={address} />
+      <PreTradePanel
+        quote={quote}
+        quoteLoading={amount !== null && quoteState.status === "loading"}
+        sellToken={sellToken}
+        buyToken={buyToken}
+        wallet={address}
+        quoteAssets={quoteAssets}
+      />
 
       <button
         type="button"
