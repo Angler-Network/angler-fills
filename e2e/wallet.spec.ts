@@ -96,6 +96,26 @@ async function openWithQuote(page: Page, wallet: MockWalletOptions, send: SendAn
 
 const swapButton = (page: Page) => page.getByRole("button", { name: "Swap", exact: true });
 
+test("the report page opens the report of a pasted address, says so when it is none, and links to the example wallets", async ({
+  page,
+}) => {
+  await blockMarketData(page);
+  await page.goto("/report");
+  const field = page.getByRole("textbox", { name: "Solana address" });
+  const show = page.getByRole("button", { name: "Show report" });
+
+  await field.fill("not-an-address");
+  await show.click();
+  await expect(page.getByRole("alert").filter({ hasText: "not a Solana address" })).toBeVisible();
+  await expect(field).toHaveValue("not-an-address");
+
+  const [example] = await page.getByRole("link", { name: /^\w{4}…\w{4}$/ }).all();
+  expect(example).toBeDefined();
+  await field.fill(`  ${MOCK_WALLET_ADDRESS}  `);
+  await show.click();
+  await expect(page).toHaveURL(new RegExp(`/report/${MOCK_WALLET_ADDRESS}$`));
+});
+
 test("a wallet connects, its address shows, and Disconnect takes it away", async ({ page }) => {
   await installMockWallet(page, { features: bothFeatures, cancelFirst: 0 });
   await blockMarketData(page);
