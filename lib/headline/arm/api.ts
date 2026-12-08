@@ -13,15 +13,22 @@ export const GUARD_PATH = "/api/headline/guard";
 export const armQuerySchema = z.object({
   token: tokenParam,
   minImportance: digits.pipe(ruleSchema.shape.minImportance),
-  /** The `cursor` of the last answer. Absent on the first poll, which only sets the cursor. */
+  /** The `cursor` of the last answer: where the read starts, less the lookback. Absent on the first poll, which only sets the cursor. */
   since: z.iso.datetime({ offset: true }).optional(),
+  /** The cursor of the first answer: the time of arming. Only an item ingested at or after it can match. Defaults to `since`. */
+  after: z.iso.datetime({ offset: true }).optional(),
 });
 
 export type ArmQuery = z.infer<typeof armQuerySchema>;
 
-export function armPollUrl(token: string, minImportance: number, since: string | null): string {
+export type PollCursor = { since: string; after: string };
+
+export function armPollUrl(token: string, minImportance: number, cursor: PollCursor | null): string {
   const query = new URLSearchParams({ token, minImportance: String(minImportance) });
-  if (since !== null) query.set("since", since);
+  if (cursor !== null) {
+    query.set("since", cursor.since);
+    query.set("after", cursor.after);
+  }
   return `${ARM_PATH}?${query}`;
 }
 
@@ -46,7 +53,9 @@ export const armAnswerSchema = z.object({
   asOf: z.string(),
   /** Send it back as `since`. The newest ingest time of the token's news, or the time of the first poll. */
   cursor: z.string(),
-  /** New items that match the rule, oldest ingest first. Never late, never below the importance. */
+  /** The pages ran out before the window did: the news may be incomplete. */
+  truncated: z.boolean(),
+  /** Items that match the rule, oldest ingest first. Never late, never below the importance. A poll reads back over the lookback, so an item can come again: the seen set stops a second trigger. */
   items: z.array(armNewsSchema),
 });
 

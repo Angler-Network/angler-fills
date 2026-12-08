@@ -2,11 +2,10 @@
 
 import { useCallback, useRef, useState } from "react";
 import { type ArmNews, replayUrl } from "@/lib/headline/arm/api";
+import { type Evaluation, evaluateTrigger } from "@/lib/headline/arm/evaluate-trigger";
 import { matchNews } from "@/lib/headline/arm/matcher";
+import { readArmAnswer } from "@/lib/headline/arm/read-arm-answer";
 import type { Rule } from "@/lib/headline/types";
-import { isQuoteFresh } from "@/lib/swap/quote-guard";
-import { type Evaluation, evaluateTrigger } from "./evaluate-trigger";
-import { readArmAnswer } from "./read-arm-answer";
 import { useNewsPoll, type NewsPollState } from "./use-news-poll";
 import { useSolanaWallet } from "./use-solana-wallet";
 import { type SubmitState, useSwapSubmit } from "./use-swap-submit";
@@ -14,7 +13,8 @@ import { type SubmitState, useSwapSubmit } from "./use-swap-submit";
 export type TriggerState =
   | { status: "idle" }
   | { status: "checking"; item: ArmNews | null }
-  | { status: "decided"; item: ArmNews; evaluation: Evaluation }
+  /** `unsent` says why an allowed trade did not reach the wallet. The item stays, so it can be tried again. */
+  | { status: "decided"; item: ArmNews; evaluation: Evaluation; unsent: string | null }
   | { status: "error"; item: ArmNews | null; message: string };
 
 export type ArmOptions = {
@@ -32,21 +32,26 @@ export type HeadlineArm = {
   poll: NewsPollState;
   trigger: TriggerState;
   sign: SubmitState;
+  /** The matched item can be sent to the wallet again: its guard is run again on a new quote. */
+  canRetry: boolean;
   arm: () => void;
   disarm: () => void;
   replay: () => void;
+  retry: () => void;
 };
 
 const MS_PER_SECOND = 1000;
 const CONNECT_WALLET = "Connect a wallet to arm the rule: it asks that wallet to sign.";
-const QUOTE_EXPIRED = "The quote expired before the wallet could be asked. Nothing was signed.";
 const GUARD_FAILED = "The guard could not run, so nothing was traded.";
+const NOT_CONNECTED = "wallet not connected";
+const BUSY = "A headline matched while another check was running, so it was not sent. Try again.";
 
 /**
  * Arms the last backtested rule: polls its news while the page is open and, on a match, quotes the swap, runs the guard
  * and, when it allows, has the connected wallet sign. One trigger per news item, and the rule disarms after it (the
- * simpler of the two choices; arming again is one click). Demo mode polls nothing: `replay` feeds one recorded news item
- * through the same guard, and nothing is signed.
+ * simpler of the two choices; arming again is one click). A matched item is never dropped: when it is not sent, the page
+ * says why and keeps it for a retry. Demo mode polls nothing: `replay` feeds one recorded news item through the same
+ * guard, and nothing is signed.
  */
 export function useHeadlineArm({ rule, demoMode, pollSeconds, quoteMaxAgeSeconds }: ArmOptions): HeadlineArm {
   const { address } = useSolanaWallet();
@@ -58,24 +63,26 @@ export function useHeadlineArm({ rule, demoMode, pollSeconds, quoteMaxAgeSeconds
 
   const run = useCallback(
     async (ruleToRun: Rule, getItem: () => Promise<ArmNews>) => {
-      if (checking.current) return;
+      if (checking.current) {
+        const dropped = await getItem().catch(() => null);
+        setTrigger({ status: "error", item: dropped, message: BUSY });
+        return;
+      }
       checking.current = true;
       reset();
       setTrigger({ status: "checking", item: null });
-      const controller = new AbortController();
       let item: ArmNews | null = null;
       try {
         const news = await getItem();
         item = news;
         setTrigger({ status: "checking", item: news });
-        const evaluation = await evaluateTrigger(ruleToRun, controller.signal);
-        setTrigger({ status: "decided", item: news, evaluation });
-        if (!evaluation.guard.allowed || demoMode) return;
-        if (!isQuoteFresh(evaluation.quotedAt, Date.now(), quoteMaxAgeSeconds * MS_PER_SECOND)) {
-          setTrigger({ status: "error", item: news, message: QUOTE_EXPIRED });
-          return;
-        }
-        await submit(evaluation.quote);
+        const evaluation = await evaluateTrigger(ruleToRun, demoMode, new AbortController().signal);
+        const allowed = evaluation.guard.allowed && evaluation.quote !== null;
+        const unsent = allowed && !demoMode && address === null ? NOT_CONNECTED : null;
+        setTrigger({ status: "decided", item: news, evaluation, unsent });
+        if (!allowed || demoMode || unsent !== null || evaluation.quote === null) return;
+        const validUntil = evaluation.quotedAt + quoteMaxAgeSeconds * MS_PER_SECOND;
+        await submit(evaluation.quote, validUntil);
       } catch (error) {
         const detail = error instanceof Error ? error.message : GUARD_FAILED;
         setTrigger({ status: "error", item, message: detail });
@@ -83,7 +90,7 @@ export function useHeadlineArm({ rule, demoMode, pollSeconds, quoteMaxAgeSeconds
         checking.current = false;
       }
     },
-    [demoMode, quoteMaxAgeSeconds, reset, submit],
+    [address, demoMode, quoteMaxAgeSeconds, reset, submit],
   );
 
   const armed = rule !== null && armedRule === rule;
@@ -103,6 +110,14 @@ export function useHeadlineArm({ rule, demoMode, pollSeconds, quoteMaxAgeSeconds
     void run(rule, fetchItem);
   }, [rule, run]);
 
+  const matched = trigger.status === "decided" || trigger.status === "error" ? trigger.item : null;
+  const allowedUnsent =
+    trigger.status === "decided" &&
+    trigger.evaluation.guard.allowed &&
+    sign.status !== "sent" &&
+    sign.status !== "signing";
+  const canRetry = !demoMode && matched !== null && (allowedUnsent || trigger.status === "error");
+
   const armBlock = demoMode
     ? "Demo mode does not poll live news."
     : rule === null
@@ -117,6 +132,7 @@ export function useHeadlineArm({ rule, demoMode, pollSeconds, quoteMaxAgeSeconds
     poll,
     trigger,
     sign,
+    canRetry,
     arm: () => {
       if (armBlock === null && rule !== null) {
         setTrigger({ status: "idle" });
@@ -126,5 +142,8 @@ export function useHeadlineArm({ rule, demoMode, pollSeconds, quoteMaxAgeSeconds
     },
     disarm: () => setArmedRule(null),
     replay,
+    retry: () => {
+      if (rule !== null && matched !== null) void run(rule, () => Promise.resolve(matched));
+    },
   };
 }

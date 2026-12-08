@@ -52,10 +52,13 @@ To pin a release, use `sha-<short commit>` instead of `main`.
 | `REPORT_CACHE_MAX_WALLETS`         | no                        | yes      | `50` (at most 500)                                    |
 | `SOL_FEE_POOL_FALLBACKS`           | no                        | yes      | `2` (at most 5)                                       |
 | `HEADLINE_CANDLE_PAGES`            | no                        | yes      | `3` (at most 6)                                       |
-| `HEADLINE_DEFAULT_MIN_IMPORTANCE`  | no                        | yes      | `70` (0 to 100)                                       |
+| `HEADLINE_DEFAULT_MIN_IMPORTANCE`  | no                        | yes      | `40` (0 to 100)                                       |
 | `HEADLINE_DEFAULT_SIZE_USD`        | no                        | yes      | `1000`                                                |
 | `HEADLINE_DEFAULT_HOLDING_MINUTES` | no                        | yes      | `60`                                                  |
 | `HEADLINE_DEFAULT_MAX_COST_BPS`    | no                        | yes      | `50`                                                  |
+| `HEADLINE_POLL_SECONDS`            | no                        | yes      | `30` (10 to 3600)                                     |
+| `HEADLINE_POLL_LOOKBACK_MINUTES`   | no                        | yes      | `30` (at most 1440)                                   |
+| `HEADLINE_CACHE_MAX_TOKENS`        | no                        | yes      | `200` (at most 2000)                                  |
 | `COINGECKO_PUBLIC_API_BASE_URL`    | no                        | yes      | `https://api.coingecko.com/api/v3` (recorder only)    |
 | `LATENCY_MAX_LOOKBACK_HOURS`       | no                        | yes      | `24` (at most 720)                                    |
 | `GAUGE_HORIZON_MINUTES`            | no                        | yes      | `60` (at most 499)                                    |
@@ -129,9 +132,11 @@ Set a per-IP rate limit on these paths:
 - `/api/swap/*`. Each call goes to Jupiter and the Solana RPC on the server.
 - `/api/headline/backtest`. One backtest that is not in the server cache makes up to `HEADLINE_CANDLE_PAGES` candle reads, a token pools read, a coin read, a SOL pools read and up to `SOL_FEE_POOL_FALLBACKS` SOL candle reads on the Pro key (at most about 12 calls), and up to 3 Angler calls. The end of the window is cut to the minute, so repeated reads of one token within a minute hit the cache, and a caller who changes the token or the minute skips it. The app has no limiter; this one is required before the instance is public.
 - `/api/gauge`. One computation that is not in the server cache makes 1 token pools read and 1 Angler news read, and, when the newest news is under `GAUGE_HORIZON_MINUTES` old, 2 pool list reads, up to `GAUGE_MAX_TOKENS - 1` Angler reads and up to `GAUGE_MAX_CANDLE_CALLS` minute-candle reads on the Pro key (at most about 63 Coingecko calls). The cache holds both for `GAUGE_CACHE_MINUTES`, and a caller who changes the token skips it. The app has no limiter; this one is required before the instance is public.
+- `/api/headline/arm`. An armed tab calls it every `HEADLINE_POLL_SECONDS` (2 calls a minute at the default). One call reads the news of the token from Angler: up to `NEWS_MAX_PAGES` (3) calls, and one in the usual case. It also reads the token's pools and its coin on the Pro key (2 calls), kept per token for `COINGECKO_CACHE_SECONDS`, so about 2 Coingecko calls per token per minute however many tabs poll. `since` and `after` are held to the last `HEADLINE_POLL_LOOKBACK_MINUTES` on the server, so a caller cannot widen the read. The app has no limiter; this one is required before the instance is public.
+- `/api/headline/guard`. One trigger makes 1 token pools read and 1 token price read on the Pro key (2 calls), kept per token for `COINGECKO_CACHE_SECONDS`; a caller who changes the token skips the cache. The app has no limiter; this one is required before the instance is public.
 - `/` with `?token=<mint>`. A mint that is not a known sell token makes the server read the mint from the Solana RPC.
 
-Start values (change them after you see real traffic): 10 requests per minute per IP for `/api/report/*`, 6 requests per minute per IP for `/api/headline/backtest`, 6 requests per minute per IP for `/api/gauge`, 30 requests per minute per IP for `/api/swap/*`. Answer with `429`.
+Start values (change them after you see real traffic): 10 requests per minute per IP for `/api/report/*`, 6 requests per minute per IP for `/api/headline/backtest`, 6 requests per minute per IP for `/api/gauge`, 12 requests per minute per IP for `/api/headline/arm` (one armed tab needs 2), 6 requests per minute per IP for `/api/headline/guard`, 30 requests per minute per IP for `/api/swap/*`. Answer with `429`.
 
 Also:
 

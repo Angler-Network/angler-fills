@@ -18,6 +18,8 @@ export function reasonText(reason: GuardReason): string {
       return `The trade is ${percent(reason.tradeShare)} of the pool's liquidity, at or above the thin-liquidity share of ${percent(reason.threshold)}.`;
     case "quote_impact_above_limit":
       return `The quote's own price impact for the entry is ${formatBps(reason.impactBps)}, above the limit of ${formatBps(reason.limitBps)}.`;
+    case "price_unavailable":
+      return `Coingecko gives no USD price for ${reason.missing.join(" and ")}, so the size and the network fee cannot be counted and the guard does not guess.`;
     case "liquidity_unknown":
       return "Coingecko gives no liquidity for this token's pool, so the risk cannot be checked.";
   }
@@ -55,6 +57,8 @@ export function guardRows(guard: GuardResult): GuardRow[] {
       value: `${percent(thin.tradeShare)} / ${percent(thin.threshold)}`,
     });
   }
-  rows.push({ label: "Quote's price impact (entry)", value: formatBps(guard.quoteImpactBps, BPS_DISPLAY_PLACES) });
+  if (guard.quoteImpactBps !== null) {
+    rows.push({ label: "Quote's price impact (entry)", value: formatBps(guard.quoteImpactBps, BPS_DISPLAY_PLACES) });
+  }
   return rows;
 }

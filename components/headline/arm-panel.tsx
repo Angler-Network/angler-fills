@@ -10,6 +10,8 @@ type ArmPanelProps = {
   /** Text of the last poll's time, or null before the first. */
   lastPoll: string | null;
   pollError: string | null;
+  /** The last poll's pages ran out before the window did. */
+  pollTruncated: boolean;
   onArm: () => void;
   onDisarm: () => void;
   onReplay: () => void;
@@ -30,6 +32,7 @@ export function ArmPanel({
   pollSeconds,
   lastPoll,
   pollError,
+  pollTruncated,
   onArm,
   onDisarm,
   onReplay,
@@ -65,6 +68,11 @@ export function ArmPanel({
       {armed && (
         <p role="status" className="text-label text-app-muted">
           {lastPoll === null ? "Waiting for the first poll…" : `Last poll ${lastPoll}.`}
+        </p>
+      )}
+      {armed && pollTruncated && (
+        <p role="status" className="text-label text-app-muted">
+          News may be incomplete: Angler has more items in the window than one poll reads.
         </p>
       )}
       {pollError !== null && (

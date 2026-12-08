@@ -36,6 +36,21 @@ describe("matchNews", () => {
   });
 });
 
+describe("polls that read back over the lookback", () => {
+  it("match an item that Angler shows late, and trigger once on an item that two polls serve", () => {
+    const seen = new Set<number>();
+    const poll = (items: MatchableNews[]) => matchNews(items, { minImportance: 70, sinceMs: SINCE, seen });
+    const quiet = item(1, { importanceScore: 5, ingestedAt: "2026-12-08T10:00:05.000Z" });
+    const shownLate = item(2, { ingestedAt: "2026-12-08T10:00:03.000Z" });
+
+    expect(poll([quiet])).toEqual([]);
+    const [first] = poll([quiet, shownLate]);
+    expect(first?.id).toBe(2);
+    seen.add(2);
+    expect(poll([quiet, shownLate])).toEqual([]);
+  });
+});
+
 describe("advanceCursor", () => {
   it("moves to the newest ingest of any item, important or not, and never back", () => {
     const quiet = item(1, { importanceScore: 3, late: true, ingestedAt: "2026-12-08T10:05:00.000Z" });

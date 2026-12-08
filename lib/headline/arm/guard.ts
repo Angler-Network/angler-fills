@@ -12,15 +12,20 @@ export type GuardInput = {
   solPriceUsd: string | null;
   /** `THIN_LIQUIDITY_TRADE_SHARE`, the share the report and the swap card use. */
   thinShare: string;
-  /** Jupiter's `priceImpactPct` of the quote for the rule's size, a fraction (0.01 is 1%). */
-  quotePriceImpact: string;
+  /** Jupiter's `priceImpactPct` of the quote for the rule's size, a fraction (0.01 is 1%). Null when no quote could be asked for. */
+  quotePriceImpact: string | null;
+  /** Coingecko's USD price of the paying token. Null: unknown. */
+  payPriceUsd: string | null;
+  /** Demo mode only: a missing price does not block, the size counts USDC at par and the fee is left out, and the page says so. */
+  allowMissingPrices: boolean;
 };
 
 export type GuardReason =
   | { kind: "cost_above_limit"; estimatedCostBps: string; limitBps: string }
   | { kind: "thin_liquidity"; tradeShare: string; threshold: string }
   | { kind: "quote_impact_above_limit"; impactBps: string; limitBps: string }
-  | { kind: "liquidity_unknown" };
+  | { kind: "liquidity_unknown" }
+  | { kind: "price_unavailable"; missing: ("USDC" | "SOL")[] };
 
 export type GuardResult = {
   allowed: boolean;
@@ -29,8 +34,8 @@ export type GuardResult = {
   /** The backtest engine's estimate. Null when the pool has no liquidity figure. */
   estimate: CostEstimate | null;
   thin: ThinLiquidity;
-  /** The quote's own price impact of the entry swap in bps of the size. */
-  quoteImpactBps: string;
+  /** The quote's own price impact of the entry swap in bps of the size. Null when there is no quote. */
+  quoteImpactBps: string | null;
 };
 
 /**
@@ -40,14 +45,16 @@ export type GuardResult = {
  *  2. the thin-liquidity flag of the report and the swap card: the size against the pool's liquidity;
  *  3. the quote's own price impact for the entry swap against the same limit: the engine's figure is a model of the pool,
  *     the quote is what the route would really pay, and an entry alone above the whole round trip's limit cannot pass.
- * No liquidity figure blocks too: the risk cannot be checked. Throws `HeadlineInputError` for input the engine refuses.
+ * No liquidity figure blocks too: the risk cannot be checked. So does a missing USD price of USDC or SOL outside demo
+ * mode: with it the size and the network fee would be guesses, and a guess can let a trade above the limit through. Throws `HeadlineInputError` for input the engine refuses.
  */
 export function runGuard(input: GuardInput): GuardResult {
   const { rule, thinShare } = input;
   const liquidityUsd = input.pool?.liquidityUsd ?? null;
   const size = parseDecimal(rule.sizeUsd);
   const limit = parseDecimal(rule.maxCostBps);
-  const quoteImpactBps = parseDecimal(input.quotePriceImpact).abs().times(BPS_SCALE);
+  const quoteImpactBps =
+    input.quotePriceImpact === null ? null : parseDecimal(input.quotePriceImpact).abs().times(BPS_SCALE);
   const thin = flagThinLiquidity(size, liquidityUsd, thinShare);
   const reasons: GuardReason[] = [];
 
@@ -71,12 +78,23 @@ export function runGuard(input: GuardInput): GuardResult {
   if (thin.flagged === true && thin.tradeShare !== null) {
     reasons.push({ kind: "thin_liquidity", tradeShare: thin.tradeShare, threshold: thin.threshold });
   }
-  if (quoteImpactBps.gt(limit)) {
+  const missing: ("USDC" | "SOL")[] = [
+    ...(input.payPriceUsd === null ? (["USDC"] as const) : []),
+    ...(input.solPriceUsd === null ? (["SOL"] as const) : []),
+  ];
+  if (missing.length > 0 && !input.allowMissingPrices) reasons.push({ kind: "price_unavailable", missing });
+  if (quoteImpactBps !== null && quoteImpactBps.gt(limit)) {
     reasons.push({
       kind: "quote_impact_above_limit",
       impactBps: toDecimalString(quoteImpactBps),
       limitBps: toDecimalString(limit),
     });
   }
-  return { allowed: reasons.length === 0, reasons, estimate, thin, quoteImpactBps: toDecimalString(quoteImpactBps) };
+  return {
+    allowed: reasons.length === 0,
+    reasons,
+    estimate,
+    thin,
+    quoteImpactBps: quoteImpactBps === null ? null : toDecimalString(quoteImpactBps),
+  };
 }

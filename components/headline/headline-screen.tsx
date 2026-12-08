@@ -45,12 +45,20 @@ export function HeadlineScreen({ initial, tokens, demoMode, pollSeconds, quoteMa
           arm.poll.lastPollAt === null ? null : formatUtcSecond(Math.floor(arm.poll.lastPollAt / MS_PER_SECOND))
         }
         pollError={arm.poll.error}
+        pollTruncated={arm.poll.truncated}
         onArm={arm.arm}
         onDisarm={arm.disarm}
         onReplay={arm.replay}
       />
       {rule !== null && (
-        <TriggerResult trigger={arm.trigger} sign={arm.sign} demoMode={demoMode} sizeUsd={rule.sizeUsd} />
+        <TriggerResult
+          trigger={arm.trigger}
+          sign={arm.sign}
+          demoMode={demoMode}
+          sizeUsd={rule.sizeUsd}
+          canRetry={arm.canRetry}
+          onRetry={arm.retry}
+        />
       )}
       {backtest.status === "loading" && (
         <p role="status" className="rounded-card bg-app-card p-4 text-body text-app-muted">

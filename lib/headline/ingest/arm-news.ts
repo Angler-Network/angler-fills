@@ -6,6 +6,7 @@ import { readRecordedManifest } from "@/lib/coingecko/manifest";
 import { type AppConfig, getConfig } from "@/lib/config";
 import { type ArmAnswer, type ArmNews, type ArmQuery } from "@/lib/headline/arm/api";
 import { advanceCursor, matchNews } from "@/lib/headline/arm/matcher";
+import { armCaches } from "./arm-cache";
 import { HeadlineDataError } from "./data-error";
 import { missingCoin, newsOfToken, readHeadlineNews } from "./read-news";
 import { readTokenCoin, type TokenRead } from "./read-market";
@@ -21,7 +22,9 @@ function toArmNews(item: NewsItem): ArmNews {
 
 /** The token's default pool and listed coin, which are the ones the backtest matches its news on. Throws `HeadlineDataError` without them. */
 async function resolveToken(tokenAddress: string, config: AppConfig): Promise<TokenRead> {
-  const found = await readTokenCoin(tokenAddress, config, (request, schema) => coingeckoGet(request, schema, config));
+  const found = await armCaches(config).tokens.get(tokenAddress, () =>
+    readTokenCoin(tokenAddress, config, (request, schema) => coingeckoGet(request, schema, config)),
+  );
   if (found === null) throw new HeadlineDataError("no_pool", "Coingecko lists no pool for this token.");
   if (found.coin === null && tokenAddress !== config.solMint) {
     throw new HeadlineDataError("no_coin", missingCoin(found.token.coinId));
@@ -31,23 +34,31 @@ async function resolveToken(tokenAddress: string, config: AppConfig): Promise<To
 
 /**
  * One poll of an armed rule. The first poll (no `since`) reads no news: it checks that the token can be matched to its
- * news at all and returns the server's clock as the cursor, so arming never fires on an item from before it. Each next
- * poll reads the token's news (the pages the recorder reads, at most `NEWS_MAX_PAGES`, so a busy token cannot push items out of the cursor unseen) from `since` minus the lookback (Angler filters on the publication time and an
- * item is ingested after it), keeps the items of the token (`newsOfToken`) and answers with the ones that match.
- * Live only: demo mode replays (`replayNews`).
+ * news at all and returns the server's clock as the cursor, so arming never fires on an item from before it.
+ *
+ * Each next poll reads the token's news from `since` minus the lookback on every poll, because Angler can show an item
+ * after a poll has already seen a later one (Angler also filters on the publication time, and an item is ingested after
+ * it). The read follows `next_cursor` for at most `NEWS_MAX_PAGES` pages and says when that cut it (`truncated`). An item
+ * matches when it was ingested at or after `after`, the time of arming, so the lookback never reaches back before it; an
+ * item that comes in two polls is stopped by the client's seen set. Both times are held to no older than the lookback, so
+ * the caller cannot widen the read. Live only: demo mode replays (`replayNews`).
  */
 export async function pollNews(query: ArmQuery, config: AppConfig = getConfig(), now = new Date()): Promise<ArmAnswer> {
   const { token, coin } = await resolveToken(query.token, config);
-  if (query.since === undefined) return { asOf: now.toISOString(), cursor: now.toISOString(), items: [] };
-  const sinceMs = Date.parse(query.since);
-  const from = new Date(sinceMs - config.headline.pollLookbackMinutes * MS_PER_MINUTE);
-  const args = { coin: token.symbol, from, to: now };
+  const asOf = now.toISOString();
+  if (query.since === undefined) return { asOf, cursor: asOf, truncated: false, items: [] };
+  const lookbackMs = config.headline.pollLookbackMinutes * MS_PER_MINUTE;
+  const oldest = now.getTime() - lookbackMs;
+  const sinceMs = Math.max(Date.parse(query.since), oldest);
+  const afterMs = Math.max(Date.parse(query.after ?? query.since), oldest);
+  const args = { coin: token.symbol, from: new Date(sinceMs - lookbackMs), to: now };
   const news = await collectNews(args, NEWS_MAX_PAGES, (cursor) => getNews({ ...args, cursor }, config));
   const items = newsOfToken(news.items, token, coin, config);
-  const matches = matchNews(items, { minImportance: query.minImportance, sinceMs, seen: NO_SEEN });
+  const matches = matchNews(items, { minImportance: query.minImportance, sinceMs: afterMs, seen: NO_SEEN });
   return {
-    asOf: now.toISOString(),
+    asOf,
     cursor: new Date(advanceCursor(sinceMs, items)).toISOString(),
+    truncated: news.truncated,
     items: matches.map(toArmNews),
   };
 }
@@ -70,5 +81,10 @@ export async function replayNews(query: ArmQuery, config: AppConfig = getConfig(
   const newest = matchNews(news.items, { minImportance: query.minImportance, sinceMs: 0, seen: NO_SEEN }).at(-1);
   if (newest === undefined)
     throw new HeadlineDataError("no_news", noMatchText(resolved.token.symbol, query, news.items));
-  return { asOf: recordedAt.toISOString(), cursor: newest.ingestedAt, items: [toArmNews(newest)] };
+  return {
+    asOf: recordedAt.toISOString(),
+    cursor: newest.ingestedAt,
+    truncated: news.truncated,
+    items: [toArmNews(newest)],
+  };
 }

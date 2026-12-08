@@ -45,12 +45,13 @@ beforeEach(() => getNews.mockReset());
 describe("pollNews", () => {
   it("sets the cursor on the first poll and reads no news, so arming never fires on an old item", async () => {
     const answer = await pollNews(query, config, now);
-    expect(answer).toEqual({ asOf: now.toISOString(), cursor: now.toISOString(), items: [] });
+    expect(answer).toEqual({ asOf: now.toISOString(), cursor: now.toISOString(), truncated: false, items: [] });
     expect(getNews).not.toHaveBeenCalled();
   });
 
-  it("asks Angler from the lookback before the cursor and answers with the new items that match", async () => {
-    const since = "2026-12-08T11:58:00.000Z";
+  it("reads back over the lookback and matches an item ingested before the cursor but after arming", async () => {
+    const since = "2026-12-08T11:59:45.000Z";
+    const after = "2026-12-08T11:58:00.000Z";
     getNews.mockResolvedValue({
       nextCursor: null,
       items: [
@@ -63,13 +64,20 @@ describe("pollNews", () => {
         }),
       ],
     });
-    const answer = await pollNews({ ...query, since }, config, now);
+    const answer = await pollNews({ ...query, since, after }, config, now);
     expect(getNews.mock.calls[0]?.[0]).toMatchObject({
       coin: "JUP",
-      from: new Date("2026-12-08T11:28:00.000Z"),
+      from: new Date("2026-12-08T11:29:45.000Z"),
       to: now,
     });
     expect(answer.items.map((found) => found.id)).toEqual([2]);
-    expect(answer.cursor).toBe("2026-12-08T11:59:40.000Z");
+    expect(answer.cursor).toBe(since);
+  });
+
+  it("holds a cursor from long ago to the lookback, so a caller cannot widen the read or match old news", async () => {
+    getNews.mockResolvedValue({ nextCursor: null, items: [article(1, "2026-12-08T11:00:00.000Z")] });
+    const answer = await pollNews({ ...query, since: "2020-01-01T00:00:00.000Z" }, config, now);
+    expect(getNews.mock.calls[0]?.[0]).toMatchObject({ from: new Date("2026-12-08T11:00:00.000Z") });
+    expect(answer.items).toEqual([]);
   });
 });

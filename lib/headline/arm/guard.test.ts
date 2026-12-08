@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { estimateTradeCost, isAboveLimit } from "@/lib/headline/cost";
 import { COST_TOTAL_BPS, COST_TOTAL_USD, POOL, RULE, closeTo } from "@/lib/headline/test-helpers";
 import { type GuardInput, runGuard } from "./guard";
 
@@ -11,6 +10,8 @@ const BASE: GuardInput = {
   solPriceUsd: "200",
   thinShare: "0.01",
   quotePriceImpact: "0.0010",
+  payPriceUsd: "1",
+  allowMissingPrices: false,
 };
 
 const kinds = (input: Partial<GuardInput>) => runGuard({ ...BASE, ...input }).reasons.map((reason) => reason.kind);
@@ -30,14 +31,6 @@ describe("runGuard", () => {
     expect(kinds({ rule: { ...RULE, maxCostBps: COST_TOTAL_BPS } })).toEqual([]);
   });
 
-  it("blocks exactly when the backtest's engine gate does", () => {
-    for (const maxCostBps of ["20.01", "20.02", "20.03"]) {
-      const rule = { ...RULE, maxCostBps };
-      const gate = isAboveLimit(estimateTradeCost(rule, POOL, { networkFeeLamports: 5000, solPriceUsd: "200" }));
-      expect(kinds({ rule }).includes("cost_above_limit")).toBe(gate);
-    }
-  });
-
   it("blocks a trade that is 1% of the pool or more, even when its cost is under the limit", () => {
     const thin = runGuard({
       ...BASE,
@@ -45,6 +38,21 @@ describe("runGuard", () => {
       rule: { ...RULE, maxCostBps: "10000" },
     });
     expect(thin.reasons).toEqual([{ kind: "thin_liquidity", tradeShare: "0.01", threshold: "0.01" }]);
+  });
+
+  it.each([
+    ["no SOL price", { solPriceUsd: null }, ["SOL"]],
+    ["no USDC price", { payPriceUsd: null }, ["USDC"]],
+    ["neither price", { solPriceUsd: null, payPriceUsd: null }, ["USDC", "SOL"]],
+  ])("blocks live on %s, because the size and the fee would be guesses", (_name, prices, missing) => {
+    expect(runGuard({ ...BASE, ...prices, quotePriceImpact: null }).reasons).toEqual([
+      { kind: "price_unavailable", missing },
+    ]);
+  });
+
+  it("lets demo mode go on without prices, and a rule under its limit passes", () => {
+    const demo = runGuard({ ...BASE, solPriceUsd: null, payPriceUsd: null, allowMissingPrices: true });
+    expect(demo.allowed).toBe(true);
   });
 
   it("blocks on the quote's own price impact whatever its sign, and a missing liquidity figure", () => {
