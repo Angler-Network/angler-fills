@@ -28,15 +28,16 @@ Open <http://localhost:3000>.
 
 Demo mode is on when `COINGECKO_API_KEY` is empty. You can also force it with `DEMO_MODE=true`. In demo mode the server reads recorded answers from `fixtures/` and calls no Coingecko endpoint.
 
-- **Spot screen.** It works for the recorded data: the search `JUP`, the pools of the default token, and the candles of its first pools. Any other search or token answers "no recording".
+- **Spot screen.** It works on a small recorded set. The fixture recorder picks the set from Coingecko data: the default token and the base tokens of the top pools of the network. Any other search or token answers "no recording".
 - **Swap card.** Quotes are live from Jupiter, which needs no key. The Swap button is off.
-- **Report and pre-trade prices.** They need the recording of a demo wallet.
+- **Report.** It needs the recording of a demo wallet.
+- **Pre-trade prices.** Each price call needs a `token_price` fixture for the exact pair of tokens (the token you pay with and the token you buy). The recorder records these fixtures with the spot data. They do not depend on the demo wallet.
 
 <!-- TODO(#11): remove this note when fixtures/manifest.json and the demo wallet fixtures are committed. -->
 
-> **Status.** The recording of the demo wallet is not in the repository yet. Until it is, `/report` in demo mode says "Demo mode has no recorded wallet", and the prices on the swap card show "unavailable". To see the report today, use live mode.
+> **Status.** The recording of the demo wallet is not in the repository yet. Until it is, `/report` in demo mode says "Demo mode has no recorded wallet". A swap card price shows "unavailable" when its pair has no `token_price` fixture. To see the report today, use live mode.
 >
-> The spot fixtures in the repository come from the keyless public API of GeckoTerminal, a Coingecko product, because no key was available when they were recorded. They use the same response format. `pnpm fixtures:record` replaces them.
+> The spot fixtures in the repository were recorded without a key, from the keyless public API of GeckoTerminal, a Coingecko product. The manifest (`fixtures/manifest.json`) names the source of each part. They use the same response format. A run of `pnpm fixtures:record` with a key replaces them.
 
 ### Live mode (with a key)
 
@@ -53,7 +54,7 @@ The key stays on the server. Every Coingecko call goes through a route handler u
 pnpm fixtures:record
 ```
 
-You need a Coingecko key on the Analyst plan or above in `.env.local`. The recorder picks its tokens, pools and demo wallet from live Coingecko data, then writes `fixtures/`. It also calls `SOLANA_RPC_URL` to record the swap transactions. Commit `fixtures/` after a run. The details are in [docs/deployment.md](docs/deployment.md#record-the-fixtures).
+The recorder picks its tokens, pools and demo wallet from live Coingecko data, then writes `fixtures/`. With a Coingecko key on the Analyst plan or above in `.env.local`, it records everything, including the demo wallet and its swap transactions (it calls `SOLANA_RPC_URL` for them). With no key, it records the spot screen only, from the keyless GeckoTerminal API. Commit `fixtures/` after a run. The details are in [docs/deployment.md](docs/deployment.md#record-the-fixtures).
 
 ### Other commands
 
@@ -108,32 +109,31 @@ The rules are in [docs/architecture.md](docs/architecture.md#the-execution-quali
 ### What the numbers do not cover
 
 - The price cost contains price impact, slippage and the pool's LP fee. The report does not split them.
-- The market price is the close of the last full minute before the swap, from the candles of the same pool.
+- The market price is normally the close of the last full minute before the swap, from the candles of the same pool. If that candle is missing, the report uses the open of the swap's own minute. If that is missing too, it uses the nearest candle within `MARKET_PRICE_MAX_GAP_MINUTES`. Past that, the swap has no market price and is left out of the totals.
 - Coingecko gives the pool liquidity now, not at the time of the swap. The row says so.
 - The report reads the last 29 days and at most `REPORT_MAX_TRADES` trades. The page says when a wallet has more.
 - The swap card prices a trade with the Coingecko token price now. The report uses minute candles. The two use the same cost formula, but not the same price source. The card counts the base network fee only (`NETWORK_FEE_ESTIMATE_LAMPORTS`), with no priority fee.
 
 ## What is new in this repository
 
-All code in this repository was written from 8 December 2026. The first commit is from that day.
-
-The look of the UI is reused from Angler Terminal, our private trading app, which we built before 1 December 2026. The wallet connection and the swap card layout also follow Angler Terminal. Each part is listed here with what was taken.
+All work in this repository was done from 8 December 2026. The first commit is from that day. The parts listed under "Reused" were adapted from Angler Terminal, our private trading app, which we built before 1 December 2026. Each part is listed once, with what was taken.
 
 Reused from Angler Terminal:
 
 - Wallet connect and swap card: the Wallet Standard connection logic (`hooks/use-solana-wallet.tsx`, from `solana-wallet-provider.tsx`) and the Max slippage control and swap card layout (`components/swap/`, from `swap-card.tsx`), rewritten on Jupiter Swap API v1 with decimal base-unit math. No other chains, venues, fees, referral or points code.
+- Spot screen: the look and the layout (chart and pools next to the swap card) and the chart styling on lightweight-charts, with the colors read from the theme tokens (`components/spot/`, `components/chart/`). The data, routes, hooks and logic of the spot screen are new (see below).
 - Design tokens: the colors of its "deepnavy" theme, the radius and type scale, and the Sora font files (SIL OFL 1.1), in `app/globals.css` and `public/fonts/`.
 
 Built from 8 December 2026 for the hackathon:
 
-- Wallet connect (Wallet Standard) and a swap card on the spot page: Jupiter quote and swap through server routes, no platform fee, signed and sent by the user's wallet.
+- The Jupiter swap path: quote and swap through server routes on Swap API v1 (`app/api/swap/`, `lib/jupiter/`), the check of the quote that the browser sends back (`lib/swap/`), decimal base-unit math (`lib/base-units.ts`), no platform fee, signed and sent by the user's wallet.
 - The project setup: Next.js app, strict TypeScript, lint, tests, CI with a secret scan, typed configuration, demo mode design.
 - The report math in `lib/report/` and `lib/money.ts`: market price per swap from minute candles, cost per swap in USD with its inputs, thin-liquidity flag, and totals by token, venue and day. Pure functions on decimal.js, with tests.
 - The Coingecko server client in `lib/coingecko/` (one module and zod schema per endpoint, typed errors, demo mode on recorded fixtures) and the fixture recorder `pnpm fixtures:record`, which picks its tokens, pools and demo wallet from live Coingecko data. Written from scratch; nothing ported from Angler Terminal.
 - Reading a wallet's swaps (`GET /api/report/[wallet]`, `lib/report/ingest/`): Coingecko wallet trades with cursor pagination and the anomalous count, the network fee of each swap from Solana `getTransaction`, the minute candles and pool liquidity of each swap, and the report math run into one typed `WalletReport`. Demo mode reads the recorded fixtures.
 - The report page at `/report/[wallet]` (`components/report/`, `hooks/use-wallet-report.ts`, `lib/report/view/`): summary totals, cost by token, venue and day, and a per-swap table where each row shows its transaction, amounts, fill price, market price with rule and candle time, network fee, cost and the thin-liquidity flag. `/report` opens the demo wallet in demo mode and the connected wallet otherwise.
 - Deployment: a `Dockerfile` (Node 24, Next standalone output, non-root user, `/api/health`) and `docs/deployment.md` with the port, every env key, memory and CPU needs, and what a public instance must add (rate limit, HTTPS).
-- The spot screen: token search on Coingecko pool search, a token's pools with liquidity and 24h volume, and a pool candle chart on lightweight-charts with the Coingecko OHLCV timeframes (1m, 1h, 1D), each behind a server route and a hook, with the swap card for the selected token. Demo mode reads small recorded fixtures through the same client.
+- The data and logic of the spot screen: token search on Coingecko pool search, a token's pools with liquidity and 24h volume, and pool candles in the Coingecko OHLCV timeframes (1m, 1h, 1D) priced on the side of the token on screen. Each has a server route (`app/api/spot/`), a hook that checks every answer with zod, and money kept as decimal strings (`lib/spot/`, `hooks/`). Demo mode reads a small set of fixtures that the recorder picks and records through the same client.
 - Pre-trade cost on the swap card (`lib/pretrade/`, `app/api/pretrade/`): the expected cost of the trade in USD and bps from the Jupiter quote and Coingecko prices, the trade size as a share of the main pool's Coingecko liquidity with the report's thin-liquidity warning, and the wallet's own past cost on the token from its report. Every number names its source.
 - Documentation: this README, `docs/architecture.md` (data flow and report rules) and `docs/roadmap.md`.
 
