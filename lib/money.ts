@@ -53,3 +53,33 @@ export function formatBps(value: string | Decimal, places = BPS_DISPLAY_PLACES):
   const decimal = typeof value === "string" ? parseDecimal(value) : value;
   return `${decimal.toFixed(places, Money.ROUND_HALF_UP)} bps`;
 }
+
+export const SIGNIFICANT_DISPLAY_DIGITS = 6;
+
+/**
+ * Plain notation with `significantDigits` significant digits and no trailing zeros. The integer part is never cut:
+ * 123456789 stays 123456789. For amounts and prices that span many magnitudes; the exact string belongs in a tooltip.
+ */
+export function formatDecimal(value: string | Decimal, significantDigits = SIGNIFICANT_DISPLAY_DIGITS): string {
+  const decimal = typeof value === "string" ? parseDecimal(value) : value;
+  if (decimal.isZero()) return "0";
+  const places = Math.max(significantDigits - 1 - decimal.e, 0);
+  const fixed = decimal.toFixed(places, Money.ROUND_HALF_UP);
+  return places === 0 ? fixed : fixed.replace(/0+$/, "").replace(/\.$/, "");
+}
+
+const PERCENT_SCALE = 100;
+const PERCENT_SIGNIFICANT_DIGITS = 3;
+
+/** A share (0.02 is 2%) as a percent. */
+export function formatPercent(share: string | Decimal): string {
+  const decimal = typeof share === "string" ? parseDecimal(share) : share;
+  return `${formatDecimal(decimal.times(PERCENT_SCALE), PERCENT_SIGNIFICANT_DIGITS)}%`;
+}
+
+/** A USD price per token, which can be far below one cent, so it keeps significant digits instead of cents. */
+export function formatUsdPrice(value: string | Decimal, significantDigits = SIGNIFICANT_DISPLAY_DIGITS): string {
+  const decimal = typeof value === "string" ? parseDecimal(value) : value;
+  const text = formatDecimal(decimal.abs(), significantDigits);
+  return `${decimal.isNegative() && text !== "0" ? "-" : ""}$${text}`;
+}

@@ -93,6 +93,8 @@ Read path (`lib/report/ingest/`, served by `GET /api/report/[wallet]`):
 
 Every report row shows: the transaction (linked to an explorer), the amounts, the fill price, the benchmark price with its rule and candle time, the network fee, the cost in USD and bps, and the thin-liquidity flag with the pool liquidity used. A judge can redo any number from the row.
 
+The page (`/report/[wallet]`) draws that table and the totals from one response of `GET /api/report/[wallet]`, parsed by the hook `use-wallet-report` with the schema in `lib/report/ingest/report-schema.ts`. Components only show the response: ordering (priced rows by `total_cost`, highest first, then rows without a price), the most expensive swap (the first row, only when it cost money) and bar widths are pure functions in `lib/report/view/`. Rows without a price stay in the table with their reason. The page also shows the window, when the market data was read, whether the wallet's trades were cut off, and each price source with its note. `/report` opens the demo wallet in demo mode (its fixtures are the only data there is) and the connected wallet otherwise.
+
 ## Pre-trade cost (phase 3)
 
 On the swap card: the expected cost of the trade from the quote's price impact and the pool's liquidity, and the wallet's own average `cost_bps` on that token from the report.
