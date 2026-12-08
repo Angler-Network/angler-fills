@@ -1,4 +1,5 @@
 import type { TradeRowView } from "@/lib/headline/view/trade-row";
+import { COST_NAME } from "@/lib/headline/view/trade-row";
 import { TradeRow } from "./trade-row";
 
 type TradeTableProps = {
@@ -12,7 +13,7 @@ const HEADINGS = [
   "Exit candle (open)",
   "Gross",
   "Estimated cost, the gate",
-  "Cost at the exit size (estimate)",
+  COST_NAME,
   "Net",
 ] as const;
 

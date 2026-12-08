@@ -5,6 +5,9 @@ import type { ExactValue } from "@/lib/report/view/exact-values";
 import { formatUtcSecond } from "@/lib/report/view/format-time";
 import { MS_PER_SECOND } from "@/lib/time";
 
+/** The name of the cost column and of its lines in the exact values: only the exit leg grows with the gross, the entry stays at the rule's size. */
+export const COST_NAME = "Cost, entry at the rule size and exit at the exit size (estimate)";
+
 export type Tone = "up" | "down" | "flat";
 
 type ArticleView = {
@@ -90,11 +93,11 @@ function exactValues(trade: PricedTrade): ExactValue[] {
     { label: "Estimate: total", value: estimate.totalUsd },
     { label: "Estimate: bps of the size", value: estimate.estimatedCostBps },
     { label: "Cost limit, bps", value: estimate.limitBps },
-    { label: "Realised: exit size", value: realisedCost.exit.sizeUsd },
-    { label: "Realised: exit impact share", value: realisedCost.exit.impactFraction },
-    { label: "Realised: exit impact", value: realisedCost.exit.impactUsd },
-    { label: "Realised: total", value: realisedCost.totalUsd },
-    { label: "Realised: bps of the size", value: realisedCost.totalBps },
+    { label: `${COST_NAME}: exit size`, value: realisedCost.exit.sizeUsd },
+    { label: `${COST_NAME}: exit impact share`, value: realisedCost.exit.impactFraction },
+    { label: `${COST_NAME}: exit impact`, value: realisedCost.exit.impactUsd },
+    { label: `${COST_NAME}: total`, value: realisedCost.totalUsd },
+    { label: `${COST_NAME}: bps of the size`, value: realisedCost.totalBps },
     { label: "Net", value: trade.netUsd },
     { label: "Net return", value: trade.netReturn },
   ];

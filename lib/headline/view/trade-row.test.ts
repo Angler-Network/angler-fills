@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Article } from "@/lib/headline/api";
 import type { PricedTrade, SkippedOverlapTrade } from "@/lib/headline/types";
-import { tradeRowView } from "./trade-row";
+import { COST_NAME, tradeRowView } from "./trade-row";
 
 const ENTRY_TIME = Date.parse("2026-12-08T10:01:00Z") / 1000;
 const EXIT_TIME = Date.parse("2026-12-08T10:11:00Z") / 1000;
@@ -90,7 +90,7 @@ describe("tradeRowView", () => {
     expect(exact["Pool liquidity, today's value, not at the time of the news"]).toBe("1998000");
     expect(exact["SOL price"]).toBe("200");
     expect(exact["Network fee, lamports per swap"]).toBe("5000");
-    expect(exact["Realised: exit size"]).toBe("1100");
+    expect(exact[`${COST_NAME}: exit size`]).toBe("1100");
     expect(exact["Net"]).toBe("97.788");
   });
 

@@ -21,14 +21,14 @@ export function BacktestTotals({ response }: BacktestTotalsProps) {
         <StatTile
           label="Net PnL"
           value={formatUsd(totals.netPnlUsd, USD_PLACES)}
-          hint="Gross minus the estimated cost at the exit size, taken trades only"
+          hint="Gross minus the estimated cost (entry at the rule size, exit at the exit size), taken trades only"
           valueClassName={toneClass(toneOf(totals.netPnlUsd))}
         />
         <StatTile label="Gross PnL" value={formatUsd(totals.grossPnlUsd, USD_PLACES)} hint="Before any cost" />
         <StatTile
           label="Cost"
           value={formatUsd(totals.costUsd, USD_PLACES)}
-          hint="Estimated price impact and network fee of both swaps, at the exit size"
+          hint="Estimated price impact and network fee of both swaps: entry at the rule size, exit at the exit size"
         />
         <StatTile
           label="Hit rate"

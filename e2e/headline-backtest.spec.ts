@@ -24,7 +24,7 @@ test("Run backtest shows its result in view, says why a rule is empty, and the s
   await expect(page.getByText(/^Last run \d\d:\d\d:\d\d UTC$/)).toBeVisible();
   await expect(result.getByRole("status")).toContainText(
     new RegExp(
-      `None of the \\d+ news items inside the candle span reaches importance ${ABOVE_EVERY_ITEM}\\. ` +
+      `None of the \\d+ items inside the candle span reaches importance ${ABOVE_EVERY_ITEM}\\. ` +
         "The highest is \\d+(\\.\\d+)?\\. A minimum of \\d+ gives \\d+ trades?\\.",
     ),
   );
