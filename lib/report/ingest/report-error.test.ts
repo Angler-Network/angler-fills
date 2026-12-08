@@ -1,0 +1,27 @@
+import { describe, expect, it } from "vitest";
+import { CoingeckoError } from "@/lib/coingecko/errors";
+import { reportErrorSchema } from "./report-schema";
+import { toReportFailure } from "./report-error";
+
+const failure = (kind: ConstructorParameters<typeof CoingeckoError>[0]) =>
+  toReportFailure(new CoingeckoError(kind, "/onchain/wallets/SECRETPATH/trades", "detail", 500));
+
+describe("toReportFailure", () => {
+  it.each([
+    ["fixture", 404, "no_demo_data"],
+    ["rate_limit", 429, "rate_limited"],
+    ["http", 502, "upstream_failed"],
+    ["timeout", 502, "upstream_failed"],
+    ["schema", 502, "upstream_failed"],
+    ["config", 500, "report_failed"],
+  ] as const)("maps a %s error to %i %s without echoing the upstream text", (kind, status, code) => {
+    const result = failure(kind);
+    expect(result.status).toBe(status);
+    expect(reportErrorSchema.parse(result.body).error).toBe(code);
+    expect(JSON.stringify(result.body)).not.toContain("SECRETPATH");
+  });
+
+  it("hides the text of an unknown error", () => {
+    expect(toReportFailure(new Error("rpc url with key")).body.message).not.toContain("key");
+  });
+});

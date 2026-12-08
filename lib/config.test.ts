@@ -17,6 +17,10 @@ const base = {
   UPSTREAM_TIMEOUT_MS: "10000",
   THIN_LIQUIDITY_TRADE_SHARE: "0.01",
   MARKET_PRICE_MAX_GAP_MINUTES: "15",
+  QUOTE_ASSET_ADDRESSES: "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v, So11111111111111111111111111111111111111112",
+  REPORT_MAX_TRADES: "200",
+  REPORT_CONCURRENCY: "5",
+  REPORT_CACHE_MAX_WALLETS: "50",
 };
 
 function readEnvExample(): Record<string, string> {
@@ -85,6 +89,35 @@ describe("MARKET_PRICE_MAX_GAP_MINUTES", () => {
   it("needs a positive timeout", () => {
     expect(parseConfig(base).coingecko.timeoutMs).toBe(10000);
     expect(() => parseConfig({ ...base, COINGECKO_TIMEOUT_MS: "0" })).toThrowError(/COINGECKO_TIMEOUT_MS/);
+  });
+});
+
+describe("report settings", () => {
+  it("reads the quote assets as a trimmed list of addresses", () => {
+    expect(parseConfig(base).quoteAssetAddresses).toEqual([
+      "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      "So11111111111111111111111111111111111111112",
+    ]);
+    expect(() => parseConfig({ ...base, QUOTE_ASSET_ADDRESSES: "not-an-address" })).toThrowError(/QUOTE_ASSET/);
+  });
+
+  it("needs at least one quote asset", () => {
+    expect(() => parseConfig({ ...base, QUOTE_ASSET_ADDRESSES: "" })).toThrowError(/QUOTE_ASSET/);
+    expect(() => parseConfig({ ...base, QUOTE_ASSET_ADDRESSES: " , " })).toThrowError(/QUOTE_ASSET/);
+  });
+
+  it("bounds the limits, so a typo cannot start thousands of requests", () => {
+    expect(parseConfig({ ...base, REPORT_MAX_TRADES: "2000", REPORT_CONCURRENCY: "20" }).report.maxTrades).toBe(2000);
+    expect(() => parseConfig({ ...base, REPORT_MAX_TRADES: "2001" })).toThrowError(/REPORT_MAX_TRADES/);
+    expect(() => parseConfig({ ...base, REPORT_CONCURRENCY: "21" })).toThrowError(/REPORT_CONCURRENCY/);
+    expect(() => parseConfig({ ...base, REPORT_CACHE_MAX_WALLETS: "501" })).toThrowError(/REPORT_CACHE_MAX_WALLETS/);
+  });
+
+  it("needs positive limits", () => {
+    expect(parseConfig(base).report).toEqual({ maxTrades: 200, concurrency: 5, cacheMaxWallets: 50 });
+    expect(() => parseConfig({ ...base, REPORT_MAX_TRADES: "0" })).toThrowError(/REPORT_MAX_TRADES/);
+    expect(() => parseConfig({ ...base, REPORT_CONCURRENCY: "0" })).toThrowError(/REPORT_CONCURRENCY/);
+    expect(() => parseConfig({ ...base, REPORT_CACHE_MAX_WALLETS: "0" })).toThrowError(/REPORT_CACHE_MAX_WALLETS/);
   });
 });
 

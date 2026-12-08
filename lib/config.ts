@@ -17,6 +17,21 @@ const httpsUrl = z.url({ protocol: /^https$/ });
 
 const solanaAddress = z.string().refine((value): boolean => isAddress(value), "a Solana address");
 
+const addressList = z
+  .string()
+  .transform((value) =>
+    value
+      .split(",")
+      .map((item) => item.trim())
+      .filter((item) => item !== ""),
+  )
+  .pipe(z.array(solanaAddress).min(1));
+
+/** Upper bounds: a typo in the env must not turn one report into thousands of Coingecko calls. */
+const MAX_REPORT_TRADES = 2000;
+const MAX_REPORT_CONCURRENCY = 20;
+const MAX_REPORT_CACHE_WALLETS = 500;
+
 export const envSchema = z.object({
   COINGECKO_API_KEY: optionalSecret,
   COINGECKO_PRO_BASE_URL: httpsUrl,
@@ -38,6 +53,10 @@ export const envSchema = z.object({
   DEFAULT_TOKEN_MINT: solanaAddress,
   THIN_LIQUIDITY_TRADE_SHARE: z.string().regex(/^(0?\.\d*[1-9]\d*|1(\.0+)?)$/, "a decimal share above 0 and at most 1"),
   MARKET_PRICE_MAX_GAP_MINUTES: z.coerce.number().int().positive().max(MAX_WINDOW_GAP_MINUTES),
+  QUOTE_ASSET_ADDRESSES: addressList,
+  REPORT_MAX_TRADES: z.coerce.number().int().positive().max(MAX_REPORT_TRADES),
+  REPORT_CONCURRENCY: z.coerce.number().int().positive().max(MAX_REPORT_CONCURRENCY),
+  REPORT_CACHE_MAX_WALLETS: z.coerce.number().int().positive().max(MAX_REPORT_CACHE_WALLETS),
 });
 
 export type AppConfig = {
@@ -65,6 +84,16 @@ export type AppConfig = {
   /** Decimal string, so the report compares it with decimal.js and not with a float. */
   thinLiquidityTradeShare: string;
   marketPriceMaxGapMinutes: number;
+  /** Stablecoins and SOL: the side of a swap that is not the token it is counted under. The report math holds no list. */
+  quoteAssetAddresses: string[];
+  report: {
+    /** Most wallet trades one report reads, anomalous ones included. A wallet with more is cut and the report says so. */
+    maxTrades: number;
+    /** Swaps whose transaction and market data are read at the same time. */
+    concurrency: number;
+    /** Finished reports kept in memory, one per wallet, for `COINGECKO_CACHE_SECONDS`. */
+    cacheMaxWallets: number;
+  };
 };
 
 export function parseConfig(env: Record<string, string | undefined>): AppConfig {
@@ -93,6 +122,12 @@ export function parseConfig(env: Record<string, string | undefined>): AppConfig 
     defaultTokenMint: e.DEFAULT_TOKEN_MINT,
     thinLiquidityTradeShare: e.THIN_LIQUIDITY_TRADE_SHARE,
     marketPriceMaxGapMinutes: e.MARKET_PRICE_MAX_GAP_MINUTES,
+    quoteAssetAddresses: e.QUOTE_ASSET_ADDRESSES,
+    report: {
+      maxTrades: e.REPORT_MAX_TRADES,
+      concurrency: e.REPORT_CONCURRENCY,
+      cacheMaxWallets: e.REPORT_CACHE_MAX_WALLETS,
+    },
   };
 }
 

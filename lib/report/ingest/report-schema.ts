@@ -1,0 +1,121 @@
+import { z } from "zod";
+
+// The JSON of GET /api/report/[wallet]. The page parses it with this schema and takes its types from here.
+// Every amount, price and sum is a decimal string, never a JSON number.
+
+const decimal = z.string();
+
+const tokenAmount = z.object({ address: z.string(), amount: decimal });
+
+const swap = z.object({
+  txSignature: z.string(),
+  poolAddress: z.string(),
+  dex: z.string(),
+  timestamp: z.number().int(),
+  sold: tokenAmount,
+  bought: tokenAmount,
+  executedSoldPriceUsd: decimal.nullable(),
+  executedBoughtPriceUsd: decimal.nullable(),
+  networkFeeLamports: z.string().nullable(),
+});
+
+const marketPrice = z.object({
+  price: decimal,
+  rule: z.enum(["prev_close", "own_open", "nearest"]),
+  candleTimestamp: z.number().int(),
+});
+
+const networkFee = z.discriminatedUnion("status", [
+  z.object({ status: z.literal("priced"), lamports: z.string(), solBenchmark: marketPrice, usd: decimal }),
+  z.object({ status: z.literal("counted_on_another_swap"), lamports: z.string() }),
+  z.object({ status: z.literal("unavailable"), reason: z.literal("unknown_lamports") }),
+]);
+
+const thinLiquidity = z.object({
+  flagged: z.boolean().nullable(),
+  tradeShare: decimal.nullable(),
+  poolLiquidityUsd: decimal.nullable(),
+  threshold: decimal,
+});
+
+const row = z.discriminatedUnion("status", [
+  z.object({
+    status: z.literal("priced"),
+    swap,
+    fillPrice: decimal,
+    soldBenchmark: marketPrice,
+    boughtBenchmark: marketPrice,
+    valueIn: decimal,
+    valueOut: decimal,
+    priceCost: decimal,
+    networkFee,
+    totalCost: decimal,
+    costBps: decimal,
+    thinLiquidity,
+  }),
+  z.object({
+    status: z.literal("no_market_price"),
+    swap,
+    missing: z.array(z.enum(["sold_token", "bought_token", "sol"])).readonly(),
+  }),
+  z.object({ status: z.literal("invalid_amount"), swap }),
+]);
+
+const costTotals = z.object({
+  swaps: z.number().int(),
+  valueIn: decimal,
+  priceCost: decimal,
+  networkFee: decimal,
+  totalCost: decimal,
+  costBps: decimal,
+});
+const keyedTotals = costTotals.extend({ key: z.string() });
+
+const totals = z.object({
+  overall: costTotals,
+  byToken: z.array(keyedTotals),
+  byVenue: z.array(keyedTotals),
+  byDay: z.array(keyedTotals),
+  swapsWithoutMarketPrice: z.number().int(),
+  swapsWithInvalidAmount: z.number().int(),
+  swapsWithoutNetworkFee: z.number().int(),
+  excludedAnomalous: z.number().int(),
+});
+
+const source = z.object({ provider: z.enum(["coingecko", "solana"]), endpoint: z.string(), note: z.string() });
+
+export const walletReportSchema = z.object({
+  wallet: z.string(),
+  mode: z.enum(["live", "demo"]),
+  /** UTC minutes, `YYYY-MM-DDTHH:MM`, as sent to Coingecko. */
+  window: z.object({ from: z.string(), to: z.string() }),
+  /** ISO time the market prices and the pool liquidity were read. In demo mode: when the fixtures were recorded. */
+  dataAsOf: z.string(),
+  counts: z.object({
+    tradesRead: z.number().int(),
+    /** Trades that are not anomalous: the rows of the report. Anomalous ones are counted in `totals`. */
+    swaps: z.number().int(),
+    /** The wallet has more trades in the window than one report reads. */
+    truncated: z.boolean(),
+  }),
+  rows: z.array(row),
+  totals,
+  /** Where each kind of price comes from, so a row can be redone. */
+  sources: z.object({
+    marketPrice: source,
+    solPrice: source,
+    networkFee: source,
+    poolLiquidity: source,
+    executedPrice: source,
+  }),
+});
+
+export type WalletReport = z.infer<typeof walletReportSchema>;
+export type ReportRow = WalletReport["rows"][number];
+
+export const reportErrorSchema = z.object({
+  error: z.enum(["invalid_wallet", "no_demo_data", "rate_limited", "upstream_failed", "report_failed"]),
+  message: z.string(),
+});
+
+export type ReportError = z.infer<typeof reportErrorSchema>;

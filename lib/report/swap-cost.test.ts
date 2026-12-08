@@ -110,6 +110,13 @@ describe("computeSwapCost", () => {
     expect(result).toMatchObject({ status: "no_market_price", missing: ["sold_token", "bought_token", "sol"] });
   });
 
+  it("adds no fee for a later swap of the same transaction, shows its lamports and needs no SOL price", () => {
+    const later = swap({ networkFeeCountedOnAnotherSwap: true });
+    const row = priced(computeSwapCost(later, marketData({ solCandles: [] }), PARAMS));
+    expect(row.networkFee).toEqual({ status: "counted_on_another_swap", lamports: "5000" });
+    expect(row.totalCost).toBe(row.priceCost);
+  });
+
   it("does not need a SOL price when the lamports are unknown", () => {
     const row = priced(computeSwapCost(swap({ networkFeeLamports: null }), marketData({ solCandles: [] }), PARAMS));
     expect(row.networkFee).toEqual({ status: "unavailable", reason: "unknown_lamports" });
