@@ -19,7 +19,7 @@ Versions checked on 8 December 2026. We use the newest release that is older tha
 | Wallet Standard    | `@wallet-standard/app` 1.1.1, `@solana/wallet-standard-features` 1.5.0 | Wallet connect and sign without a wallet-adapter framework. Same as Angler Terminal.                              |
 | lucide-react       | latest at the time it is added                                         | Icons, same as Angler Terminal.                                                                                   |
 | ESLint, Prettier   | 10.16.0, 3.10.2                                                        | Lint and format.                                                                                                  |
-| Vitest             | 5.1.2                                                                  | Unit tests for the math, the matching and the schemas.                                                            |
+| Vitest             | 5.1.2                                                                  | Unit tests (`pnpm test`) and integration tests (`pnpm test:integration`, CI job `integration`).                   |
 | gitleaks           | 8.30.1                                                                 | Secret scan in CI and in the pre-commit hook.                                                                     |
 
 ## Directory layout
@@ -215,3 +215,11 @@ The swap card shows, for the token being bought, how old its newest news is and 
 ## Rules that apply to every module
 
 See `AGENTS.md`. In short: one module, one job; components do not fetch; `lib/config.ts` is the only reader of `process.env`; the only URLs outside it are fixed public links that never change per deployment (the Coingecko attribution link and explorer links), kept in `lib/links.ts`; every external response is parsed with zod; money math in decimals.
+
+## Integration tests
+
+`tests/integration/` runs the real route handlers of `app/api/` with a `Request`, against the committed fixtures and an in-memory fake at the `fetch` boundary (Coingecko, Angler, Solana RPC, Jupiter). No call reaches a network: a call to a host the test did not fake fails the test. `pnpm test:integration` runs them, in their own CI job.
+
+- Each route: demo mode from the fixtures with no key, bad input, and an upstream that answers 500, rate limits, times out or sends a body the schema rejects. The test states what the browser gets for each: a fixed text and a status, never the upstream's text, path or key.
+- `fixtures-contract`: every file under `fixtures/` parses with the schema of its endpoint, and a Coingecko or Angler fixture is stored under the name demo mode looks it up by. `COINGECKO_SCHEMAS` in that file is the one table from endpoint path to schema; a fixture with no schema fails.
+- A new route under `app/api/` fails `health-and-routes` until it has a loader in `support/routes.ts`.

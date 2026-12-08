@@ -1,0 +1,117 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { walletReportSchema } from "@/lib/report/ingest/report-schema";
+import { NOW, route, WALLET } from "@/lib/report/ingest/report-stub";
+import { reportEnv } from "@/lib/test/report-env";
+import { sampleAddress } from "@/lib/test/solana-samples";
+import { FAKE_COINGECKO_KEY, useDemoEnv } from "./support/env";
+import {
+  type UpstreamHandler,
+  type UpstreamCall,
+  FAILURES,
+  failureNames,
+  installUpstreams,
+  jsonResponse,
+} from "./support/fake-upstream";
+import { answerOf, getRequest, loadRoute } from "./support/routes";
+
+const hosts = {
+  coingecko: new URL(reportEnv.COINGECKO_PRO_BASE_URL).hostname,
+  angler: new URL(reportEnv.ANGLER_API_BASE_URL).hostname,
+  rpc: new URL(reportEnv.SOLANA_RPC_URL).hostname,
+};
+const RPC_SECRET = "SECRET";
+
+async function report(wallet: string) {
+  const { GET } = await loadRoute("report/[wallet]");
+  return answerOf(await GET(getRequest(`/api/report/${wallet}`), { params: Promise.resolve({ wallet }) }));
+}
+
+/** The recorded market of the report tests: a wallet with 5 trades on 3 pools, priced against minute candles. */
+const market: UpstreamHandler = ({ url, body }: UpstreamCall) => jsonResponse(route(url, { body }));
+
+const failingWalletTrades =
+  (failure: UpstreamHandler): UpstreamHandler =>
+  (call) =>
+    call.url.pathname.endsWith("/trades") ? failure(call) : market(call);
+
+function useReportEnv(): void {
+  for (const [key, value] of Object.entries({ ...reportEnv, COINGECKO_API_KEY: FAKE_COINGECKO_KEY })) {
+    vi.stubEnv(key, value);
+  }
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(NOW);
+}
+
+beforeEach(() => {
+  vi.spyOn(console, "error").mockImplementation(() => undefined);
+});
+
+describe("GET /api/report/[wallet]", () => {
+  it.each(["not-a-wallet", "0", "1".repeat(60), "../../etc"])(
+    "refuses the wallet %j before it calls anything",
+    async (wallet) => {
+      useReportEnv();
+      const { calls } = installUpstreams({});
+      const answer = await report(wallet);
+      expect(answer).toMatchObject({ status: 400, body: { error: "invalid_wallet" } });
+      expect(calls).toEqual([]);
+    },
+  );
+
+  it("says demo mode has no recorded swaps for a wallet, and calls no network", async () => {
+    useDemoEnv();
+    const { calls } = installUpstreams({});
+    expect(await report(sampleAddress(700))).toMatchObject({ status: 404, body: { error: "no_demo_data" } });
+    expect(calls).toEqual([]);
+  });
+
+  describe("live", () => {
+    beforeEach(useReportEnv);
+
+    it("prices each swap against its minute candle and adds the costs up", async () => {
+      installUpstreams({ [hosts.coingecko]: market, [hosts.angler]: market, [hosts.rpc]: market });
+      const answer = await report(WALLET);
+      expect(answer.status).toBe(200);
+      const parsed = walletReportSchema.parse(answer.body);
+      expect(parsed).toMatchObject({
+        wallet: WALLET,
+        mode: "live",
+        counts: { tradesRead: 5, swaps: 4, truncated: false },
+        totals: { excludedAnomalous: 1, swapsWithoutMarketPrice: 1, overall: { swaps: 3, totalCost: "9.00225" } },
+      });
+      expect(parsed.rows.map((row) => row.status)).toEqual(["priced", "priced", "priced", "no_market_price"]);
+    });
+
+    it.each(failureNames())(
+      "answers a fixed text when Coingecko %s, without the wallet or any key",
+      async (failure) => {
+        installUpstreams({
+          [hosts.coingecko]: failingWalletTrades(FAILURES[failure]),
+          [hosts.angler]: market,
+          [hosts.rpc]: market,
+        });
+        const answer = await report(WALLET);
+        const rateLimited = failure === "rate limits";
+        expect({ status: answer.status, error: (answer.body as { error: string }).error }).toEqual({
+          status: rateLimited ? 429 : 502,
+          error: rateLimited ? "rate_limited" : "upstream_failed",
+        });
+        expect(answer.text).not.toContain(WALLET);
+        expect(answer.text).not.toContain(FAKE_COINGECKO_KEY);
+        expect(answer.text).not.toContain(RPC_SECRET);
+      },
+    );
+
+    it("keeps the report, with the fee shown as unavailable, when the RPC fails, and never shows its key", async () => {
+      installUpstreams({
+        [hosts.coingecko]: market,
+        [hosts.angler]: market,
+        [hosts.rpc]: () => jsonResponse({ error: `bad key ${RPC_SECRET}` }, 500),
+      });
+      const answer = await report(WALLET);
+      expect(answer.status).toBe(200);
+      expect(walletReportSchema.parse(answer.body).totals.swapsWithoutNetworkFee).toBe(3);
+      expect(answer.text).not.toContain(RPC_SECRET);
+    });
+  });
+});
