@@ -1,0 +1,43 @@
+import { describe, expect, it } from "vitest";
+import { computeSwapCost } from "../swap-cost";
+import { marketData, PARAMS, swap } from "../test-helpers";
+import { computeTotals } from "../totals";
+import { assignFeeCarriers } from "./fee-carrier";
+
+const QUOTES = { quoteAssets: new Set<string>(), excludedAnomalous: 0 };
+
+function price(swaps: ReturnType<typeof swap>[], market: ReturnType<typeof marketData>[]) {
+  const first = swaps.map((s, i) => computeSwapCost(s, market[i] ?? marketData(), PARAMS));
+  return assignFeeCarriers(first, market, PARAMS);
+}
+
+describe("assignFeeCarriers", () => {
+  it("moves the fee to the first priced swap when the first swap of the transaction has no market price", () => {
+    const rows = price(
+      [swap({ txSignature: "tx" }), swap({ txSignature: "tx" })],
+      [marketData({ soldCandles: [] }), marketData()],
+    );
+    expect(rows[0]?.status).toBe("no_market_price");
+    const carrier = rows[1];
+    expect(carrier?.status === "priced" && carrier.networkFee).toMatchObject({ status: "priced", lamports: "5000" });
+    expect(computeTotals(rows, QUOTES).overall.networkFee).toBe("0.00075");
+  });
+
+  it("keeps the fee on the first priced swap and marks the later ones", () => {
+    const rows = price([swap({ txSignature: "tx" }), swap({ txSignature: "tx" })], [marketData(), marketData()]);
+    const [a, b] = rows;
+    expect(a?.status === "priced" && a.networkFee.status).toBe("priced");
+    expect(b?.status === "priced" && b.networkFee).toEqual({ status: "counted_on_another_swap", lamports: "5000" });
+    expect(computeTotals(rows, QUOTES).overall.networkFee).toBe("0.00075");
+  });
+
+  it("drops no fee for single swaps and leaves a transaction without a priced swap as it is", () => {
+    const single = price([swap({ txSignature: "one" })], [marketData()]);
+    expect(computeTotals(single, QUOTES).overall.networkFee).toBe("0.00075");
+    const none = price(
+      [swap({ txSignature: "tx" }), swap({ txSignature: "tx" })],
+      [marketData({ soldCandles: [] }), marketData({ soldCandles: [] })],
+    );
+    expect(none.map((row) => row.status)).toEqual(["no_market_price", "no_market_price"]);
+  });
+});

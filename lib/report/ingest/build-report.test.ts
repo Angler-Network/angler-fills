@@ -121,6 +121,10 @@ describe("buildWalletReport", () => {
     };
     expect(feeOf(1)).toMatchObject({ status: "priced", lamports: "10000" });
     expect(feeOf(2)).toEqual({ status: "counted_on_another_swap", lamports: "10000" });
+    const coingeckoUrls = fetchMock.mock.calls
+      .map(([url]) => String(url))
+      .filter((url) => !url.startsWith(new URL(reportEnv.SOLANA_RPC_URL).origin));
+    expect(new Set(coingeckoUrls).size).toBe(coingeckoUrls.length);
     const poolReads = fetchMock.mock.calls.filter(([url]) =>
       new URL(String(url)).pathname.endsWith(POOLS.orca.address),
     );

@@ -1,4 +1,7 @@
-/** Like Promise.all over `map`, with at most `limit` calls running at once. Results keep the input order. */
+/**
+ * Like Promise.all over `map`, with at most `limit` calls running at once. Results keep the input order.
+ * After the first failure no new item starts, so a rate limit does not turn into hundreds more requests.
+ */
 export async function mapLimit<T, R>(
   items: readonly T[],
   limit: number,
@@ -6,10 +9,16 @@ export async function mapLimit<T, R>(
 ): Promise<R[]> {
   const results = new Array<R>(items.length);
   let next = 0;
+  let failed = false;
   async function worker(): Promise<void> {
-    while (next < items.length) {
+    while (!failed && next < items.length) {
       const index = next++;
-      results[index] = await run(items[index] as T, index);
+      try {
+        results[index] = await run(items[index] as T, index);
+      } catch (error) {
+        failed = true;
+        throw error;
+      }
     }
   }
   await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker));

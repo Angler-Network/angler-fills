@@ -2,16 +2,13 @@ import "server-only";
 import type { z } from "zod";
 import type { Ohlcv } from "@/lib/coingecko/ohlcv";
 import { ohlcvSchema } from "@/lib/coingecko/ohlcv";
-import { coingeckoGet } from "@/lib/coingecko/client";
 import { CoingeckoError } from "@/lib/coingecko/errors";
 import { type Pool, poolSchema } from "@/lib/coingecko/pool";
 import { swapMarketRequests } from "@/lib/coingecko/report-requests";
 import type { CoingeckoRequest } from "@/lib/coingecko/request";
 import type { AppConfig } from "@/lib/config";
 import type { MinuteCandle, Swap, SwapMarketData } from "../types";
-
-/** Pools are shared by many swaps, so each one is read once per report. */
-export type PoolCache = Map<string, Promise<Pool | null>>;
+import { cachedGet, type ReadCache } from "./request-cache";
 
 const HTTP_NOT_FOUND = 404;
 
@@ -43,36 +40,29 @@ function seriesOf(pool: Pool | null, token: string, base: MinuteCandle[], quote:
 }
 
 /**
- * Everything the cost of one swap needs from Coingecko. The SOL candles are read only for the swap that adds the fee
- * to its cost: the math prices no fee without lamports, and a later swap of the same transaction adds none.
+ * Everything the cost of one swap needs from Coingecko. The SOL candles are read for every swap that has a fee,
+ * because any swap of a transaction can end up carrying it (see `assignFeeCarriers`).
  */
-export async function readSwapMarketData(swap: Swap, config: AppConfig, pools: PoolCache): Promise<SwapMarketData> {
+export async function readSwapMarketData(swap: Swap, config: AppConfig, cache: ReadCache): Promise<SwapMarketData> {
   const requests = swapMarketRequests(config.coingecko.network, swap, {
     gapMinutes: config.marketPriceMaxGapMinutes,
     solMint: config.solMint,
   });
-  const get = <T>(request: CoingeckoRequest, schema: z.ZodType<T>) => getOrNull(coingeckoGet(request, schema, config));
+  const get = <T>(request: CoingeckoRequest, schema: z.ZodType<T>) =>
+    getOrNull(cachedGet(cache, request, schema, config));
 
-  let pool = pools.get(swap.poolAddress);
-  if (pool === undefined) {
-    pool = get(requests.pool, poolSchema);
-    pools.set(swap.poolAddress, pool);
-  }
-  const resolved = await pool;
-
+  const pool = await get(requests.pool, poolSchema);
   const [base, quote, sol] = await Promise.all([
-    resolved === null ? null : get(requests.baseCandles, ohlcvSchema),
-    resolved === null ? null : get(requests.quoteCandles, ohlcvSchema),
-    swap.networkFeeLamports === null || swap.networkFeeCountedOnAnotherSwap
-      ? null
-      : get(requests.solCandles, ohlcvSchema),
+    pool === null ? null : get(requests.baseCandles, ohlcvSchema),
+    pool === null ? null : get(requests.quoteCandles, ohlcvSchema),
+    swap.networkFeeLamports === null ? null : get(requests.solCandles, ohlcvSchema),
   ]);
   const baseCandles = toMinuteCandles(base);
   const quoteCandles = toMinuteCandles(quote);
   return {
-    soldCandles: seriesOf(resolved, swap.sold.address, baseCandles, quoteCandles),
-    boughtCandles: seriesOf(resolved, swap.bought.address, baseCandles, quoteCandles),
+    soldCandles: seriesOf(pool, swap.sold.address, baseCandles, quoteCandles),
+    boughtCandles: seriesOf(pool, swap.bought.address, baseCandles, quoteCandles),
     solCandles: toMinuteCandles(sol),
-    poolLiquidityUsd: resolved?.reserveInUsd ?? null,
+    poolLiquidityUsd: pool?.reserveInUsd ?? null,
   };
 }

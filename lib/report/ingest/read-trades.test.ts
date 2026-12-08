@@ -41,11 +41,22 @@ describe("readWalletTrades", () => {
     expect(read.truncated).toBe(false);
   });
 
-  it("stops when the API repeats a cursor", async () => {
-    const fetchPage = vi.fn(async () => ({ trades: [trade("a")], nextCursor: "same" }));
+  it("never fetches a cursor twice, keeps the trades once and says the read is incomplete", async () => {
+    const fetchPage = vi.fn(async (_cursor?: string) => ({ trades: [trade("a")], nextCursor: "same" }));
     const read = await readWalletTrades(fetchPage, 100);
-    expect(fetchPage).toHaveBeenCalledTimes(2);
-    expect(read.tradesRead).toBe(2);
+    expect(fetchPage.mock.calls.map(([cursor]) => cursor)).toEqual([undefined, "same"]);
+    expect(read.trades.map((t) => t.id)).toEqual(["a"]);
+    expect(read).toMatchObject({ tradesRead: 1, truncated: true });
+  });
+
+  it("counts a trade that appears on two pages once", async () => {
+    const fetchPage = pages(
+      { trades: [trade("a"), trade("b", true)], nextCursor: "1" },
+      { trades: [trade("b", true), trade("c")], nextCursor: null },
+    );
+    const read = await readWalletTrades(fetchPage, 100);
+    expect(read.trades.map((t) => t.id)).toEqual(["a", "c"]);
+    expect(read).toMatchObject({ tradesRead: 3, excludedAnomalous: 1, truncated: false });
   });
 
   it("returns an empty read for a wallet without trades", async () => {

@@ -1,0 +1,25 @@
+import { computeSwapCost, type SwapCost, type SwapCostParams } from "../swap-cost";
+import type { SwapMarketData } from "../types";
+
+/**
+ * A route through several pools is several swaps of one transaction, and the transaction pays its fee once.
+ * Every swap is first priced as if it carried the fee. Then the first swap of each transaction that got a price
+ * keeps the fee, and the others are priced again without it, so the totals count the fee once. The carrier is
+ * chosen after pricing: a first swap with no market price or an invalid amount must not take the fee out of the totals.
+ */
+export function assignFeeCarriers(
+  rows: readonly SwapCost[],
+  market: readonly SwapMarketData[],
+  params: SwapCostParams,
+): SwapCost[] {
+  const carrierOf = new Map<string, number>();
+  rows.forEach((row, index) => {
+    if (row.status === "priced" && !carrierOf.has(row.swap.txSignature)) carrierOf.set(row.swap.txSignature, index);
+  });
+  return rows.map((row, index) => {
+    const carrier = carrierOf.get(row.swap.txSignature);
+    const marketData = market[index];
+    if (carrier === undefined || carrier === index || marketData === undefined) return row;
+    return computeSwapCost({ ...row.swap, networkFeeCountedOnAnotherSwap: true }, marketData, params);
+  });
+}
