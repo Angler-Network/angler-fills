@@ -94,13 +94,7 @@ describe("GET /api/headline/arm", () => {
       const { calls } = installUpstreams({ [HOSTS.coingecko]: coingecko() });
       const answer = await arm(QUERY);
       expect(armAnswerSchema.parse(answer.body)).toEqual({
-        provenance: {
-          source: "Angler news /v1/news",
-          endpoint: "/v1/news",
-          readAt: NOW.toISOString(),
-          mode: "live",
-          cacheSeconds: null,
-        },
+        provenance: null,
         cursor: NOW.toISOString(),
         truncated: false,
         items: [],

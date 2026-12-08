@@ -197,22 +197,27 @@ describe("GET /api/headline/backtest", () => {
       });
     });
 
-    it("says the Coingecko figures were read when Coingecko sent the oldest answer, not when the cache served them", async () => {
+    it("says the figures were read when Coingecko sent them, the pool liquidity at its own answer's time and the rest at the oldest", async () => {
       // An HTTP Date has whole seconds.
-      const sentAt = new Date(Math.floor(((await recordedAt()).getTime() - 50_000) / 1000) * 1000);
+      const secondsBefore = async (seconds: number) =>
+        new Date(Math.floor(((await recordedAt()).getTime() - seconds * 1000) / 1000) * 1000);
+      const sentAt = await secondsBefore(50);
+      const poolsSentAt = await secondsBefore(10);
       const fromFixtures = coingecko();
       installUpstreams({
         [HOSTS.coingecko]: async (call) => {
           const answer = await fromFixtures(call);
+          const sent = call.url.pathname.endsWith(`/tokens/${JUP}/pools`) ? poolsSentAt : sentAt;
           return new Response(answer.body, {
             status: answer.status,
-            headers: { "content-type": "application/json", date: sentAt.toUTCString() },
+            headers: { "content-type": "application/json", date: sent.toUTCString() },
           });
         },
         [HOSTS.angler]: angler([newsItem(pickNewsTimes())]),
       });
       const response = backtestResponseSchema.parse((await backtest()).body);
       expect(response.provenance).toMatchObject({ mode: "live", readAt: sentAt.toISOString(), cacheSeconds: 60 });
+      expect(response.poolProvenance).toMatchObject({ mode: "live", readAt: poolsSentAt.toISOString() });
       // Angler is not cached: its news was read now.
       expect(response.newsProvenance).toMatchObject({ mode: "live", readAt: (await recordedAt()).toISOString() });
     });

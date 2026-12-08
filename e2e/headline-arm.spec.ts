@@ -34,7 +34,7 @@ for (const { name, impact, verdict, ...rest } of replays) {
     await expect(trigger.getByText("Estimated cost against the limit")).toBeVisible();
     await expect(trigger.getByText(/^Guard (allows|blocks)$/)).toBeVisible();
     await expect(
-      trigger.getByText(/^Guard inputs: CoinGecko CG token pools \+ token prices · recorded /),
+      trigger.getByText(/^Guard inputs: CoinGecko CG token pools( \+ token prices)? · recorded /),
     ).toBeVisible();
     await expect(
       trigger.getByText(/^Quote: Jupiter swap API \/quote · read \d\d:\d\d:\d\d UTC \(\d+ s ago\)$/),

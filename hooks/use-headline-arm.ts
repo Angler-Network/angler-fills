@@ -6,7 +6,8 @@ import { type Evaluation, evaluateTrigger } from "@/lib/headline/arm/evaluate-tr
 import { matchNews } from "@/lib/headline/arm/matcher";
 import { readArmAnswer } from "@/lib/headline/arm/read-arm-answer";
 import type { Rule } from "@/lib/headline/types";
-import { useNewsPoll, type NewsPollState } from "./use-news-poll";
+import type { NewsPollState } from "@/lib/headline/arm/poll-state";
+import { useNewsPoll } from "./use-news-poll";
 import { useSolanaWallet } from "./use-solana-wallet";
 import { type SubmitState, useSwapSubmit } from "./use-swap-submit";
 import { MS_PER_SECOND } from "@/lib/time";

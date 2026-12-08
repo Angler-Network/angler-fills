@@ -142,7 +142,7 @@ function realisedInputs(trade: PricedTrade, sources: RowSources): string {
   const sol =
     networkFee.solPriceUsd === null
       ? "no SOL price, fee left out"
-      : `SOL ${formatUsdPrice(networkFee.solPriceUsd)}, close of the ${sources.solCandleText ?? "?"} candle`;
+      : `SOL ${formatUsdPrice(networkFee.solPriceUsd)}, close so far of the candle opening ${sources.solCandleText ?? "?"} (that minute may still be forming)`;
   return `Exit ${usd(trade.realisedCost.exit.sizeUsd)}, impact ${formatPercent(trade.realisedCost.exit.impactFraction)} · fee ${networkFee.lamports} lamports x 2 at ${sol}`;
 }
 

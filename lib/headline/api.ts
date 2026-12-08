@@ -46,6 +46,8 @@ export type Article = z.infer<typeof article>;
 export const backtestResponseSchema = z.object({
   /** Coingecko: the pool, its liquidity and the minute candles, with their read time. In demo mode: when the fixtures were recorded. */
   provenance: provenanceSchema,
+  /** Coingecko: the token's pools answer alone, which holds the pool liquidity ("today's value"). Its time is the pool figure's. */
+  poolProvenance: provenanceSchema,
   /** Angler: the news the rule ran on. */
   newsProvenance: provenanceSchema,
   token: z.object({

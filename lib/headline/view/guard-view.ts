@@ -48,7 +48,8 @@ export function guardRows(guard: GuardResult): GuardRow[] {
       { label: "Entry impact (estimate, constant product)", value: formatUsd(estimate.entry.impactUsd, USD_PLACES) },
       { label: "Exit impact (estimate, constant product)", value: formatUsd(estimate.exit.impactUsd, USD_PLACES) },
       {
-        label: "Network fee, two swaps (SOL price: CG token prices)",
+        label:
+          fee.usdPerLeg === null ? "Network fee, two swaps" : "Network fee, two swaps (SOL price: CG token prices)",
         value:
           fee.usdPerLeg === null
             ? "not counted: no SOL price"

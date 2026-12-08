@@ -47,8 +47,8 @@ async function resolveToken(tokenAddress: string, config: AppConfig): Promise<To
 export async function pollNews(query: ArmQuery, config: AppConfig = getConfig(), now = new Date()): Promise<ArmAnswer> {
   const { token, coin } = await resolveToken(query.token, config);
   const asOf = now.toISOString();
+  if (query.since === undefined) return { provenance: null, cursor: asOf, truncated: false, items: [] };
   const provenance = anglerProvenance(config, now);
-  if (query.since === undefined) return { provenance, cursor: asOf, truncated: false, items: [] };
   const lookbackMs = config.headline.pollLookbackMinutes * MS_PER_MINUTE;
   const oldest = now.getTime() - lookbackMs;
   const sinceMs = Math.max(Date.parse(query.since), oldest);

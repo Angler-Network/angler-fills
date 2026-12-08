@@ -1,7 +1,7 @@
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { SourceLine } from "@/components/ui/source-line";
-import type { NewsPollState } from "@/hooks/use-news-poll";
+import type { NewsPollState } from "@/lib/headline/arm/poll-state";
 import { PROVIDERS } from "@/lib/links";
 import { formatUtcIso, formatUtcSecond } from "@/lib/report/view/format-time";
 import { MS_PER_SECOND } from "@/lib/time";

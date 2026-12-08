@@ -44,8 +44,11 @@ const armNewsSchema = newsArticleSchema.extend({ importanceScore: z.number(), la
 export type ArmNews = z.infer<typeof armNewsSchema>;
 
 export const armAnswerSchema = z.object({
-  /** Angler news: when the server read it. In a replay: when the fixtures were recorded. */
-  provenance: provenanceSchema,
+  /**
+   * Angler news: when the server read it. In a replay: when the fixtures were recorded. Null for the first poll, which
+   * reads no news and only sets the cursor.
+   */
+  provenance: provenanceSchema.nullable(),
   /** Send it back as `since`. The newest ingest time of the token's news, or the time of the first poll. */
   cursor: z.string(),
   /** The pages ran out before the window did: the news may be incomplete. */

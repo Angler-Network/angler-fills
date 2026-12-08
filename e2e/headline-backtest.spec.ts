@@ -136,7 +136,7 @@ test("the headline screen says it shows a recording, and the result says where i
   for (const header of [
     "Gross (USD, % of size)",
     "Estimated cost, the gate (bps)",
-    "Realised cost (USD, bps)",
+    /^Cost, entry at the rule size and exit at the exit size \(estimate\) \(USD, bps\)$/,
     "Net (USD)",
   ]) {
     await expect(trades.getByRole("columnheader", { name: header })).toBeVisible();
@@ -151,5 +151,7 @@ test("the headline screen says it shows a recording, and the result says where i
   // A priced row names the inputs of its cost and where they were read, next to the figures.
   const priced = trades.locator("tbody tr").filter({ hasText: "lamports" }).first();
   await expect(priced).toContainText(`today (${recorded})`);
-  await expect(priced).toContainText(/close of the \d{4}-\d\d-\d\d \d\d:\d\d:\d\d UTC candle/);
+  await expect(priced).toContainText(
+    /close so far of the candle opening \d{4}-\d\d-\d\d \d\d:\d\d:\d\d UTC \(that minute may still be forming\)/,
+  );
 });

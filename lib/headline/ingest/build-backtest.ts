@@ -2,7 +2,7 @@ import "server-only";
 import { anglerProvenance } from "@/lib/angler/provenance";
 import { coingeckoGet } from "@/lib/coingecko/client";
 import { coingeckoProvenance } from "@/lib/coingecko/provenance";
-import { collectReadTime } from "@/lib/coingecko/read-time";
+import { tokenPoolsRequest } from "@/lib/coingecko/token-pools";
 import { readRecordedManifest } from "@/lib/coingecko/manifest";
 import { type AppConfig, getConfig } from "@/lib/config";
 import type { BacktestResponse } from "@/lib/headline/api";
@@ -14,7 +14,13 @@ import { toNewsInput } from "./news-input";
 import { articlesById, splitByCandleSpan } from "./news-span";
 import { readHeadlineMarket } from "./read-market";
 import { readHeadlineNews } from "./read-news";
+import { timedGet } from "./timed-get";
 import { headlineWindow } from "./window";
+
+const POOL_SOURCE = {
+  source: "CG token pools",
+  endpoint: "/onchain/networks/{network}/tokens/{token}/pools",
+};
 
 const BACKTEST_SOURCE = {
   source: "CG token pools + pool OHLCV",
@@ -38,9 +44,12 @@ export async function buildBacktest(
 ): Promise<BacktestResponse> {
   const asOf = await readTime(config, now);
   const window = headlineWindow(asOf);
-  const { value: market, upstreamReadAt } = await collectReadTime(() =>
-    readHeadlineMarket(rule.token, window, config, (request, schema) => coingeckoGet(request, schema, config)),
+  const read = timedGet(
+    (request, schema) => coingeckoGet(request, schema, config),
+    tokenPoolsRequest(config.coingecko.network, { tokenAddress: rule.token }).path,
   );
+  const market = await readHeadlineMarket(rule.token, window, config, read.get);
+  const readTimes = read.times();
   if (market === null) throw new HeadlineDataError("no_pool", "Coingecko lists no pool for this token.");
   const { pool, poolNotice, token, coin, candles, sol } = market;
   if (pool.reserveInUsd === null) {
@@ -71,7 +80,8 @@ export async function buildBacktest(
     articles[trade.newsId] = { title, url: url ?? null, publishedAt, ingestedAt, importanceScore };
   }
   return {
-    provenance: await coingeckoProvenance(config, BACKTEST_SOURCE, asOf, upstreamReadAt),
+    provenance: await coingeckoProvenance(config, BACKTEST_SOURCE, asOf, readTimes.oldest),
+    poolProvenance: await coingeckoProvenance(config, POOL_SOURCE, asOf, readTimes.pools),
     newsProvenance: anglerProvenance(config, asOf),
     token: { address: token.address, symbol: token.symbol, coinName: coin?.name ?? null },
     pool: { address: pool.address, name: pool.name, dex: pool.dex?.name ?? null, notice: poolNotice ?? null },

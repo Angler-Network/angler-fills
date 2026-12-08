@@ -46,7 +46,7 @@ describe("pollNews", () => {
   it("sets the cursor on the first poll and reads no news, so arming never fires on an old item", async () => {
     const answer = await pollNews(query, config, now);
     expect(answer).toMatchObject({
-      provenance: { readAt: now.toISOString() },
+      provenance: null,
       cursor: now.toISOString(),
       truncated: false,
       items: [],
