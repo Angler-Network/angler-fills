@@ -8,7 +8,7 @@ import { ModeBadge } from "@/components/ui/mode-badge";
 import { ArmPanel } from "./arm-panel";
 import { BacktestPanel } from "./backtest-panel";
 import { RuleForm } from "./rule-form";
-import type { TokenOption } from "./token-picker";
+import type { RecordedToken } from "@/lib/coingecko/manifest";
 import { PageIntro } from "@/components/ui/page-intro";
 import { TriggerResult } from "./trigger-result";
 import { MS_PER_SECOND } from "@/lib/time";
@@ -16,7 +16,7 @@ import { MS_PER_SECOND } from "@/lib/time";
 type HeadlineScreenProps = {
   /** The form's start values, from configuration. The page runs them once. */
   initial: RuleFormValues;
-  tokens: readonly TokenOption[];
+  tokens: readonly RecordedToken[];
   demoMode: boolean;
   quoteAssets: readonly string[];
   /** Seconds between the polls of an armed rule, from configuration. */

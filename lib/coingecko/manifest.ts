@@ -83,3 +83,29 @@ export async function resolveDemoWallet(config: AppConfig, fixturesDir = FIXTURE
   if (config.demoWalletAddress !== undefined) return config.demoWalletAddress;
   return (await readManifest(fixturesDir)).wallet?.address ?? null;
 }
+
+/** A token the recorder picked: the demo has data for these. */
+export type RecordedToken = { address: string; symbol: string };
+
+/** The tokens the recorder picked, which are the ones the demo has data for. None when there is no recording. */
+export async function readRecordedTokens(fixturesDir = FIXTURES_DIR): Promise<RecordedToken[]> {
+  try {
+    return (await readManifest(fixturesDir)).tokens.map(({ address, symbol }) => ({ address, symbol }));
+  } catch {
+    return [];
+  }
+}
+
+function isMissingFile(error: unknown): boolean {
+  return typeof error === "object" && error !== null && "code" in error && error.code === "ENOENT";
+}
+
+/** Null when there is no manifest or it holds no wallet. A manifest that cannot be read or parsed is a real fault and is not hidden. */
+export async function readDemoWallet(config: AppConfig, fixturesDir = FIXTURES_DIR): Promise<string | null> {
+  try {
+    return await resolveDemoWallet(config, fixturesDir);
+  } catch (error) {
+    if (isMissingFile(error)) return null;
+    throw error;
+  }
+}

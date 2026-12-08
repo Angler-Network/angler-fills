@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { BPS, Dec } from "./support/decimal";
 import { fakeQuotes, quoteAtCost } from "./support/jupiter";
+import { installMockWallet, MOCK_WALLET_NAME, SIGN_TRANSACTION } from "./support/mock-wallet";
 import { firstPoolReserveUsd, JUP_MINT, recordedAtText, recordedPrices, SOL_MINT } from "./support/recorded";
 import { savePageScreenshot } from "./support/screenshot";
 
@@ -102,4 +103,23 @@ test("without a wallet the own-cost section says why it has no figure", async ({
   await page.getByLabel("You pay").fill(AMOUNT_SOL);
 
   await expect(page.getByText("Connect a wallet to see what its past swaps of JUP cost.")).toBeVisible();
+});
+
+test("a wallet with no report in demo mode is told so in words, and no report is requested", async ({ page }) => {
+  const reportRequests: string[] = [];
+  page.on("request", (request) => {
+    if (request.url().includes("/api/report/")) reportRequests.push(request.url());
+  });
+  await installMockWallet(page, { features: [SIGN_TRANSACTION], cancelFirst: 0 });
+  await fakeQuotes(page, COST_BPS);
+  await page.goto("/");
+  await page.getByRole("button", { name: "Connect wallet" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: MOCK_WALLET_NAME }).click();
+  await page.getByLabel("You pay").fill(AMOUNT_SOL);
+
+  await expect(page.getByText(/^Demo mode has no report for this wallet\./)).toBeVisible();
+  await expect(page.getByRole("link", { name: "the demo wallet report" })).toHaveAttribute("href", "/report");
+  await expect(page.getByText("no_demo_data")).toHaveCount(0);
+  expect(reportRequests).toEqual([]);
+  await savePageScreenshot(page, "swap-card-demo-no-report");
 });

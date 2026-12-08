@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import type { z } from "zod";
-import { getApiJson } from "@/lib/api/read-json";
+import { type ErrorReader, getApiJson } from "@/lib/api/read-json";
 
 export type QueryState<T> =
   { status: "idle" } | { status: "loading" } | { status: "ready"; data: T } | { status: "error"; message: string };
@@ -16,14 +16,23 @@ const RESPONSE_UNREADABLE = "Market data came back in a format this app does not
  * GETs one of our own /api routes and validates the answer. `null` means there is nothing to ask yet. A new `attempt`
  * asks again for the same url.
  */
-export function useApiQuery<T>(url: string | null, schema: z.ZodType<T>, attempt = 0): QueryState<T> {
+export function useApiQuery<T>(
+  url: string | null,
+  schema: z.ZodType<T>,
+  attempt = 0,
+  readError?: ErrorReader,
+): QueryState<T> {
   const [settled, setSettled] = useState<Settled<T> | null>(null);
   const key = `${attempt} ${url}`;
 
   useEffect(() => {
     if (url === null) return;
     const controller = new AbortController();
-    getApiJson(url, schema, controller.signal, { failed: REQUEST_FAILED, unreadable: RESPONSE_UNREADABLE })
+    getApiJson(url, schema, controller.signal, {
+      failed: REQUEST_FAILED,
+      unreadable: RESPONSE_UNREADABLE,
+      ...(readError && { readError }),
+    })
       .then((data) => setSettled({ key, state: { status: "ready", data } }))
       .catch((error: unknown) => {
         if (controller.signal.aborted) return;
@@ -31,7 +40,7 @@ export function useApiQuery<T>(url: string | null, schema: z.ZodType<T>, attempt
         setSettled({ key, state: { status: "error", message } });
       });
     return () => controller.abort();
-  }, [url, schema, key]);
+  }, [url, schema, key, readError]);
 
   if (url === null) return { status: "idle" };
   if (settled?.key !== key) return { status: "loading" };

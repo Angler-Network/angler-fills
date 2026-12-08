@@ -4,7 +4,7 @@ import { HTTP_TOO_MANY_REQUESTS } from "@/lib/http-status";
 const apiErrorSchema = z.object({ error: z.string() });
 
 /** The text a failed answer carries. Undefined when the body has none. */
-type ErrorReader = (body: unknown) => string | undefined;
+export type ErrorReader = (body: unknown) => string | undefined;
 
 const fixedServerText: ErrorReader = (body) => {
   const error = apiErrorSchema.safeParse(body);

@@ -1,6 +1,5 @@
 import { HeadlineScreen } from "@/components/headline/headline-screen";
-import type { TokenOption } from "@/components/headline/token-picker";
-import { readManifest } from "@/lib/coingecko/manifest";
+import { readRecordedTokens } from "@/lib/coingecko/manifest";
 import { getConfig } from "@/lib/config";
 import { isMintAddress } from "@/lib/solana/mint";
 
@@ -11,15 +10,6 @@ type HeadlinePageProps = {
   searchParams: Promise<{ token?: string | string[] }>;
 };
 
-/** The tokens the recorder picked, which are the ones the demo has data for. None when there is no recording. */
-async function recordedTokens(): Promise<TokenOption[]> {
-  try {
-    return (await readManifest()).tokens.map(({ address, symbol }) => ({ address, symbol }));
-  } catch {
-    return [];
-  }
-}
-
 export default async function HeadlinePage({ searchParams }: HeadlinePageProps) {
   const params = await searchParams;
   const config = getConfig();
@@ -27,7 +17,7 @@ export default async function HeadlinePage({ searchParams }: HeadlinePageProps) 
   const { defaults } = config.headline;
   return (
     <HeadlineScreen
-      tokens={await recordedTokens()}
+      tokens={await readRecordedTokens()}
       demoMode={config.demoMode}
       quoteAssets={config.quoteAssetAddresses}
       pollSeconds={config.headline.pollSeconds}

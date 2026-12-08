@@ -6,6 +6,7 @@ import { useSolanaWallet } from "@/hooks/use-solana-wallet";
 import { useSwapQuote } from "@/hooks/use-swap-quote";
 import { useSwapSubmit } from "@/hooks/use-swap-submit";
 import { toBaseUnits } from "@/lib/base-units";
+import type { ReportScope } from "@/lib/pretrade/own-cost";
 import type { SwapToken } from "@/lib/solana/tokens";
 import { isQuoteFresh, quoteMatchesForm } from "@/lib/swap/quote-guard";
 import { MintAddress } from "./mint-address";
@@ -28,9 +29,18 @@ type SwapCardProps = {
   quoteMaxAgeSeconds: number;
   /** Addresses of the quote assets (stablecoins, SOL), from the server's configuration. */
   quoteAssets: readonly string[];
+  /** Which wallets have an execution report: the card reads the wallet's past cost only where one can exist. */
+  reportScope: ReportScope;
 };
 
-export function SwapCard({ buyToken, sellTokens, demoMode, quoteMaxAgeSeconds, quoteAssets }: SwapCardProps) {
+export function SwapCard({
+  buyToken,
+  sellTokens,
+  demoMode,
+  quoteMaxAgeSeconds,
+  quoteAssets,
+  reportScope,
+}: SwapCardProps) {
   const sellOptions = sellTokens.filter((token) => token.mint !== buyToken.mint);
   const [sellMint, setSellMint] = useState(sellOptions[0]?.mint);
   const [amountText, setAmountText] = useState("");
@@ -148,6 +158,7 @@ export function SwapCard({ buyToken, sellTokens, demoMode, quoteMaxAgeSeconds, q
         buyToken={buyToken}
         wallet={address}
         quoteAssets={quoteAssets}
+        reportScope={reportScope}
       />
 
       {/* On a phone the cost block is taller than the screen: with a quote shown, the button stays at the bottom edge. */}

@@ -4,12 +4,17 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { PageIntro } from "@/components/ui/page-intro";
+import { RecordedTokens } from "@/components/ui/recorded-tokens";
 import { SwapCard } from "@/components/swap/swap-card";
 import { ModeBadge } from "@/components/ui/mode-badge";
+import type { QueryState } from "@/hooks/use-api-query";
 import { usePoolCandles } from "@/hooks/use-pool-candles";
 import { useTokenPools } from "@/hooks/use-token-pools";
 import { useTokenSearch } from "@/hooks/use-token-search";
+import type { RecordedToken } from "@/lib/coingecko/manifest";
+import { NO_RECORDING_TEXT } from "@/lib/coingecko/no-recording";
 import type { OhlcvTimeframe } from "@/lib/coingecko/ohlcv";
+import type { ReportScope } from "@/lib/pretrade/own-cost";
 import type { Provenance } from "@/lib/provenance";
 import type { PoolView } from "@/lib/spot/api";
 import { DEFAULT_TIMEFRAME } from "@/lib/spot/intervals";
@@ -27,10 +32,24 @@ type SpotScreenProps = {
   initialPoolAddress: string | undefined;
   sellTokens: readonly SwapToken[];
   demoMode: boolean;
+  /** The tokens the demo has data for. Empty outside demo mode. */
+  recordedTokens: readonly RecordedToken[];
+  reportScope: ReportScope;
   quoteMaxAgeSeconds: number;
   /** Addresses of the quote assets, for the swap card. */
   quoteAssets: readonly string[];
 };
+
+const SYMBOLS = new Intl.ListFormat("en-GB", { style: "long", type: "conjunction" });
+
+/** The message of a read the demo has no recording for, with the tokens it does have. */
+function demoMissing<T>(state: QueryState<T>, recorded: readonly RecordedToken[]): QueryState<T> {
+  if (state.status !== "error" || state.message !== NO_RECORDING_TEXT || recorded.length === 0) return state;
+  return {
+    status: "error",
+    message: `Demo mode has recorded ${SYMBOLS.format(recorded.map((token) => token.symbol))} only. Run with COINGECKO_API_KEY for any token.`,
+  };
+}
 
 /** The spot screen: search, the token's pools, one pool's candles and the swap card. */
 export function SpotScreen({
@@ -38,12 +57,15 @@ export function SpotScreen({
   initialPoolAddress,
   sellTokens,
   demoMode,
+  recordedTokens,
+  reportScope,
   quoteMaxAgeSeconds,
   quoteAssets,
 }: SpotScreenProps) {
   const router = useRouter();
   const search = useTokenSearch();
-  const pools = useTokenPools(token.mint);
+  const loadedPools = useTokenPools(token.mint);
+  const pools = demoMissing(loadedPools, recordedTokens);
   // The pool the user picked, with the provenance of the answer it came from: a search result is not a pool-list row.
   const [picked, setPicked] = useState<{ pool: PoolView; provenance: Provenance }>();
   const [timeframe, setTimeframe] = useState<OhlcvTimeframe>(DEFAULT_TIMEFRAME);
@@ -58,6 +80,10 @@ export function SpotScreen({
     side: pool ? tokenSide(pool, token.mint) : "base",
   });
   const symbol = tokenSymbol(poolList, token.mint) ?? token.symbol;
+
+  function openToken(address: string) {
+    router.push(`/?${new URLSearchParams({ token: address })}`);
+  }
 
   function openFromSearch(result: PoolView) {
     search.setText("");
@@ -90,10 +116,11 @@ export function SpotScreen({
       <TokenSearch
         text={search.text}
         onTextChange={search.setText}
-        results={search.results}
+        results={demoMissing(search.results, recordedTokens)}
         quoteAssets={quoteAssets}
         onSelect={openFromSearch}
       />
+      <RecordedTokens tokens={recordedTokens} onPick={openToken} />
       {/* One column on a phone: the chart, the swap card, then the pools. From lg the card is a second column over both rows. */}
       <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_24rem]">
         <div className="flex min-w-0 flex-col gap-4 lg:col-start-1 lg:row-start-1">
@@ -116,6 +143,7 @@ export function SpotScreen({
             demoMode={demoMode}
             quoteMaxAgeSeconds={quoteMaxAgeSeconds}
             quoteAssets={quoteAssets}
+            reportScope={reportScope}
           />
         </div>
         <div className="min-w-0 lg:col-start-1 lg:row-start-2">

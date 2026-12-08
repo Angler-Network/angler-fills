@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { getApiJson } from "@/lib/api/read-json";
-import { reportErrorSchema, reportUrl, walletReportSchema, type WalletReport } from "@/lib/report/ingest/report-schema";
+import { reportErrorText, reportUrl, walletReportSchema, type WalletReport } from "@/lib/report/ingest/report-schema";
 
 export type ReportState =
   { status: "loading" } | { status: "ready"; report: WalletReport } | { status: "error"; message: string };
@@ -11,12 +11,6 @@ type Settled = { wallet: string; state: Exclude<ReportState, { status: "loading"
 
 const REPORT_FAILED = "The report could not be loaded.";
 const REPORT_UNREADABLE = "The report came back in a format this app does not understand.";
-
-/** The report route answers `{ error: <code>, message }`: the text is the message. */
-function reportErrorText(body: unknown): string | undefined {
-  const error = reportErrorSchema.safeParse(body);
-  return error.success ? error.data.message : undefined;
-}
 
 function loadReport(wallet: string, signal: AbortSignal): Promise<WalletReport> {
   return getApiJson(reportUrl(wallet), walletReportSchema, signal, {

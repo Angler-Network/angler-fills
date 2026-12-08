@@ -1,5 +1,6 @@
 import "server-only";
 import { coingeckoProvenance } from "@/lib/coingecko/provenance";
+import { readRecordedTokens } from "@/lib/coingecko/manifest";
 import { collectReadTime } from "@/lib/coingecko/read-time";
 import { getPoolOhlcv, type PoolOhlcvArgs } from "@/lib/coingecko/pool-ohlcv";
 import { searchPools } from "@/lib/coingecko/search-pools";
@@ -39,12 +40,20 @@ export async function readTokenPools(
   };
 }
 
+/** The demo recorded each search by the token's symbol, and a fixture is named by its exact query: "jup" finds "JUP". */
+async function recordedQuery(query: string): Promise<string> {
+  const lower = query.toLowerCase();
+  const recorded = (await readRecordedTokens()).find((token) => token.symbol.toLowerCase() === lower);
+  return recorded?.symbol ?? query;
+}
+
 export async function readSearch(
   query: string,
   config: AppConfig = getConfig(),
   now: Date = new Date(),
 ): Promise<PoolsAnswer> {
-  const { value: pools, upstreamReadAt } = await collectReadTime(() => searchPools({ query }, config));
+  const asked = config.demoMode ? await recordedQuery(query) : query;
+  const { value: pools, upstreamReadAt } = await collectReadTime(() => searchPools({ query: asked }, config));
   return {
     provenance: await coingeckoProvenance(config, SEARCH_SOURCE, now, upstreamReadAt),
     thinPoolLiquidityUsd: config.report.minPoolLiquidityUsd,

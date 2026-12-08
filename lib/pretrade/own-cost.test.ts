@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { WalletReport } from "@/lib/report/ingest/report-schema";
-import { ownCostFromReport, ownTokenCost } from "./own-cost";
+import { hasReport, ownCostFromReport, ownTokenCost } from "./own-cost";
 
 const totals = { valueIn: "100", priceCost: "0.5", networkFee: "0.01", totalCost: "0.51", costBps: "51" };
 
@@ -69,5 +69,16 @@ describe("ownCostFromReport", () => {
       noPrice(USDC, "other"),
     ];
     expect(ownCostFromReport(report([], rows), "mint", quoteAssets)).toMatchObject({ status: "none", unpriced: 3 });
+  });
+});
+
+describe("hasReport", () => {
+  it.each([
+    ["any wallet in live mode", { demo: false }, "walletA", true],
+    ["the demo wallet in demo mode", { demo: true, wallet: "walletA" }, "walletA", true],
+    ["another wallet in demo mode: its report can only fail", { demo: true, wallet: "walletA" }, "walletB", false],
+    ["any wallet in demo mode with no recorded wallet", { demo: true, wallet: null }, "walletA", false],
+  ] as const)("says %s", (_name, scope, wallet, expected) => {
+    expect(hasReport(scope, wallet)).toBe(expected);
   });
 });
