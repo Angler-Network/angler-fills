@@ -5,3 +5,7 @@ minimumReleaseAge: 1440
 peerDependencyRules:
   allowedVersions:
     eslint: "10"
+
+# esbuild comes in through tsx (fixture recorder). Its install script only checks the platform binary, which pnpm installs anyway.
+allowBuilds:
+  esbuild: false
