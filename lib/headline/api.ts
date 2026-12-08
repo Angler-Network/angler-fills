@@ -80,6 +80,8 @@ export const backtestResponseSchema = z.object({
     beforeCandles: z.number().int(),
     /** Why there is no news, when there is none to read. */
     unavailable: z.string().nullable(),
+    /** The highest importance among the items the engine could run (ingested inside the candle span). Null with none. */
+    highestImportance: z.number().nullable(),
   }),
   candles: z.object({
     /** Unix seconds of the oldest candle read. Null when there is none. */
@@ -93,6 +95,8 @@ export const backtestResponseSchema = z.object({
     .object({ priceUsd: z.string(), candleTime: z.number().int(), poolName: z.string(), poolAddress: z.string() })
     .nullable(),
   networkFeeLamports: z.number().int(),
+  /** Set when the rule listed no trade: the minimum importance that gives trades. Null otherwise, and when none does. */
+  suggestion: z.object({ minImportance: z.number().int(), trades: z.number().int() }).nullable(),
   /** The article of each trade, by news id. */
   articles: z.record(z.string(), article),
   result: backtestResultSchema,

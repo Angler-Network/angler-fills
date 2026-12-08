@@ -1,14 +1,11 @@
 "use client";
 
-import { useState } from "react";
 import { useHeadlineArm } from "@/hooks/use-headline-arm";
 import { useHeadlineBacktest } from "@/hooks/use-headline-backtest";
-import type { Rule } from "@/lib/headline/types";
 import type { RuleFormValues } from "@/lib/headline/view/rule-form";
-import { readRuleForm } from "@/lib/headline/view/rule-form";
-import { formatUtcSecond } from "@/lib/report/view/format-time";
+import { formatUtcClock, formatUtcSecond } from "@/lib/report/view/format-time";
 import { ArmPanel } from "./arm-panel";
-import { BacktestContent } from "./backtest-content";
+import { BacktestPanel } from "./backtest-panel";
 import { RuleForm, type TokenOption } from "./rule-form";
 import { TriggerResult } from "./trigger-result";
 
@@ -27,13 +24,21 @@ type HeadlineScreenProps = {
 
 /** The Headline Orders backtest: the rule form and the backtest of the last rule run. */
 export function HeadlineScreen({ initial, tokens, demoMode, pollSeconds, quoteMaxAgeSeconds }: HeadlineScreenProps) {
-  const [rule, setRule] = useState<Rule | null>(() => readRuleForm(initial).rule);
-  const backtest = useHeadlineBacktest(rule);
+  const backtest = useHeadlineBacktest(initial);
+  const { rule } = backtest;
   const arm = useHeadlineArm({ rule, demoMode, pollSeconds, quoteMaxAgeSeconds });
 
   return (
     <div className="flex flex-col gap-4">
-      <RuleForm initial={initial} tokens={tokens} busy={backtest.status === "loading"} onRun={setRule} />
+      <RuleForm
+        values={backtest.values}
+        onChange={backtest.change}
+        tokens={tokens}
+        busy={backtest.state.status === "loading"}
+        lastRun={backtest.startedAt === null ? null : formatUtcClock(Math.floor(backtest.startedAt / MS_PER_SECOND))}
+        onRun={backtest.run}
+      />
+      <BacktestPanel state={backtest.state} runId={backtest.runId} onUseSuggestion={backtest.runWithMinImportance} />
       <ArmPanel
         demoMode={demoMode}
         armed={arm.armed}
@@ -60,17 +65,6 @@ export function HeadlineScreen({ initial, tokens, demoMode, pollSeconds, quoteMa
           onRetry={arm.retry}
         />
       )}
-      {backtest.status === "loading" && (
-        <p role="status" className="rounded-card bg-app-card p-4 text-body text-app-muted">
-          Reading the news and the pool&apos;s minute candles, then replaying the rule…
-        </p>
-      )}
-      {backtest.status === "error" && (
-        <p role="alert" className="rounded-card bg-app-card p-4 text-body text-app-down">
-          {backtest.message}
-        </p>
-      )}
-      {backtest.status === "ready" && <BacktestContent response={backtest.data} />}
     </div>
   );
 }

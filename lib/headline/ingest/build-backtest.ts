@@ -4,7 +4,8 @@ import { readRecordedManifest } from "@/lib/coingecko/manifest";
 import { type AppConfig, getConfig } from "@/lib/config";
 import type { BacktestResponse } from "@/lib/headline/api";
 import { runBacktest } from "@/lib/headline/backtest";
-import type { Rule } from "@/lib/headline/types";
+import { highestImportance, suggestMinImportance } from "@/lib/headline/suggest";
+import type { BacktestInput, Rule } from "@/lib/headline/types";
 import { HeadlineDataError } from "./data-error";
 import { toNewsInput } from "./news-input";
 import { articlesById, splitByCandleSpan } from "./news-span";
@@ -43,14 +44,15 @@ export async function buildBacktest(
   const news = await readHeadlineNews(token, coin, window, config);
   const { inside, before } = splitByCandleSpan(news.items, candles.coveredFrom);
 
-  const result = runBacktest({
+  const engineInput: BacktestInput = {
     rule,
     news: inside.map(toNewsInput),
     pool: { address: pool.address, liquidityUsd: pool.reserveInUsd },
     candles: candles.candles,
     cost: { networkFeeLamports: config.networkFeeEstimateLamports, solPriceUsd: sol?.priceUsd ?? null },
     maxGapMinutes: config.marketPriceMaxGapMinutes,
-  });
+  };
+  const result = runBacktest(engineInput);
 
   const byId = articlesById(inside);
   const articles: BacktestResponse["articles"] = {};
@@ -73,6 +75,7 @@ export async function buildBacktest(
       matched: news.items.length,
       beforeCandles: before,
       unavailable: news.unavailable,
+      highestImportance: highestImportance(engineInput.news),
     },
     candles: {
       coveredFrom: candles.coveredFrom,
@@ -87,6 +90,7 @@ export async function buildBacktest(
       poolAddress: sol.pool.address,
     },
     networkFeeLamports: config.networkFeeEstimateLamports,
+    suggestion: suggestMinImportance(engineInput, result),
     articles,
     result,
   };
