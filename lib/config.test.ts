@@ -1,6 +1,5 @@
-import { readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
+import { readEnvExample } from "@/lib/test/env-example";
 import { envSchema, parseConfig } from "./config";
 
 const base = {
@@ -22,12 +21,6 @@ const base = {
   REPORT_CONCURRENCY: "5",
   REPORT_CACHE_MAX_WALLETS: "50",
 };
-
-function readEnvExample(): Record<string, string> {
-  const text = readFileSync(fileURLToPath(new URL("../.env.example", import.meta.url)), "utf8");
-  const lines = text.split("\n").filter((line) => line.trim() !== "" && !line.startsWith("#"));
-  return Object.fromEntries(lines.map((line) => [line.slice(0, line.indexOf("=")), line.slice(line.indexOf("=") + 1)]));
-}
 
 describe("parseConfig", () => {
   it("runs in demo mode when no Coingecko key is set", () => {

@@ -1,12 +1,11 @@
-import { CoingeckoAttribution } from "@/components/attribution/coingecko-attribution";
-import { SwapCard } from "@/components/swap/swap-card";
+import { SpotScreen } from "@/components/spot/spot-screen";
 import { getConfig } from "@/lib/config";
 import { resolveBuyToken } from "@/lib/solana/buy-token";
 import { isMintAddress } from "@/lib/solana/mint";
 import { getSellTokens } from "@/lib/solana/tokens";
 
 type SpotPageProps = {
-  searchParams: Promise<{ token?: string | string[] }>;
+  searchParams: Promise<{ token?: string | string[]; pool?: string | string[] }>;
 };
 
 const BUY_TOKEN_ERRORS = {
@@ -14,33 +13,33 @@ const BUY_TOKEN_ERRORS = {
   unavailable: "The token could not be read from Solana right now. Reload to try again.",
 } as const;
 
+function addressParam(value: string | string[] | undefined): string | undefined {
+  return typeof value === "string" && isMintAddress(value) ? value : undefined;
+}
+
 export default async function SpotPage({ searchParams }: SpotPageProps) {
   // Read the query first: it makes the page dynamic, so the Solana RPC is never called at build time.
-  const { token } = await searchParams;
+  const params = await searchParams;
   const config = getConfig();
-  const requested = typeof token === "string" && isMintAddress(token) ? token : config.defaultTokenMint;
+  const requested = addressParam(params.token) ?? config.defaultTokenMint;
   const sellTokens = getSellTokens(config.solMint);
   const buyToken = await resolveBuyToken(requested, sellTokens);
 
+  if (buyToken.status !== "ready") {
+    return (
+      <p role="alert" className="text-body text-app-down">
+        {BUY_TOKEN_ERRORS[buyToken.status]}
+      </p>
+    );
+  }
   return (
-    <div className="flex flex-col gap-4">
-      <section className="rounded-card bg-app-card p-4">
-        <h1 className="text-title">Spot</h1>
-        <p className="text-body text-app-muted">The spot screen lands here.</p>
-        <CoingeckoAttribution subject="Market data" />
-      </section>
-      {buyToken.status === "ready" ? (
-        <SwapCard
-          buyToken={buyToken.token}
-          sellTokens={sellTokens}
-          demoMode={config.demoMode}
-          quoteMaxAgeSeconds={config.swapQuoteMaxAgeSeconds}
-        />
-      ) : (
-        <p role="alert" className="text-body text-app-down">
-          {BUY_TOKEN_ERRORS[buyToken.status]}
-        </p>
-      )}
-    </div>
+    <SpotScreen
+      key={buyToken.token.mint}
+      token={buyToken.token}
+      initialPoolAddress={addressParam(params.pool)}
+      sellTokens={sellTokens}
+      demoMode={config.demoMode}
+      quoteMaxAgeSeconds={config.swapQuoteMaxAgeSeconds}
+    />
   );
 }

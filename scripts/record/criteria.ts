@@ -20,7 +20,7 @@ export const MIN_DEXES = 2;
 
 export const SPOT_TOKEN_COUNT = 5;
 export const SPOT_POOLS_PER_TOKEN = 3;
-export const SPOT_CANDLE_TIMEFRAMES = ["hour", "day"] as const;
+export const SPOT_CANDLE_TIMEFRAMES = ["minute", "hour", "day"] as const;
 
 export const REQUEST_INTERVAL_MS = 150;
 export const RATE_LIMIT_RETRIES = 3;
