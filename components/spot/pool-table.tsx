@@ -1,4 +1,5 @@
 import { Badge } from "@/components/ui/badge";
+import { ScrollTable } from "@/components/ui/scroll-table";
 import type { PoolView } from "@/lib/spot/api";
 import { formatTokenPrice, formatUsdCompact } from "@/lib/spot/format";
 import { isThinPool, tokenPriceUsd } from "@/lib/spot/pools";
@@ -26,7 +27,7 @@ const cell = "px-2 py-2 text-body tabular-nums text-app-ink";
 
 export function PoolTable({ pools, tokenAddress, selectedAddress, thinLiquidityUsd, onSelect }: PoolTableProps) {
   return (
-    <div className="overflow-x-auto">
+    <ScrollTable label="Pool table, scrolls sideways">
       <table className="w-full border-collapse">
         <thead>
           <tr className="border-b border-app-hairline">
@@ -74,6 +75,6 @@ export function PoolTable({ pools, tokenAddress, selectedAddress, thinLiquidityU
           ))}
         </tbody>
       </table>
-    </div>
+    </ScrollTable>
   );
 }

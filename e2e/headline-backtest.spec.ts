@@ -117,7 +117,7 @@ test("a recorded token is one click away: nobody has to paste a mint", async ({ 
 // The same page on a phone and on a desktop.
 test("the headline screen says it shows a recording, and the result says where its figures come from and when", async ({
   page,
-}) => {
+}, info) => {
   await page.goto("/headline");
   await expect(page.getByRole("heading", { name: "Headline Orders", level: 1 })).toBeVisible();
   await expect(page.getByText("Demo: recorded", { exact: true }).first()).toBeVisible();
@@ -139,7 +139,15 @@ test("the headline screen says it shows a recording, and the result says where i
     /^Cost, entry at the rule size and exit at the exit size \(estimate\) \(USD, bps\)$/,
     "Net (USD)",
   ]) {
-    await expect(trades.getByRole("columnheader", { name: header })).toBeVisible();
+    // On a phone a trade is a card: the column title is inside each value, and the headings are not drawn.
+    const title =
+      info.project.name === "phone"
+        ? trades
+            .locator("tbody tr")
+            .first()
+            .getByText(header, { exact: typeof header === "string" })
+        : trades.getByRole("columnheader", { name: header });
+    await expect(title.first()).toBeVisible();
   }
   await expect(
     trades
@@ -154,4 +162,22 @@ test("the headline screen says it shows a recording, and the result says where i
   await expect(priced).toContainText(
     /close so far of the candle opening \d{4}-\d\d-\d\d \d\d:\d\d:\d\d UTC \(that minute may still be forming\)/,
   );
+});
+
+test("on a phone every number of a trade is on screen: the trade is a card, not a table cut off", async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== "phone", "the card layout is for small screens");
+  await page.goto("/headline");
+  await page.getByRole("button", { name: "Run backtest" }).click();
+  const row = page.getByRole("table", { name: "Trades, by ingest time" }).locator("tbody tr").first();
+  await expect(row).toBeVisible();
+  const overflow = await row.evaluate((element) => {
+    const box = element.closest("[role=region]");
+    return box === null ? 0 : box.scrollWidth - box.clientWidth;
+  });
+  expect(overflow).toBe(0);
+  for (const title of ["Entry candle (open, USD)", "Exit candle (open, USD)", "Gross (USD, % of size)", "Net (USD)"]) {
+    await expect(row.locator(`td[data-label="${title}"]`)).toBeVisible();
+  }
 });

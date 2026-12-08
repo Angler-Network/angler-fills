@@ -1,21 +1,11 @@
+import { ScrollTable } from "@/components/ui/scroll-table";
 import type { TradeRowView } from "@/lib/headline/view/trade-row";
-import { COST_NAME } from "@/lib/headline/view/trade-row";
 import { TradeRow } from "./trade-row";
+import { TRADE_COLUMNS } from "./trade-columns";
 
 type TradeTableProps = {
   rows: readonly TradeRowView[];
 };
-
-const HEADINGS = [
-  "Status",
-  "News",
-  "Entry candle (open, USD)",
-  "Exit candle (open, USD)",
-  "Gross (USD, % of size)",
-  "Estimated cost, the gate (bps)",
-  `${COST_NAME} (USD, bps)`,
-  "Net (USD)",
-] as const;
 
 /** Every news item that matched the rule, by ingest time, with the reason when it was not traded. */
 export function TradeTable({ rows }: TradeTableProps) {
@@ -34,24 +24,28 @@ export function TradeTable({ rows }: TradeTableProps) {
             previous candle, so the open is the close of the last minute with a trade before the entry candle, which can
             be before or after the news. Each row shows the wait: the entry price can be older than the news.
           </p>
-          <div className="overflow-x-auto">
-            <table aria-labelledby="trades-title" className="w-full min-w-[64rem] text-left text-body">
-              <thead>
+          <ScrollTable label="Trade table, scrolls sideways">
+            <table
+              aria-labelledby="trades-title"
+              role="table"
+              className="w-full text-left text-body max-md:block md:min-w-[64rem]"
+            >
+              <thead role="rowgroup" className="max-md:hidden">
                 <tr className="text-label text-app-muted">
-                  {HEADINGS.map((heading) => (
+                  {Object.values(TRADE_COLUMNS).map((heading) => (
                     <th key={heading} scope="col" className="px-3 py-2 font-normal">
                       {heading}
                     </th>
                   ))}
                 </tr>
               </thead>
-              <tbody>
+              <tbody role="rowgroup" className="max-md:block">
                 {rows.map((row) => (
                   <TradeRow key={row.newsId} row={row} />
                 ))}
               </tbody>
             </table>
-          </div>
+          </ScrollTable>
         </>
       )}
     </section>

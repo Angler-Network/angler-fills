@@ -2,6 +2,7 @@
 
 import { Fragment, useState } from "react";
 import type { ReportRow } from "@/lib/report/ingest/report-schema";
+import { ScrollTable } from "@/components/ui/scroll-table";
 import { pageSwapRows, SWAP_PAGE_SIZE } from "@/lib/report/view/paging";
 import { AmountCell } from "./amount-cell";
 import { PricedCells } from "./priced-cells";
@@ -35,7 +36,7 @@ export function SwapTable({ rows, mostExpensive }: SwapTableProps) {
       <h2 id="swaps-title" className="mb-3 text-title">
         Swaps, most expensive first
       </h2>
-      <div className="overflow-x-auto">
+      <ScrollTable label="Swap table, scrolls sideways">
         <table aria-labelledby="swaps-title" className="w-full min-w-[72rem] text-left text-body">
           <thead>
             <tr className="text-label text-app-muted">
@@ -82,7 +83,7 @@ export function SwapTable({ rows, mostExpensive }: SwapTableProps) {
             ))}
           </tbody>
         </table>
-      </div>
+      </ScrollTable>
       {page.hidden > 0 && (
         <div className="mt-3 flex flex-wrap items-center gap-3 text-label text-app-muted">
           <span>
