@@ -17,8 +17,8 @@ export function TransactionCell({ swap, mostExpensive = false }: TransactionCell
         target="_blank"
         rel="noopener noreferrer"
         title={swap.txSignature}
-        aria-label={`Open transaction ${swap.txSignature} in the explorer (new tab)`}
-        className="font-mono text-app-ink underline-offset-2 hover:underline"
+        aria-label={`${shortAddress(swap.txSignature)}, open the transaction in the explorer (new tab)`}
+        className="font-mono text-app-ink underline underline-offset-2"
       >
         {shortAddress(swap.txSignature)}
       </a>

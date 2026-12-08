@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { savePageScreenshot } from "./support/screenshot";
 
 const BACKTEST_ROUTE = "/api/headline/backtest";
 /** Above every recorded news item, whatever the recording holds: the form's largest valid value is 100. */
@@ -51,4 +52,52 @@ test("Run backtest shows its result in view, says why a rule is empty, and the s
   expect(rerun.url()).toContain(BACKTEST_ROUTE);
   await expect(rows.first()).toBeVisible();
   await expect(heading).toBeFocused();
+});
+
+const UTC_SECOND = /(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d) UTC/;
+const MS_PER_SECOND = 1000;
+const SECONDS_PER_MINUTE = 60;
+const MAX_GAP_SECONDS = 15 * SECONDS_PER_MINUTE;
+
+function unixSeconds(text: string | null): number {
+  const match = UTC_SECOND.exec(text ?? "");
+  if (match?.[1] === undefined) throw new Error(`No UTC time in "${text}".`);
+  return Date.parse(`${match[1].replace(" ", "T")}Z`) / MS_PER_SECOND;
+}
+
+test("a trade row links its article and shows the ingest time, an entry candle after it and an exit candle after the holding time", async ({
+  page,
+}) => {
+  await page.goto("/headline");
+  const holdingSeconds = Number(await page.getByLabel("Holding time (minutes)").inputValue()) * SECONDS_PER_MINUTE;
+  await page.getByRole("button", { name: "Run backtest" }).click();
+
+  const result = page.getByRole("region", { name: "Backtest result" });
+  const row = result
+    .locator("tbody tr")
+    .filter({ has: page.getByText("Exact values") })
+    .first();
+  await expect(row).toBeVisible();
+
+  const link = row.getByRole("link");
+  await expect(link).toHaveAttribute("href", /^https?:\/\//);
+  await expect(link).toHaveAttribute("target", "_blank");
+  await expect(link).toHaveAttribute("rel", /noopener/);
+  await expect(link).not.toBeEmpty();
+
+  const ingested = unixSeconds(await row.getByText(/^Ingested .* \(rounded up to the second\)$/).textContent());
+  const entry = unixSeconds(await row.locator("td").nth(2).textContent());
+  const exit = unixSeconds(await row.locator("td").nth(3).textContent());
+  // Each candle is the first to open at or after its time, within the gap the env allows (MARKET_PRICE_MAX_GAP_MINUTES).
+  expect(entry).toBeGreaterThanOrEqual(ingested);
+  expect(entry - ingested).toBeLessThanOrEqual(MAX_GAP_SECONDS);
+  expect(exit).toBeGreaterThanOrEqual(ingested + holdingSeconds);
+  expect(exit - (ingested + holdingSeconds)).toBeLessThanOrEqual(MAX_GAP_SECONDS);
+
+  await row.getByText("Exact values").click();
+  const exactIngest = row
+    .getByText("Ingest time used, unix seconds, rounded up")
+    .locator("xpath=following-sibling::dd");
+  await expect(exactIngest).toHaveText(String(ingested));
+  await savePageScreenshot(page, "headline-backtest");
 });

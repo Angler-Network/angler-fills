@@ -112,4 +112,31 @@ describe("signing and sending a swap", () => {
       signAndSendSwap({ wallet, account: accountListing([]), transactionBase64: UNSIGNED_BASE64, relay }),
     ).rejects.toThrow(/cannot sign a swap/);
   });
+
+  it.each([
+    ["signTransaction", [SolanaSignTransaction]],
+    ["signAndSendTransaction", [SolanaSignAndSendTransaction]],
+  ] as const)("says the user cancelled when the wallet refuses %s", async (_name, listed) => {
+    const { wallet, signTransaction, signAndSendTransaction } = fakeWallet(listed);
+    const refusals = [
+      new Error("User rejected the request."),
+      Object.assign(new Error("x"), { code: 4001 }),
+      new Error("Transaction cancelled"),
+    ];
+    for (const refusal of refusals) {
+      signTransaction.mockRejectedValueOnce(refusal);
+      signAndSendTransaction.mockRejectedValueOnce(refusal);
+      await expect(
+        signAndSendSwap({ wallet, account: accountListing(listed), transactionBase64: UNSIGNED_BASE64, relay }),
+      ).rejects.toThrow("You cancelled in your wallet. Nothing was signed or sent.");
+    }
+  });
+
+  it("leaves another wallet failure as it is: it does not say nothing was sent", async () => {
+    const { wallet, signTransaction } = fakeWallet(BOTH);
+    signTransaction.mockRejectedValueOnce(new Error("The wallet is locked."));
+    await expect(
+      signAndSendSwap({ wallet, account: accountListing(BOTH), transactionBase64: UNSIGNED_BASE64, relay }),
+    ).rejects.toThrow("The wallet is locked.");
+  });
 });

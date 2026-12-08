@@ -1,0 +1,169 @@
+import { getBase58Decoder } from "@solana/kit";
+import { expect, test, type Page, type Request } from "@playwright/test";
+import { unsignedTransaction } from "@/lib/test/signed-transaction";
+import { quoteAtCost } from "./support/jupiter";
+import {
+  installMockWallet,
+  MOCK_WALLET_ADDRESS,
+  MOCK_WALLET_NAME,
+  promptCount,
+  SIGN_AND_SEND_TRANSACTION,
+  SIGN_TRANSACTION,
+  SIGNATURE_BYTES,
+  USER_REJECTED,
+  type MockWalletOptions,
+} from "./support/mock-wallet";
+import { JUP_MINT, SOL_MINT } from "./support/recorded";
+import { savePageScreenshot } from "./support/screenshot";
+
+// This spec runs against the server of the "signing" project: not in demo mode, so the swap button works. The page
+// fakes every /api route the swap uses (page.route), and the server has no way to reach an upstream.
+const SHORT_ADDRESS = `${MOCK_WALLET_ADDRESS.slice(0, 4)}…${MOCK_WALLET_ADDRESS.slice(-4)}`;
+const PAY_AMOUNT = "1";
+const LAMPORTS = "1000000000";
+const COST_BPS = 40;
+const SIGNATURE = getBase58Decoder().decode(Uint8Array.from(SIGNATURE_BYTES));
+const SHORT_SIGNATURE = `${SIGNATURE.slice(0, 4)}…${SIGNATURE.slice(-4)}`;
+const SIGNATURE_BYTE_COUNT = SIGNATURE_BYTES.length;
+
+const CANCELLED = "You cancelled in your wallet. Nothing was signed or sent.";
+const bothFeatures = [SIGN_TRANSACTION, SIGN_AND_SEND_TRANSACTION] as const;
+
+type SendAnswer = "accepted" | "network-down" | "refused";
+const REFUSAL = "Transaction simulation failed: custom program error 0x1771.";
+
+type Swapped = { built: Buffer; sent: Request[] };
+
+/** Fakes what the swap card asks the server for. `sent` collects the requests that reached /api/swap/send. */
+async function fakeSwapApi(page: Page, send: SendAnswer): Promise<Swapped> {
+  const built = Buffer.from(await unsignedTransaction(), "base64");
+  const sent: Request[] = [];
+  await page.route("**/api/swap/quote?**", (route) =>
+    route.fulfill({ json: quoteAtCost({ inputMint: SOL_MINT, outputMint: JUP_MINT, amount: LAMPORTS }, COST_BPS) }),
+  );
+  await page.route("**/api/swap/transaction", (route) =>
+    route.fulfill({
+      json: { transaction: built.toString("base64"), lastValidBlockHeight: 123_456, sendTimeoutSeconds: 30 },
+    }),
+  );
+  await page.route("**/api/swap/send", (route) => {
+    sent.push(route.request());
+    if (send === "network-down") return route.abort("connectionreset");
+    if (send === "refused") return route.fulfill({ status: 422, json: { error: REFUSAL } });
+    return route.fulfill({ json: { signature: SIGNATURE } });
+  });
+  return { built, sent };
+}
+
+/** Prices, pool liquidity, the gauge, the pools and the wallet's report are not what these flows are about. */
+async function blockMarketData(page: Page): Promise<void> {
+  await page.route(/\/api\/(pretrade|gauge|spot|report)[/?]/, (route) =>
+    route.fulfill({ status: 503, json: { error: "Not available in this test." } }),
+  );
+}
+
+async function connectWallet(page: Page): Promise<void> {
+  await page.getByRole("button", { name: "Connect wallet" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: MOCK_WALLET_NAME }).click();
+  await expect(page.getByText(SHORT_ADDRESS)).toBeVisible();
+}
+
+/** Opens the spot screen with the wallet connected and a quote for one SOL loaded. */
+async function openWithQuote(page: Page, wallet: MockWalletOptions, send: SendAnswer): Promise<Swapped> {
+  await installMockWallet(page, wallet);
+  await blockMarketData(page);
+  const swapped = await fakeSwapApi(page, send);
+  await page.goto(`/?token=${JUP_MINT}`);
+  await connectWallet(page);
+  await page.getByLabel("You pay").fill(PAY_AMOUNT);
+  await expect(page.getByText("You receive (estimate)")).toBeVisible();
+  return swapped;
+}
+
+const swapButton = (page: Page) => page.getByRole("button", { name: "Swap", exact: true });
+
+test("a wallet connects, its address shows, and Disconnect takes it away", async ({ page }) => {
+  await installMockWallet(page, { features: bothFeatures, cancelFirst: 0 });
+  await blockMarketData(page);
+  await page.goto("/");
+  await expect(swapButton(page)).toBeDisabled();
+
+  await connectWallet(page);
+  await savePageScreenshot(page, "wallet-connected");
+
+  await page.getByRole("button", { name: "Disconnect" }).click();
+  await expect(page.getByRole("button", { name: "Connect wallet" })).toBeVisible();
+  await expect(page.getByText(SHORT_ADDRESS)).toHaveCount(0);
+});
+
+test("a wallet that signs sends the swap through the server, which gets the signed bytes unchanged", async ({
+  page,
+}) => {
+  const { built, sent } = await openWithQuote(page, { features: bothFeatures, cancelFirst: 0 }, "accepted");
+  await swapButton(page).click();
+
+  const result = page.getByText(/^Swap sent\./);
+  await expect(result).toContainText(`Signature ${SHORT_SIGNATURE}`);
+  await expect(result.getByRole("link", { name: SHORT_SIGNATURE })).toHaveAttribute("href", new RegExp(SIGNATURE));
+  await expect(page.getByLabel("You pay")).toHaveValue("");
+  expect(await promptCount(page)).toBe(1);
+
+  expect(sent).toHaveLength(1);
+  const body = (sent[0]?.postDataJSON() ?? {}) as { transaction: string; lastValidBlockHeight: number };
+  const relayed = Buffer.from(body.transaction, "base64");
+  const expected = Buffer.from(built);
+  expected.set(SIGNATURE_BYTES, 1);
+  expect(relayed.equals(expected)).toBe(true);
+  expect(relayed.subarray(1 + SIGNATURE_BYTE_COUNT).equals(built.subarray(1 + SIGNATURE_BYTE_COUNT))).toBe(true);
+  expect(body.lastValidBlockHeight).toBe(123_456);
+  await savePageScreenshot(page, "swap-sent");
+});
+
+test("a wallet that only signs and sends sends the swap itself and the server is not asked to", async ({ page }) => {
+  const { sent } = await openWithQuote(page, { features: [SIGN_AND_SEND_TRANSACTION], cancelFirst: 0 }, "accepted");
+  await swapButton(page).click();
+
+  await expect(page.getByText(/^Swap sent\./)).toContainText(`Signature ${SHORT_SIGNATURE}`);
+  expect(sent).toHaveLength(0);
+});
+
+const sendFailures = [
+  {
+    name: "the server cannot be reached",
+    send: "network-down",
+    message: /may have been sent\. Check the signature before you try again\./,
+  },
+  { name: "the server refuses the swap", send: "refused", message: new RegExp(REFUSAL.replaceAll(".", "\\.")) },
+] as const;
+
+for (const { name, send, message } of sendFailures) {
+  test(`when ${name}, the page names the signature to check`, async ({ page }) => {
+    await openWithQuote(page, { features: bothFeatures, cancelFirst: 0 }, send);
+    await swapButton(page).click();
+
+    const alert = page.getByRole("alert").filter({ hasText: "Signature" });
+    await expect(alert).toContainText(message);
+    await expect(alert.getByRole("link", { name: SHORT_SIGNATURE })).toHaveAttribute("href", new RegExp(SIGNATURE));
+    await expect(page.getByText(/^Swap sent\./)).toHaveCount(0);
+  });
+}
+
+test("cancelling the wallet prompt says nothing was signed or sent, shows no signature, sends nothing and leaves the swap ready to try again", async ({
+  page,
+}) => {
+  const { sent } = await openWithQuote(page, { features: bothFeatures, cancelFirst: 1 }, "accepted");
+  await swapButton(page).click();
+
+  await expect(page.getByRole("alert").filter({ hasText: CANCELLED })).toHaveText(CANCELLED);
+  await expect(page.getByText(USER_REJECTED)).toHaveCount(0);
+  await expect(page.getByText("Signature", { exact: false })).toHaveCount(0);
+  expect(sent).toHaveLength(0);
+  expect(await promptCount(page)).toBe(1);
+  await savePageScreenshot(page, "swap-cancelled");
+
+  await expect(swapButton(page)).toBeEnabled();
+  await swapButton(page).click();
+  await expect(page.getByText(/^Swap sent\./)).toBeVisible();
+  expect(await promptCount(page)).toBe(2);
+  expect(sent).toHaveLength(1);
+});

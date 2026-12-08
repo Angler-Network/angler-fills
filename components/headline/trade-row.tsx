@@ -17,7 +17,7 @@ function Article({ row }: TradeRowProps) {
           href={article.url}
           target="_blank"
           rel="noopener noreferrer"
-          className="text-app-ink underline-offset-2 hover:underline"
+          className="text-app-ink underline underline-offset-2"
         >
           {article.title}
         </a>

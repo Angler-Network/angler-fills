@@ -12,7 +12,7 @@ function SignatureLink({ signature }: { signature: string }) {
       href={explorerTxUrl(signature)}
       target="_blank"
       rel="noopener noreferrer"
-      className="font-mono underline-offset-2 hover:underline"
+      className="font-mono underline underline-offset-2"
       title={signature}
     >
       {shortAddress(signature)}
