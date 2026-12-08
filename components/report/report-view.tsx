@@ -2,6 +2,7 @@
 
 import { useWalletReport } from "@/hooks/use-wallet-report";
 import { ReportContent } from "./report-content";
+import { Notice } from "@/components/ui/notice";
 
 type ReportViewProps = {
   wallet: string;
@@ -12,16 +13,16 @@ export function ReportView({ wallet }: ReportViewProps) {
 
   if (state.status === "loading") {
     return (
-      <p role="status" className="rounded-card bg-app-card p-4 text-body text-app-muted">
+      <Notice boxed>
         Reading the wallet&apos;s swaps and pricing each one against the market. This can take a minute.
-      </p>
+      </Notice>
     );
   }
   if (state.status === "error") {
     return (
-      <p role="alert" className="rounded-card bg-app-card p-4 text-body text-app-down">
+      <Notice tone="error" boxed>
         {state.message}
-      </p>
+      </Notice>
     );
   }
   return <ReportContent report={state.report} />;

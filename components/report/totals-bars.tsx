@@ -4,6 +4,8 @@ import { SourceLine } from "@/components/ui/source-line";
 import { PROVIDERS } from "@/lib/links";
 import { barPercents } from "@/lib/report/view/bar-shares";
 import { costTextClass } from "./cost-tone";
+import { Notice } from "@/components/ui/notice";
+import { Card } from "@/components/ui/card";
 
 type TotalsBarsProps = {
   title: string;
@@ -52,12 +54,11 @@ export function TotalsBars({ title, groups, provenance, labelOf = identity, limi
     <TotalsBar key={group.key} group={group} label={labelOf(group.key)} percent={percents[index] ?? "0"} />
   ));
   return (
-    <section aria-label={title} className="rounded-card bg-app-card p-4">
-      <h2 className="mb-3 text-title">{title}</h2>
+    <Card gap="none" label={title} title={title}>
       {groups.length === 0 ? (
-        <p className="text-body text-app-muted">
+        <Notice announce={false}>
           No swap has a market price, so there is nothing to add up here. The counts above say why.
-        </p>
+        </Notice>
       ) : (
         <>
           <ul className="flex flex-col gap-2">{rows.slice(0, limit)}</ul>
@@ -74,6 +75,6 @@ export function TotalsBars({ title, groups, provenance, labelOf = identity, limi
       <div className="mt-3">
         <SourceLine subject="Sums of the priced swaps; prices" provider={PROVIDERS.coingecko} provenance={provenance} />
       </div>
-    </section>
+    </Card>
   );
 }

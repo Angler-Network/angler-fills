@@ -1,6 +1,7 @@
 import { CoingeckoAttribution } from "@/components/ui/attribution";
 import type { WalletReport } from "@/lib/report/ingest/report-schema";
 import { PROVIDER_LABELS, SOURCE_LABELS } from "@/lib/report/view/labels";
+import { Card } from "@/components/ui/card";
 
 type ReportSourcesProps = {
   sources: WalletReport["sources"];
@@ -11,10 +12,7 @@ const SOURCE_KEYS = Object.keys(SOURCE_LABELS) as (keyof WalletReport["sources"]
 /** Where each kind of price comes from, so a row can be redone from the same data. */
 export function ReportSources({ sources }: ReportSourcesProps) {
   return (
-    <section aria-labelledby="sources-title" className="flex flex-col gap-3 rounded-card bg-app-card p-4">
-      <h2 id="sources-title" className="text-title">
-        Where the numbers come from
-      </h2>
+    <Card titleId="sources-title" title="Where the numbers come from">
       <dl className="flex flex-col gap-3 text-body">
         {SOURCE_KEYS.map((key) => (
           <div key={key}>
@@ -27,6 +25,6 @@ export function ReportSources({ sources }: ReportSourcesProps) {
         ))}
       </dl>
       <CoingeckoAttribution subject="Prices and pool data" />
-    </section>
+    </Card>
   );
 }

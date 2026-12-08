@@ -7,6 +7,8 @@ import { formatUtcIso } from "@/lib/report/view/format-time";
 import { sortLatency, UNAVAILABLE_TEXT, UNREAD_TEXT } from "@/lib/report/view/latency-view";
 import { LatencySummary } from "./latency-summary";
 import { LatencyTable } from "./latency-table";
+import { Notice } from "@/components/ui/notice";
+import { Card } from "@/components/ui/card";
 
 type LatencySectionProps = {
   latency: Latency;
@@ -17,14 +19,9 @@ type LatencySectionProps = {
 /** What waiting cost: each swap against the price when the newest article about its token was published. */
 export function LatencySection({ latency, network, provenance }: LatencySectionProps) {
   return (
-    <section aria-labelledby="latency-title" className="flex flex-col gap-3 rounded-card bg-app-card p-4">
-      <h2 id="latency-title" className="text-title">
-        Latency tax
-      </h2>
+    <Card titleId="latency-title" title="Latency tax">
       {latency.status === "unavailable" ? (
-        <p role="status" className="text-body text-app-muted">
-          {UNAVAILABLE_TEXT[latency.reason]}
-        </p>
+        <Notice>{UNAVAILABLE_TEXT[latency.reason]}</Notice>
       ) : (
         <>
           <p className="text-body text-app-muted">
@@ -75,6 +72,6 @@ export function LatencySection({ latency, network, provenance }: LatencySectionP
           </div>
         </>
       )}
-    </section>
+    </Card>
   );
 }
