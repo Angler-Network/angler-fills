@@ -8,7 +8,7 @@ import {
   newestNewsBefore,
   newsBeforeSwap,
   type TradedToken,
-  withinLookback,
+  withinNewsAge,
 } from "./latency";
 import { computeSwapCost } from "./swap-cost";
 import { marketData, PARAMS, swap, TOKEN_A, USDC } from "./test-helpers";
@@ -108,17 +108,17 @@ describe("computeDelayCost", () => {
   });
 });
 
-const MAX_LOOKBACK_HOURS = 24;
-const latencyEntry = (input: Omit<EntryInput, "maxLookbackHours">, maxLookbackHours = MAX_LOOKBACK_HOURS) =>
-  entryWith({ ...input, maxLookbackHours });
+const MAX_AGE_MINUTES = 60;
+const latencyEntry = (input: Omit<EntryInput, "maxAgeMinutes">, maxAgeMinutes = MAX_AGE_MINUTES) =>
+  entryWith({ ...input, maxAgeMinutes });
 
-describe("withinLookback", () => {
-  it("counts an article up to the limit, to the millisecond, and no older one", () => {
-    const limit = MAX_LOOKBACK_HOURS * 3600;
-    const atLimit = news(1, -limit, { ingestedAt: new Date(SWAP_TIMESTAMP * 1000 - limit * 1000).toISOString() });
-    const older = news(2, 0, { ingestedAt: new Date(SWAP_TIMESTAMP * 1000 - limit * 1000 - 1).toISOString() });
-    expect(withinLookback(atLimit, SWAP_TIMESTAMP, MAX_LOOKBACK_HOURS)).toBe(true);
-    expect(withinLookback(older, SWAP_TIMESTAMP, MAX_LOOKBACK_HOURS)).toBe(false);
+describe("withinNewsAge", () => {
+  it("counts an article up to the millisecond before the limit, the same rule as the gauge's horizon", () => {
+    const limitMs = MAX_AGE_MINUTES * 60_000;
+    const justUnder = news(1, 0, { ingestedAt: new Date(SWAP_TIMESTAMP * 1000 - limitMs + 1).toISOString() });
+    const atLimit = news(2, 0, { ingestedAt: new Date(SWAP_TIMESTAMP * 1000 - limitMs).toISOString() });
+    expect(withinNewsAge(justUnder, SWAP_TIMESTAMP, MAX_AGE_MINUTES)).toBe(true);
+    expect(withinNewsAge(atLimit, SWAP_TIMESTAMP, MAX_AGE_MINUTES)).toBe(false);
   });
 });
 
@@ -198,19 +198,19 @@ describe("latencyEntry", () => {
     expect(latencyEntry({ row: unpriced, traded: null, news: null, publication: null }).status).toBe("swap_not_priced");
   });
 
-  it("takes the lookback from the caller", () => {
+  it("takes the age limit from the caller", () => {
     const item = news(1, -7200);
-    expect(latencyEntry({ row, traded, news: { item, ...covered }, publication }, 1).status).toBe("no_recent_news");
-    expect(latencyEntry({ row, traded, news: { item, ...covered }, publication }, 2).status).toBe("matched");
+    expect(latencyEntry({ row, traded, news: { item, ...covered }, publication }, 60).status).toBe("no_recent_news");
+    expect(latencyEntry({ row, traded, news: { item, ...covered }, publication }, 121).status).toBe("matched");
   });
 
-  it("lists an article older than the lookback as no recent news, with its age, and works out no cost", () => {
-    const old = news(1, -MAX_LOOKBACK_HOURS * 3600 - 1);
+  it("lists an article as old as the limit as no recent news, with its age, and works out no cost", () => {
+    const old = news(1, -MAX_AGE_MINUTES * 60);
     const entry = latencyEntry({ row, traded, news: { item: old, ...covered }, publication });
-    expect(entry).toMatchObject({ status: "no_recent_news", delaySeconds: String(MAX_LOOKBACK_HOURS * 3600 + 1) });
+    expect(entry).toMatchObject({ status: "no_recent_news", delaySeconds: String(MAX_AGE_MINUTES * 60) });
     expect(entry).not.toHaveProperty("delayCostUsd");
-    const edge = news(2, -MAX_LOOKBACK_HOURS * 3600);
-    expect(latencyEntry({ row, traded, news: { item: edge, ...covered }, publication }).status).toBe("matched");
+    const young = news(2, -MAX_AGE_MINUTES * 60 + 1);
+    expect(latencyEntry({ row, traded, news: { item: young, ...covered }, publication }).status).toBe("matched");
   });
 
   it("does not price the fill against a candle that opens after the swap", () => {

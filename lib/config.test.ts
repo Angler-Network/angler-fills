@@ -44,7 +44,6 @@ const base = {
   HEADLINE_POLL_SECONDS: "30",
   HEADLINE_POLL_LOOKBACK_MINUTES: "30",
   HEADLINE_CACHE_MAX_TOKENS: "200",
-  LATENCY_MAX_LOOKBACK_HOURS: "24",
   REPORT_LIMITED_CACHE_SECONDS: "15",
   LATENCY_NEWS_CONCURRENCY: "2",
   LATENCY_NEWS_MAX_CALLS: "12",
@@ -163,10 +162,6 @@ describe("report settings", () => {
     expect(() => parseConfig({ ...base, REPORT_CONCURRENCY: "0" })).toThrowError(/REPORT_CONCURRENCY/);
     expect(() => parseConfig({ ...base, REPORT_CACHE_MAX_WALLETS: "0" })).toThrowError(/REPORT_CACHE_MAX_WALLETS/);
     expect(() => parseConfig({ ...base, SOL_FEE_POOL_FALLBACKS: "0" })).toThrowError(/SOL_FEE_POOL_FALLBACKS/);
-    expect(() => parseConfig({ ...base, LATENCY_MAX_LOOKBACK_HOURS: "0" })).toThrowError(/LATENCY_MAX_LOOKBACK_HOURS/);
-    expect(() => parseConfig({ ...base, LATENCY_MAX_LOOKBACK_HOURS: "721" })).toThrowError(
-      /LATENCY_MAX_LOOKBACK_HOURS/,
-    );
   });
 });
 

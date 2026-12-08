@@ -6,15 +6,16 @@ import { StatTile } from "./stat-tile";
 
 type LatencySummaryProps = {
   totals: LatencyTotals;
+  maxNewsAgeMinutes: number;
 };
 
-export function LatencySummary({ totals }: LatencySummaryProps) {
+export function LatencySummary({ totals, maxNewsAgeMinutes }: LatencySummaryProps) {
   return (
     <dl className="grid grid-cols-2 gap-3 md:grid-cols-4">
       <StatTile
         label="Swaps with news"
         value={`${totals.swapsWithNews} of ${totals.swaps}`}
-        hint="A recent matching article was ingested before the swap"
+        hint={`An article was ingested less than ${maxNewsAgeMinutes} min before the swap`}
       />
       <StatTile
         label="Median delay"
@@ -30,7 +31,7 @@ export function LatencySummary({ totals }: LatencySummaryProps) {
       <StatTile
         label="No news"
         value={String(totals.swapsWithoutNews)}
-        hint={`Also listed: ${totals.swapsNewsNotCovered} not checked, ${totals.swapsNewsNotRead} news not read, ${totals.swapsWithoutRecentNews} too old, ${totals.swapsWithoutListedCoin} no listed coin, ${totals.swapsWithoutPublicationPrice} no usable candle at publication`}
+        hint={`Also listed: ${totals.swapsNewsNotCovered} not checked, ${totals.swapsNewsNotRead} news not read, ${totals.swapsWithoutRecentNews} no news within ${maxNewsAgeMinutes} min, ${totals.swapsWithoutListedCoin} no listed coin, ${totals.swapsWithoutPublicationPrice} no usable candle at publication`}
       />
     </dl>
   );

@@ -67,8 +67,8 @@ const articleOf = (id: number, symbol: string) => ({
   importance_score: 80,
   coins: [symbol],
   entities: [{ type: "coin", name: symbol, symbol, confidence: 0.9 }],
-  published_at: "2026-12-08T09:59:55Z",
-  ingested_at: "2026-12-08T10:00:30Z",
+  published_at: "2026-12-08T10:44:55Z",
+  ingested_at: "2026-12-08T10:45:30Z",
   late: false,
 });
 export const article = articleOf(7, SYMBOL);

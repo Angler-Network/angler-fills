@@ -17,7 +17,7 @@ import {
   newsBeforeSwap,
   type TradedToken,
   tradedToken,
-  withinLookback,
+  withinNewsAge,
 } from "../latency";
 import { computeLatencyTotals } from "../latency-totals";
 import type { SwapCost } from "../swap-cost";
@@ -97,9 +97,7 @@ async function entryOf(
   const symbol = token === null ? null : normalizeSymbol(token.coin.symbol);
   const found = token === null || symbol === null ? null : lookup(news.byCoin.get(symbol), token, row.swap.timestamp);
   const publication =
-    token !== null &&
-    found?.item &&
-    withinLookback(found.item, row.swap.timestamp, config.report.latencyMaxLookbackHours)
+    token !== null && found?.item && withinNewsAge(found.item, row.swap.timestamp, config.gauge.horizonMinutes)
       ? await readPublication(row.swap, token, found.item.publishedAt, config, cache)
       : null;
   return latencyEntry({
@@ -108,7 +106,7 @@ async function entryOf(
     news: found,
     newsNotRead: symbol === null ? undefined : news.unread.get(symbol),
     publication,
-    maxLookbackHours: config.report.latencyMaxLookbackHours,
+    maxAgeMinutes: config.gauge.horizonMinutes,
   });
 }
 
@@ -140,6 +138,7 @@ export async function buildLatency(
   const swaps = await mapLimit(planned, config.report.concurrency, (item) => entryOf(item, news, config, cache));
   return {
     status: "ready",
+    maxNewsAgeMinutes: config.gauge.horizonMinutes,
     news: {
       window: { from: news.range.from.toISOString(), to: news.range.to.toISOString() },
       coins: [...news.byCoin].map(([symbol, { coveredFrom, truncated }]) => ({ symbol, coveredFrom, truncated })),

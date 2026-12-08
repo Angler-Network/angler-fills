@@ -6,12 +6,12 @@ import type { SwapCost } from "../swap-cost";
 import { MS_PER_SECOND } from "@/lib/time";
 import { TOKEN_A, TOKEN_B } from "../test-helpers";
 
-const MAX_LOOKBACK_HOURS = 24;
+const MAX_AGE_MINUTES = 60;
 const MINUTE = 60;
 const HOUR = 3600;
 
-const latencyEntry = (input: Omit<EntryInput, "maxLookbackHours">) =>
-  entryWith({ ...input, maxLookbackHours: MAX_LOOKBACK_HOURS });
+const latencyEntry = (input: Omit<EntryInput, "maxAgeMinutes">) =>
+  entryWith({ ...input, maxAgeMinutes: MAX_AGE_MINUTES });
 
 function coin(address: string, symbol: string, coingeckoCoinId: string | undefined) {
   return { address, symbol, name: `Token ${symbol}`, decimals: 6, coingeckoCoinId };
@@ -63,8 +63,8 @@ export function sampleLatency(rows: readonly SwapCost[]): Latency {
   const second = article(
     2,
     "AAA team ships mainnet upgrade",
-    iso(sell.swap.timestamp - 3 * HOUR),
-    iso(sell.swap.timestamp - 2 * HOUR),
+    iso(sell.swap.timestamp - 30 * MINUTE),
+    iso(sell.swap.timestamp - 20 * MINUTE),
   );
   const covered = { coveredFrom: iso(noon - 29 * 86_400), truncated: false };
   const swaps = [
@@ -78,7 +78,7 @@ export function sampleLatency(rows: readonly SwapCost[]): Latency {
       row: sell,
       traded: a("sell"),
       news: { item: second, ...covered },
-      publication: { candleTime: sell.swap.timestamp - 3 * HOUR, price: "203" },
+      publication: { candleTime: sell.swap.timestamp - 30 * MINUTE, price: "203" },
     }),
     latencyEntry({ row: buyAgain, traded: a("buy"), news: { item: first, ...covered }, publication: null }),
     latencyEntry({
@@ -93,6 +93,7 @@ export function sampleLatency(rows: readonly SwapCost[]): Latency {
   ];
   return {
     status: "ready",
+    maxNewsAgeMinutes: MAX_AGE_MINUTES,
     news: {
       window: { from: iso(noon - 29 * 86_400), to: iso(noon) },
       coins: [{ symbol: "AAA", ...covered }],

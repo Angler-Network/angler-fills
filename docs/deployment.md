@@ -84,7 +84,6 @@ To pin a release, use `sha-<short commit>` instead of `main`.
 | `HEADLINE_POLL_LOOKBACK_MINUTES`     | no                        | yes      | `30` (at most 1440)                                                                  |
 | `HEADLINE_CACHE_MAX_TOKENS`          | no                        | yes      | `200` (at most 2000)                                                                 |
 | `COINGECKO_PUBLIC_API_BASE_URL`      | no                        | yes      | `https://api.coingecko.com/api/v3` (recorder only)                                   |
-| `LATENCY_MAX_LOOKBACK_HOURS`         | no                        | yes      | `24` (at most 720)                                                                   |
 | `LATENCY_NEWS_CONCURRENCY`           | no                        | yes      | `2` (at most 10; coins whose news is read from Angler at the same time)              |
 | `LATENCY_NEWS_MAX_CALLS`             | no                        | yes      | `120` (3 to 1000; Angler calls one report may spend on the news of its coins)        |
 | `GAUGE_HORIZON_MINUTES`              | no                        | yes      | `60` (at most 499)                                                                   |

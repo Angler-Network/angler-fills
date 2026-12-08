@@ -58,7 +58,7 @@ const entry = z.discriminatedUnion("status", [
     token: tradedToken,
     ...withNews,
   }),
-  /** The newest article before the swap is older than `LATENCY_MAX_LOOKBACK_HOURS`: its `delaySeconds` is its age. */
+  /** The newest article before the swap is as old as `maxNewsAgeMinutes` or older: its `delaySeconds` is its age. */
   z.object({ status: z.literal("no_recent_news"), swap: swapRef, token: tradedToken, ...withNews }),
   z.object({ status: z.literal("no_news"), swap: swapRef, token: tradedToken }),
   /** The news pages did not reach back to the swap, so "no news" would be a claim about news the app never read. */
@@ -92,6 +92,8 @@ const totals = z.object({
 export const latencySchema = z.discriminatedUnion("status", [
   z.object({
     status: z.literal("ready"),
+    /** An article counts for a swap only when it was ingested less than this many minutes before it: `GAUGE_HORIZON_MINUTES`, the gauge's own limit. */
+    maxNewsAgeMinutes: z.number().int(),
     /** The news read: the window asked for and, per coin, the span its pages cover. */
     news: z.object({
       window: z.object({ from: z.string(), to: z.string() }),
