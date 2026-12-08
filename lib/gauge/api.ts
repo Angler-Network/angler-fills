@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { solanaAddress } from "@/lib/address-list";
+import { newsArticleSchema } from "@/lib/angler/article";
 
 // Query and answer of our own /api/gauge route. The server builds the answer, the browser parses it with the same schema.
 
@@ -8,15 +9,6 @@ export const gaugeQuerySchema = z.object({
 });
 
 const asOf = z.string();
-
-const newestNewsSchema = z.object({
-  id: z.number().int(),
-  title: z.string(),
-  url: z.string().nullable(),
-  importanceScore: z.number().int(),
-  publishedAt: z.string(),
-  ingestedAt: z.string(),
-});
 
 const settingsSchema = z.object({
   horizonMinutes: z.number().int(),
@@ -32,7 +24,7 @@ const NEWS_UNAVAILABLE_REASONS = ["no_angler_key", "no_news_recording", "news_fa
 const newestFields = {
   asOf,
   symbol: z.string(),
-  newest: newestNewsSchema,
+  newest: newsArticleSchema,
   /** Seconds from the ingest of the newest item to `asOf`. */
   ageSeconds: z.number().int().nonnegative(),
 };
