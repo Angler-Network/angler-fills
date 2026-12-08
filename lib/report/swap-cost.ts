@@ -2,7 +2,7 @@ import type Decimal from "decimal.js";
 import { parseDecimal, parsePositiveDecimal, ratioToBps, toDecimalString } from "../money";
 import { marketPrice, type MarketPrice } from "./market-price";
 import { flagThinLiquidity, type ThinLiquidity } from "./thin-liquidity";
-import type { Swap, SwapMarketData } from "./types";
+import type { SolPool, Swap, SwapMarketData } from "./types";
 
 export const LAMPORTS_PER_SOL = 1_000_000_000;
 
@@ -13,7 +13,7 @@ export type SwapCostParams = {
 };
 
 export type NetworkFee =
-  | { status: "priced"; lamports: string; solBenchmark: MarketPrice; usd: string }
+  | { status: "priced"; lamports: string; solBenchmark: MarketPrice; solPool: SolPool; usd: string }
   /** The lamports are the transaction's whole fee. Another swap of the same transaction adds it to its cost. */
   | { status: "counted_on_another_swap"; lamports: string }
   | { status: "unavailable"; reason: "unknown_lamports" };
@@ -70,11 +70,17 @@ function priceNetworkFee(swap: Swap, market: SwapMarketData, params: SwapCostPar
     return { status: "counted_on_another_swap", lamports: swap.networkFeeLamports };
   }
   const solBenchmark = marketPrice(market.solCandles, swap.timestamp, params.marketPriceMaxGapMinutes);
-  if (solBenchmark === null) {
+  if (solBenchmark === null || market.solPool === null) {
     return null;
   }
   const usd = parseDecimal(swap.networkFeeLamports).div(LAMPORTS_PER_SOL).times(parseDecimal(solBenchmark.price));
-  return { status: "priced", lamports: swap.networkFeeLamports, solBenchmark, usd: toDecimalString(usd) };
+  return {
+    status: "priced",
+    lamports: swap.networkFeeLamports,
+    solBenchmark,
+    solPool: market.solPool,
+    usd: toDecimalString(usd),
+  };
 }
 
 /**

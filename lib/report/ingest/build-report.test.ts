@@ -5,7 +5,14 @@ import { REPORT_SOL, REPORT_USDC, reportEnv } from "@/lib/test/report-env";
 import { sampleAddress, sampleSignature } from "@/lib/test/solana-samples";
 import { buildWalletReport } from "./build-report";
 import { walletReportSchema } from "./report-schema";
-import { ohlcvBody, poolBody, rpcTransactionBody, type TradeBody, walletTradesBody } from "./test-fixtures";
+import {
+  ohlcvBody,
+  poolBody,
+  poolListBody,
+  rpcTransactionBody,
+  type TradeBody,
+  walletTradesBody,
+} from "./test-fixtures";
 
 const config = parseConfig({ ...reportEnv, COINGECKO_API_KEY: "fakefakefakefake" });
 const WALLET = sampleAddress(1);
@@ -18,6 +25,19 @@ const POOLS = {
   orca: { address: sampleAddress(10), base: TOKEN, quote: REPORT_USDC, prices: [2, 1], reserve: "1000" },
   raydium: { address: sampleAddress(11), base: REPORT_SOL, quote: REPORT_USDC, prices: [150, 1], reserve: "5000000" },
   empty: { address: sampleAddress(12), base: TOKEN_2, quote: REPORT_USDC, prices: [null, null], reserve: null },
+};
+// The SOL token's pool list: a look-alike pool with a huge reserve and no listed coin, and two SOL / USDC pools.
+// Only the best SOL / USDC pool prices the fee, at 150. The other pools answer with a price that would show up in the totals.
+const SOL_POOLS = {
+  lookAlike: {
+    address: sampleAddress(50),
+    base: sampleAddress(60),
+    quote: REPORT_SOL,
+    reserve: "1900000000",
+    price: 1,
+  },
+  small: { address: sampleAddress(51), base: REPORT_SOL, quote: REPORT_USDC, reserve: "3000000", price: 999 },
+  best: { address: sampleAddress(52), base: REPORT_SOL, quote: REPORT_USDC, reserve: "14000000", price: 150 },
 };
 const FEES: Record<string, number> = { [sampleSignature(1)]: 5000, [sampleSignature(3)]: 10_000 };
 
@@ -55,7 +75,15 @@ function route(url: URL, init: RequestInit | undefined): unknown {
   if (url.pathname.endsWith("/trades")) return PAGES[query.get("cursor") ?? "first"];
   const pool = Object.values(POOLS).find((p) => url.pathname.includes(p.address));
   const window = [Number(query.get("before_timestamp")), Number(query.get("limit"))] as const;
-  if (url.pathname.includes(`/tokens/${REPORT_SOL}/ohlcv/`)) return ohlcvBody(150, ...window);
+  if (url.pathname.endsWith(`/tokens/${REPORT_SOL}/pools`)) {
+    const coinIds = { [REPORT_SOL]: "wrapped-solana", [REPORT_USDC]: "usd-coin" };
+    return poolListBody(Object.values(SOL_POOLS), coinIds);
+  }
+  const solPool = Object.values(SOL_POOLS).find((p) => url.pathname.includes(`/pools/${p.address}/ohlcv/`));
+  if (solPool !== undefined) {
+    if (query.get("token") !== REPORT_SOL) throw new Error(`SOL candles must ask for the SOL side: ${url}`);
+    return ohlcvBody(solPool.price, ...window);
+  }
   if (pool === undefined) throw new Error(`unexpected url ${url}`);
   if (url.pathname.includes("/ohlcv/"))
     return ohlcvBody(pool.prices[query.get("token") === "quote" ? 1 : 0] ?? null, ...window);
@@ -119,7 +147,11 @@ describe("buildWalletReport", () => {
       const row = report.rows[index];
       return row?.status === "priced" ? row.networkFee : undefined;
     };
-    expect(feeOf(1)).toMatchObject({ status: "priced", lamports: "10000" });
+    expect(feeOf(1)).toMatchObject({
+      status: "priced",
+      lamports: "10000",
+      solPool: { address: SOL_POOLS.best.address },
+    });
     expect(feeOf(2)).toEqual({ status: "counted_on_another_swap", lamports: "10000" });
     const coingeckoUrls = fetchMock.mock.calls
       .map(([url]) => String(url))
@@ -129,6 +161,89 @@ describe("buildWalletReport", () => {
       new URL(String(url)).pathname.endsWith(POOLS.orca.address),
     );
     expect(poolReads).toHaveLength(1);
+  });
+
+  it("reads the SOL pool list once, prices every fee from the chosen pool and names that pool in the sources", async () => {
+    const fetchMock = stubNetwork();
+    const report = await buildWalletReport(WALLET, config, NOW);
+    const urls = fetchMock.mock.calls.map(([url]) => new URL(String(url)));
+    expect(urls.filter((u) => u.pathname.endsWith(`/tokens/${REPORT_SOL}/pools`))).toHaveLength(1);
+    const feeCandles = urls.filter((u) => u.pathname.includes("/ohlcv/") && u.searchParams.get("token") === REPORT_SOL);
+    expect(feeCandles.length).toBeGreaterThan(0);
+    expect(feeCandles.every((u) => u.pathname.includes(`/pools/${SOL_POOLS.best.address}/`))).toBe(true);
+    expect(report.totals.overall.networkFee).toBe("0.00225");
+    expect(report.sources.solPrice.endpoint).toContain(SOL_POOLS.best.address);
+  });
+
+  describe("when the best SOL pool has no candle within the gap", () => {
+    const withoutBestCandles = (fetchMock: ReturnType<typeof stubNetwork>) =>
+      fetchMock.mockImplementation(async (input, init) => {
+        const url = new URL(String(input));
+        const isBestCandles =
+          url.pathname.includes(`/pools/${SOL_POOLS.best.address}/ohlcv/`) &&
+          url.searchParams.get("token") === REPORT_SOL;
+        const body = isBestCandles
+          ? ohlcvBody(null, Number(url.searchParams.get("before_timestamp")), Number(url.searchParams.get("limit")))
+          : route(url, init);
+        return new Response(JSON.stringify(body));
+      });
+
+    it("prices the fee from the next qualifying pool, and the row and the sources name it", async () => {
+      const fetchMock = stubNetwork();
+      withoutBestCandles(fetchMock);
+      const report = await buildWalletReport(WALLET, config, NOW);
+
+      const row = report.rows[1];
+      expect(row?.status === "priced" ? row.networkFee : undefined).toMatchObject({
+        status: "priced",
+        lamports: "10000",
+        solPool: { address: SOL_POOLS.small.address },
+        usd: "0.00999",
+      });
+      expect(report.rows.map((r) => r.status)).toEqual(["priced", "priced", "priced", "no_market_price"]);
+      expect(report.totals.overall.networkFee).toBe("0.014985");
+      expect(report.sources.solPrice.endpoint).toContain(SOL_POOLS.small.address);
+
+      const feeCandles = fetchMock.mock.calls
+        .map(([url]) => new URL(String(url)))
+        .filter((u) => u.pathname.includes("/ohlcv/") && u.searchParams.get("token") === REPORT_SOL);
+      const readFrom = (address: string) => feeCandles.some((u) => u.pathname.includes(`/pools/${address}/`));
+      expect([SOL_POOLS.best, SOL_POOLS.small, SOL_POOLS.lookAlike].map((p) => readFrom(p.address))).toEqual([
+        true,
+        true,
+        false,
+      ]);
+    });
+
+    it("stops after SOL_FEE_POOL_FALLBACKS pools", async () => {
+      const fetchMock = stubNetwork();
+      withoutBestCandles(fetchMock);
+      const oneOnly = parseConfig({ ...reportEnv, COINGECKO_API_KEY: "fakefakefakefake", SOL_FEE_POOL_FALLBACKS: "1" });
+      const report = await buildWalletReport(WALLET, oneOnly, NOW);
+      expect(report.rows[0]).toMatchObject({ status: "no_market_price", missing: ["sol"] });
+      const small = fetchMock.mock.calls.filter(([url]) => String(url).includes(`/pools/${SOL_POOLS.small.address}/`));
+      expect(small).toHaveLength(0);
+    });
+  });
+
+  it("leaves the swaps with a fee without a market price when no SOL pool qualifies", async () => {
+    const fetchMock = stubNetwork();
+    fetchMock.mockImplementation(async (input, init) => {
+      const url = new URL(String(input));
+      if (url.pathname.endsWith(`/tokens/${REPORT_SOL}/pools`)) {
+        return new Response(JSON.stringify(poolListBody([SOL_POOLS.lookAlike], { [REPORT_SOL]: "wrapped-solana" })));
+      }
+      return new Response(JSON.stringify(route(url, init)));
+    });
+    const report = await buildWalletReport(WALLET, config, NOW);
+    expect(report.rows.map((row) => row.status)).toEqual([
+      "no_market_price",
+      "no_market_price",
+      "no_market_price",
+      "no_market_price",
+    ]);
+    expect(report.rows[0]).toMatchObject({ missing: ["sol"] });
+    expect(report.sources.solPrice.endpoint).toBe(`/onchain/networks/solana/tokens/${REPORT_SOL}/pools`);
   });
 
   it("keeps a swap whose transaction cannot be read, with the fee shown as unavailable", async () => {

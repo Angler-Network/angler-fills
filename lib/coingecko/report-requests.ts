@@ -2,7 +2,7 @@ import { minuteWindowAround } from "./ohlcv";
 import { poolRequest } from "./pool-details";
 import { poolOhlcvRequest } from "./pool-ohlcv";
 import type { CoingeckoRequest } from "./request";
-import { tokenOhlcvRequest } from "./token-ohlcv";
+import { tokenPoolsRequest } from "./token-pools";
 import { walletTradesRequest } from "./wallet-trades";
 
 // The report reads these requests in demo mode and the fixture recorder writes them. Both must build them
@@ -45,14 +45,13 @@ export type SwapMarketRequests = {
   pool: CoingeckoRequest;
   baseCandles: CoingeckoRequest;
   quoteCandles: CoingeckoRequest;
-  solCandles: CoingeckoRequest;
 };
 
-/** Pool liquidity, the minute candles of both sides, and the SOL candles for the network fee. */
+/** Pool liquidity and the minute candles of both sides. */
 export function swapMarketRequests(
   network: string,
   swap: { poolAddress: string; timestamp: number },
-  options: { gapMinutes: number; solMint: string },
+  options: { gapMinutes: number },
 ): SwapMarketRequests {
   const window = minuteWindowAround(swap.timestamp, options.gapMinutes);
   const candles = (token: "base" | "quote") =>
@@ -61,6 +60,24 @@ export function swapMarketRequests(
     pool: poolRequest(network, swap.poolAddress),
     baseCandles: candles("base"),
     quoteCandles: candles("quote"),
-    solCandles: tokenOhlcvRequest(network, { tokenAddress: options.solMint, timeframe: "minute", ...window }),
   };
+}
+
+/** The pools of the SOL token, from which the report picks the pool that prices the network fee. One page, default sort. */
+export function solPoolsRequest(network: string, solMint: string): CoingeckoRequest {
+  return tokenPoolsRequest(network, { tokenAddress: solMint });
+}
+
+/** Minute candles of the SOL side of the chosen pool, over the same window as the swap's own candles. */
+export function solCandlesRequest(
+  network: string,
+  swap: { timestamp: number },
+  options: { gapMinutes: number; solMint: string; solPoolAddress: string },
+): CoingeckoRequest {
+  return poolOhlcvRequest(network, {
+    poolAddress: options.solPoolAddress,
+    timeframe: "minute",
+    token: options.solMint,
+    ...minuteWindowAround(swap.timestamp, options.gapMinutes),
+  });
 }

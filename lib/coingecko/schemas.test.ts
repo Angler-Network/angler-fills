@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import { parseDecimal, toDecimalString } from "@/lib/money";
 import { sampleAddress, sampleSignature } from "@/lib/test/solana-samples";
 import { networkPoolsSchema } from "./network-pools";
-import { tokenOhlcvSchema } from "./token-ohlcv";
 import { poolOhlcvSchema } from "./pool-ohlcv";
 import { poolListSchema, poolSchema } from "./pool";
 import { poolTradesSchema } from "./pool-trades";
@@ -105,11 +104,9 @@ describe("pool ohlcv schema", () => {
       },
       meta: { base: { name: "Tether USD", symbol: "USDT", coingecko_coin_id: "tether", address: "0xdac1" } },
     };
-    for (const schema of [poolOhlcvSchema, tokenOhlcvSchema]) {
-      const { candles } = schema.parse(body);
-      expect(candles.map((c) => c.time)).toEqual([1779840000, 1779926400]);
-      expect(candles[1]?.close).toBe("1.00027690571219");
-    }
+    const { candles } = poolOhlcvSchema.parse(body);
+    expect(candles.map((c) => c.time)).toEqual([1779840000, 1779926400]);
+    expect(candles[1]?.close).toBe("1.00027690571219");
   });
 });
 

@@ -38,12 +38,20 @@ export type MinuteCandle = {
   close: string;
 };
 
+/** The pool whose minute candles price SOL for the network fee. */
+export type SolPool = {
+  address: string;
+  name: string;
+};
+
 /** What the report needs to price one swap besides the swap itself. */
 export type SwapMarketData = {
   soldCandles: readonly MinuteCandle[];
   boughtCandles: readonly MinuteCandle[];
-  /** Minute candles of the SOL token itself (token OHLCV, not the traded pool's candles), for the network fee. */
+  /** Minute candles of the SOL side of `solPool` (not of the traded pool), for the network fee. */
   solCandles: readonly MinuteCandle[];
+  /** Null when no pool qualified, or when the swap needed no SOL price. Then `solCandles` is empty. */
+  solPool: SolPool | null;
   /** Current reserve of the pool, not its reserve at the swap's time. Null when unknown. */
   poolLiquidityUsd: string | null;
 };

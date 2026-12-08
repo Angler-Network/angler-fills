@@ -22,4 +22,5 @@ export const reportEnv = {
   REPORT_MAX_TRADES: "200",
   REPORT_CONCURRENCY: "2",
   REPORT_CACHE_MAX_WALLETS: "50",
+  SOL_FEE_POOL_FALLBACKS: "2",
 };

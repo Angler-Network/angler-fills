@@ -18,6 +18,8 @@ export function prevCandle(close: string): MinuteCandle[] {
   return [candle(MINUTE - 60, close, close)];
 }
 
+export const SOL_POOL = { address: "SolPool1111111111111111111111111111111111111", name: "SOL / USDC" };
+
 export function swap(overrides: Partial<Swap> = {}): Swap {
   return {
     txSignature: "sig-1",
@@ -39,6 +41,7 @@ export function marketData(overrides: Partial<SwapMarketData> = {}): SwapMarketD
     soldCandles: prevCandle("1"),
     boughtCandles: prevCandle("199.5"),
     solCandles: prevCandle("150"),
+    solPool: SOL_POOL,
     poolLiquidityUsd: "1000000",
     ...overrides,
   };

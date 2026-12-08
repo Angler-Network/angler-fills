@@ -19,6 +19,7 @@ export function exactValues(row: PricedRow): ExactValue[] {
     ...(networkFee.status === "priced"
       ? [
           { label: "SOL price", value: networkFee.solBenchmark.price },
+          { label: "SOL pool", value: `${networkFee.solPool.name} ${networkFee.solPool.address}` },
           { label: "Network fee", value: networkFee.usd },
         ]
       : []),

@@ -69,6 +69,52 @@ export function walletTradesBody(trades: TradeBody[], nextCursor: string | null)
   };
 }
 
+type PoolSpec = { address: string; base: string; quote: string; reserve: string | null; name?: string };
+
+/** `coinIds` maps a token address to its `coingecko_coin_id`. A token missing there has none, like a look-alike token. */
+function poolItem(spec: PoolSpec) {
+  const { address, base, quote, reserve: reserveInUsd } = spec;
+  return {
+    id: `solana_${address}`,
+    type: "pool",
+    attributes: {
+      address,
+      name: spec.name ?? "BASE / QUOTE",
+      base_token_price_usd: "1",
+      quote_token_price_usd: "1",
+      reserve_in_usd: reserveInUsd,
+      volume_usd: { h24: "1000" },
+    },
+    relationships: {
+      base_token: { data: { id: `solana_${base}` } },
+      quote_token: { data: { id: `solana_${quote}` } },
+      dex: { data: { id: "orca" } },
+    },
+  };
+}
+
+/** The answer of a "pools of a token" endpoint: a list of pools and the tokens they name in `included`. */
+export function poolListBody(pools: PoolSpec[], coinIds: Record<string, string>) {
+  const tokens = [...new Set(pools.flatMap((pool) => [pool.base, pool.quote]))];
+  return {
+    data: pools.map(poolItem),
+    included: [
+      ...tokens.map((id) => ({
+        id: `solana_${id}`,
+        type: "token",
+        attributes: {
+          address: id,
+          name: id.slice(0, 4),
+          symbol: id.slice(0, 4),
+          decimals: 6,
+          coingecko_coin_id: coinIds[id] ?? null,
+        },
+      })),
+      { id: "orca", type: "dex", attributes: { name: "Orca" } },
+    ],
+  };
+}
+
 export function poolBody(address: string, base: string, quote: string, reserveInUsd: string | null) {
   const token = (id: string) => ({
     id: `solana_${id}`,

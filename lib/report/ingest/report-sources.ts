@@ -1,11 +1,16 @@
 import type { AppConfig } from "@/lib/config";
+import type { SolPool } from "../types";
 import type { WalletReport } from "./report-schema";
 
 type Sources = WalletReport["sources"];
 
 /** The endpoints are templates for the reader. The calls are built by `lib/coingecko/report-requests.ts`. */
-export function reportSources(config: AppConfig): Sources {
+export function reportSources(config: AppConfig, solPools: readonly SolPool[]): Sources {
   const onchain = `/onchain/networks/${config.coingecko.network}`;
+  const qualifying =
+    "the qualifying pools on the first page of the SOL token's pools (other token a quote asset with a listed coin), ranked by reserve_in_usd";
+  const tried = `up to ${config.report.solFeePoolFallbacks} pools, best first`;
+  const [first] = solPools;
   return {
     marketPrice: {
       provider: "coingecko",
@@ -14,8 +19,14 @@ export function reportSources(config: AppConfig): Sources {
     },
     solPrice: {
       provider: "coingecko",
-      endpoint: `${onchain}/tokens/${config.solMint}/ohlcv/minute?currency=usd`,
-      note: "Minute candles of the SOL token, to price the network fee.",
+      endpoint:
+        first === undefined
+          ? `${onchain}/tokens/${config.solMint}/pools`
+          : `${onchain}/pools/${first.address}/ohlcv/minute?token=${config.solMint}&currency=usd`,
+      note:
+        first === undefined
+          ? `No SOL price was needed, or none of ${qualifying} had a candle within the gap limit of a swap (${tried}).`
+          : `Minute candles of the SOL side of ${solPools.map((pool) => pool.name).join(", ")}. A swap uses the first of ${qualifying} that has a candle within the gap limit of the swap (${tried}). Each row names the pool it used. Prices the network fee.`,
     },
     networkFee: {
       provider: "solana",
