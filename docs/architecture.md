@@ -4,7 +4,7 @@ Angler Fills is one Next.js app. The browser never sees an API key: every Coinge
 
 ## Stack
 
-Versions checked on 8 December 2026. We use the newest release that is older than one day, because pnpm's minimum release age policy rejects newer ones.
+Versions checked on 8 December 2026. We use the newest release that is older than one day, because `minimumReleaseAge` in `pnpm-workspace.yaml` rejects newer ones.
 
 | Part               | Version                                                                | Why                                                                                                               |
 | ------------------ | ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
@@ -45,7 +45,7 @@ scripts/                fixture recorder
 
 ## Data sources
 
-Coingecko onchain API, network `solana`:
+Coingecko onchain API. The network id comes from `COINGECKO_NETWORK` (`solana`):
 
 | Use                     | Endpoint                                                           |
 | ----------------------- | ------------------------------------------------------------------ |
@@ -86,4 +86,4 @@ On the swap card: the expected cost of the trade from the quote's price impact a
 
 ## Rules that apply to every module
 
-See `AGENTS.md`. In short: one module, one job; components do not fetch; `lib/config.ts` is the only reader of `process.env`; every external response is parsed with zod; money math in decimals.
+See `AGENTS.md`. In short: one module, one job; components do not fetch; `lib/config.ts` is the only reader of `process.env`; the only URLs outside it are fixed public links that never change per deployment (the Coingecko attribution link and explorer links), kept in `lib/links.ts`; every external response is parsed with zod; money math in decimals.

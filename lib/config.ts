@@ -13,15 +13,14 @@ const optionalSecret = z
 
 const envSchema = z.object({
   COINGECKO_API_KEY: optionalSecret,
-  COINGECKO_PRO_BASE_URL: z.url(),
-  COINGECKO_PUBLIC_BASE_URL: z.url(),
+  COINGECKO_PRO_BASE_URL: z.url({ protocol: /^https$/ }),
   COINGECKO_NETWORK: z.string().min(1),
   COINGECKO_CACHE_SECONDS: z.coerce.number().int().nonnegative(),
   DEMO_MODE: booleanFromEnv,
   DEMO_WALLET_ADDRESS: z.string().min(32).max(44),
   SOLANA_RPC_URL: z.url(),
   JUPITER_API_BASE_URL: z.url(),
-  THIN_LIQUIDITY_TRADE_SHARE: z.coerce.number().positive().max(1),
+  THIN_LIQUIDITY_TRADE_SHARE: z.string().regex(/^0?\.\d+$|^1(\.0+)?$/, "a decimal share between 0 and 1"),
   MARKET_PRICE_MAX_GAP_MINUTES: z.coerce.number().int().positive(),
 });
 
@@ -29,7 +28,6 @@ export type AppConfig = {
   coingecko: {
     apiKey: string | undefined;
     proBaseUrl: string;
-    publicBaseUrl: string;
     network: string;
     cacheSeconds: number;
   };
@@ -37,7 +35,8 @@ export type AppConfig = {
   demoWalletAddress: string;
   solanaRpcUrl: string;
   jupiterApiBaseUrl: string;
-  thinLiquidityTradeShare: number;
+  /** Decimal string, so the report compares it with decimal.js and not with a float. */
+  thinLiquidityTradeShare: string;
   marketPriceMaxGapMinutes: number;
 };
 
@@ -52,7 +51,6 @@ export function parseConfig(env: Record<string, string | undefined>): AppConfig 
     coingecko: {
       apiKey: e.COINGECKO_API_KEY,
       proBaseUrl: e.COINGECKO_PRO_BASE_URL,
-      publicBaseUrl: e.COINGECKO_PUBLIC_BASE_URL,
       network: e.COINGECKO_NETWORK,
       cacheSeconds: e.COINGECKO_CACHE_SECONDS,
     },

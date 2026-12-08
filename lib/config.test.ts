@@ -3,7 +3,6 @@ import { parseConfig } from "./config";
 
 const base = {
   COINGECKO_PRO_BASE_URL: "https://pro.example.test/api/v3",
-  COINGECKO_PUBLIC_BASE_URL: "https://public.example.test/api/v2",
   COINGECKO_NETWORK: "solana",
   COINGECKO_CACHE_SECONDS: "60",
   DEMO_WALLET_ADDRESS: "DemoWa11et1111111111111111111111111111111111",
