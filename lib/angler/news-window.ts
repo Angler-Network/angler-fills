@@ -1,5 +1,8 @@
 import type { NewsArgs, NewsItem, NewsPage } from "./news";
 
+/** Pages of 200 items one backtest and the recorder read for one coin. A coin with more news than that is cut, and `coveredFrom` says from when. */
+export const NEWS_MAX_PAGES = 3;
+
 export type NewsWindow = {
   items: NewsItem[];
   /** The oldest time the items cover. The start of the window when every page was read, otherwise the oldest `published_at`. */

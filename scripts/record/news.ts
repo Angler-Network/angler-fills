@@ -2,14 +2,12 @@ import { fetchLive, parseResponse } from "@/lib/angler/client";
 import { AnglerError } from "@/lib/angler/errors";
 import { writeFixture } from "@/lib/angler/fixtures";
 import { newsPageSchema, newsPageWireSchema, newsRequest, normalizeSymbol } from "@/lib/angler/news";
-import { collectNews } from "@/lib/angler/news-window";
+import { collectNews, NEWS_MAX_PAGES } from "@/lib/angler/news-window";
 import type { FixtureManifest } from "@/lib/coingecko/manifest";
-import { WALLET_WINDOW_DAYS } from "@/lib/coingecko/report-requests";
 import type { AppConfig } from "@/lib/config";
-import { NEWS_MAX_PAGES, NEWS_REQUEST_INTERVAL_MS } from "./criteria";
+import { headlineWindow } from "@/lib/headline/ingest/window";
+import { NEWS_REQUEST_INTERVAL_MS } from "./criteria";
 import { retryOnRateLimit, sleep } from "./retry";
-
-const MS_PER_DAY = 86_400_000;
 
 function isRateLimited(error: unknown): boolean {
   return error instanceof AnglerError && error.kind === "rate_limit";
@@ -35,7 +33,7 @@ export async function recordNews(
     return null;
   }
   const symbolsOnce = [...new Set(symbols.map(normalizeSymbol))];
-  const from = new Date(now.getTime() - WALLET_WINDOW_DAYS * MS_PER_DAY);
+  const { from } = headlineWindow(now);
   const coins: NonNullable<FixtureManifest["news"]>["coins"] = [];
   let calls = 0;
   for (const symbol of symbolsOnce) {

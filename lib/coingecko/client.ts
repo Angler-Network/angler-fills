@@ -3,7 +3,7 @@ import { z } from "zod";
 import { type AppConfig, getConfig } from "@/lib/config";
 import { CoingeckoError } from "./errors";
 import { readFixture } from "./fixtures";
-import { type CoingeckoRequest, publicRequestUrl, requestUrl } from "./request";
+import { type CoingeckoRequest, isOnchain, publicRequestUrl, requestUrl } from "./request";
 
 const API_KEY_HEADER = "x-cg-pro-api-key";
 const HTTP_TOO_MANY_REQUESTS = 429;
@@ -28,9 +28,14 @@ export async function fetchLive(request: CoingeckoRequest, config: AppConfig): P
   return fetchJson(request, requestUrl(config.coingecko.proBaseUrl, request), config, apiKey);
 }
 
-/** The keyless GeckoTerminal API, same payloads as the pro onchain endpoints. Only the fixture recorder calls it. */
+/**
+ * The keyless APIs: GeckoTerminal for the onchain endpoints (same payloads as the pro ones), Coingecko's public API for
+ * the rest (the name of a listed coin). Only the fixture recorder calls it.
+ */
 export function fetchPublic(request: CoingeckoRequest, config: AppConfig): Promise<unknown> {
-  return fetchJson(request, publicRequestUrl(config.coingecko.publicBaseUrl, request), config, undefined);
+  const { publicBaseUrl, publicApiBaseUrl } = config.coingecko;
+  const baseUrl = isOnchain(request) ? publicBaseUrl : publicApiBaseUrl;
+  return fetchJson(request, publicRequestUrl(baseUrl, request), config, undefined);
 }
 
 async function fetchJson(

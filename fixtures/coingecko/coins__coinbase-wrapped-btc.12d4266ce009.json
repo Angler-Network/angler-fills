@@ -1,0 +1,17 @@
+{
+  "request": {
+    "path": "/coins/coinbase-wrapped-btc",
+    "query": {
+      "localization": false,
+      "tickers": false,
+      "market_data": false,
+      "community_data": false,
+      "developer_data": false,
+      "sparkline": false
+    }
+  },
+  "body": {
+    "id": "coinbase-wrapped-btc",
+    "name": "Coinbase Wrapped BTC"
+  }
+}

@@ -22,31 +22,37 @@ docker run --rm -p 3000:3000 angler-fills
 
 "Required" means the app does not start without the value. In the image every required key has its default from `.env.example`, so you set only what you want to change. The check is in `lib/config.ts`.
 
-| Key                            | Secret                    | Required | Default                                               |
-| ------------------------------ | ------------------------- | -------- | ----------------------------------------------------- |
-| `COINGECKO_API_KEY`            | yes                       | no       | empty (demo mode)                                     |
-| `COINGECKO_PRO_BASE_URL`       | no                        | yes      | `https://pro-api.coingecko.com/api/v3`                |
-| `COINGECKO_NETWORK`            | no                        | yes      | `solana`                                              |
-| `DEMO_MODE`                    | no                        | no       | `false`                                               |
-| `DEMO_WALLET_ADDRESS`          | no                        | no       | empty (the wallet in `fixtures/manifest.json`)        |
-| `UPSTREAM_TIMEOUT_MS`          | no                        | yes      | `10000`                                               |
-| `SOLANA_RPC_URL`               | yes, if the URL has a key | yes      | `https://api.mainnet-beta.solana.com`                 |
-| `SOL_MINT`                     | no                        | yes      | `So11111111111111111111111111111111111111112`         |
-| `JUPITER_API_BASE_URL`         | no                        | yes      | `https://api.jup.ag/swap/v1`                          |
-| `JUPITER_API_KEY`              | yes                       | no       | empty (lower Jupiter rate limit)                      |
-| `ANGLER_API_BASE_URL`          | no                        | yes      | `https://api.angler.network`                          |
-| `ANGLER_API_KEY`               | yes                       | no       | empty (news is read from fixtures)                    |
-| `SWAP_QUOTE_MAX_AGE_SECONDS`   | no                        | yes      | `30`                                                  |
-| `DEFAULT_TOKEN_MINT`           | no                        | yes      | `JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN`         |
-| `THIN_LIQUIDITY_TRADE_SHARE`   | no                        | yes      | `0.01`                                                |
-| `MARKET_PRICE_MAX_GAP_MINUTES` | no                        | yes      | `15` (at most 499)                                    |
-| `COINGECKO_CACHE_SECONDS`      | no                        | yes      | `60`                                                  |
-| `COINGECKO_TIMEOUT_MS`         | no                        | yes      | `10000`                                               |
-| `QUOTE_ASSET_ADDRESSES`        | no                        | yes      | USDC, USDT and wrapped SOL addresses, comma separated |
-| `REPORT_MAX_TRADES`            | no                        | yes      | `200` (at most 2000)                                  |
-| `REPORT_CONCURRENCY`           | no                        | yes      | `5` (at most 20)                                      |
-| `REPORT_CACHE_MAX_WALLETS`     | no                        | yes      | `50` (at most 500)                                    |
-| `SOL_FEE_POOL_FALLBACKS`       | no                        | yes      | `2` (at most 5)                                       |
+| Key                                | Secret                    | Required | Default                                               |
+| ---------------------------------- | ------------------------- | -------- | ----------------------------------------------------- |
+| `COINGECKO_API_KEY`                | yes                       | no       | empty (demo mode)                                     |
+| `COINGECKO_PRO_BASE_URL`           | no                        | yes      | `https://pro-api.coingecko.com/api/v3`                |
+| `COINGECKO_NETWORK`                | no                        | yes      | `solana`                                              |
+| `DEMO_MODE`                        | no                        | no       | `false`                                               |
+| `DEMO_WALLET_ADDRESS`              | no                        | no       | empty (the wallet in `fixtures/manifest.json`)        |
+| `UPSTREAM_TIMEOUT_MS`              | no                        | yes      | `10000`                                               |
+| `SOLANA_RPC_URL`                   | yes, if the URL has a key | yes      | `https://api.mainnet-beta.solana.com`                 |
+| `SOL_MINT`                         | no                        | yes      | `So11111111111111111111111111111111111111112`         |
+| `JUPITER_API_BASE_URL`             | no                        | yes      | `https://api.jup.ag/swap/v1`                          |
+| `JUPITER_API_KEY`                  | yes                       | no       | empty (lower Jupiter rate limit)                      |
+| `ANGLER_API_BASE_URL`              | no                        | yes      | `https://api.angler.network`                          |
+| `ANGLER_API_KEY`                   | yes                       | no       | empty (news is read from fixtures)                    |
+| `SWAP_QUOTE_MAX_AGE_SECONDS`       | no                        | yes      | `30`                                                  |
+| `DEFAULT_TOKEN_MINT`               | no                        | yes      | `JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN`         |
+| `THIN_LIQUIDITY_TRADE_SHARE`       | no                        | yes      | `0.01`                                                |
+| `MARKET_PRICE_MAX_GAP_MINUTES`     | no                        | yes      | `15` (at most 499)                                    |
+| `COINGECKO_CACHE_SECONDS`          | no                        | yes      | `60`                                                  |
+| `COINGECKO_TIMEOUT_MS`             | no                        | yes      | `10000`                                               |
+| `QUOTE_ASSET_ADDRESSES`            | no                        | yes      | USDC, USDT and wrapped SOL addresses, comma separated |
+| `REPORT_MAX_TRADES`                | no                        | yes      | `200` (at most 2000)                                  |
+| `REPORT_CONCURRENCY`               | no                        | yes      | `5` (at most 20)                                      |
+| `REPORT_CACHE_MAX_WALLETS`         | no                        | yes      | `50` (at most 500)                                    |
+| `SOL_FEE_POOL_FALLBACKS`           | no                        | yes      | `2` (at most 5)                                       |
+| `HEADLINE_CANDLE_PAGES`            | no                        | yes      | `3` (at most 30)                                      |
+| `HEADLINE_DEFAULT_MIN_IMPORTANCE`  | no                        | yes      | `70` (0 to 100)                                       |
+| `HEADLINE_DEFAULT_SIZE_USD`        | no                        | yes      | `1000`                                                |
+| `HEADLINE_DEFAULT_HOLDING_MINUTES` | no                        | yes      | `60`                                                  |
+| `HEADLINE_DEFAULT_MAX_COST_BPS`    | no                        | yes      | `50`                                                  |
+| `COINGECKO_PUBLIC_API_BASE_URL`    | no                        | yes      | `https://api.coingecko.com/api/v3` (recorder only)    |
 
 Notes:
 

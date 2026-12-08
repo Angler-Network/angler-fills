@@ -2,6 +2,8 @@ import { isAddress } from "@solana/kit";
 import "server-only";
 import { z } from "zod";
 import { MAX_WINDOW_GAP_MINUTES } from "@/lib/coingecko/ohlcv";
+import { ruleSchema } from "@/lib/headline/rule";
+import { IMPORTANCE_MAX, IMPORTANCE_MIN } from "@/lib/headline/types";
 
 const booleanFromEnv = z
   .enum(["true", "false", ""])
@@ -32,11 +34,13 @@ const MAX_REPORT_TRADES = 2000;
 const MAX_REPORT_CONCURRENCY = 20;
 const MAX_REPORT_CACHE_WALLETS = 500;
 const MAX_SOL_FEE_POOL_FALLBACKS = 5;
+const MAX_HEADLINE_CANDLE_PAGES = 30;
 
 export const envSchema = z.object({
   COINGECKO_API_KEY: optionalSecret,
   COINGECKO_PRO_BASE_URL: httpsUrl,
   COINGECKO_PUBLIC_BASE_URL: httpsUrl,
+  COINGECKO_PUBLIC_API_BASE_URL: httpsUrl,
   COINGECKO_NETWORK: z.string().min(1),
   COINGECKO_CACHE_SECONDS: z.coerce.number().int().nonnegative(),
   COINGECKO_TIMEOUT_MS: z.coerce.number().int().positive(),
@@ -63,6 +67,11 @@ export const envSchema = z.object({
   REPORT_CONCURRENCY: z.coerce.number().int().positive().max(MAX_REPORT_CONCURRENCY),
   REPORT_CACHE_MAX_WALLETS: z.coerce.number().int().positive().max(MAX_REPORT_CACHE_WALLETS),
   SOL_FEE_POOL_FALLBACKS: z.coerce.number().int().positive().max(MAX_SOL_FEE_POOL_FALLBACKS),
+  HEADLINE_CANDLE_PAGES: z.coerce.number().int().positive().max(MAX_HEADLINE_CANDLE_PAGES),
+  HEADLINE_DEFAULT_MIN_IMPORTANCE: z.coerce.number().int().min(IMPORTANCE_MIN).max(IMPORTANCE_MAX),
+  HEADLINE_DEFAULT_SIZE_USD: ruleSchema.shape.sizeUsd,
+  HEADLINE_DEFAULT_HOLDING_MINUTES: z.coerce.number().int().positive(),
+  HEADLINE_DEFAULT_MAX_COST_BPS: ruleSchema.shape.maxCostBps,
 });
 
 export type AppConfig = {
@@ -71,6 +80,8 @@ export type AppConfig = {
     proBaseUrl: string;
     /** Keyless GeckoTerminal API. Only the fixture recorder uses it, and only when there is no key. */
     publicBaseUrl: string;
+    /** Keyless Coingecko API for the endpoints outside `/onchain` (coin names). Only the fixture recorder uses it, and only when there is no key. */
+    publicApiBaseUrl: string;
     network: string;
     cacheSeconds: number;
     timeoutMs: number;
@@ -111,6 +122,12 @@ export type AppConfig = {
     /** SOL pools tried per swap for the network fee, best first: the next one is read when the one before has no candle within the gap. */
     solFeePoolFallbacks: number;
   };
+  headline: {
+    /** Pages of 1000 minute candles one backtest reads, newest first. The span they cover depends on how often the pool trades. */
+    candlePages: number;
+    /** What the rule form starts with. */
+    defaults: { minImportance: number; sizeUsd: string; holdingMinutes: number; maxCostBps: string };
+  };
 };
 
 export function parseConfig(env: Record<string, string | undefined>): AppConfig {
@@ -125,6 +142,7 @@ export function parseConfig(env: Record<string, string | undefined>): AppConfig 
       apiKey: e.COINGECKO_API_KEY,
       proBaseUrl: e.COINGECKO_PRO_BASE_URL,
       publicBaseUrl: e.COINGECKO_PUBLIC_BASE_URL,
+      publicApiBaseUrl: e.COINGECKO_PUBLIC_API_BASE_URL,
       network: e.COINGECKO_NETWORK,
       cacheSeconds: e.COINGECKO_CACHE_SECONDS,
       timeoutMs: e.COINGECKO_TIMEOUT_MS,
@@ -148,6 +166,15 @@ export function parseConfig(env: Record<string, string | undefined>): AppConfig 
       concurrency: e.REPORT_CONCURRENCY,
       cacheMaxWallets: e.REPORT_CACHE_MAX_WALLETS,
       solFeePoolFallbacks: e.SOL_FEE_POOL_FALLBACKS,
+    },
+    headline: {
+      candlePages: e.HEADLINE_CANDLE_PAGES,
+      defaults: {
+        minImportance: e.HEADLINE_DEFAULT_MIN_IMPORTANCE,
+        sizeUsd: e.HEADLINE_DEFAULT_SIZE_USD,
+        holdingMinutes: e.HEADLINE_DEFAULT_HOLDING_MINUTES,
+        maxCostBps: e.HEADLINE_DEFAULT_MAX_COST_BPS,
+      },
     },
   };
 }

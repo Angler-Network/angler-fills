@@ -37,9 +37,13 @@ export function fixtureName(request: CoingeckoRequest): string {
 
 const ONCHAIN_PREFIX = "/onchain";
 
+export function isOnchain(request: CoingeckoRequest): boolean {
+  return request.path.startsWith(`${ONCHAIN_PREFIX}/`);
+}
+
 /** GeckoTerminal serves the onchain endpoints under the same paths without the `/onchain` prefix. */
 export function publicRequestUrl(baseUrl: string, request: CoingeckoRequest): string {
-  const path = request.path.startsWith(`${ONCHAIN_PREFIX}/`) ? request.path.slice(ONCHAIN_PREFIX.length) : request.path;
+  const path = isOnchain(request) ? request.path.slice(ONCHAIN_PREFIX.length) : request.path;
   return requestUrl(baseUrl, { ...request, path });
 }
 

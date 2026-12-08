@@ -6,3 +6,6 @@ const SOLANA_EXPLORER_TX_BASE_URL = "https://solscan.io/tx";
 export function explorerTxUrl(signature: string): string {
   return `${SOLANA_EXPLORER_TX_BASE_URL}/${signature}`;
 }
+
+// Where the Angler news API documents itself. Shown with the news the backtest uses.
+export const ANGLER_ATTRIBUTION_URL = "https://api.angler.network/docs";

@@ -4,10 +4,10 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { readFixture } from "@/lib/angler/fixtures";
 import { newsRequest } from "@/lib/angler/news";
+import { NEWS_MAX_PAGES } from "@/lib/angler/news-window";
 import { manifestSchema } from "@/lib/coingecko/manifest";
 import { parseConfig } from "@/lib/config";
 import { reportEnv } from "@/lib/test/report-env";
-import { NEWS_MAX_PAGES } from "./criteria";
 import { recordNews } from "./news";
 
 vi.mock("./criteria", async (importOriginal) => ({

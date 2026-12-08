@@ -1,0 +1,84 @@
+import { isAddress } from "@solana/kit";
+import { z } from "zod";
+import { backtestResultSchema } from "./result-schema";
+import { ruleSchema } from "./rule";
+import type { Rule } from "./types";
+
+// Query and answer of our own /api/headline/backtest route. The server builds the answer, the browser parses it with the same schema.
+
+export const BACKTEST_PATH = "/api/headline/backtest";
+
+/** The rule as the query string carries it: text. `ruleSchema` then checks the numbers and the limits. */
+export const backtestQuerySchema = z
+  .object({
+    token: z.string().refine((value): boolean => isAddress(value), "a Solana address"),
+    minImportance: z.coerce.number(),
+    sizeUsd: z.string(),
+    holdingMinutes: z.coerce.number(),
+    maxCostBps: z.string(),
+  })
+  .pipe(ruleSchema);
+
+export function backtestUrl(rule: Rule): string {
+  const { token, minImportance, sizeUsd, holdingMinutes, maxCostBps } = rule;
+  const query = new URLSearchParams({
+    token,
+    minImportance: String(minImportance),
+    sizeUsd,
+    holdingMinutes: String(holdingMinutes),
+    maxCostBps,
+  });
+  return `${BACKTEST_PATH}?${query}`;
+}
+
+const article = z.object({
+  title: z.string(),
+  url: z.string().nullable(),
+  publishedAt: z.string(),
+  ingestedAt: z.string(),
+  importanceScore: z.number(),
+});
+
+export type Article = z.infer<typeof article>;
+
+export const backtestResponseSchema = z.object({
+  /** ISO time the data was read. In demo mode: when the fixtures were recorded. */
+  asOf: z.string(),
+  token: z.object({
+    address: z.string(),
+    symbol: z.string(),
+    /** The name of the listed coin the news is matched on. Null when Coingecko links the token to no coin. */
+    coinName: z.string().nullable(),
+  }),
+  pool: z.object({ address: z.string(), name: z.string(), dex: z.string().nullable() }),
+  news: z.object({
+    /** The window the news was asked for. */
+    from: z.string(),
+    to: z.string(),
+    /** The oldest time the news pages cover. */
+    coveredFrom: z.string(),
+    truncated: z.boolean(),
+    /** Items Angler returned for the token's symbol, before the name check. */
+    fetched: z.number().int(),
+    /** Items left after the name check: the ones the engine ran on. */
+    matched: z.number().int(),
+    /** Why there is no news, when there is none to read. */
+    unavailable: z.string().nullable(),
+  }),
+  candles: z.object({
+    /** Unix seconds of the oldest candle read. Null when there is none. */
+    coveredFrom: z.number().int().nullable(),
+    to: z.number().int(),
+    count: z.number().int(),
+    cut: z.boolean(),
+  }),
+  sol: z
+    .object({ priceUsd: z.string(), candleTime: z.number().int(), poolName: z.string(), poolAddress: z.string() })
+    .nullable(),
+  networkFeeLamports: z.number().int(),
+  /** The article of each trade, by news id. */
+  articles: z.record(z.string(), article),
+  result: backtestResultSchema,
+});
+
+export type BacktestResponse = z.infer<typeof backtestResponseSchema>;

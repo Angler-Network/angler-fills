@@ -5,6 +5,7 @@ import { envSchema, parseConfig } from "./config";
 const base = {
   COINGECKO_PRO_BASE_URL: "https://pro.example.test/api/v3",
   COINGECKO_PUBLIC_BASE_URL: "https://public.example.test/api/v2",
+  COINGECKO_PUBLIC_API_BASE_URL: "https://public-api.example.test/api/v3",
   COINGECKO_NETWORK: "solana",
   COINGECKO_CACHE_SECONDS: "60",
   COINGECKO_TIMEOUT_MS: "10000",
@@ -24,6 +25,11 @@ const base = {
   REPORT_CONCURRENCY: "5",
   REPORT_CACHE_MAX_WALLETS: "50",
   SOL_FEE_POOL_FALLBACKS: "2",
+  HEADLINE_CANDLE_PAGES: "3",
+  HEADLINE_DEFAULT_MIN_IMPORTANCE: "70",
+  HEADLINE_DEFAULT_SIZE_USD: "1000",
+  HEADLINE_DEFAULT_HOLDING_MINUTES: "60",
+  HEADLINE_DEFAULT_MAX_COST_BPS: "50",
 };
 
 describe("parseConfig", () => {

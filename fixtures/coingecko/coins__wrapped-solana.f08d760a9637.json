@@ -1,0 +1,17 @@
+{
+  "request": {
+    "path": "/coins/wrapped-solana",
+    "query": {
+      "localization": false,
+      "tickers": false,
+      "market_data": false,
+      "community_data": false,
+      "developer_data": false,
+      "sparkline": false
+    }
+  },
+  "body": {
+    "id": "wrapped-solana",
+    "name": "Wrapped SOL"
+  }
+}

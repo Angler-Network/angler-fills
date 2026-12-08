@@ -28,6 +28,7 @@ Versions checked on 8 December 2026. We use the newest release that is older tha
 app/                    pages and server route handlers
   page.tsx              spot screen
   report/page.tsx       execution-quality report
+  headline/page.tsx     Headline Orders backtest
   api/                  route handlers, the only place that calls outside services
 components/             UI only, typed props, no data fetching
   layout/ attribution/ spot/ chart/ wallet/ swap/ report/
@@ -41,6 +42,8 @@ lib/
   jupiter/              quote and swap (server)
   report/               pure functions: matching, cost, totals, flags
   headline/             pure functions: Headline Order rule, backtest, trade cost estimate
+    ingest/             server read path of the backtest page: Coingecko and Angler reads, the route's result
+    view/               display text of a trade row, the spans, the empty states
   money.ts              decimal helpers
   base-units.ts         typed amount to integer base units and back, u64 bound
 fixtures/               recorded responses for demo mode
@@ -52,20 +55,22 @@ scripts/                fixture recorder
 
 Coingecko onchain API. The network id comes from `COINGECKO_NETWORK` (`solana`):
 
-| Use                      | Endpoint                                                                                                        |
-| ------------------------ | --------------------------------------------------------------------------------------------------------------- |
-| Token search             | `/onchain/search/pools?query=&network={network}`                                                                |
-| Top pools of the network | `/onchain/networks/{network}/pools?include=base_token,quote_token,dex&sort=` (recorder: picks the demo pools)   |
-| Pools of a token         | `/onchain/networks/{network}/tokens/{token}/pools`                                                              |
-| Pool details, liquidity  | `/onchain/networks/{network}/pools/{pool}` (`reserve_in_usd`)                                                   |
-| Chart and market price   | `/onchain/networks/{network}/pools/{pool}/ohlcv/{minute\|hour\|day}`                                            |
-| Pool trades              | `/onchain/networks/{network}/pools/{pool}/trades`                                                               |
-| Wallet swaps             | `/onchain/networks/{network}/wallets/{address}/trades` (Analyst plan)                                           |
-| Token USD price now      | `/onchain/simple/networks/{network}/token_price/{addresses}` (spot screen only, never a report benchmark)       |
-| SOL pools for the fee    | `/onchain/networks/{network}/tokens/{SOL mint}/pools` (first page, qualifying pools ranked by `reserve_in_usd`) |
-| SOL price at a minute    | `/onchain/networks/{network}/pools/{SOL pool}/ohlcv/minute?token={SOL mint}` (network fee in USD)               |
-| Pre-trade cost           | token price (input, output, SOL) and token pools (first pool), through `app/api/pretrade/`                      |
-| News (Angler API)        | `GET {ANGLER_API_BASE_URL}/v1/news?coin=&from=&to=&limit=&cursor=` (not Coingecko; see "News (phase 3b)")       |
+| Use                      | Endpoint                                                                                                                   |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
+| Token search             | `/onchain/search/pools?query=&network={network}`                                                                           |
+| Top pools of the network | `/onchain/networks/{network}/pools?include=base_token,quote_token,dex&sort=` (recorder: picks the demo pools)              |
+| Pools of a token         | `/onchain/networks/{network}/tokens/{token}/pools`                                                                         |
+| Pool details, liquidity  | `/onchain/networks/{network}/pools/{pool}` (`reserve_in_usd`)                                                              |
+| Chart and market price   | `/onchain/networks/{network}/pools/{pool}/ohlcv/{minute\|hour\|day}`                                                       |
+| Pool trades              | `/onchain/networks/{network}/pools/{pool}/trades`                                                                          |
+| Wallet swaps             | `/onchain/networks/{network}/wallets/{address}/trades` (Analyst plan)                                                      |
+| Token USD price now      | `/onchain/simple/networks/{network}/token_price/{addresses}` (spot screen only, never a report benchmark)                  |
+| SOL pools for the fee    | `/onchain/networks/{network}/tokens/{SOL mint}/pools` (first page, qualifying pools ranked by `reserve_in_usd`)            |
+| SOL price at a minute    | `/onchain/networks/{network}/pools/{SOL pool}/ohlcv/minute?token={SOL mint}` (network fee in USD)                          |
+| Pre-trade cost           | token price (input, output, SOL) and token pools (first pool), through `app/api/pretrade/`                                 |
+| Coin name for the news   | `/coins/{coingecko_coin_id}` (not onchain; the recorder reads Coingecko's keyless API when there is no key)                |
+| Backtest candles         | `/onchain/networks/{network}/pools/{pool}/ohlcv/minute?before_timestamp=&limit=1000` (pages, see "Headline backtest page") |
+| News (Angler API)        | `GET {ANGLER_API_BASE_URL}/v1/news?coin=&from=&to=&limit=&cursor=` (not Coingecko; see "News (phase 3b)")                  |
 
 Every pool endpoint (search, network pools, token pools, pool details) is called with `include=base_token,quote_token,dex`, so a pool arrives with its tokens and dex in one response. Addresses go into a path only after `isAddress` from `@solana/kit` and `encodeURIComponent`; `token_price` takes at most 100 addresses per call and the client splits longer lists. OHLCV `limit` is at most 1000, so `MARKET_PRICE_MAX_GAP_MINUTES` is at most 499 (`2 x gap + 1` candles).
 
@@ -134,6 +139,18 @@ Both new routes read through the Coingecko server client, so demo mode reads fix
 - **Result.** Per trade: the news id, the entry and exit candle times and prices, `gross_return = exit / entry - 1`, `gross_usd = S x gross_return`, the estimate and the realised cost with every input (size, pool liquidity labeled as today's, the size and impact of each swap, fee lamports and SOL price), `net_usd = gross_usd - realised cost`, `net_return = net_usd / S`. Totals: trades taken, blocked, no price, skipped as late or overlapping, items below the importance, repeated ids, gross, cost and net PnL in USD, and the hit rate: taken trades with `net_usd > 0` over taken trades (null with none). Taken trades only are in the PnL and the hit rate. All in `decimal.js`.
 
 What the cost does not know: the liquidity at the time of the news (Coingecko gives only today's `reserve_in_usd`, so a pool that was deeper or thinner then is mispriced), the pool's LP fee, a route through several pools, priority fees, the slippage a fill would have had, and a pool whose liquidity is not split evenly. A backtest covers only the span that Coingecko's minute history reaches; news before it has no entry candle and is listed as "no price".
+
+## Headline backtest page
+
+`GET /api/headline/backtest?token=&minImportance=&sizeUsd=&holdingMinutes=&maxCostBps=` (`app/api/headline/backtest/route.ts`, `lib/headline/ingest/build-backtest.ts`) reads what the engine needs and answers with the engine's `BacktestResult` and the facts around it (`backtestResponseSchema` in `lib/headline/api.ts`). `/headline` (`components/headline/`, `hooks/use-headline-backtest.ts`) draws the rule form, the totals and one row per trade from that one answer. The form checks the rule with the route's own schema, so the page never sends a rule the route would refuse.
+
+- **One read path for the route and the recorder.** `readHeadlineMarket` (`lib/headline/ingest/read-market.ts`) builds every Coingecko request of a backtest and takes the function that reads it. The route passes the Coingecko client, the recorder (`scripts/record/headline.ts`) a function that also writes the fixture, so the recorder records exactly the requests the route builds. The news is read by `readHeadlineNews` with the recorder's own window (`headlineWindow`) and `NEWS_MAX_PAGES`. In demo mode the time of the reads is `recordedAt` of the manifest, because the time is part of the requests that name the fixtures. `scripts/record/headline.test.ts` records into a temporary directory and runs the route's `buildBacktest` on it with no network call.
+- **Pool.** The first pool Coingecko lists for the token, as the spot screen and the pre-trade cost take it (`tokenPoolsRequest`, first entry). Its `reserve_in_usd` is the engine's liquidity. A token with no pool answers 404 `no_pool`; a pool with no liquidity answers 404 `no_liquidity`, because a cost cannot be estimated from it.
+- **Candles.** Minute candles of the token's side of the pool, `HEADLINE_CANDLE_PAGES` pages of 1000 (`candlePageRequest`), newest first. The first page holds the candles before the end of the window; each next page starts at the oldest candle of the page before (`collectCandlePages`), so a pool that does not trade every minute reaches further back with the same pages. Coingecko does not return a candle for a minute without a trade. The read stops at the start of the news window, at the page limit, at an empty page or at a page that goes no further back. The answer says from when the candles cover and whether that is later than the start of the news window (`candles.cut`); news before the first candle has no entry price and is listed as "no price".
+- **News.** `collectNews` over the token's symbol, then `newsForToken` with the name of the listed coin that `coingecko_coin_id` names (`/coins/{id}`, `lib/coingecko/coin.ts`). The onchain name is not used: the SOL token is "Wrapped SOL" and the coin is "Solana". A token with no `coingecko_coin_id` has no news (the page says why). The answer says how many items Angler returned and how many name the coin, from when the pages cover, and whether the window was cut. In demo mode without recorded news, or live without `ANGLER_API_KEY`, the backtest runs on no news and `news.unavailable` says so: the page shows an empty state, not an error.
+- **SOL price.** One value for the whole backtest, because the engine takes one: the close of the newest minute candle of the first SOL pool that has one, ranked as the report ranks them (`rankSolFeePools`, at most `SOL_FEE_POOL_FALLBACKS` pools). The answer names the pool and the candle. The price is as of the end of the window, not of each trade: at 5000 lamports a swap, a 20% move in SOL moves the fee by well under a cent. Without a price the fee is left out and the page says so.
+- **Mapping.** A news item becomes an engine item with `ingestedAt` in unix seconds, rounded up (`toNewsInput`): the app knew the news at `ingestedAt` and not before, so a candle that opens in the second before it is never an entry. The id is the item's id as text.
+- **Failures.** `{ error }` with a fixed text, as the other routes: 400 for an invalid rule (the field issues), 404 for a missing pool, liquidity or demo fixture, 429 for a rate limit, 502 for any other upstream failure. Upstream texts only reach the log.
 
 ## News (phase 3b)
 
