@@ -55,13 +55,20 @@ async function main(): Promise<void> {
   }
 }
 
+/** Sets one field of the manifest on the file's own JSON, so the other fields keep their order and the diff is that field. */
+async function writeManifestField(fixturesDir: string, field: Record<string, unknown>): Promise<void> {
+  const file = path.join(fixturesDir, MANIFEST_FILE);
+  const recorded: Record<string, unknown> = JSON.parse(await readFile(file, "utf8"));
+  await writeFile(file, `${JSON.stringify({ ...recorded, ...field }, null, 2)}\n`);
+}
+
 /** Hash-named files never collide, and the manifest is written last, so a failed run leaves the recording as it was. */
 async function addGauge(config: AppConfig, fixturesDir: string): Promise<void> {
   const recorder = createRecorder(config, fixturesDir);
   const manifest = await readManifest(fixturesDir);
   const gauge = await recordGauge(recorder, config, fixturesDir, manifest.tokens, new Date());
   if (gauge === null) throw new Error("--gauge-only needs ANGLER_API_KEY.");
-  await writeFile(path.join(fixturesDir, MANIFEST_FILE), `${JSON.stringify({ ...manifest, gauge }, null, 2)}\n`);
+  await writeManifestField(fixturesDir, { gauge });
   console.log(`Done: ${recorder.requestCount()} requests, gauge added to the manifest.`);
 }
 
@@ -82,10 +89,7 @@ async function recordNewsOnly(config: AppConfig, fixturesDir: string, staging: s
   );
   if (news === null) throw new Error("--news-only needs ANGLER_API_KEY.");
   await publishStaged(staging, fixturesDir, [ANGLER_SUBDIR]);
-  // The file's own JSON, so the other fields keep their order and the diff is the news only.
-  const file = path.join(fixturesDir, MANIFEST_FILE);
-  const recorded: Record<string, unknown> = JSON.parse(await readFile(file, "utf8"));
-  await writeFile(file, `${JSON.stringify({ ...recorded, news: news.manifest }, null, 2)}\n`);
+  await writeManifestField(fixturesDir, { news: news.manifest });
   console.log("Done: the news is recorded, nothing else changed.");
 }
 
