@@ -35,6 +35,9 @@ jobs:
       PUBLIC_URL: ${{ vars.PUBLIC_URL }}
       SEARCH_QUERY: JUP
       REQUEST_TIMEOUT_SECONDS: 30
+      MAX_REDIRECTS: 3
+      # The summary and the public issue show the commit, so the site may send only a git hash.
+      COMMIT_PATTERN: ^[0-9a-f]{7,40}$
       # The lead redeploys by hand after an Image build, so the first failure after one is retried once.
       RETRY_DELAY_SECONDS: 600
       EVENT_NAME: ${{ github.event_name }}
@@ -57,7 +60,7 @@ jobs:
           : > "$SMOKE_DIR/passed.txt"
 
           fetch() {
-            status="$(curl -sS -o "$SMOKE_DIR/body" -w '%{http_code}' --max-time "$REQUEST_TIMEOUT_SECONDS" "$base$1" 2> "$SMOKE_DIR/curl.err")" || status="000"
+            status="$(curl -sSL --max-redirs "$MAX_REDIRECTS" -o "$SMOKE_DIR/body" -w '%{http_code}' --max-time "$REQUEST_TIMEOUT_SECONDS" "$base$1" 2> "$SMOKE_DIR/curl.err")" || status="000"
             if [ "$status" = "000" ]; then detail="no response: $(head -c 200 "$SMOKE_DIR/curl.err")"; else detail="HTTP $status"; fi
           }
 
@@ -65,8 +68,8 @@ jobs:
             label="GET /api/health"
             fetch /api/health
             [ "$status" = "200" ] || return 1
-            if ! jq -e '.status == "ok" and (.commit | type == "string" and length > 0)' "$SMOKE_DIR/body" > /dev/null; then
-              detail="HTTP 200, but the body is not status ok with a commit"
+            if ! jq -e --arg pattern "$COMMIT_PATTERN" '.status == "ok" and (.commit | type == "string" and test($pattern))' "$SMOKE_DIR/body" > /dev/null; then
+              detail="HTTP 200, but the body is not status ok with a git commit hash"
               return 1
             fi
             jq -r .commit "$SMOKE_DIR/body" > "$SMOKE_DIR/commit"
@@ -121,7 +124,8 @@ jobs:
 
       - id: report
         name: Report the live commit
-        if: always() && steps.check.outputs.skipped != 'true'
+        # A cancelled run writes nothing: no summary, no issue.
+        if: ${{ !cancelled() && (steps.check.outcome == 'success' || steps.check.outcome == 'failure') && steps.check.outputs.skipped != 'true' }}
         run: |
           live="$(cat "$SMOKE_DIR/commit" 2> /dev/null || echo unknown)"
           main="$(gh api "repos/$GH_REPO/commits/main" -q .sha || echo unknown)"
@@ -151,15 +155,21 @@ jobs:
           } | tee "$SMOKE_DIR/summary.md" | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Update the live-smoke issue
-        if: always() && steps.check.outputs.skipped != 'true'
+        if: ${{ !cancelled() && (steps.check.outcome == 'success' || steps.check.outcome == 'failure') && steps.check.outputs.skipped != 'true' }}
         env:
           OUTCOME: ${{ steps.check.outcome }}
+          ISSUE_TITLE: Live smoke failed
+          ISSUE_AUTHOR: github-actions[bot]
         run: |
-          number="$(gh issue list --label live-smoke --state open --json number --jq '.[0].number // empty')"
+          api="repos/$GH_REPO/issues"
+          # Only the issues this workflow opened: label, author and title all match.
+          numbers="$(gh api --paginate "$api?labels=live-smoke&state=open&creator=$ISSUE_AUTHOR&per_page=100" \
+            --jq '.[] | select(.pull_request == null and .title == "'"$ISSUE_TITLE"'") | .number')"
           if [ "$OUTCOME" = "success" ]; then
-            if [ -n "$number" ]; then
-              gh issue close "$number" --comment "The live smoke passes again: $RUN_URL"
-            fi
+            for number in $numbers; do
+              gh api -X POST "$api/$number/comments" -f body="The live smoke passes again: $RUN_URL" > /dev/null
+              gh api -X PATCH "$api/$number" -f state=closed > /dev/null
+            done
             exit 0
           fi
           {
@@ -169,9 +179,10 @@ jobs:
             echo
             cat "$SMOKE_DIR/summary.md"
           } > "$SMOKE_DIR/issue.md"
+          number="$(echo "$numbers" | head -n 1)"
           if [ -n "$number" ]; then
-            gh issue comment "$number" --body-file "$SMOKE_DIR/issue.md"
+            gh api -X POST "$api/$number/comments" -F body=@"$SMOKE_DIR/issue.md" > /dev/null
           else
-            gh label create live-smoke --color B60205 --description "The scheduled live smoke failed" 2> /dev/null || true
-            gh issue create --title "Live smoke failed" --label live-smoke --body-file "$SMOKE_DIR/issue.md"
+            gh api -X POST "repos/$GH_REPO/labels" -f name=live-smoke -f color=B60205 -f description="The scheduled live smoke failed" > /dev/null 2>&1 || true
+            gh api -X POST "$api" -f title="$ISSUE_TITLE" -f 'labels[]=live-smoke' -F body=@"$SMOKE_DIR/issue.md" > /dev/null
           fi

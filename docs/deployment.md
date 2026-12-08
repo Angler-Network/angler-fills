@@ -173,7 +173,7 @@ The workflow `.github/workflows/live-smoke.yml` checks the public site with plai
 
 - Checks: `GET /api/health` (status `ok` and a commit), `GET /`, `GET /headline`, and `GET /api/spot/search?q=JUP` (at least one pool). The search is the only call that reaches Coingecko, one per run.
 - After an `Image` build, the redeploy can be late. A failed check is then tried again once, 10 minutes later. Only the checks that failed are repeated.
-- A failed run opens the issue `Live smoke failed` (label `live-smoke`). While that issue is open, the next failed runs comment on it. The first run that passes closes it.
+- A failed run opens the issue `Live smoke failed` (label `live-smoke`, opened by `github-actions[bot]`). While that issue is open, the next failed runs comment on it. The first run that passes closes every issue that matches. A cancelled run writes nothing.
 - The job summary shows the commit that `/api/health` reports, the head of `main`, and whether they are the same. When they differ, a redeploy is due.
 
 ## Checklist for the lead
