@@ -81,3 +81,22 @@ export function solCandlesRequest(
     ...minuteWindowAround(swap.timestamp, options.gapMinutes),
   });
 }
+
+/**
+ * Minute candles of one token of the swap's pool around the minute its news was published (`publishedAt`, unix seconds,
+ * not the swap's time), for the token's price at publication. `token` is the address, so the candles show that
+ * token's USD price whichever side of the pool it is on.
+ */
+export function publicationCandlesRequest(
+  network: string,
+  pool: { poolAddress: string; tokenAddress: string },
+  publishedAt: number,
+  gapMinutes: number,
+): CoingeckoRequest {
+  return poolOhlcvRequest(network, {
+    poolAddress: pool.poolAddress,
+    timeframe: "minute",
+    token: pool.tokenAddress,
+    ...minuteWindowAround(publishedAt, gapMinutes),
+  });
+}

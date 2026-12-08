@@ -2,8 +2,10 @@ import { mkdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { MANIFEST_FILE, type FixtureManifest } from "@/lib/coingecko/manifest";
 import type { Pool } from "@/lib/coingecko/pool";
+import type { WalletTrade } from "@/lib/coingecko/wallet-trades";
 import { type AppConfig, getConfig } from "@/lib/config";
 import { FIXTURES_DIR } from "@/lib/fixtures-dir";
+import { latencySymbols, recordPublicationCandles } from "./record/latency";
 import { recordNews } from "./record/news";
 import { type PickedWallet, pickPools, pickTrendingPools, pickWallet, recordAnomalousVariant } from "./record/pick";
 import { poolPickedBy, walletPickedBy } from "./record/picked-by";
@@ -40,7 +42,7 @@ async function main(): Promise<void> {
   }
 }
 
-type RecordedReport = Pick<FixtureManifest, "wallet" | "swapTxHashes">;
+type RecordedReport = Pick<FixtureManifest, "wallet" | "swapTxHashes"> & { trades: WalletTrade[] };
 
 async function pickDemoWallet(recorder: Recorder, config: AppConfig, pools: Pool[], now: Date): Promise<PickedWallet> {
   const trending = await pickTrendingPools(recorder, config);
@@ -75,7 +77,7 @@ async function recordReport(
     tokens: summary.tokens,
     dexes: summary.dexes,
   };
-  return { wallet: picked, swapTxHashes };
+  return { wallet: picked, swapTxHashes, trades: wallet.trades };
 }
 
 async function record(config: AppConfig, fixturesDir: string): Promise<void> {
@@ -104,13 +106,18 @@ async function record(config: AppConfig, fixturesDir: string): Promise<void> {
     screenTokens.map((entry) => entry.token),
   );
 
-  console.log("Recording the news of the demo tokens");
+  console.log("Recording the news of the demo tokens and of the tokens the wallet traded");
+  const tradedSymbols = report === undefined ? [] : await latencySymbols(recorder, config, report.trades);
   const news = await recordNews(
     config,
     fixturesDir,
-    screenTokens.map((entry) => entry.token.symbol),
+    [...screenTokens.map((entry) => entry.token.symbol), ...tradedSymbols],
     now,
   );
+  if (news !== null && report !== undefined) {
+    const candles = await recordPublicationCandles(recorder, config, report.trades, news.items);
+    console.log(`Recorded the candles at publication for ${candles} swaps with news before them`);
+  }
 
   const manifest: FixtureManifest = {
     recordedAt: now.toISOString(),
@@ -125,7 +132,7 @@ async function record(config: AppConfig, fixturesDir: string): Promise<void> {
       pickedBy: poolPickedBy(index + 1),
     })),
     swapTxHashes: report?.swapTxHashes ?? [],
-    news,
+    news: news?.manifest ?? null,
   };
   await writeFile(path.join(fixturesDir, MANIFEST_FILE), `${JSON.stringify(manifest, null, 2)}\n`);
   console.log(`Done: ${recorder.requestCount()} requests, manifest written.`);

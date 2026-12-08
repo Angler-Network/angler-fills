@@ -1,0 +1,95 @@
+import type { NewsItem } from "@/lib/angler/news";
+import { latencyEntry, type TradedToken } from "../latency";
+import { computeLatencyTotals } from "../latency-totals";
+import type { Latency } from "../ingest/latency-schema";
+import type { SwapCost } from "../swap-cost";
+import { TOKEN_A, TOKEN_B } from "../test-helpers";
+
+const MINUTE = 60;
+const HOUR = 3600;
+
+function coin(address: string, symbol: string, coingeckoCoinId: string | undefined) {
+  return { address, symbol, name: `Token ${symbol}`, decimals: 6, coingeckoCoinId };
+}
+
+function article(id: number, title: string, publishedAt: string, ingestedAt: string): NewsItem {
+  return {
+    id,
+    sourceId: undefined,
+    title,
+    url: `https://news.example.test/${id}`,
+    importanceScore: 80,
+    coins: [],
+    coinEntities: [],
+    summary: undefined,
+    publishedAt,
+    ingestedAt,
+    late: false,
+  };
+}
+
+function iso(unixSeconds: number): string {
+  return new Date(unixSeconds * 1000).toISOString();
+}
+
+/** A latency section for the rows of `sampleReport`, built with the real join math: one row of every status that a sample can have. */
+export function sampleLatency(rows: readonly SwapCost[]): Latency {
+  const [buy, sell, buyAgain, noCoin, unpriced, invalid, older] = rows as [
+    SwapCost,
+    SwapCost,
+    SwapCost,
+    SwapCost,
+    SwapCost,
+    SwapCost,
+    SwapCost,
+  ];
+  const a = (side: TradedToken["side"]): TradedToken => ({
+    side,
+    address: TOKEN_A,
+    coin: coin(TOKEN_A, "AAA", "token-a"),
+  });
+  const noon = buy.swap.timestamp;
+  const first = article(
+    1,
+    "Exchange lists AAA with a funding round",
+    iso(noon - HOUR - MINUTE),
+    iso(noon - 40 * MINUTE),
+  );
+  const second = article(
+    2,
+    "AAA team ships mainnet upgrade",
+    iso(sell.swap.timestamp - 3 * HOUR),
+    iso(sell.swap.timestamp - 2 * HOUR),
+  );
+  const covered = { coveredFrom: iso(noon - 29 * 86_400), truncated: false };
+  const swaps = [
+    latencyEntry({
+      row: buy,
+      traded: a("buy"),
+      news: { item: first, ...covered },
+      publication: { candleTime: noon - HOUR, price: "195" },
+    }),
+    latencyEntry({
+      row: sell,
+      traded: a("sell"),
+      news: { item: second, ...covered },
+      publication: { candleTime: sell.swap.timestamp - 3 * HOUR, price: "203" },
+    }),
+    latencyEntry({ row: buyAgain, traded: a("buy"), news: { item: first, ...covered }, publication: null }),
+    latencyEntry({
+      row: noCoin,
+      traded: { side: "buy", address: TOKEN_B, coin: coin(TOKEN_B, "BBB", undefined) },
+      news: null,
+      publication: null,
+    }),
+    latencyEntry({ row: unpriced, traded: null, news: null, publication: null }),
+    latencyEntry({ row: invalid, traded: null, news: null, publication: null }),
+    latencyEntry({ row: older, traded: a("buy"), news: { item: null, ...covered }, publication: null }),
+  ];
+  return {
+    status: "ready",
+    news: { window: { from: iso(noon - 29 * 86_400), to: iso(noon) }, coins: [{ symbol: "AAA", ...covered }] },
+    swaps,
+    totals: computeLatencyTotals(swaps),
+  };
+}

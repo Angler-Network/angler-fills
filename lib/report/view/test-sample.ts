@@ -4,6 +4,7 @@ import { PARAMS, SOL_POOL, TOKEN_A, TOKEN_B, USDC, candle, swap } from "../test-
 import type { Swap, SwapMarketData } from "../types";
 import { minuteStart } from "../market-price";
 import type { WalletReport } from "../ingest/report-schema";
+import { sampleLatency } from "./latency-sample";
 
 export const SAMPLE_WALLET = "9xQeWvG816bUx9EPjHmaT23yvVM2ZWbrrpZb9PusVFin";
 const DAY = 86_400;
@@ -94,6 +95,7 @@ export function sampleReport(): WalletReport {
     counts: { tradesRead: rows.length + 1, swaps: rows.length, truncated: false },
     rows,
     totals: computeTotals(rows, { quoteAssets: new Set([USDC]), excludedAnomalous: 1 }),
+    latency: sampleLatency(rows),
     sources: {
       marketPrice: {
         provider: "coingecko",
@@ -119,6 +121,16 @@ export function sampleReport(): WalletReport {
         provider: "coingecko",
         endpoint: "/onchain/networks/solana/wallets/{wallet}/trades",
         note: "price_from_in_usd and price_to_in_usd of the trade. Shown only, never used as the market price.",
+      },
+      publicationPrice: {
+        provider: "coingecko",
+        endpoint: "/onchain/networks/solana/pools/{pool}/ohlcv/minute?token={traded token}&currency=usd",
+        note: "Open of the first candle that opens at or after the article's published_at.",
+      },
+      news: {
+        provider: "angler",
+        endpoint: "/v1/news?coin={symbol}&from={window start}&to={window end}&limit=200",
+        note: "Items that name the token's coin, not late, ingested before the swap.",
       },
     },
   };
