@@ -4,7 +4,7 @@ This document tells the person who hosts Angler Fills what the app needs. The ap
 
 ## Run the image
 
-The workflow `.github/workflows/image.yml` builds the image on GitHub-hosted runners on every push to `main`. It pushes the image to GitHub Container Registry with two tags: `main` (the newest build) and `sha-<short commit>` (one per commit, for a rollback). The package is public, so the host pulls it without a login. Do not build the image on the host.
+The workflow `.github/workflows/image.yml` builds the image on GitHub-hosted runners on every push to `main`. It pushes the image to GitHub Container Registry with two tags: `main` (the newest build) and `sha-<short commit>` (one per commit, for a rollback). Every commit on `main` gets its image: runs queue and are never cancelled. GitHub creates the package as private on the first push; it is made public once in the package settings (Change visibility), and from then on the host pulls it without a login. Do not build the image on the host.
 
 ```
 docker pull ghcr.io/angler-network/angler-fills:main
