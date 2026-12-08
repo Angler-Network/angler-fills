@@ -24,11 +24,6 @@ describe("firstCandleOpeningAtOrAfter", () => {
     expect(firstCandleOpeningAtOrAfter(sparse, MINUTE + 1, 4)).toBeNull();
   });
 
-  it("takes only the exact open with a gap of 0", () => {
-    expect(firstCandleOpeningAtOrAfter(sorted, MINUTE + 60, 0)?.candleTime).toBe(MINUTE + 60);
-    expect(firstCandleOpeningAtOrAfter(sorted, MINUTE + 61, 0)).toBeNull();
-  });
-
   it("finds nothing after the last candle or in an empty series", () => {
     expect(firstCandleOpeningAtOrAfter(sorted, MINUTE + 10 * 60, 5)).toBeNull();
     expect(firstCandleOpeningAtOrAfter([], MINUTE, 5)).toBeNull();

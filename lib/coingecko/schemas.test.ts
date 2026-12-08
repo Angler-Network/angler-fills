@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { parseDecimal, toDecimalString } from "@/lib/money";
 import { sampleAddress, sampleSignature } from "@/lib/test/solana-samples";
 import { networkPoolsSchema } from "./network-pools";
-import { trendingPoolsRequest, trendingPoolsSchema } from "./trending-pools";
+import { trendingPoolsSchema } from "./trending-pools";
 import { poolOhlcvSchema } from "./pool-ohlcv";
 import { poolListSchema, poolSchema } from "./pool";
 import { poolTradesSchema } from "./pool-trades";
@@ -87,15 +87,6 @@ describe("pool schemas", () => {
   it("rejects a liquidity value that is not a decimal", () => {
     const bad = { ...poolItem, attributes: { ...poolItem.attributes, reserve_in_usd: "lots" } };
     expect(() => poolSchema.parse({ data: bad, included: [tokenA, tokenB] })).toThrow();
-  });
-});
-
-describe("trending pools request", () => {
-  it("asks for the network's trending pools with their tokens and dex", () => {
-    expect(trendingPoolsRequest("solana", { duration: "24h" })).toEqual({
-      path: "/onchain/networks/solana/trending_pools",
-      query: { include: "base_token,quote_token,dex", duration: "24h", page: undefined },
-    });
   });
 });
 
@@ -190,6 +181,7 @@ describe("trades schemas", () => {
   it("parses the documented wallet trades response, its last page and the unix time", () => {
     const page = walletTradesSchema.parse({ data: [documentedWalletTrade], meta: { next_cursor: null } });
     expect(page.nextCursor).toBeNull();
+    expect(walletTradesSchema.parse({ data: [], meta: { next_cursor: "abc" } }).nextCursor).toBe("abc");
     expect(page.trades[0]).toEqual({
       id: documentedWalletTrade.id,
       txHash: sampleSignature(12),
@@ -209,11 +201,6 @@ describe("trades schemas", () => {
       volumeInUsd: "13.1830050516405",
       isAnomalous: false,
     });
-  });
-
-  it("carries the cursor of a page that is not the last", () => {
-    const page = walletTradesSchema.parse({ data: [documentedWalletTrade], meta: { next_cursor: "abc" } });
-    expect(page.nextCursor).toBe("abc");
   });
 
   it("rejects a transaction hash that is not a base58 signature", () => {

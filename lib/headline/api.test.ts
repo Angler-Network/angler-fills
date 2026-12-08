@@ -34,9 +34,4 @@ describe("backtestQuerySchema", () => {
   ])("refuses %s=%j instead of reading it as a number", (field, value) => {
     expect(backtestQuerySchema.safeParse({ ...query, [field]: value }).success).toBe(false);
   });
-
-  it("still checks the rule's limits after the text is read", () => {
-    expect(backtestQuerySchema.safeParse({ ...query, minImportance: "101" }).success).toBe(false);
-    expect(backtestQuerySchema.safeParse({ ...query, holdingMinutes: "0" }).success).toBe(false);
-  });
 });

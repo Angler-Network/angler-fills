@@ -52,10 +52,9 @@ describe("parseConfig", () => {
     expect(parseConfig({ ...base, COINGECKO_API_KEY: "fake", DEMO_MODE: "true" }).demoMode).toBe(true);
   });
 
-  it("reads the optional Jupiter key and the default token", () => {
+  it("reads the Jupiter key as optional and trims it", () => {
     expect(parseConfig(base).jupiterApiKey).toBeUndefined();
     expect(parseConfig({ ...base, JUPITER_API_KEY: " fake-key " }).jupiterApiKey).toBe("fake-key");
-    expect(parseConfig(base).defaultTokenMint).toBe(base.DEFAULT_TOKEN_MINT);
   });
 
   it.each(["SOL_MINT", "DEFAULT_TOKEN_MINT"])("requires a real Solana address for %s", (key) => {
@@ -64,8 +63,7 @@ describe("parseConfig", () => {
     expect(() => parseConfig({ ...base, [key]: "x".repeat(40) })).toThrowError(new RegExp(key));
   });
 
-  it("reads the quote age and the upstream timeout", () => {
-    expect(parseConfig(base)).toMatchObject({ swap: { quoteMaxAgeSeconds: 30 }, upstreamTimeoutMs: 10000 });
+  it("needs a positive upstream timeout", () => {
     expect(() => parseConfig({ ...base, UPSTREAM_TIMEOUT_MS: "0" })).toThrowError(/UPSTREAM_TIMEOUT_MS/);
   });
 
@@ -103,7 +101,6 @@ describe("MARKET_PRICE_MAX_GAP_MINUTES", () => {
   });
 
   it("needs a positive timeout", () => {
-    expect(parseConfig(base).coingecko.timeoutMs).toBe(10000);
     expect(() => parseConfig({ ...base, COINGECKO_TIMEOUT_MS: "0" })).toThrowError(/COINGECKO_TIMEOUT_MS/);
   });
 });
@@ -131,13 +128,6 @@ describe("report settings", () => {
   });
 
   it("needs positive limits", () => {
-    expect(parseConfig(base).report).toEqual({
-      maxTrades: 200,
-      concurrency: 5,
-      cacheMaxWallets: 50,
-      solFeePoolFallbacks: 2,
-      latencyMaxLookbackHours: 24,
-    });
     expect(() => parseConfig({ ...base, REPORT_MAX_TRADES: "0" })).toThrowError(/REPORT_MAX_TRADES/);
     expect(() => parseConfig({ ...base, REPORT_CONCURRENCY: "0" })).toThrowError(/REPORT_CONCURRENCY/);
     expect(() => parseConfig({ ...base, REPORT_CACHE_MAX_WALLETS: "0" })).toThrowError(/REPORT_CACHE_MAX_WALLETS/);

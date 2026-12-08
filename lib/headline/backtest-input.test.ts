@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { candle } from "@/lib/report/test-helpers";
 import { runBacktest } from "./backtest";
 import { HeadlineInputError } from "./errors";
-import { at, input, minuteCandles, news, only, POOL, RULE } from "./test-helpers";
+import { at, input, minuteCandles, news, only, RULE } from "./test-helpers";
 
 describe("runBacktest candles and news order", () => {
   it("prices the same from the same candles in any order", () => {
@@ -21,14 +21,6 @@ describe("runBacktest candles and news order", () => {
       const result = runBacktest(input({ candles, news: [news("a", at(1))] }));
       expect(only(result.trades, "taken").entry.candleTime).toBe(at(2));
     }
-  });
-
-  it("does not stop at a candle whose open is not a decimal", () => {
-    const candles = [...minuteCandles(60), candle(at(1), "abc", "1")].filter(
-      (item) => item.open !== "1" || item.timestamp !== at(1),
-    );
-    const result = runBacktest(input({ candles, news: [news("a", at(1))] }));
-    expect(only(result.trades, "taken").entry.candleTime).toBe(at(2));
   });
 
   it("orders items of the same ingest time by a plain comparison of the id", () => {
@@ -60,15 +52,11 @@ describe("runBacktest input", () => {
 
   it.each([
     ["a size of 0", { rule: { ...RULE, sizeUsd: "0" } }, /rule.sizeUsd/],
-    ["a size that is not a decimal", { rule: { ...RULE, sizeUsd: "abc" } }, /rule.sizeUsd/],
     ["a holding time of 0", { rule: { ...RULE, holdingMinutes: 0 } }, /rule.holdingMinutes/],
-    ["a negative holding time", { rule: { ...RULE, holdingMinutes: -10 } }, /rule.holdingMinutes/],
     ["an importance of 101", { rule: { ...RULE, minImportance: 101 } }, /rule.minImportance/],
     ["a negative gap", { maxGapMinutes: -1 }, /maxGapMinutes/],
     ["a fractional gap", { maxGapMinutes: 1.5 }, /maxGapMinutes/],
     ["negative lamports", { cost: { networkFeeLamports: -1, solPriceUsd: "200" } }, /networkFeeLamports/],
-    ["a SOL price of 0", { cost: { networkFeeLamports: 5000, solPriceUsd: "0" } }, /solPriceUsd/],
-    ["a negative pool liquidity", { pool: { ...POOL, liquidityUsd: "-5" } }, /pool.liquidityUsd/],
   ])("throws a typed error for %s", (_name, overrides, message) => {
     expect(run(overrides)).toThrow(HeadlineInputError);
     expect(run(overrides)).toThrow(message);

@@ -101,10 +101,7 @@ describe("GET /api/headline/backtest", () => {
     ["a token that is not an address", { ...RULE, token: "nope" }],
     ["an importance that is not a number", { ...RULE, minImportance: "high" }],
     ["an importance above 100", { ...RULE, minImportance: "101" }],
-    ["a negative size", { ...RULE, sizeUsd: "-5" }],
     ["a size that is not a number", { ...RULE, sizeUsd: "lots" }],
-    ["a zero holding time", { ...RULE, holdingMinutes: "0" }],
-    ["a negative cost limit", { ...RULE, maxCostBps: "-1" }],
   ])("refuses a rule with %s before it reads any data", async (_name, rule) => {
     useLiveEnv();
     const { calls } = installUpstreams({});

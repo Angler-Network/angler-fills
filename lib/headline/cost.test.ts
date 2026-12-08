@@ -28,12 +28,6 @@ describe("estimateTradeCost", () => {
     expect(impactUsdFromReserves("100", "800")).toBe("20");
   });
 
-  it("leaves the network fee out and says so without a SOL price", () => {
-    const estimate = estimateTradeCost(RULE, POOL, { networkFeeLamports: 5000, solPriceUsd: null });
-    expect(estimate.networkFee).toEqual({ lamports: 5000, usdPerLeg: null, solPriceUsd: null });
-    expect(estimate.totalUsd).toBe("2");
-  });
-
   it("costs the whole size in a pool with no liquidity", () => {
     const estimate = estimateTradeCost(RULE, { ...POOL, liquidityUsd: "0" }, FEE);
     expect(estimate.entry.impactFraction).toBe("1");

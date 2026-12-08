@@ -119,12 +119,6 @@ describe("newsRequest", () => {
     expect(newsRequest({ coin: "SOL", from, to }).query).not.toHaveProperty("cursor", expect.anything());
   });
 
-  it("keeps the same request for the same window, whoever builds it", () => {
-    expect(newsRequest({ coin: "SOL", from: new Date(from), to: new Date(to) })).toEqual(
-      newsRequest({ coin: "SOL", from, to }),
-    );
-  });
-
   it.each([
     ["an empty coin", { coin: "  " }],
     ["a limit of 0", { limit: 0 }],

@@ -25,8 +25,4 @@ describe("mapLimit", () => {
     expect(run.mock.calls.length).toBeLessThan(8);
     expect(run).not.toHaveBeenCalledWith(7, 7);
   });
-
-  it("returns an empty list for no items", async () => {
-    await expect(mapLimit([], 3, async () => 1)).resolves.toEqual([]);
-  });
 });

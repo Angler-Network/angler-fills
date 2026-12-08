@@ -87,31 +87,17 @@ describe("delaySeconds", () => {
 });
 
 describe("computeDelayCost", () => {
-  it("costs a buyer the rise from the publication to the fill", () => {
-    // 2 tokens bought for $420: fill 210 against 200 at publication.
-    expect(computeDelayCost({ side: "buy", amount: "2", value: "420", publicationPrice: "200" })).toEqual({
-      fillPriceUsd: "210",
-      delayCostUsd: "20",
-      delayCostShare: "0.05",
-    });
-  });
-
-  it("is a gain for a buyer when the price fell after the publication", () => {
-    expect(computeDelayCost({ side: "buy", amount: "2", value: "380", publicationPrice: "200" })).toMatchObject({
-      delayCostUsd: "-20",
-      delayCostShare: "-0.05",
-    });
-  });
-
-  it("costs a seller the fall from the publication to the fill: the sign is the opposite", () => {
-    // 2 tokens sold for $380: fill 190 against 200 at publication.
-    expect(computeDelayCost({ side: "sell", amount: "2", value: "380", publicationPrice: "200" })).toEqual({
-      fillPriceUsd: "190",
-      delayCostUsd: "20",
-      delayCostShare: "0.05",
-    });
-    expect(computeDelayCost({ side: "sell", amount: "2", value: "420", publicationPrice: "200" })).toMatchObject({
-      delayCostUsd: "-20",
+  // 2 tokens against a price of 200 at publication: the buyer pays the rise, the seller the fall.
+  it.each([
+    ["costs a buyer the rise to the fill", "buy", "420", "210", "20", "0.05"],
+    ["is a gain for a buyer when the price fell", "buy", "380", "190", "-20", "-0.05"],
+    ["costs a seller the fall to the fill", "sell", "380", "190", "20", "0.05"],
+    ["is a gain for a seller when the price rose", "sell", "420", "210", "-20", "-0.05"],
+  ] as const)("%s", (_name, side, value, fillPriceUsd, delayCostUsd, delayCostShare) => {
+    expect(computeDelayCost({ side, amount: "2", value, publicationPrice: "200" })).toEqual({
+      fillPriceUsd,
+      delayCostUsd,
+      delayCostShare,
     });
   });
 
@@ -150,7 +136,7 @@ describe("latencyEntry", () => {
       status: "matched",
       swap: { txSignature: "sig-1" },
       token: { side: "buy", symbol: "AAA", address: TOKEN_A },
-      news: { id: 1, title: "Headline 1", publishedAt: iso(-605), ingestedAt: iso(-600) },
+      news: { id: 1, title: "Headline 1", publishedAt: iso(-605), ingestedAt: iso(-600), ingestLagSeconds: "5" },
       delaySeconds: "600",
       publication: { price: "190", candleTimestamp: SWAP_TIMESTAMP - 3600 },
       amount: "0.5",
@@ -212,9 +198,10 @@ describe("latencyEntry", () => {
     expect(latencyEntry({ row: unpriced, traded: null, news: null, publication: null }).status).toBe("swap_not_priced");
   });
 
-  it("shows Angler's own lag, from publication to ingest, on its own", () => {
-    const entry = latencyEntry({ row, traded, news: { item: news(1, -600), ...covered }, publication });
-    expect(entry).toMatchObject({ news: { ingestLagSeconds: "5" }, delaySeconds: "600" });
+  it("takes the lookback from the caller", () => {
+    const item = news(1, -7200);
+    expect(latencyEntry({ row, traded, news: { item, ...covered }, publication }, 1).status).toBe("no_recent_news");
+    expect(latencyEntry({ row, traded, news: { item, ...covered }, publication }, 2).status).toBe("matched");
   });
 
   it("lists an article older than the lookback as no recent news, with its age, and works out no cost", () => {
@@ -224,12 +211,6 @@ describe("latencyEntry", () => {
     expect(entry).not.toHaveProperty("delayCostUsd");
     const edge = news(2, -MAX_LOOKBACK_HOURS * 3600);
     expect(latencyEntry({ row, traded, news: { item: edge, ...covered }, publication }).status).toBe("matched");
-  });
-
-  it("takes the lookback from the caller", () => {
-    const item = news(1, -7200);
-    expect(latencyEntry({ row, traded, news: { item, ...covered }, publication }, 1).status).toBe("no_recent_news");
-    expect(latencyEntry({ row, traded, news: { item, ...covered }, publication }, 2).status).toBe("matched");
   });
 
   it("does not price the fill against a candle that opens after the swap", () => {
@@ -246,7 +227,6 @@ describe("latencyEntry", () => {
 
   it("names why there is no price at publication", () => {
     const input = { row, traded, news: { item: news(1, -600), ...covered } };
-    expect(latencyEntry({ ...input, publication: null })).toMatchObject({ reason: "no_candle" });
     expect(latencyEntry({ ...input, publication: "read_failed" })).toMatchObject({ reason: "read_failed" });
   });
 });

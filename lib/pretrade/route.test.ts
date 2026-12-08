@@ -10,15 +10,9 @@ const valid = `inputMint=${REPORT_SOL}&outputMint=${REPORT_USDC}`;
 afterEach(() => vi.restoreAllMocks());
 
 describe("pretradeResponse", () => {
-  it("rejects a query that is not two Solana addresses before it reads anything", async () => {
-    const read = vi.fn();
-    const response = await pretradeResponse(url("inputMint=../../x&outputMint=y"), pricesQuerySchema, read);
-    expect(response.status).toBe(400);
-    expect(read).not.toHaveBeenCalled();
-  });
-
   it.each([
     ["inputMint", `inputMint=not-an-address&outputMint=${REPORT_USDC}`],
+    ["inputMint, a path", `inputMint=../../x&outputMint=${REPORT_USDC}`],
     ["outputMint", `inputMint=${REPORT_SOL}&outputMint=not-an-address`],
     ["a missing outputMint", `inputMint=${REPORT_SOL}`],
   ])("answers 400 for a bad %s on the prices route", async (_name, query) => {

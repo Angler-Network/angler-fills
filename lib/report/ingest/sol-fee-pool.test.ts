@@ -28,17 +28,6 @@ function rank(specs: Spec[], coins: Record<string, string> = COINS) {
 const choose = (specs: Spec[], coins?: Record<string, string>) => rank(specs, coins)[0] ?? null;
 
 describe("rankSolFeePools", () => {
-  it("takes the highest reserve among pools whose other token is a quote asset with a listed coin", () => {
-    const picked = choose([
-      pool(1, LOOK_ALIKE, "1750882147.6"),
-      pool(2, REPORT_USDC, "3613419.99"),
-      pool(3, REPORT_USDC, "14346027.09"),
-      pool(4, USDT, "9656893.5"),
-      pool(5, UNLISTED_QUOTE, "999999999"),
-    ]);
-    expect(picked).toEqual({ address: sampleAddress(43), name: "pool 3" });
-  });
-
   it("finds the SOL side on either side of the pool", () => {
     expect(choose([pool(1, REPORT_USDC, "100"), pool(2, USDT, "200", false)])).toEqual({
       address: sampleAddress(42),
@@ -64,15 +53,16 @@ describe("rankSolFeePools", () => {
     expect(choose([b, a])?.name).toBe("pool 1");
   });
 
-  it("ranks every qualifying pool by reserve, highest first, and leaves the others out", () => {
-    const names = rank([
+  it("ranks the pools whose other token is a quote asset with a listed coin by reserve, highest first, and leaves the others out", () => {
+    const ranked = rank([
       pool(1, LOOK_ALIKE, "1750882147.6"),
       pool(2, REPORT_USDC, "3613419.99"),
       pool(3, REPORT_USDC, "14346027.09"),
       pool(4, USDT, "9656893.5"),
       pool(5, UNLISTED_QUOTE, "999999999"),
-    ]).map((p) => p.name);
-    expect(names).toEqual(["pool 3", "pool 4", "pool 2"]);
+    ]);
+    expect(ranked.map((p) => p.name)).toEqual(["pool 3", "pool 4", "pool 2"]);
+    expect(ranked[0]).toEqual({ address: sampleAddress(43), name: "pool 3" });
   });
 
   it("gives null when no pool qualifies, and never pairs SOL with itself", () => {

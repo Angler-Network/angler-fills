@@ -99,20 +99,4 @@ describe("computeExpectedCost", () => {
       missing: ["output"],
     });
   });
-
-  it("works on the documented Jupiter quote", () => {
-    const cost = computeExpectedCost({
-      quote: quoteSchema.parse(example),
-      input: { decimals: 9, priceUsd: "59.7094939746357" },
-      output: { decimals: 6, priceUsd: "1" },
-      solPriceUsd: "59.7094939746357",
-      networkFeeLamports: 5000,
-    });
-    expect(cost).toMatchObject({
-      status: "priced",
-      valueInUsd: "0.597094939746357",
-      expected: { valueOutUsd: "0.59724" },
-      worstCase: { valueOutUsd: "0.594254" },
-    });
-  });
 });

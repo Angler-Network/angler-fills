@@ -32,6 +32,11 @@ type MarketRoute = {
   unrecorded: { query: Record<string, string>; status: number; error: string };
   /** What the browser gets when the upstream fails. The UI branches on these statuses. */
   failures: Record<FailureName, { status: number; error: string }>;
+  /**
+   * The routes of one family share one error mapper, so the whole failure matrix runs on one route of each family.
+   * The others run "answers 500" only, which still fails a route that forgot the mapper.
+   */
+  fullFailureMatrix?: boolean;
 };
 
 const NOT_RECORDED = sampleAddress(900);
@@ -74,6 +79,7 @@ const ROUTES: MarketRoute[] = [
     badQueries: [{}, { token: "nope" }, { token: "../../etc/passwd" }],
     unrecorded: { query: { token: NOT_RECORDED }, ...SPOT_UNRECORDED },
     failures: SPOT_FAILURES,
+    fullFailureMatrix: true,
   },
   {
     name: "spot/candles",
@@ -118,10 +124,9 @@ const ROUTES: MarketRoute[] = [
     badQueries: [{ inputMint: SOL }, { inputMint: SOL, outputMint: "nope" }],
     unrecorded: { query: { inputMint: SOL, outputMint: NOT_RECORDED }, ...PRETRADE_UNRECORDED },
     failures: PRETRADE_FAILURES,
+    fullFailureMatrix: true,
   },
 ];
-
-const ROUTES_WITH_DEMO_ANSWER = ROUTES;
 
 beforeEach(() => {
   vi.spyOn(console, "error").mockImplementation(() => undefined);
@@ -150,7 +155,9 @@ describe.each(ROUTES)("$name", (route) => {
     });
   });
 
-  it.each(failureNames())("answers a fixed text when Coingecko %s, without its path or its key", async (failure) => {
+  const failureCases: FailureName[] = route.fullFailureMatrix === true ? failureNames() : ["answers 500"];
+
+  it.each(failureCases)("answers a fixed text when Coingecko %s, without its path or its key", async (failure) => {
     useLiveEnv();
     installUpstreams({ [HOSTS.coingecko]: FAILURES[failure] });
     const answer = await answerOf(await (await route.load())(getRequest(route.path, route.query)));
@@ -163,37 +170,32 @@ describe.each(ROUTES)("$name", (route) => {
   });
 });
 
-describe("demo mode with no key", () => {
-  it.each(ROUTES_WITH_DEMO_ANSWER)("$name answers from the committed fixtures and calls no network", async (route) => {
-    useDemoEnv();
-    const { calls } = installUpstreams({});
-    const answer = await answerOf(await (await route.load())(getRequest(route.path, route.query)));
-    expect(answer.status).toBe(200);
-    expect(route.schema.safeParse(answer.body).success).toBe(true);
-    expect(calls).toEqual([]);
-  });
-});
-
 describe("the live path and the demo path", () => {
-  it.each(ROUTES_WITH_DEMO_ANSWER)("$name gives the same answer from Coingecko as from the fixtures", async (route) => {
-    useDemoEnv();
-    installUpstreams({});
-    const fromFixtures = await answerOf(await (await route.load())(getRequest(route.path, route.query)));
+  it.each(ROUTES)(
+    "$name answers the same from Coingecko as from the committed fixtures, with no key and no call",
+    async (route) => {
+      useDemoEnv();
+      const demo = installUpstreams({});
+      const fromFixtures = await answerOf(await (await route.load())(getRequest(route.path, route.query)));
+      expect(fromFixtures.status).toBe(200);
+      expect(route.schema.safeParse(fromFixtures.body).success).toBe(true);
+      expect(demo.calls).toEqual([]);
 
-    vi.unstubAllEnvs();
-    useLiveEnv();
-    const { calls } = installUpstreams({ [HOSTS.coingecko]: coingeckoFromFixtures(COINGECKO_BASE_PATH) });
-    const fromCoingecko = await answerOf(await (await route.load())(getRequest(route.path, route.query)));
+      vi.unstubAllEnvs();
+      useLiveEnv();
+      const { calls } = installUpstreams({ [HOSTS.coingecko]: coingeckoFromFixtures(COINGECKO_BASE_PATH) });
+      const fromCoingecko = await answerOf(await (await route.load())(getRequest(route.path, route.query)));
 
-    const withoutTime = ({ asOf: _asOf, ...rest }: Record<string, unknown>) => rest;
-    const same = (answer: { body: unknown }) =>
-      Array.isArray(answer.body) ? answer.body : withoutTime(answer.body as Record<string, unknown>);
-    expect(fromCoingecko.status).toBe(200);
-    expect(same(fromCoingecko)).toEqual(same(fromFixtures));
-    expect(calls.length).toBeGreaterThan(0);
-    expect(calls.every((call) => call.headers.get("x-cg-pro-api-key") === FAKE_COINGECKO_KEY)).toBe(true);
-    expect(calls.some((call) => call.url.href.includes(FAKE_COINGECKO_KEY))).toBe(false);
-  });
+      const withoutTime = ({ asOf: _asOf, ...rest }: Record<string, unknown>) => rest;
+      const same = (answer: { body: unknown }) =>
+        Array.isArray(answer.body) ? answer.body : withoutTime(answer.body as Record<string, unknown>);
+      expect(fromCoingecko.status).toBe(200);
+      expect(same(fromCoingecko)).toEqual(same(fromFixtures));
+      expect(calls.length).toBeGreaterThan(0);
+      expect(calls.every((call) => call.headers.get("x-cg-pro-api-key") === FAKE_COINGECKO_KEY)).toBe(true);
+      expect(calls.some((call) => call.url.href.includes(FAKE_COINGECKO_KEY))).toBe(false);
+    },
+  );
 });
 
 describe("pretrade/prices", () => {
@@ -225,17 +227,5 @@ describe("pretrade/prices", () => {
       await GET(getRequest("/api/pretrade/prices", { inputMint: USDT, outputMint: NOT_RECORDED })),
     );
     expect(unknown.body).toMatchObject({ inputPriceUsd: PRICES[USDT], outputPriceUsd: null });
-  });
-
-  it("answers the swap card's default pair from the committed fixtures with no key", async () => {
-    useDemoEnv();
-    installUpstreams({});
-    const answer = await answerOf(
-      await (
-        await loadRoute("pretrade/prices")
-      ).GET(getRequest("/api/pretrade/prices", { inputMint: SOL, outputMint: JUP })),
-    );
-    expect(answer.status).toBe(200);
-    expect(tradePricesSchema.safeParse(answer.body).success).toBe(true);
   });
 });

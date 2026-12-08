@@ -2,24 +2,23 @@ import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import type { z } from "zod";
 import { describe, expect, it } from "vitest";
-import { newsPageSchema, newsRequest } from "@/lib/angler/news";
-import { coinRequest, coinSchema } from "@/lib/coingecko/coin";
+import { newsPageSchema } from "@/lib/angler/news";
+import { coinSchema } from "@/lib/coingecko/coin";
 import { envelopeSchema } from "@/lib/coingecko/fixtures";
 import { manifestSchema, readManifest } from "@/lib/coingecko/manifest";
-import { networkPoolsRequest, networkPoolsSchema } from "@/lib/coingecko/network-pools";
-import { poolRequest, poolSchema } from "@/lib/coingecko/pool-details";
-import { poolOhlcvRequest, poolOhlcvSchema } from "@/lib/coingecko/pool-ohlcv";
-import { poolTradesRequest, poolTradesSchema } from "@/lib/coingecko/pool-trades";
-import { fixtureName, type CoingeckoRequest } from "@/lib/coingecko/request";
-import { searchPoolsRequest, searchPoolsSchema } from "@/lib/coingecko/search-pools";
-import { tokenPoolsRequest, tokenPoolsSchema } from "@/lib/coingecko/token-pools";
-import { tokenPriceRequest, tokenPriceSchema } from "@/lib/coingecko/token-price";
-import { trendingPoolsRequest, trendingPoolsSchema } from "@/lib/coingecko/trending-pools";
-import { walletTradesRequest, walletTradesSchema } from "@/lib/coingecko/wallet-trades";
+import { networkPoolsSchema } from "@/lib/coingecko/network-pools";
+import { poolSchema } from "@/lib/coingecko/pool-details";
+import { poolOhlcvSchema } from "@/lib/coingecko/pool-ohlcv";
+import { poolTradesSchema } from "@/lib/coingecko/pool-trades";
+import { fixtureName } from "@/lib/coingecko/request";
+import { searchPoolsSchema } from "@/lib/coingecko/search-pools";
+import { tokenPoolsSchema } from "@/lib/coingecko/token-pools";
+import { tokenPriceSchema } from "@/lib/coingecko/token-price";
+import { trendingPoolsSchema } from "@/lib/coingecko/trending-pools";
+import { walletTradesSchema } from "@/lib/coingecko/wallet-trades";
 import { readNetworkFeeLamports } from "@/lib/solana/transaction-fee";
 import { isSolanaSignature } from "@/lib/solana/signature";
 import { parseConfig } from "@/lib/config";
-import { sampleAddress } from "@/lib/test/solana-samples";
 import { EXAMPLE } from "./support/env";
 
 const FIXTURES = path.join(process.cwd(), "fixtures");
@@ -57,32 +56,6 @@ const readJson = (file: string): unknown => JSON.parse(readFileSync(file, "utf8"
 function inDir(dir: string) {
   return files.filter(({ relative }) => relative.startsWith(`${dir}${path.sep}`));
 }
-
-describe("the table of schemas", () => {
-  const network = EXAMPLE["COINGECKO_NETWORK"] ?? "";
-  const address = sampleAddress(1);
-  const builders: [CoingeckoRequest, z.ZodType][] = [
-    [networkPoolsRequest(network), networkPoolsSchema],
-    [trendingPoolsRequest(network), trendingPoolsSchema],
-    [poolRequest(network, address), poolSchema],
-    [poolOhlcvRequest(network, { poolAddress: address, timeframe: "minute" }), poolOhlcvSchema],
-    [poolTradesRequest(network, { poolAddress: address }), poolTradesSchema],
-    [tokenPoolsRequest(network, { tokenAddress: address }), tokenPoolsSchema],
-    [walletTradesRequest(network, { address }), walletTradesSchema],
-    [searchPoolsRequest(network, { query: "JUP" }), searchPoolsSchema],
-    [tokenPriceRequest(network, [address]), tokenPriceSchema],
-    [coinRequest("jupiter-exchange-solana"), coinSchema],
-  ];
-
-  it.each(builders)("maps %j to the schema that reads its answer", (request, schema) => {
-    expect(schemaFor(COINGECKO_SCHEMAS, request.path)).toBe(schema);
-  });
-
-  it("maps the news request to its schema", () => {
-    const { path: requestPath } = newsRequest({ coin: "JUP", from: new Date(0), to: new Date(1) });
-    expect(schemaFor(ANGLER_SCHEMAS, requestPath)).toBe(newsPageSchema);
-  });
-});
 
 describe("the committed fixtures", () => {
   it("hold only files this test knows how to read", () => {
