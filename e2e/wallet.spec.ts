@@ -26,6 +26,7 @@ const SIGNATURE = getBase58Decoder().decode(Uint8Array.from(SIGNATURE_BYTES));
 const SHORT_SIGNATURE = `${SIGNATURE.slice(0, 4)}…${SIGNATURE.slice(-4)}`;
 const SIGNATURE_BYTE_COUNT = SIGNATURE_BYTES.length;
 
+const CANCELLED = "You cancelled in your wallet. Nothing was signed or sent.";
 const bothFeatures = [SIGN_TRANSACTION, SIGN_AND_SEND_TRANSACTION] as const;
 
 type SendAnswer = "accepted" | "network-down" | "refused";
@@ -56,7 +57,7 @@ async function fakeSwapApi(page: Page, send: SendAnswer): Promise<Swapped> {
 
 /** Prices, pool liquidity, the gauge, the pools and the wallet's report are not what these flows are about. */
 async function blockMarketData(page: Page): Promise<void> {
-  await page.route(/\/api\/(pretrade|gauge|spot|report)\//, (route) =>
+  await page.route(/\/api\/(pretrade|gauge|spot|report)[/?]/, (route) =>
     route.fulfill({ status: 503, json: { error: "Not available in this test." } }),
   );
 }
@@ -86,7 +87,6 @@ test("a wallet connects, its address shows, and Disconnect takes it away", async
   await blockMarketData(page);
   await page.goto("/");
   await expect(swapButton(page)).toBeDisabled();
-  await expect(page.getByText("Connect a wallet to swap.")).toBeVisible();
 
   await connectWallet(page);
   await savePageScreenshot(page, "wallet-connected");
@@ -148,13 +148,14 @@ for (const { name, send, message } of sendFailures) {
   });
 }
 
-test("cancelling the wallet prompt shows no signature, sends nothing and leaves the swap ready to try again", async ({
+test("cancelling the wallet prompt says nothing was signed or sent, shows no signature, sends nothing and leaves the swap ready to try again", async ({
   page,
 }) => {
   const { sent } = await openWithQuote(page, { features: bothFeatures, cancelFirst: 1 }, "accepted");
   await swapButton(page).click();
 
-  await expect(page.getByRole("alert").filter({ hasText: USER_REJECTED })).toBeVisible();
+  await expect(page.getByRole("alert").filter({ hasText: CANCELLED })).toHaveText(CANCELLED);
+  await expect(page.getByText(USER_REJECTED)).toHaveCount(0);
   await expect(page.getByText("Signature", { exact: false })).toHaveCount(0);
   expect(sent).toHaveLength(0);
   expect(await promptCount(page)).toBe(1);

@@ -32,16 +32,39 @@ export async function installMockWallet(page: Page, options: MockWalletOptions):
         chains: ["solana:mainnet"],
         features: [...features],
       };
+      // Like Phantom: the wallet lists no account before the user connects, and lists it after.
+      let connected: unknown[] = [];
+      const listeners = new Set<(change: { accounts: unknown[] }) => void>();
+      const setConnected = (accounts: unknown[]) => {
+        connected = accounts;
+        listeners.forEach((listener) => listener({ accounts }));
+      };
+      const requireMainnet = (chain: string) => {
+        if (chain !== "solana:mainnet") throw new Error(`The wallet does not sign on ${chain}.`);
+      };
       const walletFeatures: Record<string, unknown> = {
-        "standard:connect": { version: "1.0.0", connect: async () => ({ accounts: [account] }) },
-        "standard:disconnect": { version: "1.0.0", disconnect: async () => undefined },
-        "standard:events": { version: "1.0.0", on: () => () => undefined },
+        "standard:connect": {
+          version: "1.0.0",
+          connect: async () => {
+            setConnected([account]);
+            return { accounts: connected };
+          },
+        },
+        "standard:disconnect": { version: "1.0.0", disconnect: async () => setConnected([]) },
+        "standard:events": {
+          version: "1.0.0",
+          on: (_event: string, listener: (change: { accounts: unknown[] }) => void) => {
+            listeners.add(listener);
+            return () => listeners.delete(listener);
+          },
+        },
       };
       if (features.includes(signCall)) {
         walletFeatures[signCall] = {
           version: "1.0.0",
           supportedTransactionVersions,
-          signTransaction: async ({ transaction }: { transaction: Uint8Array }) => {
+          signTransaction: async ({ transaction, chain }: { transaction: Uint8Array; chain: string }) => {
+            requireMainnet(chain);
             prompt();
             const signed = new Uint8Array(transaction);
             // Wire format: one byte for the signature count, then the 64 bytes of the fee payer's signature.
@@ -54,7 +77,8 @@ export async function installMockWallet(page: Page, options: MockWalletOptions):
         walletFeatures[sendCall] = {
           version: "1.0.0",
           supportedTransactionVersions,
-          signAndSendTransaction: async () => {
+          signAndSendTransaction: async ({ chain }: { chain: string }) => {
+            requireMainnet(chain);
             prompt();
             return [{ signature: new Uint8Array(signature) }];
           },
@@ -66,7 +90,9 @@ export async function installMockWallet(page: Page, options: MockWalletOptions):
         icon: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciLz4=",
         chains: ["solana:mainnet"],
         features: walletFeatures,
-        accounts: [],
+        get accounts() {
+          return connected;
+        },
       };
       const register = ({ register: add }: { register: (wallet: unknown) => void }) => add(wallet);
       window.dispatchEvent(

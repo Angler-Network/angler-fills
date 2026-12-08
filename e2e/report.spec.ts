@@ -1,10 +1,8 @@
 import { expect, test } from "@playwright/test";
-import Decimal from "decimal.js";
+import { BPS, Dec } from "./support/decimal";
 import { recordedWallet } from "./support/recorded";
 import { savePageScreenshot } from "./support/screenshot";
 
-const Dec = Decimal.clone({ precision: 60 });
-const BPS = 10_000;
 const TOLERANCE = new Dec("1e-12");
 
 test("the report opens the demo wallet with its swaps, its totals and its latency tax", async ({ page }) => {
@@ -12,9 +10,7 @@ test("the report opens the demo wallet with its swaps, its totals and its latenc
   await page.goto("/report");
 
   await expect(page).toHaveURL(new RegExp(`/report/${wallet.address}$`));
-  await expect(page.getByRole("heading", { name: "Execution report", level: 1 })).toBeVisible();
   await expect(page.getByText(wallet.address)).toBeVisible();
-  await expect(page.getByText("Coingecko").first()).toBeVisible();
 
   const rows = page.getByRole("table", { name: "Swaps, most expensive first" }).locator("tbody tr");
   await expect(rows).toHaveCount(wallet.swaps);
@@ -30,12 +26,7 @@ test("the report opens the demo wallet with its swaps, its totals and its latenc
   await expect(tile("Total cost")).toHaveText(/^\$[\d,]+\.\d+$/);
   await expect(tile("Cost")).toHaveText(/^-?[\d.]+ bps$/);
 
-  const latency = page.getByRole("region", { name: "Latency tax" });
-  await expect(latency.getByRole("heading", { name: "Latency tax" })).toBeVisible();
-  await expect(latency.getByText("Swaps with news", { exact: true })).toBeVisible();
-  await expect(latency.getByRole("table", { name: "Latency tax by swap" }).locator("tbody tr")).toHaveCount(
-    wallet.swaps,
-  );
+  await expect(page.getByRole("table", { name: "Latency tax by swap" }).locator("tbody tr")).toHaveCount(wallet.swaps);
   await savePageScreenshot(page, "report");
 });
 

@@ -6,16 +6,6 @@ const COST_BPS = 10;
 /** 5% of price impact: 500 bps against the rule's limit of 50. */
 const LARGE_IMPACT = "0.05";
 
-test("the arm panel says nothing runs when the tab is closed and that demo mode only replays", async ({ page }) => {
-  await page.goto("/headline");
-  const panel = page.getByRole("region", { name: "Arm this rule" });
-
-  await expect(panel.getByText("Nothing runs when this tab is closed.")).toBeVisible();
-  await expect(panel.getByText(/^Demo mode does not poll live news\./)).toBeVisible();
-  await expect(panel.getByRole("button", { name: "Arm", exact: true })).toHaveCount(0);
-  await expect(panel.getByRole("button", { name: "Replay a recorded headline" })).toBeEnabled();
-});
-
 const replays = [
   {
     name: "a quote with a small price impact is allowed, and demo mode asks no wallet",

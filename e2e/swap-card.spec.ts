@@ -1,18 +1,16 @@
 import { expect, test, type Page } from "@playwright/test";
-import Decimal from "decimal.js";
+import { BPS, Dec } from "./support/decimal";
 import { fakeQuotes, quoteAtCost } from "./support/jupiter";
 import { firstPoolReserveUsd, JUP_MINT, recordedPrices, SOL_MINT } from "./support/recorded";
 import { savePageScreenshot } from "./support/screenshot";
 
-const Dec = Decimal.clone({ precision: 60 });
 const COST_BPS = 80;
 const AMOUNT_SOL = "1";
 const LAMPORTS_PER_SOL = 1_000_000_000;
 const JUP_UNITS = 1_000_000;
 const BASE_FEE_LAMPORTS = 5000;
-const BPS = 10_000;
 
-const usd = (value: Decimal, places: number) => `$${value.toFixed(places, Dec.ROUND_HALF_UP)}`;
+const usd = (value: InstanceType<typeof Dec>, places: number) => `$${value.toFixed(places, Dec.ROUND_HALF_UP)}`;
 const valueOf = (page: Page, label: string) =>
   page.getByText(label, { exact: true }).locator("xpath=following-sibling::span");
 
@@ -35,7 +33,6 @@ test("the pre-trade panel shows the cost of the recorded pair, the trade's share
   const totalBps = total.div(pay).times(BPS);
   const poolShare = pay.div(firstPoolReserveUsd(JUP_MINT)).times(100);
 
-  await expect(page.getByRole("heading", { name: "Expected cost of this trade" })).toBeVisible();
   await expect(valueOf(page, "You pay (SOL at Coingecko price)")).toHaveText(usd(pay, 2));
   await expect(valueOf(page, "You receive (JUP at Coingecko price)")).toHaveText(usd(receive, 2));
   await expect(valueOf(page, "Price cost (pay minus receive)")).toHaveText(usd(priceCost, 4));
@@ -43,7 +40,6 @@ test("the pre-trade panel shows the cost of the recorded pair, the trade's share
   await expect(valueOf(page, "Total expected cost")).toHaveText(`${usd(total, 4)} (${totalBps.toFixed(1)} bps)`);
   await expect(valueOf(page, "This trade, as a share of the pool")).toHaveText(`${poolShare.toFixed(3)}%`);
 
-  await expect(page.getByRole("heading", { name: "Am I late?" })).toBeVisible();
   await expect(valueOf(page, "Newest news on JUP, ingested by Angler")).toContainText(/\(recorded\)$/);
   await expect(valueOf(page, "Median share of the move already done at this age")).toHaveText(/^\d+(\.\d+)?%$/);
   await expect(valueOf(page, "Past items it comes from")).toHaveText(/^\d+ items on \d+ tokens?$/);

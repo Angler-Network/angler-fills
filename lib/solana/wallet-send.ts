@@ -13,6 +13,26 @@ import { SOLANA_CHAIN } from "./tokens";
 const REQUIRED_TRANSACTION_VERSION = 0;
 const SEND_COMMITMENT = "confirmed";
 
+const USER_REJECTED_CODE = 4001;
+const REJECTION_WORDS = /reject|declin|denied|cancel/i;
+const CANCELLED = "You cancelled in your wallet. Nothing was signed or sent.";
+
+/** Wallets say "no" in their own words: the EIP-1193 code 4001, or a message such as "User rejected the request." */
+function isUserRejection(error: unknown): boolean {
+  if (typeof error !== "object" || error === null) return false;
+  if ("code" in error && error.code === USER_REJECTED_CODE) return true;
+  return error instanceof Error && REJECTION_WORDS.test(error.message);
+}
+
+/** The wallet's own refusal becomes one plain sentence; any other failure is left as it is. */
+async function askWallet<T>(ask: () => Promise<T>): Promise<T> {
+  try {
+    return await ask();
+  } catch (error) {
+    throw isUserRejection(error) ? new Error(CANCELLED) : error;
+  }
+}
+
 /**
  * Sends the bytes a wallet signed through our own server and returns the signature. It gets the signature of those bytes
  * too: the page holds them, so it can name the transaction whatever the server's answer turns out to be.
@@ -70,7 +90,7 @@ export async function signAndSendSwap({
   const transaction = new Uint8Array(getBase64Encoder().encode(transactionBase64));
   if (path === "signTransaction") {
     const feature = (wallet.features as SolanaSignTransactionFeature)[SolanaSignTransaction];
-    const [output] = await feature.signTransaction({ account, chain: SOLANA_CHAIN, transaction });
+    const [output] = await askWallet(() => feature.signTransaction({ account, chain: SOLANA_CHAIN, transaction }));
     if (!output) throw new Error("The wallet returned no signed transaction.");
     let signature: string;
     try {
@@ -82,12 +102,14 @@ export async function signAndSendSwap({
   }
   if (path === "signAndSendTransaction") {
     const feature = (wallet.features as SolanaSignAndSendTransactionFeature)[SolanaSignAndSendTransaction];
-    const [output] = await feature.signAndSendTransaction({
-      account,
-      chain: SOLANA_CHAIN,
-      transaction,
-      options: { commitment: SEND_COMMITMENT },
-    });
+    const [output] = await askWallet(() =>
+      feature.signAndSendTransaction({
+        account,
+        chain: SOLANA_CHAIN,
+        transaction,
+        options: { commitment: SEND_COMMITMENT },
+      }),
+    );
     if (!output) throw new Error("The wallet returned no signature.");
     return getBase58Decoder().decode(output.signature);
   }

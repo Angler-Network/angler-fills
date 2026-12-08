@@ -5,24 +5,32 @@ import { savePageScreenshot } from "./support/screenshot";
 
 const CANDLES_ROUTE = "/api/spot/candles";
 
-test("searching a token and picking its pool charts that pool", async ({ page }) => {
+function candlesPool(request: { url: () => string }): string | null {
+  return new URL(request.url()).searchParams.get("pool");
+}
+
+test("searching another token and picking its pool opens that pool and charts its candles", async ({ page }) => {
+  const firstCandles = page.waitForRequest((request) => request.url().includes(CANDLES_ROUTE));
   await page.goto("/");
+  const defaultPool = candlesPool(await firstCandles);
   await expectChartDrawn(page);
 
-  await page.getByLabel("Search a token or pool").fill("JUP");
-  const result = page.getByRole("button", { name: /^JUP \/ USDC/ }).first();
+  await page.getByLabel("Search a token or pool").fill("USDT");
+  const result = page.getByRole("button", { name: /^USDT \/ USDC/ }).first();
   await expect(result).toContainText("liquidity");
-  const [candles] = await Promise.all([
-    page.waitForResponse((response) => response.url().includes(CANDLES_ROUTE)),
+  const [pickedCandles] = await Promise.all([
+    page.waitForRequest((request) => request.url().includes(CANDLES_ROUTE)),
     result.click(),
   ]);
 
-  expect(candles.ok()).toBe(true);
+  const pickedPool = candlesPool(pickedCandles);
+  expect(pickedPool).not.toBeNull();
+  expect(pickedPool).not.toBe(defaultPool);
+  await expect(page).toHaveURL(new RegExp(`pool=${pickedPool}`));
   await expect(
-    page.getByRole("region", { name: "Price chart" }).getByRole("heading", { name: "JUP / USDC" }),
+    page.getByRole("region", { name: "Price chart" }).getByRole("heading", { name: "USDT / USDC" }),
   ).toBeVisible();
   await expectChartDrawn(page);
-  await expect(page.getByText("Pool candles")).toBeVisible();
   await savePageScreenshot(page, "spot");
 });
 

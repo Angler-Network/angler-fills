@@ -1,15 +1,20 @@
-import path from "node:path";
+import { rmSync } from "node:fs";
 import { defineConfig, devices } from "@playwright/test";
+import {
+  BLOCKED_HOSTS_FILE,
+  DEMO_PORT,
+  DEMO_URL,
+  OFFLINE_PRELOAD,
+  SIGNING_PORT,
+  SIGNING_URL,
+} from "./e2e/support/servers";
 
 // The e2e layer runs the built app on recorded fixtures: `pnpm test:e2e`. Two servers, both with a preload that blocks
 // every live call (e2e/support/offline-upstreams.ts):
 // - demo mode (`cp .env.example .env.local`, no keys), for every page;
 // - a server with a fake Coingecko key, so the swap card is not in demo mode, for the wallet signing flows. The browser
 //   fakes every /api route those flows use (page.route); the preload answers the one RPC read the page makes.
-const DEMO_PORT = 3100;
-const SIGNING_PORT = 3101;
-const DEMO_URL = `http://127.0.0.1:${DEMO_PORT}`;
-const SIGNING_URL = `http://127.0.0.1:${SIGNING_PORT}`;
+// A call the preload blocks is written to BLOCKED_HOSTS_FILE, and the global teardown fails the run when there is one.
 const SIGNING_SPEC = /wallet\.spec\.ts$/;
 
 // The same limits as production, raised: one test run asks for more in a minute than one client may.
@@ -20,9 +25,15 @@ const RATE_LIMITS = Object.fromEntries(
   ]),
 );
 
+// Workers load this file too: only the main process clears the list of the run before.
+if (process.env["TEST_WORKER_INDEX"] === undefined) rmSync(BLOCKED_HOSTS_FILE, { force: true });
+
+// next is started directly: pnpm would run under the preload too.
 const serverEnv = (port: number) => ({
   PORT: String(port),
-  NODE_OPTIONS: `--import=${path.join(process.cwd(), "e2e/support/offline-upstreams.ts")}`,
+  NODE_OPTIONS: `--import=${OFFLINE_PRELOAD}`,
+  E2E_BLOCKED_HOSTS_FILE: BLOCKED_HOSTS_FILE,
+  NEXT_TELEMETRY_DISABLED: "1",
   ...RATE_LIMITS,
 });
 
@@ -42,6 +53,7 @@ export default defineConfig({
   retries: process.env["CI"] ? 1 : 0,
   reporter: [["list"]],
   outputDir: "test-results",
+  globalTeardown: "./e2e/support/global-teardown.ts",
   use: {
     baseURL: DEMO_URL,
     trace: "retain-on-failure",
@@ -67,14 +79,14 @@ export default defineConfig({
   ],
   webServer: [
     {
-      command: "pnpm start",
+      command: "node_modules/.bin/next start",
       url: `${DEMO_URL}/api/health`,
       reuseExistingServer: false,
       timeout: 60_000,
       env: serverEnv(DEMO_PORT),
     },
     {
-      command: "pnpm start",
+      command: "node_modules/.bin/next start",
       url: `${SIGNING_URL}/api/health`,
       reuseExistingServer: false,
       timeout: 60_000,

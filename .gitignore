@@ -46,6 +46,8 @@ android/local.properties
 # Playwright
 /test-results/
 /screenshots/
+/e2e-blocked-hosts.log
+/e2e-blocked-hosts.log
 /playwright-report/
 
 # Next.js

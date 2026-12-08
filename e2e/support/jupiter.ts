@@ -1,8 +1,7 @@
 import type { Page } from "@playwright/test";
-import Decimal from "decimal.js";
+import { BPS, Dec } from "./decimal";
 import { DECIMALS, recordedPrices, SOL_MINT } from "./recorded";
 
-const BPS = 10_000;
 const SLIPPAGE_BPS = 50;
 /** Jupiter reports the price impact as a fraction: 0.0004 is 0.04%. */
 export const SMALL_IMPACT = "0.0004";
@@ -27,11 +26,11 @@ export function quoteAtCost(
   if (inDecimals === undefined || outDecimals === undefined || inPrice === undefined || outPrice === undefined) {
     throw new Error("The fake quote knows only SOL, USDC and JUP.");
   }
-  const valueUsd = new Decimal(amount).div(new Decimal(10).pow(inDecimals)).times(inPrice);
+  const valueUsd = new Dec(amount).div(new Dec(10).pow(inDecimals)).times(inPrice);
   const outAmount = valueUsd
     .times(1 - costBps / BPS)
     .div(outPrice)
-    .times(new Decimal(10).pow(outDecimals))
+    .times(new Dec(10).pow(outDecimals))
     .floor()
     .toFixed();
   return {
@@ -39,7 +38,7 @@ export function quoteAtCost(
     inAmount: amount,
     outputMint,
     outAmount,
-    otherAmountThreshold: new Decimal(outAmount)
+    otherAmountThreshold: new Dec(outAmount)
       .times(1 - SLIPPAGE_BPS / BPS)
       .floor()
       .toFixed(),
