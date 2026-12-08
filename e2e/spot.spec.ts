@@ -166,3 +166,27 @@ test("a phone shows 5 pools until Show all, and the Swap button stays in view on
   await expect(swap).toBeInViewport();
   await savePageScreenshot(page, "spot-phone-swap-sticky");
 });
+
+test("the demo lists the recorded tokens and finds one by its symbol in any case", async ({ page }) => {
+  await page.goto("/");
+  const recorded = page.getByRole("group", { name: "Recorded tokens" });
+  for (const symbol of ["JUP", "SOL", "USDT"])
+    await expect(recorded.getByRole("button", { name: symbol })).toBeVisible();
+
+  await page.getByLabel("Search a token or pool").fill("jup");
+  await expect(page.locator("ul button", { hasText: "JUP" }).first()).toBeVisible();
+  await expect(page.getByText("Demo mode has recorded")).toHaveCount(0);
+
+  await page.getByLabel("Search a token or pool").fill("");
+  await recorded.getByRole("button", { name: "USDT" }).click();
+  await expect(page).toHaveURL(/token=Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB/);
+});
+
+test("a search the demo has no recording for names the tokens it has", async ({ page }) => {
+  await page.goto("/");
+  await page.getByLabel("Search a token or pool").fill("zzzzqqqq");
+  await expect(
+    page.getByText("Demo mode has recorded JUP, SOL and USDT only. Run with COINGECKO_API_KEY for any token."),
+  ).toBeVisible();
+  await savePageScreenshot(page, "spot-demo-search-unrecorded");
+});

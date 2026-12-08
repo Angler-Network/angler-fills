@@ -1,4 +1,5 @@
 import { SpotScreen } from "@/components/spot/spot-screen";
+import { readDemoWallet, readRecordedTokens } from "@/lib/coingecko/manifest";
 import { getConfig } from "@/lib/config";
 import { resolveBuyToken } from "@/lib/solana/buy-token";
 import { isMintAddress } from "@/lib/solana/mint";
@@ -34,13 +35,16 @@ export default async function SpotPage({ searchParams }: SpotPageProps) {
   const buyToken = await resolveBuyToken(requested, sellTokens);
 
   if (buyToken.status !== "ready") return <BadToken text={BUY_TOKEN_ERRORS[buyToken.status]} />;
+  const { demoMode } = config;
   return (
     <SpotScreen
       key={buyToken.token.mint}
       token={buyToken.token}
       initialPoolAddress={addressParam(params.pool)}
       sellTokens={sellTokens}
-      demoMode={config.demoMode}
+      demoMode={demoMode}
+      recordedTokens={demoMode ? await readRecordedTokens() : []}
+      reportScope={demoMode ? { demo: true, wallet: await readDemoWallet(config) } : { demo: false }}
       quoteMaxAgeSeconds={config.swap.quoteMaxAgeSeconds}
       quoteAssets={config.quoteAssetAddresses}
     />

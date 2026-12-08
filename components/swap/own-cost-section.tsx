@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { OwnCostState } from "@/lib/pretrade/own-cost";
 import { formatBps } from "@/lib/money";
 import type { SwapToken } from "@/lib/solana/tokens";
@@ -35,6 +36,18 @@ export function OwnCostSection({ own, buyToken }: OwnCostSectionProps) {
       return null;
     case "no_wallet":
       return <Message symbol={symbol}>{`Connect a wallet to see what its past swaps of ${symbol} cost.`}</Message>;
+    case "demo_no_report":
+      return (
+        <Section title={`Your past cost on ${symbol}`}>
+          <Notice size="label" announce={false}>
+            Demo mode has no report for this wallet. Connect a wallet in live mode, or open{" "}
+            <Link href="/report" className="underline underline-offset-2">
+              the demo wallet report
+            </Link>
+            .
+          </Notice>
+        </Section>
+      );
     case "loading":
       return <Message symbol={symbol}>Reading your execution report…</Message>;
     case "error":

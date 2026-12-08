@@ -184,3 +184,9 @@ export const reportErrorSchema = z.object({
 });
 
 export type ReportError = z.infer<typeof reportErrorSchema>;
+
+/** The report route answers `{ error: <code>, message }`: the text a reader sees is the message, never the code. */
+export function reportErrorText(body: unknown): string | undefined {
+  const error = reportErrorSchema.safeParse(body);
+  return error.success ? error.data.message : undefined;
+}

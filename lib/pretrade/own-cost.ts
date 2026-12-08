@@ -10,10 +10,19 @@ export type OwnTokenCost = {
 
 type ReportRead = Pick<Provenance, "readAt" | "mode">;
 
+/** Which wallets have a report: any in live mode, in demo mode only the recorded demo wallet (null when there is none). */
+export type ReportScope = { demo: false } | { demo: true; wallet: string | null };
+
+/** Whether the wallet's report can be read at all: a request for another wallet in demo mode can only fail. */
+export function hasReport(scope: ReportScope, wallet: string): boolean {
+  return !scope.demo || scope.wallet === wallet;
+}
+
 /** Why the card has, or has not, the wallet's own cost on the token. Every state says what it is. */
 export type OwnCostState =
   | { status: "not_applicable" }
   | { status: "no_wallet" }
+  | { status: "demo_no_report" }
   | { status: "loading" }
   | { status: "error"; message: string }
   /**

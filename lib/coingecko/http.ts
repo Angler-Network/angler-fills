@@ -3,6 +3,7 @@ import { isUpstreamFailure } from "@/lib/api/upstream-failure";
 import { json } from "@/lib/api/json";
 import { CoingeckoError } from "./errors";
 import { isCoingeckoNotFound } from "./get-or-null";
+import { NO_RECORDING_TEXT } from "./no-recording";
 import {
   HTTP_BAD_REQUEST,
   HTTP_INTERNAL_SERVER_ERROR,
@@ -37,8 +38,7 @@ export function errorResponse(error: unknown, notFound: string = NOT_FOUND_TEXT.
         { error: "The market data service took too long to answer. Try again in a moment." },
         HTTP_SERVICE_UNAVAILABLE,
       );
-    if (error.kind === "fixture")
-      return json({ error: "Demo mode has no recording for this request." }, HTTP_NOT_FOUND);
+    if (error.kind === "fixture") return json({ error: NO_RECORDING_TEXT }, HTTP_NOT_FOUND);
     if (error.kind === "input") return json({ error: "Invalid request." }, HTTP_BAD_REQUEST);
   }
   if (isUpstreamFailure(error)) return json({ error: NO_ANSWER }, HTTP_SERVICE_UNAVAILABLE);

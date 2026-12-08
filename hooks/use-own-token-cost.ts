@@ -1,7 +1,7 @@
 "use client";
 
-import { type OwnCostState, ownCostFromReport } from "@/lib/pretrade/own-cost";
-import { reportUrl, walletReportSchema } from "@/lib/report/ingest/report-schema";
+import { hasReport, type OwnCostState, ownCostFromReport, type ReportScope } from "@/lib/pretrade/own-cost";
+import { reportErrorText, reportUrl, walletReportSchema } from "@/lib/report/ingest/report-schema";
 import { useApiQuery } from "./use-api-query";
 
 /**
@@ -14,10 +14,13 @@ export function useOwnTokenCost(
   tokenMint: string,
   quoteAssets: readonly string[],
   applicable: boolean,
+  scope: ReportScope,
 ): OwnCostState {
-  const report = useApiQuery(wallet === null || !applicable ? null : reportUrl(wallet), walletReportSchema);
+  const readable = applicable && wallet !== null && hasReport(scope, wallet);
+  const report = useApiQuery(readable ? reportUrl(wallet) : null, walletReportSchema, 0, reportErrorText);
   if (!applicable) return { status: "not_applicable" };
   if (wallet === null) return { status: "no_wallet" };
+  if (!readable) return { status: "demo_no_report" };
   if (report.status === "error") return { status: "error", message: report.message };
   if (report.status !== "ready") return { status: "loading" };
   return ownCostFromReport(report.data, tokenMint, new Set(quoteAssets));

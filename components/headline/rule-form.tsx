@@ -2,13 +2,14 @@
 
 import { Button } from "@/components/ui/button";
 import { readRuleForm, type RuleFormValues, tokenHint } from "@/lib/headline/view/rule-form";
-import { TokenPicker, type TokenOption } from "./token-picker";
+import type { RecordedToken } from "@/lib/coingecko/manifest";
+import { TokenPicker } from "./token-picker";
 
 type RuleFormProps = {
   values: RuleFormValues;
   onChange: (name: keyof RuleFormValues, value: string) => void;
   /** Tokens the demo has data for. */
-  tokens: readonly TokenOption[];
+  tokens: readonly RecordedToken[];
   demoMode: boolean;
   quoteAssets: readonly string[];
   busy: boolean;

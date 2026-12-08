@@ -1,6 +1,8 @@
 "use client";
 
 import { Badge } from "@/components/ui/badge";
+import { RecordedTokens } from "@/components/ui/recorded-tokens";
+import type { RecordedToken } from "@/lib/coingecko/manifest";
 import { SourceLine } from "@/components/ui/source-line";
 import { Notice } from "@/components/ui/notice";
 import { PROVIDERS } from "@/lib/links";
@@ -10,11 +12,9 @@ import { SEARCH_MIN_LENGTH } from "@/lib/spot/api";
 import { formatTokenPrice, formatUsdCompact } from "@/lib/spot/format";
 import { searchTokens } from "@/lib/spot/search-tokens";
 
-export type TokenOption = { address: string; symbol: string };
-
 type TokenPickerProps = {
   /** The tokens the demo has data for. */
-  recorded: readonly TokenOption[];
+  recorded: readonly RecordedToken[];
   /** Addresses of the quote assets: a search result is the other side of the pool. */
   quoteAssets: readonly string[];
   /** Live mode searches Coingecko; the demo has no recording of a search. */
@@ -28,22 +28,7 @@ export function TokenPicker({ recorded, quoteAssets, canSearch, onPick }: TokenP
   const searching = canSearch && search.text.trim().length >= SEARCH_MIN_LENGTH;
   return (
     <div className="flex flex-col gap-2">
-      {recorded.length > 0 && (
-        <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Recorded tokens">
-          <span className="text-label text-app-muted">Recorded:</span>
-          {recorded.map((token) => (
-            <button
-              key={token.address}
-              type="button"
-              onClick={() => onPick(token.address)}
-              className="rounded-control bg-app-chip px-2 py-1 text-label text-app-ink hover:bg-app-hover"
-              title={token.address}
-            >
-              {token.symbol}
-            </button>
-          ))}
-        </div>
-      )}
+      <RecordedTokens tokens={recorded} onPick={onPick} />
       {canSearch && (
         <div className="flex flex-col gap-1">
           <label htmlFor="rule-token-search" className="text-label text-app-muted">
