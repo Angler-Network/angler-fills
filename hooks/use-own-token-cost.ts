@@ -1,7 +1,7 @@
 "use client";
 
 import { type OwnTokenCost, ownTokenCost } from "@/lib/pretrade/own-cost";
-import { walletReportSchema } from "@/lib/report/ingest/report-schema";
+import { reportUrl, walletReportSchema } from "@/lib/report/ingest/report-schema";
 import { useApiQuery } from "./use-api-query";
 
 /**
@@ -10,6 +10,6 @@ import { useApiQuery } from "./use-api-query";
  * report cannot be read: the card then shows nothing.
  */
 export function useOwnTokenCost(wallet: string | null, tokenMint: string): OwnTokenCost | null {
-  const report = useApiQuery(wallet === null ? null : `/api/report/${encodeURIComponent(wallet)}`, walletReportSchema);
+  const report = useApiQuery(wallet === null ? null : reportUrl(wallet), walletReportSchema);
   return report.status === "ready" ? ownTokenCost(report.data.totals.byToken, tokenMint) : null;
 }

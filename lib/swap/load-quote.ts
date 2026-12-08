@@ -1,4 +1,4 @@
-import { readApiJson } from "@/lib/api/read-json";
+import { getApiJson } from "@/lib/api/read-json";
 import { type JupiterQuote, quoteSchema } from "@/lib/jupiter/schema";
 import type { SwapForm } from "./quote-guard";
 
@@ -14,9 +14,9 @@ export function quoteQuery({ inputMint, outputMint, amount, slippageBps }: Quote
 }
 
 /** One quote from our own route, for the swap card and for an armed Headline Order. */
-export async function loadQuote(form: QuoteQuery, signal: AbortSignal): Promise<JupiterQuote> {
-  const response = await fetch(`/api/swap/quote?${quoteQuery(form)}`, { signal });
-  const parsed = quoteSchema.safeParse(await readApiJson(response, QUOTE_FAILED));
-  if (!parsed.success) throw new Error(QUOTE_UNREADABLE);
-  return parsed.data;
+export function loadQuote(form: QuoteQuery, signal: AbortSignal): Promise<JupiterQuote> {
+  return getApiJson(`/api/swap/quote?${quoteQuery(form)}`, quoteSchema, signal, {
+    failed: QUOTE_FAILED,
+    unreadable: QUOTE_UNREADABLE,
+  });
 }
