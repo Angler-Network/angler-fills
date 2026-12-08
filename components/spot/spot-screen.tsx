@@ -91,6 +91,7 @@ export function SpotScreen({
         text={search.text}
         onTextChange={search.setText}
         results={search.results}
+        quoteAssets={quoteAssets}
         onSelect={openFromSearch}
       />
       <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_24rem]">

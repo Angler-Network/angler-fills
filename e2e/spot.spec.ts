@@ -16,7 +16,7 @@ test("searching another token and picking its pool opens that pool and charts it
   await expectChartDrawn(page);
 
   await page.getByLabel("Search a token or pool").fill("USDT");
-  const result = page.getByRole("button", { name: /^USDT \/ USDC/ }).first();
+  const result = page.getByRole("button", { name: /^USDT / }).first();
   await expect(result).toContainText("liquidity");
   const [pickedCandles] = await Promise.all([
     page.waitForRequest((request) => request.url().includes(CANDLES_ROUTE)),
@@ -27,9 +27,7 @@ test("searching another token and picking its pool opens that pool and charts it
   expect(pickedPool).not.toBeNull();
   expect(pickedPool).not.toBe(defaultPool);
   await expect(page).toHaveURL(new RegExp(`pool=${pickedPool}`));
-  await expect(
-    page.getByRole("region", { name: "Price chart" }).getByRole("heading", { name: "USDT / USDC" }),
-  ).toBeVisible();
+  await expect(page.getByRole("region", { name: "Price chart" }).getByRole("heading", { name: /USDT/ })).toBeVisible();
   await expectChartDrawn(page);
   await savePageScreenshot(page, "spot");
 });
@@ -102,5 +100,5 @@ test("a search with no match says no pools were found", async ({ page }) => {
   await page.goto("/");
 
   await page.getByLabel("Search a token or pool").fill("zzzzzz");
-  await expect(page.getByText("No pools found.")).toBeVisible();
+  await expect(page.getByText("No tokens found.")).toBeVisible();
 });

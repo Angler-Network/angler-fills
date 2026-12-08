@@ -9,6 +9,8 @@ export type SearchToken = {
   priceUsd: string | null;
   /** Reserve of that pool. */
   liquidityUsd: string | null;
+  /** The most liquid pool of the token: the one that opens when the token is picked. */
+  pool: PoolView;
   /** Coingecko links the token to a listed coin. A look-alike with an inflated reserve is not. */
   listed: boolean;
   pools: number;
@@ -66,6 +68,7 @@ export function searchTokens(
       name: token.name,
       priceUsd: tokenPriceUsd(pool, token.address),
       liquidityUsd: pool.reserveInUsd,
+      pool,
       listed: token.coingeckoCoinId !== undefined,
       pools: count,
     }))
