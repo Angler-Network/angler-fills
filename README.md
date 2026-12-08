@@ -22,7 +22,7 @@ Try it without a wallet and without a key:
 
 ## Setup
 
-You need Node 24 or newer and pnpm 12.26.0. Run `corepack enable`: it installs the pnpm version from `package.json`.
+You need Node 24 and pnpm 12.26.0. Run `corepack enable`: it installs the pnpm version from `package.json`. Node 25 and later do not ship corepack. Run `npm i -g corepack` first, then `corepack enable`.
 
 ```sh
 git clone https://github.com/Angler-Network/angler-fills.git
@@ -34,9 +34,7 @@ pnpm dev
 
 Open <http://localhost:3000>. This is demo mode: no key is needed.
 
-The first `pnpm dev` also adds a block of text to `AGENTS.md`. Next.js writes it. Do not commit it.
-
-Use `pnpm dev` to run the app from a clone. Do not run `pnpm build` and `pnpm start`: the build uses Next.js standalone output, and `next start` does not work with it. The `Dockerfile` runs the standalone server. See [docs/deployment.md](docs/deployment.md).
+Use `pnpm dev` to run the app from a clone. `pnpm build` and `pnpm start` also run, but `next start` warns that it does not support the standalone output, and that is not how the image runs. The `Dockerfile` runs the standalone server. See [docs/deployment.md](docs/deployment.md).
 
 `.env.example` lists every setting with its default and a comment. Every secret value in it is empty or fake. `.env.local` is ignored by Git. Never commit a key. Without `.env.local` the app does not start: it answers 500 and names the missing settings.
 
@@ -51,7 +49,7 @@ Demo mode is on when `COINGECKO_API_KEY` is empty. You can also force it with `D
 
 ### Live mode (with keys)
 
-Put the keys in `.env.local` and restart `pnpm dev`. The keys stay on the server. Every Coingecko, Angler and Solana RPC call goes through a route handler under `app/api/`. No key reaches the browser.
+Put the keys in `.env.local` and restart `pnpm dev`. The keys stay on the server. Every Coingecko and Angler call, and every Solana RPC call, goes through the server. No key reaches the browser.
 
 | Key                 | What it does                                                                                                                               |
 | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -77,13 +75,13 @@ Coingecko data is the core of the product. The server calls the onchain API of t
 | `/onchain/search/pools`                                      | Search by token name, symbol or address.                                                                       | Spot: search results.                                                     |
 | `/onchain/networks/{network}/tokens/{token}/pools`           | The pools of a token with liquidity and volume. The first pool is the main pool. Also the SOL pools for a fee. | Spot: pools table. Swap card, backtest and guard: the pool.               |
 | `/onchain/networks/{network}/pools/{pool}/ohlcv/{timeframe}` | Candles of a pool in USD: `minute`, `hour`, `day`. Minute candles of each side of a swap.                      | Spot: chart. Report: market price. Backtest and gauge: entry, exit, move. |
-| `/onchain/networks/{network}/pools/{pool}`                   | The current liquidity of a pool (`reserve_in_usd`).                                                            | Report, swap card, backtest: thin liquidity and impact.                   |
+| `/onchain/networks/{network}/pools/{pool}`                   | The current liquidity of a pool (`reserve_in_usd`).                                                            | Report: thin liquidity of each swap.                                      |
 | `/onchain/networks/{network}/wallets/{address}/trades`       | The swaps of a wallet: pool, venue, time, both amounts, executed prices.                                       | Report: every row.                                                        |
 | `/onchain/networks/{network}/pools/{SOL pool}/ohlcv/minute`  | The SOL price at the minute of a swap, for the network fee in USD.                                             | Report and backtest: the network fee.                                     |
 | `/onchain/simple/networks/{network}/token_price/{addresses}` | The current USD price of the token you pay with, the token you buy and SOL.                                    | Swap card: expected cost.                                                 |
 | `/onchain/networks/{network}/trending_pools` and `/pools`    | Trending and top pools.                                                                                        | The gauge (tokens of similar liquidity) and the fixture recorder.         |
 | `/onchain/networks/{network}/pools/{pool}/trades`            | The recent trades of a pool.                                                                                   | The fixture recorder: it finds the demo wallet.                           |
-| `/coins/{coin id}`                                           | The name of the listed coin of a token, so its news can be matched.                                            | Backtest, arm, gauge, latency tax.                                        |
+| `/coins/{coin id}`                                           | The name of the listed coin of a token, so its news can be matched.                                            | Backtest and arm.                                                         |
 
 - **Attribution.** Every screen that shows Coingecko data shows "by CoinGecko" with a link to <https://www.coingecko.com/en/api>: search, pools, chart, swap card, report, backtest. The component is `components/ui/attribution.tsx`. The report and the backtest also list the endpoint of each price.
 - **Caching.** The server keeps each response for `COINGECKO_CACHE_SECONDS` (60 by default): minutes, not days. A finished report is kept in memory for that time.
