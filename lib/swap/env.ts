@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { addressList } from "@/lib/address-list";
+import { positiveInt, positiveIntMax } from "@/lib/env-parsers";
 
 /** A blockhash lives about 90 seconds: waiting longer for a signature than that only hides an expired transaction. */
 const MAX_CONFIRM_SECONDS = 90;
@@ -7,12 +8,12 @@ const MAX_CONFIRM_SECONDS = 90;
 const CLIENT_WAIT_MARGIN_SECONDS = 5;
 
 export const swapEnvShape = {
-  SWAP_QUOTE_MAX_AGE_SECONDS: z.coerce.number().int().positive(),
+  SWAP_QUOTE_MAX_AGE_SECONDS: positiveInt,
   SOLANA_COMMITMENT: z.enum(["confirmed", "finalized"]),
   JUPITER_PRIORITY_LEVEL: z.enum(["medium", "high", "veryHigh"]),
-  JUPITER_PRIORITY_MAX_LAMPORTS: z.coerce.number().int().positive(),
-  SWAP_CONFIRM_TIMEOUT_SECONDS: z.coerce.number().int().positive().max(MAX_CONFIRM_SECONDS),
-  SWAP_CONFIRM_POLL_MS: z.coerce.number().int().positive(),
+  JUPITER_PRIORITY_MAX_LAMPORTS: positiveInt,
+  SWAP_CONFIRM_TIMEOUT_SECONDS: positiveIntMax(MAX_CONFIRM_SECONDS),
+  SWAP_CONFIRM_POLL_MS: positiveInt,
   SWAP_ALLOWED_PROGRAMS: addressList,
 };
 
