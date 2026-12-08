@@ -1,7 +1,4 @@
-import { SECONDS_PER_MINUTE } from "@/lib/report/market-price";
-
-const MINUTES_PER_HOUR = 60;
-const HOURS_PER_DAY = 24;
+import { HOURS_PER_DAY, MINUTES_PER_HOUR, SECONDS_PER_MINUTE } from "@/lib/time";
 
 /** "42 s", "14 min", "3 h 5 min", "2 d 4 h": the two largest units, so a long age stays short to read. */
 export function formatAge(seconds: number): string {

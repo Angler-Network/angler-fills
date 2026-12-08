@@ -27,8 +27,7 @@ import { type NewsRead, readNews, unavailableReason } from "./latency-news";
 import { mapLimit } from "./map-limit";
 import { cachedGet, type ReadCache } from "./request-cache";
 import { toMinuteCandles } from "./sol-fee-candles";
-
-const MS_PER_SECOND = 1000;
+import { MS_PER_SECOND } from "@/lib/time";
 
 type Planned = { row: SwapCost; traded: TradedToken | null };
 

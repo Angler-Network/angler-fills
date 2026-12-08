@@ -4,6 +4,7 @@ import { solanaSignatureSchema } from "@/lib/solana/signature";
 import { decimalString } from "./decimal-string";
 import { addressSegment, networkSegment } from "./path";
 import type { CoingeckoRequest } from "./request";
+import { MS_PER_SECOND } from "@/lib/time";
 
 export type WalletTradesArgs = {
   address: string;
@@ -41,7 +42,6 @@ export type WalletTrade = {
 
 export type WalletTradesPage = { trades: WalletTrade[]; nextCursor: string | null };
 
-const MS_PER_SECOND = 1000;
 const WALLET_TRADES_ENDPOINT = "/onchain/networks/{network}/wallets/{address}/trades";
 
 export function walletTradesRequest(network: string, args: WalletTradesArgs): CoingeckoRequest {

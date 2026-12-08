@@ -1,6 +1,7 @@
 import { type Decision, createLimiter } from "./limiter";
 import { clientIp } from "./client-ip";
 import { type RateLimitGroup, groupOf } from "./groups";
+import { MS_PER_SECOND } from "@/lib/time";
 
 export type RateLimitSettings = {
   windowSeconds: number;
@@ -10,7 +11,6 @@ export type RateLimitSettings = {
   limits: Record<RateLimitGroup, number>;
 };
 
-const MS_PER_SECOND = 1000;
 /** Counts the request against its group's budget for the client. A path outside every group is allowed and not counted. */
 export function createRequestLimit(settings: RateLimitSettings) {
   const limiter = createLimiter(settings.windowSeconds * MS_PER_SECOND, settings.maxClients);

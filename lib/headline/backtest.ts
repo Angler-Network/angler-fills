@@ -1,11 +1,11 @@
 import { parseDecimal, parsePositiveDecimal, toDecimalString } from "@/lib/money";
-import { SECONDS_PER_MINUTE } from "@/lib/report/market-price";
 import { estimateTradeCost, isAboveLimit, realisedCost } from "./cost";
 import { firstCandleOpeningAtOrAfter, usableCandles, type OpenCandle } from "./entry-exit";
 import { distinctNews } from "./news";
 import { summarize } from "./totals";
 import { validateInput } from "./validate";
 import type { BacktestInput, BacktestResult, CostEstimate, NewsInput, Rule, TradeResult } from "./types";
+import { SECONDS_PER_MINUTE } from "@/lib/time";
 
 type OpenTrade = { newsId: string; until: number };
 

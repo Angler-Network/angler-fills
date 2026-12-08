@@ -3,6 +3,7 @@ import type { PricedTrade, PricePoint, TradeResult } from "@/lib/headline/types"
 import { formatBps, formatPercent, formatUsd, formatUsdPrice, parseDecimal, USD_PLACES } from "@/lib/money";
 import type { ExactValue } from "@/lib/report/view/exact-values";
 import { formatUtcSecond } from "@/lib/report/view/format-time";
+import { MS_PER_SECOND } from "@/lib/time";
 
 export type Tone = "up" | "down" | "flat";
 
@@ -54,7 +55,7 @@ function point(candle: PricePoint): PointView {
 }
 
 function seconds(iso: string): number {
-  return Math.floor(Date.parse(iso) / 1000);
+  return Math.floor(Date.parse(iso) / MS_PER_SECOND);
 }
 
 function articleView(article: Article): ArticleView {

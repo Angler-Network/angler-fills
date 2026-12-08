@@ -1,7 +1,7 @@
 import { parseDecimal, toDecimalString } from "@/lib/money";
-import { SECONDS_PER_MINUTE } from "@/lib/report/market-price";
 import type { MinuteCandle } from "@/lib/report/types";
 import type { PricePoint } from "./types";
+import { SECONDS_PER_MINUTE } from "@/lib/time";
 
 /** Only the open prices a trade, so the other fields of a duplicated minute cannot make the result depend on the order. */
 export type OpenCandle = Pick<MinuteCandle, "timestamp" | "open">;

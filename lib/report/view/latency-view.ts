@@ -1,9 +1,6 @@
 import { parseDecimal } from "../../money";
 import type { Latency, LatencyEntry } from "../ingest/latency-schema";
-
-const SECONDS_PER_MINUTE = 60;
-const MINUTES_PER_HOUR = 60;
-const HOURS_PER_DAY = 24;
+import { HOURS_PER_DAY, MINUTES_PER_HOUR, SECONDS_PER_MINUTE } from "@/lib/time";
 
 /** Whole seconds as the two largest units: `2 d 3 h`, `5 min 12 s`, `42 s`. The exact seconds belong in a tooltip. */
 export function formatDelay(seconds: string): string {

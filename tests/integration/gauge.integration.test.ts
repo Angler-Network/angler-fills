@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { gaugeSchema } from "@/lib/gauge/api";
 import { readManifest } from "@/lib/coingecko/manifest";
-import { SECONDS_PER_MINUTE } from "@/lib/report/market-price";
+import { SECONDS_PER_MINUTE } from "@/lib/time";
 import { JUP } from "./support/addresses";
 import { COINGECKO_BASE_PATH, EXAMPLE, FAKE_ANGLER_KEY, HOSTS, useDemoEnv, useLiveEnv } from "./support/env";
 import {

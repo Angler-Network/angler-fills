@@ -1,7 +1,6 @@
 import type { NewsItem } from "@/lib/angler/news";
 import type { NewsInput } from "@/lib/headline/types";
-
-const MS_PER_SECOND = 1000;
+import { MS_PER_SECOND } from "@/lib/time";
 
 /**
  * The engine takes unix seconds. A fractional second rounds up: the app knew the news at `ingestedAt` and not before, so

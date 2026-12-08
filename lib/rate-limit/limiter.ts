@@ -1,3 +1,5 @@
+import { MS_PER_SECOND } from "@/lib/time";
+
 export type Decision = { allowed: true } | { allowed: false; retryAfterSeconds: number };
 
 export type Limiter = { hit: (key: string, limit: number, nowMs: number) => Decision };
@@ -35,7 +37,10 @@ export function createLimiter(windowMs: number, maxKeys: number): Limiter {
       }
       window.count += 1;
       if (window.count <= limit) return { allowed: true };
-      return { allowed: false, retryAfterSeconds: Math.max(1, Math.ceil((window.startMs + windowMs - nowMs) / 1000)) };
+      return {
+        allowed: false,
+        retryAfterSeconds: Math.max(1, Math.ceil((window.startMs + windowMs - nowMs) / MS_PER_SECOND)),
+      };
     },
   };
 }

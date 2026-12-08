@@ -4,7 +4,7 @@ import { networkPoolsRequest } from "@/lib/coingecko/network-pools";
 import { poolOhlcvRequest } from "@/lib/coingecko/pool-ohlcv";
 import type { CoingeckoRequest } from "@/lib/coingecko/request";
 import { trendingPoolsRequest } from "@/lib/coingecko/trending-pools";
-import { SECONDS_PER_MINUTE } from "@/lib/report/market-price";
+import { SECONDS_PER_MINUTE } from "@/lib/time";
 
 /** The pools the gauge draws its other tokens from: what is trending now and what trades most. */
 const GAUGE_TRENDING_DURATION = "24h";

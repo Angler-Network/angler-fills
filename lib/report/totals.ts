@@ -1,5 +1,6 @@
 import type Decimal from "decimal.js";
 import { Money, parseDecimal, ratioToBps, toDecimalString } from "../money";
+import { MS_PER_SECOND } from "@/lib/time";
 import type { PricedSwap, SwapCost } from "./swap-cost";
 import type { Swap } from "./types";
 
@@ -42,7 +43,7 @@ export function tokenOf(swap: Swap, quoteAssets: ReadonlySet<string>): string {
 }
 
 function utcDay(timestamp: number): string {
-  return new Date(timestamp * 1000).toISOString().slice(0, 10);
+  return new Date(timestamp * MS_PER_SECOND).toISOString().slice(0, 10);
 }
 
 function sumRows(rows: readonly PricedSwap[]): CostTotals {

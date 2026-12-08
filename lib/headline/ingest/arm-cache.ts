@@ -3,8 +3,7 @@ import { TtlCache } from "@/lib/gauge/ttl-cache";
 import type { AppConfig } from "@/lib/config";
 import type { GuardInputs } from "@/lib/headline/arm/api";
 import type { TokenRead } from "./read-market";
-
-const MS_PER_SECOND = 1000;
+import { MS_PER_SECOND } from "@/lib/time";
 
 type ArmCaches = { tokens: TtlCache<TokenRead | null>; guards: TtlCache<GuardInputs> };
 

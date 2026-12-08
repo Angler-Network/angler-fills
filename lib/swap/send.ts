@@ -9,6 +9,7 @@ import { signatureOfTransaction } from "@/lib/solana/signature";
 import { topLevelPrograms, unlistedPrograms } from "./programs";
 import { PREFLIGHT_COMMITMENT } from "./simulate";
 import { describeTransactionError, transactionErrorSchema } from "./transaction-error";
+import { MS_PER_SECOND } from "@/lib/time";
 
 type SendConfig = Pick<AppConfig, "solanaRpcUrl" | "upstreamTimeoutMs" | "swap">;
 
@@ -32,7 +33,6 @@ const NOT_CONFIRMED =
 const EXPIRED = "The swap expired before it landed. It was not executed, so it is safe to try again with a new quote.";
 
 const PREFLIGHT_FAILED = -32002;
-const MS_PER_SECOND = 1000;
 const RANK = { processed: 0, confirmed: 1, finalized: 2 } as const;
 
 const preflightDataSchema = z.object({
