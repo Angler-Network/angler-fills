@@ -24,14 +24,14 @@ function answer(body: unknown, status = 200) {
 }
 
 describe("readNetworkFeeLamports", () => {
-  it("asks the RPC for the transaction with the configured timeout and returns meta.fee as text", async () => {
+  it("asks the RPC for a version 1 transaction with the configured timeout and returns meta.fee as text", async () => {
     answer(rpcTransactionBody(5000));
     await expect(readNetworkFeeLamports(signature, live, NO_PAUSE)).resolves.toBe("5000");
     const [url, init] = vi.mocked(fetch).mock.calls[0] ?? [];
     expect(String(url)).toBe(live.solanaRpcUrl);
     expect(JSON.parse(String(init?.body))).toMatchObject({
       method: "getTransaction",
-      params: [signature, expect.anything()],
+      params: [signature, { maxSupportedTransactionVersion: 1 }],
     });
     expect(init?.signal).toBeInstanceOf(AbortSignal);
   });
