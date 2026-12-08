@@ -4,7 +4,6 @@ import { Fragment, useState } from "react";
 import { SourceLine } from "@/components/ui/source-line";
 import { PROVIDERS } from "@/lib/links";
 import type { ReportRow, WalletReport } from "@/lib/report/ingest/report-schema";
-import { ScrollTable } from "@/components/ui/scroll-table";
 import { rpcLimitedText } from "@/lib/report/view/source-notes";
 import { pageSwapRows, SWAP_PAGE_SIZE } from "@/lib/report/view/paging";
 import { AmountCell } from "./amount-cell";
@@ -13,6 +12,7 @@ import { TransactionCell } from "./transaction-cell";
 import { UnpricedCell } from "./unpriced-cell";
 import { UnreliableReasons } from "./unreliable-reasons";
 import { Card } from "@/components/ui/card";
+import { DATA_ROW, DataTable } from "@/components/ui/data-table";
 
 type SwapTableProps = {
   /** Sorted by the caller. */
@@ -54,54 +54,39 @@ export function SwapTable({ rows, mostExpensive, provenance, network, transactio
           detail={rpcLimitedText(transactionsRpcLimited)}
         />
       </div>
-      <ScrollTable label="Swap table, scrolls sideways">
-        <table aria-labelledby="swaps-title" className="w-full min-w-[72rem] text-left text-body">
-          <thead>
-            <tr className="text-label text-app-muted">
-              {HEADINGS.map((heading) => (
-                <th key={heading} scope="col" className="px-3 py-2 font-normal">
-                  {heading}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {page.visible.map((row, index) => (
-              <Fragment key={`${row.swap.txSignature}-${index}`}>
-                {index === page.unpricedFrom && page.unpricedCount > 0 && (
-                  <tr>
-                    <th
-                      colSpan={HEADINGS.length}
-                      scope="rowgroup"
-                      className="px-3 pb-1 pt-4 text-left text-label font-normal text-app-muted"
-                    >
-                      {page.unpricedCount} {page.unpricedCount === 1 ? "swap" : "swaps"} without a priced cost, always
-                      listed
-                    </th>
-                  </tr>
-                )}
-                <tr
-                  className={`border-t border-app-hairline align-top ${row === mostExpensive ? "bg-app-selected" : ""}`}
+      <DataTable scrollLabel="Swap table, scrolls sideways" labelledBy="swaps-title" headings={HEADINGS}>
+        {page.visible.map((row, index) => (
+          <Fragment key={`${row.swap.txSignature}-${index}`}>
+            {index === page.unpricedFrom && page.unpricedCount > 0 && (
+              <tr>
+                <th
+                  colSpan={HEADINGS.length}
+                  scope="rowgroup"
+                  className="px-3 pb-1 pt-4 text-left text-label font-normal text-app-muted"
                 >
-                  <TransactionCell swap={row.swap} network={network} mostExpensive={row === mostExpensive} />
-                  <AmountCell side={row.swap.sold} scaledUi={row.swap.scaledUi} />
-                  <AmountCell side={row.swap.bought} scaledUi={row.swap.scaledUi} />
-                  {row.status === "priced" || row.status === "unreliable_market_price" ? (
-                    <PricedCells row={row} />
-                  ) : (
-                    <UnpricedCell row={row} />
-                  )}
-                </tr>
-                {row.status === "unreliable_market_price" && (
-                  <tr>
-                    <UnreliableReasons row={row} />
-                  </tr>
-                )}
-              </Fragment>
-            ))}
-          </tbody>
-        </table>
-      </ScrollTable>
+                  {page.unpricedCount} {page.unpricedCount === 1 ? "swap" : "swaps"} without a priced cost, always
+                  listed
+                </th>
+              </tr>
+            )}
+            <tr className={`${DATA_ROW} ${row === mostExpensive ? "bg-app-selected" : ""}`}>
+              <TransactionCell swap={row.swap} network={network} mostExpensive={row === mostExpensive} />
+              <AmountCell side={row.swap.sold} scaledUi={row.swap.scaledUi} />
+              <AmountCell side={row.swap.bought} scaledUi={row.swap.scaledUi} />
+              {row.status === "priced" || row.status === "unreliable_market_price" ? (
+                <PricedCells row={row} />
+              ) : (
+                <UnpricedCell row={row} />
+              )}
+            </tr>
+            {row.status === "unreliable_market_price" && (
+              <tr>
+                <UnreliableReasons row={row} />
+              </tr>
+            )}
+          </Fragment>
+        ))}
+      </DataTable>
       {page.hidden > 0 && (
         <div className="mt-3 flex flex-wrap items-center gap-3 text-label text-app-muted">
           <span>
