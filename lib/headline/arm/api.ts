@@ -1,5 +1,6 @@
 import { z } from "zod";
-import { digits, tokenParam } from "@/lib/headline/api";
+import { solanaAddress } from "@/lib/address-list";
+import { digits } from "@/lib/headline/api";
 import { ruleSchema } from "@/lib/headline/rule";
 import { mainPoolSchema } from "@/lib/pretrade/api";
 
@@ -11,7 +12,7 @@ export const GUARD_PATH = "/api/headline/guard";
 
 /** What the news of an armed rule depends on. The size, the holding time and the cost limit are the guard's, on the client. */
 export const armQuerySchema = z.object({
-  token: tokenParam,
+  token: solanaAddress,
   minImportance: digits.pipe(ruleSchema.shape.minImportance),
   /** The `cursor` of the last answer: where the read starts, less the lookback. Absent on the first poll, which only sets the cursor. */
   since: z.iso.datetime({ offset: true }).optional(),

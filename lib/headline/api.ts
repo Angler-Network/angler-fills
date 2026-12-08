@@ -1,5 +1,5 @@
-import { isAddress } from "@solana/kit";
 import { z } from "zod";
+import { solanaAddress } from "@/lib/address-list";
 import { backtestResultSchema } from "./result-schema";
 import { ruleSchema } from "./rule";
 import type { Rule } from "./types";
@@ -14,12 +14,10 @@ export const digits = z
   .regex(/^\d+$/, "whole digits only")
   .transform((text) => Number(text));
 
-export const tokenParam = z.string().refine((value): boolean => isAddress(value), "a Solana address");
-
 /** The rule as the query string carries it: text. `ruleSchema` then checks the numbers and the limits. */
 export const backtestQuerySchema = z
   .object({
-    token: tokenParam,
+    token: solanaAddress,
     minImportance: digits,
     sizeUsd: z.string(),
     holdingMinutes: digits,

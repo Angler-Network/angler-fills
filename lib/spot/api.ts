@@ -1,5 +1,5 @@
-import { isAddress } from "@solana/kit";
 import { z } from "zod";
+import { solanaAddress } from "@/lib/address-list";
 import type { Candle, OhlcvTimeframe } from "@/lib/coingecko/ohlcv";
 import { timeframeSchema } from "./intervals";
 
@@ -7,8 +7,6 @@ import { timeframeSchema } from "./intervals";
 
 export const SEARCH_MIN_LENGTH = 2;
 const SEARCH_MAX_LENGTH = 64;
-
-const solanaAddress = z.string().refine((value): boolean => isAddress(value), "a Solana address");
 
 export const searchQuerySchema = z.object({ q: z.string().trim().min(SEARCH_MIN_LENGTH).max(SEARCH_MAX_LENGTH) });
 export const poolsQuerySchema = z.object({ token: solanaAddress });

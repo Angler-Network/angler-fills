@@ -1,13 +1,12 @@
-import { isAddress } from "@solana/kit";
 import { z } from "zod";
+import { solanaAddress } from "@/lib/address-list";
 
 // Query and answer of our own /api/pretrade routes. The server builds the answer, the browser parses it with the same schema.
 
-const mint = z.string().refine((value): boolean => isAddress(value), "a Solana address");
 const decimal = z.string();
 
-export const pricesQuerySchema = z.object({ inputMint: mint, outputMint: mint });
-export const poolQuerySchema = z.object({ token: mint });
+export const pricesQuerySchema = z.object({ inputMint: solanaAddress, outputMint: solanaAddress });
+export const poolQuerySchema = z.object({ token: solanaAddress });
 
 /** Coingecko USD prices of the trade's tokens and of SOL. A token Coingecko does not know is null. */
 export const tradePricesSchema = z.object({

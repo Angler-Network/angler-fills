@@ -1,10 +1,10 @@
-import { isAddress } from "@solana/kit";
 import { z } from "zod";
+import { solanaAddress } from "@/lib/address-list";
 
 // Query and answer of our own /api/gauge route. The server builds the answer, the browser parses it with the same schema.
 
 export const gaugeQuerySchema = z.object({
-  token: z.string().refine((value): boolean => isAddress(value), "a Solana address"),
+  token: solanaAddress,
 });
 
 const asOf = z.string();
