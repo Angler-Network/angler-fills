@@ -2,6 +2,7 @@ import { formatBps, formatPercent } from "@/lib/money";
 import type { PreTrade } from "@/hooks/use-pre-trade";
 import type { GaugeReady } from "@/lib/gauge/api";
 import { formatAge } from "@/lib/gauge/format";
+import { formatUtcIso } from "@/lib/report/view/format-time";
 import type { SwapToken } from "@/lib/solana/tokens";
 import { Row } from "./row";
 import { SourceNote } from "./source-note";
@@ -34,7 +35,7 @@ function ReadyGauge({ data }: { data: GaugeReady }) {
   const { sample, settings, newest } = data;
   const tokens = `${sample.tokens.length} ${sample.tokens.length === 1 ? "token" : "tokens"}`;
   const age = data.recorded
-    ? `${formatAge(data.ageSeconds)}, as of ${data.asOf.slice(0, 16).replace("T", " ")} UTC (recorded)`
+    ? `${formatAge(data.ageSeconds)}, as of ${formatUtcIso(data.asOf)} (recorded)`
     : `${formatAge(data.ageSeconds)} ago`;
   return (
     <div className="flex flex-col gap-1.5">
@@ -53,8 +54,8 @@ function ReadyGauge({ data }: { data: GaugeReady }) {
       )}
       <SourceNote asOf={data.asOf} recorded={data.recorded}>
         Angler news and Coingecko minute candles. Newest item: importance {newest.importanceScore}, published{" "}
-        {newest.publishedAt.slice(0, 16).replace("T", " ")} UTC. Past items: importance within {settings.importanceBand}{" "}
-        points, on tokens whose pool liquidity is within {settings.liquidityBand}x of this one&apos;s
+        {formatUtcIso(newest.publishedAt)}. Past items: importance within {settings.importanceBand} points, on tokens
+        whose pool liquidity is within {settings.liquidityBand}x of this one&apos;s
         {sample.tokens.length === 0 ? "" : ` (${sample.tokens.map((entry) => entry.symbol).join(", ")})`}, that moved at
         least {formatBps(settings.minMoveBps, 0)} in the {settings.horizonMinutes} minutes after publication. The share
         is the price at this age after the ingest, over the whole move of those {settings.horizonMinutes} minutes.

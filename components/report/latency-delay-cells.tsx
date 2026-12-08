@@ -1,5 +1,4 @@
-import { formatPercent, formatUsd, formatUsdPrice } from "@/lib/money";
-import { USD_PLACES } from "@/lib/report/view/display";
+import { formatPercent, formatUsd, formatUsdPrice, USD_PLACES } from "@/lib/money";
 import { formatUtcMinute } from "@/lib/report/view/format-time";
 import { formatDelay } from "@/lib/report/view/latency-view";
 import { costTextClass } from "./cost-tone";

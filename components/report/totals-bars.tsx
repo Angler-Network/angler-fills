@@ -1,7 +1,6 @@
-import { formatBps, formatUsd, parseDecimal } from "@/lib/money";
+import { formatBps, formatUsd, parseDecimal, USD_PLACES } from "@/lib/money";
 import type { WalletReport } from "@/lib/report/ingest/report-schema";
 import { barPercents } from "@/lib/report/view/bar-shares";
-import { USD_PLACES } from "@/lib/report/view/display";
 import { costTextClass } from "./cost-tone";
 
 type TotalsBarsProps = {

@@ -1,7 +1,7 @@
 import { fractionToPercent } from "@/lib/base-units";
-import { formatUsd } from "@/lib/money";
+import { formatUsd, LIQUIDITY_USD_PLACES } from "@/lib/money";
 import type { PreTrade } from "@/hooks/use-pre-trade";
-import type { SwapToken } from "@/lib/solana/tokens";
+import { shortAddress, type SwapToken } from "@/lib/solana/tokens";
 import { Row } from "./row";
 import { SourceNote } from "./source-note";
 
@@ -29,7 +29,7 @@ export function LiquiditySection({ pool, liquidity, buyToken }: LiquiditySection
     <div className="flex flex-col gap-1.5">
       <h3 className="text-label font-semibold text-app-ink">Trade size against pool liquidity</h3>
       <Row label={`Main pool on Coingecko: ${poolName}`}>
-        {main.reserveInUsd === null ? "liquidity unknown" : formatUsd(main.reserveInUsd, 0)}
+        {main.reserveInUsd === null ? "liquidity unknown" : formatUsd(main.reserveInUsd, LIQUIDITY_USD_PLACES)}
       </Row>
       {liquidity?.tradeShare != null && (
         <Row label="This trade, as a share of the pool">{`${fractionToPercent(liquidity.tradeShare, SHARE_PLACES)}%`}</Row>
@@ -41,9 +41,9 @@ export function LiquiditySection({ pool, liquidity, buyToken }: LiquiditySection
         </p>
       )}
       <SourceNote asOf={asOf}>
-        Coingecko pool {main.address.slice(0, 4)}…{main.address.slice(-4)}, the first pool it lists for the token. The
-        liquidity is its current reserve in USD. The warning uses the report&apos;s threshold, but the report measures
-        each swap against the pool that swap used.
+        Coingecko pool {shortAddress(main.address)}, the first pool it lists for the token. The liquidity is its current
+        reserve in USD. The warning uses the report&apos;s threshold, but the report measures each swap against the pool
+        that swap used.
       </SourceNote>
     </div>
   );

@@ -1,6 +1,5 @@
-import { formatBps, formatUsd } from "@/lib/money";
+import { formatBps, formatUsd, USD_PLACES } from "@/lib/money";
 import type { WalletReport } from "@/lib/report/ingest/report-schema";
-import { USD_PLACES } from "@/lib/report/view/display";
 import { costTextClass } from "./cost-tone";
 import { StatTile } from "./stat-tile";
 

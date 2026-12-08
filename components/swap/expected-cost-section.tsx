@@ -1,5 +1,5 @@
 import { fractionToPercent } from "@/lib/base-units";
-import { formatBps, formatUsd } from "@/lib/money";
+import { formatBps, formatUsd, USD_PLACES } from "@/lib/money";
 import type { PreTrade } from "@/hooks/use-pre-trade";
 import type { SwapToken } from "@/lib/solana/tokens";
 import { Row } from "./row";
@@ -13,8 +13,7 @@ type ExpectedCostSectionProps = {
 };
 
 /** Costs are cents or less on small trades, so they show four places. */
-const COST_USD_PLACES = 4;
-const usd = (value: string) => formatUsd(value, COST_USD_PLACES);
+const usd = (value: string) => formatUsd(value, USD_PLACES);
 
 export function ExpectedCostSection({ prices, cost, sellToken, buyToken }: ExpectedCostSectionProps) {
   if (prices.status === "loading" || prices.status === "idle") {

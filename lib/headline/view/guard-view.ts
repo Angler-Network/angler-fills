@@ -1,9 +1,16 @@
 import type { GuardReason, GuardResult } from "@/lib/headline/arm/guard";
-import { BPS_DISPLAY_PLACES, formatBps, formatUsd, parseDecimal, toDecimalString } from "@/lib/money";
+import {
+  BPS_DISPLAY_PLACES,
+  formatBps,
+  formatUsd,
+  LIQUIDITY_USD_PLACES,
+  parseDecimal,
+  toDecimalString,
+  USD_PLACES,
+} from "@/lib/money";
 
 const PERCENT = 100;
 const SHARE_PLACES = 3;
-const USD_PRECISE_PLACES = 4;
 
 function percent(fraction: string): string {
   return `${parseDecimal(fraction).times(PERCENT).toFixed(SHARE_PLACES)}%`;
@@ -34,17 +41,17 @@ export function guardRows(guard: GuardResult): GuardRow[] {
   if (estimate !== null) {
     const fee = estimate.networkFee;
     rows.push(
-      { label: "Pool liquidity (today's value)", value: formatUsd(estimate.poolLiquidityUsd, 0) },
-      { label: "Entry impact", value: formatUsd(estimate.entry.impactUsd, USD_PRECISE_PLACES) },
-      { label: "Exit impact", value: formatUsd(estimate.exit.impactUsd, USD_PRECISE_PLACES) },
+      { label: "Pool liquidity (today's value)", value: formatUsd(estimate.poolLiquidityUsd, LIQUIDITY_USD_PLACES) },
+      { label: "Entry impact", value: formatUsd(estimate.entry.impactUsd, USD_PLACES) },
+      { label: "Exit impact", value: formatUsd(estimate.exit.impactUsd, USD_PLACES) },
       {
         label: "Network fee, two swaps",
         value:
           fee.usdPerLeg === null
             ? "not counted: no SOL price"
-            : formatUsd(toDecimalString(parseDecimal(fee.usdPerLeg).times(2)), USD_PRECISE_PLACES),
+            : formatUsd(toDecimalString(parseDecimal(fee.usdPerLeg).times(2)), USD_PLACES),
       },
-      { label: "Estimated cost of the round trip", value: formatUsd(estimate.totalUsd, USD_PRECISE_PLACES) },
+      { label: "Estimated cost of the round trip", value: formatUsd(estimate.totalUsd, USD_PLACES) },
       {
         label: "Estimated cost against the limit",
         value: `${formatBps(estimate.estimatedCostBps)} / ${formatBps(estimate.limitBps)}`,

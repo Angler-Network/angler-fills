@@ -1,7 +1,6 @@
-import { formatBps, formatDecimal, formatUsd, formatUsdPrice } from "@/lib/money";
+import { formatBps, formatDecimal, formatUsd, formatUsdPrice, USD_PLACES } from "@/lib/money";
 import { marketRatio } from "@/lib/report/view/exact-values";
 import { shortAddress } from "@/lib/solana/tokens";
-import { USD_PLACES } from "@/lib/report/view/display";
 import type { PricedRow } from "@/lib/report/view/row-types";
 import { BenchmarkLine } from "./benchmark-line";
 import { costTextClass } from "./cost-tone";

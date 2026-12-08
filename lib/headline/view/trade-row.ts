@@ -1,7 +1,6 @@
 import type { Article } from "@/lib/headline/api";
 import type { PricedTrade, PricePoint, TradeResult } from "@/lib/headline/types";
-import { formatBps, formatPercent, formatUsd, formatUsdPrice, parseDecimal } from "@/lib/money";
-import { USD_PLACES } from "@/lib/report/view/display";
+import { formatBps, formatPercent, formatUsd, formatUsdPrice, parseDecimal, USD_PLACES } from "@/lib/money";
 import type { ExactValue } from "@/lib/report/view/exact-values";
 import { formatUtcSecond } from "@/lib/report/view/format-time";
 

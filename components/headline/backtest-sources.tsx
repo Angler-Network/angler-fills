@@ -2,7 +2,7 @@ import { AnglerAttribution } from "@/components/attribution/angler-attribution";
 import { CoingeckoAttribution } from "@/components/attribution/coingecko-attribution";
 import type { BacktestResponse } from "@/lib/headline/api";
 import { candleSpanText, newsSpanText } from "@/lib/headline/view/spans";
-import { formatUsd, formatUsdPrice } from "@/lib/money";
+import { formatUsd, formatUsdPrice, LIQUIDITY_USD_PLACES } from "@/lib/money";
 import { formatUtcIso, formatUtcSecond } from "@/lib/report/view/format-time";
 
 type BacktestSourcesProps = {
@@ -35,8 +35,8 @@ export function BacktestSources({ response }: BacktestSourcesProps) {
         <div>
           <dt className="text-app-ink">Pool liquidity, today&apos;s value</dt>
           <dd className="text-label text-app-muted">
-            {formatUsd(result.pool.liquidityUsd, 0)} read {formatUtcIso(response.asOf)}. Coingecko gives no earlier
-            value, so a pool that was deeper or thinner at the time of the news is mispriced.
+            {formatUsd(result.pool.liquidityUsd, LIQUIDITY_USD_PLACES)} read {formatUtcIso(response.asOf)}. Coingecko
+            gives no earlier value, so a pool that was deeper or thinner at the time of the news is mispriced.
           </dd>
         </div>
         <div>
