@@ -1,8 +1,10 @@
 # Angler Fills
 
-See what your Solana swaps really cost you.
+Trade the headline, not the candle.
 
-Angler Fills is a Solana spot trading screen with an execution-quality report. Connect a wallet and see every swap's fill price against the market price at that minute, the hidden cost of slippage and fees, and where you traded into thin liquidity.
+**Headline Orders** are orders whose trigger is a news event, not a price. Write a rule (token, news importance, direction, size, holding time, maximum cost), backtest it on past news against Coingecko minute candles with real costs, then arm it: when a matching story arrives, the app prepares the swap and your wallet signs. A cost guard blocks the trade when the market is too thin for your limit.
+
+Under it: a Solana spot screen, a pre-trade cost check on every swap, and an execution-quality report that shows how your fills went.
 
 > Built for the [Long Tail hackathon](https://superteam.fun/earn/hackathon/long-tail) (Coingecko API x Superteam), Trading & Financial Markets track. Work in progress.
 
