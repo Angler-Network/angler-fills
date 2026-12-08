@@ -6,7 +6,9 @@ import type { RuleFormValues } from "@/lib/headline/view/rule-form";
 import { formatUtcClock, formatUtcSecond } from "@/lib/report/view/format-time";
 import { ArmPanel } from "./arm-panel";
 import { BacktestPanel } from "./backtest-panel";
-import { RuleForm, type TokenOption } from "./rule-form";
+import { RuleForm } from "./rule-form";
+import type { TokenOption } from "./token-picker";
+import { PageIntro } from "@/components/ui/page-intro";
 import { TriggerResult } from "./trigger-result";
 import { MS_PER_SECOND } from "@/lib/time";
 
@@ -15,6 +17,7 @@ type HeadlineScreenProps = {
   initial: RuleFormValues;
   tokens: readonly TokenOption[];
   demoMode: boolean;
+  quoteAssets: readonly string[];
   /** Seconds between the polls of an armed rule, from configuration. */
   pollSeconds: number;
   /** A quote older than this cannot be signed. */
@@ -22,17 +25,30 @@ type HeadlineScreenProps = {
 };
 
 /** The Headline Orders backtest: the rule form and the backtest of the last rule run. */
-export function HeadlineScreen({ initial, tokens, demoMode, pollSeconds, quoteMaxAgeSeconds }: HeadlineScreenProps) {
+export function HeadlineScreen({
+  initial,
+  tokens,
+  demoMode,
+  quoteAssets,
+  pollSeconds,
+  quoteMaxAgeSeconds,
+}: HeadlineScreenProps) {
   const backtest = useHeadlineBacktest(initial);
   const { rule } = backtest;
   const arm = useHeadlineArm({ rule, demoMode, pollSeconds, quoteMaxAgeSeconds });
 
   return (
     <div className="flex flex-col gap-4">
+      <PageIntro>
+        A Headline Order trades on news, not on a price. Write a rule, test it on the past news of a token below, then
+        arm it further down: while this tab is open it watches for matching news and asks your wallet to sign.
+      </PageIntro>
       <RuleForm
         values={backtest.values}
         onChange={backtest.change}
         tokens={tokens}
+        demoMode={demoMode}
+        quoteAssets={quoteAssets}
         busy={backtest.state.status === "loading"}
         lastRun={backtest.startedAt === null ? null : formatUtcClock(Math.floor(backtest.startedAt / MS_PER_SECOND))}
         onRun={backtest.run}

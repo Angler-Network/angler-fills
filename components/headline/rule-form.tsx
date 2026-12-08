@@ -2,14 +2,15 @@
 
 import { Button } from "@/components/ui/button";
 import { readRuleForm, type RuleFormValues } from "@/lib/headline/view/rule-form";
-
-export type TokenOption = { address: string; symbol: string };
+import { TokenPicker, type TokenOption } from "./token-picker";
 
 type RuleFormProps = {
   values: RuleFormValues;
   onChange: (name: keyof RuleFormValues, value: string) => void;
-  /** Tokens the demo has data for. Any other mint can be typed. */
+  /** Tokens the demo has data for. */
   tokens: readonly TokenOption[];
+  demoMode: boolean;
+  quoteAssets: readonly string[];
   busy: boolean;
   /** When the last run started, as text. Null before the first run the user starts. */
   lastRun: string | null;
@@ -25,11 +26,10 @@ type FieldProps = {
   hint: string;
   value: string;
   onChange: (name: keyof RuleFormValues, value: string) => void;
-  list?: string;
   inputMode?: "decimal" | "numeric";
 };
 
-function Field({ name, label, hint, value, onChange, list, inputMode }: FieldProps) {
+function Field({ name, label, hint, value, onChange, inputMode }: FieldProps) {
   return (
     <div className="flex flex-col gap-1">
       <label htmlFor={`rule-${name}`} className="text-label text-app-muted">
@@ -39,7 +39,6 @@ function Field({ name, label, hint, value, onChange, list, inputMode }: FieldPro
         id={`rule-${name}`}
         name={name}
         value={value}
-        list={list}
         inputMode={inputMode}
         autoComplete="off"
         spellCheck={false}
@@ -52,7 +51,7 @@ function Field({ name, label, hint, value, onChange, list, inputMode }: FieldPro
 }
 
 /** The rule of a Headline Order. The page checks it with the route's schema before it asks for a backtest. */
-export function RuleForm({ values, onChange, tokens, busy, lastRun, onRun }: RuleFormProps) {
+export function RuleForm({ values, onChange, tokens, demoMode, quoteAssets, busy, lastRun, onRun }: RuleFormProps) {
   const checked = readRuleForm(values);
 
   return (
@@ -71,10 +70,13 @@ export function RuleForm({ values, onChange, tokens, busy, lastRun, onRun }: Rul
         <Field
           name="token"
           label="Token (mint address)"
-          hint="One of the recorded tokens, or any Solana mint"
+          hint={
+            demoMode
+              ? "Pick a recorded token below. The demo has no news or candles for another token: use live mode for that."
+              : "Search a token below, or paste its mint address"
+          }
           value={values.token}
           onChange={onChange}
-          list="rule-tokens"
         />
         <Field
           name="minImportance"
@@ -109,13 +111,12 @@ export function RuleForm({ values, onChange, tokens, busy, lastRun, onRun }: Rul
           inputMode="decimal"
         />
       </div>
-      <datalist id="rule-tokens">
-        {tokens.map((token) => (
-          <option key={token.address} value={token.address}>
-            {token.symbol}
-          </option>
-        ))}
-      </datalist>
+      <TokenPicker
+        recorded={tokens}
+        quoteAssets={quoteAssets}
+        canSearch={!demoMode}
+        onPick={(address) => onChange("token", address)}
+      />
       {checked.issues.length > 0 && (
         <ul role="alert" className="text-label text-app-down">
           {checked.issues.map((issue) => (

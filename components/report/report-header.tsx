@@ -13,6 +13,10 @@ export function ReportHeader({ report }: ReportHeaderProps) {
   return (
     <section className="flex flex-col gap-2 rounded-card bg-app-card p-4">
       <h1 className="text-title">Execution report</h1>
+      <p className="text-body text-app-muted">
+        How each swap of this wallet went: the fill price against the market price at that minute, and what slippage and
+        fees cost in dollars.
+      </p>
       <p className="break-all font-mono text-body text-app-muted">{report.wallet}</p>
       <dl className="flex flex-wrap gap-x-6 gap-y-1 text-body">
         <div className="flex gap-2">

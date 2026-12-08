@@ -101,3 +101,14 @@ test("a trade row links its article and shows the ingest time, an entry candle a
   await expect(exactIngest).toHaveText(String(ingested));
   await savePageScreenshot(page, "headline-backtest");
 });
+
+test("a recorded token is one click away: nobody has to paste a mint", async ({ page }) => {
+  await page.goto("/headline");
+  const recorded = page.getByRole("group", { name: "Recorded tokens" });
+  const buttons = recorded.getByRole("button");
+  await expect(buttons.first()).toBeVisible();
+  const last = buttons.last();
+  const mint = await last.getAttribute("title");
+  await last.click();
+  await expect(page.getByLabel("Token (mint address)")).toHaveValue(mint ?? "");
+});
