@@ -17,7 +17,7 @@ export type ScaledMints = {
   notRead: ReadonlySet<string>;
 };
 
-export const NO_SCALED_MINTS: ScaledMints = { scaled: new Map(), notRead: new Set() };
+const NO_SCALED_MINTS: ScaledMints = { scaled: new Map(), notRead: new Set() };
 
 /** Only finished reads are kept: a mint that was not read is read again by the next report. */
 let mintCache: TtlCache<ScaledUi | null> | undefined;

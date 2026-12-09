@@ -37,10 +37,10 @@ async function askWallet<T>(ask: () => Promise<T>): Promise<T> {
  * Sends the bytes a wallet only signed through our own server and returns the signature. It gets the signature of those
  * bytes too: the page holds them, so it can name the transaction whatever the server's answer turns out to be.
  */
-export type Relay = (signedTransactionBase64: string, signature: string) => Promise<string>;
+type Relay = (signedTransactionBase64: string, signature: string) => Promise<string>;
 
 /** Waits on our RPC for a swap the wallet sent itself, and returns its signature once it is confirmed. */
-export type Confirm = (signature: string) => Promise<string>;
+type Confirm = (signature: string) => Promise<string>;
 
 /** What happens to a swap after the wallet: our server sends it (a wallet that only signs), or only reads it (the wallet sent it). */
 export type Landing = { relay: Relay; confirm: Confirm };
