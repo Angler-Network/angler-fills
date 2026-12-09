@@ -2,10 +2,11 @@ import "server-only";
 import { coingeckoProvenance } from "@/lib/coingecko/provenance";
 import { collectReadTime } from "@/lib/coingecko/read-time";
 import type { Pool } from "@/lib/coingecko/pool";
+import { getPoolOhlcv } from "@/lib/coingecko/pool-ohlcv";
 import { tokenPools } from "@/lib/coingecko/token-pools";
 import { type AppConfig, getConfig } from "@/lib/config";
 import { MS_PER_SECOND } from "@/lib/time";
-import { defaultPool, tokenPriceUsd } from "@/lib/spot/pools";
+import { defaultPool, tokenPriceUsd, tokenSide } from "@/lib/spot/pools";
 import { readScaledPricing } from "@/lib/spot/scaled-pricing";
 import { priceForCost } from "./scaled-price";
 import type { MainPool, PricePool, TradePrices } from "./api";
@@ -13,14 +14,41 @@ import type { MainPool, PricePool, TradePrices } from "./api";
 /** Both reads are the token pools list: a price is the token's price in its default pool, and the main pool is the bought token's default pool. */
 const POOLS_SOURCE = { source: "CG token pools", endpoint: "/onchain/networks/{network}/tokens/{token}/pools" };
 
-type PricedFrom = { priceUsd: string | null; pool: PricePool | null };
+type PricedFrom = { priceUsd: string | null; pool: Pool | null };
 
 /** The price of the token in its default pool (the spot screen's, the backtest's) and that pool. */
 function poolPrice(pools: readonly Pool[], mint: string): PricedFrom {
   const { pool } = defaultPool(pools, mint);
   const priceUsd = pool === undefined ? null : tokenPriceUsd(pool, mint);
-  if (pool === undefined || priceUsd === null) return { priceUsd: null, pool: null };
-  return { priceUsd, pool: { address: pool.address, name: pool.name, dex: pool.dex?.name ?? null } };
+  return pool === undefined || priceUsd === null ? { priceUsd: null, pool: null } : { priceUsd, pool };
+}
+
+/**
+ * The start of the pool's newest minute candle, the time of its last trade. It is the request of the spot chart's 1m
+ * candles, so the demo has it recorded and a live read shares the chart's cache. A pool whose candles cannot be read
+ * has no age, and the card says so: the price itself still comes from the pool list.
+ */
+async function newestCandleTime(pool: Pool, mint: string, config: AppConfig): Promise<number | null> {
+  try {
+    const { candles } = await getPoolOhlcv(
+      { poolAddress: pool.address, timeframe: "minute", token: tokenSide(pool, mint) },
+      config,
+    );
+    return candles.at(-1)?.time ?? null;
+  } catch {
+    return null;
+  }
+}
+
+async function pricePool(from: PricedFrom, mint: string, config: AppConfig): Promise<PricePool | null> {
+  const { pool } = from;
+  if (pool === null) return null;
+  return {
+    address: pool.address,
+    name: pool.name,
+    dex: pool.dex?.name ?? null,
+    newestCandleTime: await newestCandleTime(pool, mint, config),
+  };
 }
 
 /**
@@ -46,9 +74,16 @@ export async function readTradePrices(
   const { unitTolerancePercent } = config.scaledUi;
   const input = priceForCost(inputMint, from(inputMint).priceUsd, inputPricing, unitTolerancePercent, seconds);
   const output = priceForCost(outputMint, from(outputMint).priceUsd, outputPricing, unitTolerancePercent, seconds);
+  const ages = new Map(
+    await Promise.all(mints.map(async (mint) => [mint, await pricePool(from(mint), mint, config)] as const)),
+  );
   return {
     provenance: await coingeckoProvenance(config, POOLS_SOURCE, now, upstreamReadAt),
-    pricePools: { input: from(inputMint).pool, output: from(outputMint).pool, sol: from(config.solMint).pool },
+    pricePools: {
+      input: ages.get(inputMint) ?? null,
+      output: ages.get(outputMint) ?? null,
+      sol: ages.get(config.solMint) ?? null,
+    },
     inputPriceUsd: input.priceUsd,
     outputPriceUsd: output.priceUsd,
     ...(input.scaledUi && { inputScaledUi: input.scaledUi }),

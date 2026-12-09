@@ -2,6 +2,7 @@ import { fractionToPercent } from "@/lib/base-units";
 import { formatBps, formatUsd, USD_PLACES } from "@/lib/money";
 import type { PreTrade } from "@/hooks/use-pre-trade";
 import type { PricePool, TradePrices } from "@/lib/pretrade/api";
+import { poolPriceAgeText } from "@/lib/pretrade/pool-price-age";
 import { gapToken, priceGap } from "@/lib/pretrade/price-gap";
 import { tradePriceUnitText } from "@/lib/solana/scaled-unit";
 import type { SwapToken } from "@/lib/solana/tokens";
@@ -18,7 +19,8 @@ type ExpectedCostSectionProps = {
   quoteAssets: readonly string[];
 };
 
-function poolText(pools: TradePrices["pricePools"], sell: SwapToken, buy: SwapToken): string {
+function poolText(prices: TradePrices, sell: SwapToken, buy: SwapToken): string {
+  const { pricePools: pools, provenance } = prices;
   const entries: [string, PricePool | null][] = [
     [sell.symbol, pools.input],
     [buy.symbol, pools.output],
@@ -29,9 +31,19 @@ function poolText(pools: TradePrices["pricePools"], sell: SwapToken, buy: SwapTo
   for (const [symbol, pool] of entries) {
     if (pool === null || seen.has(pool.address)) continue;
     seen.add(pool.address);
-    parts.push(`${symbol} in ${pool.name}${pool.dex === null ? "" : ` (${pool.dex})`}`);
+    const dex = pool.dex === null ? "" : `${pool.dex}, `;
+    parts.push(`${symbol} in ${pool.name} (${dex}${poolPriceAgeText(pool, provenance.readAt)})`);
   }
   return parts.join("; ");
+}
+
+/** Why the pool price and the route differ in time: a recording is old by definition, a live pool price is as old as its last trade. */
+function priceAgeSentence(pool: PricePool | null, provenance: TradePrices["provenance"]): string {
+  if (provenance.mode === "demo")
+    return "The pool price is a recording and the Jupiter quote is live, so the prices differ.";
+  if (pool === null || pool.newestCandleTime === null)
+    return "The pool price is the pool's last trade, and its age is unknown, so the prices can differ.";
+  return `The pool price is the pool's last trade (${poolPriceAgeText(pool, provenance.readAt)}), so the prices differ.`;
 }
 
 /** Costs are cents or less on small trades, so they show four places. */
@@ -77,7 +89,9 @@ export function ExpectedCostSection({ prices, cost, sellToken, buyToken, quoteAs
   const { expected, worstCase, networkFee, jupiter } = cost;
   const { routeFees } = jupiter;
   const gap = priceGap(cost);
-  const gapSymbol = gapToken(sellToken, buyToken, quoteAssets).symbol;
+  const gapSide = gapToken(sellToken, buyToken, quoteAssets);
+  const gapSymbol = gapSide.symbol;
+  const gapPool = gapSide.mint === sellToken.mint ? prices.data.pricePools.input : prices.data.pricePools.output;
   return (
     <Section title="Expected cost of this trade">
       <Row label={`You pay (${sellToken.symbol} at its pool price)`}>{formatUsd(cost.valueInUsd)}</Row>
@@ -91,7 +105,7 @@ export function ExpectedCostSection({ prices, cost, sellToken, buyToken, quoteAs
         <Notice size="label" announce={false}>
           {gap.kind === "same"
             ? `The route fills at about the pool price of ${gapSymbol}.`
-            : `The route fills ${formatBps(gap.bps)} above the pool price of ${gapSymbol} used here: this is not a discount. The route trades in other pools, and a pool price can be up to a minute old, so the prices differ. The total counts the price cost as 0, and the worst case is the figure to plan with.`}
+            : `The route fills ${formatBps(gap.bps)} above the pool price of ${gapSymbol} used here: this is not a discount. The route trades in other pools at the price of now. ${priceAgeSentence(gapPool, prices.data.provenance)} The total counts the price cost as 0, and the worst case is the figure to plan with.`}
         </Notice>
       )}
       <Row label="Worst case, at the minimum received">
@@ -112,7 +126,7 @@ export function ExpectedCostSection({ prices, cost, sellToken, buyToken, quoteAs
       ))}
       <SourceNote read={prices.data.provenance}>
         amounts from the Jupiter quote; prices from Coingecko, each token in its default pool:{" "}
-        {poolText(prices.data.pricePools, sellToken, buyToken)}. The network fee is the base fee of
+        {poolText(prices.data, sellToken, buyToken)}. The network fee is the base fee of
         {` ${networkFee.lamports} lamports only: a priority fee is not included. `}
         Jupiter&apos;s price impact and route fees are already inside the amount you receive, so they are shown for
         information and not added.

@@ -7,18 +7,19 @@ export const TOP_TOKENS = 10;
 type Pageable = { status: string };
 
 /**
- * The rows of one page: the first `shown` priced rows, then every row without a priced cost. Those sort last, so
- * cutting the list at `shown` would hide exactly the rows that have no figure. `hidden` counts the priced rows not shown.
+ * The rows of one page: the first `shown` priced rows, then the first `shownUnpriced` rows without a priced cost. Those
+ * sort last, so one cut of the whole list would hide exactly the rows that have no figure: each group has its own cut,
+ * its own count of hidden rows, and its own button. `unpricedFrom` is where the second group starts in `visible`.
  */
-export function pageSwapRows<T extends Pageable>(rows: readonly T[], shown: number) {
+export function pageSwapRows<T extends Pageable>(rows: readonly T[], shown: number, shownUnpriced: number) {
   const priced = rows.filter((row) => row.status === "priced");
   const unpriced = rows.filter((row) => row.status !== "priced");
   return {
-    visible: [...priced.slice(0, shown), ...unpriced],
+    visible: [...priced.slice(0, shown), ...unpriced.slice(0, shownUnpriced)],
     pricedCount: priced.length,
     unpricedCount: unpriced.length,
     hidden: Math.max(0, priced.length - shown),
-    /** Where the rows without a priced cost start in `visible`. */
+    hiddenUnpriced: Math.max(0, unpriced.length - shownUnpriced),
     unpricedFrom: Math.min(shown, priced.length),
   };
 }

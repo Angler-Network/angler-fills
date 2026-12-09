@@ -47,7 +47,8 @@ export function SwapTable({
   transactionsRpcLimited,
 }: SwapTableProps) {
   const [shown, setShown] = useState(SWAP_PAGE_SIZE);
-  const page = pageSwapRows(rows, shown);
+  const [shownUnpriced, setShownUnpriced] = useState(SWAP_PAGE_SIZE);
+  const page = pageSwapRows(rows, shown, shownUnpriced);
   return (
     <Card gap="none" titleId="swaps-title" title="Swaps, most expensive first">
       <div className="mb-3 flex flex-col gap-0.5">
@@ -73,8 +74,8 @@ export function SwapTable({
                   scope="rowgroup"
                   className="px-3 pb-1 pt-4 text-left text-label font-normal text-app-muted"
                 >
-                  {page.unpricedCount} {page.unpricedCount === 1 ? "swap" : "swaps"} without a priced cost, always
-                  listed
+                  {page.unpricedCount} {page.unpricedCount === 1 ? "swap" : "swaps"} without a priced cost, not in the
+                  totals
                 </th>
               </tr>
             )}
@@ -113,6 +114,27 @@ export function SwapTable({
             Show {Math.min(SWAP_PAGE_SIZE, page.hidden)} more
           </button>
           <button type="button" className="underline underline-offset-2" onClick={() => setShown(page.pricedCount)}>
+            Show all
+          </button>
+        </div>
+      )}
+      {page.hiddenUnpriced > 0 && (
+        <div className="mt-3 flex flex-wrap items-center gap-3 text-label text-app-muted">
+          <span>
+            Showing {shownUnpriced} of {page.unpricedCount} swaps without a priced cost
+          </span>
+          <button
+            type="button"
+            className="underline underline-offset-2"
+            onClick={() => setShownUnpriced(shownUnpriced + SWAP_PAGE_SIZE)}
+          >
+            Show {Math.min(SWAP_PAGE_SIZE, page.hiddenUnpriced)} more
+          </button>
+          <button
+            type="button"
+            className="underline underline-offset-2"
+            onClick={() => setShownUnpriced(page.unpricedCount)}
+          >
             Show all
           </button>
         </div>

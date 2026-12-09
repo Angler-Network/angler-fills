@@ -1,3 +1,7 @@
+"use client";
+
+import { useState } from "react";
+import { SWAP_PAGE_SIZE } from "@/lib/report/view/paging";
 import type { LatencyEntry } from "@/lib/report/ingest/latency-schema";
 import { noRecentNewsText, OUTCOME_TEXT, PUBLICATION_TEXT, UNREAD_TEXT } from "@/lib/report/view/latency-view";
 import { DelayCell, DelayCostCells } from "./latency-delay-cells";
@@ -96,16 +100,40 @@ function EntryCells({ entry, maxNewsAgeMinutes }: { entry: LatencyEntry; maxNews
   }
 }
 
-/** Every swap of the report, with the article and the candle its delay cost comes from. A swap with no news is listed, not dropped. */
+/**
+ * Every swap of the report, with the article and the candle its delay cost comes from. A swap with no news is listed
+ * too, after the ones with a cost: the table shows the first page and a button opens the rest, as the cost table does.
+ */
 export function LatencyTable({ entries, network, maxNewsAgeMinutes }: LatencyTableProps) {
+  const [shown, setShown] = useState(SWAP_PAGE_SIZE);
+  const hidden = Math.max(0, entries.length - shown);
   return (
-    <DataTable scrollLabel="Latency table, scrolls sideways" label="Latency tax by swap" headings={HEADINGS}>
-      {entries.map((entry, index) => (
-        <tr key={`${entry.swap.txSignature}-${index}`} className={DATA_ROW}>
-          <TransactionCell swap={entry.swap} network={network} />
-          <EntryCells entry={entry} maxNewsAgeMinutes={maxNewsAgeMinutes} />
-        </tr>
-      ))}
-    </DataTable>
+    <>
+      <DataTable scrollLabel="Latency table, scrolls sideways" label="Latency tax by swap" headings={HEADINGS}>
+        {entries.slice(0, shown).map((entry, index) => (
+          <tr key={`${entry.swap.txSignature}-${index}`} className={DATA_ROW}>
+            <TransactionCell swap={entry.swap} network={network} />
+            <EntryCells entry={entry} maxNewsAgeMinutes={maxNewsAgeMinutes} />
+          </tr>
+        ))}
+      </DataTable>
+      {hidden > 0 && (
+        <div className="flex flex-wrap items-center gap-3 text-label text-app-muted">
+          <span>
+            Showing {shown} of {entries.length} swaps
+          </span>
+          <button
+            type="button"
+            className="underline underline-offset-2"
+            onClick={() => setShown(shown + SWAP_PAGE_SIZE)}
+          >
+            Show {Math.min(SWAP_PAGE_SIZE, hidden)} more
+          </button>
+          <button type="button" className="underline underline-offset-2" onClick={() => setShown(entries.length)}>
+            Show all
+          </button>
+        </div>
+      )}
+    </>
   );
 }
