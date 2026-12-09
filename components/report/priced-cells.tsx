@@ -96,12 +96,6 @@ export function PricedCells({ row }: PricedCellsProps) {
             <div className="text-label text-app-down">Not in totals: market price unreliable</div>
           </div>
         )}
-        {row.deviation.flagged && (
-          <div className="text-label text-app-down tabular-nums" title={row.deviation.bps}>
-            Large deviation: the fill is {formatBps(row.deviation.bps)} from the market price, above the limit of{" "}
-            {formatBps(String(row.deviation.maxBps))}
-          </div>
-        )}
         <ExactValues entries={exactValues(row)} />
         <div className="text-label text-app-faint tabular-nums">
           Sold worth {formatUsd(row.valueIn, USD_PLACES)}, bought worth {formatUsd(row.valueOut, USD_PLACES)}, price

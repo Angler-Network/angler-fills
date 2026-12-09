@@ -3,7 +3,7 @@ import { computeSwapCost } from "./swap-cost";
 import { afterIdle, candle, marketData, MINUTE, PARAMS, prevCandle, swap, TOKEN_A, USDC } from "./test-helpers";
 import type { SwapMarketData } from "./types";
 
-// The limits of PARAMS: pool liquidity 1000 USD, a price at most 15 minutes old, a fill at most 1000 bps off.
+// The limits of PARAMS: a price at most 15 minutes old, a fill at most 1000 bps off.
 const LIMIT_MINUTES = PARAMS.marketPriceMaxGapMinutes;
 
 // 110 USDC for 0.5 token: value_in 110, and value_out 0.5 x the price of the token.
@@ -24,7 +24,7 @@ type Case = {
   status: "priced" | "unreliable_market_price";
   /** The rules that fail, in order. */
   rules?: string[];
-  /** The flag next to the cost. */
+  /** The deviation flag, which is the far-fill rule. */
   largeDeviation?: boolean;
 };
 
@@ -54,39 +54,19 @@ describe("a market price that cannot be trusted", () => {
       largeDeviation: false,
     },
     {
-      name: "a deep pool and a fill past the limit, a cost: kept, flagged",
+      name: "a deep pool and a fill past the limit, a cost: the pool may have moved inside the minute",
       data: PAST_LIMIT,
       swap: trade,
-      status: "priced",
+      status: "unreliable_market_price",
+      rules: ["far_fill"],
       largeDeviation: true,
     },
     {
-      name: "a deep pool and a fill past the limit, a gain: kept, flagged",
+      name: "a deep pool and a fill past the limit, a gain",
       data: PAST_LIMIT_GAIN,
       swap: trade,
-      status: "priced",
-      largeDeviation: true,
-    },
-    {
-      name: "a pool just below the minimum and a fill past the limit",
-      data: { ...PAST_LIMIT, poolLiquidityUsd: "999.99" },
-      swap: trade,
       status: "unreliable_market_price",
-      rules: ["thin_pool_far_fill"],
-      largeDeviation: true,
-    },
-    {
-      name: "a pool just below the minimum and a gain past the limit",
-      data: { ...PAST_LIMIT_GAIN, poolLiquidityUsd: "999.99" },
-      swap: trade,
-      status: "unreliable_market_price",
-      rules: ["thin_pool_far_fill"],
-    },
-    {
-      name: "a pool at the minimum and a fill past the limit",
-      data: { ...PAST_LIMIT, poolLiquidityUsd: "1000" },
-      swap: trade,
-      status: "priced",
+      rules: ["far_fill"],
       largeDeviation: true,
     },
     {
@@ -100,14 +80,15 @@ describe("a market price that cannot be trusted", () => {
       name: "an unknown liquidity and a fill past the limit",
       data: { ...PAST_LIMIT, poolLiquidityUsd: null },
       swap: trade,
-      status: "priced",
+      status: "unreliable_market_price",
+      rules: ["far_fill"],
       largeDeviation: true,
     },
     {
-      name: "an old price in a thin pool with a far fill, like the dust swaps of the acceptance pass",
+      name: "an old price and a far fill: both rules are listed",
       data: { ...afterIdle(20, "250"), poolLiquidityUsd: "2.87" },
       status: "unreliable_market_price",
-      rules: ["stale_price", "stale_price", "thin_pool_far_fill"],
+      rules: ["stale_price", "stale_price", "far_fill"],
       largeDeviation: true,
     },
   ])("$name", ({ data, swap: made, status, rules, largeDeviation }) => {
@@ -134,15 +115,7 @@ describe("a market price that cannot be trusted", () => {
       boughtBenchmark: { price: "250", ageSeconds: 0 },
       thinLiquidity: { poolLiquidityUsd: "2.87" },
       deviation: { bps: "1200", maxBps: 1000, flagged: true },
-      reasons: [
-        {
-          rule: "thin_pool_far_fill",
-          poolLiquidityUsd: "2.87",
-          minPoolLiquidityUsd: "1000",
-          deviationBps: "1200",
-          maxPriceDeviationBps: 1000,
-        },
-      ],
+      reasons: [{ rule: "far_fill", deviationBps: "1200", maxPriceDeviationBps: 1000 }],
     });
   });
 });

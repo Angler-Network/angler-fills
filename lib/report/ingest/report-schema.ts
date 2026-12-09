@@ -71,9 +71,7 @@ const unreliableReason = z.discriminatedUnion("rule", [
     maxAgeSeconds: z.number().int(),
   }),
   z.object({
-    rule: z.literal("thin_pool_far_fill"),
-    poolLiquidityUsd: decimal,
-    minPoolLiquidityUsd: decimal,
+    rule: z.literal("far_fill"),
     deviationBps: decimal,
     maxPriceDeviationBps: z.number().int(),
   }),
@@ -125,6 +123,8 @@ const totals = z.object({
   swapsWithoutMarketPrice: z.number().int(),
   swapsWithUnreliableMarketPrice: z.number().int(),
   unreliableNetworkFee: decimal,
+  /** Sum of the total cost of the unreliable swaps: what is not in `overall`. */
+  unreliableTotalCost: decimal,
   swapsWithInvalidAmount: z.number().int(),
   /** Swaps of a Token-2022 mint that could not be read: not priced, in no total. */
   swapsMultiplierNotRead: z.number().int(),

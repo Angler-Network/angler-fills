@@ -38,9 +38,9 @@ export type ReportSettings = {
   cacheMaxWallets: number;
   /** SOL pools tried per swap for the network fee, best first: the next one is read when the one before has no candle within the gap. */
   solFeePoolFallbacks: number;
-  /** With `maxPriceDeviationBps`: a swap in a pool whose current liquidity (USD, decimal string) is below this, and whose fill is further off, has an unreliable market price. */
+  /** A pool whose current liquidity (USD, decimal string) is below this is "thin" on the spot screen. */
   minPoolLiquidityUsd: string;
-  /** A fill more than this many bps from the fill the benchmarks imply is flagged; in a pool below `minPoolLiquidityUsd` it is unreliable. */
+  /** A swap whose fill is more than this many bps from the fill the benchmarks imply has an unreliable market price. */
   maxPriceDeviationBps: number;
   /** How long a report that lacks fees the Solana RPC limited stays in the cache (at most `COINGECKO_CACHE_SECONDS`). 0 keeps none. A reload after it reads only the missing fees. */
   limitedCacheSeconds: number;

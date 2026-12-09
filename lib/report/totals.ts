@@ -29,6 +29,8 @@ export type ReportTotals = {
    * the priced swap carries it.
    */
   unreliableNetworkFee: string;
+  /** Sum of the `totalCost` of the unreliable swaps, network fee included: the amount that is not in `overall`. */
+  unreliableTotalCost: string;
   swapsWithInvalidAmount: number;
   /** Swaps with a token whose Token-2022 mint could not be read: the unit of their amounts is unknown, so they are not priced. */
   swapsMultiplierNotRead: number;
@@ -116,6 +118,14 @@ function unreliableFee(results: readonly SwapCost[]): string {
   return toDecimalString(fee);
 }
 
+function unreliableCost(results: readonly SwapCost[]): string {
+  let cost: Decimal = new Money(0);
+  for (const result of results) {
+    if (result.status === "unreliable_market_price") cost = cost.plus(result.totalCost);
+  }
+  return toDecimalString(cost);
+}
+
 /** Totals are sums of the per-swap decimals. Swaps without a market price, with an unreliable one, with an invalid amount or with a multiplier that was not read are counted and left out. */
 export function computeTotals(results: readonly SwapCost[], options: TotalsOptions): ReportTotals {
   const priced = results.filter((result): result is PricedSwap => result.status === "priced");
@@ -127,6 +137,7 @@ export function computeTotals(results: readonly SwapCost[], options: TotalsOptio
     swapsWithoutMarketPrice: results.filter((result) => result.status === "no_market_price").length,
     swapsWithUnreliableMarketPrice: results.filter((result) => result.status === "unreliable_market_price").length,
     unreliableNetworkFee: unreliableFee(results),
+    unreliableTotalCost: unreliableCost(results),
     swapsWithInvalidAmount: results.filter((result) => result.status === "invalid_amount").length,
     swapsMultiplierNotRead: results.filter((result) => result.status === "multiplier_not_read").length,
     mintsMultiplierNotRead: new Set(

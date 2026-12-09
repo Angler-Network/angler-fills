@@ -39,7 +39,7 @@ type CostFields = {
   totalCost: string;
   costBps: string;
   thinLiquidity: ThinLiquidity;
-  /** A deviation above the limit is a flag next to the cost. Only with a thin pool, or an old price, it is unreliable. */
+  /** A deviation above the limit makes the market price unreliable. */
   deviation: PriceDeviation;
 };
 
@@ -165,10 +165,7 @@ export function computeSwapCost(swap: Swap, market: SwapMarketData, params: Swap
     deviation,
   };
 
-  const reasons = unreliableReasons(
-    { soldBenchmark, boughtBenchmark, poolLiquidityUsd: market.poolLiquidityUsd, deviation },
-    params,
-  );
+  const reasons = unreliableReasons({ soldBenchmark, boughtBenchmark, deviation }, params);
   return reasons.length > 0
     ? { ...fields, status: "unreliable_market_price", reasons }
     : { ...fields, status: "priced" };
