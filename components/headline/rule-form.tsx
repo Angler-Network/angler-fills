@@ -19,7 +19,7 @@ type RuleFormProps = {
 };
 
 const INPUT =
-  "h-10 w-full rounded-inset border border-app-field-border bg-app-field px-3 text-body text-app-ink outline-hidden placeholder:text-app-faint";
+  "h-10 w-full rounded-inset border border-app-field-border bg-app-field px-3 text-body text-app-ink accent-focus placeholder:text-app-faint";
 
 type FieldProps = {
   name: keyof RuleFormValues;

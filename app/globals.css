@@ -137,6 +137,22 @@
   color-scheme: dark;
 }
 
+/* The accent focus ring, as in Angler Terminal. A field's own border (--app-field-border) is the colour of its focus token, so the ring is the mark. */
+@utility accent-focus {
+  &:focus-visible {
+    outline: 2px solid rgb(var(--app-brand));
+    outline-offset: 2px;
+  }
+}
+
+/* A box that draws a field's border around a bare input: the ring goes on the box, not on the input inside. */
+@utility accent-focus-box {
+  &:has(input:focus-visible) {
+    outline: 2px solid rgb(var(--app-brand));
+    outline-offset: 2px;
+  }
+}
+
 body {
   background: rgb(var(--app-panel));
   color: rgb(var(--app-ink));

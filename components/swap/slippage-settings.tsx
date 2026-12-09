@@ -56,7 +56,7 @@ export function SlippageSettings({ value, onChange, disabled }: SlippageSettings
           </button>
         ))}
         <label
-          className={`flex h-7 min-w-0 flex-1 items-center gap-1 rounded-control border px-2 text-label ${
+          className={`accent-focus-box flex h-7 min-w-0 flex-1 items-center gap-1 rounded-control border px-2 text-label ${
             custom ? "border-app-brand" : "border-app-hairline-strong"
           }`}
         >

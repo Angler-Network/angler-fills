@@ -40,7 +40,7 @@ export function TokenPicker({ recorded, quoteAssets, canSearch, onPick }: TokenP
             autoComplete="off"
             value={search.text}
             onChange={(event) => search.setText(event.target.value)}
-            className="h-10 w-full rounded-inset border border-app-field-border bg-app-field px-3 text-body text-app-ink outline-hidden"
+            className="h-10 w-full rounded-inset border border-app-field-border bg-app-field px-3 text-body text-app-ink accent-focus"
           />
         </div>
       )}
