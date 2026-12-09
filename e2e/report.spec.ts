@@ -14,8 +14,10 @@ test("the report opens the demo wallet with its swaps, its totals and its latenc
   await expect(page.getByText(wallet.address)).toBeVisible();
 
   const rows = page.getByRole("table", { name: "Swaps, most expensive first" }).locator("tbody tr:has(td)");
-  // The priced swaps come in pages of SWAP_PAGE_SIZE; the swaps without a priced cost are always listed.
-  const showAll = page.getByRole("button", { name: "Show all" });
+  // Each table comes in pages of SWAP_PAGE_SIZE rows, and a button opens the rest.
+  const showAll = page
+    .getByRole("region", { name: "Swaps, most expensive first" })
+    .getByRole("button", { name: "Show all" });
   if (await showAll.isVisible()) {
     expect(await rows.count()).toBeLessThan(wallet.swaps);
     await showAll.click();
@@ -44,7 +46,13 @@ test("the report opens the demo wallet with its swaps, its totals and its latenc
   const tableText = await page.getByRole("table", { name: "Swaps, most expensive first" }).innerText();
   expect(symbols.some((symbol) => tableText.includes(symbol))).toBe(true);
 
-  await expect(page.getByRole("table", { name: "Latency tax by swap" }).locator("tbody tr")).toHaveCount(wallet.swaps);
+  const latencyRows = page.getByRole("table", { name: "Latency tax by swap" }).locator("tbody tr");
+  const latencyShowAll = page.getByRole("region", { name: "Latency tax" }).getByRole("button", { name: "Show all" });
+  if (await latencyShowAll.isVisible()) {
+    expect(await latencyRows.count()).toBeLessThan(wallet.swaps);
+    await latencyShowAll.click();
+  }
+  await expect(latencyRows).toHaveCount(wallet.swaps);
   await savePageScreenshot(page, "report");
 });
 
