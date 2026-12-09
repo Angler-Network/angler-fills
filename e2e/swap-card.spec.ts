@@ -149,3 +149,20 @@ test("while the quote loads the card shows a placeholder for the cost block, and
   await expect(page.getByText("Expected cost of this trade")).toBeVisible();
   await expect(placeholder).toHaveCount(0);
 });
+
+test("a fill better than the pool price says the pool price is a recording, and the source line gives the age of each pool price", async ({
+  page,
+}) => {
+  await fakeQuotes(page, -70);
+  await page.goto("/");
+  await page.getByLabel("You pay").fill(AMOUNT_SOL);
+
+  const notice = page.getByText(/above the pool price of JUP used here/);
+  await expect(notice).toContainText("The pool price is a recording and the Jupiter quote is live");
+  await expect(notice).not.toContainText("up to a minute");
+  await expect(
+    page.getByText(
+      /JUP in JUP \/ SOL \(Meteora, newest 1m candle \d{4}-\d\d-\d\d \d\d:\d\d UTC, \d+ min before the read\)/,
+    ),
+  ).toBeVisible();
+});

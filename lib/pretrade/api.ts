@@ -11,7 +11,13 @@ export const pricesQuerySchema = z.object({ inputMint: solanaAddress, outputMint
 export const poolQuerySchema = z.object({ token: solanaAddress });
 
 /** The Coingecko pool a price was read from. */
-const pricePoolSchema = z.object({ address: z.string(), name: z.string(), dex: z.string().nullable() });
+const pricePoolSchema = z.object({
+  address: z.string(),
+  name: z.string(),
+  dex: z.string().nullable(),
+  /** Unix seconds of the start of the pool's newest minute candle: the pool price is its last trade, so this is its age. Null when the candles could not be read. */
+  newestCandleTime: z.number().int().nullable(),
+});
 
 export type PricePool = z.infer<typeof pricePoolSchema>;
 
