@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useWalletReport } from "@/hooks/use-wallet-report";
 import { ReportContent } from "./report-content";
 import { ReportError } from "./report-error";
-import { Notice } from "@/components/ui/notice";
+import { ReportLoading } from "./report-loading";
 
 type ReportViewProps = {
   wallet: string;
@@ -16,11 +16,7 @@ export function ReportView({ wallet, demoMode }: ReportViewProps) {
   const state = useWalletReport(wallet, attempt);
 
   if (state.status === "loading") {
-    return (
-      <Notice boxed>
-        Reading the wallet&apos;s swaps and pricing each one against the market. This can take a minute.
-      </Notice>
-    );
+    return <ReportLoading wallet={wallet} demoMode={demoMode} />;
   }
   if (state.status === "error") {
     return (
