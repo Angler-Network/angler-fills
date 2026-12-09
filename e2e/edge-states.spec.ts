@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { savePageScreenshot } from "./support/screenshot";
+import { recordedWallet } from "./support/recorded";
 
 test("a token in the link that is no mint address is said, not replaced by the default token", async ({ page }) => {
   await page.goto("/?token=abc");
@@ -26,4 +27,33 @@ test("a backtest that cannot reach the server says there is no connection", asyn
   await page.getByRole("button", { name: "Run backtest" }).click();
   await expect(page.getByText("No connection. Try again.")).toBeVisible();
   await expect(page.getByText("Failed to fetch")).toHaveCount(0);
+});
+
+test("a report that fails keeps its frame, says why and loads on a retry", async ({ page }) => {
+  const wallet = recordedWallet().address;
+  let failing = true;
+  await page.route(`**/api/report/${wallet}`, (route) =>
+    failing
+      ? route.fulfill({
+          status: 503,
+          contentType: "application/json",
+          body: JSON.stringify({
+            error: "upstream_failed",
+            message: "Coingecko did not answer. Try again in a moment.",
+          }),
+        })
+      : route.continue(),
+  );
+  await page.goto(`/report/${wallet}`);
+  await expect(page.getByRole("heading", { name: "Execution report" })).toBeVisible();
+  await expect(page.getByText(wallet)).toBeVisible();
+  await expect(page.getByText("Demo: recorded")).toBeVisible();
+  await expect(page.getByText("The report could not be loaded")).toBeVisible();
+  await expect(page.getByText("Coingecko did not answer. Try again in a moment.")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Back to the report page" })).toHaveAttribute("href", "/report");
+  await savePageScreenshot(page, "report-error");
+
+  failing = false;
+  await page.getByRole("button", { name: "Try again" }).click();
+  await expect(page.getByRole("heading", { name: "What your swaps cost" })).toBeVisible();
 });
