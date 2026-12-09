@@ -20,7 +20,7 @@ describe("buildWalletReport", () => {
     const fetchMock = stubNetwork();
     const report = walletReportSchema.parse(await buildWalletReport(WALLET, config, NOW));
 
-    expect(report.counts).toEqual({ tradesRead: 5, swaps: 4, truncated: false });
+    expect(report.counts).toMatchObject({ tradesRead: 5, swaps: 4, truncated: false });
     // Coingecko names the pool tokens by the first 4 characters of the address here: those are the symbols the report shows.
     expect(report.tokenSymbols[TOKEN]).toBe(TOKEN.slice(0, 4));
     expect(report.totals.excludedAnomalous).toBe(1);

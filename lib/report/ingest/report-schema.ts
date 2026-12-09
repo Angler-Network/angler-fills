@@ -103,6 +103,7 @@ const row = z.discriminatedUnion("status", [
   }),
   z.object({ status: z.literal("invalid_amount"), swap }),
   z.object({ status: z.literal("multiplier_not_read"), swap, mints: z.array(z.string()).readonly() }),
+  z.object({ status: z.literal("budget_exhausted"), swap }),
 ]);
 
 const costTotals = z.object({
@@ -132,6 +133,8 @@ const totals = z.object({
   swapsMultiplierNotRead: z.number().int(),
   /** The distinct mints a reload has to read again. */
   mintsMultiplierNotRead: z.number().int(),
+  /** Swaps the report did not read the market of, because it spent its Coingecko call budget: not priced, in no total. */
+  swapsBudgetExhausted: z.number().int(),
   swapsWithoutNetworkFee: z.number().int(),
   swapsNetworkFeeRpcLimited: z.number().int(),
   transactionsNetworkFeeRpcLimited: z.number().int(),
@@ -161,6 +164,8 @@ export const walletReportSchema = z.object({
     swaps: z.number().int(),
     /** The wallet has more trades in the window than one report reads. */
     truncated: z.boolean(),
+    /** Coingecko calls this report sent (the news of Angler and the Solana RPC are not counted), of at most `REPORT_MAX_COINGECKO_CALLS`. */
+    coingeckoCalls: z.number().int(),
   }),
   rows: z.array(row),
   totals,

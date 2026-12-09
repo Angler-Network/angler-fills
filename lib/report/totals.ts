@@ -41,6 +41,8 @@ export type ReportTotals = {
   swapsMultiplierNotRead: number;
   /** The distinct mints behind `swapsMultiplierNotRead`: what a reload has to read again. */
   mintsMultiplierNotRead: number;
+  /** Swaps the report could not read the market of within its Coingecko call budget: not priced, in no total. */
+  swapsBudgetExhausted: number;
   /** Priced swaps whose total_cost has no network fee, because the transaction's lamports are unknown. */
   swapsWithoutNetworkFee: number;
   /** The part of `swapsWithoutNetworkFee` the Solana RPC would not serve: the fee exists and a later report may read it. */
@@ -138,7 +140,7 @@ function unreliableCost(results: readonly SwapCost[]): string {
   return toDecimalString(cost);
 }
 
-/** Totals are sums of the per-swap decimals. Swaps without a market price, with an unreliable one, with an invalid amount or with a multiplier that was not read are counted and left out. */
+/** Totals are sums of the per-swap decimals. Swaps without a market price, with an unreliable one, with an invalid amount, with a multiplier that was not read or past the call budget are counted and left out. */
 export function computeTotals(results: readonly SwapCost[], options: TotalsOptions): ReportTotals {
   const priced = results.filter((result): result is PricedSwap => result.status === "priced");
   return {
@@ -155,6 +157,7 @@ export function computeTotals(results: readonly SwapCost[], options: TotalsOptio
     mintsMultiplierNotRead: new Set(
       results.flatMap((result) => (result.status === "multiplier_not_read" ? result.mints : [])),
     ).size,
+    swapsBudgetExhausted: results.filter((result) => result.status === "budget_exhausted").length,
     swapsWithoutNetworkFee: priced.filter((row) => row.networkFee.status === "unavailable").length,
     swapsNetworkFeeRpcLimited: priced.filter(
       (row) => row.networkFee.status === "unavailable" && row.networkFee.reason === "rpc_limited",

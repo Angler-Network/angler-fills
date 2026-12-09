@@ -5,19 +5,19 @@ import { walletTradesSchema } from "@/lib/coingecko/wallet-trades";
 import { type AppConfig, getConfig } from "@/lib/config";
 import type { NetworkFeeRead } from "@/lib/solana/network-fee-read";
 import { readNetworkFee } from "@/lib/solana/transaction-fee";
-import { computeSwapCost } from "../swap-cost";
+import { budgetExhausted, computeSwapCost } from "../swap-cost";
 import { computeTotals } from "../totals";
 import type { ScaledUi } from "@/lib/solana/scaled-ui";
 import type { SolPool, Swap, SwapMarketData } from "../types";
 import { assignFeeCarriers } from "./fee-carrier";
 import { buildLatency } from "./latency";
-import { readSwapMarketData } from "./market-data";
+import { marketPlan, readSwapMarketData } from "./market-data";
 import { readScaledMints } from "./scaled-mints";
 import { candlesInUiUnits, withScaledUi } from "./scaled-ui-swaps";
 import { mapLimit } from "@/lib/map-limit";
 import { networkFeesByTrade } from "./network-fees";
 import { readWalletTrades } from "./read-trades";
-import { cachedGet, type ReadCache } from "./request-cache";
+import { cachedGet, createReadCache, isBudgetReached } from "./request-cache";
 import type { WalletReport } from "./report-schema";
 import { reportProvenance } from "./report-provenance";
 import { reportSources } from "./report-sources";
@@ -25,9 +25,9 @@ import { reportWindow } from "./report-window";
 import { toSwap } from "./swap-mapper";
 
 /** The SOL pools that priced a fee, each once, in the order the swaps first used them. */
-function usedSolPools(market: readonly SwapMarketData[]): SolPool[] {
+function usedSolPools(market: readonly (SwapMarketData | null)[]): SolPool[] {
   const byAddress = new Map<string, SolPool>();
-  for (const { solPool } of market) {
+  for (const solPool of market.map((data) => data?.solPool ?? null)) {
     if (solPool !== null && !byAddress.has(solPool.address)) byAddress.set(solPool.address, solPool);
   }
   return [...byAddress.values()];
@@ -50,10 +50,10 @@ function inUiUnits(swap: Swap, market: SwapMarketData, scaled: ReadonlyMap<strin
 }
 
 /** The symbols of the swaps' tokens. Coingecko answers the address as the symbol of a token it does not name: that is no symbol. */
-function tokenSymbols(market: readonly SwapMarketData[]): Record<string, string> {
+function tokenSymbols(market: readonly (SwapMarketData | null)[]): Record<string, string> {
   const symbols: Record<string, string> = {};
-  for (const { poolTokens } of market) {
-    for (const { address, symbol } of poolTokens) {
+  for (const data of market) {
+    for (const { address, symbol } of data?.poolTokens ?? []) {
       if (symbol !== "" && symbol !== address) symbols[address] = symbol;
     }
   }
@@ -73,6 +73,10 @@ export async function buildWalletReport(
     coingeckoNewest: newestReadAt,
     solana: value.feesReadAt,
   });
+  const { counts, totals } = value.report;
+  console.info(
+    `report ${address}: ${counts.coingeckoCalls} Coingecko calls (budget ${config.report.maxCoingeckoCalls}), ${counts.swaps} swaps, ${totals.swapsBudgetExhausted} not read for the budget`,
+  );
   return { ...value.report, dataAsOf: provenance.coingecko.newestReadAt ?? provenance.coingecko.readAt, provenance };
 }
 
@@ -87,7 +91,7 @@ async function readReport(
   window: WalletWindow,
   config: AppConfig,
 ): Promise<{ report: Omit<WalletReport, "dataAsOf" | "provenance">; feesReadAt: Date | null }> {
-  const cache: ReadCache = new Map();
+  const cache = createReadCache(config.report.maxCoingeckoCalls);
   const read = await readWalletTrades(
     (cursor) =>
       cachedGet(
@@ -130,28 +134,43 @@ async function readReport(
     thinLiquidityTradeShare: config.thinLiquidityTradeShare,
     maxPriceDeviationBps: config.report.maxPriceDeviationBps,
   };
-  const market = await mapLimit(swaps, concurrency, async (swap) =>
-    inUiUnits(swap, await readSwapMarketData(swap, config, cache), mints.scaled),
-  );
+  const plan = marketPlan(swaps, config.marketPriceMaxGapMinutes);
+  const market = await mapLimit(swaps, concurrency, async (swap) => {
+    try {
+      return inUiUnits(swap, await readSwapMarketData(swap, plan, config, cache), mints.scaled);
+    } catch (error) {
+      if (isBudgetReached(error)) return null;
+      throw error;
+    }
+  });
   const rows = assignFeeCarriers(
-    swaps.map((swap, index) => computeSwapCost(swap, market[index] as SwapMarketData, costParams)),
+    swaps.map((swap, index) => {
+      const data = market[index];
+      return data === null || data === undefined ? budgetExhausted(swap) : computeSwapCost(swap, data, costParams);
+    }),
     market,
     costParams,
   );
+  const latency = await buildLatency(rows, config, cache, window);
 
   const report = {
     wallet: address,
     network: config.coingecko.network,
     mode: config.demoMode ? "demo" : "live",
     window,
-    counts: { tradesRead: read.tradesRead, swaps: swaps.length, truncated: read.truncated },
+    counts: {
+      tradesRead: read.tradesRead,
+      swaps: swaps.length,
+      truncated: read.truncated,
+      coingeckoCalls: cache.calls,
+    },
     rows,
     totals: computeTotals(rows, {
       quoteAssets: new Set(config.quoteAssetAddresses),
       excludedAnomalous: read.excludedAnomalous,
     }),
     tokenSymbols: tokenSymbols(market),
-    latency: await buildLatency(rows, config, cache, window),
+    latency,
     sources: reportSources(config, usedSolPools(market)),
   } satisfies Omit<WalletReport, "dataAsOf" | "provenance">;
   return { report, feesReadAt: oldestFeeRead(fees) };

@@ -3,9 +3,10 @@ import { normalizeSymbol } from "@/lib/angler/news";
 import { ohlcvSchema } from "@/lib/coingecko/ohlcv";
 import { poolSchema } from "@/lib/coingecko/pool";
 import { poolRequest } from "@/lib/coingecko/pool-details";
-import { publicationCandlesRequest } from "@/lib/coingecko/report-requests";
+import { poolCandlesRequest } from "@/lib/coingecko/report-requests";
 import type { WalletTrade } from "@/lib/coingecko/wallet-trades";
 import type { AppConfig } from "@/lib/config";
+import { type Publication, publicationCandlePlan } from "@/lib/report/ingest/candle-plan";
 import { toSwap } from "@/lib/report/ingest/swap-mapper";
 import { isListed, type ListedToken, newsBeforeSwap, tradedToken, withinNewsAge } from "@/lib/report/latency";
 import type { Recorder } from "./recorder";
@@ -40,7 +41,8 @@ export async function latencySymbols(
 
 /**
  * The candles at the publication of the news before each swap, found by the report's own join (`newsBeforeSwap`) and read
- * with the report's own request (`publicationCandlesRequest`), so the report finds them in demo mode.
+ * with the report's own windows (`publicationCandlePlan`), so the report finds them in demo mode. Returns the number of
+ * swaps with news before them.
  */
 export async function recordPublicationCandles(
   recorder: Recorder,
@@ -48,19 +50,26 @@ export async function recordPublicationCandles(
   trades: readonly WalletTrade[],
   newsBySymbol: ReadonlyMap<string, readonly NewsItem[]>,
 ): Promise<number> {
-  let recorded = 0;
+  const publications: Publication[] = [];
   for (const { trade, token } of await listedTrades(recorder, config, trades)) {
     const { symbol, name } = token.coin;
     const item = newsBeforeSwap(newsBySymbol.get(normalizeSymbol(symbol)) ?? [], { symbol, name }, trade.timestamp);
     if (item === null || !withinNewsAge(item, trade.timestamp, config.gauge.horizonMinutes)) continue;
-    const request = publicationCandlesRequest(
+    publications.push({
+      poolAddress: trade.poolAddress,
+      tokenAddress: token.address,
+      publishedAt: Date.parse(item.publishedAt) / MS_PER_SECOND,
+    });
+  }
+  const windowOf = publicationCandlePlan(publications, config.marketPriceMaxGapMinutes);
+  for (const publication of publications) {
+    const { poolAddress, tokenAddress } = publication;
+    const request = poolCandlesRequest(
       config.coingecko.network,
-      { poolAddress: trade.poolAddress, tokenAddress: token.address },
-      Date.parse(item.publishedAt) / MS_PER_SECOND,
-      config.marketPriceMaxGapMinutes,
+      { poolAddress, token: tokenAddress },
+      windowOf(publication),
     );
     await recorder.record(request, ohlcvSchema);
-    recorded += 1;
   }
-  return recorded;
+  return publications.length;
 }

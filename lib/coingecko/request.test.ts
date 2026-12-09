@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { minuteWindowAround } from "./ohlcv";
+import { minuteWindowAround, planMinuteWindows, windowCovering } from "./ohlcv";
 import { poolOhlcvRequest } from "./pool-ohlcv";
 import { fixtureName, requestKey } from "./request";
 import { sampleAddress } from "@/lib/test/solana-samples";
@@ -50,6 +50,38 @@ describe("request builders", () => {
     expect(limit).toBe(31);
     expect(beforeTimestamp).toBe(Date.UTC(2026, 11, 8, 7, 25, 0) / 1000);
     expect(beforeTimestamp - (limit - 1) * 60).toBe(Date.UTC(2026, 11, 8, 6, 55, 0) / 1000);
+  });
+});
+
+describe("planMinuteWindows", () => {
+  const T = Date.UTC(2026, 11, 8, 7, 0, 0) / 1000;
+  const minutes = (count: number) => count * 60;
+  // gap 15: one swap is 31 minute candles, the same request as `minuteWindowAround`.
+  it.each([
+    { name: "one swap", times: [T + 42], windows: 1 },
+    { name: "two swaps in one minute", times: [T + 2, T + 58], windows: 1 },
+    { name: "swaps hours apart that fit in 1000 candles", times: [T, T + minutes(600), T + minutes(960)], windows: 1 },
+    { name: "swaps a day apart", times: [T, T + minutes(1440)], windows: 2 },
+    {
+      name: "unsorted swaps of two days",
+      times: [T + minutes(2880), T, T + minutes(1440), T + minutes(10)],
+      windows: 3,
+    },
+  ])("$name: $windows request(s) cover every swap with its gap", ({ times, windows }) => {
+    const planned = planMinuteWindows(times, 15);
+    expect(planned).toHaveLength(windows);
+    for (const window of planned) expect(window.limit).toBeLessThanOrEqual(1000);
+    for (const time of times) {
+      const covering = windowCovering(planned, time, 15);
+      expect(covering.beforeTimestamp).toBeGreaterThanOrEqual(Math.floor(time / 60) * 60 + 15 * 60);
+      expect(covering.beforeTimestamp - (covering.limit - 1) * 60).toBeLessThanOrEqual(
+        Math.floor(time / 60) * 60 - 15 * 60,
+      );
+    }
+  });
+
+  it("gives a single swap the window of minuteWindowAround, so its recorded fixture still matches", () => {
+    expect(planMinuteWindows([T + 42], 15)).toEqual([minuteWindowAround(T + 42, 15)]);
   });
 });
 

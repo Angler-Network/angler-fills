@@ -77,7 +77,21 @@ type UnreadMultiplierSwap = {
   mints: readonly string[];
 };
 
-export type SwapCost = PricedSwap | UnpricedSwap | UnreliableSwap | InvalidAmountSwap | UnreadMultiplierSwap;
+/**
+ * The report spent its Coingecko call budget before it read this swap's market data (`REPORT_MAX_COINGECKO_CALLS`).
+ * Not priced and in no total. The wallet's swaps are read in the order Coingecko lists them, so the later ones are cut.
+ */
+type BudgetExhaustedSwap = {
+  status: "budget_exhausted";
+  swap: Swap;
+};
+
+export type SwapCost =
+  PricedSwap | UnpricedSwap | UnreliableSwap | InvalidAmountSwap | UnreadMultiplierSwap | BudgetExhaustedSwap;
+
+export function budgetExhausted(swap: Swap): SwapCost {
+  return { status: "budget_exhausted", swap };
+}
 
 function positiveAmount(value: string): Decimal | null {
   try {

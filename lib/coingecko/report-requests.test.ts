@@ -1,14 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { sampleAddress } from "@/lib/test/solana-samples";
 import { fixtureName, requestKey } from "./request";
-import {
-  publicationCandlesRequest,
-  reportWalletTradesRequest,
-  solCandlesRequest,
-  solPoolsRequest,
-  swapMarketRequests,
-  walletWindow,
-} from "./report-requests";
+import { minuteWindowAround } from "./ohlcv";
+import { poolCandlesRequest, reportWalletTradesRequest, solPoolsRequest, walletWindow } from "./report-requests";
 
 const wallet = sampleAddress(3);
 const pool = sampleAddress(4);
@@ -44,45 +38,29 @@ describe("report requests", () => {
     );
   });
 
-  it("builds the swap market requests once for a swap, whatever the second of the swap", () => {
-    const at = (second: number) =>
-      swapMarketRequests(
+  it("reads the candles of a pool from one window, whatever the second of the swap", () => {
+    const at = (second: number, token: string) =>
+      poolCandlesRequest(
         "solana",
-        { poolAddress: pool, timestamp: Date.UTC(2026, 11, 8, 7, 10, second) / 1000 },
-        { gapMinutes: 15 },
+        { poolAddress: pool, token },
+        minuteWindowAround(Date.UTC(2026, 11, 8, 7, 10, second) / 1000, 15),
       );
-    const a = at(2);
-    const b = at(58);
-    for (const key of ["pool", "baseCandles", "quoteCandles"] as const) {
-      expect(fixtureName(a[key])).toBe(fixtureName(b[key]));
-    }
-    expect(requestKey(a.baseCandles)).toContain("token=base");
-    expect(requestKey(a.quoteCandles)).toContain("token=quote");
-    expect(requestKey(a.baseCandles)).toContain("limit=31");
+    expect(fixtureName(at(2, "base"))).toBe(fixtureName(at(58, "base")));
+    expect(requestKey(at(2, "base"))).toContain("token=base");
+    expect(requestKey(at(2, "quote"))).toContain("token=quote");
+    expect(requestKey(at(2, "base"))).toContain("limit=31");
+    const published = Date.UTC(2026, 11, 8, 9, 59, 55) / 1000;
+    expect(
+      requestKey(poolCandlesRequest("solana", { poolAddress: pool, token: wallet }, minuteWindowAround(published, 15))),
+    ).toBe(
+      `/onchain/networks/solana/pools/${pool}/ohlcv/minute?aggregate=1&before_timestamp=${Date.UTC(2026, 11, 8, 10, 14, 0) / 1000}&currency=usd&limit=31&token=${wallet}`,
+    );
   });
 
-  it("reads the SOL pool list with the same request as the spot screen, and the fee candles from the chosen pool", () => {
+  it("reads the SOL pool list with the same request as the spot screen", () => {
     const solMint = sampleAddress(5);
     expect(requestKey(solPoolsRequest("solana", solMint))).toBe(
       `/onchain/networks/solana/tokens/${solMint}/pools?include=base_token%2Cquote_token%2Cdex`,
-    );
-    const at = (second: number) =>
-      solCandlesRequest(
-        "solana",
-        { timestamp: Date.UTC(2026, 11, 8, 7, 10, second) / 1000 },
-        { gapMinutes: 15, solMint, solPoolAddress: pool },
-      );
-    expect(fixtureName(at(2))).toBe(fixtureName(at(58)));
-    expect(requestKey(at(2))).toContain(`/pools/${pool}/ohlcv/minute`);
-    expect(requestKey(at(2))).toContain(`token=${solMint}`);
-    expect(requestKey(at(2))).toContain("limit=31");
-  });
-
-  it("centres the candles at publication on the publication, not on the swap, for one token of the pool", () => {
-    const published = Date.UTC(2026, 11, 8, 9, 59, 55) / 1000;
-    const request = publicationCandlesRequest("solana", { poolAddress: pool, tokenAddress: wallet }, published, 15);
-    expect(requestKey(request)).toBe(
-      `/onchain/networks/solana/pools/${pool}/ohlcv/minute?aggregate=1&before_timestamp=${Date.UTC(2026, 11, 8, 10, 14, 0) / 1000}&currency=usd&limit=31&token=${wallet}`,
     );
   });
 });

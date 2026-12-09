@@ -1,20 +1,32 @@
 import { Badge } from "@/components/ui/badge";
 import { MISSING_LABELS } from "@/lib/report/view/labels";
 import { shortAddress } from "@/lib/solana/tokens";
-import type { InvalidAmountRow, UnpricedRow, UnreadMultiplierRow } from "@/lib/report/view/row-types";
+import { CALL_BUDGET_REACHED } from "@/lib/coingecko/errors";
+import type {
+  BudgetExhaustedRow,
+  InvalidAmountRow,
+  UnpricedRow,
+  UnreadMultiplierRow,
+} from "@/lib/report/view/row-types";
 import { PRICED_COLUMNS } from "./priced-cells";
 
+type UnpricedRows = UnpricedRow | InvalidAmountRow | UnreadMultiplierRow | BudgetExhaustedRow;
+
 type UnpricedCellProps = {
-  row: UnpricedRow | InvalidAmountRow | UnreadMultiplierRow;
+  row: UnpricedRows;
 };
 
 const BADGES = {
+  budget_exhausted: "Not read",
   invalid_amount: "Invalid amount",
   multiplier_not_read: "Multiplier not read",
   no_market_price: "Unpriced",
 };
 
-function reason(row: UnpricedRow | InvalidAmountRow | UnreadMultiplierRow): string {
+function reason(row: UnpricedRows): string {
+  if (row.status === "budget_exhausted") {
+    return `${CALL_BUDGET_REACHED}: the market price of this swap was not read. Left out of the totals.`;
+  }
   if (row.status === "invalid_amount") {
     return "Invalid amount: the sold or bought amount is zero, negative or not a number. Left out of the totals.";
   }

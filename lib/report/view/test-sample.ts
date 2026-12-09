@@ -117,7 +117,7 @@ export function sampleReport(): WalletReport {
         cacheSeconds: null,
       },
     },
-    counts: { tradesRead: rows.length + 1, swaps: rows.length, truncated: false },
+    counts: { tradesRead: rows.length + 1, swaps: rows.length, truncated: false, coingeckoCalls: 12 },
     rows,
     totals: computeTotals(rows, { quoteAssets: new Set([USDC]), excludedAnomalous: 1 }),
     tokenSymbols: { [TOKEN_A]: "AAA" },

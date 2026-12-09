@@ -72,6 +72,7 @@ To pin a release, use `sha-<short commit>` instead of `main`.
 | `COINGECKO_TIMEOUT_MS`               | no                        | yes      | `10000`                                                                                   |
 | `QUOTE_ASSET_ADDRESSES`              | no                        | yes      | USDC, USDT and wrapped SOL addresses, comma separated                                     |
 | `REPORT_MAX_TRADES`                  | no                        | yes      | `200` (at most 2000)                                                                      |
+| `REPORT_MAX_COINGECKO_CALLS`         | no                        | yes      | `120` (at most 1000)                                                                      |
 | `REPORT_CONCURRENCY`                 | no                        | yes      | `5` (at most 20)                                                                          |
 | `REPORT_CACHE_MAX_WALLETS`           | no                        | yes      | `50` (at most 500)                                                                        |
 | `REPORT_MIN_POOL_LIQUIDITY_USD`      | no                        | yes      | `1000` (a decimal above 0)                                                                |
@@ -170,7 +171,7 @@ Each route group has its own budget, in requests per client per window:
 
 | Env key               | Default | Paths                                         |
 | --------------------- | ------- | --------------------------------------------- |
-| `RATE_LIMIT_REPORT`   | 10      | `/api/report/*`                               |
+| `RATE_LIMIT_REPORT`   | 2       | `/api/report/*`                               |
 | `RATE_LIMIT_SWAP`     | 30      | `/api/swap/*`                                 |
 | `RATE_LIMIT_BACKTEST` | 6       | `/api/headline/backtest`                      |
 | `RATE_LIMIT_GAUGE`    | 10      | `/api/gauge`                                  |
@@ -187,7 +188,7 @@ The first six defaults are the start values below. The spot and pretrade default
 
 The paths below spend upstream calls, so they are limited. This is what one call can cost:
 
-- `/api/report/*`. The latency section of one report spends at most `LATENCY_NEWS_MAX_CALLS` Angler calls. One report that is not in the cache reads up to `REPORT_MAX_TRADES` swaps. Each swap can cause a pool read, two candle reads and a `getTransaction` call. That is up to about 800 calls to Coingecko and the Solana RPC with the default settings, on the server key. The cache is per wallet, so a caller who sends a new wallet each time skips it.
+- `/api/report/*`. The latency section of one report spends at most `LATENCY_NEWS_MAX_CALLS` Angler calls. One report that is not in the cache reads up to `REPORT_MAX_TRADES` swaps. It sends at most `REPORT_MAX_COINGECKO_CALLS` calls to Coingecko (the wallet's pages, one pool read per pool, the candles of a pool in windows of up to 1000 minutes, the SOL pool and the candles at publication; the rest of the swaps are listed as not read) and one `getTransaction` call per transaction to the Solana RPC. The limit of `RATE_LIMIT_REPORT` is 2 reports a minute for one client, so one client can spend at most 240 Coingecko calls a minute through reports, and only with wallets that reach the budget; a wallet already in the report cache costs none. The cache is per wallet, so a caller who sends a new wallet each time skips it.
 - `/api/swap/*`. Each call goes to Jupiter and the Solana RPC on the server.
 - `/api/headline/backtest`. One backtest that is not in the server cache makes up to `HEADLINE_CANDLE_PAGES` candle reads, a token pools read, a coin read, a SOL pools read and up to `SOL_FEE_POOL_FALLBACKS` SOL candle reads on the Pro key (at most about 12 calls), and up to 3 Angler calls. The end of the window is cut to the minute, so repeated reads of one token within a minute hit the cache, and a caller who changes the token or the minute skips it.
 - `/api/gauge`. One computation that is not in the server cache makes 1 token pools read and 1 Angler news read, and, when the newest news is under `GAUGE_HORIZON_MINUTES` old, 2 pool list reads, up to `GAUGE_MAX_TOKENS - 1` Angler reads and up to `GAUGE_MAX_CANDLE_CALLS` minute-candle reads on the Pro key (at most about 63 Coingecko calls). The cache holds both for `GAUGE_CACHE_MINUTES`, and a caller who changes the token skips it.

@@ -40,6 +40,8 @@ export type TradeBody = {
   fromAmount: string;
   toAmount: string;
   anomalous?: boolean;
+  /** ISO time of the swap. Default: `SWAP_TIME`. */
+  time?: string;
 };
 
 export function walletTradesBody(trades: TradeBody[], nextCursor: string | null) {
@@ -51,7 +53,7 @@ export function walletTradesBody(trades: TradeBody[], nextCursor: string | null)
         pool_address: t.pool,
         pool_dex: t.dex,
         block_number: 400_000_000,
-        block_timestamp: SWAP_TIME,
+        block_timestamp: t.time ?? SWAP_TIME,
         tx_hash: t.tx,
         tx_from_address: sampleAddress(99),
         kind: t.kind,
