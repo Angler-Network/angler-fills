@@ -63,7 +63,7 @@ export function ReportSummary({ totals, provenance }: ReportSummaryProps) {
           are priced, the others are listed as not read.
         </p>
       )}
-      <dl className="grid grid-cols-2 gap-3 md:grid-cols-4">
+      <dl className="grid grid-cols-2 gap-3 md:grid-cols-[repeat(auto-fit,minmax(13rem,1fr))]">
         <StatTile
           label="Total cost"
           value={formatUsd(overall.totalCost, USD_PLACES)}
