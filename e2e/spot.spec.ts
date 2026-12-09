@@ -156,6 +156,8 @@ test("the pools stay under the chart when a quote makes the swap card taller tha
   await page.goto("/");
   const pools = page.getByRole("region", { name: "Pools" });
   await expect(pools).toBeVisible();
+  // The chart grows by its candle source line once its candles are read: measure after that, not before.
+  await expect(page.getByText(/^Candles:/)).toBeVisible();
   const before = await pools.boundingBox();
   const chart = await page.getByRole("region", { name: "Price chart", exact: true }).boundingBox();
 
