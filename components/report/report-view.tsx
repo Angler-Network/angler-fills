@@ -1,15 +1,19 @@
 "use client";
 
+import { useState } from "react";
 import { useWalletReport } from "@/hooks/use-wallet-report";
 import { ReportContent } from "./report-content";
+import { ReportError } from "./report-error";
 import { Notice } from "@/components/ui/notice";
 
 type ReportViewProps = {
   wallet: string;
+  demoMode: boolean;
 };
 
-export function ReportView({ wallet }: ReportViewProps) {
-  const state = useWalletReport(wallet);
+export function ReportView({ wallet, demoMode }: ReportViewProps) {
+  const [attempt, setAttempt] = useState(0);
+  const state = useWalletReport(wallet, attempt);
 
   if (state.status === "loading") {
     return (
@@ -20,9 +24,12 @@ export function ReportView({ wallet }: ReportViewProps) {
   }
   if (state.status === "error") {
     return (
-      <Notice tone="error" boxed>
-        {state.message}
-      </Notice>
+      <ReportError
+        wallet={wallet}
+        demoMode={demoMode}
+        message={state.message}
+        onRetry={() => setAttempt(attempt + 1)}
+      />
     );
   }
   return <ReportContent report={state.report} />;
