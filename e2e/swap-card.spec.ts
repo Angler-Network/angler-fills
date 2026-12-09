@@ -65,7 +65,7 @@ test("the quote says it is Jupiter's, when it was read, how long it stays valid 
 
   const quote = page.getByRole("region", { name: "Jupiter quote" });
   await expect(quote.getByRole("heading", { name: "Jupiter quote" })).toBeVisible();
-  await expect(quote.getByText(/^Fresh, \d+ s left$/)).toBeVisible();
+  await expect(quote.getByText(/^Fresh, \d+ seconds? left$/)).toBeVisible();
   await expect(quote.getByText("You receive (estimate)")).toBeVisible();
   await expect(
     quote.getByText(/^Quote: Jupiter swap API \/quote · read \d\d:\d\d:\d\d UTC \(\d+ s ago\) · valid for 30 s$/),
