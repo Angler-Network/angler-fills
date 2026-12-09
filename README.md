@@ -4,52 +4,21 @@ Trade the headline, not the candle. See what your Solana swaps really cost.
 
 Live: <https://fills.angler.network>. Built for the [Long Tail hackathon](https://superteam.fun/earn/hackathon/long-tail) (Coingecko API x Superteam), Trading & Financial Markets track.
 
-Try it without a wallet and without a key:
+- **Headline Orders.** An order whose trigger is a news event, not a price. Write a rule, test it on the past news of a token, then arm it. Your wallet signs. The app never signs by itself.
+- **Execution report.** Paste any Solana address. For each swap you see the fill price, the market price at that minute, and the cost of slippage and fees in US dollars.
+- **Spot screen with the pre-trade cost.** Find a token, read its pools and its chart, and swap it. Before you sign, the card shows what the trade is expected to cost and how big it is against the pool.
 
-- The demo wallet is `FapKH9zrVMQzwA4zGkXEuj5z3BGpTCbfSfHXcbmFpBxS`. Its report is at [/report/FapKH9zrVMQzwA4zGkXEuj5z3BGpTCbfSfHXcbmFpBxS](https://fills.angler.network/report/FapKH9zrVMQzwA4zGkXEuj5z3BGpTCbfSfHXcbmFpBxS). In demo mode, `/report` opens it by itself.
-- [/headline](https://fills.angler.network/headline) runs a Headline Order backtest and replays a recorded headline through the cost guard.
-- [/](https://fills.angler.network) is the spot screen with the swap card.
+![Headline Orders backtest with its trades](docs/screenshots/headline-backtest.png)
 
-## Features
+## Try it
 
-- **Headline Orders** (`/headline`). A rule is an order whose trigger is a news event, not a price. You set the token, the minimum news importance, the size in USD, the holding time and the maximum cost in bps. The rule has no direction input, because the Angler key of the hackathon gets no sentiment.
-  - **Backtest.** The rule runs over the Angler news of the token and the Coingecko minute candles of its main pool. A trade enters at the first candle that opens after the app could have known the news (`ingested_at`, never `published_at`) and exits after the holding time. Each trade shows its article, its entry and exit candles, and the inputs of its cost.
-  - **Arm.** While the page is open, an armed rule polls new news. When a story matches, the app prepares the Jupiter swap and your wallet signs it. Nothing runs when the tab is closed. The app never holds funds and never signs by itself.
-  - **Cost guard.** The guard blocks the trade when the estimated cost, the thin pool or the quote's price impact is above your limit. The page says why, with the numbers.
-  - **Token picker.** You do not need a mint address. The recorded tokens are one click away. In live mode you can also search by name or symbol.
-- **Spot screen** (`/`). Search a Solana token. The results are grouped by token: each token shows its symbol, its price and the liquidity of its most liquid pool, with a badge when it is not a listed coin or its pool is thin. A click opens that pool. See its pool candles (1m, 1h, 1D), its pools, their liquidity and volume. Swap it from a connected wallet.
-- **Swap card.** Before you sign, the card shows the expected cost of the trade in USD and bps, the size of the trade against the pool's liquidity, and your own past cost on the token. The "Am I late?" gauge shows how old the newest news on the token is and how much of the move such news usually had done by that age.
-- **Execution-quality report** (`/report/<wallet>`). The page `/report` has a field for any Solana address, and links to the example wallets of `REPORT_EXAMPLE_WALLETS`. In demo mode it opens the demo wallet. For each swap of a wallet: the fill price, the market price at that minute, the cost of slippage and fees in US dollars, and the totals by token, venue and day. The page shows token symbols. It lists the 10 tokens with the highest cost, the first 20 priced swaps, the first 20 swaps that are not in the totals, and the first 20 rows of the latency table; a button under each opens the rest. The latency tax shows, for each swap, the newest news before it and what the delay cost. A swap with no market price, or with an unreliable one, is marked and not hidden. Every number can be checked from its row.
-- **Source and time on every figure.** See [Source and time](#source-and-time-on-every-figure).
-- **Tokenized stocks.** Token-2022 tokens with a `scaledUiAmount` multiplier show the amounts your wallet shows. See [Tokenized stocks](#tokenized-stocks-scaled-ui-amount).
+You need no wallet and no key.
 
-## Source and time on every figure
+- [/](https://fills.angler.network) is the spot screen. Type an amount in "You pay". The card shows the expected cost.
+- [/headline](https://fills.angler.network/headline) is Headline Orders. Press "Run backtest". Each trade shows its article, its candles and its cost.
+- [/report](https://fills.angler.network/report) is the execution report. Paste an address, or click the example wallet: [FapK...pBxS](https://fills.angler.network/report/FapKH9zrVMQzwA4zGkXEuj5z3BGpTCbfSfHXcbmFpBxS). The page shows the source and the read time of every figure.
 
-Every figure says where it comes from and when it was read. The rule is in [docs/architecture.md](docs/architecture.md#source-and-time-on-every-figure).
-
-- **Mode badge.** Each page has a badge next to its title: "Live", or "Demo: recorded" in demo mode.
-- **Source line.** Each group of figures ends with a line: the provider (CoinGecko, Angler, Jupiter or the Solana RPC), the endpoint, and when it was read: "read 15:03:15 UTC (12 s ago)". The age keeps counting while the page is open. In demo mode the line says "recorded" and the time of the recording, and it shows no age. The CoinGecko lines carry the attribution link.
-- **Read time.** The server sends the time with the answer. For Coingecko it is the time that Coingecko sent the data, not the time the server served it. The server keeps answers for up to `COINGECKO_CACHE_SECONDS`, so a cached answer shows its true age. If a read time is later than the clock of your browser, the line shows the time and no age. The report reads many Coingecko answers (the wallet's trades, pools, candles) and some come from the cache, so its line gives both ends: "read 00:49:58 to 00:50:58 UTC (oldest 2 min ago)". No swap of the report is newer than the end of that range. The Solana network fees are kept longer in the fee cache: the line shows when the oldest fee was read. The line also says when part of the figures were not read: "2 transactions not read (RPC limited)", or "news of 1 coin not read: JUP".
-- **Columns.** Table headers carry the unit, for example "Market price used (USD)" or "Cost (USD, bps)".
-- **Badges.** One badge component shows the state of a figure:
-  - Spot: "Thin" for a pool with less liquidity than `REPORT_MIN_POOL_LIQUIDITY_USD`.
-  - Swap card: the quote is "Fresh" with the seconds left, "Refreshing", "Expired" or "Failed". The checks show "Cost priced" or "Cost not priced", and "Pool not thin", "Thin pool" or "Liquidity unknown". The browser counts the age of a quote from when it arrived. The server cannot check it, because a Jupiter quote has no issue time. The simulation of the transaction is the check on the server.
-  - Backtest: "Taken", "Blocked by cost", "Skipped" or "No price" for each trade. The arm panel shows "Armed" or "Disarmed", and the trigger shows "Guard allows" or "Guard blocks".
-  - Report: "Thin", "Not thin" or "Liquidity unknown" for the pool. "No fee" and "Fee on another swap" for the network fee. "Unpriced", "Invalid amount" and "Unreliable price" for a swap that is not in the totals.
-- **Rows.** Each report row links its transaction (Solscan) and its pool (GeckoTerminal), and holds "Exact values" to redo the sum.
-
-## Tokenized stocks (scaled UI amount)
-
-A Token-2022 mint with the `scaledUiAmountConfig` extension makes a wallet show the amount on the chain times a multiplier. Tokenized stocks use it. The multiplier changes after a split or a dividend. Coingecko is not consistent here: some pools give the price per token on the chain, and others give the price per token that your wallet shows. The details are in [docs/architecture.md](docs/architecture.md#scaled-tokens-tokenized-stocks).
-
-- **Wallet units.** The swap card shows "You receive" and "Minimum received" in the units of your wallet. A row shows the amount on the chain, the multiplier, and the product. A note names the extension and says when the mint was read.
-- **Multiplier and its source.** The server reads the multiplier from the mint with `getAccountInfo`. The mint keeps only the current and the next multiplier. For a time before the last update, the report and the chart use the multiplier read today, and the row says so.
-- **Pools and chart.** The server compares the price of each pool with the price of a Jupiter quote for `SCALED_UI_ANCHOR_USDC` USDC. It converts a pool that gives the price per token on the chain, and marks each pool "wallet units, converted", "wallet units" or "unit not decided". A pool marked "unit not decided" shows the Coingecko price as it is.
-- **Unit not decided, with a bound.** If the multiplier is close to 1 (for example 1.0261), the two units are closer than the noise between pools, and the server cannot tell them apart. The swap card then says "unit not decided; the cost can be off by up to X%". X comes from the multiplier. A price that is near neither unit gives no cost, and the card says why.
-- **Report.** The balance change of your wallet in the transaction tells which unit Coingecko used for the amounts of a swap. The report shows the amounts in the units of the wallet. The USD figures do not change, because amount times price is the same in both units. If the report cannot decide, it assumes that the amounts are on-chain amounts, converts them, and the row says so with a bound: the cost can be off by up to the worth of that side times `|1 - 1/multiplier|`, in US dollars. The bound is also on the "Cost by token", venue and day lines that hold such swaps, and in a note in the summary. If it cannot read the mint, it does not price the swap: the row says "multiplier not read", the swap is in no total, and the summary counts it. Load the report again to read the mint.
-- **Demo mode.** The recorded wallet holds no scaled token, so the demo shows none.
-
-## Setup
+## Run it without keys
 
 You need Node 24 and pnpm 12.26.0. Run `corepack enable`: it installs the pnpm version from `package.json`. Node 25 and later do not ship corepack. Run `npm i -g corepack` first, then `corepack enable`.
 
@@ -94,6 +63,45 @@ Click **Connect wallet** and pick a Wallet Standard wallet on Solana mainnet. Ev
 - `pnpm fixtures:record` records `fixtures/` from live data. See [docs/deployment.md](docs/deployment.md#record-the-fixtures).
 - `pnpm simulate:swap [mint] [size]` proves a swap up to the signature and spends nothing. It needs `COINGECKO_API_KEY`. It takes a real Jupiter quote, builds the transaction with a public wallet as payer, and simulates it.
 - `pnpm check` runs lint, the format check, the typecheck and the unit tests.
+
+## Features
+
+- **Headline Orders** (`/headline`). A rule is an order whose trigger is a news event, not a price. You set the token, the minimum news importance, the size in USD, the holding time and the maximum cost in bps. The rule has no direction input, because the Angler key of the hackathon gets no sentiment.
+  - **Backtest.** The rule runs over the Angler news of the token and the Coingecko minute candles of its main pool. A trade enters at the first candle that opens after the app could have known the news (`ingested_at`, never `published_at`) and exits after the holding time. Each trade shows its article, its entry and exit candles, and the inputs of its cost.
+  - **Arm.** While the page is open, an armed rule polls new news. When a story matches, the app prepares the Jupiter swap and your wallet signs it. Nothing runs when the tab is closed. The app never holds funds and never signs by itself.
+  - **Cost guard.** The guard blocks the trade when the estimated cost, the thin pool or the quote's price impact is above your limit. The page says why, with the numbers.
+  - **Token picker.** You do not need a mint address. The recorded tokens are one click away. In live mode you can also search by name or symbol.
+- **Spot screen** (`/`). Search a Solana token. The results are grouped by token: each token shows its symbol, its price and the liquidity of its most liquid pool, with a badge when it is not a listed coin or its pool is thin. A click opens that pool. See its pool candles (1m, 1h, 1D), its pools, their liquidity and volume. Swap it from a connected wallet.
+- **Swap card.** Before you sign, the card shows the expected cost of the trade in USD and bps, the size of the trade against the pool's liquidity, and your own past cost on the token. The "Am I late?" gauge shows how old the newest news on the token is and how much of the move such news usually had done by that age.
+- **Execution-quality report** (`/report/<wallet>`). The page `/report` has a field for any Solana address, and links to the example wallets of `REPORT_EXAMPLE_WALLETS`. In demo mode it opens the demo wallet. For each swap of a wallet: the fill price, the market price at that minute, the cost of slippage and fees in US dollars, and the totals by token, venue and day. The page shows token symbols. It lists the 10 tokens with the highest cost, the first 20 priced swaps, the first 20 swaps that are not in the totals, and the first 20 rows of the latency table; a button under each opens the rest. The latency tax shows, for each swap, the newest news before it and what the delay cost. A swap with no market price, or with an unreliable one, is marked and not hidden. Every number can be checked from its row.
+- **Source and time on every figure.** See [Source and time](#source-and-time-on-every-figure).
+- **Tokenized stocks.** Token-2022 tokens with a `scaledUiAmount` multiplier show the amounts your wallet shows. See [Tokenized stocks](#tokenized-stocks-scaled-ui-amount).
+
+## Source and time on every figure
+
+Every figure says where it comes from and when it was read. The rule is in [docs/architecture.md](docs/architecture.md#source-and-time-on-every-figure).
+
+- **Mode badge.** Each page has a badge next to its title: "Live", or "Demo: recorded" in demo mode.
+- **Source line.** Each group of figures ends with a line: the provider (CoinGecko, Angler, Jupiter or the Solana RPC), the endpoint, and when it was read: "read 15:03:15 UTC (12 s ago)". The age keeps counting while the page is open. In demo mode the line says "recorded" and the time of the recording, and it shows no age. The CoinGecko lines carry the attribution link.
+- **Read time.** The server sends the time with the answer. For Coingecko it is the time that Coingecko sent the data, not the time the server served it. The server keeps answers for up to `COINGECKO_CACHE_SECONDS`, so a cached answer shows its true age. If a read time is later than the clock of your browser, the line shows the time and no age. The report reads many Coingecko answers (the wallet's trades, pools, candles) and some come from the cache, so its line gives both ends: "read 00:49:58 to 00:50:58 UTC (oldest 2 min ago)". No swap of the report is newer than the end of that range. The Solana network fees are kept longer in the fee cache: the line shows when the oldest fee was read. The line also says when part of the figures were not read: "2 transactions not read (RPC limited)", or "news of 1 coin not read: JUP".
+- **Columns.** Table headers carry the unit, for example "Market price used (USD)" or "Cost (USD, bps)".
+- **Badges.** One badge component shows the state of a figure:
+  - Spot: "Thin" for a pool with less liquidity than `REPORT_MIN_POOL_LIQUIDITY_USD`.
+  - Swap card: the quote is "Fresh" with the seconds left, "Refreshing", "Expired" or "Failed". The checks show "Cost priced" or "Cost not priced", and "Pool not thin", "Thin pool" or "Liquidity unknown". The browser counts the age of a quote from when it arrived. The server cannot check it, because a Jupiter quote has no issue time. The simulation of the transaction is the check on the server.
+  - Backtest: "Taken", "Blocked by cost", "Skipped" or "No price" for each trade. The arm panel shows "Armed" or "Disarmed", and the trigger shows "Guard allows" or "Guard blocks".
+  - Report: "Thin", "Not thin" or "Liquidity unknown" for the pool. "No fee" and "Fee on another swap" for the network fee. "Unpriced", "Invalid amount" and "Unreliable price" for a swap that is not in the totals.
+- **Rows.** Each report row links its transaction (Solscan) and its pool (GeckoTerminal), and holds "Exact values" to redo the sum.
+
+## Tokenized stocks (scaled UI amount)
+
+A Token-2022 mint with the `scaledUiAmountConfig` extension makes a wallet show the amount on the chain times a multiplier. Tokenized stocks use it. The multiplier changes after a split or a dividend. Coingecko is not consistent here: some pools give the price per token on the chain, and others give the price per token that your wallet shows. The details are in [docs/architecture.md](docs/architecture.md#scaled-tokens-tokenized-stocks).
+
+- **Wallet units.** The swap card shows "You receive" and "Minimum received" in the units of your wallet. A row shows the amount on the chain, the multiplier, and the product. A note names the extension and says when the mint was read.
+- **Multiplier and its source.** The server reads the multiplier from the mint with `getAccountInfo`. The mint keeps only the current and the next multiplier. For a time before the last update, the report and the chart use the multiplier read today, and the row says so.
+- **Pools and chart.** The server compares the price of each pool with the price of a Jupiter quote for `SCALED_UI_ANCHOR_USDC` USDC. It converts a pool that gives the price per token on the chain, and marks each pool "wallet units, converted", "wallet units" or "unit not decided". A pool marked "unit not decided" shows the Coingecko price as it is.
+- **Unit not decided, with a bound.** If the multiplier is close to 1 (for example 1.0261), the two units are closer than the noise between pools, and the server cannot tell them apart. The swap card then says "unit not decided; the cost can be off by up to X%". X comes from the multiplier. A price that is near neither unit gives no cost, and the card says why.
+- **Report.** The balance change of your wallet in the transaction tells which unit Coingecko used for the amounts of a swap. The report shows the amounts in the units of the wallet. The USD figures do not change, because amount times price is the same in both units. If the report cannot decide, it assumes that the amounts are on-chain amounts, converts them, and the row says so with a bound: the cost can be off by up to the worth of that side times `|1 - 1/multiplier|`, in US dollars. The bound is also on the "Cost by token", venue and day lines that hold such swaps, and in a note in the summary. If it cannot read the mint, it does not price the swap: the row says "multiplier not read", the swap is in no total, and the summary counts it. Load the report again to read the mint.
+- **Demo mode.** The recorded wallet holds no scaled token, so the demo shows none.
 
 ## How Coingecko API is used
 
@@ -174,9 +182,9 @@ What the numbers do not cover: the pool liquidity is today's, not the liquidity 
 
 CI (`.github/workflows/ci.yml`) runs four jobs on every pull request: `check` (secret scan, lint, format, typecheck, unit tests), `integration`, `e2e` and `system`. `image.yml` builds the image. Each pull request must pass all four.
 
-## What is new in this repository
+## What was built from 1 December onwards
 
-All work in this repository was done from 8 December 2026. The first commit is from that day. The parts below were reused from our existing Angler apps (angler-news and Angler Terminal, both private, built before 1 December 2026). Each part is listed with what was taken.
+All work in this repository was done during the hackathon. The first commit is from 8 December 2026. The parts below were reused from our existing Angler apps (angler-news and Angler Terminal, both private, built before 1 December 2026). Each part is listed with what was taken.
 
 Reused from Angler Terminal:
 
@@ -209,23 +217,19 @@ Built from 8 December 2026 for the hackathon:
 
 ## Screenshots
 
-Spot screen and swap card, with the pre-trade cost and the gauge:
+Spot screen and swap card, with the pre-trade cost and the "Am I late?" gauge, in live mode:
 
 ![Spot screen and swap card with the expected cost of the trade and the Am I late gauge](docs/screenshots/spot-swap-card.png)
 
-Execution-quality report of the demo wallet: totals, cost by token, venue and day, and the swaps:
+Execution-quality report of the demo wallet, top of the page: totals, cost by token, venue and day, and the first swaps:
 
 ![Execution-quality report of the demo wallet](docs/screenshots/report.png)
 
-Headline Orders backtest: the rule, the totals and each trade with its article, candles and cost:
+Headline Orders backtest on the recorded news of JUP with a minimum importance of 5: the totals and each trade with its article, candles and cost:
 
 ![Headline Orders backtest with its trades](docs/screenshots/headline-backtest.png)
 
-Headline Order guard: a recorded headline matches the rule and the guard blocks the trade, with the numbers:
-
-![Headline Order cost guard blocking a trade](docs/screenshots/headline-guard.png)
-
-The screenshots are from the end-to-end run in demo mode (recorded data) on `main`, 8 December 2026. Each one shows the source line and the time next to its figures.
+The spot screen is from the live build (`https://fills.angler.network`), 9 December 2026 at 06:40 UTC, commit 354c1c3: 1 SOL for Bonk, with a real Jupiter quote and Coingecko prices read at that time. The two other screenshots are from a production build of `main` in demo mode, so they show recorded data (badge "Demo: recorded"). Each one shows the source line and the time next to its figures.
 
 ## License
 
