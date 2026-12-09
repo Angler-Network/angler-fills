@@ -150,6 +150,25 @@ test("the swap card is next to the chart on a desktop and right after it on a ph
   }
 });
 
+test("the pools stay under the chart when a quote makes the swap card taller than both", async ({ page, isMobile }) => {
+  test.skip(isMobile, "The desktop layout only: a phone has one column.");
+  await fakeQuotes(page, 80);
+  await page.goto("/");
+  const pools = page.getByRole("region", { name: "Pools" });
+  await expect(pools).toBeVisible();
+  const before = await pools.boundingBox();
+  const chart = await page.getByRole("region", { name: "Price chart", exact: true }).boundingBox();
+
+  await page.getByLabel("You pay").fill("1");
+  await expect(page.getByText("Expected cost of this trade")).toBeVisible();
+  const swap = await page.getByRole("region", { name: "Swap", exact: true }).boundingBox();
+  const after = await pools.boundingBox();
+  if (before === null || chart === null || swap === null || after === null) throw new Error("A card has no box.");
+  expect(swap.height).toBeGreaterThan(chart.height + before.height);
+  expect(after.y).toBeCloseTo(before.y, 0);
+  await savePageScreenshot(page, "spot-quote-open-pools-under-chart");
+});
+
 test("a phone shows 5 pools until Show all, and the Swap button stays in view once a quote is shown", async ({
   page,
   isMobile,
