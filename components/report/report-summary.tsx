@@ -23,11 +23,13 @@ export function ReportSummary({ totals, provenance }: ReportSummaryProps) {
     <Card gap="none" titleId="summary-title" title="What your swaps cost">
       {totals.swapsNetworkFeeRpcLimited > 0 && (
         <p role="status" className="mb-3 rounded-card bg-app-field p-3 text-label text-app-muted">
-          Total cost excludes the network fee of {totals.swapsNetworkFeeRpcLimited}{" "}
-          {totals.swapsNetworkFeeRpcLimited === 1 ? "swap" : "swaps"} ({totals.transactionsNetworkFeeRpcLimited}{" "}
-          {totals.transactionsNetworkFeeRpcLimited === 1 ? "transaction" : "transactions"} to read again): the Solana
-          RPC did not serve the reads. Reload the report in a minute to read the rest; the fees already read are kept. A
-          dedicated SOLANA_RPC_URL avoids this.
+          {totals.swapsNetworkFeeRpcLimited === 1
+            ? "The network fee of 1 swap is"
+            : `The network fees of ${totals.swapsNetworkFeeRpcLimited} swaps are`}{" "}
+          not in the total cost. A fee comes from the Solana RPC, and the free public RPC refuses reads when many
+          arrive: {totals.transactionsNetworkFeeRpcLimited}{" "}
+          {totals.transactionsNetworkFeeRpcLimited === 1 ? "transaction was" : "transactions were"} refused. Reload the
+          report in a minute to read the rest; the fees already read are kept. A dedicated SOLANA_RPC_URL avoids this.
         </p>
       )}
       {overall.assumedUnitSwaps > 0 && (
