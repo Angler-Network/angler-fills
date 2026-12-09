@@ -7,7 +7,7 @@ import { minuteStart } from "../market-price";
 import { candle, marketData, PARAMS, swap } from "../test-helpers";
 import type { Swap } from "../types";
 import { ohlcvBody, poolBody } from "./test-fixtures";
-import type { ReadCache } from "./request-cache";
+import { createReadCache, type ReadCache } from "./request-cache";
 
 // What the latency tests share: a wallet's swaps on three listed coins and a fake Coingecko and Angler.
 
@@ -106,4 +106,4 @@ export function stubNetwork(stub: Stub) {
 
 export const urlsOf = (fetchMock: ReturnType<typeof stubNetwork>) =>
   fetchMock.mock.calls.map(([url]) => new URL(String(url)));
-export const cache = (): ReadCache => new Map();
+export const cache = (): ReadCache => createReadCache(1000);

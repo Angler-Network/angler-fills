@@ -1,7 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 import type { NewsItem } from "@/lib/angler/news";
 import type { CoingeckoRequest } from "@/lib/coingecko/request";
-import { publicationCandlesRequest } from "@/lib/coingecko/report-requests";
+import { minuteWindowAround } from "@/lib/coingecko/ohlcv";
+import { poolCandlesRequest } from "@/lib/coingecko/report-requests";
 import { requestKey } from "@/lib/coingecko/request";
 import { parseConfig } from "@/lib/config";
 import { ohlcvBody, poolBody, walletTrade } from "@/lib/report/ingest/test-fixtures";
@@ -62,11 +63,10 @@ describe("recordPublicationCandles", () => {
     const recorded = await recordPublicationCandles(recorder, config, [trade(LISTED)], newsBySymbol);
 
     expect(recorded).toBe(1);
-    const expected = publicationCandlesRequest(
+    const expected = poolCandlesRequest(
       config.coingecko.network,
-      { poolAddress: POOL, tokenAddress: LISTED },
-      Date.parse("2026-12-08T10:44:55Z") / 1000,
-      config.marketPriceMaxGapMinutes,
+      { poolAddress: POOL, token: LISTED },
+      minuteWindowAround(Date.parse("2026-12-08T10:44:55Z") / 1000, config.marketPriceMaxGapMinutes),
     );
     expect(requests.map(requestKey)).toContain(requestKey(expected));
   });

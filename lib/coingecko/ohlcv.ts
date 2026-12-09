@@ -24,10 +24,58 @@ export type Candle = {
 
 export type Ohlcv = { candles: Candle[] };
 
+/** One OHLCV request: the `limit` newest candles up to `beforeTimestamp`, a run of consecutive minutes. */
+export type MinuteWindow = { beforeTimestamp: number; limit: number };
+
+function minuteOf(timestamp: number): number {
+  return Math.floor(timestamp / SECONDS_PER_MINUTE) * SECONDS_PER_MINUTE;
+}
+
 /** Minute candles from `gapMinutes` before to `gapMinutes` after the minute of `timestamp` (unix seconds). */
-export function minuteWindowAround(timestamp: number, gapMinutes: number): { beforeTimestamp: number; limit: number } {
-  const minuteStart = Math.floor(timestamp / SECONDS_PER_MINUTE) * SECONDS_PER_MINUTE;
-  return { beforeTimestamp: minuteStart + gapMinutes * SECONDS_PER_MINUTE, limit: 2 * gapMinutes + 1 };
+export function minuteWindowAround(timestamp: number, gapMinutes: number): MinuteWindow {
+  return { beforeTimestamp: minuteOf(timestamp) + gapMinutes * SECONDS_PER_MINUTE, limit: 2 * gapMinutes + 1 };
+}
+
+/** The first and last minute (unix seconds) a window covers, both included. */
+export function windowMinutes({ beforeTimestamp, limit }: MinuteWindow): { first: number; last: number } {
+  return { first: beforeTimestamp - (limit - 1) * SECONDS_PER_MINUTE, last: beforeTimestamp };
+}
+
+/**
+ * The fewest windows that cover `gapMinutes` before and after the minute of every timestamp, each of at most
+ * `OHLCV_MAX_LIMIT` candles. A window asks for as many candles as it has minutes, so it covers its minutes even when
+ * the pool had no trade in some of them (Coingecko sends no candle for those). One timestamp gives `minuteWindowAround`.
+ */
+export function planMinuteWindows(timestamps: readonly number[], gapMinutes: number): MinuteWindow[] {
+  const gapSeconds = gapMinutes * SECONDS_PER_MINUTE;
+  const windowOf = (first: number, last: number): MinuteWindow => ({
+    beforeTimestamp: last + gapSeconds,
+    limit: (last - first) / SECONDS_PER_MINUTE + 2 * gapMinutes + 1,
+  });
+  const windows: MinuteWindow[] = [];
+  let open: { first: number; last: number } | null = null;
+  for (const minute of [...new Set(timestamps.map(minuteOf))].sort((a, b) => a - b)) {
+    if (open !== null && windowOf(open.first, minute).limit <= OHLCV_MAX_LIMIT) {
+      open.last = minute;
+      continue;
+    }
+    if (open !== null) windows.push(windowOf(open.first, open.last));
+    open = { first: minute, last: minute };
+  }
+  if (open !== null) windows.push(windowOf(open.first, open.last));
+  return windows;
+}
+
+/** The window of `windows` that covers the minute of `timestamp` and `gapMinutes` around it. */
+export function windowCovering(windows: readonly MinuteWindow[], timestamp: number, gapMinutes: number): MinuteWindow {
+  const minute = minuteOf(timestamp);
+  const gap = gapMinutes * SECONDS_PER_MINUTE;
+  const found = windows.find((window) => {
+    const { first, last } = windowMinutes(window);
+    return first <= minute - gap && minute + gap <= last;
+  });
+  if (found === undefined) throw new Error("No candle window was planned for this timestamp.");
+  return found;
 }
 
 const candleRow = z.tuple([z.number().int(), z.number(), z.number(), z.number(), z.number(), z.number()]);

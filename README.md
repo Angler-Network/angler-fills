@@ -136,7 +136,7 @@ Coingecko data is the core of the product. The server calls the onchain API of t
 
   | Route group                                 | Setting               | Requests per window |
   | ------------------------------------------- | --------------------- | ------------------- |
-  | `/api/report/*`                             | `RATE_LIMIT_REPORT`   | 10                  |
+  | `/api/report/*`                             | `RATE_LIMIT_REPORT`   | 2                   |
   | `/api/swap/*`                               | `RATE_LIMIT_SWAP`     | 30                  |
   | `/api/headline/backtest`                    | `RATE_LIMIT_BACKTEST` | 6                   |
   | `/api/gauge`                                | `RATE_LIMIT_GAUGE`    | 10                  |
@@ -163,7 +163,7 @@ The rules are in [docs/architecture.md](docs/architecture.md). All money math us
 - **Latency tax.** The newest article about the token that the app could have known before the swap, the delay, and the price move from its publication to your fill.
 - **Gauge.** The age of the newest news on the token, and the median share of the move that past news of similar importance, on tokens of similar liquidity, had already done by that age. Under `GAUGE_MIN_SAMPLE` items it says "not enough data".
 
-What the numbers do not cover: the pool liquidity is today's, not the liquidity at the time of the swap. The report reads the last 29 days and at most `REPORT_MAX_TRADES` trades, and says when a wallet has more. The swap card counts the base network fee only, not the priority fee.
+What the numbers do not cover: the pool liquidity is today's, not the liquidity at the time of the swap. The report reads the last 29 days and at most `REPORT_MAX_TRADES` trades, and says when a wallet has more. It sends at most `REPORT_MAX_COINGECKO_CALLS` calls to Coingecko; the swaps it has no calls left for are listed as not read and left out of the totals. The swap card counts the base network fee only, not the priority fee.
 
 ## Tests
 

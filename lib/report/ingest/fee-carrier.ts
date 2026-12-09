@@ -11,7 +11,7 @@ import type { SwapMarketData } from "../types";
  */
 export function assignFeeCarriers(
   rows: readonly SwapCost[],
-  market: readonly SwapMarketData[],
+  market: readonly (SwapMarketData | null)[],
   params: SwapCostParams,
 ): SwapCost[] {
   const carrierOf = new Map<string, number>();
@@ -23,7 +23,7 @@ export function assignFeeCarriers(
   return rows.map((row, index) => {
     const carrier = carrierOf.get(row.swap.txSignature);
     const marketData = market[index];
-    if (carrier === undefined || carrier === index || marketData === undefined) return row;
+    if (carrier === undefined || carrier === index || marketData === undefined || marketData === null) return row;
     return computeSwapCost({ ...row.swap, networkFeeCountedOnAnotherSwap: true }, marketData, params);
   });
 }
