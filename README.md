@@ -229,7 +229,7 @@ Headline Orders backtest on the recorded news of JUP with a minimum importance o
 
 ![Headline Orders backtest with its trades](docs/screenshots/headline-backtest.png)
 
-The spot screen is from the live build (`https://fills.angler.network`), 9 December 2026 at 06:01 UTC: 1 SOL for Bonk, with a real Jupiter quote and Coingecko prices read at that time. The two other screenshots are from a production build of `main` in demo mode, so they show recorded data (badge "Demo: recorded"). Each one shows the source line and the time next to its figures.
+The spot screen is from the live build (`https://fills.angler.network`), 9 December 2026 at 06:40 UTC, commit 354c1c3: 1 SOL for Bonk, with a real Jupiter quote and Coingecko prices read at that time. The two other screenshots are from a production build of `main` in demo mode, so they show recorded data (badge "Demo: recorded"). Each one shows the source line and the time next to its figures.
 
 ## License
 
