@@ -2,7 +2,7 @@ import Decimal from "decimal.js";
 import { describe, expect, it } from "vitest";
 import { minuteStart } from "./market-price";
 import { computeSwapCost, type SwapCost } from "./swap-cost";
-import { afterIdle, candle, marketData, PARAMS, swap, TOKEN_A, TOKEN_B, USDC } from "./test-helpers";
+import { afterIdle, candle, marketData, MINUTE, PARAMS, swap, TOKEN_A, TOKEN_B, USDC } from "./test-helpers";
 import { computeTotals, tokenOf } from "./totals";
 
 const TOKEN_C = "TokenC11111111111111111111111111111111111111";
@@ -120,9 +120,31 @@ describe("computeTotals", () => {
     expect(totals.swapsWithoutMarketPrice).toBe(1);
     expect(totals.swapsWithUnreliableMarketPrice).toBe(1);
     expect(totals.unreliableNetworkFee).toBe("0.00075");
+    expect(totals.unreliableTotalCost).toBe("0.25075");
     expect(totals.swapsWithInvalidAmount).toBe(1);
     expect(totals.swapsWithoutNetworkFee).toBe(3);
     expect(totals.excludedAnomalous).toBe(2);
+  });
+});
+
+describe("a fill far from the market price", () => {
+  // The pool moved inside the minute: 100 USDC for 0.5 token that the previous close prices at 400 (value_out 200).
+  // The fill is 5000 bps from that market price, in a deep pool, with a fresh price.
+  const fair = computeSwapCost(swap({ txSignature: "fair" }), marketData(), PARAMS);
+  const far = computeSwapCost(
+    swap({ txSignature: "far" }),
+    marketData({ boughtCandles: [candle(MINUTE - 60, "400", "400")] }),
+    PARAMS,
+  );
+  const totals = computeTotals([fair, far], { quoteAssets: QUOTE_ASSETS, excludedAnomalous: 0 });
+
+  it("stays out of the total, the by-token line and the ranking, and is counted with its cost", () => {
+    expect(far.status).toBe("unreliable_market_price");
+    expect(totals.overall.swaps).toBe(1);
+    expect(totals.overall.totalCost).toBe("0.25075");
+    expect(totals.byToken.map((item) => [item.key, item.swaps])).toEqual([[TOKEN_A, 1]]);
+    expect(totals.swapsWithUnreliableMarketPrice).toBe(1);
+    expect(totals.unreliableTotalCost).toBe("-99.99925");
   });
 });
 

@@ -1,9 +1,9 @@
 import type Decimal from "decimal.js";
-import { BPS_SCALE, parseDecimal, toDecimalString } from "../money";
+import { BPS_SCALE, toDecimalString } from "../money";
 import { SECONDS_PER_MINUTE } from "@/lib/time";
 import type { MarketPrice } from "./market-price";
 
-/** How far the fill is from the fill the two benchmarks imply. A large deviation alone only gets a flag. */
+/** How far the fill is from the fill the two benchmarks imply. A large deviation makes the market price unreliable. */
 export type PriceDeviation = {
   /** `|fill - benchmark fill| / benchmark fill x 10000`. */
   bps: string;
@@ -14,18 +14,10 @@ export type PriceDeviation = {
 /** Why a swap's market price cannot be trusted. Each reason carries the inputs and the limits of its comparison. */
 export type UnreliableReason =
   | { rule: "stale_price"; side: "sold_token" | "bought_token"; ageSeconds: number | null; maxAgeSeconds: number }
-  | {
-      rule: "thin_pool_far_fill";
-      poolLiquidityUsd: string;
-      minPoolLiquidityUsd: string;
-      deviationBps: string;
-      maxPriceDeviationBps: number;
-    };
+  | { rule: "far_fill"; deviationBps: string; maxPriceDeviationBps: number };
 
 export type ReliabilityParams = {
   marketPriceMaxGapMinutes: number;
-  /** Decimal string in USD. */
-  minPoolLiquidityUsd: string;
   maxPriceDeviationBps: number;
 };
 
@@ -45,13 +37,13 @@ export function priceDeviation(valueIn: Decimal, valueOut: Decimal, maxBps: numb
 type ReliabilityInput = {
   soldBenchmark: MarketPrice;
   boughtBenchmark: MarketPrice;
-  poolLiquidityUsd: string | null;
   deviation: PriceDeviation;
 };
 
 /**
  * The rules of docs/architecture.md, step 6. Every rule that fails is returned, so the row shows all of them.
- * Unknown pool liquidity is not low liquidity. A deviation alone, or low liquidity alone, is not a reason.
+ * A fill far from the benchmarks is a reason whatever the pool depth: the benchmark is the previous minute's close,
+ * and a pool that moved inside the minute makes it a wrong market price, not a wrong cost.
  */
 export function unreliableReasons(input: ReliabilityInput, params: ReliabilityParams): UnreliableReason[] {
   const reasons: UnreliableReason[] = [];
@@ -67,15 +59,9 @@ export function unreliableReasons(input: ReliabilityInput, params: ReliabilityPa
     }
   }
 
-  const { poolLiquidityUsd, deviation } = input;
-  if (poolLiquidityUsd !== null && parseDecimal(poolLiquidityUsd).lt(params.minPoolLiquidityUsd) && deviation.flagged) {
-    reasons.push({
-      rule: "thin_pool_far_fill",
-      poolLiquidityUsd,
-      minPoolLiquidityUsd: params.minPoolLiquidityUsd,
-      deviationBps: deviation.bps,
-      maxPriceDeviationBps: deviation.maxBps,
-    });
+  const { deviation } = input;
+  if (deviation.flagged) {
+    reasons.push({ rule: "far_fill", deviationBps: deviation.bps, maxPriceDeviationBps: deviation.maxBps });
   }
 
   return reasons;

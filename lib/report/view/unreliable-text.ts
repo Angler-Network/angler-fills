@@ -1,4 +1,4 @@
-import { formatBps, formatUsd, LIQUIDITY_USD_PLACES } from "../../money";
+import { formatBps } from "../../money";
 import { SECONDS_PER_MINUTE } from "../../time";
 import type { UnreliableRow } from "./row-types";
 
@@ -28,7 +28,7 @@ export function reasonText(reason: Reason): string {
           : `the last trade before the swap ended ${minutes(reason.ageSeconds)} earlier`;
       return `The market price of the ${SIDE_LABELS[reason.side]} is old: ${age}, the limit is ${minutes(reason.maxAgeSeconds)}.`;
     }
-    case "thin_pool_far_fill":
-      return `Thin pool and a fill far from the market: the pool holds ${formatUsd(reason.poolLiquidityUsd, LIQUIDITY_USD_PLACES)} today, below the minimum of ${formatUsd(reason.minPoolLiquidityUsd, LIQUIDITY_USD_PLACES)}, and the fill is ${formatBps(reason.deviationBps)} from the market price, above the limit of ${formatBps(String(reason.maxPriceDeviationBps))}.`;
+    case "far_fill":
+      return `The fill is ${formatBps(reason.deviationBps)} from the market price, above the limit of ${formatBps(String(reason.maxPriceDeviationBps))}. The pool may have moved inside the minute before the swap, so the market price at the previous close is not the price the swap could have had.`;
   }
 }

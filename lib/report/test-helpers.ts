@@ -6,7 +6,6 @@ export const MINUTE = Date.UTC(2026, 11, 8, 12, 0, 0) / 1000;
 export const PARAMS: SwapCostParams = {
   marketPriceMaxGapMinutes: 15,
   thinLiquidityTradeShare: "0.01",
-  minPoolLiquidityUsd: "1000",
   maxPriceDeviationBps: 1000,
 };
 

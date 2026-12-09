@@ -14,7 +14,7 @@ type ReportSummaryProps = {
 
 function unreliableHint(totals: ReportSummaryProps["totals"]): string {
   const base =
-    "An old market price, or a thin pool with a fill far from the market: listed with their cost and the reason, left out of the totals";
+    "An old market price, or a fill far from the market price: listed with their cost and the reason, left out of the totals";
   const fee = totals.unreliableNetworkFee;
   return parseDecimal(fee).gt(0) ? `${base}. Their network fee, ${formatUsd(fee, USD_PLACES)}, is left out too` : base;
 }
@@ -41,6 +41,13 @@ export function ReportSummary({ totals, provenance }: ReportSummaryProps) {
           {totals.mintsMultiplierNotRead === 1 ? "token" : "tokens"} could not be read because the Solana RPC did not
           serve the mint. Without it the unit of the amounts is not known and the cost could be off by the multiplier.
           Reload the report in a minute to read the rest; the mints already read are kept.
+        </p>
+      )}
+      {totals.swapsWithUnreliableMarketPrice > 0 && (
+        <p role="status" className="mb-3 rounded-card bg-app-field p-3 text-label text-app-muted">
+          {totals.swapsWithUnreliableMarketPrice} {totals.swapsWithUnreliableMarketPrice === 1 ? "swap" : "swaps"} with
+          an unreliable market price, {formatUsd(totals.unreliableTotalCost, USD_PLACES)}, not in the total. Each is
+          listed below with its inputs and the reason.
         </p>
       )}
       <dl className="grid grid-cols-2 gap-3 md:grid-cols-4">

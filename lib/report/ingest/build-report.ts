@@ -124,7 +124,6 @@ async function readReport(
   const costParams = {
     marketPriceMaxGapMinutes: config.marketPriceMaxGapMinutes,
     thinLiquidityTradeShare: config.thinLiquidityTradeShare,
-    minPoolLiquidityUsd: config.report.minPoolLiquidityUsd,
     maxPriceDeviationBps: config.report.maxPriceDeviationBps,
   };
   const market = await mapLimit(swaps, concurrency, async (swap) =>
