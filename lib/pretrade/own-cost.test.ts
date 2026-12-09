@@ -2,7 +2,15 @@ import { describe, expect, it } from "vitest";
 import type { WalletReport } from "@/lib/report/ingest/report-schema";
 import { hasReport, ownCostFromReport, ownTokenCost } from "./own-cost";
 
-const totals = { valueIn: "100", priceCost: "0.5", networkFee: "0.01", totalCost: "0.51", costBps: "51" };
+const totals = {
+  valueIn: "100",
+  priceCost: "0.5",
+  networkFee: "0.01",
+  totalCost: "0.51",
+  costBps: "51",
+  assumedUnitSwaps: 0,
+  assumedUnitBound: "0",
+};
 
 describe("ownTokenCost", () => {
   it("takes the cost and swap count of the token's own totals", () => {

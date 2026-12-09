@@ -1,6 +1,7 @@
 import { Badge } from "@/components/ui/badge";
 import { formatBps, formatDecimal, formatUsd, formatUsdPrice, USD_PLACES } from "@/lib/money";
 import { exactValues, marketRatio } from "@/lib/report/view/exact-values";
+import { assumedUnitText } from "@/lib/report/view/unit-bound-text";
 import { shortAddress } from "@/lib/solana/tokens";
 import type { CostRow } from "@/lib/report/view/row-types";
 import { BenchmarkLine } from "./benchmark-line";
@@ -56,6 +57,7 @@ function NetworkFee({ fee, swapTimestamp }: { fee: CostRow["networkFee"]; swapTi
 /** The cells that make a swap with a cost checkable: fill, benchmarks, fee, cost and the thin-liquidity flag. */
 export function PricedCells({ row }: PricedCellsProps) {
   const { swap } = row;
+  const unitText = assumedUnitText(row);
   return (
     <>
       <td className="px-3 py-2">
@@ -90,6 +92,7 @@ export function PricedCells({ row }: PricedCellsProps) {
         <div className="text-label text-app-muted tabular-nums" title={row.costBps}>
           {formatBps(row.costBps)}
         </div>
+        {unitText !== null && <div className="text-label text-app-down tabular-nums">{unitText}</div>}
         {row.status === "unreliable_market_price" && (
           <div className="mt-1">
             <Badge tone="warn">Unreliable price</Badge>

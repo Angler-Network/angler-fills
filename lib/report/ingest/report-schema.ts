@@ -112,6 +112,8 @@ const costTotals = z.object({
   networkFee: decimal,
   totalCost: decimal,
   costBps: decimal,
+  assumedUnitSwaps: z.number().int(),
+  assumedUnitBound: decimal,
 });
 const keyedTotals = costTotals.extend({ key: z.string() });
 
