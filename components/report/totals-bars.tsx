@@ -23,19 +23,13 @@ type TotalsGroup = WalletReport["totals"]["byToken"][number];
 function TotalsBar({ group, label, percent }: { group: TotalsGroup; label: string; percent: string }) {
   const gain = parseDecimal(group.totalCost).lt(0);
   return (
-    <li className="grid grid-cols-[11rem_1fr_auto] items-center gap-2 text-body">
+    <li className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3 gap-y-1.5 text-body">
       <span className="truncate font-mono text-app-muted" title={group.key}>
         {label}
       </span>
-      <span aria-hidden className="h-2 rounded-control bg-app-chip">
-        <span
-          className={`block h-2 rounded-control ${gain ? "bg-app-up" : "bg-app-down"}`}
-          style={{ width: `${percent}%` }}
-        />
-      </span>
-      <span className="text-right tabular-nums">
+      <span className="flex flex-col items-end tabular-nums">
         <span className={costTextClass(group.totalCost)}>{formatUsd(group.totalCost, USD_PLACES)}</span>
-        <span className="ml-2 text-label text-app-faint">
+        <span className="whitespace-nowrap text-label text-app-faint">
           {formatBps(group.costBps)} · {group.swaps} {group.swaps === 1 ? "swap" : "swaps"}
         </span>
         {group.assumedUnitSwaps > 0 && (
@@ -47,6 +41,12 @@ function TotalsBar({ group, label, percent }: { group: TotalsGroup; label: strin
             to {formatUsd(group.assumedUnitBound, USD_PLACES)}
           </span>
         )}
+      </span>
+      <span aria-hidden className="col-span-2 h-2 rounded-control bg-app-chip">
+        <span
+          className={`block h-2 rounded-control ${gain ? "bg-app-up" : "bg-app-down"}`}
+          style={{ width: `${percent}%` }}
+        />
       </span>
     </li>
   );
@@ -70,13 +70,13 @@ export function TotalsBars({ title, groups, provenance, labelOf = identity, limi
         </Notice>
       ) : (
         <>
-          <ul className="flex flex-col gap-2">{rows.slice(0, limit)}</ul>
+          <ul className="flex flex-col gap-3">{rows.slice(0, limit)}</ul>
           {rows.length > limit && (
             <details className="mt-2">
               <summary className="cursor-pointer text-label text-app-muted">
                 Show all {rows.length} (the other {rows.length - limit})
               </summary>
-              <ul className="mt-2 flex flex-col gap-2">{rows.slice(limit)}</ul>
+              <ul className="mt-3 flex flex-col gap-3">{rows.slice(limit)}</ul>
             </details>
           )}
         </>
