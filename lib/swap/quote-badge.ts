@@ -12,7 +12,9 @@ export function quoteBadge(state: QuoteBadgeInput, maxAgeSeconds: number, nowMs:
   switch (state.status) {
     case "ready": {
       const left = Math.ceil((state.fetchedAt + maxAgeSeconds * MS_PER_SECOND - nowMs) / MS_PER_SECOND);
-      return { tone: "live", text: `Fresh, ${Math.min(maxAgeSeconds, Math.max(0, left))} s left` };
+      const seconds = Math.min(maxAgeSeconds, Math.max(0, left));
+      // The badge is upper case: a unit symbol would read "30 S LEFT".
+      return { tone: "live", text: `Fresh, ${seconds} ${seconds === 1 ? "second" : "seconds"} left` };
     }
     case "expired":
       return { tone: "warn", text: "Expired" };
