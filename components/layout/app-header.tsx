@@ -7,20 +7,21 @@ type AppHeaderProps = {
   nav: readonly NavItem[];
 };
 
+/** On a phone the wallet button sits beside the name and the links take the second row; from sm all three share one row. */
 export function AppHeader({ nav }: AppHeaderProps) {
   return (
     <header className="flex min-h-12 flex-wrap items-center gap-x-6 gap-y-1 border-b border-app-hairline bg-app-card px-4 py-1">
-      <Link href="/" className="whitespace-nowrap text-title text-app-ink">
+      <Link href="/" className="order-1 whitespace-nowrap text-title text-app-ink">
         Angler Fills
       </Link>
-      <nav className="flex gap-4">
+      <nav className="order-3 flex w-full gap-4 sm:order-2 sm:w-auto">
         {nav.map((item) => (
           <Link key={item.href} href={item.href} className="text-body text-app-muted hover:text-app-ink">
             {item.label}
           </Link>
         ))}
       </nav>
-      <div className="ml-auto whitespace-nowrap">
+      <div className="order-2 ml-auto whitespace-nowrap sm:order-3">
         <WalletButton />
       </div>
     </header>
