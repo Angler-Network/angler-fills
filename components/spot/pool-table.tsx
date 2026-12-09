@@ -25,8 +25,8 @@ const UNIT_MARK = {
   changes_in_span: "unit not decided",
 } as const;
 
-const head = "px-2 py-1.5 text-left text-label font-medium text-app-faint";
-const cell = "px-2 py-2 text-body tabular-nums text-app-ink";
+const head = "px-1.5 py-1.5 sm:px-2 text-left text-label font-medium text-app-faint";
+const cell = "px-1.5 py-2 sm:px-2 text-body tabular-nums text-app-ink";
 
 /** Rows a phone shows before "Show all": the list can be 20 rows long, and the swap card sits next to it. */
 const PHONE_ROWS = 5;
@@ -60,7 +60,7 @@ export function PoolTable({ pools, tokenAddress, selectedAddress, thinLiquidityU
                   <button
                     type="button"
                     onClick={() => onSelect(pool)}
-                    className="text-left text-app-ink hover:underline"
+                    className="whitespace-nowrap text-left text-app-ink hover:underline"
                   >
                     {pool.name}
                   </button>
