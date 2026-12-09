@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { sampleReport } from "./test-sample";
-import { formatDelay, sortLatency } from "./latency-view";
+import { formatDelay, quoteSwapNote, sortLatency } from "./latency-view";
 
 describe("formatDelay", () => {
   it("shows the two largest units of the whole seconds", () => {
@@ -45,5 +45,18 @@ describe("sortLatency", () => {
 
   it("does not depend on the input order", () => {
     expect(sortLatency([...entries()].reverse())).toEqual(sortLatency(entries()));
+  });
+});
+
+describe("quoteSwapNote", () => {
+  it.each([
+    ["no quote swap: no line", 5, 0, null],
+    ["every swap: the line replaces the table", 200, 200, /^None of the 200 swaps trade a token/],
+    ["one swap only: singular", 1, 1, /^None of the 1 swap trades a token/],
+    ["some: the count of both, so none is hidden", 28, 3, /^3 of the 28 swaps trade no token/],
+  ])("%s", (_name, total, quoteSwaps, expected) => {
+    const note = quoteSwapNote(total, quoteSwaps);
+    if (expected === null) expect(note).toBeNull();
+    else expect(note).toMatch(expected);
   });
 });
