@@ -14,17 +14,19 @@ export async function readTime(config: AppConfig, now: Date, upstreamReadAt: Dat
 
 type Source = { source: string; endpoint: string };
 
-/** The provenance of a Coingecko read: `readAt` is the upstream time when the reads were collected, else now. */
+/** The provenance of a Coingecko read: `readAt` is the oldest upstream time when the reads were collected, else now. `newestReadAt` is the newest. */
 export async function coingeckoProvenance(
   config: AppConfig,
   { source, endpoint }: Source,
   now: Date,
   upstreamReadAt: Date | null = null,
+  newestReadAt: Date | null = null,
 ): Promise<Provenance> {
   return {
     source,
     endpoint,
     readAt: await readTime(config, now, upstreamReadAt),
+    ...(!config.demoMode && newestReadAt !== null ? { newestReadAt: newestReadAt.toISOString() } : {}),
     mode: config.demoMode ? "demo" : "live",
     cacheSeconds: config.demoMode ? null : config.coingecko.cacheSeconds,
   };

@@ -101,7 +101,7 @@ describe("GET /api/report/[wallet]", () => {
       expect(parsed.rows.map((row) => row.status)).toEqual(["priced", "priced", "priced", "no_market_price"]);
     });
 
-    it("says the Coingecko figures were read when Coingecko sent the oldest answer, and the RPC and the news when the report was built", async () => {
+    it("says the Coingecko figures were read between the oldest and the newest answer (the trades), and the RPC and the news when the report was built", async () => {
       const oldest = new Date(NOW.getTime() - 50_000);
       const newer = new Date(NOW.getTime() - 5_000);
       const sentBy = (call: UpstreamCall) => (call.url.pathname.endsWith("/trades") ? newer : oldest);
@@ -117,8 +117,13 @@ describe("GET /api/report/[wallet]", () => {
         [hosts.rpc]: market,
       });
       const { provenance, dataAsOf } = walletReportSchema.parse((await report(WALLET)).body);
-      expect(provenance.coingecko).toMatchObject({ mode: "live", readAt: oldest.toISOString(), cacheSeconds: 60 });
-      expect(dataAsOf).toBe(oldest.toISOString());
+      expect(provenance.coingecko).toMatchObject({
+        mode: "live",
+        readAt: oldest.toISOString(),
+        newestReadAt: newer.toISOString(),
+        cacheSeconds: 60,
+      });
+      expect(dataAsOf).toBe(newer.toISOString());
       expect(provenance.solana).toMatchObject({ mode: "live", readAt: NOW.toISOString(), cacheSeconds: 86_400 });
       expect(provenance.angler).toMatchObject({ mode: "live", readAt: NOW.toISOString(), cacheSeconds: null });
     });

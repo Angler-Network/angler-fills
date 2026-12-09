@@ -15,6 +15,14 @@ describe("readTimeText", () => {
     expect(readTimeText({ readAt: READ_AT, mode: "live" }, at(later))).toBe(text);
   });
 
+  it("gives both ends when the figures were read at different times, and the age of the oldest", () => {
+    const read = { readAt: READ_AT, newestReadAt: "2026-12-08T15:04:00.000Z", mode: "live" } as const;
+    expect(readTimeText(read, at(125))).toBe("read 15:03:15 to 15:04:00 UTC (oldest 2 min ago)");
+    expect(readTimeText({ ...read, newestReadAt: "2026-12-08T15:03:15.600Z" }, at(12))).toBe(
+      "read 15:03:15 UTC (12 s ago)",
+    );
+  });
+
   it("says a recording was recorded, with its date, and never counts its age", () => {
     expect(readTimeText({ readAt: READ_AT, mode: "demo" }, at(86_400 * 3))).toBe("recorded 2026-12-08 15:03:15 UTC");
   });
