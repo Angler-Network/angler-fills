@@ -28,9 +28,10 @@ test("the report opens the demo wallet with its swaps, its totals and its latenc
       .getByRole("region", { name: "What your swaps cost" })
       .getByText(label, { exact: true })
       .locator("xpath=following-sibling::dd[1]");
+  // A kind of swap with none has no tile.
   const counted = await Promise.all(
     ["Swaps priced", "No market price", "Unreliable market price", "Invalid amount", "Multiplier not read"].map(
-      async (label) => Number(await tile(label).innerText()),
+      async (label) => ((await tile(label).count()) === 0 ? 0 : Number(await tile(label).innerText())),
     ),
   );
   expect(counted.reduce((sum, count) => sum + count, 0)).toBe(wallet.swaps);
