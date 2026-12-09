@@ -34,6 +34,14 @@ export function ReportSummary({ totals, provenance }: ReportSummaryProps) {
           dedicated SOLANA_RPC_URL avoids this.
         </p>
       )}
+      {overall.assumedUnitSwaps > 0 && (
+        <p role="status" className="mb-3 rounded-card bg-app-field p-3 text-label text-app-muted">
+          {overall.assumedUnitSwaps} {overall.assumedUnitSwaps === 1 ? "swap" : "swaps"} in the totals{" "}
+          {overall.assumedUnitSwaps === 1 ? "has" : "have"} a tokenized stock whose unit the transaction could not
+          settle (a route that returns to the same token nets to zero). The amounts are taken as raw. If they were the
+          wallet&apos;s units, the total cost would move by up to {formatUsd(overall.assumedUnitBound, USD_PLACES)}.
+        </p>
+      )}
       {totals.swapsMultiplierNotRead > 0 && (
         <p role="status" className="mb-3 rounded-card bg-app-field p-3 text-label text-app-muted">
           {totals.swapsMultiplierNotRead} {totals.swapsMultiplierNotRead === 1 ? "swap is" : "swaps are"} left out of

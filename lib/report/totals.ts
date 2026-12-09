@@ -3,6 +3,7 @@ import { Money, parseDecimal, ratioToBps, toDecimalString } from "../money";
 import { MS_PER_SECOND } from "@/lib/time";
 import type { PricedSwap, SwapCost } from "./swap-cost";
 import type { Swap } from "./types";
+import { assumedUnitBoundUsd } from "./unit-bound";
 
 type CostTotals = {
   swaps: number;
@@ -12,6 +13,10 @@ type CostTotals = {
   totalCost: string;
   /** total_cost / value_in x 10000 of the sums, not an average of the rows' bps. */
   costBps: string;
+  /** Swaps among `swaps` that have a scaled token whose unit is an assumption (`converted_assumed`). */
+  assumedUnitSwaps: number;
+  /** The sum of their bounds (`assumedUnitBoundUsd`): the most their summed cost can be off by, in USD. */
+  assumedUnitBound: string;
 };
 
 type KeyedTotals = CostTotals & { key: string };
@@ -68,7 +73,12 @@ function sumRows(rows: readonly PricedSwap[]): CostTotals {
   let priceCost: Decimal = new Money(0);
   let networkFee: Decimal = new Money(0);
   let totalCost: Decimal = new Money(0);
+  let assumedUnitBound: Decimal = new Money(0);
+  let assumedUnitSwaps = 0;
   for (const row of rows) {
+    const bound = assumedUnitBoundUsd(row);
+    if (bound.gt(0)) assumedUnitSwaps += 1;
+    assumedUnitBound = assumedUnitBound.plus(bound);
     valueIn = valueIn.plus(row.valueIn);
     priceCost = priceCost.plus(row.priceCost);
     networkFee = row.networkFee.status === "priced" ? networkFee.plus(row.networkFee.usd) : networkFee;
@@ -81,6 +91,8 @@ function sumRows(rows: readonly PricedSwap[]): CostTotals {
     networkFee: toDecimalString(networkFee),
     totalCost: toDecimalString(totalCost),
     costBps: valueIn.gt(0) ? toDecimalString(ratioToBps(totalCost, valueIn)) : "0",
+    assumedUnitSwaps,
+    assumedUnitBound: toDecimalString(assumedUnitBound),
   };
 }
 
