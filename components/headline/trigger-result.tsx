@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import { SwapResult } from "@/components/swap/swap-result";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -117,22 +118,32 @@ function Decision({ evaluation, demoMode, sign, unsent }: DecisionProps) {
 
 /** What a trigger did: the article, the guard's decision with its numbers, and the wallet's part when it was allowed. */
 export function TriggerResult({ trigger, sign, demoMode, sizeUsd, canRetry, onRetry }: TriggerResultProps) {
-  if (trigger.status === "idle") return null;
+  const box = useRef<HTMLDivElement>(null);
+  const shown = trigger.status !== "idle";
+  // The result opens under the arm panel, below the screen on a phone: bring it into view as the backtest does. Again
+  // when the decision arrives, because the card is then taller and its top can reach the top of the screen.
+  const { status } = trigger;
+  useEffect(() => {
+    if (status !== "idle") box.current?.scrollIntoView({ block: "start" });
+  }, [status]);
+  if (!shown) return null;
   return (
-    <Card titleId="trigger-title" title={`Trigger: ${formatUsd(sizeUsd, 0)} entry`}>
-      {trigger.item !== null && <Article item={trigger.item} />}
-      {trigger.status === "checking" && <Notice>Getting a quote and running the guard…</Notice>}
-      {trigger.status === "error" && <Notice tone="error">{trigger.message} Nothing was signed.</Notice>}
-      {trigger.status === "decided" && (
-        <Decision evaluation={trigger.evaluation} demoMode={demoMode} sign={sign} unsent={trigger.unsent} />
-      )}
-      {canRetry && (
-        <div>
-          <Button type="button" variant="secondary" onClick={onRetry}>
-            Try this headline again
-          </Button>
-        </div>
-      )}
-    </Card>
+    <div ref={box} className="scroll-mt-4">
+      <Card titleId="trigger-title" title={`Trigger: ${formatUsd(sizeUsd, 0)} entry`}>
+        {trigger.item !== null && <Article item={trigger.item} />}
+        {trigger.status === "checking" && <Notice>Getting a quote and running the guard…</Notice>}
+        {trigger.status === "error" && <Notice tone="error">{trigger.message} Nothing was signed.</Notice>}
+        {trigger.status === "decided" && (
+          <Decision evaluation={trigger.evaluation} demoMode={demoMode} sign={sign} unsent={trigger.unsent} />
+        )}
+        {canRetry && (
+          <div>
+            <Button type="button" variant="secondary" onClick={onRetry}>
+              Try this headline again
+            </Button>
+          </div>
+        )}
+      </Card>
+    </div>
   );
 }
