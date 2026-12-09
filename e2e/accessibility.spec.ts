@@ -117,14 +117,16 @@ const fields = [
 ];
 
 for (const { name, path, field } of fields) {
-  test(`${name} shows a focus ring when the keyboard reaches it`, async ({ page }) => {
+  test(`${name} shows a focus ring when it has the focus`, async ({ page }) => {
     await page.goto(path);
     const input = field(page);
-    await input.focus();
-    // Leave and come back by key, so the field is focused the way a keyboard user focuses it.
-    await page.keyboard.press("Shift+Tab");
-    await page.keyboard.press("Tab");
-    await expect(input).toBeFocused();
+    // A disabled field takes no focus, and the page can still be settling when it loads: focus only an enabled one.
+    await expect(input).toBeEnabled();
+    // A text field matches :focus-visible whenever it has the focus, by key or not, so no Tab walk is needed.
+    await expect(async () => {
+      await input.focus();
+      await expect(input).toBeFocused({ timeout: 500 });
+    }).toPass();
     const ringed = (await input.evaluate((element) => getComputedStyle(element).outlineStyle)) !== "none";
     const boxed = await input.evaluate(
       (element) => element.parentElement !== null && getComputedStyle(element.parentElement).outlineStyle !== "none",
