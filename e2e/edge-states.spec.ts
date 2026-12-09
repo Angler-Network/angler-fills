@@ -57,3 +57,24 @@ test("a report that fails keeps its frame, says why and loads on a retry", async
   await page.getByRole("button", { name: "Try again" }).click();
   await expect(page.getByRole("heading", { name: "What your swaps cost" })).toBeVisible();
 });
+
+test("a report that is still loading names the wallet it reads, in the frame the report fills", async ({ page }) => {
+  const wallet = recordedWallet().address;
+  let release: () => void = () => undefined;
+  const held = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route(`**/api/report/${wallet}`, async (route) => {
+    await held;
+    await route.continue();
+  });
+  await page.goto(`/report/${wallet}`);
+  await expect(page.getByRole("heading", { name: "Execution report" })).toBeVisible();
+  await expect(page.getByText(wallet)).toBeVisible();
+  await expect(page.getByText("Demo: recorded")).toBeVisible();
+  await expect(page.getByRole("status")).toContainText("Reading the wallet's swaps");
+  await savePageScreenshot(page, "report-loading");
+
+  release();
+  await expect(page.getByRole("heading", { name: "What your swaps cost" })).toBeVisible();
+});
