@@ -109,3 +109,26 @@ for (const { name, open } of pages) {
     expect(blocking).toEqual([]);
   });
 }
+
+const fields = [
+  { name: "the token search", path: "/", field: (page: Page) => page.getByLabel("Search a token or pool") },
+  { name: "the swap amount", path: "/", field: (page: Page) => page.locator("#swap-amount") },
+  { name: "a rule field", path: "/headline", field: (page: Page) => page.getByLabel("Minimum importance") },
+];
+
+for (const { name, path, field } of fields) {
+  test(`${name} shows a focus ring when the keyboard reaches it`, async ({ page }) => {
+    await page.goto(path);
+    const input = field(page);
+    await input.focus();
+    // Leave and come back by key, so the field is focused the way a keyboard user focuses it.
+    await page.keyboard.press("Shift+Tab");
+    await page.keyboard.press("Tab");
+    await expect(input).toBeFocused();
+    const ringed = (await input.evaluate((element) => getComputedStyle(element).outlineStyle)) !== "none";
+    const boxed = await input.evaluate(
+      (element) => element.parentElement !== null && getComputedStyle(element.parentElement).outlineStyle !== "none",
+    );
+    expect(ringed || boxed).toBe(true);
+  });
+}

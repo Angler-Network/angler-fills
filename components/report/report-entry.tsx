@@ -50,7 +50,7 @@ export function ReportEntry({ examples, invalidText }: ReportEntryProps) {
           defaultValue={invalidText ?? ""}
           aria-invalid={invalidText !== null}
           aria-describedby={invalidText === null ? undefined : "report-address-error"}
-          className="h-10 min-w-0 flex-1 rounded-inset border border-app-field-border bg-app-field px-3 font-mono text-body text-app-ink outline-hidden placeholder:font-sans placeholder:text-app-faint"
+          className="h-10 min-w-0 flex-1 rounded-inset border border-app-field-border bg-app-field px-3 font-mono text-body text-app-ink accent-focus placeholder:font-sans placeholder:text-app-faint"
         />
         <Button type="submit" variant="primary">
           Show report

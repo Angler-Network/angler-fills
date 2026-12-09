@@ -91,7 +91,7 @@ export function SwapCard({
         <label htmlFor="swap-amount" className="text-label text-app-muted">
           You pay
         </label>
-        <div className="flex items-center gap-2 rounded-inset border border-app-field-border bg-app-field p-2">
+        <div className="flex items-center gap-2 accent-focus-box rounded-inset border border-app-field-border bg-app-field p-2">
           <input
             id="swap-amount"
             inputMode="decimal"
