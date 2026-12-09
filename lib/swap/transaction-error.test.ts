@@ -47,7 +47,18 @@ const CASES: [string, TransactionError, string[] | null, RegExp][] = [
     "a program error with no known meaning",
     { InstructionError: [1, { Custom: 4242 }] },
     ["Program Abc failed: custom program error: 0x1092"],
-    /would reject this swap: custom program error: 0x1092\./,
+    /would reject this swap: Abc failed: custom program error: 0x1092\./,
+  ],
+  [
+    "a pool of the route that fails with code 6001 and Jupiter passing it on",
+    { InstructionError: [4, { Custom: 6001 }] },
+    [
+      "Program JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4 invoke [1]",
+      "Program PoolProg1111111111111111111111111111111111 invoke [2]",
+      "Program PoolProg1111111111111111111111111111111111 failed: custom program error: 0x1771",
+      "Program JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4 failed: custom program error: 0x1771",
+    ],
+    /would reject this swap: PoolProg1111111111111111111111111111111111 failed: custom program error: 0x1771\./,
   ],
 ];
 

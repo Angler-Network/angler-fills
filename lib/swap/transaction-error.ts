@@ -6,15 +6,17 @@ export type TransactionError = z.infer<typeof transactionErrorSchema>;
 
 const NO_SOL = "This wallet has no SOL to pay the network fee.";
 const LITTLE_SOL = "This wallet does not hold enough SOL to pay the network fee.";
-// Error 6001 of the Jupiter program.
-const SLIPPAGE_LOG = /slippage tolerance exceeded|0x1771/i;
-const FAILED_PROGRAM_LOG = /^Program \w+ failed: (.+)$/;
+// Jupiter prints this with its error 6001. The code alone does not say whose error it is: Jupiter passes on the error of
+// a pool of the route, and its own "failed" line then carries the pool's code.
+const SLIPPAGE_LOG = /slippage tolerance exceeded/i;
+const FAILED_PROGRAM_LOG = /^Program (\w+) failed: (.+)$/;
 const MAX_DETAIL_CHARS = 120;
 
-function lastProgramFailure(logs: readonly string[]): string | undefined {
-  for (const line of [...logs].reverse()) {
+/** The first program that failed is the innermost one: the program that raised the error, not those that passed it on. */
+function firstProgramFailure(logs: readonly string[]): string | undefined {
+  for (const line of logs) {
     const match = FAILED_PROGRAM_LOG.exec(line);
-    if (match?.[1]) return match[1];
+    if (match?.[1] && match[2]) return `${match[1]} failed: ${match[2]}`;
   }
   return undefined;
 }
@@ -39,6 +41,6 @@ export function describeTransactionError(error: TransactionError, logs: readonly
   if (SLIPPAGE_LOG.test(text)) {
     return "The price moved past your slippage limit before the swap could run. Ask for a new quote.";
   }
-  const detail = lastProgramFailure(logs ?? []) ?? JSON.stringify(error).slice(0, MAX_DETAIL_CHARS);
+  const detail = firstProgramFailure(logs ?? []) ?? JSON.stringify(error).slice(0, MAX_DETAIL_CHARS);
   return `The network would reject this swap: ${detail}.`;
 }
