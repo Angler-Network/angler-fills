@@ -46,6 +46,9 @@ test("the report opens the demo wallet with its swaps, its totals and its latenc
   expect(symbols.length).toBeGreaterThan(0);
   const tableText = await page.getByRole("table", { name: "Swaps, most expensive first" }).innerText();
   expect(symbols.some((symbol) => tableText.includes(symbol))).toBe(true);
+  // Every token of the recorded wallet has a symbol, so a fill price reads "CLAUDIA per SOL", never "per So11…1112".
+  expect(tableText).toMatch(/\S+ per \S+/);
+  expect(tableText).not.toMatch(/ per [A-Za-z0-9]{4}…[A-Za-z0-9]{4}/);
 
   const latencyRows = page.getByRole("table", { name: "Latency tax by swap" }).locator("tbody tr");
   const latencyShowAll = page.getByRole("region", { name: "Latency tax" }).getByRole("button", { name: "Show all" });

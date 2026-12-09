@@ -88,7 +88,7 @@ export function SwapTable({
                 scaledUi={row.swap.scaledUi}
               />
               {row.status === "priced" || row.status === "unreliable_market_price" ? (
-                <PricedCells row={row} />
+                <PricedCells row={row} symbols={symbols} />
               ) : (
                 <UnpricedCell row={row} />
               )}
