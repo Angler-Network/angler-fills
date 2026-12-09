@@ -15,6 +15,8 @@ export const TABLE_COLUMNS = PRICED_COLUMNS + 3;
 
 type PricedCellsProps = {
   row: CostRow;
+  /** The symbols Coingecko gives the tokens; a token without one is named by its shortened mint. */
+  symbols: Readonly<Record<string, string>>;
 };
 
 function NetworkFee({ fee, swapTimestamp }: { fee: CostRow["networkFee"]; swapTimestamp: number }) {
@@ -55,7 +57,7 @@ function NetworkFee({ fee, swapTimestamp }: { fee: CostRow["networkFee"]; swapTi
 }
 
 /** The cells that make a swap with a cost checkable: fill, benchmarks, fee, cost and the thin-liquidity flag. */
-export function PricedCells({ row }: PricedCellsProps) {
+export function PricedCells({ row, symbols }: PricedCellsProps) {
   const { swap } = row;
   const unitText = assumedUnitText(row);
   return (
@@ -64,8 +66,8 @@ export function PricedCells({ row }: PricedCellsProps) {
         <div className="tabular-nums">
           <span>{formatDecimal(row.fillPrice)}</span>{" "}
           <span className="text-label text-app-muted">
-            <span title={swap.sold.address}>{shortAddress(swap.sold.address)}</span> per{" "}
-            <span title={swap.bought.address}>{shortAddress(swap.bought.address)}</span>
+            <span title={swap.sold.address}>{symbols[swap.sold.address] ?? shortAddress(swap.sold.address)}</span> per{" "}
+            <span title={swap.bought.address}>{symbols[swap.bought.address] ?? shortAddress(swap.bought.address)}</span>
           </span>
         </div>
         <div className="text-label text-app-muted tabular-nums">Market {formatDecimal(marketRatio(row))}</div>
