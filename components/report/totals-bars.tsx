@@ -38,6 +38,15 @@ function TotalsBar({ group, label, percent }: { group: TotalsGroup; label: strin
         <span className="ml-2 text-label text-app-faint">
           {formatBps(group.costBps)} · {group.swaps} {group.swaps === 1 ? "swap" : "swaps"}
         </span>
+        {group.assumedUnitSwaps > 0 && (
+          <span
+            className="block text-label text-app-down"
+            title="The unit of a tokenized stock's amounts could not be read from the transaction, so the cost of these swaps is off by up to this much"
+          >
+            Unit assumed in {group.assumedUnitSwaps} {group.assumedUnitSwaps === 1 ? "swap" : "swaps"}: cost off by up
+            to {formatUsd(group.assumedUnitBound, USD_PLACES)}
+          </span>
+        )}
       </span>
     </li>
   );
