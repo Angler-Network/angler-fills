@@ -16,7 +16,7 @@ You need no wallet and no key.
 
 - [/](https://fills.angler.network) is the spot screen. Type an amount in "You pay". The card shows the expected cost.
 - [/headline](https://fills.angler.network/headline) is Headline Orders. Press "Run backtest". Each trade shows its article, its candles and its cost.
-- [/report](https://fills.angler.network/report) is the execution report. Paste an address, or click an example wallet: [FapK...pBxS](https://fills.angler.network/report/FapKH9zrVMQzwA4zGkXEuj5z3BGpTCbfSfHXcbmFpBxS), [A1A1...e1uw](https://fills.angler.network/report/A1A1bDGXpu6ew8n3fgrzQfZW33cP4vVzAnhTeJJqe1uw) or [GRV6...uSK5](https://fills.angler.network/report/GRV6aYozLxNaH1Yj6T2h2qfEog9ctssas6brwCcbuSK5). The page shows the source and the read time of every figure.
+- [/report](https://fills.angler.network/report) is the execution report. Paste an address, or click the example wallet: [FapK...pBxS](https://fills.angler.network/report/FapKH9zrVMQzwA4zGkXEuj5z3BGpTCbfSfHXcbmFpBxS). The page shows the source and the read time of every figure.
 
 ## Run it without keys
 
