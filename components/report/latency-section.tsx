@@ -4,7 +4,7 @@ import type { Latency } from "@/lib/report/ingest/latency-schema";
 import type { WalletReport } from "@/lib/report/ingest/report-schema";
 import { unreadNewsText } from "@/lib/report/view/source-notes";
 import { formatUtcIso } from "@/lib/report/view/format-time";
-import { sortLatency, UNAVAILABLE_TEXT, UNREAD_TEXT } from "@/lib/report/view/latency-view";
+import { quoteSwapNote, sortLatency, UNAVAILABLE_TEXT, UNREAD_TEXT } from "@/lib/report/view/latency-view";
 import { LatencySummary } from "./latency-summary";
 import { LatencyTable } from "./latency-table";
 import { Notice } from "@/components/ui/notice";
@@ -18,6 +18,9 @@ type LatencySectionProps = {
 
 /** What waiting cost: each swap against the price when the newest article about its token was published. */
 export function LatencySection({ latency, network, provenance }: LatencySectionProps) {
+  const listed = latency.status === "ready" ? sortLatency(latency.swaps).filter((e) => e.status !== "quote_swap") : [];
+  const quoteNote =
+    latency.status === "ready" ? quoteSwapNote(latency.swaps.length, latency.swaps.length - listed.length) : null;
   return (
     <Card titleId="latency-title" title="Latency tax">
       {latency.status === "unavailable" ? (
@@ -49,11 +52,10 @@ export function LatencySection({ latency, network, provenance }: LatencySectionP
             </div>
           )}
           <LatencySummary totals={latency.totals} maxNewsAgeMinutes={latency.maxNewsAgeMinutes} />
-          <LatencyTable
-            entries={sortLatency(latency.swaps)}
-            network={network}
-            maxNewsAgeMinutes={latency.maxNewsAgeMinutes}
-          />
+          {listed.length > 0 && (
+            <LatencyTable entries={listed} network={network} maxNewsAgeMinutes={latency.maxNewsAgeMinutes} />
+          )}
+          {quoteNote !== null && <p className="text-body text-app-muted">{quoteNote}</p>}
           <ul className="text-label text-app-faint">
             {latency.news.coins.map((coin) => (
               <li key={coin.symbol} className="tabular-nums">

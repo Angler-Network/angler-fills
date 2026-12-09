@@ -39,8 +39,9 @@ test("the report opens the demo wallet with its swaps, its totals and its latenc
   await expect(tile("Cost")).toHaveText(/^-?[\d.]+ bps$/);
 
   // The swap table names each token by the symbol Coingecko gives it, not only by a shortened mint.
-  const { tokenSymbols } = (await (await page.request.get(`/api/report/${wallet.address}`)).json()) as {
+  const { tokenSymbols, latency } = (await (await page.request.get(`/api/report/${wallet.address}`)).json()) as {
     tokenSymbols: Record<string, string>;
+    latency: { swaps: { status: string }[] };
   };
   const symbols = Object.values(tokenSymbols);
   expect(symbols.length).toBeGreaterThan(0);
@@ -56,7 +57,14 @@ test("the report opens the demo wallet with its swaps, its totals and its latenc
     expect(await latencyRows.count()).toBeLessThan(wallet.swaps);
     await latencyShowAll.click();
   }
-  await expect(latencyRows).toHaveCount(wallet.swaps);
+  // A swap of two quote assets has no token to compare: one counted line stands for them, not a row each.
+  const quoteSwaps = latency.swaps.filter((entry) => entry.status === "quote_swap").length;
+  await expect(latencyRows).toHaveCount(wallet.swaps - quoteSwaps);
+  if (quoteSwaps > 0) {
+    await expect(page.getByRole("region", { name: "Latency tax" })).toContainText(
+      new RegExp(`${quoteSwaps} of the ${wallet.swaps} swaps trade no token`),
+    );
+  }
   await savePageScreenshot(page, "report");
 });
 

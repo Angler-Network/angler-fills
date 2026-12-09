@@ -61,6 +61,18 @@ export const OUTCOME_TEXT: Record<
     "The swap is not priced in the report above (no market price, or an invalid amount), so there is no fill to compare.",
 };
 
+/**
+ * The one line for the swaps of two quote assets, which trade no token and have no news to compare. They are counted
+ * here and left out of the table, so a wallet of SOL/USDC swaps does not get a table of identical rows. Null: none.
+ */
+export function quoteSwapNote(total: number, quoteSwaps: number): string | null {
+  if (quoteSwaps === 0) return null;
+  if (quoteSwaps === total) {
+    return `None of the ${total} ${total === 1 ? "swap trades" : "swaps trade"} a token (both sides are quote assets: SOL or a stablecoin), so there is no news to compare.`;
+  }
+  return `${quoteSwaps} of the ${total} swaps trade no token (both sides are quote assets: SOL or a stablecoin), so they have no news to compare and are not listed in the table.`;
+}
+
 /** The gauge's own limit is the article's age limit: past it the price move is the trend, not the article. */
 export function noRecentNewsText(maxMinutes: number): string {
   return `No news within ${maxMinutes} min before this swap. The newest article is older, so its price move is the trend and not the delay: no cost is charged.`;
