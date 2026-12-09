@@ -5,12 +5,13 @@ const answer = (sentAt?: string) => new Response("{}", { headers: sentAt === und
 
 describe("collectReadTime", () => {
   it("is the oldest time Coingecko sent among the reads of one answer: the figures are as old as that", async () => {
-    const { upstreamReadAt } = await collectReadTime(async () => {
+    const { upstreamReadAt, newestReadAt } = await collectReadTime(async () => {
       recordReadTime(answer("Tue, 08 Dec 2026 15:03:15 GMT"));
       recordReadTime(answer("Tue, 08 Dec 2026 15:02:40 GMT"));
       recordReadTime(answer("Tue, 08 Dec 2026 15:03:50 GMT"));
     });
     expect(upstreamReadAt?.toISOString()).toBe("2026-12-08T15:02:40.000Z");
+    expect(newestReadAt?.toISOString()).toBe("2026-12-08T15:03:50.000Z");
   });
 
   it.each([

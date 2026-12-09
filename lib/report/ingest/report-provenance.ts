@@ -6,7 +6,8 @@ import type { WalletReport } from "./report-schema";
 
 /**
  * Where the three kinds of figure of a report were read and when. Coingecko is read through the Next fetch cache, so its
- * time is when Coingecko sent the oldest answer the report used. The Solana RPC's fees are kept in the fee cache for
+ * time is when Coingecko sent the oldest answer the report used, and the newest one is given too: the wallet's trades
+ * are one of the answers, so no swap of the report is newer than the newest read. The Solana RPC's fees are kept in the fee cache for
  * `SOLANA_FEE_CACHE_SECONDS`, so its time is when the oldest fee used was read (`solana`; `now` when none was read).
  * Angler is not cached: it was read while the report was built, which is `now`. In demo mode all three are the
  * recording time.
@@ -14,7 +15,7 @@ import type { WalletReport } from "./report-schema";
 export async function reportProvenance(
   config: AppConfig,
   now: Date,
-  readAt: { coingecko: Date | null; solana: Date | null },
+  readAt: { coingecko: Date | null; coingeckoNewest: Date | null; solana: Date | null },
 ): Promise<WalletReport["provenance"]> {
   const onchain = `/onchain/networks/${config.coingecko.network}`;
   const read = async (
@@ -38,6 +39,7 @@ export async function reportProvenance(
       },
       now,
       readAt.coingecko,
+      readAt.coingeckoNewest,
     ),
     solana: await read(
       "RPC getTransaction",

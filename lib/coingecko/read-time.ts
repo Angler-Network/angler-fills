@@ -16,13 +16,22 @@ export function recordReadTime(response: Response): void {
   if (!Number.isNaN(header)) stored.push(new Date(header));
 }
 
-/**
- * Runs the reads of one answer and returns the time of the oldest upstream answer among them: the figures are as old
- * as that. Null when none was fetched (demo mode reads recordings).
- */
-export async function collectReadTime<T>(run: () => Promise<T>): Promise<{ value: T; upstreamReadAt: Date | null }> {
+type CollectedReadTime<T> = {
+  value: T;
+  /** The oldest upstream answer among the reads: the figures are as old as that. */
+  upstreamReadAt: Date | null;
+  /** The newest one: an answer that lists events (wallet trades) is at least this new, so no listed event is newer. */
+  newestReadAt: Date | null;
+};
+
+/** Runs the reads of one answer and returns the time of the oldest and of the newest upstream answer among them. Null when none was fetched (demo mode reads recordings). */
+export async function collectReadTime<T>(run: () => Promise<T>): Promise<CollectedReadTime<T>> {
   const times: Date[] = [];
   const value = await reads.run(times, run);
-  const oldest = times.length === 0 ? null : new Date(Math.min(...times.map((time) => time.getTime())));
-  return { value, upstreamReadAt: oldest };
+  const millis = times.map((time) => time.getTime());
+  return {
+    value,
+    upstreamReadAt: millis.length === 0 ? null : new Date(Math.min(...millis)),
+    newestReadAt: millis.length === 0 ? null : new Date(Math.max(...millis)),
+  };
 }

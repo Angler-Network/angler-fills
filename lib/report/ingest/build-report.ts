@@ -67,9 +67,13 @@ export async function buildWalletReport(
   now: Date = new Date(),
 ): Promise<WalletReport> {
   const window = await reportWindow(config, now);
-  const { value, upstreamReadAt } = await collectReadTime(() => readReport(address, window, config));
-  const provenance = await reportProvenance(config, now, { coingecko: upstreamReadAt, solana: value.feesReadAt });
-  return { ...value.report, dataAsOf: provenance.coingecko.readAt, provenance };
+  const { value, upstreamReadAt, newestReadAt } = await collectReadTime(() => readReport(address, window, config));
+  const provenance = await reportProvenance(config, now, {
+    coingecko: upstreamReadAt,
+    coingeckoNewest: newestReadAt,
+    solana: value.feesReadAt,
+  });
+  return { ...value.report, dataAsOf: provenance.coingecko.newestReadAt ?? provenance.coingecko.readAt, provenance };
 }
 
 /** The time of the oldest fee read the report used: a fee can come from the fee cache, read long before the report. */

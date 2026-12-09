@@ -11,6 +11,11 @@ export const provenanceSchema = z.object({
   endpoint: z.string(),
   /** ISO time the server read the figures. In demo mode: when the fixtures were recorded. */
   readAt: z.iso.datetime(),
+  /**
+   * Set when the figures come from several upstream answers read at different times: `readAt` is the oldest of them and
+   * this is the newest. Absent when there is one read time.
+   */
+  newestReadAt: z.iso.datetime().optional(),
   mode: z.enum(["live", "demo"]),
   /** Seconds the server may serve this read again, so the figures can be that much older than `readAt`. Null in demo mode. */
   cacheSeconds: z.number().int().nonnegative().nullable(),

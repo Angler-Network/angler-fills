@@ -149,7 +149,7 @@ export const walletReportSchema = z.object({
   mode: z.enum(["live", "demo"]),
   /** UTC minutes, `YYYY-MM-DDTHH:MM`, as sent to Coingecko. */
   window: z.object({ from: z.string(), to: z.string() }),
-  /** The same time as `provenance.coingecko.readAt`. Kept for the swap card's own-cost line, which reads it. */
+  /** The newest Coingecko read of the report (`provenance.coingecko.newestReadAt`, else `readAt`): no swap is newer. Kept for the swap card's own-cost line, which reads it. */
   dataAsOf: z.string(),
   /** Where each kind of figure was read and when: the page says it next to the figures. */
   provenance: z.object({ coingecko: provenanceSchema, solana: provenanceSchema, angler: provenanceSchema }),
