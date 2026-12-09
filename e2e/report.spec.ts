@@ -164,7 +164,7 @@ test("a report with fees the RPC did not serve and news that was not read says s
   await page.goto(`/report/${recordedWallet().address}`);
 
   await expect(
-    page.getByRole("status").filter({ hasText: "The network fee of 2 swaps are not in the total cost." }),
+    page.getByRole("status").filter({ hasText: "The network fees of 2 swaps are not in the total cost." }),
   ).toContainText("2 transactions were refused");
   await expect(
     page
