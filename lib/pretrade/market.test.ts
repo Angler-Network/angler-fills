@@ -96,12 +96,25 @@ describe("readTradePrices", () => {
     };
   }
 
-  it("prices the input, the output and SOL in their default pools, with the pool of each, and reads each pool list once", async () => {
+  const NEWEST_CANDLE = 1_765_232_580;
+  const ohlcvBody = {
+    data: {
+      attributes: {
+        ohlcv_list: [
+          [NEWEST_CANDLE, 0.2, 0.2, 0.2, 0.2, 10],
+          [NEWEST_CANDLE - 3600, 0.19, 0.2, 0.19, 0.2, 5],
+        ],
+      },
+    },
+  };
+
+  it("prices the input, the output and SOL in their default pools, with the pool and the newest candle of each, and reads each once", async () => {
     const bodies: Record<string, unknown> = {
       [REPORT_SOL]: poolOf(SOL_POOL, REPORT_SOL, "SOL", "60.29"),
       [TOKEN]: poolOf(TOKEN_POOL, TOKEN, "TOK", "0.2015"),
     };
     const fetchMock = vi.fn(async (input: string | URL | Request) => {
+      if (String(input).includes("/ohlcv/minute")) return Response.json(ohlcvBody);
       const mint = String(input).match(/tokens\/([^/]+)\/pools/)?.[1] ?? "";
       return Response.json(bodies[mint] ?? { data: [], included: [] });
     });
@@ -116,16 +129,28 @@ describe("readTradePrices", () => {
         cacheSeconds: 60,
       },
       pricePools: {
-        input: { address: SOL_POOL, name: "SOL / USDC", dex: "Orca" },
-        output: { address: TOKEN_POOL, name: "TOK / USDC", dex: "Orca" },
-        sol: { address: SOL_POOL, name: "SOL / USDC", dex: "Orca" },
+        input: { address: SOL_POOL, name: "SOL / USDC", dex: "Orca", newestCandleTime: NEWEST_CANDLE },
+        output: { address: TOKEN_POOL, name: "TOK / USDC", dex: "Orca", newestCandleTime: NEWEST_CANDLE },
+        sol: { address: SOL_POOL, name: "SOL / USDC", dex: "Orca", newestCandleTime: NEWEST_CANDLE },
       },
       inputPriceUsd: "60.29",
       outputPriceUsd: "0.2015",
       solPriceUsd: "60.29",
       networkFeeEstimateLamports: 5000,
     });
-    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(fetchMock).toHaveBeenCalledTimes(4);
+  });
+
+  it("keeps the price and says the age is unknown when the pool's candles cannot be read", async () => {
+    const fetchMock = vi.fn(async (input: string | URL | Request) =>
+      String(input).includes("/ohlcv/")
+        ? new Response("rate limited", { status: 429 })
+        : Response.json(poolOf(TOKEN_POOL, TOKEN, "TOK", "0.2015")),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+    const prices = await readTradePrices(TOKEN, TOKEN, config, NOW);
+    expect(prices.outputPriceUsd).toBe("0.2015");
+    expect(prices.pricePools.output).toMatchObject({ address: TOKEN_POOL, newestCandleTime: null });
   });
 
   it("has no price and no pool for a token with no pool", async () => {
