@@ -19,6 +19,9 @@ const simulationSchema = z.object({
  */
 export const PREFLIGHT_COMMITMENT = "confirmed";
 
+const FAILURE_LOG = /failed:|Error/;
+const MAX_LOGGED_LINES = 8;
+
 export type Simulation =
   | {
       ok: true;
@@ -46,7 +49,12 @@ export async function simulateSwap(
     simulationSchema,
     config,
   );
-  if (value.err !== null) return { ok: false, reason: describeTransactionError(value.err, value.logs) };
+  if (value.err !== null) {
+    // The server log keeps the lines that name the failing program, so a refusal can be traced to the pool that raised it.
+    const failures = (value.logs ?? []).filter((line) => FAILURE_LOG.test(line)).slice(-MAX_LOGGED_LINES);
+    console.warn("swap simulation refused", JSON.stringify(value.err), failures);
+    return { ok: false, reason: describeTransactionError(value.err, value.logs) };
+  }
   return {
     ok: true,
     unitsConsumed: value.unitsConsumed ?? null,
