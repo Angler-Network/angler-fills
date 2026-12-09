@@ -80,7 +80,7 @@ export function TokenSearch({ text, onTextChange, results, quoteAssets, onSelect
           onTextChange(event.target.value);
         }}
         onKeyDown={onKeyDown}
-        className="h-10 w-full max-w-md rounded-inset border border-app-field-border bg-app-field px-3 text-body text-app-ink outline-hidden placeholder:text-app-faint"
+        className="h-10 w-full max-w-md rounded-inset border border-app-field-border bg-app-field px-3 text-body text-app-ink accent-focus placeholder:text-app-faint"
       />
       {searching && (
         <div className="absolute z-10 mt-2 flex w-full max-w-md flex-col gap-2 rounded-card border border-app-hairline-strong bg-app-dialog p-2 shadow-lg">
