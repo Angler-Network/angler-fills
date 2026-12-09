@@ -29,6 +29,7 @@ for (const { name, impact, verdict, ...rest } of replays) {
 
     const trigger = page.getByRole("region", { name: /^Trigger:/ });
     await expect(trigger.getByText(verdict)).toBeVisible();
+    await expect(trigger.getByRole("heading", { name: /^Trigger:/ })).toBeInViewport();
     if ("reason" in rest) await expect(trigger.getByText(rest.reason)).toBeVisible();
     await expect(trigger.getByRole("link").first()).toHaveAttribute("href", /^https?:\/\//);
     await expect(trigger.getByText("Estimated cost against the limit")).toBeVisible();
