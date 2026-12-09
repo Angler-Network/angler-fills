@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { readEnvExample } from "@/lib/test/env-example";
 import { gaugeEnv } from "@/lib/test/gauge-env";
 import { scaledUiEnv } from "@/lib/test/scaled-ui-env";
+import { spotEnv } from "@/lib/test/spot-env";
 import { swapEnv } from "@/lib/test/swap-env";
 import { rateLimitEnv } from "@/lib/test/rate-limit-env";
 import { envSchema, parseConfig } from "./config";
@@ -53,6 +54,7 @@ const base = {
   LATENCY_NEWS_MAX_CALLS: "12",
   ...gaugeEnv,
   ...scaledUiEnv,
+  ...spotEnv,
   ...swapEnv,
   ...rateLimitEnv,
 };

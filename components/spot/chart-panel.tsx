@@ -15,6 +15,7 @@ import { candlesInWalletUnits } from "@/lib/spot/scaled-pools";
 import { formatTokenPrice } from "@/lib/spot/format";
 import { SPOT_INTERVALS } from "@/lib/spot/intervals";
 import { isThinPool, tokenPriceUsd } from "@/lib/spot/pools";
+import { staleCandleMinutes } from "@/lib/spot/stale-candle";
 import { IntervalButtons } from "./interval-buttons";
 import { Notice } from "@/components/ui/notice";
 import { Card } from "@/components/ui/card";
@@ -57,10 +58,15 @@ function blockingNote(
 }
 
 /** What the candles are: how many, of which width, and the time of the last one, which is the price tag of the chart. */
-function candleDetail(candles: readonly ChartCandle[], intervalLabel: string): string | undefined {
+function candleDetail(
+  candles: readonly ChartCandle[],
+  intervalLabel: string,
+  staleMinutes: number | null,
+): string | undefined {
   const last = candles.at(-1);
   if (last === undefined) return undefined;
-  return `${candles.length} ${intervalLabel} candles, last ${formatUtcMinute(last.time)}`;
+  const age = staleMinutes === null ? "" : `, ${staleMinutes} min before the read`;
+  return `${candles.length} ${intervalLabel} candles, last ${formatUtcMinute(last.time)}${age}`;
 }
 
 export function ChartPanel({
@@ -85,6 +91,11 @@ export function ChartPanel({
   // Mounted while pools load too, so a token change keeps the widget. Not drawn when the token has no pool to draw.
   const poolsPending = pools.status === "idle" || pools.status === "loading";
   const loading = pool && !blocking && (candles.status === "loading" || candles.status === "idle");
+  const newest = chartCandles.at(-1);
+  const staleMinutes =
+    candles.status === "ready" && newest !== undefined
+      ? staleCandleMinutes(newest.time, candles.data.provenance.readAt, candles.data.staleAfterSeconds)
+      : null;
   const thin = pool !== undefined && pools.status === "ready" && isThinPool(pool, pools.data.thinPoolLiquidityUsd);
 
   return (
@@ -103,6 +114,14 @@ export function ChartPanel({
                   title="Coingecko lists less liquidity in this pool than the limit: its price moves with a small trade."
                 >
                   Thin pool
+                </Badge>
+              )}
+              {staleMinutes !== null && (
+                <Badge
+                  tone="warn"
+                  title={`The newest ${intervalLabel} candle is ${staleMinutes} min older than the time the candles were read: the pool has not traded since, so its last close is not the price of now.`}
+                >
+                  Stale
                 </Badge>
               )}
             </p>
@@ -136,7 +155,7 @@ export function ChartPanel({
           subject="Candles"
           provider={PROVIDERS.coingecko}
           provenance={candles.data.provenance}
-          detail={candleDetail(chartCandles, intervalLabel)}
+          detail={candleDetail(chartCandles, intervalLabel, staleMinutes)}
         />
       )}
     </Card>

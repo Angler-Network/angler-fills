@@ -6,7 +6,7 @@ import { getPoolOhlcv, type PoolOhlcvArgs } from "@/lib/coingecko/pool-ohlcv";
 import { searchPools } from "@/lib/coingecko/search-pools";
 import { tokenPools } from "@/lib/coingecko/token-pools";
 import { type AppConfig, getConfig } from "@/lib/config";
-import { MS_PER_SECOND } from "@/lib/time";
+import { MS_PER_SECOND, SECONDS_PER_MINUTE } from "@/lib/time";
 import type { CandlesAnswer, PoolsAnswer } from "./api";
 import { withScaledUnits } from "./scaled-pools";
 import { readScaledPricing } from "./scaled-pricing";
@@ -67,5 +67,9 @@ export async function readCandles(
   now: Date = new Date(),
 ): Promise<CandlesAnswer> {
   const { value, upstreamReadAt } = await collectReadTime(() => getPoolOhlcv(args, config));
-  return { provenance: await coingeckoProvenance(config, CANDLES_SOURCE, now, upstreamReadAt), candles: value.candles };
+  return {
+    provenance: await coingeckoProvenance(config, CANDLES_SOURCE, now, upstreamReadAt),
+    staleAfterSeconds: config.spot.staleCandleMinutes[args.timeframe] * SECONDS_PER_MINUTE,
+    candles: value.candles,
+  };
 }

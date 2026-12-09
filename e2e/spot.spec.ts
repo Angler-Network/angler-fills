@@ -253,3 +253,21 @@ test("while the candles load the chart says so, and a screen reader is not told 
   await expect(chart).toHaveCount(1);
   await expect(page.getByText("Loading candles…")).toHaveCount(0);
 });
+
+test("a chart whose newest candle is older than the limit is badged Stale, and a fresh one is not", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await expectChartDrawn(page);
+  const header = page.getByRole("region", { name: "Price chart" });
+  await expect(header.getByText("Stale", { exact: true })).toHaveCount(0);
+
+  await page.route("**/api/spot/candles?**", async (route) => {
+    const answer = await (await route.fetch()).json();
+    await route.fulfill({ json: { ...answer, staleAfterSeconds: 1 } });
+  });
+  await page.getByRole("button", { name: "1m", exact: true }).click();
+  await expect(header.getByText("Stale", { exact: true })).toBeVisible();
+  await expect(header.getByText(/min before the read/)).toBeVisible();
+  await savePageScreenshot(page, "spot-stale-candle");
+});

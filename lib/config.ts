@@ -10,6 +10,7 @@ import { booleanFromEnv, nonNegativeInt, optionalText, positiveInt, positiveIntM
 import { reportEnvShape, type ReportSettings, reportSettings } from "@/lib/report/env";
 import { type SolanaRpcSettings, solanaRpcEnvShape, solanaRpcSettings } from "@/lib/solana/env";
 import { type ScaledUiSettings, scaledUiEnvShape, scaledUiSettings } from "@/lib/solana/scaled-ui-env";
+import { type SpotSettings, spotEnvShape, spotSettings } from "@/lib/spot/env";
 import { type SwapSettings, swapEnvShape, swapSettings } from "@/lib/swap/env";
 import { priorityCap } from "@/lib/swap/limits";
 
@@ -45,6 +46,7 @@ export const envSchema = z
     ...headlineEnvShape,
     ...gaugeEnvShape,
     ...scaledUiEnvShape,
+    ...spotEnvShape,
     ...rateLimitEnvShape,
     ...solanaRpcEnvShape,
     ...swapEnvShape,
@@ -112,6 +114,7 @@ export type AppConfig = {
   headline: HeadlineSettings;
   gauge: GaugeSettings;
   scaledUi: ScaledUiSettings;
+  spot: SpotSettings;
   /** Per-IP limit on the /api routes that spend upstream calls. */
   rateLimit: RateLimitSettings;
 };
@@ -153,6 +156,7 @@ export function parseConfig(env: Record<string, string | undefined>): AppConfig 
     headline: headlineSettings(e),
     gauge: gaugeSettings(e),
     scaledUi: scaledUiSettings(e),
+    spot: spotSettings(e),
     rateLimit: rateLimitSettings(e),
   };
 }
