@@ -4,22 +4,22 @@ import { openSourceChip } from "./support/source-chip";
 import { savePageScreenshot } from "./support/screenshot";
 
 const COST_BPS = 10;
-/** 5% of price impact: 500 bps against the rule's limit of 50. */
+/** 5% of price impact: 500 bps against the rule's limit of 100. */
 const LARGE_IMPACT = "0.05";
 
 const replays = [
   {
     name: "a quote with a small price impact is allowed, and demo mode asks no wallet",
     impact: SMALL_IMPACT,
-    verdict: /^✓ Allowed: estimated cost [\d.]+% \([\d.]+ bps\) is under your 0\.50% \(50 bps\) limit\.$/,
+    verdict: /^✓ Allowed: estimated cost [\d.]+% \([\d.]+ bps\) is under your 1\.00% \(100 bps\) limit\.$/,
     note: "Demo mode: the wallet is not asked and nothing is signed.",
   },
   {
     name: "a quote with a large price impact is blocked, with the two numbers compared",
     impact: LARGE_IMPACT,
-    verdict: /^Blocked: the quote's price impact of 5\.00% \(500 bps\) is above your 0\.50% \(50 bps\) limit\./,
+    verdict: /^Blocked: the quote's price impact of 5\.00% \(500 bps\) is above your 1\.00% \(100 bps\) limit\./,
     note: "Nothing is signed.",
-    reason: /The quote's own price impact for the entry is 5\.00% \(500 bps\), above the limit of 0\.50% \(50 bps\)\./,
+    reason: /The quote's own price impact for the entry is 5\.00% \(500 bps\), above the limit of 1\.00% \(100 bps\)\./,
   },
 ] as const;
 

@@ -91,7 +91,7 @@ To pin a release, use `sha-<short commit>` instead of `main`.
 | `HEADLINE_DEFAULT_MIN_IMPORTANCE`    | no                        | yes      | `20` (0 to 100)                                                                           |
 | `HEADLINE_DEFAULT_SIZE_USD`          | no                        | yes      | `1000`                                                                                    |
 | `HEADLINE_DEFAULT_HOLDING_MINUTES`   | no                        | yes      | `60`                                                                                      |
-| `HEADLINE_DEFAULT_MAX_COST_BPS`      | no                        | yes      | `50`                                                                                      |
+| `HEADLINE_DEFAULT_MAX_COST_BPS`      | no                        | yes      | `100`                                                                                     |
 | `HEADLINE_POLL_SECONDS`              | no                        | yes      | `30` (10 to 3600)                                                                         |
 | `HEADLINE_POLL_LOOKBACK_MINUTES`     | no                        | yes      | `30` (at most 1440)                                                                       |
 | `HEADLINE_CACHE_MAX_TOKENS`          | no                        | yes      | `200` (at most 2000)                                                                      |

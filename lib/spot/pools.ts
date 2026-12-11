@@ -31,12 +31,36 @@ const NO_LISTED_COUNTERPART =
  * notice says so.
  */
 export function defaultPool<P extends ListedSides>(pools: readonly P[], mint: string): DefaultPool<P> {
-  const listed = pools.find((pool) => {
+  const [listed] = listedPools(pools, mint);
+  if (listed !== undefined) return { pool: listed, notice: undefined };
+  return { pool: pools[0], notice: pools.length > 0 ? NO_LISTED_COUNTERPART : undefined };
+}
+
+function listedPools<P extends ListedSides>(pools: readonly P[], mint: string): P[] {
+  return pools.filter((pool) => {
     const other = pool.baseToken.address === mint ? pool.quoteToken : pool.baseToken;
     return other.coingeckoCoinId !== undefined;
   });
-  if (listed !== undefined) return { pool: listed, notice: undefined };
-  return { pool: pools[0], notice: pools.length > 0 ? NO_LISTED_COUNTERPART : undefined };
+}
+
+/**
+ * The pool a backtest runs on: among the pools whose other token is a listed coin, the one with the most trades in the
+ * last 24 hours, not the deepest. A deep pool that trades once in two minutes leaves most headlines with no price near
+ * them; a pool that trades every few seconds prices them all. The first of equal ones wins (Coingecko's order, by
+ * liquidity). With no trade count, or no listed pool, it is `defaultPool`.
+ */
+export function mostActivePool<P extends ListedSides & { transactionsH24: number | null }>(
+  pools: readonly P[],
+  mint: string,
+): DefaultPool<P> {
+  const listed = listedPools(pools, mint);
+  const busiest = listed.reduce<P | undefined>(
+    (best, pool) => ((pool.transactionsH24 ?? -1) > (best?.transactionsH24 ?? -1) ? pool : best),
+    undefined,
+  );
+  return busiest === undefined || busiest.transactionsH24 === null
+    ? defaultPool(pools, mint)
+    : { pool: busiest, notice: undefined };
 }
 
 export type PoolSelection = DefaultPool<PoolView>;

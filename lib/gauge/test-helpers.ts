@@ -73,6 +73,7 @@ export function pool(base: PoolToken, reserveInUsd: string | null, address = `po
     quoteTokenPriceUsd: null,
     reserveInUsd,
     volumeH24Usd: null,
+    transactionsH24: null,
     createdAt: null,
   };
 }

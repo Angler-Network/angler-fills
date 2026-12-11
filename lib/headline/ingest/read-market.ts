@@ -9,7 +9,7 @@ import type { AppConfig } from "@/lib/config";
 import { getOrNull } from "@/lib/coingecko/get-or-null";
 import { rankSolFeePools } from "@/lib/report/ingest/sol-fee-pool";
 import { parseDecimal } from "@/lib/money";
-import { defaultPool, tokenSide } from "@/lib/spot/pools";
+import { mostActivePool, tokenSide } from "@/lib/spot/pools";
 import { candlePageRequest } from "./requests";
 
 /** One Coingecko read. The route passes the client, the recorder a function that also writes the fixture. */
@@ -67,7 +67,7 @@ export type TokenRead = {
  */
 export async function readTokenCoin(tokenAddress: string, config: AppConfig, get: Get): Promise<TokenRead | null> {
   const pools = await getOrNull(get(tokenPoolsRequest(config.coingecko.network, { tokenAddress }), tokenPoolsSchema));
-  const { pool, notice: poolNotice } = defaultPool(pools ?? [], tokenAddress);
+  const { pool, notice: poolNotice } = mostActivePool(pools ?? [], tokenAddress);
   if (pool === undefined) return null;
   const token = tokenSide(pool, tokenAddress) === "quote" ? pool.quoteToken : pool.baseToken;
   const coinId = token.coingeckoCoinId;

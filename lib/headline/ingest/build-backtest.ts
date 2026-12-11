@@ -157,6 +157,7 @@ export async function buildBacktest(
       name: pool.name,
       dex: pool.dex?.name ?? null,
       notice: poolNotice ?? null,
+      transactionsH24: pool.transactionsH24,
       ...(scaled.scaledUi && { scaledUi: scaled.scaledUi }),
     },
     news: {
