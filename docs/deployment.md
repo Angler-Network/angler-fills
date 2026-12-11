@@ -18,7 +18,7 @@ To pin a release, use `sha-<short commit>` instead of `main`.
 - The health check calls `GET /api/health`. It calls no upstream service. It returns 200 when the environment is valid and 500 when it is not. Its body is `{ "status": "ok", "commit": "<sha>" }`: the commit tells which build is running. Compare it with the newest commit on `main` to see whether a redeploy is due.
 - The image holds `.env.example` and starts Node with `--env-file=.env.example`. Every key has its default. A variable that you set on the container replaces the default.
 - The image holds `fixtures/` as it was at build time. The `.dockerignore` file keeps `.env` files, key files, `fixtures.recording/` and `node_modules` out of the build, in every directory. It keeps `.env.example`.
-- The server writes to one directory: `/app/.next/cache`. In live mode, the Coingecko client caches each response there for `COINGECKO_CACHE_SECONDS` (`next.revalidate` in `lib/coingecko/client.ts`). Demo mode did not create it in the test. The directory belongs to `app` (uid 1001).
+- The server writes to one directory: `/app/.next/cache`. The Coingecko client no longer caches there: it keeps each answer in memory for `COINGECKO_CACHE_SECONDS` and never serves an expired one (`lib/coingecko/client.ts`; the Next data cache served the expired answer once and refreshed after it). Demo mode did not create the directory in the test. The directory belongs to `app` (uid 1001).
 - With a read-only root filesystem, mount a writable directory on `/app/.next/cache`. For example: `docker run --read-only --tmpfs /app/.next/cache:uid=1001,gid=1001 ...`. The tmpfs must be owned by uid 1001. The image started, passed its health check and served `/` read-only with and without that tmpfs in demo mode. Live mode was not tested, because it needs a key.
 - Set `COINGECKO_API_KEY` when you run the container, never at build time. A build argument stays in the image history.
 
@@ -69,6 +69,7 @@ To pin a release, use `sha-<short commit>` instead of `main`.
 | `THIN_LIQUIDITY_TRADE_SHARE`         | no                        | yes      | `0.01`                                                                                    |
 | `MARKET_PRICE_MAX_GAP_MINUTES`       | no                        | yes      | `15` (at most 499)                                                                        |
 | `COINGECKO_CACHE_SECONDS`            | no                        | yes      | `60`                                                                                      |
+| `COINGECKO_CACHE_MAX_ENTRIES`        | no                        | yes      | `500` (optional: answers kept in memory, the oldest goes first)                           |
 | `COINGECKO_TIMEOUT_MS`               | no                        | yes      | `10000`                                                                                   |
 | `QUOTE_ASSET_ADDRESSES`              | no                        | yes      | USDC, USDT and wrapped SOL addresses, comma separated                                     |
 | `REPORT_MAX_TRADES`                  | no                        | yes      | `200` (at most 2000)                                                                      |
