@@ -189,7 +189,7 @@ describe("GET /api/headline/backtest", () => {
         if (!("entry" in trade) || trade.entry === null) continue;
         const first = candles.find((candle) => candle.time >= trade.ingestedAt);
         expect(trade.entry.candleTime).toBe(first?.time);
-        expect(new Decimal(trade.entry.price).eq(first?.open ?? "NaN")).toBe(true);
+        expect(new Decimal(trade.entry.price).eq(first?.close ?? "NaN")).toBe(true);
       }
     });
 
@@ -247,11 +247,11 @@ describe("GET /api/headline/backtest", () => {
       expect(response.result.trades).toHaveLength(1);
       expect(trade).toMatchObject({ newsId: "4242", ingestedAt: times.ingestedAt });
       expect(trade.entry.candleTime).toBe(times.entry.time);
-      expect(new Decimal(trade.entry.price).eq(times.entry.open)).toBe(true);
+      expect(new Decimal(trade.entry.price).eq(times.entry.close)).toBe(true);
       expect(trade.exit.candleTime).toBe(times.exit.time);
-      expect(new Decimal(trade.exit.price).eq(times.exit.open)).toBe(true);
+      expect(new Decimal(trade.exit.price).eq(times.exit.close)).toBe(true);
 
-      const gross = new Decimal(times.exit.open).div(times.entry.open).minus(1);
+      const gross = new Decimal(times.exit.close).div(times.entry.close).minus(1);
       expect(closeTo(trade.grossReturn, gross)).toBe(true);
       expect(closeTo(trade.netUsd, new Decimal(trade.grossUsd).minus(trade.realisedCost.totalUsd))).toBe(true);
       expect(response.result.totals).toMatchObject({ taken: 1, blockedByCost: 0, netPnlUsd: trade.netUsd });

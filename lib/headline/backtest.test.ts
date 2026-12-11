@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { Money } from "@/lib/money";
+import { candle } from "@/lib/report/test-helpers";
 import { runBacktest } from "./backtest";
 import {
   at,
@@ -44,6 +45,32 @@ describe("runBacktest entry and exit", () => {
     expect(closeTo(trade.realisedCost.totalUsd, realisedUsd("1010"))).toBe(true);
     expect(closeTo(trade.netUsd, new Money(10).minus(realisedUsd("1010")).toFixed())).toBe(true);
     expect(closeTo(trade.netReturn, new Money(trade.netUsd).div(1000).toFixed())).toBe(true);
+  });
+});
+
+describe("runBacktest prices a trade at a price that traded after the news", () => {
+  // A sparse pool: Coingecko opens the candle of minute 7 at the close of minute 0, a price from before the news at minute 3.
+  const sparse = [
+    candle(at(0), "1", "1"),
+    candle(at(7), "1", "3"),
+    candle(at(20), "3", "4"),
+    candle(at(21), "4", "6"),
+    candle(at(31), "6", "8"),
+  ];
+
+  it("enters at the close of the first candle after the news and exits at the close of the first candle after the hold", () => {
+    const trade = only(
+      runBacktest(input({ candles: sparse, news: [news("a", at(3))], maxGapMinutes: 15 })).trades,
+      "taken",
+    );
+    expect(trade.entry).toEqual({ candleTime: at(7), price: "3" });
+    expect(trade.exit).toEqual({ candleTime: at(20), price: "4" });
+    expect(trade.grossReturn).toBe(new Money(4).div(3).minus(1).toFixed());
+  });
+
+  it("does not take the close of a candle that opened before the news, even when it closes after it", () => {
+    const result = runBacktest(input({ candles: sparse, news: [news("a", at(7, 1))], maxGapMinutes: 15 }));
+    expect(only(result.trades, "taken").entry).toEqual({ candleTime: at(20), price: "4" });
   });
 });
 

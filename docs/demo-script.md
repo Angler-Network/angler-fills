@@ -79,7 +79,7 @@ Measured on live, from the click to the figure on screen: search results 0.8 s, 
 **7. One trade (1:15 - 1:30).**
 
 - Do: scroll to **Trades, by ingest time**. Point at the **News** cell of the taken row, then at **Entry candle** and **Exit candle**, then click **Exact values** in the last column.
-- Say: "One trade. Here is the article. The app enters at the first candle after Angler read the news, not after it was published. Entry, exit and the cost inputs are all on the row."
+- Say: "One trade. Here is the article. The app enters at the price that traded in the first minute after Angler read the news, not after it was published. Entry, exit and the cost inputs are all on the row."
 - On screen: the article title with "Ingested … UTC" and "Published … UTC, importance N"; the entry candle open price, its time and "N min N s after the ingest"; the exit candle; **Entry cost** with the limit and the pool liquidity "today (read hh:mm:ss UTC)"; **Round-trip cost** with the SOL price for the fee. In the walk: the DeFi story ingested 2026-12-06 12:44:41 UTC, entry $0.210165 at 12:48:00 UTC, exit $0.208171 at 13:57:00 UTC.
 
 **8. Arm the rule (1:30 - 1:40).**

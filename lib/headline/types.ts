@@ -103,7 +103,7 @@ export type RealisedCost = {
 export type PricePoint = {
   /** Unix seconds of the candle start. */
   candleTime: number;
-  /** Open of that candle. */
+  /** Close of that candle: the last price traded in its minute. */
   price: string;
 };
 

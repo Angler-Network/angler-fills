@@ -87,8 +87,8 @@ test("a trade row links its article and shows the ingest time, an entry candle a
   await expect(link).not.toBeEmpty();
 
   const ingested = unixSeconds(await row.getByText(/^Ingested .* \(rounded up to the second\)$/).textContent());
-  const entry = unixSeconds(await row.locator('td[data-label="Entry candle (open, USD)"]').textContent());
-  const exit = unixSeconds(await row.locator('td[data-label="Exit candle (open, USD)"]').textContent());
+  const entry = unixSeconds(await row.locator('td[data-label="Entry candle (close, USD)"]').textContent());
+  const exit = unixSeconds(await row.locator('td[data-label="Exit candle (close, USD)"]').textContent());
   // Each candle is the first to open at or after its time, within the gap the env allows (MARKET_PRICE_MAX_GAP_MINUTES).
   expect(entry).toBeGreaterThanOrEqual(ingested);
   expect(entry - ingested).toBeLessThanOrEqual(MAX_GAP_SECONDS);
@@ -178,7 +178,12 @@ test("on a phone every number of a trade is on screen: the trade is a card, not 
     return box === null ? 0 : box.scrollWidth - box.clientWidth;
   });
   expect(overflow).toBe(0);
-  for (const title of ["Entry candle (open, USD)", "Exit candle (open, USD)", "Gross (USD, % of size)", "Net (USD)"]) {
+  for (const title of [
+    "Entry candle (close, USD)",
+    "Exit candle (close, USD)",
+    "Gross (USD, % of size)",
+    "Net (USD)",
+  ]) {
     await expect(row.locator(`td[data-label="${title}"]`)).toBeVisible();
   }
 });

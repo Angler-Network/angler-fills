@@ -1,6 +1,6 @@
 import { parseDecimal, parsePositiveDecimal, toDecimalString } from "@/lib/money";
 import { estimateTradeCost, isAboveLimit, realisedCost } from "./cost";
-import { firstCandleOpeningAtOrAfter, usableCandles, type OpenCandle } from "./entry-exit";
+import { type CloseCandle, firstCloseOpeningAtOrAfter, usableCloses } from "./entry-exit";
 import { distinctNews } from "./news";
 import { summarize } from "./totals";
 import { validateInput } from "./validate";
@@ -9,11 +9,12 @@ import { SECONDS_PER_MINUTE } from "@/lib/time";
 
 type OpenTrade = { newsId: string; until: number };
 
-type Context = { rule: Rule; maxGapMinutes: number; candles: readonly OpenCandle[]; estimate: CostEstimate };
+type Context = { rule: Rule; maxGapMinutes: number; candles: readonly CloseCandle[]; estimate: CostEstimate };
 
 /**
- * Replays the rule over the news of one token. A news item enters at the first minute candle that opens at or after
- * its `ingestedAt` and leaves at the first candle that opens at or after entry + the holding time. Each matching item
+ * Replays the rule over the news of one token. A news item enters at the close of the first minute candle that opens at
+ * or after its `ingestedAt` and leaves at the close of the first candle that opens at or after the entry candle + the
+ * holding time. Both are prices that traded after the news was known. Each matching item
  * gets one entry in `trades`; items under the minimum importance and repeated ids are counted and not listed.
  *
  * An item decides in this order: late, overlap with a taken trade that is still open, no price at entry or exit,
@@ -26,7 +27,7 @@ export function runBacktest(input: BacktestInput): BacktestResult {
   const context: Context = {
     rule,
     maxGapMinutes,
-    candles: usableCandles(input.candles),
+    candles: usableCloses(input.candles),
     estimate: estimateTradeCost(rule, pool, input.cost),
   };
   const distinct = distinctNews(input.news);
@@ -56,10 +57,10 @@ export function runBacktest(input: BacktestInput): BacktestResult {
 
 function tradeFor(item: NewsInput, { rule, candles, maxGapMinutes, estimate }: Context): TradeResult {
   const base = { newsId: item.id, ingestedAt: item.ingestedAt, importanceScore: item.importanceScore };
-  const entry = firstCandleOpeningAtOrAfter(candles, item.ingestedAt, maxGapMinutes);
+  const entry = firstCloseOpeningAtOrAfter(candles, item.ingestedAt, maxGapMinutes);
   if (entry === null) return { status: "no_price", ...base, missing: "entry", entry: null };
   const exitTime = entry.candleTime + rule.holdingMinutes * SECONDS_PER_MINUTE;
-  const exit = firstCandleOpeningAtOrAfter(candles, exitTime, maxGapMinutes);
+  const exit = firstCloseOpeningAtOrAfter(candles, exitTime, maxGapMinutes);
   if (exit === null) return { status: "no_price", ...base, missing: "exit", entry };
 
   const size = parsePositiveDecimal(rule.sizeUsd);
