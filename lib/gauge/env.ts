@@ -52,7 +52,7 @@ export type GaugeSettings = {
   maxItemsPerToken: number;
   /** Days of news one sample reads. */
   lookbackDays: number;
-  /** How far back Coingecko's minute candles reach. Live check, 8 December 2026: 3 candles at 60 days, none at 75. */
+  /** How far back the gauge reads minute candles. The app's limit, not Coingecko's. */
   candleReachDays: number;
   /** The recorder sets the demo's gauge time this many minutes after the ingest of the newest news of a demo token. */
   demoAgeMinutes: number;

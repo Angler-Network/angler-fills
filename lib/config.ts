@@ -65,7 +65,7 @@ export const envSchema = z
   )
   .refine((e) => e.GAUGE_LOOKBACK_DAYS <= e.GAUGE_CANDLE_REACH_DAYS, {
     path: ["GAUGE_LOOKBACK_DAYS"],
-    message: "news older than the minute candles reach has no price",
+    message: "news older than the days the gauge reads candles for has no price",
   });
 
 export type AppConfig = {

@@ -11,12 +11,12 @@ export function newsSpanText(news: BacktestResponse["news"]): string {
     : `News from ${from} to ${to}, the whole window.`;
 }
 
-/** What the minute candles cover, and whether the history is shorter than the news window. */
+/** What the minute candles of this run cover. A limit named here is the app's, never Coingecko's. */
 export function candleSpanText(candles: BacktestResponse["candles"], windowFrom: string): string {
-  if (candles.coveredFrom === null) return "Coingecko has no minute candles for this pool.";
+  if (candles.coveredFrom === null) return "This run read no minute candles: Coingecko returned none for this pool.";
   const newest = candles.coveredTo === null ? "" : ` to ${formatUtcSecond(candles.coveredTo)}`;
-  const span = `Minute candles from ${formatUtcSecond(candles.coveredFrom)}${newest} (${candles.count} candles).`;
+  const span = `This run read ${candles.count} minute candles, from ${formatUtcSecond(candles.coveredFrom)}${newest}.`;
   return candles.cut
-    ? `${span} Cut: the news window starts at ${formatUtcIso(windowFrom)}, but the candles do not reach back that far. News before the first candle is not run.`
+    ? `${span} It stopped at the app's limit of candle pages per run, so news from ${formatUtcIso(windowFrom)} until the first candle is not run.`
     : span;
 }
