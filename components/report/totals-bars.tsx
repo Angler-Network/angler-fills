@@ -1,4 +1,5 @@
-import { formatBps, formatUsd, parseDecimal, USD_PLACES } from "@/lib/money";
+import { formatRate, formatUsd } from "@/lib/format";
+import { parseDecimal } from "@/lib/money";
 import type { WalletReport } from "@/lib/report/ingest/report-schema";
 import { SourceLine } from "@/components/ui/source-line";
 import { PROVIDERS } from "@/lib/links";
@@ -28,9 +29,9 @@ function TotalsBar({ group, label, percent }: { group: TotalsGroup; label: strin
         {label}
       </span>
       <span className="flex flex-col items-end tabular-nums">
-        <span className={costTextClass(group.totalCost)}>{formatUsd(group.totalCost, USD_PLACES)}</span>
+        <span className={costTextClass(group.totalCost)}>{formatUsd(group.totalCost)}</span>
         <span className="whitespace-nowrap text-label text-app-faint">
-          {formatBps(group.costBps)} · {group.swaps} {group.swaps === 1 ? "swap" : "swaps"}
+          {formatRate(group.costBps)} · {group.swaps} {group.swaps === 1 ? "swap" : "swaps"}
         </span>
         {group.assumedUnitSwaps > 0 && (
           <span
@@ -38,7 +39,7 @@ function TotalsBar({ group, label, percent }: { group: TotalsGroup; label: strin
             title="The unit of a tokenized stock's amounts could not be read from the transaction, so the cost of these swaps is off by up to this much"
           >
             Unit assumed in {group.assumedUnitSwaps} {group.assumedUnitSwaps === 1 ? "swap" : "swaps"}: cost off by up
-            to {formatUsd(group.assumedUnitBound, USD_PLACES)}
+            to {formatUsd(group.assumedUnitBound)}
           </span>
         )}
       </span>

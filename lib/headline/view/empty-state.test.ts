@@ -73,7 +73,7 @@ describe("emptyNotices", () => {
       name: "says the cost and the limit when every item is blocked",
       given: response({ trades: [blocked, blocked], blockedByCost: 2 }),
       expected: [
-        "Every matching item is blocked by the cost limit: the estimated cost is 62.5 bps and the limit is 50.0 bps.",
+        "Every matching item is blocked by the cost limit: the estimated cost is 0.63% (62.5 bps) and the limit is 0.50% (50 bps).",
       ],
     },
   ];

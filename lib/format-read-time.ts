@@ -1,4 +1,4 @@
-import { formatAge } from "./format-age";
+import { formatRelativeTime } from "./format";
 import type { Provenance } from "./provenance";
 import { formatUtcClock, formatUtcSecond } from "./report/view/format-time";
 import { MS_PER_SECOND } from "./time";
@@ -35,7 +35,7 @@ export function readTimeText(read: ReadTime, nowMs: number): string {
   const ageSeconds = nowMs / MS_PER_SECOND - Date.parse(read.readAt) / MS_PER_SECOND;
   if (ageSeconds < 0) return stamp;
   const oldest = newestReadSeconds(read) === null ? "" : "oldest ";
-  return `${stamp} (${oldest}${formatAge(ageSeconds)})`;
+  return `${stamp} (${oldest}${formatRelativeTime(ageSeconds)})`;
 }
 
 /** How much older than its read time a figure can be, or null when nothing is cached. */

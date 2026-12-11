@@ -1,5 +1,5 @@
+import { formatUsdWhole } from "@/lib/format";
 import { fractionToPercent } from "@/lib/base-units";
-import { formatUsd, LIQUIDITY_USD_PLACES } from "@/lib/money";
 import type { PreTrade } from "@/hooks/use-pre-trade";
 import { shortAddress, type SwapToken } from "@/lib/solana/tokens";
 import { Row } from "./row";
@@ -42,7 +42,7 @@ export function LiquiditySection({ pool, liquidity, buyToken }: LiquiditySection
   return (
     <Section title="Trade size against pool liquidity">
       <Row label={`Main pool on Coingecko: ${poolName}`}>
-        {main.reserveInUsd === null ? "liquidity unknown" : formatUsd(main.reserveInUsd, LIQUIDITY_USD_PLACES)}
+        {main.reserveInUsd === null ? "liquidity unknown" : formatUsdWhole(main.reserveInUsd)}
       </Row>
       {liquidity?.tradeShare != null && (
         <Row label="This trade, as a share of the pool">{`${fractionToPercent(liquidity.tradeShare, SHARE_PLACES)}%`}</Row>

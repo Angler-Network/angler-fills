@@ -1,5 +1,5 @@
+import { formatRate } from "@/lib/format";
 import type { BacktestResponse } from "@/lib/headline/api";
-import { formatBps } from "@/lib/money";
 
 /**
  * Why a backtest has little or nothing to show, one sentence each. Empty means the table and the totals speak for
@@ -53,7 +53,7 @@ function noTradeTaken({ result }: BacktestResponse): string {
   const priced = trades.find((trade) => trade.status === "blocked_by_cost");
   if (priced !== undefined && "estimate" in priced && totals.blockedByCost === trades.length) {
     const { estimatedCostBps, limitBps } = priced.estimate;
-    return `Every matching item is blocked by the cost limit: the estimated cost is ${formatBps(estimatedCostBps)} and the limit is ${formatBps(limitBps)}.`;
+    return `Every matching item is blocked by the cost limit: the estimated cost is ${formatRate(estimatedCostBps)} and the limit is ${formatRate(limitBps)}.`;
   }
   return "No trade was taken: every matching item was skipped, had no price or was blocked by the cost limit.";
 }

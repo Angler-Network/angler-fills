@@ -12,7 +12,7 @@ import { formatUtcMinute } from "@/lib/report/view/format-time";
 import type { CandlesAnswer, PoolsAnswer, PoolView } from "@/lib/spot/api";
 import { type ChartCandle, toChartCandles } from "@/lib/spot/chart-data";
 import { candlesInWalletUnits } from "@/lib/spot/scaled-pools";
-import { formatTokenPrice } from "@/lib/spot/format";
+import { formatTokenPrice } from "@/lib/format";
 import { SPOT_INTERVALS } from "@/lib/spot/intervals";
 import { isThinPool, tokenPriceUsd } from "@/lib/spot/pools";
 import { staleCandleMinutes } from "@/lib/spot/stale-candle";

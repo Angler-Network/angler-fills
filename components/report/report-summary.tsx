@@ -1,4 +1,4 @@
-import { formatBps, formatUsd, USD_PLACES } from "@/lib/money";
+import { formatRate, formatUsd } from "@/lib/format";
 import type { WalletReport } from "@/lib/report/ingest/report-schema";
 import { CALL_BUDGET_REACHED } from "@/lib/coingecko/errors";
 import { SourceLine } from "@/components/ui/source-line";
@@ -37,7 +37,7 @@ export function ReportSummary({ totals, provenance }: ReportSummaryProps) {
           {overall.assumedUnitSwaps} {overall.assumedUnitSwaps === 1 ? "swap" : "swaps"} in the totals{" "}
           {overall.assumedUnitSwaps === 1 ? "has" : "have"} a tokenized stock whose unit the transaction could not
           settle (a route that returns to the same token nets to zero). The amounts are taken as raw. If they were the
-          wallet&apos;s units, the total cost would move by up to {formatUsd(overall.assumedUnitBound, USD_PLACES)}.
+          wallet&apos;s units, the total cost would move by up to {formatUsd(overall.assumedUnitBound)}.
         </p>
       )}
       {totals.swapsMultiplierNotRead > 0 && (
@@ -52,8 +52,8 @@ export function ReportSummary({ totals, provenance }: ReportSummaryProps) {
       {totals.swapsWithUnreliableMarketPrice > 0 && (
         <p role="status" className="mb-3 rounded-card bg-app-field p-3 text-label text-app-muted">
           {totals.swapsWithUnreliableMarketPrice} {totals.swapsWithUnreliableMarketPrice === 1 ? "swap" : "swaps"} with
-          an unreliable market price, {formatUsd(totals.unreliableTotalCost, USD_PLACES)}, not in the total. Each is
-          listed below with its inputs and the reason.
+          an unreliable market price, {formatUsd(totals.unreliableTotalCost)}, not in the total. Each is listed below
+          with its inputs and the reason.
         </p>
       )}
       {totals.swapsBudgetExhausted > 0 && (
@@ -66,14 +66,14 @@ export function ReportSummary({ totals, provenance }: ReportSummaryProps) {
       <dl className="grid grid-cols-2 gap-3 md:grid-cols-[repeat(auto-fit,minmax(13rem,1fr))]">
         <StatTile
           label="Total cost"
-          value={formatUsd(overall.totalCost, USD_PLACES)}
-          hint={`Price cost ${formatUsd(overall.priceCost, USD_PLACES)} plus network fee ${formatUsd(overall.networkFee, USD_PLACES)}`}
+          value={formatUsd(overall.totalCost)}
+          hint={`Price cost ${formatUsd(overall.priceCost)} plus network fee ${formatUsd(overall.networkFee)}`}
           valueClassName={tone}
         />
         <StatTile
           label="Cost"
-          value={formatBps(overall.costBps)}
-          hint={`Of ${formatUsd(overall.valueIn, USD_PLACES)} sold at the market price`}
+          value={formatRate(overall.costBps)}
+          hint={`Of ${formatUsd(overall.valueIn)} sold at the market price`}
           valueClassName={tone}
         />
         <StatTile label="Swaps priced" value={String(overall.swaps)} hint="In the totals below" />

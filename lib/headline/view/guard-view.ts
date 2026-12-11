@@ -1,13 +1,6 @@
+import { formatRate, formatUsd, formatUsdWhole } from "@/lib/format";
 import type { GuardReason, GuardResult } from "@/lib/headline/arm/guard";
-import {
-  BPS_DISPLAY_PLACES,
-  formatBps,
-  formatUsd,
-  LIQUIDITY_USD_PLACES,
-  parseDecimal,
-  toDecimalString,
-  USD_PLACES,
-} from "@/lib/money";
+import { parseDecimal } from "@/lib/money";
 
 const PERCENT = 100;
 const SHARE_PLACES = 3;
@@ -20,11 +13,11 @@ function percent(fraction: string): string {
 export function reasonText(reason: GuardReason): string {
   switch (reason.kind) {
     case "cost_above_limit":
-      return `The estimated cost of the round trip is ${formatBps(reason.estimatedCostBps)}, above the limit of ${formatBps(reason.limitBps)}.`;
+      return `The estimated cost of the round trip is ${formatRate(reason.estimatedCostBps)}, above the limit of ${formatRate(reason.limitBps)}.`;
     case "thin_liquidity":
       return `The trade is ${percent(reason.tradeShare)} of the pool's liquidity, at or above the thin-liquidity share of ${percent(reason.threshold)}.`;
     case "quote_impact_above_limit":
-      return `The quote's own price impact for the entry is ${formatBps(reason.impactBps)}, above the limit of ${formatBps(reason.limitBps)}.`;
+      return `The quote's own price impact for the entry is ${formatRate(reason.impactBps)}, above the limit of ${formatRate(reason.limitBps)}.`;
     case "price_unavailable":
       return `Coingecko gives no USD price for ${reason.missing.join(" and ")}, so the size and the network fee cannot be counted and the guard does not guess.`;
     case "liquidity_unknown":
@@ -43,22 +36,19 @@ export function guardRows(guard: GuardResult): GuardRow[] {
     rows.push(
       {
         label: "Pool liquidity (CG token pools, today's value)",
-        value: formatUsd(estimate.poolLiquidityUsd, LIQUIDITY_USD_PLACES),
+        value: formatUsdWhole(estimate.poolLiquidityUsd),
       },
-      { label: "Entry impact (estimate, constant product)", value: formatUsd(estimate.entry.impactUsd, USD_PLACES) },
-      { label: "Exit impact (estimate, constant product)", value: formatUsd(estimate.exit.impactUsd, USD_PLACES) },
+      { label: "Entry impact (estimate, constant product)", value: formatUsd(estimate.entry.impactUsd) },
+      { label: "Exit impact (estimate, constant product)", value: formatUsd(estimate.exit.impactUsd) },
       {
         label:
           fee.usdPerLeg === null ? "Network fee, two swaps" : "Network fee, two swaps (SOL price: CG token prices)",
-        value:
-          fee.usdPerLeg === null
-            ? "not counted: no SOL price"
-            : formatUsd(toDecimalString(parseDecimal(fee.usdPerLeg).times(2)), USD_PLACES),
+        value: fee.usdPerLeg === null ? "not counted: no SOL price" : formatUsd(parseDecimal(fee.usdPerLeg).times(2)),
       },
-      { label: "Estimated cost of the round trip", value: formatUsd(estimate.totalUsd, USD_PLACES) },
+      { label: "Estimated cost of the round trip", value: formatUsd(estimate.totalUsd) },
       {
         label: "Estimated cost against the limit",
-        value: `${formatBps(estimate.estimatedCostBps)} / ${formatBps(estimate.limitBps)}`,
+        value: `${formatRate(estimate.estimatedCostBps)} / ${formatRate(estimate.limitBps)}`,
       },
     );
   }
@@ -71,7 +61,7 @@ export function guardRows(guard: GuardResult): GuardRow[] {
   if (guard.quoteImpactBps !== null) {
     rows.push({
       label: "Quote's price impact (Jupiter quote, entry)",
-      value: formatBps(guard.quoteImpactBps, BPS_DISPLAY_PLACES),
+      value: formatRate(guard.quoteImpactBps),
     });
   }
   return rows;

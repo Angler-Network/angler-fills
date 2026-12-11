@@ -9,7 +9,7 @@ import { PROVIDERS } from "@/lib/links";
 import { useTokenSearch } from "@/hooks/use-token-search";
 import { shortAddress } from "@/lib/solana/tokens";
 import { SEARCH_MIN_LENGTH } from "@/lib/spot/api";
-import { formatTokenPrice, formatUsdCompact } from "@/lib/spot/format";
+import { formatTokenPrice, formatUsdCompact } from "@/lib/format";
 import { searchTokens } from "@/lib/spot/search-tokens";
 
 type TokenPickerProps = {

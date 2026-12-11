@@ -1,10 +1,11 @@
+import { formatExact } from "@/lib/format";
 import type { ExactValue } from "@/lib/report/view/exact-values";
 
 type ExactValuesProps = {
   entries: readonly ExactValue[];
 };
 
-/** The unrounded figures behind a cell, for a reader who redoes the sum. */
+/** The figures behind a cell, for a reader who redoes the sum: a decimal shows 12 significant digits, the API keeps the rest. */
 export function ExactValues({ entries }: ExactValuesProps) {
   return (
     <details className="mt-1 text-label">
@@ -13,7 +14,7 @@ export function ExactValues({ entries }: ExactValuesProps) {
         {entries.map(({ label, value }) => (
           <div key={label}>
             <dt className="text-app-muted">{label}</dt>
-            <dd className="break-all font-mono text-app-faint">{value}</dd>
+            <dd className="break-all font-mono text-app-faint">{formatExact(value)}</dd>
           </div>
         ))}
       </dl>

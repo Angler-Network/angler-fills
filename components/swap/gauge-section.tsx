@@ -1,4 +1,4 @@
-import { formatBps, formatPercent } from "@/lib/money";
+import { formatPercent, formatRate } from "@/lib/format";
 import type { PreTrade } from "@/hooks/use-pre-trade";
 import type { GaugeReady } from "@/lib/gauge/api";
 import { formatAge } from "@/lib/gauge/format";
@@ -57,8 +57,8 @@ function ReadyGauge({ data }: { data: GaugeReady }) {
         {formatUtcIso(newest.publishedAt)}. Past items: importance within {settings.importanceBand} points, on tokens
         whose pool liquidity is within {settings.liquidityBand}x of this one&apos;s
         {sample.tokens.length === 0 ? "" : ` (${sample.tokens.map((entry) => entry.symbol).join(", ")})`}, that moved at
-        least {formatBps(settings.minMoveBps, 0)} in the {settings.horizonMinutes} minutes after publication. The share
-        is the price at this age after the ingest, over the whole move of those {settings.horizonMinutes} minutes.
+        least {formatRate(settings.minMoveBps)} in the {settings.horizonMinutes} minutes after publication. The share is
+        the price at this age after the ingest, over the whole move of those {settings.horizonMinutes} minutes.
         {data.recorded
           ? " The other tokens come from the trending and top pools at the time of the recording, not of the news."
           : ""}

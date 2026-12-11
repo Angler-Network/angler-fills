@@ -1,4 +1,4 @@
-import { formatUsd, USD_PLACES } from "@/lib/money";
+import { formatUsd } from "@/lib/format";
 import type { LatencyTotals } from "@/lib/report/ingest/latency-schema";
 import { formatDelay } from "@/lib/report/view/latency-view";
 import { costTextClass } from "./cost-tone";
@@ -24,7 +24,7 @@ export function LatencySummary({ totals, maxNewsAgeMinutes }: LatencySummaryProp
       />
       <StatTile
         label="Delay cost"
-        value={formatUsd(totals.totalDelayCostUsd, USD_PLACES)}
+        value={formatUsd(totals.totalDelayCostUsd)}
         hint={`Sum over ${totals.swapsWithDelayCost} swaps; a gain counts against it`}
         valueClassName={costTextClass(totals.totalDelayCostUsd)}
       />

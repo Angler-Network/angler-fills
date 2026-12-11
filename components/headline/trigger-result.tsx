@@ -1,3 +1,4 @@
+import { formatUsd, formatUsdWhole } from "@/lib/format";
 import { useEffect, useRef } from "react";
 import { SwapResult } from "@/components/swap/swap-result";
 import { Badge } from "@/components/ui/badge";
@@ -10,7 +11,6 @@ import type { SubmitState } from "@/hooks/use-swap-submit";
 import type { ArmNews } from "@/lib/headline/arm/api";
 import { guardRows, reasonText } from "@/lib/headline/view/guard-view";
 import { fromBaseUnits } from "@/lib/base-units";
-import { formatUsd, USD_PLACES } from "@/lib/money";
 import { routeLabels } from "@/lib/jupiter/schema";
 import { formatUtcIso } from "@/lib/report/view/format-time";
 import { USDC } from "@/lib/solana/tokens";
@@ -87,7 +87,7 @@ function Decision({ evaluation, demoMode, sign, unsent }: DecisionProps) {
               {fromBaseUnits(quote.inAmount, USDC.decimals)} {USDC.symbol}{" "}
               {evaluation.payPriceUsd === null
                 ? "(Coingecko gives no USDC price: counted at $1)"
-                : `at ${formatUsd(evaluation.payPriceUsd, USD_PLACES)}`}
+                : `at ${formatUsd(evaluation.payPriceUsd)}`}
             </dd>
             <dt className="text-app-muted">Quote route</dt>
             <dd className="text-right text-app-ink">{routeLabels(quote).join(", ") || "not named"}</dd>
@@ -129,7 +129,7 @@ export function TriggerResult({ trigger, sign, demoMode, sizeUsd, canRetry, onRe
   if (!shown) return null;
   return (
     <div ref={box} className="scroll-mt-4">
-      <Card titleId="trigger-title" title={`Trigger: ${formatUsd(sizeUsd, 0)} entry`}>
+      <Card titleId="trigger-title" title={`Trigger: ${formatUsdWhole(sizeUsd)} entry`}>
         {trigger.item !== null && <Article item={trigger.item} />}
         {trigger.status === "checking" && <Notice>Getting a quote and running the guard…</Notice>}
         {trigger.status === "error" && <Notice tone="error">{trigger.message} Nothing was signed.</Notice>}

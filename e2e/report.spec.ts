@@ -3,7 +3,8 @@ import { BPS, Dec } from "./support/decimal";
 import { recordedAtText, recordedWallet } from "./support/recorded";
 import { savePageScreenshot } from "./support/screenshot";
 
-const TOLERANCE = new Dec("1e-12");
+// Exact values show 12 significant digits, so the sums hold to the rounding of the last digit shown.
+const TOLERANCE = new Dec("1e-6");
 const UNREAD_REASON = "rate_limited";
 
 test("the report opens the demo wallet with its swaps, its totals and its latency tax", async ({ page }) => {
@@ -35,8 +36,8 @@ test("the report opens the demo wallet with its swaps, its totals and its latenc
     ),
   );
   expect(counted.reduce((sum, count) => sum + count, 0)).toBe(wallet.swaps);
-  await expect(tile("Total cost")).toHaveText(/^\$[\d,]+\.\d+$/);
-  await expect(tile("Cost")).toHaveText(/^-?[\d.]+ bps$/);
+  await expect(tile("Total cost")).toHaveText(/^\$[\d,]+\.\d{2}$/);
+  await expect(tile("Cost")).toHaveText(/^-?[\d.]+% \(-?[\d.]+ bps\)$/);
 
   // The swap table names each token by the symbol Coingecko gives it, not only by a shortened mint.
   const { tokenSymbols, latency } = (await (await page.request.get(`/api/report/${wallet.address}`)).json()) as {

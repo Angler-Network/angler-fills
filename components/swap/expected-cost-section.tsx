@@ -1,5 +1,5 @@
+import { formatRate, formatUsd } from "@/lib/format";
 import { fractionToPercent } from "@/lib/base-units";
-import { formatBps, formatUsd, USD_PLACES } from "@/lib/money";
 import type { PreTrade } from "@/hooks/use-pre-trade";
 import type { PricePool, TradePrices } from "@/lib/pretrade/api";
 import { poolPriceAgeText } from "@/lib/pretrade/pool-price-age";
@@ -47,7 +47,7 @@ function priceAgeSentence(pool: PricePool | null, provenance: TradePrices["prove
 }
 
 /** Costs are cents or less on small trades, so they show four places. */
-const usd = (value: string) => formatUsd(value, USD_PLACES);
+const usd = formatUsd;
 
 export function ExpectedCostSection({ prices, cost, sellToken, buyToken, quoteAssets }: ExpectedCostSectionProps) {
   if (prices.status === "loading" || prices.status === "idle") {
@@ -100,16 +100,16 @@ export function ExpectedCostSection({ prices, cost, sellToken, buyToken, quoteAs
       <Row label="Network fee, estimate (base fee only)">
         {networkFee.usd === null ? "unavailable" : usd(networkFee.usd)}
       </Row>
-      <Row label="Total expected cost">{`${usd(expected.totalUsd)} (${formatBps(expected.totalBps)})`}</Row>
+      <Row label="Total expected cost">{`${usd(expected.totalUsd)} (${formatRate(expected.totalBps)})`}</Row>
       {gap !== null && (
         <Notice size="label" announce={false}>
           {gap.kind === "same"
             ? `The route fills at about the pool price of ${gapSymbol}.`
-            : `The route fills ${formatBps(gap.bps)} above the pool price of ${gapSymbol} used here: this is not a discount. The route trades in other pools at the price of now. ${priceAgeSentence(gapPool, prices.data.provenance)} The total counts the price cost as 0, and the worst case is the figure to plan with.`}
+            : `The route fills ${formatRate(gap.bps)} above the pool price of ${gapSymbol} used here: this is not a discount. The route trades in other pools at the price of now. ${priceAgeSentence(gapPool, prices.data.provenance)} The total counts the price cost as 0, and the worst case is the figure to plan with.`}
         </Notice>
       )}
       <Row label="Worst case, at the minimum received">
-        {`${usd(worstCase.totalUsd)} (${formatBps(worstCase.totalBps)})`}
+        {`${usd(worstCase.totalUsd)} (${formatRate(worstCase.totalBps)})`}
       </Row>
       <Row label={`Jupiter price impact ${fractionToPercent(jupiter.priceImpact.fraction)}% (information)`}>
         {usd(jupiter.priceImpact.usd)}

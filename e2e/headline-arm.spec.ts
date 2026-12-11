@@ -16,7 +16,7 @@ const replays = [
     name: "a quote with a large price impact is blocked, with the two numbers compared",
     impact: LARGE_IMPACT,
     verdict: "Blocked by the guard. Nothing is signed.",
-    reason: /The quote's own price impact for the entry is 500\.0 bps, above the limit of 50\.0 bps\./,
+    reason: /The quote's own price impact for the entry is 5\.00% \(500 bps\), above the limit of 0\.50% \(50 bps\)\./,
   },
 ] as const;
 

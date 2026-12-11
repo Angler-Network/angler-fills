@@ -1,4 +1,5 @@
-import { formatUsd, parseDecimal, USD_PLACES } from "@/lib/money";
+import { formatUsd } from "@/lib/format";
+import { parseDecimal } from "@/lib/money";
 import type { WalletReport } from "@/lib/report/ingest/report-schema";
 import { StatTile } from "./stat-tile";
 
@@ -10,7 +11,7 @@ function unreliableHint(totals: LeftOutTilesProps["totals"]): string {
   const base =
     "An old market price, or a fill far from the market price: listed with their cost and the reason, left out of the totals";
   const fee = totals.unreliableNetworkFee;
-  return parseDecimal(fee).gt(0) ? `${base}. Their network fee, ${formatUsd(fee, USD_PLACES)}, is left out too` : base;
+  return parseDecimal(fee).gt(0) ? `${base}. Their network fee, ${formatUsd(fee)}, is left out too` : base;
 }
 
 type Counter = ReturnType<typeof leftOutCounters>[number];

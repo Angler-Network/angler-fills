@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { BPS, Dec } from "./support/decimal";
+import { BPS, Dec, rateText, usdText } from "./support/decimal";
 import { fakeQuotes, quoteAtCost } from "./support/jupiter";
 import { installMockWallet, MOCK_WALLET_NAME, SIGN_TRANSACTION } from "./support/mock-wallet";
 import { firstPoolReserveUsd, JUP_MINT, recordedAtText, recordedPrices, SOL_MINT } from "./support/recorded";
@@ -11,7 +11,6 @@ const LAMPORTS_PER_SOL = 1_000_000_000;
 const JUP_UNITS = 1_000_000;
 const BASE_FEE_LAMPORTS = 5000;
 
-const usd = (value: InstanceType<typeof Dec>, places: number) => `$${value.toFixed(places, Dec.ROUND_HALF_UP)}`;
 const valueOf = (page: Page, label: string) =>
   page.getByText(label, { exact: true }).locator("xpath=following-sibling::span");
 
@@ -34,11 +33,11 @@ test("the pre-trade panel shows the cost of the recorded pair, the trade's share
   const totalBps = total.div(pay).times(BPS);
   const poolShare = pay.div(firstPoolReserveUsd(JUP_MINT)).times(100);
 
-  await expect(valueOf(page, "You pay (SOL at its pool price)")).toHaveText(usd(pay, 2));
-  await expect(valueOf(page, "You receive (JUP at its pool price)")).toHaveText(usd(receive, 2));
-  await expect(valueOf(page, "Price cost against the pool prices (pay minus receive)")).toHaveText(usd(priceCost, 4));
-  await expect(valueOf(page, "Network fee, estimate (base fee only)")).toHaveText(usd(fee, 4));
-  await expect(valueOf(page, "Total expected cost")).toHaveText(`${usd(total, 4)} (${totalBps.toFixed(1)} bps)`);
+  await expect(valueOf(page, "You pay (SOL at its pool price)")).toHaveText(usdText(pay));
+  await expect(valueOf(page, "You receive (JUP at its pool price)")).toHaveText(usdText(receive));
+  await expect(valueOf(page, "Price cost against the pool prices (pay minus receive)")).toHaveText(usdText(priceCost));
+  await expect(valueOf(page, "Network fee, estimate (base fee only)")).toHaveText(usdText(fee));
+  await expect(valueOf(page, "Total expected cost")).toHaveText(`${usdText(total)} (${rateText(totalBps)})`);
   await expect(valueOf(page, "This trade, as a share of the pool")).toHaveText(`${poolShare.toFixed(3)}%`);
 
   await expect(valueOf(page, "Newest news on JUP, ingested by Angler")).toContainText(/\(recorded\)$/);
