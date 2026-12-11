@@ -1,3 +1,4 @@
+import { headlineFields } from "@/lib/angler/article";
 import { AnglerError } from "@/lib/angler/errors";
 import { isPastNewsAge } from "@/lib/angler/news-age";
 import type { NewsItem } from "@/lib/angler/news";
@@ -69,7 +70,7 @@ function liquidityBucket(liquidityUsd: string, band: string): string {
 function newestOf(item: NewsItem): GaugeReady["newest"] {
   return {
     id: item.id,
-    title: item.title,
+    ...headlineFields(item),
     url: item.url ?? null,
     importanceScore: item.importanceScore,
     publishedAt: item.publishedAt,

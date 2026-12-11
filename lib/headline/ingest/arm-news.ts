@@ -1,3 +1,4 @@
+import { headlineFields } from "@/lib/angler/article";
 import "server-only";
 import { anglerProvenance } from "@/lib/angler/provenance";
 import { getNews, type NewsItem } from "@/lib/angler/news";
@@ -17,8 +18,8 @@ import { MS_PER_MINUTE } from "@/lib/time";
 const NO_SEEN: ReadonlySet<number> = new Set();
 
 function toArmNews(item: NewsItem): ArmNews {
-  const { id, title, url, importanceScore, publishedAt, ingestedAt, late } = item;
-  return { id, title, url: url ?? null, importanceScore, publishedAt, ingestedAt, late };
+  const { id, url, importanceScore, publishedAt, ingestedAt, late } = item;
+  return { id, ...headlineFields(item), url: url ?? null, importanceScore, publishedAt, ingestedAt, late };
 }
 
 /** The token's default pool and listed coin, which are the ones the backtest matches its news on. Throws `HeadlineDataError` without them. */

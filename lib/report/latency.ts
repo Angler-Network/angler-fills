@@ -1,3 +1,4 @@
+import { headlineFields } from "@/lib/angler/article";
 import type { NewsItem } from "@/lib/angler/news";
 import { isPastNewsAge } from "@/lib/angler/news-age";
 import { newsForToken, type TokenRef } from "@/lib/angler/token-match";
@@ -127,7 +128,7 @@ export type EntryInput = {
 function articleOf(item: NewsItem): LatencyArticle {
   return {
     id: item.id,
-    title: item.title,
+    ...headlineFields(item),
     url: item.url ?? null,
     importanceScore: item.importanceScore,
     publishedAt: item.publishedAt,

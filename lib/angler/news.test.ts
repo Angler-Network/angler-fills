@@ -129,3 +129,54 @@ describe("newsRequest", () => {
     expect(() => newsRequest({ coin: "SOL", from, to, ...change })).toThrowError(AnglerError);
   });
 });
+
+describe("the title of an item", () => {
+  const ZH = "DeFi及AI代币普涨，RAY近24小时涨超21%";
+  const EN = "DeFi and AI tokens rally, RAY up over 21% in 24 hours";
+  const SUMMARY = "DeFi and AI tokens rose; RAY gained more than 21% in a day.";
+  const titleOf = (fields: object) => {
+    const [first] = newsPageSchema.parse({ items: [{ ...item, ...fields }], next_cursor: null }).items;
+    if (first === undefined) throw new Error("the page has no item");
+    return first;
+  };
+
+  it.each([
+    ["an English item", { title: item.title }, { title: item.title }],
+    [
+      "a Chinese item with a translation: the translation, tagged with the language",
+      { title: ZH, lang: "zh", translations: { en: { title: EN } }, summary_short: SUMMARY },
+      { title: EN, originalTitle: ZH, language: "zh" },
+    ],
+    [
+      "a Chinese item with no translation: its English summary",
+      { title: ZH, lang: "zh", summary_short: SUMMARY },
+      { title: SUMMARY, originalTitle: ZH, language: "zh" },
+    ],
+    [
+      "a Chinese item with neither: the title as written",
+      { title: ZH, lang: "zh", summary_short: undefined },
+      { title: ZH, language: "zh" },
+    ],
+    [
+      "a recording with no lang and a Chinese title: taken as not English",
+      { title: ZH, lang: undefined, summary_short: SUMMARY },
+      { title: SUMMARY, originalTitle: ZH },
+    ],
+    [
+      "a recording with no lang and an English title that has a few foreign letters",
+      { title: "Ledger 推出 new wallet for Solana users", lang: undefined, summary_short: SUMMARY },
+      { title: "Ledger 推出 new wallet for Solana users" },
+    ],
+  ])("%s", (_name, fields, expected) => {
+    expect(titleOf(fields)).toMatchObject(expected);
+    if (!("originalTitle" in expected)) expect(titleOf(fields).originalTitle).toBeUndefined();
+  });
+
+  it("does not keep the translated text of the article, only its English title", () => {
+    const stored = newsPageWireSchema.parse({
+      items: [{ ...item, lang: "zh", translations: { en: { title: EN, content: "Full translated text" } } }],
+    });
+    expect(JSON.stringify(stored)).not.toContain("Full translated text");
+    expect(stored.items[0]?.translations?.en?.title).toBe(EN);
+  });
+});
