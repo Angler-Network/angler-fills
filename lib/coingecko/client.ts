@@ -3,9 +3,11 @@ import { z } from "zod";
 import { type AppConfig, getConfig } from "@/lib/config";
 import { CoingeckoError } from "./errors";
 import { readFixture } from "./fixtures";
-import { recordReadTime } from "./read-time";
+import { recordReadAt } from "./read-time";
 import { type CoingeckoRequest, isOnchain, publicRequestUrl, requestUrl } from "./request";
 import { type Fail, httpFailureKind, parseBody, readJsonBody, transportFailure } from "@/lib/upstream/http";
+import { TtlCache } from "@/lib/ttl-cache";
+import { MS_PER_SECOND } from "@/lib/time";
 
 const API_KEY_HEADER = "x-cg-pro-api-key";
 
@@ -44,31 +46,52 @@ export function fetchPublic(request: CoingeckoRequest, config: AppConfig): Promi
   return fetchJson(request, publicRequestUrl(baseUrl, request), config, undefined);
 }
 
+type Answer = { body: unknown; sentAt: Date | null };
+
+/**
+ * Answers by url, for `COINGECKO_CACHE_SECONDS`. Not the Next data cache: it serves an expired answer once and refreshes
+ * after it, so the first visitor after a pause would see a price hours old. Here an expired answer is never served.
+ */
+const caches = new WeakMap<AppConfig["coingecko"], TtlCache<Answer>>();
+
+function answersOf(config: AppConfig): TtlCache<Answer> {
+  const { coingecko } = config;
+  let cache = caches.get(coingecko);
+  if (cache === undefined) {
+    cache = new TtlCache<Answer>(coingecko.cacheSeconds * MS_PER_SECOND, 0, coingecko.cacheMaxEntries);
+    caches.set(coingecko, cache);
+  }
+  return cache;
+}
+
 async function fetchJson(
   request: CoingeckoRequest,
   url: string,
   config: AppConfig,
   apiKey: string | undefined,
 ): Promise<unknown> {
-  const timeoutMs = config.coingecko.timeoutMs;
   const fail = failure(request);
+  const answer = await answersOf(config).get(url, () => fetchAnswer(url, config, apiKey, fail));
+  if (answer.sentAt !== null) recordReadAt(answer.sentAt);
+  return answer.body;
+}
+
+async function fetchAnswer(url: string, config: AppConfig, apiKey: string | undefined, fail: Fail): Promise<Answer> {
+  const timeoutMs = config.coingecko.timeoutMs;
   const headers: Record<string, string> = { accept: "application/json" };
   if (apiKey !== undefined) headers[API_KEY_HEADER] = apiKey;
   let response: Response;
   try {
-    response = await fetch(url, {
-      headers,
-      next: { revalidate: config.coingecko.cacheSeconds },
-      signal: AbortSignal.timeout(timeoutMs),
-    });
+    response = await fetch(url, { headers, cache: "no-store", signal: AbortSignal.timeout(timeoutMs) });
   } catch (error) {
     throw transportFailure(error, timeoutMs, "Coingecko", fail);
   }
   if (!response.ok) {
     throw fail(httpFailureKind(response.status), await describeFailure(response, apiKey), response.status);
   }
-  recordReadTime(response);
-  return readJsonBody(response, apiKey, timeoutMs, "Coingecko", fail);
+  const sent = Date.parse(response.headers.get("date") ?? "");
+  const body = await readJsonBody(response, apiKey, timeoutMs, "Coingecko", fail);
+  return { body, sentAt: Number.isNaN(sent) ? null : new Date(sent) };
 }
 
 export function parseResponse<T>(request: CoingeckoRequest, schema: z.ZodType<T>, body: unknown): T {

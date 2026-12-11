@@ -4,6 +4,7 @@ import { PROVIDERS } from "@/lib/links";
 import type { PoolsAnswer, PoolView } from "@/lib/spot/api";
 import { PoolTable } from "./pool-table";
 import { Notice } from "@/components/ui/notice";
+import { RetryNotice } from "@/components/ui/retry-notice";
 import { Card } from "@/components/ui/card";
 
 type PoolsPanelProps = {
@@ -16,7 +17,7 @@ type PoolsPanelProps = {
 export function PoolsPanel({ pools, tokenAddress, selectedAddress, onSelect }: PoolsPanelProps) {
   return (
     <Card label="Pools" title="Pools">
-      {pools.status === "error" && <Notice tone="error">{pools.message}</Notice>}
+      {pools.status === "error" && <RetryNotice message={pools.message} onRetry={pools.retry} />}
       {(pools.status === "loading" || pools.status === "idle") && <Notice>Loading pools…</Notice>}
       {pools.status === "ready" && pools.data.pools.length === 0 && (
         <Notice>Coingecko lists no pools for this token.</Notice>
