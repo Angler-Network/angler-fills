@@ -233,4 +233,4 @@ The spot screen is from the live build (`https://fills.angler.network`), 9 Decem
 
 ## License
 
-MIT, except the package `@angler-network/charts` (the chart engine): it is proprietary, Copyright Angler Network, all rights reserved, installed from npm, and not covered by this repository's MIT license.
+MIT, except the package `@angler-network/charts` (the chart engine): it is proprietary, Copyright Angler Network, all rights reserved, installed from npm, and not covered by this repository's MIT license. See [NOTICE](NOTICE).
