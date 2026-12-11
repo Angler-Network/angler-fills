@@ -3,8 +3,13 @@ import { positiveInt, positiveIntMax, wholeNumber } from "@/lib/env-parsers";
 import { ruleSchema } from "./rule";
 import { IMPORTANCE_MAX, IMPORTANCE_MIN } from "./types";
 
-/** Each page is one Pro call, and one anonymous backtest reads all of them. */
-const MAX_HEADLINE_CANDLE_PAGES = 6;
+const MAX_HEADLINE_NEWS_DAYS = 365;
+/** Each page is one Angler call of up to 200 items. */
+const MAX_HEADLINE_NEWS_PAGES = 30;
+/** Each window is one Pro call, and one anonymous backtest reads up to this many. */
+const MAX_HEADLINE_COINGECKO_CALLS = 300;
+const MAX_HEADLINE_CANDLE_CONCURRENCY = 20;
+const MAX_HEADLINE_CHART_MARGIN_MINUTES = 120;
 /** Angler rate limits are not published: an armed tab never polls faster than every 10 seconds, whatever the env says. */
 const MIN_HEADLINE_POLL_SECONDS = 10;
 const MAX_HEADLINE_POLL_SECONDS = 3600;
@@ -12,7 +17,12 @@ const MAX_HEADLINE_POLL_LOOKBACK_MINUTES = 24 * 60;
 const MAX_HEADLINE_CACHE_TOKENS = 2000;
 
 export const headlineEnvShape = {
-  HEADLINE_CANDLE_PAGES: positiveIntMax(MAX_HEADLINE_CANDLE_PAGES),
+  HEADLINE_NEWS_DAYS: positiveIntMax(MAX_HEADLINE_NEWS_DAYS),
+  HEADLINE_NEWS_MAX_PAGES: positiveIntMax(MAX_HEADLINE_NEWS_PAGES),
+  HEADLINE_MAX_COINGECKO_CALLS: positiveIntMax(MAX_HEADLINE_COINGECKO_CALLS),
+  HEADLINE_CANDLE_CONCURRENCY: positiveIntMax(MAX_HEADLINE_CANDLE_CONCURRENCY),
+  HEADLINE_CHART_MARGIN_MINUTES: wholeNumber.min(0).max(MAX_HEADLINE_CHART_MARGIN_MINUTES),
+  HEADLINE_MIN_TRADES: positiveInt,
   HEADLINE_DEFAULT_MIN_IMPORTANCE: wholeNumber.min(IMPORTANCE_MIN).max(IMPORTANCE_MAX),
   HEADLINE_DEFAULT_SIZE_USD: ruleSchema.shape.sizeUsd,
   HEADLINE_DEFAULT_HOLDING_MINUTES: positiveInt,
@@ -24,8 +34,18 @@ export const headlineEnvShape = {
 };
 
 export type HeadlineSettings = {
-  /** Pages of 1000 minute candles one backtest reads, newest first. The span they cover depends on how often the pool trades. */
-  candlePages: number;
+  /** Days of news a backtest reads, back from now. */
+  newsDays: number;
+  /** Pages of 200 news items a backtest reads at most. A token with more news than that is cut, and the page says from when. */
+  newsMaxPages: number;
+  /** Minute-candle calls (one window each) one backtest may make. Headlines whose window does not fit are not run, newest kept. */
+  maxCoingeckoCalls: number;
+  /** Candle windows read at the same time. */
+  candleConcurrency: number;
+  /** Minutes of candles read before a headline and after the last exit, so a trade can be drawn with its surroundings. */
+  chartMarginMinutes: number;
+  /** Under this many taken trades the page shows no PnL or hit rate: a figure on so few trades is an anecdote. */
+  minTrades: number;
   /** What the rule form starts with. */
   defaults: { minImportance: number; sizeUsd: string; holdingMinutes: number; maxCostBps: string };
   /** Seconds between two polls of an armed rule, counted from the end of the last one. */
@@ -47,7 +67,12 @@ export type HeadlineSettings = {
 
 export function headlineSettings(e: z.output<z.ZodObject<typeof headlineEnvShape>>): HeadlineSettings {
   return {
-    candlePages: e.HEADLINE_CANDLE_PAGES,
+    newsDays: e.HEADLINE_NEWS_DAYS,
+    newsMaxPages: e.HEADLINE_NEWS_MAX_PAGES,
+    maxCoingeckoCalls: e.HEADLINE_MAX_COINGECKO_CALLS,
+    candleConcurrency: e.HEADLINE_CANDLE_CONCURRENCY,
+    chartMarginMinutes: e.HEADLINE_CHART_MARGIN_MINUTES,
+    minTrades: e.HEADLINE_MIN_TRADES,
     defaults: {
       minImportance: e.HEADLINE_DEFAULT_MIN_IMPORTANCE,
       sizeUsd: e.HEADLINE_DEFAULT_SIZE_USD,

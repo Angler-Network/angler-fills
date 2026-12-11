@@ -6,6 +6,7 @@ import { coingeckoProvenance } from "@/lib/coingecko/provenance";
 import { tokenPoolsRequest } from "@/lib/coingecko/token-pools";
 import { readRecordedManifest } from "@/lib/coingecko/manifest";
 import { type AppConfig, getConfig } from "@/lib/config";
+import type { Provenance } from "@/lib/provenance";
 import { readScaledPricing } from "@/lib/spot/scaled-pricing";
 import { MS_PER_SECOND } from "@/lib/time";
 import type { BacktestResponse } from "@/lib/headline/api";
@@ -15,11 +16,11 @@ import type { BacktestInput, Rule } from "@/lib/headline/types";
 import { HeadlineDataError } from "./data-error";
 import { toNewsInput } from "./news-input";
 import { articlesById, splitByCandleSpan } from "./news-span";
-import { readHeadlineMarket } from "./read-market";
-import { readHeadlineNews } from "./read-news";
+import { readBacktest } from "./read-backtest";
+import { readTokenCoin } from "./read-market";
 import { backtestCandles } from "./scaled-candles";
 import { timedGet } from "./timed-get";
-import { headlineWindow } from "./window";
+import { backtestWindow } from "./window";
 
 const POOL_SOURCE = {
   source: "CG token pools",
@@ -31,14 +32,30 @@ const BACKTEST_SOURCE = {
   endpoint: "/onchain/networks/{network}/tokens/{token}/pools, /pools/{pool}/ohlcv/minute",
 };
 
-/** Live: now. Demo mode: the time of the recording, because the time is part of the requests that name the fixtures. */
-async function readTime(config: AppConfig, now: Date): Promise<Date> {
-  return config.demoMode ? new Date((await readRecordedManifest()).recordedAt) : now;
+type Recording = { asOf: Date; newsMinImportance: number; unavailable: string | undefined };
+
+/**
+ * Live: now, and Angler is asked for the rule's minimum. Demo mode: the time of the recording, because the time is part of
+ * the requests that name the fixtures, and the importance the news was recorded for; a rule below it has no news.
+ */
+async function recording(rule: Rule, config: AppConfig, now: Date): Promise<Recording> {
+  if (!config.demoMode) return { asOf: now, newsMinImportance: rule.minImportance, unavailable: undefined };
+  const manifest = await readRecordedManifest();
+  const recorded = manifest.headline;
+  const floor = recorded?.minImportance ?? config.headline.defaults.minImportance;
+  return {
+    asOf: new Date(recorded?.recordedAt ?? manifest.recordedAt),
+    newsMinImportance: floor,
+    unavailable:
+      rule.minImportance < floor
+        ? `The demo recorded the news of importance ${floor} and above. Use a minimum of ${floor} or more, or live mode for a lower one.`
+        : undefined,
+  };
 }
 
 /**
- * Reads the pool, the candles, the SOL price and the news of the rule's token and runs the backtest. The reads are the
- * ones the recorder makes (`readHeadlineMarket`, `readHeadlineNews`), so demo mode finds every fixture it asks for.
+ * Reads the pool, the news, the candle windows and the SOL price of the rule's token and runs the backtest. The reads are
+ * the ones the recorder makes (`readTokenCoin`, `readBacktest`), so demo mode finds every fixture it asks for.
  * Throws `HeadlineDataError` when the token has no pool or the pool no liquidity, and `HeadlineInputError` for an invalid rule.
  */
 export async function buildBacktest(
@@ -46,25 +63,33 @@ export async function buildBacktest(
   config: AppConfig = getConfig(),
   now = new Date(),
 ): Promise<BacktestResponse> {
-  const asOf = await readTime(config, now);
-  const window = headlineWindow(asOf);
+  const { asOf, newsMinImportance, unavailable } = await recording(rule, config, now);
+  const window = backtestWindow(asOf, config.headline.newsDays);
   // The mint read does not wait for the Coingecko reads; it never rejects.
   const pricingRead = readScaledPricing(rule.token, config);
   const read = timedGet(
     (request, schema) => coingeckoGet(request, schema, config),
     tokenPoolsRequest(config.coingecko.network, { tokenAddress: rule.token }).path,
   );
-  const market = await readHeadlineMarket(rule.token, window, config, read.get);
-  const readTimes = read.times();
-  if (market === null) throw new HeadlineDataError("no_pool", "Coingecko lists no pool for this token.");
-  const { pool, poolNotice, token, coin, candles, sol } = market;
+  const found = await readTokenCoin(rule.token, config, read.get);
+  if (found === null) throw new HeadlineDataError("no_pool", "Coingecko lists no pool for this token.");
+  const { pool, poolNotice, token, coin } = found;
   if (pool.reserveInUsd === null) {
     throw new HeadlineDataError(
       "no_liquidity",
       "Coingecko gives no liquidity for this token's pool, so the cost cannot be estimated.",
     );
   }
-  const news = await readHeadlineNews(token, coin, window, config);
+  // The backtest is recorded on its own (`--headline-only`), later than the rest of the fixtures, so demo mode reports its time.
+  const recordedAtAsOf = (provenance: Provenance): Provenance =>
+    config.demoMode ? { ...provenance, readAt: asOf.toISOString() } : provenance;
+  const { news, candles, sol } = await readBacktest(found, config, {
+    window,
+    newsMinImportance,
+    get: read.get,
+    newsUnavailable: unavailable,
+  });
+  const readTimes = read.times();
   const { inside, before } = splitByCandleSpan(news.items, candles.coveredFrom);
   const scaled = backtestCandles(
     pool,
@@ -100,8 +125,8 @@ export async function buildBacktest(
     };
   }
   return {
-    provenance: await coingeckoProvenance(config, BACKTEST_SOURCE, asOf, readTimes.oldest),
-    poolProvenance: await coingeckoProvenance(config, POOL_SOURCE, asOf, readTimes.pools),
+    provenance: await recordedAtAsOf(await coingeckoProvenance(config, BACKTEST_SOURCE, asOf, readTimes.oldest)),
+    poolProvenance: await recordedAtAsOf(await coingeckoProvenance(config, POOL_SOURCE, asOf, readTimes.pools)),
     newsProvenance: anglerProvenance(config, asOf),
     token: { address: token.address, symbol: token.symbol, coinName: coin?.name ?? null },
     pool: {
@@ -119,6 +144,8 @@ export async function buildBacktest(
       fetched: news.fetched,
       named: news.named,
       minCoinConfidence: config.headline.minCoinConfidence,
+      askedMinImportance: newsMinImportance,
+      pageLimit: config.headline.newsMaxPages,
       matched: news.items.length,
       beforeCandles: before,
       unavailable: news.unavailable,
@@ -128,8 +155,7 @@ export async function buildBacktest(
       coveredFrom: candles.coveredFrom,
       coveredTo: candles.coveredTo,
       count: candles.candles.length,
-      cut: candles.cut,
-      stoppedBy: candles.stoppedBy,
+      windows: candles.windows,
     },
     sol: sol && {
       priceUsd: sol.priceUsd,
@@ -138,6 +164,7 @@ export async function buildBacktest(
       poolAddress: sol.pool.address,
     },
     networkFeeLamports: config.networkFeeEstimateLamports,
+    minTrades: config.headline.minTrades,
     suggestion: suggestMinImportance(engineInput, result),
     articles,
     result,

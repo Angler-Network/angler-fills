@@ -1,8 +1,9 @@
 import Decimal from "decimal.js";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { OHLCV_MAX_LIMIT } from "@/lib/coingecko/ohlcv";
 import { backtestResponseSchema } from "@/lib/headline/api";
 import { sampleAddress } from "@/lib/test/solana-samples";
-import { JUP, JUP_POOL, recordedAt } from "./support/addresses";
+import { headlineRecordedAt, JUP, JUP_POOL } from "./support/addresses";
 import {
   COINGECKO_BASE_PATH,
   EXAMPLE,
@@ -82,6 +83,37 @@ function angler(items: unknown[]): UpstreamHandler {
       : jsonResponse({}, 401);
 }
 
+/** Row of Coingecko's `ohlcv_list`: the open stands for the whole candle, the tests read only the open. */
+const candleRow = ({ time, open }: { time: number; open: string }) => [
+  time,
+  Number(open),
+  Number(open),
+  Number(open),
+  Number(open),
+  0,
+];
+
+/**
+ * The recorded pool answers any window as Coingecko does: the `limit` newest candles at or before `before_timestamp`,
+ * newest first. A test places its news anywhere in the recorded candles, which no recorded window request would match.
+ */
+function windowedCandles(fixtures: UpstreamHandler): UpstreamHandler {
+  return (call) => {
+    const { pathname, searchParams } = call.url;
+    const before = Number(searchParams.get("before_timestamp"));
+    const limit = Number(searchParams.get("limit"));
+    if (!pathname.endsWith(`/pools/${JUP_POOL}/ohlcv/minute`) || !(before > 0) || limit >= OHLCV_MAX_LIMIT) {
+      return fixtures(call);
+    }
+    const rows = recordedCandles()
+      .filter((candle) => candle.time <= before)
+      .slice(-limit)
+      .reverse()
+      .map(candleRow);
+    return jsonResponse({ data: { attributes: { ohlcv_list: rows } } });
+  };
+}
+
 function newsItem(times: { ingestedAt: number; publishedAt: number }) {
   return {
     id: 4242,
@@ -117,7 +149,7 @@ describe("GET /api/headline/backtest", () => {
   });
 
   describe("demo mode with no key", () => {
-    const EVERY_ITEM = { ...RULE, minImportance: "0" };
+    const EVERY_ITEM = { ...RULE, minImportance: EXAMPLE["HEADLINE_DEFAULT_MIN_IMPORTANCE"] ?? "" };
 
     it("shows every trade with its article and its candles, all from the recording", async () => {
       useDemoEnv();
@@ -126,8 +158,12 @@ describe("GET /api/headline/backtest", () => {
       expect(answer.status).toBe(200);
       const response = backtestResponseSchema.parse(answer.body);
       expect(response).toMatchObject({
-        provenance: { readAt: (await recordedAt()).toISOString(), mode: "demo" },
-        newsProvenance: { source: "Angler news /v1/news", readAt: (await recordedAt()).toISOString(), mode: "demo" },
+        provenance: { readAt: (await headlineRecordedAt()).toISOString(), mode: "demo" },
+        newsProvenance: {
+          source: "Angler news /v1/news",
+          readAt: (await headlineRecordedAt()).toISOString(),
+          mode: "demo",
+        },
         token: { symbol: "JUP", coinName: "Jupiter" },
         pool: { address: JUP_POOL },
         news: { unavailable: null },
@@ -137,11 +173,14 @@ describe("GET /api/headline/backtest", () => {
       const { trades, totals } = response.result;
       expect(trades.length).toBeGreaterThan(0);
       expect(totals.belowImportance).toBe(0);
+      expect(response.news.askedMinImportance).toBe(Number(EVERY_ITEM.minImportance));
+      expect(response.candles.windows.read).toBe(response.candles.windows.planned);
+      expect(response.minTrades).toBe(Number(EXAMPLE["HEADLINE_MIN_TRADES"]));
       expect(totals.taken + totals.blockedByCost + totals.noPrice + totals.skippedLate + totals.skippedOverlap).toBe(
         trades.length,
       );
       const candles = recordedCandles();
-      const recordedIds = new Set(recordedNews("JUP").map((item) => String(item.id)));
+      const recordedIds = new Set(recordedNews("JUP", "backtest").map((item) => String(item.id)));
       for (const trade of trades) {
         expect(recordedIds.has(trade.newsId), `trade of item ${trade.newsId}`).toBe(true);
         const article = response.articles[trade.newsId];
@@ -151,6 +190,16 @@ describe("GET /api/headline/backtest", () => {
         expect(trade.entry.candleTime).toBe(first?.time);
         expect(new Decimal(trade.entry.price).eq(first?.open ?? "NaN")).toBe(true);
       }
+    });
+
+    it("says a rule below the recorded importance has no recorded news, and calls nothing", async () => {
+      useDemoEnv();
+      const { calls } = installUpstreams({});
+      const below = String(Number(EVERY_ITEM.minImportance) - 1);
+      const response = backtestResponseSchema.parse((await backtest({ ...RULE, minImportance: below })).body);
+      expect(response.news.unavailable).toContain(`importance ${EVERY_ITEM.minImportance} and above`);
+      expect(response.result.trades).toEqual([]);
+      expect(calls).toEqual([]);
     });
 
     it("says a token has no recorded data, with a 404", async () => {
@@ -166,10 +215,10 @@ describe("GET /api/headline/backtest", () => {
     beforeEach(async () => {
       useLiveEnv();
       vi.useFakeTimers({ toFake: ["Date"] });
-      vi.setSystemTime(await recordedAt());
+      vi.setSystemTime(await headlineRecordedAt());
     });
 
-    const coingecko = () => coingeckoFromFixtures(COINGECKO_BASE_PATH);
+    const coingecko = () => windowedCandles(coingeckoFromFixtures(COINGECKO_BASE_PATH));
 
     it("enters at the first candle after the news was ingested and exits after the holding time", async () => {
       const times = pickNewsTimes();
@@ -206,7 +255,7 @@ describe("GET /api/headline/backtest", () => {
     it("says the figures were read when Coingecko sent them, the pool liquidity at its own answer's time and the rest at the oldest", async () => {
       // An HTTP Date has whole seconds.
       const secondsBefore = async (seconds: number) =>
-        new Date(Math.floor(((await recordedAt()).getTime() - seconds * 1000) / 1000) * 1000);
+        new Date(Math.floor(((await headlineRecordedAt()).getTime() - seconds * 1000) / 1000) * 1000);
       const sentAt = await secondsBefore(50);
       const poolsSentAt = await secondsBefore(10);
       const fromFixtures = coingecko();
@@ -225,7 +274,10 @@ describe("GET /api/headline/backtest", () => {
       expect(response.provenance).toMatchObject({ mode: "live", readAt: sentAt.toISOString(), cacheSeconds: 60 });
       expect(response.poolProvenance).toMatchObject({ mode: "live", readAt: poolsSentAt.toISOString() });
       // Angler is not cached: its news was read now.
-      expect(response.newsProvenance).toMatchObject({ mode: "live", readAt: (await recordedAt()).toISOString() });
+      expect(response.newsProvenance).toMatchObject({
+        mode: "live",
+        readAt: (await headlineRecordedAt()).toISOString(),
+      });
     });
 
     it("blocks the trade, and counts it in no total, when the expected cost is above the limit", async () => {
@@ -234,6 +286,33 @@ describe("GET /api/headline/backtest", () => {
       const { result } = backtestResponseSchema.parse((await backtest({ ...RULE, maxCostBps: "1" })).body);
       expect(result.trades[0]).toMatchObject({ status: "blocked_by_cost" });
       expect(result.totals).toMatchObject({ taken: 0, blockedByCost: 1, netPnlUsd: "0", costUsd: "0" });
+    });
+
+    it("reads one candle window per headline within the call budget, keeps the newest, and says how many it left out", async () => {
+      const times = pickNewsTimes();
+      const days = [0, 3, 6, 9, 12].map((day) => day * 24 * 3600);
+      const items = days.map((offset, index) => ({
+        ...newsItem({ ingestedAt: times.ingestedAt - offset, publishedAt: times.publishedAt - offset }),
+        id: 4000 + index,
+      }));
+      useLiveEnv({ HEADLINE_MAX_COINGECKO_CALLS: "2" });
+      const { calls } = installLive({ [HOSTS.coingecko]: coingecko(), [HOSTS.angler]: angler(items) });
+      const response = backtestResponseSchema.parse((await backtest()).body);
+
+      const windowCalls = calls.filter(({ url }) => url.pathname.endsWith(`/pools/${JUP_POOL}/ohlcv/minute`));
+      expect(windowCalls).toHaveLength(2);
+      expect(response.candles.windows).toEqual({ planned: 5, read: 2 });
+      expect(response.news.askedMinImportance).toBe(Number(RULE.minImportance));
+      const angler70 = calls.find(({ url }) => url.hostname === HOSTS.angler);
+      expect(angler70?.url.searchParams.get("min_importance")).toBe(RULE.minImportance);
+    });
+
+    it("hands the page the fewest trades it needs to show a result, with the count that fell short", async () => {
+      const times = pickNewsTimes();
+      installLive({ [HOSTS.coingecko]: coingecko(), [HOSTS.angler]: angler([newsItem(times)]) });
+      const response = backtestResponseSchema.parse((await backtest()).body);
+      expect(response.minTrades).toBe(Number(EXAMPLE["HEADLINE_MIN_TRADES"]));
+      expect(response.result.totals.taken).toBeLessThan(response.minTrades);
     });
 
     it("runs on no news, and says why, when there is no Angler key", async () => {

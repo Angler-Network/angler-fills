@@ -10,6 +10,15 @@ export type HeadlineWindow = { from: Date; to: Date };
  * window names the fixtures. In demo mode `now` is the time of the recording (`recordedAt` in the manifest).
  */
 export function headlineWindow(now: Date): HeadlineWindow {
+  return windowOfDays(now, WALLET_WINDOW_DAYS);
+}
+
+/** The span of a backtest: `HEADLINE_NEWS_DAYS` back from `now`, cut to the minute for the same reason. */
+export function backtestWindow(now: Date, days: number): HeadlineWindow {
+  return windowOfDays(now, days);
+}
+
+function windowOfDays(now: Date, days: number): HeadlineWindow {
   const to = new Date(Math.floor(now.getTime() / MS_PER_MINUTE) * MS_PER_MINUTE);
-  return { from: new Date(to.getTime() - WALLET_WINDOW_DAYS * MS_PER_DAY), to };
+  return { from: new Date(to.getTime() - days * MS_PER_DAY), to };
 }

@@ -6,6 +6,7 @@ import { tradeRowView } from "@/lib/headline/view/trade-row";
 import { BacktestProvenance } from "./backtest-provenance";
 import { BacktestSources } from "./backtest-sources";
 import { BacktestTotals } from "./backtest-totals";
+import { testedLine } from "@/lib/headline/view/spans";
 import { TradeTable } from "./trade-table";
 
 type BacktestContentProps = {
@@ -38,7 +39,8 @@ export function BacktestContent({ response, onUseSuggestion }: BacktestContentPr
       <BacktestProvenance response={response} />
       {rows.length > 0 && (
         <>
-          <BacktestTotals response={response} />
+          <p className="text-title text-app-ink">{testedLine(response)}</p>
+          <BacktestTotals response={response} onUseSuggestion={onUseSuggestion} />
           <TradeTable rows={rows} />
         </>
       )}

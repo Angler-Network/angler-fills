@@ -19,8 +19,9 @@ export function emptyNotices(response: BacktestResponse): string[] {
   } else if (result.trades.length === 0 && totals.newsItems > 0) {
     notices.push(belowMinimum(response));
   }
-  if (candles.count === 0) notices.push("Coingecko has no minute candles for this pool, so no trade has a price.");
-  else if (result.trades.length > 0 && totals.taken === 0) notices.push(noTradeTaken(response));
+  if (candles.count === 0 && candles.windows.planned > 0) {
+    notices.push("Coingecko returned no minute candles for this pool, so no trade has a price.");
+  } else if (result.trades.length > 0 && totals.taken === 0) notices.push(noTradeTaken(response));
   return notices;
 }
 

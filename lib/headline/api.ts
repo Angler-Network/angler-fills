@@ -77,6 +77,10 @@ export const backtestResponseSchema = z.object({
     fetched: z.number().int(),
     /** Items that name the token's coin (the name check), whatever Angler scored them. */
     named: z.number().int(),
+    /** The importance Angler was asked for: the rule's minimum live, the recording's in demo mode. */
+    askedMinImportance: z.number().int(),
+    /** Pages of 200 items the read was allowed (`HEADLINE_NEWS_MAX_PAGES`). */
+    pageLimit: z.number().int(),
     /** Angler's score of the coin (0 to 1) an item needs to count: `HEADLINE_MIN_COIN_CONFIDENCE`. */
     minCoinConfidence: z.number(),
     /** Items linked to the coin: named, and scored at `minCoinConfidence` or more. The engine runs on these. */
@@ -94,14 +98,15 @@ export const backtestResponseSchema = z.object({
     /** Unix seconds of the newest candle read. Null when there is none. */
     coveredTo: z.number().int().nullable(),
     count: z.number().int(),
-    cut: z.boolean(),
-    /** Why the candle read stopped: the page limit ended it, or the pool has no earlier candle. */
-    stoppedBy: z.enum(["window_start", "page_limit", "history_start"]),
+    /** Windows of minute candles the headlines need, and how many the call budget let the run read (the newest). */
+    windows: z.object({ planned: z.number().int(), read: z.number().int() }),
   }),
   sol: z
     .object({ priceUsd: z.string(), candleTime: z.number().int(), poolName: z.string(), poolAddress: z.string() })
     .nullable(),
   networkFeeLamports: z.number().int(),
+  /** Under this many taken trades the page shows no net PnL or hit rate (`HEADLINE_MIN_TRADES`). */
+  minTrades: z.number().int(),
   /** Set when the rule listed no trade: the minimum importance that gives trades. Null otherwise, and when none does. */
   suggestion: z.object({ minImportance: z.number().int(), trades: z.number().int() }).nullable(),
   /** The article of each trade, by news id. */

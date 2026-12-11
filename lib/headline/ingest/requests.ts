@@ -3,7 +3,7 @@ import { poolOhlcvRequest } from "@/lib/coingecko/pool-ohlcv";
 import type { CoingeckoRequest } from "@/lib/coingecko/request";
 import type { TokenSide } from "@/lib/spot/api";
 
-// The route reads these requests in demo mode and the fixture recorder writes them, through `readHeadlineMarket`.
+// The route reads these requests in demo mode and the fixture recorder writes them, through `readBacktest`.
 // The request decides the fixture file name, so there is one builder.
 
 export type CandlePageArgs = {

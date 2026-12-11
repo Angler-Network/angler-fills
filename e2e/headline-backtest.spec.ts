@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { recordedAtText } from "./support/recorded";
+import { headlineRecordedAtText } from "./support/recorded";
 import { savePageScreenshot } from "./support/screenshot";
 
 const BACKTEST_ROUTE = "/api/headline/backtest";
@@ -124,7 +124,7 @@ test("the headline screen says it shows a recording, and the result says where i
 
   await page.getByRole("button", { name: "Run backtest" }).click();
   const result = page.getByRole("region", { name: "Backtest result" });
-  const recorded = `recorded ${recordedAtText()}`;
+  const recorded = `recorded ${headlineRecordedAtText()}`;
   await expect(
     result.getByText(
       `Prices, pool and liquidity: CoinGecko CG token pools + pool OHLCV · ${recorded} · liquidity is today's value`,

@@ -116,5 +116,10 @@
         "status": "ready"
       }
     ]
+  },
+  "headline": {
+    "recordedAt": "2026-12-11T21:58:27.431Z",
+    "mint": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
+    "minImportance": 20
   }
 }

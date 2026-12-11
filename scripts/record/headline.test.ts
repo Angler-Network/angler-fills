@@ -4,13 +4,12 @@ import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { parseConfig } from "@/lib/config";
 import { buildBacktest } from "@/lib/headline/ingest/build-backtest";
-import { headlineWindow } from "@/lib/headline/ingest/window";
+import { backtestWindow } from "@/lib/headline/ingest/window";
 import type { Rule } from "@/lib/headline/types";
 import { ohlcvBody, poolListBody } from "@/lib/report/ingest/test-fixtures";
 import { reportEnv, REPORT_SOL, REPORT_USDC } from "@/lib/test/report-env";
 import { sampleAddress } from "@/lib/test/solana-samples";
-import { recordHeadlineMarket } from "./headline";
-import { recordNews } from "./news";
+import { recordHeadlineBacktest } from "./headline";
 import { createRecorder } from "./recorder";
 
 const fixtures = vi.hoisted(() => ({ dir: "" }));
@@ -71,7 +70,7 @@ function newsItem(id: number, ageSeconds: number, name: string, symbol: string) 
   };
 }
 
-/** Angler's coin for the SOL mint is "Solana", not Coingecko's "Wrapped SOL". The old item is ingested before the candles start. */
+/** Angler's coin for the SOL mint is "Solana", not Coingecko's "Wrapped SOL". The old item needs a window of its own. */
 function newsBody(coin: string) {
   if (coin === SOL_SYMBOL.toUpperCase()) return { items: [newsItem(9, NEWS_AGE_SECONDS, "Solana", coin)] };
   return {
@@ -109,7 +108,7 @@ afterAll(() => {
   rmSync(fixtures.dir, { recursive: true, force: true });
 });
 
-function writeManifest() {
+function writeManifest(headline: unknown) {
   writeFileSync(
     path.join(fixtures.dir, "manifest.json"),
     JSON.stringify({
@@ -121,6 +120,7 @@ function writeManifest() {
       pools: [],
       swapTxHashes: [],
       news: null,
+      headline,
     }),
   );
 }
@@ -128,13 +128,10 @@ function writeManifest() {
 describe("the backtest route and the recorder", () => {
   it("build the same requests: demo mode finds every fixture the recorder wrote and calls nothing", async () => {
     const recorder = createRecorder(config, fixtures.dir);
-    const tokens = [
-      { address: TOKEN, symbol: SYMBOL, name: SYMBOL, decimals: 6, coingeckoCoinId: COIN_ID },
-      { address: REPORT_SOL, symbol: SOL_SYMBOL, name: "Wrapped SOL", decimals: 9, coingeckoCoinId: "wrapped-solana" },
-    ];
-    await recordHeadlineMarket(recorder, config, tokens, NOW);
-    await recordNews(config, fixtures.dir, [SYMBOL, SOL_SYMBOL], NOW);
-    writeManifest();
+    const token = { address: TOKEN, symbol: SYMBOL };
+    const headline = await recordHeadlineBacktest(recorder, config, fixtures.dir, token, NOW);
+    await recordHeadlineBacktest(recorder, config, fixtures.dir, { address: REPORT_SOL, symbol: SOL_SYMBOL }, NOW);
+    writeManifest(headline);
     const calls = vi.mocked(fetch).mock.calls.length;
 
     const response = await buildBacktest(RULE, config);
@@ -143,24 +140,39 @@ describe("the backtest route and the recorder", () => {
     expect(response.provenance.readAt).toBe(NOW.toISOString());
     expect(response.newsProvenance.readAt).toBe(NOW.toISOString());
     expect(response.news).toMatchObject({
-      from: headlineWindow(NOW).from.toISOString(),
+      from: backtestWindow(NOW, config.headline.newsDays).from.toISOString(),
+      askedMinImportance: RULE.minImportance,
       fetched: 3,
       matched: 2,
-      beforeCandles: 1,
+      beforeCandles: 0,
       unavailable: null,
     });
     expect(response.token.coinName).toBe(COIN_NAME);
     expect(response.sol?.poolAddress).toBe(SOL_POOL);
     expect(response.pool).toMatchObject({ address: MAIN_POOL, notice: null });
-    expect(response.candles.count).toBeGreaterThan(config.headline.candlePages);
-    expect(response.candles.coveredTo).toBe(Date.parse(NOW.toISOString()) / 1000);
-    expect(response.result.trades.map((trade) => trade.newsId)).toEqual(["7"]);
-    expect(response.result.totals.newsItems).toBe(1);
+    expect(response.candles.windows).toEqual({ planned: 2, read: 2 });
+    expect(response.candles.coveredTo).toBeGreaterThan(response.candles.coveredFrom ?? Infinity);
+    expect(response.result.trades.map((trade) => trade.newsId)).toEqual(["8", "7"]);
+    expect(response.result.totals.newsItems).toBe(2);
     expect(response.articles["7"]?.title).toBe("Headline 7");
 
     const native = await buildBacktest({ ...RULE, token: REPORT_SOL }, config);
     expect(native.token.coinName).toBeNull();
     expect(native.news).toMatchObject({ fetched: 1, matched: 1, unavailable: null });
     expect(native.result.trades.map((trade) => trade.newsId)).toEqual(["9"]);
+  });
+
+  it("keeps the newest windows when the call budget is smaller than the need, and counts the rest as not run", async () => {
+    const limited = parseConfig({ ...reportEnv, ANGLER_API_KEY: "fakefakefake", HEADLINE_MAX_COINGECKO_CALLS: "1" });
+    const response = await buildBacktest(RULE, limited);
+    expect(response.candles.windows).toEqual({ planned: 2, read: 1 });
+    expect(response.news).toMatchObject({ matched: 2, beforeCandles: 1 });
+    expect(response.result.trades.map((trade) => trade.newsId)).toEqual(["7"]);
+  });
+
+  it("says a demo rule below the recorded importance has no news, in place of an empty result", async () => {
+    const response = await buildBacktest({ ...RULE, minImportance: RULE.minImportance - 1 }, config);
+    expect(response.news.unavailable).toContain(`importance ${RULE.minImportance} and above`);
+    expect(response.result.trades).toEqual([]);
   });
 });

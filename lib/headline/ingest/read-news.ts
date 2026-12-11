@@ -27,7 +27,8 @@ export type NewsToken = {
   coinId: string | undefined;
 };
 
-function none(window: HeadlineWindow, unavailable: string): HeadlineNews {
+/** No news, for a reason the page states: the backtest then runs on none. */
+export function unavailableNews(window: HeadlineWindow, unavailable: string): HeadlineNews {
   return { items: [], fetched: 0, named: 0, coveredFrom: window.from.toISOString(), truncated: false, unavailable };
 }
 
@@ -60,19 +61,27 @@ export function newsOfToken(
     : newsForToken(items, { symbol: token.symbol, name: coin.name }, minConfidence);
 }
 
-/** The news of one token over the window, the pages the recorder reads (`NEWS_MAX_PAGES`), by `newsOfToken`. */
+export type NewsReadOptions = {
+  /** Sent to Angler, which then returns only items scored at or above it. */
+  minImportance?: number;
+  /** Pages of 200 items to read at most. Default `NEWS_MAX_PAGES`. */
+  maxPages?: number;
+};
+
+/** The news of one token over the window, by `newsOfToken`. The recorder passes its own `loadPage`, which writes each page. */
 export async function readHeadlineNews(
   token: NewsToken,
   coin: Coin | null,
   window: HeadlineWindow,
   config: AppConfig,
   loadPage: (args: NewsArgs, config: AppConfig) => Promise<NewsPage> = getNews,
+  { minImportance, maxPages = NEWS_MAX_PAGES }: NewsReadOptions = {},
 ): Promise<HeadlineNews> {
   const native = token.address === config.solMint;
-  if (!native && coin === null) return none(window, missingCoin(token.coinId));
-  const args = { coin: token.symbol, from: window.from, to: window.to };
+  if (!native && coin === null) return unavailableNews(window, missingCoin(token.coinId));
+  const args = { coin: token.symbol, from: window.from, to: window.to, minImportance };
   try {
-    const news = await collectNews(args, NEWS_MAX_PAGES, (cursor) => loadPage({ ...args, cursor }, config));
+    const news = await collectNews(args, maxPages, (cursor) => loadPage({ ...args, cursor }, config));
     return {
       items: newsOfToken(news.items, token, coin, config),
       fetched: news.items.length,
@@ -83,7 +92,7 @@ export async function readHeadlineNews(
     };
   } catch (error) {
     const reason = error instanceof AnglerError ? unreadable(error) : null;
-    if (reason !== null) return none(window, reason);
+    if (reason !== null) return unavailableNews(window, reason);
     throw error;
   }
 }

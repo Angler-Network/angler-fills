@@ -7,6 +7,13 @@ export const SOL = "So11111111111111111111111111111111111111112";
 export const USDC = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
 export const JUP_POOL = "C8Gr6AUuq9hEdSYJzoEpNcdjpojPZwqG5MtQbeouNNwg";
 
+/** The moment the headline backtest was recorded for (`manifest.headline`): demo mode reads the backtest as of this time. */
+export async function headlineRecordedAt(): Promise<Date> {
+  const { headline } = await readManifest();
+  if (headline === null) throw new Error("the fixtures hold no headline backtest recording");
+  return new Date(headline.recordedAt);
+}
+
 /** The moment the fixtures were recorded: demo mode reads as of this time, and a live test sets the clock to it. */
 export async function recordedAt(): Promise<Date> {
   return new Date((await readManifest()).recordedAt);

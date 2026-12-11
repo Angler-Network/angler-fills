@@ -2,6 +2,8 @@ import type { MinuteCandle } from "@/lib/report/types";
 
 export const IMPORTANCE_MIN = 0;
 export const IMPORTANCE_MAX = 100;
+/** Longest holding time of a rule. The candle windows of a backtest are sized for it, so a read does not depend on the rule's own holding time. */
+export const HOLDING_MINUTES_MAX = 240;
 
 /** A headline order. Amounts and limits are decimal strings; the news history is already limited to `token`. */
 export type Rule = {

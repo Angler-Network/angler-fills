@@ -6,7 +6,7 @@ import type { Pool } from "@/lib/coingecko/pool";
 import type { WalletTrade } from "@/lib/coingecko/wallet-trades";
 import { type AppConfig, getConfig } from "@/lib/config";
 import { FIXTURES_DIR } from "@/lib/fixtures-dir";
-import { recordHeadlineMarket } from "./record/headline";
+import { recordHeadlineBacktest } from "./record/headline";
 import { recordGauge } from "./record/gauge";
 import { latencySymbols, recordPublicationCandles } from "./record/latency";
 import { recordNews } from "./record/news";
@@ -22,6 +22,9 @@ import { recordSwapData } from "./record/swaps";
 // `--out <dir>` writes somewhere other than fixtures/. `--pick-only` (needs a key) picks the pools and the wallet,
 // prints the choice and writes nothing. `--gauge-only` (needs ANGLER_API_KEY) adds the "Am I late?" gauge to the
 // recording already in the target directory: it writes the gauge's files next to the others and then the manifest.
+// `--headline-only` (needs COINGECKO_API_KEY and ANGLER_API_KEY) adds the Headline Orders backtest of the default token to
+// the recording already in the target directory (its news, one candle window around each headline, the SOL price) and
+// sets the manifest's `headline`; about 40 Coingecko requests.
 // `--news-only` (needs ANGLER_API_KEY and a recording with no report) records the Angler news of the manifest's tokens
 // for the window of the manifest and changes nothing else. The run records into a staging directory next to the target and
 // replaces the recorded files only when everything succeeded.
@@ -35,11 +38,13 @@ function outputDir(): string {
 const PICK_ONLY = process.argv.includes("--pick-only");
 const GAUGE_ONLY = process.argv.includes("--gauge-only");
 const NEWS_ONLY = process.argv.includes("--news-only");
+const HEADLINE_ONLY = process.argv.includes("--headline-only");
 
 async function main(): Promise<void> {
   const config = getConfig();
   const fixturesDir = outputDir();
   if (GAUGE_ONLY) return addGauge(config, fixturesDir);
+  if (HEADLINE_ONLY) return addHeadline(config, fixturesDir);
   const staging = stagingDir(fixturesDir);
   await rm(staging, { recursive: true, force: true });
   await mkdir(staging, { recursive: true });
@@ -70,6 +75,27 @@ async function addGauge(config: AppConfig, fixturesDir: string): Promise<void> {
   if (gauge === null) throw new Error("--gauge-only needs ANGLER_API_KEY.");
   await writeManifestField(fixturesDir, { gauge });
   console.log(`Done: ${recorder.requestCount()} requests, gauge added to the manifest.`);
+}
+
+/** The token the Headline Orders page opens with, which is the one whose backtest the demo records. */
+function defaultToken<T extends { address: string }>(config: AppConfig, tokens: readonly { token: T }[]): T {
+  const found = tokens.find((entry) => entry.token.address === config.defaultTokenMint) ?? tokens[0];
+  if (found === undefined) throw new Error("The recording has no demo token.");
+  return found.token;
+}
+
+/** Records the headline backtest of the default token into the recording already in the target directory, then sets the manifest field. */
+async function addHeadline(config: AppConfig, fixturesDir: string): Promise<void> {
+  const recorder = createRecorder(config, fixturesDir);
+  const manifest = await readManifest(fixturesDir);
+  const token = defaultToken(
+    config,
+    manifest.tokens.map((entry) => ({ token: entry })),
+  );
+  const headline = await recordHeadlineBacktest(recorder, config, fixturesDir, token, new Date());
+  if (headline === null) throw new Error("--headline-only needs COINGECKO_API_KEY and ANGLER_API_KEY.");
+  await writeManifestField(fixturesDir, { headline });
+  console.log(`Done: ${recorder.requestCount()} Coingecko requests, headline backtest added to the manifest.`);
 }
 
 /**
@@ -157,13 +183,8 @@ async function record(config: AppConfig, fixturesDir: string): Promise<void> {
     screenTokens.map((entry) => entry.token),
   );
 
-  console.log("Recording the headline backtest data of the demo tokens");
-  await recordHeadlineMarket(
-    recorder,
-    config,
-    screenTokens.map((entry) => entry.token),
-    now,
-  );
+  console.log("Recording the headline backtest data of the default token");
+  const headline = await recordHeadlineBacktest(recorder, config, fixturesDir, defaultToken(config, screenTokens), now);
 
   console.log("Recording the news of the demo tokens and of the tokens the wallet traded");
   const tradedSymbols = report === undefined ? [] : await latencySymbols(recorder, config, report.trades);
@@ -201,6 +222,7 @@ async function record(config: AppConfig, fixturesDir: string): Promise<void> {
     })),
     swapTxHashes: report?.swapTxHashes ?? [],
     news: news?.manifest ?? null,
+    headline,
     gauge,
   };
   await writeFile(path.join(fixturesDir, MANIFEST_FILE), `${JSON.stringify(manifest, null, 2)}\n`);

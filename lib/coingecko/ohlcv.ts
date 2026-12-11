@@ -45,12 +45,17 @@ export function windowMinutes({ beforeTimestamp, limit }: MinuteWindow): { first
  * The fewest windows that cover `gapMinutes` before and after the minute of every timestamp, each of at most
  * `OHLCV_MAX_LIMIT` candles. A window asks for as many candles as it has minutes, so it covers its minutes even when
  * the pool had no trade in some of them (Coingecko sends no candle for those). One timestamp gives `minuteWindowAround`.
+ * `afterMinutes` sets a different reach after each timestamp than before it.
  */
-export function planMinuteWindows(timestamps: readonly number[], gapMinutes: number): MinuteWindow[] {
-  const gapSeconds = gapMinutes * SECONDS_PER_MINUTE;
+export function planMinuteWindows(
+  timestamps: readonly number[],
+  gapMinutes: number,
+  afterMinutes = gapMinutes,
+): MinuteWindow[] {
+  const afterSeconds = afterMinutes * SECONDS_PER_MINUTE;
   const windowOf = (first: number, last: number): MinuteWindow => ({
-    beforeTimestamp: last + gapSeconds,
-    limit: (last - first) / SECONDS_PER_MINUTE + 2 * gapMinutes + 1,
+    beforeTimestamp: last + afterSeconds,
+    limit: (last - first) / SECONDS_PER_MINUTE + gapMinutes + afterMinutes + 1,
   });
   const windows: MinuteWindow[] = [];
   let open: { first: number; last: number } | null = null;
