@@ -84,13 +84,13 @@ function angler(items: unknown[]): UpstreamHandler {
       : jsonResponse({}, 401);
 }
 
-/** Row of Coingecko's `ohlcv_list`: the open stands for the whole candle, the tests read only the open. */
-const candleRow = ({ time, open }: { time: number; open: string }) => [
+/** Row of Coingecko's `ohlcv_list`: the open and the close are the recorded ones, the tests read only those two. */
+const candleRow = ({ time, open, close }: { time: number; open: string; close: string }) => [
   time,
   Number(open),
-  Number(open),
-  Number(open),
-  Number(open),
+  Number(close),
+  Number(close),
+  Number(close),
   0,
 ];
 
