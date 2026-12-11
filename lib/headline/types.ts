@@ -17,6 +17,9 @@ export type Rule = {
   maxCostBps: string;
 };
 
+/** The parts of a rule the result offers to change in one click. */
+export type RulePatch = Partial<Pick<Rule, "minImportance" | "maxCostBps" | "holdingMinutes">>;
+
 /** What the engine needs of one news item. The news client's item is mapped onto it. */
 export type NewsInput = {
   id: string;

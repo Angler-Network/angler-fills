@@ -8,10 +8,10 @@ export const USDC = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
 export const JUP_POOL = "C8Gr6AUuq9hEdSYJzoEpNcdjpojPZwqG5MtQbeouNNwg";
 
 /** The moment the headline backtest was recorded for (`manifest.headline`): demo mode reads the backtest as of this time. */
-export async function headlineRecordedAt(): Promise<Date> {
-  const { headline } = await readManifest();
-  if (headline === null) throw new Error("the fixtures hold no headline backtest recording");
-  return new Date(headline.recordedAt);
+export async function headlineRecordedAt(mint = JUP): Promise<Date> {
+  const entry = (await readManifest()).headline.find((recorded) => recorded.mint === mint);
+  if (entry === undefined) throw new Error(`the fixtures hold no headline backtest recording of ${mint}`);
+  return new Date(entry.recordedAt);
 }
 
 /** The moment the fixtures were recorded: demo mode reads as of this time, and a live test sets the clock to it. */

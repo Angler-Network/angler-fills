@@ -1,4 +1,5 @@
 import { CoingeckoError } from "@/lib/coingecko/errors";
+import { retryAfterHeaders } from "@/lib/coingecko/site-limit";
 import type { ReportError } from "./report-schema";
 import {
   HTTP_BAD_REQUEST,
@@ -8,7 +9,7 @@ import {
   HTTP_TOO_MANY_REQUESTS,
 } from "@/lib/http-status";
 
-export type ReportFailure = { status: number; body: ReportError };
+export type ReportFailure = { status: number; body: ReportError; headers?: Record<string, string> };
 
 export const INVALID_WALLET: ReportFailure = {
   status: HTTP_BAD_REQUEST,
@@ -28,6 +29,7 @@ export function toReportFailure(error: unknown): ReportFailure {
       return {
         status: HTTP_TOO_MANY_REQUESTS,
         body: { error: "rate_limited", message: "Coingecko is rate limiting this app. Try again in a minute." },
+        headers: retryAfterHeaders(error),
       };
     }
     if (error.kind !== "config" && error.kind !== "input") {

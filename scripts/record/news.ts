@@ -23,9 +23,13 @@ function isRateLimited(error: unknown): boolean {
 
 /**
  * Reads one news page live and writes it as a fixture, spacing the calls and waiting out a rate limit. A failed call
- * throws: the run writes into a staging directory, so a failure leaves the published fixtures as they were.
+ * throws: the run writes into a staging directory, so a failure leaves the published fixtures as they were. With no
+ * directory it only reads, to look at the news before recording it.
  */
-export function recordedNewsLoader(config: AppConfig, fixturesDir: string): (args: NewsArgs) => Promise<NewsPage> {
+export function recordedNewsLoader(
+  config: AppConfig,
+  fixturesDir: string | null,
+): (args: NewsArgs) => Promise<NewsPage> {
   let calls = 0;
   return async (args) => {
     if (calls > 0) await sleep(NEWS_REQUEST_INTERVAL_MS);
@@ -33,7 +37,7 @@ export function recordedNewsLoader(config: AppConfig, fixturesDir: string): (arg
     const request = newsRequest(args);
     const body = await retryOnRateLimit(() => fetchLive(request, config), isRateLimited);
     const stored = parseResponse(request, newsPageWireSchema, body);
-    await writeFixture(request, stored, fixturesDir);
+    if (fixturesDir !== null) await writeFixture(request, stored, fixturesDir);
     return parseResponse(request, newsPageSchema, stored);
   };
 }

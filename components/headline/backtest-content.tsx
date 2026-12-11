@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button";
 import type { BacktestResponse } from "@/lib/headline/api";
+import type { RulePatch } from "@/lib/headline/types";
 import { emptyNotices } from "@/lib/headline/view/empty-state";
 import { rowSources } from "@/lib/headline/view/row-sources";
 import { tradeRowView } from "@/lib/headline/view/trade-row";
@@ -11,11 +12,11 @@ import { TradeTable } from "./trade-table";
 
 type BacktestContentProps = {
   response: BacktestResponse;
-  onUseSuggestion: (minImportance: number) => void;
+  onChangeRule: (patch: RulePatch) => void;
 };
 
 /** One backtest: what it ran on, the totals and every trade. With no trade the notices speak alone: zero tiles would read like a result. */
-export function BacktestContent({ response, onUseSuggestion }: BacktestContentProps) {
+export function BacktestContent({ response, onChangeRule }: BacktestContentProps) {
   const sources = rowSources(response);
   const rows = response.result.trades.map((trade) => tradeRowView(trade, response.articles[trade.newsId], sources));
   const notices = emptyNotices(response);
@@ -30,7 +31,11 @@ export function BacktestContent({ response, onUseSuggestion }: BacktestContentPr
             ))}
           </ul>
           {suggestion !== null && (
-            <Button type="button" variant="primary" onClick={() => onUseSuggestion(suggestion.minImportance)}>
+            <Button
+              type="button"
+              variant="primary"
+              onClick={() => onChangeRule({ minImportance: suggestion.minImportance })}
+            >
               Use {suggestion.minImportance}
             </Button>
           )}
@@ -40,7 +45,7 @@ export function BacktestContent({ response, onUseSuggestion }: BacktestContentPr
       {rows.length > 0 && (
         <>
           <p className="text-title text-app-ink">{testedLine(response)}</p>
-          <BacktestTotals response={response} onUseSuggestion={onUseSuggestion} />
+          <BacktestTotals response={response} onChangeRule={onChangeRule} />
           <TradeTable rows={rows} />
         </>
       )}

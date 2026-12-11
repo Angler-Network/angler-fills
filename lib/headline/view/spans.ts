@@ -1,5 +1,6 @@
 import type { BacktestResponse } from "@/lib/headline/api";
 import { formatUtcIso, formatUtcSecond } from "@/lib/report/view/format-time";
+import { MS_PER_SECOND } from "@/lib/time";
 
 function plural(count: number, noun: string): string {
   return `${count} ${noun}${count === 1 ? "" : "s"}`;
@@ -38,9 +39,16 @@ export function candleSpanText(candles: BacktestResponse["candles"]): string {
     : span;
 }
 
-/** The one line that says what the result stands on: how many headlines, over which days, from which data. */
+/**
+ * The one line that says what the result stands on: how many headlines at or above the rule's minimum, over which days,
+ * from which data. The range starts at the first candle read when the windows of older headlines were left out, and the
+ * line says how many headlines that is.
+ */
 export function testedLine({ news, candles, result }: BacktestResponse): string {
-  const headlines = plural(result.totals.newsItems, "headline");
-  const days = `from ${formatUtcDay(news.coveredFrom)} to ${formatUtcDay(news.to)}`;
-  return `Tested on ${headlines} ${days} · CoinGecko minute OHLCV, ${plural(candles.windows.read, "window")}`;
+  const { totals } = result;
+  const headlines = plural(totals.newsItems - totals.belowImportance, "headline");
+  const cutAtCandles = candles.coveredFrom !== null && news.beforeCandles > 0;
+  const start = cutAtCandles ? new Date((candles.coveredFrom ?? 0) * MS_PER_SECOND).toISOString() : news.coveredFrom;
+  const left = cutAtCandles ? ` · ${plural(news.beforeCandles, "older headline")} not run` : "";
+  return `Tested on ${headlines} from ${formatUtcDay(start)} to ${formatUtcDay(news.to)} · CoinGecko minute OHLCV, ${plural(candles.windows.read, "window")}${left}`;
 }

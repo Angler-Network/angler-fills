@@ -1,6 +1,7 @@
 import { AnglerError } from "@/lib/angler/errors";
 import { isUpstreamFailure } from "@/lib/api/upstream-failure";
 import { CoingeckoError } from "@/lib/coingecko/errors";
+import { retryAfterHeaders } from "@/lib/coingecko/site-limit";
 import { isCoingeckoNotFound } from "@/lib/coingecko/get-or-null";
 import { HeadlineInputError } from "@/lib/headline/errors";
 import { HeadlineDataError } from "./data-error";
@@ -13,7 +14,13 @@ import {
 } from "@/lib/http-status";
 
 /** The body is `{ error }` with a fixed text, like the other routes, so `useApiQuery` shows it as it is. `kind` is for the log. */
-export type BacktestFailure = { status: number; kind: string; body: { error: string } };
+export type BacktestFailure = {
+  status: number;
+  kind: string;
+  body: { error: string };
+  /** `retry-after` when the app's own limit stopped the read. */
+  headers?: Record<string, string>;
+};
 
 function failure(status: number, kind: string, error: string): BacktestFailure {
   return { status, kind, body: { error } };
@@ -37,11 +44,14 @@ export function toBacktestFailure(error: unknown): BacktestFailure {
     return failure(HTTP_NOT_FOUND, "no_demo_data", "Demo mode has no recorded data for this token.");
   }
   if ((error instanceof CoingeckoError || error instanceof AnglerError) && error.kind === "rate_limit") {
-    return failure(
-      HTTP_TOO_MANY_REQUESTS,
-      "rate_limited",
-      `${providerOf(error)} is rate limiting this app. Try again in a minute.`,
-    );
+    return {
+      ...failure(
+        HTTP_TOO_MANY_REQUESTS,
+        "rate_limited",
+        `${providerOf(error)} is rate limiting this app. Try again in a minute.`,
+      ),
+      headers: retryAfterHeaders(error),
+    };
   }
   return isUpstreamFailure(error)
     ? failure(

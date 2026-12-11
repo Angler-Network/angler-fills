@@ -23,6 +23,7 @@ export const headlineEnvShape = {
   HEADLINE_CANDLE_CONCURRENCY: positiveIntMax(MAX_HEADLINE_CANDLE_CONCURRENCY),
   HEADLINE_CHART_MARGIN_MINUTES: wholeNumber.min(0).max(MAX_HEADLINE_CHART_MARGIN_MINUTES),
   HEADLINE_MIN_TRADES: positiveInt,
+  HEADLINE_RECORD_MAX_WINDOWS: positiveIntMax(MAX_HEADLINE_COINGECKO_CALLS),
   HEADLINE_DEFAULT_MIN_IMPORTANCE: wholeNumber.min(IMPORTANCE_MIN).max(IMPORTANCE_MAX),
   HEADLINE_DEFAULT_SIZE_USD: ruleSchema.shape.sizeUsd,
   HEADLINE_DEFAULT_HOLDING_MINUTES: positiveInt,
@@ -44,6 +45,8 @@ export type HeadlineSettings = {
   candleConcurrency: number;
   /** Minutes of candles read before a headline and after the last exit, so a trade can be drawn with its surroundings. */
   chartMarginMinutes: number;
+  /** Candle windows the recorder reads for one token. A token with more headlines is recorded at a higher importance, so the recording stays small. */
+  recordMaxWindows: number;
   /** Under this many taken trades the page shows no PnL or hit rate: a figure on so few trades is an anecdote. */
   minTrades: number;
   /** What the rule form starts with. */
@@ -73,6 +76,7 @@ export function headlineSettings(e: z.output<z.ZodObject<typeof headlineEnvShape
     candleConcurrency: e.HEADLINE_CANDLE_CONCURRENCY,
     chartMarginMinutes: e.HEADLINE_CHART_MARGIN_MINUTES,
     minTrades: e.HEADLINE_MIN_TRADES,
+    recordMaxWindows: e.HEADLINE_RECORD_MAX_WINDOWS,
     defaults: {
       minImportance: e.HEADLINE_DEFAULT_MIN_IMPORTANCE,
       sizeUsd: e.HEADLINE_DEFAULT_SIZE_USD,

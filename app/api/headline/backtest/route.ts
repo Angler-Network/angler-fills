@@ -19,6 +19,6 @@ export async function GET(request: Request): Promise<Response> {
   } catch (error) {
     const failure = toBacktestFailure(error);
     console.error("backtest failed:", failure.kind, describeError(error));
-    return json(failure.body, failure.status);
+    return json(failure.body, failure.status, failure.headers);
   }
 }

@@ -96,3 +96,17 @@ export async function readHeadlineNews(
     throw error;
   }
 }
+
+/**
+ * The highest importance among the newest items Angler has for the token at any importance (one page), when the rule's
+ * minimum found none: the page then offers it. Null when there is none or the news cannot be read.
+ */
+export async function highestImportanceAvailable(
+  token: NewsToken,
+  coin: Coin | null,
+  window: HeadlineWindow,
+  config: AppConfig,
+): Promise<number | null> {
+  const news = await readHeadlineNews(token, coin, window, config, undefined, { minImportance: 0, maxPages: 1 });
+  return news.items.reduce<number | null>((highest, item) => Math.max(highest ?? 0, item.importanceScore), null);
+}

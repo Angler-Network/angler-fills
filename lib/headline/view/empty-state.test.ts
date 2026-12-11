@@ -53,9 +53,20 @@ describe("emptyNotices", () => {
       expected: ["None of the 16 items inside the candle span reaches importance 60. The highest is 38."],
     },
     {
-      name: "says there is no news",
-      given: response({ news: { fetched: 0, named: 0, matched: 0 }, newsItems: 0 }),
-      expected: ["Angler has no news about JUP in the window."],
+      name: "says there is no news at the importance asked for, and the highest Angler has",
+      given: response({
+        news: { fetched: 0, named: 0, matched: 0, askedMinImportance: 90 },
+        newsItems: 0,
+        suggestion: { minImportance: 44, trades: null },
+      }),
+      expected: [
+        "Angler has no news about JUP at importance 90 or more in the window. The highest among its newest items is 44.",
+      ],
+    },
+    {
+      name: "says there is no news at the importance asked for, with no suggestion to make",
+      given: response({ news: { fetched: 0, named: 0, matched: 0, askedMinImportance: 90 }, newsItems: 0 }),
+      expected: ["Angler has no news about JUP at importance 90 or more in the window."],
     },
     {
       name: "says when the items name the coin but Angler scored it too low",

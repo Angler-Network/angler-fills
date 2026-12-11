@@ -67,11 +67,7 @@ export function HeadlineScreen({
             }
             onRun={backtest.run}
           />
-          <BacktestPanel
-            state={backtest.state}
-            runId={backtest.runId}
-            onUseSuggestion={backtest.runWithMinImportance}
-          />
+          <BacktestPanel state={backtest.state} runId={backtest.runId} onChangeRule={backtest.runWithChange} />
         </div>
         <div className="flex min-w-0 flex-col gap-4 xl:sticky xl:top-4 xl:max-h-[calc(100vh-2rem)] xl:overflow-y-auto">
           <ArmPanel

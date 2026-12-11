@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import type { QueryState } from "@/hooks/use-api-query";
 import type { BacktestResponse } from "@/lib/headline/api";
+import type { RulePatch } from "@/lib/headline/types";
 import { BacktestContent } from "./backtest-content";
 import { Notice } from "@/components/ui/notice";
 
@@ -10,11 +11,11 @@ type BacktestPanelProps = {
   state: QueryState<BacktestResponse>;
   /** 0 for the run the page starts with. After a run the user starts, focus and view move to the heading. */
   runId: number;
-  onUseSuggestion: (minImportance: number) => void;
+  onChangeRule: (patch: RulePatch) => void;
 };
 
 /** The backtest of the last run, under the rule form. */
-export function BacktestPanel({ state, runId, onUseSuggestion }: BacktestPanelProps) {
+export function BacktestPanel({ state, runId, onChangeRule }: BacktestPanelProps) {
   const heading = useRef<HTMLHeadingElement>(null);
   const settled = state.status === "ready" || state.status === "error";
 
@@ -38,7 +39,7 @@ export function BacktestPanel({ state, runId, onUseSuggestion }: BacktestPanelPr
           {state.message}
         </Notice>
       )}
-      {state.status === "ready" && <BacktestContent response={state.data} onUseSuggestion={onUseSuggestion} />}
+      {state.status === "ready" && <BacktestContent response={state.data} onChangeRule={onChangeRule} />}
     </section>
   );
 }

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { backtestResponseSchema, backtestUrl } from "@/lib/headline/api";
 import type { BacktestResponse } from "@/lib/headline/api";
-import type { Rule } from "@/lib/headline/types";
+import type { Rule, RulePatch } from "@/lib/headline/types";
 import { readRuleForm, type RuleFormValues } from "@/lib/headline/view/rule-form";
 import { type QueryState, useApiQuery } from "./use-api-query";
 
@@ -21,8 +21,8 @@ export type HeadlineBacktest = {
   change: (name: keyof RuleFormValues, value: string) => void;
   /** Runs the form's rule. Every call asks the route again, also when nothing changed. */
   run: () => void;
-  /** Runs the rule of the shown result with only its minimum importance changed, and sets the form's field to it. */
-  runWithMinImportance: (minImportance: number) => void;
+  /** Runs the rule of the shown result with the fields of `patch` changed, and sets the form's fields to them. */
+  runWithChange: (patch: RulePatch) => void;
   state: QueryState<BacktestResponse>;
   /** The rule of the last run: what the arm panel arms. */
   rule: Rule | null;
@@ -46,9 +46,10 @@ export function useHeadlineBacktest(initial: RuleFormValues): HeadlineBacktest {
     values,
     change: (name, value) => setValues((current) => ({ ...current, [name]: value })),
     run: () => start(readRuleForm(values).rule),
-    runWithMinImportance: (minImportance) => {
-      setValues((current) => ({ ...current, minImportance: String(minImportance) }));
-      start(last.rule && { ...last.rule, minImportance });
+    runWithChange: (patch) => {
+      const fields = Object.fromEntries(Object.entries(patch).map(([name, value]) => [name, String(value)]));
+      setValues((current) => ({ ...current, ...fields }));
+      start(last.rule && { ...last.rule, ...patch });
     },
     state,
     rule: last.rule,

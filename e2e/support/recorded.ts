@@ -36,7 +36,7 @@ export function recordedPrices(mints: readonly string[]): Record<string, string>
 const manifestSchema = z.object({
   recordedAt: z.iso.datetime(),
   wallet: z.object({ address: z.string(), swaps: z.number().int() }),
-  headline: z.object({ recordedAt: z.iso.datetime() }),
+  headline: z.array(z.object({ recordedAt: z.iso.datetime(), mint: z.string() })),
 });
 
 export function recordedWallet(): { address: string; swaps: number } {
@@ -69,6 +69,10 @@ export function recordedAtText(): string {
 }
 
 /** When the headline backtest was recorded (`--headline-only` records it on its own): the Headline Orders page prints this time. */
-export function headlineRecordedAtText(): string {
-  return utcText(manifestSchema.parse(readJson(path.join(FIXTURES, "manifest.json"))).headline.recordedAt);
+export function headlineRecordedAtText(mint = JUP_MINT): string {
+  const entry = manifestSchema
+    .parse(readJson(path.join(FIXTURES, "manifest.json")))
+    .headline.find((recorded) => recorded.mint === mint);
+  if (entry === undefined) throw new Error(`The manifest holds no headline recording of ${mint}.`);
+  return utcText(entry.recordedAt);
 }

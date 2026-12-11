@@ -108,7 +108,7 @@ export const backtestResponseSchema = z.object({
   /** Under this many taken trades the page shows no net PnL or hit rate (`HEADLINE_MIN_TRADES`). */
   minTrades: z.number().int(),
   /** Set when the rule listed no trade: the minimum importance that gives trades. Null otherwise, and when none does. */
-  suggestion: z.object({ minImportance: z.number().int(), trades: z.number().int() }).nullable(),
+  suggestion: z.object({ minImportance: z.number().int(), trades: z.number().int().nullable() }).nullable(),
   /** The article of each trade, by news id. */
   articles: z.record(z.string(), article),
   result: backtestResultSchema,

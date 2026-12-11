@@ -15,6 +15,8 @@ import { type SwapSettings, swapEnvShape, swapSettings } from "@/lib/swap/env";
 import { priorityCap } from "@/lib/swap/limits";
 
 const DEFAULT_CACHE_MAX_ENTRIES = 500;
+/** Pro plan: 500 calls a minute, shared with the other apps on the key. */
+const MAX_COINGECKO_CALLS_PER_MINUTE = 500;
 
 const httpsUrl = z.url({ protocol: /^https$/ });
 
@@ -27,6 +29,7 @@ export const envSchema = z
     COINGECKO_NETWORK: z.string().min(1),
     COINGECKO_CACHE_SECONDS: nonNegativeInt,
     COINGECKO_CACHE_MAX_ENTRIES: positiveInt.default(DEFAULT_CACHE_MAX_ENTRIES),
+    COINGECKO_MAX_CALLS_PER_MINUTE: positiveIntMax(MAX_COINGECKO_CALLS_PER_MINUTE),
     COINGECKO_TIMEOUT_MS: positiveInt,
     DEMO_MODE: booleanFromEnv,
     DEMO_WALLET_ADDRESS: optionalText.pipe(z.string().min(32).max(44).optional()),
@@ -84,6 +87,8 @@ export type AppConfig = {
     /** Answers kept in the server cache; the oldest goes first when full. */
     cacheMaxEntries: number;
     timeoutMs: number;
+    /** Live calls with the key, all routes together, in any minute. Over it a route answers 429 and makes no call. */
+    maxCallsPerMinute: number;
   };
   demoMode: boolean;
   /** Empty means: read the wallet recorded in fixtures/manifest.json. */
@@ -141,6 +146,7 @@ export function parseConfig(env: Record<string, string | undefined>): AppConfig 
       cacheSeconds: e.COINGECKO_CACHE_SECONDS,
       cacheMaxEntries: e.COINGECKO_CACHE_MAX_ENTRIES,
       timeoutMs: e.COINGECKO_TIMEOUT_MS,
+      maxCallsPerMinute: e.COINGECKO_MAX_CALLS_PER_MINUTE,
     },
     demoMode: e.DEMO_MODE || e.COINGECKO_API_KEY === undefined,
     demoWalletAddress: e.DEMO_WALLET_ADDRESS,

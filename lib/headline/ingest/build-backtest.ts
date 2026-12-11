@@ -17,10 +17,11 @@ import { HeadlineDataError } from "./data-error";
 import { toNewsInput } from "./news-input";
 import { articlesById, splitByCandleSpan } from "./news-span";
 import { readBacktest } from "./read-backtest";
-import { readTokenCoin } from "./read-market";
+import { highestImportanceAvailable } from "./read-news";
+import { readTokenCoin, type TokenRead } from "./read-market";
 import { backtestCandles } from "./scaled-candles";
 import { timedGet } from "./timed-get";
-import { backtestWindow } from "./window";
+import { backtestWindow, type HeadlineWindow } from "./window";
 
 const POOL_SOURCE = {
   source: "CG token pools",
@@ -41,16 +42,36 @@ type Recording = { asOf: Date; newsMinImportance: number; unavailable: string | 
 async function recording(rule: Rule, config: AppConfig, now: Date): Promise<Recording> {
   if (!config.demoMode) return { asOf: now, newsMinImportance: rule.minImportance, unavailable: undefined };
   const manifest = await readRecordedManifest();
-  const recorded = manifest.headline;
-  const floor = recorded?.minImportance ?? config.headline.defaults.minImportance;
+  const recorded = manifest.headline.find(({ mint }) => mint === rule.token);
+  if (recorded === undefined) {
+    return {
+      asOf: new Date(manifest.recordedAt),
+      newsMinImportance: config.headline.defaults.minImportance,
+      unavailable: "The demo has no recorded news for this token. Pick a recorded token, or use live mode.",
+    };
+  }
+  const floor = recorded.minImportance;
   return {
-    asOf: new Date(recorded?.recordedAt ?? manifest.recordedAt),
+    asOf: new Date(recorded.recordedAt),
     newsMinImportance: floor,
     unavailable:
       rule.minImportance < floor
         ? `The demo recorded the news of importance ${floor} and above. Use a minimum of ${floor} or more, or live mode for a lower one.`
         : undefined,
   };
+}
+
+/** Live only: the demo's news is recorded for one importance. Asks Angler once when the rule's minimum found nothing. */
+async function offerLowerMinimum(
+  news: { fetched: number; unavailable: string | null },
+  rule: Rule,
+  found: TokenRead,
+  window: HeadlineWindow,
+  config: AppConfig,
+): Promise<BacktestResponse["suggestion"]> {
+  if (config.demoMode || news.fetched > 0 || news.unavailable !== null || rule.minImportance === 0) return null;
+  const highest = await highestImportanceAvailable(found.token, found.coin, window, config);
+  return highest === null || highest >= rule.minImportance ? null : { minImportance: highest, trades: null };
 }
 
 /**
@@ -110,6 +131,8 @@ export async function buildBacktest(
   };
   const result = runBacktest(engineInput);
 
+  const suggestion =
+    suggestMinImportance(engineInput, result) ?? (await offerLowerMinimum(news, rule, found, window, config));
   const byId = articlesById(inside);
   const articles: BacktestResponse["articles"] = {};
   for (const trade of result.trades) {
@@ -165,7 +188,7 @@ export async function buildBacktest(
     },
     networkFeeLamports: config.networkFeeEstimateLamports,
     minTrades: config.headline.minTrades,
-    suggestion: suggestMinImportance(engineInput, result),
+    suggestion: suggestion,
     articles,
     result,
   };

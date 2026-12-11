@@ -1,6 +1,8 @@
 import { formatPercent, formatUsd } from "@/lib/format";
 import { StatTile } from "@/components/report/stat-tile";
 import type { BacktestResponse } from "@/lib/headline/api";
+import type { RulePatch } from "@/lib/headline/types";
+import { highestBlockedCostBps } from "@/lib/headline/view/blocked-cost";
 import { newsCounts, tradeCounts } from "@/lib/headline/view/news-counts";
 import { toneOf } from "@/lib/headline/view/trade-row";
 import { toneClass } from "./tone";
@@ -9,18 +11,25 @@ import { CountList } from "./count-list";
 import { TooFewTrades } from "./too-few-trades";
 
 type BacktestTotalsProps = {
-  response: Pick<BacktestResponse, "news" | "result" | "minTrades">;
-  onUseSuggestion: (minImportance: number) => void;
+  response: Pick<BacktestResponse, "news" | "newsProvenance" | "result" | "minTrades">;
+  onChangeRule: (patch: RulePatch) => void;
 };
 
 /** The totals count taken trades only: a blocked trade is listed in the table and is in none of them. Every figure names its n. */
-export function BacktestTotals({ response, onUseSuggestion }: BacktestTotalsProps) {
+export function BacktestTotals({ response, onChangeRule }: BacktestTotalsProps) {
   const { totals, rule } = response.result;
   const n = `n = ${totals.taken}`;
   return (
     <Card gap="none" titleId="totals-title" title="Totals">
       {totals.taken < response.minTrades ? (
-        <TooFewTrades taken={totals.taken} minTrades={response.minTrades} rule={rule} onLower={onUseSuggestion} />
+        <TooFewTrades
+          totals={totals}
+          minTrades={response.minTrades}
+          rule={rule}
+          lowestMinImportance={response.newsProvenance.mode === "demo" ? response.news.askedMinImportance : 0}
+          costToClear={highestBlockedCostBps(response.result.trades)}
+          onChange={onChangeRule}
+        />
       ) : (
         <dl className="grid grid-cols-2 gap-3 md:grid-cols-4">
           <StatTile
@@ -29,11 +38,7 @@ export function BacktestTotals({ response, onUseSuggestion }: BacktestTotalsProp
             hint="Gross minus the estimated cost (entry at the rule size, exit at the exit size), taken trades only"
             valueClassName={toneClass(toneOf(totals.netPnlUsd))}
           />
-          <StatTile
-            label={`Gross PnL (${n})`}
-            value={formatUsd(totals.grossPnlUsd)}
-            hint="Before any cost"
-          />
+          <StatTile label={`Gross PnL (${n})`} value={formatUsd(totals.grossPnlUsd)} hint="Before any cost" />
           <StatTile
             label={`Cost (${n})`}
             value={formatUsd(totals.costUsd)}

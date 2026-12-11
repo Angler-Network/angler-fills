@@ -1,11 +1,20 @@
 import type { FixtureManifest } from "@/lib/coingecko/manifest";
 import type { AppConfig } from "@/lib/config";
 import { isCoinRequest } from "@/lib/coingecko/coin";
+import { planHeadlineWindows } from "@/lib/headline/ingest/candle-windows";
+import { toNewsInput } from "@/lib/headline/ingest/news-input";
 import { readBacktest } from "@/lib/headline/ingest/read-backtest";
-import { type Get, readTokenCoin } from "@/lib/headline/ingest/read-market";
+import { readHeadlineNews } from "@/lib/headline/ingest/read-news";
+import { type Get, readTokenCoin, type TokenRead } from "@/lib/headline/ingest/read-market";
 import { backtestWindow } from "@/lib/headline/ingest/window";
+import { IMPORTANCE_MAX } from "@/lib/headline/types";
 import { recordedNewsLoader } from "./news";
 import type { Recorder } from "./recorder";
+
+type HeadlineEntry = FixtureManifest["headline"][number];
+
+/** How far the recorder raises the importance of a token that has more headlines than it records windows for. */
+const IMPORTANCE_STEP = 10;
 
 /** A coin answer is a large document (platforms, descriptions); only the name is read, so only the name is stored. */
 function recordReader(recorder: Recorder): Get {
@@ -18,11 +27,33 @@ function recordReader(recorder: Recorder): Get {
 }
 
 /**
- * What the backtest page reads for the demo's default token: its pools and coin, its news of the default importance and
- * over `HEADLINE_NEWS_DAYS` (Angler is asked for that importance), one window of minute candles around each headline and
- * the SOL price. It runs the route's own `readBacktest` with a reader that writes each answer, so the route in demo mode
- * finds every request it builds. Returns what the manifest says about the recording; null without ANGLER_API_KEY, because
- * the backtest has nothing to run on without news.
+ * The importance a token is recorded at: the default one, raised by `IMPORTANCE_STEP` until the headlines at or above it
+ * need no more candle windows than `HEADLINE_RECORD_MAX_WINDOWS`. Decided from Angler's own answer (no Coingecko call and
+ * nothing written), so a busy token such as SOL is recorded from the importance at which its windows fit.
+ */
+async function fittingImportance(
+  found: TokenRead,
+  config: AppConfig,
+  window: ReturnType<typeof backtestWindow>,
+): Promise<number> {
+  const { headline } = config;
+  const look = recordedNewsLoader(config, null);
+  for (let floor = headline.defaults.minImportance; ; floor += IMPORTANCE_STEP) {
+    const news = await readHeadlineNews(found.token, found.coin, window, config, (args) => look(args), {
+      minImportance: floor,
+      maxPages: headline.newsMaxPages,
+    });
+    const times = news.items.filter((item) => !item.late).map((item) => toNewsInput(item).ingestedAt);
+    const needed = planHeadlineWindows(times, config.marketPriceMaxGapMinutes, headline.chartMarginMinutes).length;
+    if (needed <= headline.recordMaxWindows || floor >= IMPORTANCE_MAX) return Math.min(floor, IMPORTANCE_MAX);
+  }
+}
+
+/**
+ * What the backtest page reads for one demo token: its pools and coin, its news over `HEADLINE_NEWS_DAYS` at the importance
+ * that fits (`fittingImportance`), one window of minute candles around each headline and the SOL price. It runs the
+ * route's own `readBacktest` with a reader that writes each answer, so the route in demo mode finds every request it
+ * builds. Returns the manifest entry; null when the token has no pool.
  */
 export async function recordHeadlineBacktest(
   recorder: Recorder,
@@ -30,20 +61,17 @@ export async function recordHeadlineBacktest(
   fixturesDir: string,
   token: { address: string; symbol: string },
   now: Date,
-): Promise<FixtureManifest["headline"]> {
-  if (config.angler.apiKey === undefined) {
-    console.log("ANGLER_API_KEY is empty: the headline backtest is not recorded.");
-    return null;
-  }
+): Promise<HeadlineEntry | null> {
   const get = recordReader(recorder);
   const found = await readTokenCoin(token.address, config, get);
   if (found === null) {
     console.log(`Headline ${token.symbol}: no pool, nothing recorded.`);
     return null;
   }
-  const minImportance = config.headline.defaults.minImportance;
+  const window = backtestWindow(now, config.headline.newsDays);
+  const minImportance = await fittingImportance(found, config, window);
   const { news, candles } = await readBacktest(found, config, {
-    window: backtestWindow(now, config.headline.newsDays),
+    window,
     newsMinImportance: minImportance,
     get,
     loadNewsPage: recordedNewsLoader(config, fixturesDir),
@@ -53,4 +81,32 @@ export async function recordHeadlineBacktest(
       `${candles.candles.length} minute candles in ${candles.windows.read} of ${candles.windows.planned} windows`,
   );
   return { recordedAt: now.toISOString(), mint: token.address, minImportance };
+}
+
+/** The tokens a backtest is worth recording for: the native token and the other volatile ones, not a stablecoin (a quote asset other than SOL). */
+export function backtestTokens<T extends { address: string }>(config: AppConfig, tokens: readonly T[]): T[] {
+  const stable = new Set(config.quoteAssetAddresses.filter((address) => address !== config.solMint));
+  return tokens.filter(({ address }) => !stable.has(address));
+}
+
+/** Records the backtest of each token that has no entry yet, and returns the entries of all of them. Needs both keys. */
+export async function recordHeadlineBacktests(
+  recorder: Recorder,
+  config: AppConfig,
+  fixturesDir: string,
+  tokens: readonly { address: string; symbol: string }[],
+  existing: FixtureManifest["headline"],
+  now: Date,
+): Promise<FixtureManifest["headline"]> {
+  if (config.angler.apiKey === undefined) {
+    console.log("ANGLER_API_KEY is empty: the headline backtest is not recorded.");
+    return existing;
+  }
+  const entries = [...existing];
+  for (const token of backtestTokens(config, tokens)) {
+    if (entries.some(({ mint }) => mint === token.address)) continue;
+    const entry = await recordHeadlineBacktest(recorder, config, fixturesDir, token, now);
+    if (entry !== null) entries.push(entry);
+  }
+  return entries;
 }

@@ -1,9 +1,10 @@
 import Decimal from "decimal.js";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { OHLCV_MAX_LIMIT } from "@/lib/coingecko/ohlcv";
+import { readManifest } from "@/lib/coingecko/manifest";
 import { backtestResponseSchema } from "@/lib/headline/api";
 import { sampleAddress } from "@/lib/test/solana-samples";
-import { headlineRecordedAt, JUP, JUP_POOL } from "./support/addresses";
+import { headlineRecordedAt, JUP, JUP_POOL, SOL } from "./support/addresses";
 import {
   COINGECKO_BASE_PATH,
   EXAMPLE,
@@ -190,6 +191,20 @@ describe("GET /api/headline/backtest", () => {
         expect(trade.entry.candleTime).toBe(first?.time);
         expect(new Decimal(trade.entry.price).eq(first?.open ?? "NaN")).toBe(true);
       }
+    });
+
+    it("gives the native token a sample of trades at the importance its news was recorded for", async () => {
+      useDemoEnv();
+      installUpstreams({});
+      const manifest = await readManifest();
+      const entry = manifest.headline.find(({ mint }) => mint === SOL);
+      const floor = String(entry?.minImportance);
+      const response = backtestResponseSchema.parse(
+        (await backtest({ ...RULE, token: SOL, minImportance: floor })).body,
+      );
+      expect(response.news.unavailable).toBeNull();
+      expect(response.candles.windows.read).toBe(response.candles.windows.planned);
+      expect(response.result.totals.taken).toBeGreaterThanOrEqual(30);
     });
 
     it("says a rule below the recorded importance has no recorded news, and calls nothing", async () => {
