@@ -2,10 +2,6 @@ MIT License
 
 Copyright (c) 2026 Angler Network
 
-This license does not cover the package @angler-network/charts (the chart engine),
-which is installed from npm. It is proprietary: Copyright Angler Network, all rights
-reserved.
-
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
 in the Software without restriction, including without limitation the rights

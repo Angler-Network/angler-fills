@@ -1,0 +1,8 @@
+Angler Fills
+Copyright (c) 2026 Angler Network
+
+The source code in this repository is licensed under the MIT License (see LICENSE).
+
+The MIT License does not cover the package @angler-network/charts (the chart engine),
+which is installed from npm. It is proprietary: Copyright Angler Network, all rights
+reserved.
