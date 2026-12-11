@@ -16,6 +16,11 @@ export const provenanceSchema = z.object({
    * this is the newest. Absent when there is one read time.
    */
   newestReadAt: z.iso.datetime().optional(),
+  /**
+   * ISO time the server answered, by the server's clock. With `readAt` it gives the age of the figures at that moment
+   * without the browser's clock, which can be minutes off. Absent in demo mode and in a read with no server clock.
+   */
+  servedAt: z.iso.datetime().optional(),
   mode: z.enum(["live", "demo"]),
   /** Seconds the server may serve this read again, so the figures can be that much older than `readAt`. Null in demo mode. */
   cacheSeconds: z.number().int().nonnegative().nullable(),

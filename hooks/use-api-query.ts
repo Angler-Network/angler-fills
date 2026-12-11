@@ -7,11 +7,15 @@ import { type ErrorReader, getApiJson } from "@/lib/api/read-json";
 export type QueryState<T> =
   | { status: "idle" }
   | { status: "loading" }
-  | { status: "ready"; data: T }
+  /** `receivedAt` is the browser time (ms) the answer arrived; `refreshing` says that this answer is the last good one and a newer one is being read. */
+  | { status: "ready"; data: T; receivedAt: number; refreshing?: true }
   /** `retry` asks again for the same url. */
   | { status: "error"; message: string; retry?: () => void };
 
-type Settled<T> = { key: string; state: { status: "ready"; data: T } | { status: "error"; message: string } };
+type Settled<T> = {
+  key: string;
+  state: { status: "ready"; data: T; receivedAt: number } | { status: "error"; message: string };
+};
 
 const REQUEST_FAILED = "Could not load market data.";
 const RESPONSE_UNREADABLE = "Market data came back in a format this app does not understand.";
@@ -39,7 +43,7 @@ export function useApiQuery<T>(
       unreadable: RESPONSE_UNREADABLE,
       ...(readError && { readError }),
     })
-      .then((data) => setSettled({ key, state: { status: "ready", data } }))
+      .then((data) => setSettled({ key, state: { status: "ready", data, receivedAt: Date.now() } }))
       .catch((error: unknown) => {
         if (controller.signal.aborted) return;
         const message = error instanceof Error ? error.message : REQUEST_FAILED;

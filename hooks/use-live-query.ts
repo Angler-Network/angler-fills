@@ -13,22 +13,28 @@ const AUTO_RETRY_SECONDS = 10;
 /** The share of the cache time after which a live read is asked for again: the page never shows an answer older than 1.5 cache times. */
 const REFRESH_SHARE_OF_CACHE = 0.5;
 
+type Kept<T> = { url: string; data: T; receivedAt: number };
+
 /**
  * `useApiQuery` for an answer with provenance, read again while the tab is visible: every half cache time the server
- * reports, and when the tab gets focus after that. The last good answer stays on screen while the next one loads, and
- * when a refresh fails; its age then shows in the source line and the Stale badge. A recording is read once. A first
- * read that fails is tried once more on its own.
+ * reports, and when the tab gets focus after that. A server with no cache (`cacheSeconds` 0) is not asked again on a
+ * timer. The last good answer stays on screen while the next one loads (`refreshing`) and when a refresh fails; its age
+ * then shows in the source line and the Stale badge. A recording is read once. A first read that fails is tried once
+ * more on its own; a refresh that fails is not, the next tick asks again.
  */
 export function useLiveQuery<T extends { provenance: Provenance }>(
   url: string | null,
   schema: z.ZodType<T>,
 ): QueryState<T> {
-  const [kept, setKept] = useState<{ url: string; data: T } | null>(null);
-  const cacheSeconds = kept?.url === url ? kept.data.provenance.cacheSeconds : null;
-  const tick = useRefreshTick(cacheSeconds === null ? null : Math.max(1, cacheSeconds * REFRESH_SHARE_OF_CACHE));
+  const [kept, setKept] = useState<Kept<T> | null>(null);
+  const keptHere = kept !== null && kept.url === url ? kept : null;
+  const cacheSeconds = keptHere?.data.provenance.cacheSeconds ?? null;
+  const tick = useRefreshTick(
+    cacheSeconds === null || cacheSeconds === 0 ? null : Math.max(1, cacheSeconds * REFRESH_SHARE_OF_CACHE),
+  );
   const state = useApiQuery(url, schema, tick);
   const retried = useRef<string | null>(null);
-  const retry = state.status === "error" ? state.retry : undefined;
+  const retry = state.status === "error" && keptHere === null ? state.retry : undefined;
   useEffect(() => {
     if (retry === undefined || url === null || retried.current === url) return;
     const timer = setTimeout(() => {
@@ -37,9 +43,18 @@ export function useLiveQuery<T extends { provenance: Provenance }>(
     }, AUTO_RETRY_SECONDS * MS_PER_SECOND);
     return () => clearTimeout(timer);
   }, [retry, url]);
-  if (state.status === "ready" && state.data !== kept?.data && url !== null) setKept({ url, data: state.data });
-  if (url !== null && kept?.url === url && (state.status === "loading" || state.status === "error")) {
-    return { status: "ready", data: kept.data };
+  const readyData = state.status === "ready" ? state.data : null;
+  useEffect(() => {
+    if (readyData !== null) retried.current = null;
+  }, [readyData]);
+  if (state.status === "ready" && state.data !== kept?.data && url !== null) {
+    setKept({ url, data: state.data, receivedAt: state.receivedAt });
+  }
+  if (keptHere !== null && state.status === "loading") {
+    return { status: "ready", data: keptHere.data, receivedAt: keptHere.receivedAt, refreshing: true };
+  }
+  if (keptHere !== null && state.status === "error") {
+    return { status: "ready", data: keptHere.data, receivedAt: keptHere.receivedAt };
   }
   return state;
 }

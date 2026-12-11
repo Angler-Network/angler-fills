@@ -1,15 +1,23 @@
 import Link from "next/link";
 import { ModeBadge } from "@/components/ui/mode-badge";
 import { PageIntro } from "@/components/ui/page-intro";
-import type { Provenance } from "@/lib/provenance";
+import type { SeenRead } from "@/lib/stale-read";
 
 /** The title of the spot screen, its mode badge and what the app is. Shown over a token and over a link that names none. */
-export function SpotIntro({ demoMode, newestRead }: { demoMode: boolean; newestRead?: Provenance }) {
+export function SpotIntro({
+  demoMode,
+  newestRead,
+  refreshing,
+}: {
+  demoMode: boolean;
+  newestRead?: SeenRead;
+  refreshing?: boolean;
+}) {
   return (
     <>
       <div className="flex items-center gap-2">
         <h1 className="text-title text-app-ink">Spot</h1>
-        <ModeBadge demoMode={demoMode} newestRead={newestRead} />
+        <ModeBadge demoMode={demoMode} newestRead={newestRead} refreshing={refreshing} />
       </div>
       <PageIntro>
         Angler Fills shows what a Solana swap really costs. Search a token, see its price and pools, and swap it with

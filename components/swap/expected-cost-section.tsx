@@ -94,7 +94,11 @@ export function ExpectedCostSection({ prices, cost, sellToken, buyToken, quoteAs
   const gapPool = gapSide.mint === sellToken.mint ? prices.data.pricePools.input : prices.data.pricePools.output;
   return (
     <Section title="Expected cost of this trade">
-      <StaleNotice subject="price" read={prices.data.provenance} />
+      <StaleNotice
+        subject="price"
+        read={{ provenance: prices.data.provenance, receivedAt: prices.receivedAt }}
+        refreshing={prices.refreshing === true}
+      />
       <Row label={`You pay (${sellToken.symbol} at its pool price)`}>{formatUsd(cost.valueInUsd)}</Row>
       <Row label={`You receive (${buyToken.symbol} at its pool price)`}>{formatUsd(expected.valueOutUsd)}</Row>
       <Row label="Price cost against the pool prices (pay minus receive)">{usd(expected.priceCostUsd)}</Row>

@@ -128,6 +128,7 @@ describe("readTradePrices", () => {
         readAt: "2026-12-08T12:30:45.000Z",
         mode: "live",
         cacheSeconds: 0,
+        servedAt: NOW.toISOString(),
       },
       pricePools: {
         input: { address: SOL_POOL, name: "SOL / USDC", dex: "Orca", newestCandleTime: NEWEST_CANDLE },
@@ -183,6 +184,7 @@ describe("readMainPool", () => {
         readAt: "2026-12-08T12:30:45.000Z",
         mode: "live",
         cacheSeconds: 0,
+        servedAt: NOW.toISOString(),
       },
       thinLiquidityTradeShare: "0.01",
       pool: { address: sampleAddress(40), name: "TOK / USDC", dex: "Orca", reserveInUsd: "250000.5" },
