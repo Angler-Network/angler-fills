@@ -1,7 +1,6 @@
-import { formatBps, formatPercent } from "@/lib/money";
+import { formatDuration, formatPercent, formatRate, formatRelativeTime } from "@/lib/format";
 import type { PreTrade } from "@/hooks/use-pre-trade";
 import type { GaugeReady } from "@/lib/gauge/api";
-import { formatAge } from "@/lib/gauge/format";
 import { formatUtcIso } from "@/lib/report/view/format-time";
 import type { SwapToken } from "@/lib/solana/tokens";
 import { Row } from "./row";
@@ -36,8 +35,8 @@ function ReadyGauge({ data }: { data: GaugeReady }) {
   const { sample, settings, newest } = data;
   const tokens = `${sample.tokens.length} ${sample.tokens.length === 1 ? "token" : "tokens"}`;
   const age = data.recorded
-    ? `${formatAge(data.ageSeconds)}, as of ${formatUtcIso(data.asOf)} (recorded)`
-    : `${formatAge(data.ageSeconds)} ago`;
+    ? `${formatDuration(data.ageSeconds)}, as of ${formatUtcIso(data.asOf)} (recorded)`
+    : formatRelativeTime(data.ageSeconds);
   return (
     <Section title={TITLE}>
       <Row label={`Newest news on ${data.symbol}, ingested by Angler`}>{age}</Row>
@@ -57,8 +56,8 @@ function ReadyGauge({ data }: { data: GaugeReady }) {
         {formatUtcIso(newest.publishedAt)}. Past items: importance within {settings.importanceBand} points, on tokens
         whose pool liquidity is within {settings.liquidityBand}x of this one&apos;s
         {sample.tokens.length === 0 ? "" : ` (${sample.tokens.map((entry) => entry.symbol).join(", ")})`}, that moved at
-        least {formatBps(settings.minMoveBps, 0)} in the {settings.horizonMinutes} minutes after publication. The share
-        is the price at this age after the ingest, over the whole move of those {settings.horizonMinutes} minutes.
+        least {formatRate(settings.minMoveBps)} in the {settings.horizonMinutes} minutes after publication. The share is
+        the price at this age after the ingest, over the whole move of those {settings.horizonMinutes} minutes.
         {data.recorded
           ? " The other tokens come from the trending and top pools at the time of the recording, not of the news."
           : ""}
@@ -86,7 +85,7 @@ export function GaugeSection({ gauge, buyToken }: GaugeSectionProps) {
     case "past_horizon":
       return (
         <Message>
-          {`The newest news on ${data.symbol} is ${formatAge(data.ageSeconds)} old, past the ${data.horizonMinutes} minutes the gauge measures: the move it started is over.`}
+          {`The newest news on ${data.symbol} is ${formatDuration(data.ageSeconds)} old, past the ${data.horizonMinutes} minutes the gauge measures: the move it started is over.`}
         </Message>
       );
     case "no_pool":

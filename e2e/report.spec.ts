@@ -3,7 +3,18 @@ import { BPS, Dec } from "./support/decimal";
 import { recordedAtText, recordedWallet } from "./support/recorded";
 import { savePageScreenshot } from "./support/screenshot";
 
-const TOLERANCE = new Dec("1e-12");
+// Exact values show 12 significant digits, so a sum holds to the rounding of the last digit shown: a relative bound.
+const RELATIVE_TOLERANCE = new Dec("1e-10");
+
+/** Whether two figures agree to the rounding of the exact values, measured against the largest operand of the sum. */
+function agree(
+  actual: InstanceType<typeof Dec>,
+  expected: InstanceType<typeof Dec>,
+  ...operands: InstanceType<typeof Dec>[]
+) {
+  const scale = Dec.max(...operands.map((operand) => operand.abs()));
+  return actual.minus(expected).abs().lte(scale.times(RELATIVE_TOLERANCE));
+}
 const UNREAD_REASON = "rate_limited";
 
 test("the report opens the demo wallet with its swaps, its totals and its latency tax", async ({ page }) => {
@@ -14,6 +25,7 @@ test("the report opens the demo wallet with its swaps, its totals and its latenc
   await expect(page.getByText(wallet.address)).toBeVisible();
 
   const rows = page.getByRole("table", { name: "Swaps, most expensive first" }).locator("tbody tr:has(td)");
+  await expect(rows.first()).toBeVisible();
   // Each table comes in pages of SWAP_PAGE_SIZE rows, and a button opens the rest.
   const showAll = page
     .getByRole("region", { name: "Swaps, most expensive first" })
@@ -35,8 +47,8 @@ test("the report opens the demo wallet with its swaps, its totals and its latenc
     ),
   );
   expect(counted.reduce((sum, count) => sum + count, 0)).toBe(wallet.swaps);
-  await expect(tile("Total cost")).toHaveText(/^\$[\d,]+\.\d+$/);
-  await expect(tile("Cost")).toHaveText(/^-?[\d.]+ bps$/);
+  await expect(tile("Total cost")).toHaveText(/^-?\$[\d,]+(\.\d+)?$/);
+  await expect(tile("Cost")).toHaveText(/^-?[\d,]+\.\d{2}% \(-?[\d,]+(\.\d)? bps\)$/);
 
   // The swap table names each token by the symbol Coingecko gives it, not only by a shortened mint.
   const { tokenSymbols, latency } = (await (await page.request.get(`/api/report/${wallet.address}`)).json()) as {
@@ -87,18 +99,16 @@ test("a row's exact values add up: the total is the price cost plus the network 
   const networkFee = exact.has("Network fee") ? value("Network fee") : new Dec(0);
 
   expect(
-    value("Price cost")
-      .minus(value("Sold worth").minus(value("Bought worth")))
-      .abs()
-      .lt(TOLERANCE),
+    agree(
+      value("Price cost"),
+      value("Sold worth").minus(value("Bought worth")),
+      value("Sold worth"),
+      value("Bought worth"),
+    ),
   ).toBe(true);
-  expect(value("Total cost").minus(value("Price cost").plus(networkFee)).abs().lt(TOLERANCE)).toBe(true);
-  expect(
-    value("Cost in bps")
-      .minus(value("Total cost").div(value("Sold worth")).times(BPS))
-      .abs()
-      .lt(TOLERANCE),
-  ).toBe(true);
+  expect(agree(value("Total cost"), value("Price cost").plus(networkFee), value("Price cost"), networkFee)).toBe(true);
+  const bps = value("Cost in bps");
+  expect(agree(bps, value("Total cost").div(value("Sold worth")).times(BPS), bps)).toBe(true);
   expect(value("Fill price, sold per bought").gt(0)).toBe(true);
   expect(value("Market price, sold per bought").gt(0)).toBe(true);
 });

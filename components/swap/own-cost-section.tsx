@@ -1,6 +1,6 @@
+import { formatRate } from "@/lib/format";
 import Link from "next/link";
 import type { OwnCostState } from "@/lib/pretrade/own-cost";
-import { formatBps } from "@/lib/money";
 import type { SwapToken } from "@/lib/solana/tokens";
 import { Row } from "./row";
 import { Section } from "./section";
@@ -62,7 +62,7 @@ export function OwnCostSection({ own, buyToken }: OwnCostSectionProps) {
       return (
         <Section title={`Your past cost on ${symbol}`}>
           <Row label={`Average over ${own.own.swaps} ${own.own.swaps === 1 ? "swap" : "swaps"}`}>
-            {formatBps(own.own.costBps)}
+            {formatRate(own.own.costBps)}
           </Row>
           <SourceNote read={own.read}>
             your execution report: total cost over total value in, priced from Coingecko minute candles and Solana

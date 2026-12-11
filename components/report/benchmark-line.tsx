@@ -1,4 +1,4 @@
-import { formatUsdPrice } from "@/lib/money";
+import { formatTokenPrice } from "@/lib/format";
 import { formatUtcMinute } from "@/lib/report/view/format-time";
 import { ruleLabel } from "@/lib/report/view/labels";
 import { ageText } from "@/lib/report/view/unreliable-text";
@@ -16,7 +16,7 @@ export function BenchmarkLine({ label, benchmark, swapTimestamp }: BenchmarkLine
     <div>
       <div className="tabular-nums">
         <span className="text-app-muted">{label} </span>
-        <span title={benchmark.price}>{formatUsdPrice(benchmark.price)}</span>
+        <span title={benchmark.price}>{formatTokenPrice(benchmark.price)}</span>
       </div>
       <div className="text-label text-app-faint">
         {ruleLabel(benchmark, swapTimestamp)}, candle {formatUtcMinute(benchmark.candleTimestamp)},{" "}

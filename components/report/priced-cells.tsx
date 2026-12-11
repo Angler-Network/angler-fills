@@ -1,5 +1,5 @@
+import { formatRate, formatTokenAmount, formatTokenPrice, formatUsd } from "@/lib/format";
 import { Badge } from "@/components/ui/badge";
-import { formatBps, formatDecimal, formatUsd, formatUsdPrice, USD_PLACES } from "@/lib/money";
 import { exactValues, marketRatio } from "@/lib/report/view/exact-values";
 import { assumedUnitText } from "@/lib/report/view/unit-bound-text";
 import { shortAddress } from "@/lib/solana/tokens";
@@ -45,7 +45,7 @@ function NetworkFee({ fee, swapTimestamp }: { fee: CostRow["networkFee"]; swapTi
   return (
     <>
       <div className="tabular-nums" title={fee.usd}>
-        {formatUsd(fee.usd, USD_PLACES)}
+        {formatUsd(fee.usd)}
       </div>
       <div className="text-label text-app-muted tabular-nums">{fee.lamports} lamports</div>
       <BenchmarkLine label="SOL" benchmark={fee.solBenchmark} swapTimestamp={swapTimestamp} />
@@ -64,17 +64,17 @@ export function PricedCells({ row, symbols }: PricedCellsProps) {
     <>
       <td className="px-3 py-2">
         <div className="tabular-nums">
-          <span>{formatDecimal(row.fillPrice)}</span>{" "}
+          <span>{formatTokenAmount(row.fillPrice)}</span>{" "}
           <span className="text-label text-app-muted">
             <span title={swap.sold.address}>{symbols[swap.sold.address] ?? shortAddress(swap.sold.address)}</span> per{" "}
             <span title={swap.bought.address}>{symbols[swap.bought.address] ?? shortAddress(swap.bought.address)}</span>
           </span>
         </div>
-        <div className="text-label text-app-muted tabular-nums">Market {formatDecimal(marketRatio(row))}</div>
+        <div className="text-label text-app-muted tabular-nums">Market {formatTokenAmount(marketRatio(row))}</div>
         {swap.executedSoldPriceUsd !== null && swap.executedBoughtPriceUsd !== null && (
           <div className="text-label text-app-faint tabular-nums">
-            Executed USD {formatUsdPrice(swap.executedSoldPriceUsd)} / {formatUsdPrice(swap.executedBoughtPriceUsd)},
-            shown only
+            Executed USD {formatTokenPrice(swap.executedSoldPriceUsd)} / {formatTokenPrice(swap.executedBoughtPriceUsd)}
+            , shown only
           </div>
         )}
       </td>
@@ -89,10 +89,10 @@ export function PricedCells({ row, symbols }: PricedCellsProps) {
       </td>
       <td className="px-3 py-2">
         <div className={`text-title tabular-nums ${costTextClass(row.totalCost)}`} title={row.totalCost}>
-          {formatUsd(row.totalCost, USD_PLACES)}
+          {formatUsd(row.totalCost)}
         </div>
         <div className="text-label text-app-muted tabular-nums" title={row.costBps}>
-          {formatBps(row.costBps)}
+          {formatRate(row.costBps)}
         </div>
         {unitText !== null && <div className="text-label text-app-down tabular-nums">{unitText}</div>}
         {row.status === "unreliable_market_price" && (
@@ -103,8 +103,8 @@ export function PricedCells({ row, symbols }: PricedCellsProps) {
         )}
         <ExactValues entries={exactValues(row)} />
         <div className="text-label text-app-faint tabular-nums">
-          Sold worth {formatUsd(row.valueIn, USD_PLACES)}, bought worth {formatUsd(row.valueOut, USD_PLACES)}, price
-          cost {formatUsd(row.priceCost, USD_PLACES)}
+          Sold worth {formatUsd(row.valueIn)}, bought worth {formatUsd(row.valueOut)}, price cost{" "}
+          {formatUsd(row.priceCost)}
         </div>
       </td>
       <ThinLiquidityCell thin={row.thinLiquidity} />

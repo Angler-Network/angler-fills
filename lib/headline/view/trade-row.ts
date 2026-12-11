@@ -1,14 +1,7 @@
+import { formatPercent, formatRate, formatTokenPrice, formatUsd, formatUsdWhole } from "@/lib/format";
 import type { Article } from "@/lib/headline/api";
 import type { PricedTrade, PricePoint, TradeResult } from "@/lib/headline/types";
-import {
-  formatBps,
-  formatPercent,
-  formatUsd,
-  formatUsdPrice,
-  LIQUIDITY_USD_PLACES,
-  parseDecimal,
-  USD_PLACES,
-} from "@/lib/money";
+import { parseDecimal } from "@/lib/money";
 import type { ExactValue } from "@/lib/report/view/exact-values";
 import { formatUtcSecond } from "@/lib/report/view/format-time";
 import { formatDelay } from "@/lib/report/view/latency-view";
@@ -76,7 +69,7 @@ export function toneOf(value: string): Tone {
 }
 
 function point(candle: PricePoint): PointView {
-  return { timeText: formatUtcSecond(candle.candleTime), priceText: formatUsdPrice(candle.price) };
+  return { timeText: formatUtcSecond(candle.candleTime), priceText: formatTokenPrice(candle.price) };
 }
 
 function entryWait(trade: TradeResult): string | null {
@@ -97,7 +90,7 @@ function articleView(article: Article): ArticleView {
   };
 }
 
-const usd = (value: string) => formatUsd(value, USD_PLACES);
+const usd = formatUsd;
 
 function exactValues(trade: PricedTrade, sources: RowSources): ExactValue[] {
   const { estimate, realisedCost } = trade;
@@ -134,7 +127,7 @@ function exactValues(trade: PricedTrade, sources: RowSources): ExactValue[] {
 
 function estimatedInputs(trade: PricedTrade, sources: RowSources): string {
   const { estimate } = trade;
-  return `Pool ${formatUsd(estimate.poolLiquidityUsd, LIQUIDITY_USD_PLACES)} today (${sources.liquidityRead}) · size ${usd(estimate.sizeUsd)} · impact ${formatPercent(estimate.entry.impactFraction)} in, ${formatPercent(estimate.exit.impactFraction)} out`;
+  return `Pool ${formatUsdWhole(estimate.poolLiquidityUsd)} today (${sources.liquidityRead}) · size ${usd(estimate.sizeUsd)} · impact ${formatPercent(estimate.entry.impactFraction)} in, ${formatPercent(estimate.exit.impactFraction)} out`;
 }
 
 function realisedInputs(trade: PricedTrade, sources: RowSources): string {
@@ -142,7 +135,7 @@ function realisedInputs(trade: PricedTrade, sources: RowSources): string {
   const sol =
     networkFee.solPriceUsd === null
       ? "no SOL price, fee left out"
-      : `SOL ${formatUsdPrice(networkFee.solPriceUsd)}, close so far of the candle opening ${sources.solCandleText ?? "?"} (that minute may still be forming)`;
+      : `SOL ${formatTokenPrice(networkFee.solPriceUsd)}, close so far of the candle opening ${sources.solCandleText ?? "?"} (that minute may still be forming)`;
   return `Exit ${usd(trade.realisedCost.exit.sizeUsd)}, impact ${formatPercent(trade.realisedCost.exit.impactFraction)} · fee ${networkFee.lamports} lamports x 2 at ${sol}`;
 }
 
@@ -152,10 +145,10 @@ function moneyView(trade: PricedTrade, sources: RowSources): MoneyView {
     grossText: usd(trade.grossUsd),
     grossReturnText: formatPercent(trade.grossReturn),
     grossTone: toneOf(trade.grossUsd),
-    estimatedBpsText: formatBps(estimate.estimatedCostBps),
-    limitBpsText: formatBps(estimate.limitBps),
+    estimatedBpsText: formatRate(estimate.estimatedCostBps),
+    limitBpsText: formatRate(estimate.limitBps),
     realisedUsdText: usd(realisedCost.totalUsd),
-    realisedBpsText: formatBps(realisedCost.totalBps),
+    realisedBpsText: formatRate(realisedCost.totalBps),
     netText: usd(trade.netUsd),
     netTone: toneOf(trade.netUsd),
     estimatedInputsText: estimatedInputs(trade, sources),
@@ -200,7 +193,7 @@ export function tradeRowView(trade: TradeResult, article: Article | undefined, s
       ...base,
       statusLabel: blocked ? "Blocked by cost" : "Taken",
       reason: blocked
-        ? `The estimated cost, ${formatBps(trade.estimate.estimatedCostBps)}, is above the limit of ${formatBps(trade.estimate.limitBps)}. The figures show what the trade would have made; no total counts it.`
+        ? `The estimated cost, ${formatRate(trade.estimate.estimatedCostBps)}, is above the limit of ${formatRate(trade.estimate.limitBps)}. The figures show what the trade would have made; no total counts it.`
         : null,
       counted: !blocked,
       entry: point(trade.entry),

@@ -1,8 +1,8 @@
+import { formatTokenPrice, formatUsdWhole } from "@/lib/format";
 import type { BacktestResponse } from "@/lib/headline/api";
 import { linkRuleText } from "@/lib/headline/view/news-counts";
 import { candleSpanText, newsSpanText } from "@/lib/headline/view/spans";
 import { priceUnitText } from "@/lib/solana/scaled-unit";
-import { formatUsd, formatUsdPrice, LIQUIDITY_USD_PLACES } from "@/lib/money";
 import { readStampText } from "@/lib/format-read-time";
 import { formatUtcSecond } from "@/lib/report/view/format-time";
 import { Card } from "@/components/ui/card";
@@ -35,8 +35,8 @@ export function BacktestSources({ response }: BacktestSourcesProps) {
         <div>
           <dt className="text-app-ink">Pool liquidity, today&apos;s value</dt>
           <dd className="text-label text-app-muted">
-            {formatUsd(result.pool.liquidityUsd, LIQUIDITY_USD_PLACES)}, {readStampText(response.poolProvenance)}.
-            Coingecko gives no earlier value, so a pool that was deeper or thinner at the time of the news is mispriced.
+            {formatUsdWhole(result.pool.liquidityUsd)}, {readStampText(response.poolProvenance)}. Coingecko gives no
+            earlier value, so a pool that was deeper or thinner at the time of the news is mispriced.
           </dd>
         </div>
         <div>
@@ -44,7 +44,7 @@ export function BacktestSources({ response }: BacktestSourcesProps) {
           <dd className="text-label text-app-muted">
             {sol === null
               ? `${response.networkFeeLamports} lamports per swap. No SOL price was found, so the fee is left out of the cost.`
-              : `${response.networkFeeLamports} lamports per swap at ${formatUsdPrice(sol.priceUsd)} per SOL: the close so far of the ${formatUtcSecond(sol.candleTime)} minute candle of ${sol.poolName}. The newest candle is the minute the window ends in, so it may still be forming.`}
+              : `${response.networkFeeLamports} lamports per swap at ${formatTokenPrice(sol.priceUsd)} per SOL: the close so far of the ${formatUtcSecond(sol.candleTime)} minute candle of ${sol.poolName}. The newest candle is the minute the window ends in, so it may still be forming.`}
           </dd>
         </div>
       </dl>

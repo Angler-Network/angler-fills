@@ -1,5 +1,4 @@
-import { fractionToPercent } from "@/lib/base-units";
-import { formatUsd, LIQUIDITY_USD_PLACES } from "@/lib/money";
+import { formatPercent, formatUsdWhole } from "@/lib/format";
 import type { PreTrade } from "@/hooks/use-pre-trade";
 import { shortAddress, type SwapToken } from "@/lib/solana/tokens";
 import { Row } from "./row";
@@ -12,8 +11,6 @@ type LiquiditySectionProps = {
   liquidity: PreTrade["liquidity"];
   buyToken: SwapToken;
 };
-
-const SHARE_PLACES = 3;
 
 export function LiquiditySection({ pool, liquidity, buyToken }: LiquiditySectionProps) {
   if (pool.status === "loading" || pool.status === "idle") {
@@ -42,15 +39,15 @@ export function LiquiditySection({ pool, liquidity, buyToken }: LiquiditySection
   return (
     <Section title="Trade size against pool liquidity">
       <Row label={`Main pool on Coingecko: ${poolName}`}>
-        {main.reserveInUsd === null ? "liquidity unknown" : formatUsd(main.reserveInUsd, LIQUIDITY_USD_PLACES)}
+        {main.reserveInUsd === null ? "liquidity unknown" : formatUsdWhole(main.reserveInUsd)}
       </Row>
       {liquidity?.tradeShare != null && (
-        <Row label="This trade, as a share of the pool">{`${fractionToPercent(liquidity.tradeShare, SHARE_PLACES)}%`}</Row>
+        <Row label="This trade, as a share of the pool">{formatPercent(liquidity.tradeShare)}</Row>
       )}
       {liquidity?.flagged === true && (
         <Notice tone="error" size="label">
-          Thin liquidity: a trade of {fractionToPercent(liquidity.threshold)}% of the pool or more moves the price.
-          Expect a worse fill, or trade a smaller amount.
+          Thin liquidity: a trade of {formatPercent(liquidity.threshold)} of the pool or more moves the price. Expect a
+          worse fill, or trade a smaller amount.
         </Notice>
       )}
       <SourceNote read={provenance}>

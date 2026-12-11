@@ -1,5 +1,5 @@
+import { formatPercent, formatUsdWhole } from "@/lib/format";
 import { Badge } from "@/components/ui/badge";
-import { formatPercent, formatUsd, LIQUIDITY_USD_PLACES } from "@/lib/money";
 import type { CostRow } from "@/lib/report/view/row-types";
 
 type ThinLiquidityCellProps = {
@@ -25,7 +25,7 @@ export function ThinLiquidityCell({ thin }: ThinLiquidityCellProps) {
       <div className="text-label text-app-faint tabular-nums">
         {thin.poolLiquidityUsd === null
           ? "No pool liquidity from Coingecko"
-          : `Current pool liquidity ${formatUsd(thin.poolLiquidityUsd, LIQUIDITY_USD_PLACES)}, not at the swap's time`}
+          : `Current pool liquidity ${formatUsdWhole(thin.poolLiquidityUsd)}, not at the swap's time`}
       </div>
     </td>
   );

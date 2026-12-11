@@ -1,5 +1,5 @@
+import { formatPercent, formatUsd } from "@/lib/format";
 import { StatTile } from "@/components/report/stat-tile";
-import { formatPercent, formatUsd, USD_PLACES } from "@/lib/money";
 import type { BacktestResponse } from "@/lib/headline/api";
 import { newsCounts, tradeCounts } from "@/lib/headline/view/news-counts";
 import { toneOf } from "@/lib/headline/view/trade-row";
@@ -19,14 +19,14 @@ export function BacktestTotals({ response }: BacktestTotalsProps) {
       <dl className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <StatTile
           label="Net PnL"
-          value={formatUsd(totals.netPnlUsd, USD_PLACES)}
+          value={formatUsd(totals.netPnlUsd)}
           hint="Gross minus the estimated cost (entry at the rule size, exit at the exit size), taken trades only"
           valueClassName={toneClass(toneOf(totals.netPnlUsd))}
         />
-        <StatTile label="Gross PnL" value={formatUsd(totals.grossPnlUsd, USD_PLACES)} hint="Before any cost" />
+        <StatTile label="Gross PnL" value={formatUsd(totals.grossPnlUsd)} hint="Before any cost" />
         <StatTile
           label="Cost"
-          value={formatUsd(totals.costUsd, USD_PLACES)}
+          value={formatUsd(totals.costUsd)}
           hint="Estimated price impact and network fee of both swaps: entry at the rule size, exit at the exit size"
         />
         <StatTile

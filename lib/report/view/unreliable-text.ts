@@ -1,4 +1,4 @@
-import { formatBps } from "../../money";
+import { formatRate } from "@/lib/format";
 import { SECONDS_PER_MINUTE } from "../../time";
 import type { UnreliableRow } from "./row-types";
 
@@ -29,6 +29,6 @@ export function reasonText(reason: Reason): string {
       return `The market price of the ${SIDE_LABELS[reason.side]} is old: ${age}, the limit is ${minutes(reason.maxAgeSeconds)}.`;
     }
     case "far_fill":
-      return `The fill is ${formatBps(reason.deviationBps)} from the market price, above the limit of ${formatBps(String(reason.maxPriceDeviationBps))}. The pool may have moved inside the minute before the swap, so the market price at the previous close is not the price the swap could have had.`;
+      return `The fill is ${formatRate(reason.deviationBps)} from the market price, above the limit of ${formatRate(String(reason.maxPriceDeviationBps))}. The pool may have moved inside the minute before the swap, so the market price at the previous close is not the price the swap could have had.`;
   }
 }

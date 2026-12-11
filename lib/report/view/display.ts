@@ -1,9 +1,9 @@
-import { formatDecimal } from "../../money";
+import { formatTokenAmount } from "@/lib/format";
 
 /** An invalid-amount row can hold text that is not a decimal at all: show it as it is. */
 export function formatAmount(amount: string): string {
   try {
-    return formatDecimal(amount);
+    return formatTokenAmount(amount);
   } catch {
     return amount;
   }

@@ -1,4 +1,4 @@
-import { formatPercent, formatUsd, formatUsdPrice, USD_PLACES } from "@/lib/money";
+import { formatPercent, formatTokenPrice, formatUsd } from "@/lib/format";
 import { formatUtcMinute } from "@/lib/report/view/format-time";
 import { formatDelay } from "@/lib/report/view/latency-view";
 import { costTextClass } from "./cost-tone";
@@ -22,7 +22,7 @@ export function DelayCostCells({ entry }: { entry: Matched }) {
     <>
       <td className="px-3 py-2">
         <div className="tabular-nums" title={entry.publication.price}>
-          {formatUsdPrice(entry.publication.price)}
+          {formatTokenPrice(entry.publication.price)}
         </div>
         <div className="text-label text-app-muted tabular-nums">
           Candle opens {formatUtcMinute(entry.publication.candleTimestamp)}
@@ -30,13 +30,13 @@ export function DelayCostCells({ entry }: { entry: Matched }) {
       </td>
       <td className="px-3 py-2">
         <div className="tabular-nums" title={entry.fillPriceUsd}>
-          {formatUsdPrice(entry.fillPriceUsd)}
+          {formatTokenPrice(entry.fillPriceUsd)}
         </div>
         <div className="text-label text-app-faint">USD per token, from the swap&apos;s amounts</div>
       </td>
       <td className="px-3 py-2">
         <div className={`tabular-nums ${tone}`} title={entry.delayCostUsd}>
-          {formatUsd(entry.delayCostUsd, USD_PLACES)}
+          {formatUsd(entry.delayCostUsd)}
         </div>
         <div className={`text-label tabular-nums ${tone}`} title={entry.delayCostShare}>
           {formatPercent(entry.delayCostShare)}

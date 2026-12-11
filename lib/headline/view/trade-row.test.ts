@@ -65,14 +65,14 @@ describe("tradeRowView", () => {
       entry: { timeText: "2026-12-08 10:01:00 UTC", priceText: "$2" },
       exit: { timeText: "2026-12-08 10:11:00 UTC", priceText: "$2.2" },
       money: {
-        grossText: "$100.0000",
+        grossText: "$100.00",
         grossReturnText: "10%",
         grossTone: "up",
-        estimatedBpsText: "20.0 bps",
-        limitBpsText: "50.0 bps",
-        realisedUsdText: "$2.2120",
-        realisedBpsText: "22.1 bps",
-        netText: "$97.7880",
+        estimatedBpsText: "0.20% (20 bps)",
+        limitBpsText: "0.50% (50 bps)",
+        realisedUsdText: "$2.21",
+        realisedBpsText: "0.22% (22.1 bps)",
+        netText: "$97.79",
         netTone: "up",
       },
     });
@@ -101,7 +101,7 @@ describe("tradeRowView", () => {
   it("marks a blocked trade as not counted and says why", () => {
     const row = tradeRowView({ ...trade, status: "blocked_by_cost" }, undefined, SOURCES);
     expect(row).toMatchObject({ statusLabel: "Blocked by cost", counted: false, article: null });
-    expect(row.reason).toMatch(/20\.0 bps.*50\.0 bps/);
+    expect(row.reason).toMatch(/0\.20% \(20 bps\).*0\.50% \(50 bps\)/);
     expect(row.money).not.toBeNull();
   });
 
@@ -158,10 +158,10 @@ describe("the inputs of a priced row", () => {
   it("names where the pool liquidity and the SOL price were read, next to the cost they gave", () => {
     const row = tradeRowView(trade, article, SOURCES);
     expect(row.money?.estimatedInputsText).toBe(
-      "Pool $1,998,000 today (read 2026-12-08 10:00:30 UTC) · size $1,000.0000 · impact 0.1% in, 0.1% out",
+      "Pool $1,998,000 today (read 2026-12-08 10:00:30 UTC) · size $1,000.00 · impact 0.1% in, 0.1% out",
     );
     expect(row.money?.realisedInputsText).toBe(
-      "Exit $1,100.0000, impact 0.11% · fee 5000 lamports x 2 at SOL $200, close so far of the candle opening 2026-12-08 10:00:00 UTC (that minute may still be forming)",
+      "Exit $1,100.00, impact 0.11% · fee 5000 lamports x 2 at SOL $200, close so far of the candle opening 2026-12-08 10:00:00 UTC (that minute may still be forming)",
     );
   });
 });

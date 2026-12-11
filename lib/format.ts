@@ -1,0 +1,174 @@
+import type Decimal from "decimal.js";
+import { BPS_SCALE, Money, parseDecimal } from "./money";
+import { HOURS_PER_DAY, MINUTES_PER_HOUR, SECONDS_PER_MINUTE } from "./time";
+
+/**
+ * Every figure the pages print goes through this module, so one kind of number has one format. Display only: the
+ * API keeps the exact decimal strings, and the math never reads a rounded text.
+ */
+
+const NOT_AVAILABLE = "n/a";
+const USD_PLACES = 2;
+const SMALL_USD_SIGNIFICANT_DIGITS = 4;
+const TOKEN_SIGNIFICANT_DIGITS = 6;
+const PRICE_SIGNIFICANT_DIGITS = 6;
+const EXACT_SIGNIFICANT_DIGITS = 12;
+const RATE_PERCENT_PLACES = 2;
+const BPS_PLACES = 1;
+const SHARE_SIGNIFICANT_DIGITS = 3;
+const PERCENT_SCALE = 100;
+const COMPACT_PLACES = 2;
+const THOUSAND = 1000;
+const COMPACT_STEPS = [
+  { from: "1e9", suffix: "B" },
+  { from: "1e6", suffix: "M" },
+  { from: "1e3", suffix: "K" },
+] as const;
+
+function toDecimal(value: string | Decimal): Decimal {
+  return typeof value === "string" ? parseDecimal(value) : value;
+}
+
+function groupThousands(integer: string): string {
+  return integer.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+}
+
+/** Plain notation with `places` decimals and thousands separators; a rounded zero has no minus sign. */
+function fixedGrouped(value: Decimal, places: number): { sign: string; text: string } {
+  const fixed = value.toFixed(places, Money.ROUND_HALF_UP);
+  const unsigned = fixed.startsWith("-") ? fixed.slice(1) : fixed;
+  const [integer = "0", fraction] = unsigned.split(".");
+  const isZero = /^[0.]*$/.test(unsigned);
+  return {
+    sign: fixed.startsWith("-") && !isZero ? "-" : "",
+    text: `${groupThousands(integer)}${fraction === undefined ? "" : `.${fraction}`}`,
+  };
+}
+
+/**
+ * Plain notation with `significantDigits` significant digits and no trailing zeros. The integer part is never cut:
+ * 123456789 stays 123456789.
+ */
+function significant(
+  value: Decimal,
+  significantDigits: number,
+  rounding: Decimal.Rounding = Money.ROUND_HALF_UP,
+): string {
+  if (value.isZero()) return "0";
+  const places = Math.max(significantDigits - 1 - value.e, 0);
+  const fixed = value.toFixed(places, rounding);
+  return places === 0 ? fixed : fixed.replace(/0+$/, "").replace(/\.$/, "");
+}
+
+/**
+ * Dollars: two decimals from $1 up ($8,978.61), four significant digits below it ($0.1767, $0.00001859) so a
+ * long-tail price or a small cost is never shown as $0.00. Below a dollar a figure keeps at least two decimals.
+ */
+export function formatUsd(value: string | Decimal): string {
+  const decimal = toDecimal(value);
+  const rounded = decimal.abs().lt(1)
+    ? decimal.toSignificantDigits(SMALL_USD_SIGNIFICANT_DIGITS, Money.ROUND_HALF_UP)
+    : decimal;
+  if (rounded.abs().gte(1) || rounded.isZero()) {
+    const { sign, text } = fixedGrouped(rounded, USD_PLACES);
+    return `${sign}$${text}`;
+  }
+  const places = Math.max(SMALL_USD_SIGNIFICANT_DIGITS - 1 - rounded.e, USD_PLACES);
+  const { sign, text } = fixedGrouped(rounded, places);
+  return `${sign}$${text.replace(/(\.\d{2}\d*?)0+$/, "$1")}`;
+}
+
+/**
+ * The USD price of one token, or "n/a" when the provider sent none. Six significant digits, not the two decimals of an
+ * amount: a fill of 1.0049 and a market price of 1.0051 must not both read $1.00.
+ */
+export function formatTokenPrice(value: string | Decimal | null): string {
+  if (value === null) return NOT_AVAILABLE;
+  const decimal = toDecimal(value);
+  const [integer = "0", fraction] = significant(decimal.abs(), PRICE_SIGNIFICANT_DIGITS).split(".");
+  const sign = decimal.isNegative() && (integer !== "0" || fraction !== undefined) ? "-" : "";
+  return `${sign}$${groupThousands(integer)}${fraction === undefined ? "" : `.${fraction}`}`;
+}
+
+/** A whole amount without decimals ("$1,000"), any other with the dollar rule ("$2.50"): what the user typed, as typed. */
+export function formatUsdSize(value: string | Decimal): string {
+  const decimal = toDecimal(value);
+  return decimal.isInteger() ? formatUsdWhole(decimal) : formatUsd(decimal);
+}
+
+/** Rounded to whole dollars, for a pool's liquidity: large and approximate. */
+export function formatUsdWhole(value: string | Decimal): string {
+  const { sign, text } = fixedGrouped(toDecimal(value), 0);
+  return `${sign}$${text}`;
+}
+
+/** Liquidity and volume: $1.23M. A value that rounds up to the next step moves to it: $1.00M, not $1,000.00K. */
+export function formatUsdCompact(value: string | null): string {
+  if (value === null) return NOT_AVAILABLE;
+  const amount = parseDecimal(value);
+  const start = COMPACT_STEPS.findIndex(({ from }) => amount.abs().gte(from));
+  if (start === -1) return formatUsd(amount);
+  const fits = (index: number) =>
+    amount
+      .div(COMPACT_STEPS[index]?.from ?? 1)
+      .abs()
+      .toDecimalPlaces(COMPACT_PLACES, Money.ROUND_HALF_UP)
+      .lt(THOUSAND);
+  const index = start > 0 && !fits(start) ? start - 1 : start;
+  const step = COMPACT_STEPS[index];
+  if (step === undefined) return formatUsd(amount);
+  const { sign, text } = fixedGrouped(amount.div(step.from), COMPACT_PLACES);
+  return `${sign}$${text}${step.suffix}`;
+}
+
+/**
+ * A cost rate given in basis points: percent first, bps in brackets, "0.80% (80 bps)". The bps show one decimal when
+ * they are not whole, so a cost of 150.4 bps never reads as the limit of 150 ("1.50% (150.4 bps)").
+ */
+export function formatRate(bps: string | Decimal): string {
+  const decimal = toDecimal(bps);
+  const percent = decimal.div(BPS_SCALE / PERCENT_SCALE).toFixed(RATE_PERCENT_PLACES, Money.ROUND_HALF_UP);
+  const basis = decimal.toFixed(BPS_PLACES, Money.ROUND_HALF_UP).replace(/[.]0$/, "");
+  return `${percent === "-0.00" ? "0.00" : percent}% (${basis === "-0" ? "0" : basis} bps)`;
+}
+
+/** A share (0.02 is 2%) as a percent, rounded down: a share just under a threshold must not read as equal to it. */
+export function formatPercent(share: string | Decimal): string {
+  const percent = toDecimal(share).times(PERCENT_SCALE);
+  return `${significant(percent, SHARE_SIGNIFICANT_DIGITS, Money.ROUND_DOWN)}%`;
+}
+
+/** A token amount or a price ratio: six significant digits and thousands separators, the symbol after. */
+export function formatTokenAmount(value: string | Decimal, symbol?: string): string {
+  const rounded = toDecimal(value).toSignificantDigits(TOKEN_SIGNIFICANT_DIGITS, Money.ROUND_HALF_UP);
+  const { sign, text } = fixedGrouped(rounded, rounded.decimalPlaces());
+  return symbol === undefined ? `${sign}${text}` : `${sign}${text} ${symbol}`;
+}
+
+/** The unrounded figure of a row for a reader who redoes the sum: twelve significant digits, never an exponent. */
+export function formatExact(value: string): string {
+  try {
+    return significant(parseDecimal(value), EXACT_SIGNIFICANT_DIGITS);
+  } catch {
+    return value;
+  }
+}
+
+/** "42 s", "14 min", "3 h 5 min", "2 d 4 h": the two largest units, so a long age stays short to read. */
+export function formatDuration(seconds: number): string {
+  const elapsed = Math.max(0, Math.floor(seconds));
+  const minutes = Math.floor(elapsed / SECONDS_PER_MINUTE);
+  if (minutes < 1) return `${elapsed} s`;
+  const hours = Math.floor(minutes / MINUTES_PER_HOUR);
+  if (hours < 1) return `${minutes} min`;
+  const days = Math.floor(hours / HOURS_PER_DAY);
+  const restMinutes = minutes % MINUTES_PER_HOUR;
+  if (days < 1) return restMinutes === 0 ? `${hours} h` : `${hours} h ${restMinutes} min`;
+  const restHours = hours % HOURS_PER_DAY;
+  return restHours === 0 ? `${days} d` : `${days} d ${restHours} h`;
+}
+
+/** How long ago: "12 s ago", "2 min ago", "3 h 5 min ago". */
+export function formatRelativeTime(seconds: number): string {
+  return `${formatDuration(seconds)} ago`;
+}

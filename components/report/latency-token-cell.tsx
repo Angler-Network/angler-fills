@@ -1,4 +1,4 @@
-import { formatDecimal } from "@/lib/money";
+import { formatTokenAmount } from "@/lib/format";
 import type { LatencyToken } from "@/lib/report/ingest/latency-schema";
 import { shortAddress } from "@/lib/solana/tokens";
 
@@ -16,7 +16,7 @@ export function LatencyTokenCell({ token, amount }: LatencyTokenCellProps) {
       </div>
       {amount !== undefined && (
         <div className="text-label text-app-muted tabular-nums" title={amount}>
-          {formatDecimal(amount)}
+          {formatTokenAmount(amount)}
         </div>
       )}
       <div className="font-mono text-label text-app-faint" title={token.address}>

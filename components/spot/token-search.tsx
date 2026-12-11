@@ -7,7 +7,7 @@ import { SourceLine } from "@/components/ui/source-line";
 import { PROVIDERS } from "@/lib/links";
 import { type PoolsAnswer, type PoolView, SEARCH_MIN_LENGTH } from "@/lib/spot/api";
 import { shortAddress } from "@/lib/solana/tokens";
-import { formatTokenPrice, formatUsdCompact } from "@/lib/spot/format";
+import { formatTokenPrice, formatUsdCompact } from "@/lib/format";
 import { type SearchToken, searchTokens } from "@/lib/spot/search-tokens";
 import { isThinPool } from "@/lib/spot/pools";
 import { Notice } from "@/components/ui/notice";
