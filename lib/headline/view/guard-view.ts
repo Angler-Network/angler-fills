@@ -18,9 +18,38 @@ export function reasonText(reason: GuardReason): string {
   }
 }
 
+function shortReason(reason: GuardReason): string {
+  switch (reason.kind) {
+    case "cost_above_limit":
+      return `estimated cost ${formatRate(reason.estimatedCostBps)} is above your ${formatRate(reason.limitBps)} limit`;
+    case "thin_liquidity":
+      return `your trade is ${formatPercent(reason.tradeShare)} of the pool, at or above the ${formatPercent(reason.threshold)} thin-liquidity share`;
+    case "quote_impact_above_limit":
+      return `the quote's price impact of ${formatRate(reason.impactBps)} is above your ${formatRate(reason.limitBps)} limit`;
+    case "price_unavailable":
+      return `Coingecko gives no USD price for ${reason.missing.join(" and ")}`;
+    case "liquidity_unknown":
+      return "Coingecko gives no liquidity for this token's pool";
+  }
+}
+
+/** The verdict in one sentence, with the numbers that decided it: "Allowed: estimated cost 0.29% (28.9 bps) is under your 0.50% (50 bps) limit." */
+export function verdictSentence(guard: GuardResult): string {
+  const { estimate, thin, reasons } = guard;
+  if (guard.allowed) {
+    return estimate === null
+      ? "Allowed."
+      : `Allowed: estimated cost ${formatRate(estimate.estimatedCostBps)} is under your ${formatRate(estimate.limitBps)} limit.`;
+  }
+  const first = reasons[0];
+  const blocked = first === undefined ? "Blocked." : `Blocked: ${shortReason(first)}.`;
+  if (estimate === null || thin.tradeShare === null || first?.kind === "thin_liquidity") return blocked;
+  return `${blocked} Pool ${formatUsdWhole(estimate.poolLiquidityUsd)}; your trade is ${formatPercent(thin.tradeShare)} of it.`;
+}
+
 export type GuardRow = { label: string; value: string };
 
-/** The inputs of the guard's decision, so a judge can redo it: the engine's estimate, the pool share and the quote's impact. */
+/** The inputs of the guard's decision, so a reader can redo it: the engine's estimate, the pool share and the quote's impact. */
 export function guardRows(guard: GuardResult): GuardRow[] {
   const { estimate, thin } = guard;
   const rows: GuardRow[] = [];

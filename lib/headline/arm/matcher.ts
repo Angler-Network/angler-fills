@@ -39,6 +39,17 @@ export function matchNews<T extends MatchableNews>(items: readonly T[], query: M
     .sort((a, b) => ingestedMs(a) - ingestedMs(b) || a.id - b.id);
 }
 
+/** Why an item that was read does not trigger the rule, in words with the two numbers compared. Null when it matches. */
+export function rejectionReason(item: MatchableNews, query: MatchQuery): string | null {
+  if (query.seen.has(item.id)) return "already checked";
+  if (item.late) return "read by Angler long after publication";
+  if (item.importanceScore < query.minImportance) {
+    return `importance ${item.importanceScore} under ${query.minImportance}`;
+  }
+  if (ingestedMs(item) < query.sinceMs) return "ingested before you armed";
+  return null;
+}
+
 /** The newest ingest time of the items read, or the old cursor when there is none or all are older. Items of any importance count. */
 export function advanceCursor(sinceMs: number, items: readonly MatchableNews[]): number {
   return items.reduce((newest, item) => Math.max(newest, ingestedMs(item)), sinceMs);

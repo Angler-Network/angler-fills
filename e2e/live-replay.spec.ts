@@ -1,0 +1,98 @@
+import { expect, test, type Page } from "@playwright/test";
+import { fakeQuotes, SMALL_IMPACT } from "./support/jupiter";
+import { installMockWallet, MOCK_WALLET_NAME, SIGN_TRANSACTION } from "./support/mock-wallet";
+import { savePageScreenshot } from "./support/screenshot";
+import { DEMO_URL } from "./support/servers";
+
+// Runs against the server of the "signing" project, which is not in demo mode: there is no wallet here, and the replay
+// has to work without one. The backtest and the guard inputs come from the recorded demo server.
+const COST_BPS = 10;
+const LARGE_IMPACT = "0.05";
+const USDC_PRICE = "1";
+
+async function fakeMarket(page: Page, impact: string): Promise<{ sent: string[] }> {
+  const sent: string[] = [];
+  await fakeQuotes(page, COST_BPS, impact);
+  await page.route(/\/api\/swap\/(transaction|send|confirm)/, (route) => {
+    sent.push(route.request().url());
+    return route.fulfill({ status: 503, json: { error: "Nothing is sent by a replay." } });
+  });
+  await page.route(/\/api\/headline\/(backtest|guard)\?/, async (route) => {
+    const url = new URL(route.request().url());
+    const answer = await (await route.fetch({ url: `${DEMO_URL}${url.pathname}${url.search}` })).json();
+    await route.fulfill({
+      json: url.pathname.endsWith("/guard") ? { ...answer, payPriceUsd: USDC_PRICE } : answer,
+    });
+  });
+  return { sent };
+}
+
+for (const { name, impact, verdict } of [
+  {
+    name: "is allowed",
+    impact: SMALL_IMPACT,
+    verdict: /^✓ Allowed: estimated cost [\d.]+% \([\d.]+ bps\) is under your 0\.50% \(50 bps\) limit\.$/,
+  },
+  {
+    name: "is blocked",
+    impact: LARGE_IMPACT,
+    verdict: /^Blocked: the quote's price impact of 5\.00% \(500 bps\) is above your 0\.50% \(50 bps\) limit\./,
+  },
+]) {
+  test(`a past headline replayed with no wallet ${name}, with the numbers, and nothing is sent`, async ({ page }) => {
+    const market = await fakeMarket(page, impact);
+    await page.goto("/headline");
+    await page.getByRole("button", { name: "Run backtest" }).click();
+    await page.getByRole("button", { name: "Replay a past headline" }).click();
+    const replay = page.getByRole("region", { name: /^Replay:/ });
+    await expect(replay.getByText(verdict)).toBeVisible();
+    await expect(replay.getByText("Replay. Nothing is sent.")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Connect wallet" })).toBeVisible();
+    await savePageScreenshot(page, `headline-replay-live-${name.replace(" ", "-")}`);
+    expect(market.sent).toEqual([]);
+  });
+}
+
+test("an armed rule shows when it looks next and why the newest headlines did not match", async ({ page }) => {
+  await installMockWallet(page, { features: [SIGN_TRANSACTION], cancelFirst: 0 });
+  await fakeMarket(page, SMALL_IMPACT);
+  const now = new Date();
+  const headline = {
+    id: 7,
+    title: "A quiet headline about Jupiter",
+    url: null,
+    importanceScore: 22,
+    publishedAt: new Date(now.getTime() - 60_000).toISOString(),
+    ingestedAt: new Date(now.getTime() - 50_000).toISOString(),
+    late: false,
+  };
+  await page.route(/\/api\/headline\/arm\?/, (route) =>
+    route.fulfill({
+      json: {
+        provenance: {
+          source: "Angler news",
+          endpoint: "/v1/news",
+          readAt: now.toISOString(),
+          mode: "live",
+          cacheSeconds: null,
+        },
+        cursor: now.toISOString(),
+        truncated: false,
+        items: [],
+        recent: [headline],
+      },
+    }),
+  );
+  await page.goto("/headline");
+  await page.getByRole("button", { name: "Run backtest" }).click();
+  await page.getByRole("button", { name: "Connect wallet" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: MOCK_WALLET_NAME }).click();
+  await page.getByRole("button", { name: "Arm", exact: true }).click();
+  await expect(page.getByText(/^Watching JUP news\.$/)).toBeVisible();
+  await expect(page.getByText(/^Last check \d+ s ago, next in \d+ s\.$/)).toBeVisible();
+  await expect(page.getByRole("img", { name: /^Next check in \d+ s$/ })).toBeVisible();
+  await expect(page.getByRole("list", { name: "Newest headlines and why they did not match" })).toContainText(
+    "A quiet headline about Jupiter: importance 22 under 30",
+  );
+  await savePageScreenshot(page, "headline-armed");
+});

@@ -6,7 +6,7 @@ import { collectNews, NEWS_MAX_PAGES } from "@/lib/angler/news-window";
 import { coingeckoGet } from "@/lib/coingecko/client";
 import { readRecordedManifest } from "@/lib/coingecko/manifest";
 import { type AppConfig, getConfig } from "@/lib/config";
-import { type ArmAnswer, type ArmNews, type ArmQuery } from "@/lib/headline/arm/api";
+import { type ArmAnswer, type ArmNews, type ArmQuery, RECENT_HEADLINES } from "@/lib/headline/arm/api";
 import { advanceCursor, matchNews } from "@/lib/headline/arm/matcher";
 import { armCaches } from "./arm-cache";
 import { HeadlineDataError } from "./data-error";
@@ -20,6 +20,14 @@ const NO_SEEN: ReadonlySet<number> = new Set();
 function toArmNews(item: NewsItem, symbol: string): ArmNews {
   const { id, url, importanceScore, publishedAt, ingestedAt, late } = item;
   return { id, ...headlineFields(item, symbol), url: url ?? null, importanceScore, publishedAt, ingestedAt, late };
+}
+
+/** The newest headlines read, newest first, of any importance. */
+function recentOf(items: readonly NewsItem[], symbol: string): ArmNews[] {
+  return [...items]
+    .sort((a, b) => Date.parse(b.ingestedAt) - Date.parse(a.ingestedAt) || b.id - a.id)
+    .slice(0, RECENT_HEADLINES)
+    .map((item) => toArmNews(item, symbol));
 }
 
 /** The token's default pool and listed coin, which are the ones the backtest matches its news on. Throws `HeadlineDataError` without them. */
@@ -48,7 +56,7 @@ async function resolveToken(tokenAddress: string, config: AppConfig): Promise<To
 export async function pollNews(query: ArmQuery, config: AppConfig = getConfig(), now = new Date()): Promise<ArmAnswer> {
   const { token, coin } = await resolveToken(query.token, config);
   const asOf = now.toISOString();
-  if (query.since === undefined) return { provenance: null, cursor: asOf, truncated: false, items: [] };
+  if (query.since === undefined) return { provenance: null, cursor: asOf, truncated: false, items: [], recent: [] };
   const provenance = anglerProvenance(config, now);
   const lookbackMs = config.headline.pollLookbackMinutes * MS_PER_MINUTE;
   const oldest = now.getTime() - lookbackMs;
@@ -63,6 +71,7 @@ export async function pollNews(query: ArmQuery, config: AppConfig = getConfig(),
     cursor: new Date(advanceCursor(sinceMs, items)).toISOString(),
     truncated: news.truncated,
     items: matches.map((item) => toArmNews(item, token.symbol)),
+    recent: recentOf(items, token.symbol),
   };
 }
 
@@ -89,5 +98,6 @@ export async function replayNews(query: ArmQuery, config: AppConfig = getConfig(
     cursor: newest.ingestedAt,
     truncated: news.truncated,
     items: [toArmNews(newest, resolved.token.symbol)],
+    recent: [],
   };
 }

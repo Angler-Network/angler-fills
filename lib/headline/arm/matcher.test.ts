@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { advanceCursor, matchNews, type MatchableNews } from "./matcher";
+import { advanceCursor, matchNews, rejectionReason, type MatchableNews } from "./matcher";
 
 const SINCE = Date.parse("2026-12-08T10:00:00.000Z");
 
@@ -57,5 +57,24 @@ describe("advanceCursor", () => {
     expect(advanceCursor(SINCE, [item(2), quiet])).toBe(Date.parse("2026-12-08T10:05:00.000Z"));
     expect(advanceCursor(SINCE, [item(3, { ingestedAt: "2026-12-08T09:00:00.000Z" })])).toBe(SINCE);
     expect(advanceCursor(SINCE, [])).toBe(SINCE);
+  });
+});
+
+describe("rejectionReason", () => {
+  const query = { minImportance: 70, sinceMs: SINCE, seen: new Set([9]) };
+
+  it.each([
+    ["a match", item(1), null],
+    ["an item below the minimum importance", item(2, { importanceScore: 22 }), "importance 22 under 70"],
+    [
+      "an item ingested before arming",
+      item(3, { ingestedAt: "2026-12-08T09:59:59.000Z" }),
+      "ingested before you armed",
+    ],
+    ["a late item", item(4, { late: true }), "read by Angler long after publication"],
+    ["an item that already triggered", item(9), "already checked"],
+  ])("says why %s does not trigger", (_name, news, reason) => {
+    expect(rejectionReason(news, query)).toBe(reason);
+    expect(matchNews([news], query).length === 1).toBe(reason === null);
   });
 });

@@ -9,9 +9,28 @@ const read = (readAt: string): Provenance => ({
   mode: "live",
   cacheSeconds: null,
 });
-const FIRST = { cursor: "2026-12-08T15:00:00.000Z", truncated: false, provenance: null };
-const SECOND = { cursor: "2026-12-08T15:00:30.000Z", truncated: true, provenance: read("2026-12-08T15:00:30.000Z") };
-const THIRD = { cursor: "2026-12-08T15:01:00.000Z", truncated: false, provenance: read("2026-12-08T15:01:00.000Z") };
+const HEADLINE = {
+  id: 1,
+  title: "A headline",
+  url: null,
+  importanceScore: 22,
+  publishedAt: "2026-12-08T15:00:20.000Z",
+  ingestedAt: "2026-12-08T15:00:25.000Z",
+  late: false,
+};
+const FIRST = { cursor: "2026-12-08T15:00:00.000Z", truncated: false, provenance: null, recent: [] };
+const SECOND = {
+  cursor: "2026-12-08T15:00:30.000Z",
+  truncated: true,
+  provenance: read("2026-12-08T15:00:30.000Z"),
+  recent: [HEADLINE],
+};
+const THIRD = {
+  cursor: "2026-12-08T15:01:00.000Z",
+  truncated: false,
+  provenance: read("2026-12-08T15:01:00.000Z"),
+  recent: [HEADLINE],
+};
 
 describe("the state of a news poll", () => {
   it("counts the polls, keeps the time of arming from the first and shows a news source only from a poll that read news", () => {
@@ -23,6 +42,8 @@ describe("the state of a news poll", () => {
       polls: 1,
       after: "2026-12-08T15:00:00.000Z",
       read: null,
+      nextPollAt: null,
+      recent: [],
     });
 
     const second = pollAnswered(first, SECOND, 2_000);
@@ -31,6 +52,7 @@ describe("the state of a news poll", () => {
     const third = pollAnswered(second, THIRD, 3_000);
     expect(third).toMatchObject({ polls: 3, after: FIRST.cursor, truncated: false, read: THIRD.provenance });
     expect(pollAnswered(third, { ...FIRST, cursor: "later" }, 4_000).read).toBe(THIRD.provenance);
+    expect(pollAnswered(third, { ...FIRST, cursor: "later" }, 4_000).recent).toEqual([HEADLINE]);
   });
 
   it("keeps the count, the time of arming and the last source when a poll fails, and clears the reason on the next answer", () => {

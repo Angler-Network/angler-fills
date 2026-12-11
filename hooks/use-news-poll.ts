@@ -59,6 +59,8 @@ export function useNewsPoll(rule: Rule | null, intervalMs: number, onMatch: (ite
         }));
         wait = intervalMs * FAILED_POLL_WAIT_INTERVALS;
       }
+      const nextPollAt = Date.now() + wait;
+      setSettled((previous) => (previous?.rule === armed ? { ...previous, nextPollAt } : previous));
       timer = setTimeout(() => void poll(armed), wait);
     }
 
