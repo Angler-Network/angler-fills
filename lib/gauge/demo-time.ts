@@ -45,7 +45,7 @@ export function pickGaugeTime(tokens: readonly DemoToken[], recordedAt: Date, pa
 export function assertWithinCandleReach(at: Date, now: Date, reachDays: number): void {
   if (at.getTime() < now.getTime() - reachDays * MS_PER_DAY) {
     throw new Error(
-      `The gauge time ${at.toISOString()} is older than the ${reachDays} days that Coingecko's minute candles reach (GAUGE_CANDLE_REACH_DAYS).`,
+      `The gauge time ${at.toISOString()} is older than the ${reachDays} days the gauge reads (GAUGE_CANDLE_REACH_DAYS).`,
     );
   }
 }

@@ -123,7 +123,7 @@ Coingecko data is the core of the product. The server calls the onchain API of t
 - **Attribution.** Every screen that shows Coingecko data shows "by CoinGecko" with a link to <https://www.coingecko.com/en/api>: search, pools, chart, swap card, report, backtest. The component is `components/ui/attribution.tsx`. The report and the backtest also list the endpoint of each price.
 - **Caching.** The server keeps each response for `COINGECKO_CACHE_SECONDS` (60 by default): minutes, not days. A finished report is kept in memory for that time.
 - **Limits.** A call with no answer in `COINGECKO_TIMEOUT_MS` fails as a timeout. A 429 fails as a rate limit. A swap whose pool or candles Coingecko does not have is shown as "No market price" and is left out of the totals.
-- **What Coingecko does not give.** Only today's liquidity of a pool, so every page that uses it says "today's value". The minute candles reach back about 60 days, and the backtest says which span it covers.
+- **What Coingecko does not give.** Only today's liquidity of a pool, so every page that uses it says "today's value". Coingecko serves minute candles for a pool as far back as the pool trades. The backtest reads only a number of candles per run that the app sets, and states the span it read.
 
 ## How Solana is used
 

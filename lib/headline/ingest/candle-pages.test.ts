@@ -13,21 +13,24 @@ describe("collectCandlePages", () => {
     expect(loadPage.mock.calls.map(([before]) => before)).toEqual([1000, 700]);
     expect(span.candles.map((candle) => candle.timestamp)).toEqual([400, 500, 700, 800, 900]);
     expect(span.coveredFrom).toBe(400);
-    expect(span.cut).toBe(true);
+    expect(span).toMatchObject({ cut: true, stoppedBy: "page_limit" });
   });
 
   it("stops at the start of the window and says nothing is cut", async () => {
     const loadPage = vi.fn(async () => page(90, 500));
     const span = await collectCandlePages(1000, 100, 5, loadPage);
     expect(loadPage).toHaveBeenCalledTimes(1);
-    expect(span.cut).toBe(false);
+    expect(span).toMatchObject({ cut: false, stoppedBy: "window_start" });
   });
 
   it("stops at an empty page or a page that goes no further back, and says it is cut", async () => {
-    expect((await collectCandlePages(1000, 100, 5, async () => null)).cut).toBe(true);
+    expect(await collectCandlePages(1000, 100, 5, async () => null)).toMatchObject({
+      cut: true,
+      stoppedBy: "history_start",
+    });
     const stuck = vi.fn(async () => page(1000));
     const span = await collectCandlePages(1000, 100, 5, stuck);
     expect(stuck).toHaveBeenCalledTimes(1);
-    expect(span).toMatchObject({ coveredFrom: 1000, cut: true });
+    expect(span).toMatchObject({ coveredFrom: 1000, cut: true, stoppedBy: "history_start" });
   });
 });

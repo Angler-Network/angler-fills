@@ -10,7 +10,11 @@ export type CandleSpan = {
   coveredTo: number | null;
   /** True when the history ended, or the pages ran out, before the start of the window. */
   cut: boolean;
+  /** Why the read stopped: the window start was reached, the page limit ended it, or the pool has no earlier candle. */
+  stoppedBy: CandleStop;
 };
+
+export type CandleStop = "window_start" | "page_limit" | "history_start";
 
 function toMinuteCandle({ time, open, high, low, close }: Ohlcv["candles"][number]): MinuteCandle {
   return { timestamp: time, open, high, low, close };
@@ -30,16 +34,27 @@ export async function collectCandlePages(
 ): Promise<CandleSpan> {
   const byTime = new Map<number, MinuteCandle>();
   let before = end;
+  let stoppedBy: CandleStop = "page_limit";
   for (let read = 0; read < maxPages; read += 1) {
     const page = await loadPage(before);
     const oldest = page?.candles[0]?.time;
-    if (page === null || oldest === undefined) break;
+    if (page === null || oldest === undefined) {
+      stoppedBy = "history_start";
+      break;
+    }
     for (const candle of page.candles) if (!byTime.has(candle.time)) byTime.set(candle.time, toMinuteCandle(candle));
-    if (oldest <= windowStart || oldest >= before) break;
+    if (oldest <= windowStart) {
+      stoppedBy = "window_start";
+      break;
+    }
+    if (oldest >= before) {
+      stoppedBy = "history_start";
+      break;
+    }
     before = oldest;
   }
   const candles = [...byTime.values()].sort((a, b) => a.timestamp - b.timestamp);
   const coveredFrom = candles[0]?.timestamp ?? null;
   const coveredTo = candles.at(-1)?.timestamp ?? null;
-  return { candles, coveredFrom, coveredTo, cut: coveredFrom === null || coveredFrom > windowStart };
+  return { candles, coveredFrom, coveredTo, cut: coveredFrom === null || coveredFrom > windowStart, stoppedBy };
 }

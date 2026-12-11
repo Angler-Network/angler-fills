@@ -95,6 +95,8 @@ export const backtestResponseSchema = z.object({
     coveredTo: z.number().int().nullable(),
     count: z.number().int(),
     cut: z.boolean(),
+    /** Why the candle read stopped: the page limit ended it, or the pool has no earlier candle. */
+    stoppedBy: z.enum(["window_start", "page_limit", "history_start"]),
   }),
   sol: z
     .object({ priceUsd: z.string(), candleTime: z.number().int(), poolName: z.string(), poolAddress: z.string() })

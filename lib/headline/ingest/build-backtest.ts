@@ -122,6 +122,7 @@ export async function buildBacktest(
       coveredTo: candles.coveredTo,
       count: candles.candles.length,
       cut: candles.cut,
+      stoppedBy: candles.stoppedBy,
     },
     sol: sol && {
       priceUsd: sol.priceUsd,
