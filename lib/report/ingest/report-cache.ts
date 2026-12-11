@@ -17,6 +17,11 @@ function isIncomplete(report: WalletReport): boolean {
 
 let shared: TtlCache<WalletReport> | undefined;
 
+/** True when the report of the wallet is kept, or being built for a request that came first: answering costs no upstream call. */
+export function hasCachedReport(wallet: string): boolean {
+  return shared?.peek(wallet) !== undefined;
+}
+
 /**
  * Finished reports by wallet, in memory, so a reload or a second tab does not repeat the fan-out to Coingecko.
  * A failed build is not kept. A report that lacks fees the Solana RPC limited, or the news of coins

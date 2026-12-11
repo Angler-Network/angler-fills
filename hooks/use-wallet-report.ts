@@ -1,11 +1,15 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { getApiJson } from "@/lib/api/read-json";
+import { getApiJson, RateLimitedError } from "@/lib/api/read-json";
+import { MS_PER_SECOND } from "@/lib/time";
 import { reportErrorText, reportUrl, walletReportSchema, type WalletReport } from "@/lib/report/ingest/report-schema";
 
 export type ReportState =
-  { status: "loading" } | { status: "ready"; report: WalletReport } | { status: "error"; message: string };
+  | { status: "loading" }
+  | { status: "ready"; report: WalletReport }
+  /** `retryAt` (ms since the epoch) is when the page asks again on its own, once, after a 429 that said when to come back. */
+  | { status: "error"; message: string; retryAt?: number };
 
 type Settled = { key: string; state: Exclude<ReportState, { status: "loading" }> };
 
@@ -22,11 +26,12 @@ function loadReport(wallet: string, signal: AbortSignal): Promise<WalletReport> 
 
 /**
  * Fetches the report of one wallet from our own route and validates it. A change of wallet cancels the request. A new
- * `attempt` asks again for the same wallet.
+ * `attempt` asks again for the same wallet. A 429 that says when to come back is asked again once, at that time.
  */
 export function useWalletReport(wallet: string, attempt = 0): ReportState {
   const [settled, setSettled] = useState<Settled | null>(null);
-  const key = `${attempt} ${wallet}`;
+  const [autoRetries, setAutoRetries] = useState(0);
+  const key = `${attempt} ${autoRetries} ${wallet}`;
 
   useEffect(() => {
     const controller = new AbortController();
@@ -35,10 +40,22 @@ export function useWalletReport(wallet: string, attempt = 0): ReportState {
       .catch((error: unknown) => {
         if (controller.signal.aborted) return;
         const message = error instanceof Error ? error.message : REPORT_FAILED;
-        setSettled({ key, state: { status: "error", message } });
+        const retryAt =
+          error instanceof RateLimitedError && autoRetries === 0
+            ? Date.now() + error.retryAfterSeconds * MS_PER_SECOND
+            : undefined;
+        setSettled({ key, state: { status: "error", message, ...(retryAt !== undefined && { retryAt }) } });
       });
     return () => controller.abort();
-  }, [wallet, key]);
+  }, [wallet, key, autoRetries]);
 
-  return settled?.key === key ? settled.state : { status: "loading" };
+  const state = settled?.key === key ? settled.state : null;
+  const retryAt = state?.status === "error" ? state.retryAt : undefined;
+  useEffect(() => {
+    if (retryAt === undefined) return;
+    const timer = setTimeout(() => setAutoRetries((count) => count + 1), Math.max(0, retryAt - Date.now()));
+    return () => clearTimeout(timer);
+  }, [retryAt]);
+
+  return state ?? { status: "loading" };
 }

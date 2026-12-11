@@ -15,4 +15,12 @@ describe("toBacktestFailure", () => {
   ])("answers %s with %i and %s", (_name, error, status, kind) => {
     expect(toBacktestFailure(error)).toMatchObject({ status, kind });
   });
+
+  it.each([
+    ["Coingecko times out", new CoingeckoError("timeout", "/x", "slow"), "Coingecko did not answer with usable data."],
+    ["Angler times out", new AnglerError("timeout", "/v1/news", "slow"), "Angler did not answer with usable data."],
+    ["Angler rate limits", new AnglerError("rate_limit", "/v1/news", "slow down", 429), "Angler is rate limiting"],
+  ])("names the provider when %s", (_name, error, text) => {
+    expect(toBacktestFailure(error).body.error).toContain(text);
+  });
 });

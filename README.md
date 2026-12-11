@@ -144,7 +144,7 @@ Coingecko data is the core of the product. The server calls the onchain API of t
 
   | Route group                                 | Setting               | Requests per window |
   | ------------------------------------------- | --------------------- | ------------------- |
-  | `/api/report/*`                             | `RATE_LIMIT_REPORT`   | 2                   |
+  | `/api/report/*`                             | `RATE_LIMIT_REPORT`   | 6                   |
   | `/api/swap/*`                               | `RATE_LIMIT_SWAP`     | 30                  |
   | `/api/headline/backtest`                    | `RATE_LIMIT_BACKTEST` | 6                   |
   | `/api/gauge`                                | `RATE_LIMIT_GAUGE`    | 10                  |

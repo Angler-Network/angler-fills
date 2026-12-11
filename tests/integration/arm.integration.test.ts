@@ -127,26 +127,30 @@ describe("GET /api/headline/arm", () => {
       installUpstreams({ [HOSTS.coingecko]: FAILURES[failure] });
       const answer = await arm(QUERY);
       expect(answer.text).not.toContain(FAKE_COINGECKO_KEY);
-      expect({ status: answer.status, body: answer.body }).toEqual(failure === "rate limits" ? RATE_LIMITED : UNUSABLE);
+      expect({ status: answer.status, body: answer.body }).toEqual(
+        failure === "rate limits" ? rateLimited("Coingecko") : unusable("Coingecko"),
+      );
     });
 
     it.each(failureNames())("answers a fixed text when Angler %s on a later poll", async (failure) => {
       installUpstreams({ [HOSTS.coingecko]: coingecko(), [HOSTS.angler]: FAILURES[failure] });
       const answer = await arm({ ...QUERY, ...since });
       expect(answer.text).not.toContain(FAKE_ANGLER_KEY);
-      expect({ status: answer.status, body: answer.body }).toEqual(failure === "rate limits" ? RATE_LIMITED : UNUSABLE);
+      expect({ status: answer.status, body: answer.body }).toEqual(
+        failure === "rate limits" ? rateLimited("Angler") : unusable("Angler"),
+      );
     });
   });
 });
 
-const RATE_LIMITED = {
+const rateLimited = (provider: string) => ({
   status: 429,
-  body: { error: "Coingecko or Angler is rate limiting this app. Try again in a minute." },
-};
-const UNUSABLE = {
+  body: { error: `${provider} is rate limiting this app. Try again in a minute.` },
+});
+const unusable = (provider: string) => ({
   status: 503,
-  body: { error: "Coingecko or Angler did not answer with usable data. Try again in a moment." },
-};
+  body: { error: `${provider} did not answer with usable data. Try again in a moment.` },
+});
 
 describe("GET /api/headline/replay", () => {
   it("refuses a bad query before it reads anything", async () => {

@@ -26,11 +26,20 @@ export async function fetchRoute(url: string, init?: RequestInit): Promise<Respo
   }
 }
 
-/** A rate limited answer says when to come back (`retry-after`, whole seconds), so the page can tell the reader. */
-function failureText(response: Response, text: string): string {
+/** A rate limited answer that says when to come back (`retry-after`, whole seconds): the page can count down and ask again. */
+export class RateLimitedError extends Error {
+  readonly retryAfterSeconds: number;
+
+  constructor(retryAfterSeconds: number) {
+    super(`Too many requests. Try again in ${retryAfterSeconds} s.`);
+    this.name = "RateLimitedError";
+    this.retryAfterSeconds = retryAfterSeconds;
+  }
+}
+
+function retryAfterSeconds(response: Response): number | null {
   const seconds = Number(response.headers.get("retry-after"));
-  if (response.status !== HTTP_TOO_MANY_REQUESTS || !Number.isInteger(seconds) || seconds < 1) return text;
-  return `Too many requests. Try again in ${seconds} s.`;
+  return response.status === HTTP_TOO_MANY_REQUESTS && Number.isInteger(seconds) && seconds >= 1 ? seconds : null;
 }
 
 /** Reads the JSON body of one of our own /api routes. A failed response throws its fixed server text, or `fallback`. */
@@ -40,7 +49,10 @@ export async function readApiJson(
   readError: ErrorReader = fixedServerText,
 ): Promise<unknown> {
   const body: unknown = await response.json().catch(() => null);
-  if (!response.ok) throw new Error(failureText(response, readError(body) ?? fallback));
+  if (!response.ok) {
+    const wait = retryAfterSeconds(response);
+    throw wait === null ? new Error(readError(body) ?? fallback) : new RateLimitedError(wait);
+  }
   return body;
 }
 
