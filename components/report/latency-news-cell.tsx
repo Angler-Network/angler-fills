@@ -1,3 +1,4 @@
+import { HeadlineTitle } from "@/components/ui/headline-title";
 import type { LatencyArticle } from "@/lib/report/ingest/latency-schema";
 import { formatUtcIso } from "@/lib/report/view/format-time";
 import { formatDelay } from "@/lib/report/view/latency-view";
@@ -10,19 +11,9 @@ type LatencyNewsCellProps = {
 export function LatencyNewsCell({ news }: LatencyNewsCellProps) {
   return (
     <td className="px-3 py-2">
-      {news.url === null ? (
-        <div className="text-app-ink">{news.title}</div>
-      ) : (
-        <a
-          href={news.url}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label={`${news.title} (opens the article in a new tab)`}
-          className="text-app-ink underline underline-offset-2"
-        >
-          {news.title}
-        </a>
-      )}
+      <div>
+        <HeadlineTitle {...news} />
+      </div>
       <div className="text-label text-app-muted tabular-nums">Published {formatUtcIso(news.publishedAt)}</div>
       <div className="text-label text-app-muted tabular-nums">
         Ingested {formatUtcIso(news.ingestedAt)}

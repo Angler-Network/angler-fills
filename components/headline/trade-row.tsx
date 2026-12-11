@@ -1,5 +1,6 @@
 import type { TradeRowView } from "@/lib/headline/view/trade-row";
 import { Badge } from "@/components/ui/badge";
+import { HeadlineTitle } from "@/components/ui/headline-title";
 import { ExactValues } from "@/components/ui/exact-values";
 import type { ReactNode } from "react";
 import { toneClass } from "./tone";
@@ -14,18 +15,7 @@ function Article({ row }: TradeRowProps) {
   if (article === null) return <span className="text-app-muted">News {row.newsId}</span>;
   return (
     <>
-      {article.url === null ? (
-        <span className="text-app-ink">{article.title}</span>
-      ) : (
-        <a
-          href={article.url}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-app-ink underline underline-offset-2"
-        >
-          {article.title}
-        </a>
-      )}
+      <HeadlineTitle {...article} />
       <span className="block text-label text-app-muted">Ingested {row.ingestedText} (rounded up to the second)</span>
       <span className="block text-label text-app-faint">
         Published {article.publishedText}, importance {article.importance}

@@ -1,3 +1,4 @@
+import { headlineFields } from "@/lib/angler/article";
 import { AnglerError } from "@/lib/angler/errors";
 import { isPastNewsAge } from "@/lib/angler/news-age";
 import type { NewsItem } from "@/lib/angler/news";
@@ -66,10 +67,10 @@ function liquidityBucket(liquidityUsd: string, band: string): string {
   return parseDecimal(liquidityUsd).log(parseDecimal(band)).floor().toFixed();
 }
 
-function newestOf(item: NewsItem): GaugeReady["newest"] {
+function newestOf(item: NewsItem, symbol: string): GaugeReady["newest"] {
   return {
     id: item.id,
-    title: item.title,
+    ...headlineFields(item, symbol),
     url: item.url ?? null,
     importanceScore: item.importanceScore,
     publishedAt: item.publishedAt,
@@ -124,7 +125,7 @@ export async function computeGauge(mint: string, context: GaugeContext): Promise
         status: "past_horizon",
         asOf,
         symbol: token.symbol,
-        newest: newestOf(newest),
+        newest: newestOf(newest, token.symbol),
         ageSeconds,
         horizonMinutes: params.horizonMinutes,
       };
@@ -141,7 +142,7 @@ export async function computeGauge(mint: string, context: GaugeContext): Promise
       asOf,
       recorded,
       symbol: token.symbol,
-      newest: newestOf(newest),
+      newest: newestOf(newest, token.symbol),
       ageSeconds,
       sample: { size: summary.size, tokens: summary.tokens },
       medianShare: summary.medianShare,

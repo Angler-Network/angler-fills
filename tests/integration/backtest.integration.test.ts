@@ -194,6 +194,7 @@ describe("GET /api/headline/backtest", () => {
       expect(response.articles).toEqual({
         "4242": {
           title: "Jupiter lists a new product",
+          coins: ["JUP"],
           url: "https://news.example.test/jupiter",
           publishedAt: iso(times.publishedAt),
           ingestedAt: iso(times.ingestedAt),

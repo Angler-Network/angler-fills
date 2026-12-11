@@ -3,6 +3,7 @@ import { useEffect, useRef } from "react";
 import { SwapResult } from "@/components/swap/swap-result";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { HeadlineTitle } from "@/components/ui/headline-title";
 import { SourceLine } from "@/components/ui/source-line";
 import { PROVIDERS } from "@/lib/links";
 import type { Evaluation } from "@/lib/headline/arm/evaluate-trigger";
@@ -30,13 +31,7 @@ function Article({ item }: { item: ArmNews }) {
   return (
     <div className="flex flex-col gap-0.5">
       <p className="text-body text-app-ink">
-        {item.url === null ? (
-          item.title
-        ) : (
-          <a href={item.url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">
-            {item.title}
-          </a>
-        )}
+        <HeadlineTitle {...item} className="" />
       </p>
       <p className="text-label text-app-muted">
         Importance {item.importanceScore}. Angler read it {formatUtcIso(item.ingestedAt)}; published{" "}

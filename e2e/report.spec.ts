@@ -30,6 +30,7 @@ test("the report opens the demo wallet with its swaps, its totals and its latenc
   const showAll = page
     .getByRole("region", { name: "Swaps, most expensive first" })
     .getByRole("button", { name: "Show all" });
+  await expect(rows.first()).toBeVisible();
   if (await showAll.isVisible()) {
     expect(await rows.count()).toBeLessThan(wallet.swaps);
     await showAll.click();

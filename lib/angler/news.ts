@@ -48,7 +48,12 @@ export type NewsCoin = { name: string; symbol: string; canonicalId: string | und
 export type NewsItem = {
   id: number;
   sourceId: number | undefined;
+  /** English: Angler's translation of the title, else its English summary, else the title as the publisher wrote it. */
   title: string;
+  /** The publisher's title, set only when `title` is a translation or a summary of it. */
+  originalTitle?: string | undefined;
+  /** The language code of `originalTitle` as Angler read it. Absent in a recording made before Angler's `lang` was kept. */
+  language?: string | undefined;
   /** Link to the original article, only when it is an http(s) URL. */
   url: string | undefined;
   /** 0 to 100, set by Angler. */
@@ -73,10 +78,45 @@ const coinEntityWireSchema = z.object({
   confidence: z.number(),
 });
 
+const ENGLISH = "en";
+
+/** A recording made before `lang` was kept has none: a title that is mostly not Latin script is taken as not English. */
+function looksEnglish(title: string): boolean {
+  const letters = title.match(/\p{L}/gu) ?? [];
+  const latin = title.match(/\p{Script=Latin}/gu) ?? [];
+  return letters.length === 0 || latin.length * 2 >= letters.length;
+}
+
+type TitleFields = Pick<NewsItem, "title" | "originalTitle" | "language">;
+
+/**
+ * The title to show, in English: Angler's translation, else its English summary, else the title as written. The
+ * original goes along when the shown title is not it, so the page can tag the language and show the original on hover.
+ */
+function englishTitle(item: {
+  title: string;
+  lang?: string | undefined;
+  translations?: { en?: { title?: string | undefined } | undefined } | undefined;
+  summary_short?: string | undefined;
+}): TitleFields {
+  const english =
+    item.lang === undefined ? looksEnglish(item.title) : item.lang.toLowerCase().split("-")[0] === ENGLISH;
+  if (english) return { title: item.title, originalTitle: undefined, language: undefined };
+  const shown = [item.translations?.en?.title, item.summary_short].map((text) => text?.trim()).find(Boolean);
+  if (shown === undefined) return { title: item.title, originalTitle: undefined, language: item.lang };
+  return { title: shown, originalTitle: item.title, language: item.lang };
+}
+
 const newsItemWireSchema = z.object({
   id: z.number().int(),
   source_id: z.number().int().optional(),
   title: z.string(),
+  lang: z.string().optional(),
+  // Only the English title is kept: the translated body of the article never lands in a recording.
+  translations: z
+    .object({ en: z.object({ title: z.string().optional() }).optional() })
+    .optional()
+    .catch(undefined),
   // A malformed link drops the link of that item, not the page.
   url: z
     .url({ protocol: /^https?$/ })
@@ -114,7 +154,7 @@ export const newsPageSchema = newsPageWireSchema.transform((page): NewsPage => (
   items: page.items.map((item): NewsItem => ({
     id: item.id,
     sourceId: item.source_id,
-    title: item.title,
+    ...englishTitle(item),
     url: item.url,
     importanceScore: item.importance_score,
     coins: item.coins ?? [],

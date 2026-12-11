@@ -27,6 +27,7 @@ export async function coingeckoProvenance(
     endpoint,
     readAt: await readTime(config, now, upstreamReadAt),
     ...(!config.demoMode && newestReadAt !== null ? { newestReadAt: newestReadAt.toISOString() } : {}),
+    ...(!config.demoMode ? { servedAt: now.toISOString() } : {}),
     mode: config.demoMode ? "demo" : "live",
     cacheSeconds: config.demoMode ? null : config.coingecko.cacheSeconds,
   };

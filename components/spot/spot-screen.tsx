@@ -13,7 +13,8 @@ import { NO_RECORDING_TEXT } from "@/lib/coingecko/no-recording";
 import type { OhlcvTimeframe } from "@/lib/coingecko/ohlcv";
 import type { ReportScope } from "@/lib/pretrade/own-cost";
 import type { Provenance } from "@/lib/provenance";
-import type { PoolView } from "@/lib/spot/api";
+import type { CandlesAnswer, PoolsAnswer, PoolView } from "@/lib/spot/api";
+import { newestRead } from "@/lib/stale-read";
 import { DEFAULT_TIMEFRAME } from "@/lib/spot/intervals";
 import { poolHasToken, selectPool, tokenSide, tokenSymbol } from "@/lib/spot/pools";
 import type { SwapToken } from "@/lib/solana/tokens";
@@ -78,6 +79,12 @@ export function SpotScreen({
     side: pool ? tokenSide(pool, token.mint) : "base",
   });
   const symbol = tokenSymbol(poolList, token.mint) ?? token.symbol;
+  const seen = (state: QueryState<PoolsAnswer | CandlesAnswer>) =>
+    state.status === "ready" ? { provenance: state.data.provenance, receivedAt: state.receivedAt } : undefined;
+  const newest = newestRead([seen(pools), seen(candles)]);
+  const refreshing =
+    (pools.status === "ready" && pools.refreshing === true) ||
+    (candles.status === "ready" && candles.refreshing === true);
 
   function openToken(address: string) {
     router.push(`/?${new URLSearchParams({ token: address })}`);
@@ -95,7 +102,7 @@ export function SpotScreen({
 
   return (
     <div className="flex flex-col gap-4">
-      <SpotIntro demoMode={demoMode} />
+      <SpotIntro demoMode={demoMode} newestRead={newest} refreshing={refreshing} />
       <TokenSearch
         text={search.text}
         onTextChange={search.setText}

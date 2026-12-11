@@ -1,13 +1,14 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { type AppConfig, parseConfig } from "@/lib/config";
 import { coingeckoGet, fetchPublic } from "./client";
 import { CoingeckoError } from "./errors";
+import { collectReadTime } from "./read-time";
 import { z } from "zod";
 import { reportEnv } from "@/lib/test/report-env";
 
 const KEY = "fakefakefakefakefake";
 const env = { ...reportEnv, COINGECKO_API_KEY: KEY, COINGECKO_TIMEOUT_MS: "2500" };
-const config: AppConfig = parseConfig(env);
+let config: AppConfig;
 const POOL = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
 const request = { path: `/onchain/networks/solana/pools/${POOL}`, query: { include: "dex" } };
 const schema = z.object({ ok: z.boolean() });
@@ -29,16 +30,23 @@ async function failure(run: () => Promise<unknown>): Promise<CoingeckoError> {
   throw new Error("expected the call to fail");
 }
 
-afterEach(() => vi.unstubAllGlobals());
+beforeEach(() => {
+  config = parseConfig(env);
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.useRealTimers();
+});
 
 describe("coingeckoGet", () => {
-  it("sends the key in the header, not in the url, with the configured cache time", async () => {
+  it("sends the key in the header, not in the url, and never uses the Next data cache", async () => {
     respond(200, JSON.stringify({ ok: true }));
     await expect(coingeckoGet(request, schema, config)).resolves.toEqual({ ok: true });
     const [url, init] = vi.mocked(fetch).mock.calls[0] ?? [];
     expect(String(url)).toBe(`https://pro.example.test/api/v3/onchain/networks/solana/pools/${POOL}?include=dex`);
     expect(String(url)).not.toContain(KEY);
-    expect(init).toMatchObject({ headers: { "x-cg-pro-api-key": KEY }, next: { revalidate: 60 } });
+    expect(init).toMatchObject({ headers: { "x-cg-pro-api-key": KEY }, cache: "no-store" });
     expect(init?.signal).toBeInstanceOf(AbortSignal);
   });
 
@@ -87,6 +95,31 @@ describe("coingeckoGet", () => {
     const shape = await failure(() => coingeckoGet(request, schema, config));
     expect(shape.kind).toBe("schema");
     expect(shape.message).not.toContain(KEY);
+  });
+});
+
+describe("the answer cache", () => {
+  const sentAt = (time: string) => new Response(JSON.stringify({ ok: true }), { headers: { date: time } });
+
+  it("serves an answer inside the cache time with the time Coingecko sent it, and waits for a new one after it", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-11T21:00:00Z"));
+    const answers = [sentAt("Fri, 11 Dec 2026 21:00:00 GMT"), sentAt("Fri, 11 Dec 2026 21:05:00 GMT")];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => answers.shift() as Response),
+    );
+    const readAt = async () =>
+      (await collectReadTime(() => coingeckoGet(request, schema, config))).upstreamReadAt?.toISOString();
+
+    expect(await readAt()).toBe("2026-12-11T21:00:00.000Z");
+    vi.setSystemTime(new Date("2026-12-11T21:00:59Z"));
+    expect(await readAt()).toBe("2026-12-11T21:00:00.000Z");
+    expect(fetch).toHaveBeenCalledTimes(1);
+
+    vi.setSystemTime(new Date("2026-12-11T21:05:00Z"));
+    expect(await readAt()).toBe("2026-12-11T21:05:00.000Z");
+    expect(fetch).toHaveBeenCalledTimes(2);
   });
 });
 
