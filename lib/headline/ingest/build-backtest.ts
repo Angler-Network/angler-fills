@@ -1,3 +1,4 @@
+import { headlineFields } from "@/lib/angler/article";
 import "server-only";
 import { anglerProvenance } from "@/lib/angler/provenance";
 import { coingeckoGet } from "@/lib/coingecko/client";
@@ -89,8 +90,14 @@ export async function buildBacktest(
   for (const trade of result.trades) {
     const item = byId.get(trade.newsId);
     if (item === undefined) continue;
-    const { title, url, publishedAt, ingestedAt, importanceScore } = item;
-    articles[trade.newsId] = { title, url: url ?? null, publishedAt, ingestedAt, importanceScore };
+    const { url, publishedAt, ingestedAt, importanceScore } = item;
+    articles[trade.newsId] = {
+      ...headlineFields(item, token.symbol),
+      url: url ?? null,
+      publishedAt,
+      ingestedAt,
+      importanceScore,
+    };
   }
   return {
     provenance: await coingeckoProvenance(config, BACKTEST_SOURCE, asOf, readTimes.oldest),
