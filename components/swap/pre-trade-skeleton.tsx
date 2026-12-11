@@ -9,7 +9,9 @@ export function PreTradeSkeleton() {
       aria-label="Reading the cost of this trade"
       className="flex animate-pulse flex-col gap-4 rounded-inset border border-app-hairline p-2.5"
     >
-      <p className="text-label text-app-muted">Reading the cost of this trade: prices, pool liquidity and the news.</p>
+      <p className="text-caption text-app-muted">
+        Reading the cost of this trade: prices, pool liquidity and the news.
+      </p>
       {SECTION_ROWS.map((rows, section) => (
         <div key={section} aria-hidden className="flex flex-col gap-2">
           <div className="h-3.5 w-1/3 rounded-control bg-app-chip" />

@@ -10,7 +10,7 @@ export function DelayCell({ seconds, label }: { seconds: string; label?: string 
   return (
     <td className="px-3 py-2 tabular-nums" title={`${seconds} seconds from ingest to swap`}>
       {formatDelay(seconds)}
-      {label !== undefined && <div className="text-label text-app-faint">{label}</div>}
+      {label !== undefined && <div className="text-caption text-app-faint">{label}</div>}
     </td>
   );
 }
@@ -24,7 +24,7 @@ export function DelayCostCells({ entry }: { entry: Matched }) {
         <div className="tabular-nums" title={entry.publication.price}>
           {formatTokenPrice(entry.publication.price)}
         </div>
-        <div className="text-label text-app-muted tabular-nums">
+        <div className="text-caption text-app-muted tabular-nums">
           Candle opens {formatUtcMinute(entry.publication.candleTimestamp)}
         </div>
       </td>
@@ -32,13 +32,13 @@ export function DelayCostCells({ entry }: { entry: Matched }) {
         <div className="tabular-nums" title={entry.fillPriceUsd}>
           {formatTokenPrice(entry.fillPriceUsd)}
         </div>
-        <div className="text-label text-app-faint">USD per token, from the swap&apos;s amounts</div>
+        <div className="text-caption text-app-faint">USD per token, from the swap&apos;s amounts</div>
       </td>
       <td className="px-3 py-2">
         <div className={`tabular-nums ${tone}`} title={entry.delayCostUsd}>
           {formatUsd(entry.delayCostUsd)}
         </div>
-        <div className={`text-label tabular-nums ${tone}`} title={entry.delayCostShare}>
+        <div className={`text-caption tabular-nums ${tone}`} title={entry.delayCostShare}>
           {formatPercent(entry.delayCostShare)}
         </div>
       </td>

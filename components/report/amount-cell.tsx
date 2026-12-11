@@ -38,9 +38,9 @@ export function AmountCell({ side, symbol, scaledUi }: AmountCellProps) {
           </>
         )}
       </div>
-      {shown !== side.amount && <div className="break-all font-mono text-label text-app-faint">{side.amount}</div>}
-      {entry && <div className="text-label text-app-muted">{unitNote(entry)}</div>}
-      <div className="font-mono text-label text-app-muted" title={side.address}>
+      {shown !== side.amount && <div className="break-all font-mono text-caption text-app-faint">{side.amount}</div>}
+      {entry && <div className="text-caption text-app-muted">{unitNote(entry)}</div>}
+      <div className="font-mono text-caption text-app-muted" title={side.address}>
         {shortAddress(side.address)}
       </div>
     </td>

@@ -18,11 +18,11 @@ export function ThinLiquidityCell({ thin }: ThinLiquidityCellProps) {
     <td className="px-3 py-2">
       <Badge tone={tone}>{text}</Badge>
       {thin.tradeShare !== null && (
-        <div className="text-label text-app-muted tabular-nums" title={thin.tradeShare}>
+        <div className="text-caption text-app-muted tabular-nums" title={thin.tradeShare}>
           {formatPercent(thin.tradeShare)} of the pool, flag from {formatPercent(thin.threshold)}
         </div>
       )}
-      <div className="text-label text-app-faint tabular-nums">
+      <div className="text-caption text-app-faint tabular-nums">
         {thin.poolLiquidityUsd === null
           ? "No pool liquidity from Coingecko"
           : `Current pool liquidity ${formatUsdWhole(thin.poolLiquidityUsd)}, not at the swap's time`}

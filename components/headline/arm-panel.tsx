@@ -72,15 +72,15 @@ export function ArmPanel({
             Arm
           </Button>
         )}
-        {armed && <span className="text-label text-app-ink">Armed. The rule disarms after one trigger.</span>}
+        {armed && <span className="text-caption text-app-ink">Armed. The rule disarms after one trigger.</span>}
       </div>
       {!demoMode && !armed && armBlock !== null && (
-        <Notice size="label" announce={false}>
+        <Notice size="caption" announce={false}>
           {armBlock}
         </Notice>
       )}
       {armed && (
-        <div role="status" className="flex flex-col gap-0.5 text-label text-app-muted">
+        <div role="status" className="flex flex-col gap-0.5 text-caption text-app-muted">
           {poll.lastPollAt === null ? (
             <p>Waiting for the first poll…</p>
           ) : (
@@ -100,10 +100,10 @@ export function ArmPanel({
         </div>
       )}
       {armed && poll.truncated && (
-        <Notice size="label">News may be incomplete: Angler has more items in the window than one poll reads.</Notice>
+        <Notice size="caption">News may be incomplete: Angler has more items in the window than one poll reads.</Notice>
       )}
       {poll.error !== null && (
-        <Notice tone="error" size="label">
+        <Notice tone="error" size="caption">
           {poll.error} The next poll waits twice as long.
         </Notice>
       )}

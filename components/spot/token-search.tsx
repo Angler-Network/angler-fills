@@ -112,16 +112,18 @@ export function TokenSearch({ text, onTextChange, results, quoteAssets, onSelect
                   <span className="min-w-0">
                     <span className="block truncate text-body text-app-ink">
                       {token.symbol}
-                      {token.name !== token.symbol && <span className="text-label text-app-muted"> {token.name}</span>}
+                      {token.name !== token.symbol && (
+                        <span className="text-caption text-app-muted"> {token.name}</span>
+                      )}
                     </span>
-                    <span className="block text-label text-app-muted" title={token.address}>
+                    <span className="block text-caption text-app-muted" title={token.address}>
                       {shortAddress(token.address)}
                     </span>
                   </span>
-                  <span className="flex shrink-0 flex-col items-end text-label tabular-nums text-app-muted">
+                  <span className="flex shrink-0 flex-col items-end text-caption tabular-nums text-app-muted">
                     <span className="flex items-center gap-2">
                       {!token.listed && <Badge tone="warn">Not a listed coin</Badge>}
-                      {isThinPool(token.pool, results.data.thinPoolLiquidityUsd) && <Badge tone="warn">Thin</Badge>}
+                      {isThinPool(token.pool, results.data.thinPoolLiquidityUsd) && <Badge tone="bad">Thin</Badge>}
                       {formatTokenPrice(token.priceUsd)}
                     </span>
                     <span>{formatUsdCompact(token.liquidityUsd)} liquidity</span>

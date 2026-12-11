@@ -29,7 +29,7 @@ export function ScrollTable({ label, children }: ScrollTableProps) {
 
   return (
     <>
-      {overflows && <p className="mb-2 text-label text-app-muted">Scroll sideways: the table has more columns.</p>}
+      {overflows && <p className="mb-2 text-caption text-app-muted">Scroll sideways: the table has more columns.</p>}
       <div ref={box} role="region" aria-label={label} tabIndex={0} className="overflow-x-auto">
         {children}
       </div>

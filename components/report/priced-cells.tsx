@@ -24,7 +24,7 @@ function NetworkFee({ fee, swapTimestamp }: { fee: CostRow["networkFee"]; swapTi
     return (
       <>
         <Badge tone="warn">No fee</Badge>
-        <div className="text-label text-app-faint">
+        <div className="text-caption text-app-faint">
           {fee.reason === "rpc_limited"
             ? "The Solana RPC limited the read; not in the cost. Reload the report to retry"
             : "The transaction could not be read; not in the cost"}
@@ -36,7 +36,7 @@ function NetworkFee({ fee, swapTimestamp }: { fee: CostRow["networkFee"]; swapTi
     return (
       <>
         <Badge tone="neutral">Fee on another swap</Badge>
-        <div className="text-label text-app-faint tabular-nums">
+        <div className="text-caption text-app-faint tabular-nums">
           This transaction paid {fee.lamports} lamports once; its first swap carries the fee
         </div>
       </>
@@ -47,9 +47,9 @@ function NetworkFee({ fee, swapTimestamp }: { fee: CostRow["networkFee"]; swapTi
       <div className="tabular-nums" title={fee.usd}>
         {formatUsd(fee.usd)}
       </div>
-      <div className="text-label text-app-muted tabular-nums">{fee.lamports} lamports</div>
+      <div className="text-caption text-app-muted tabular-nums">{fee.lamports} lamports</div>
       <BenchmarkLine label="SOL" benchmark={fee.solBenchmark} swapTimestamp={swapTimestamp} />
-      <div className="text-label text-app-faint" title={fee.solPool.address}>
+      <div className="text-caption text-app-faint" title={fee.solPool.address}>
         SOL pool {fee.solPool.name}
       </div>
     </>
@@ -65,14 +65,14 @@ export function PricedCells({ row, symbols }: PricedCellsProps) {
       <td className="px-3 py-2">
         <div className="tabular-nums">
           <span>{formatTokenAmount(row.fillPrice)}</span>{" "}
-          <span className="text-label text-app-muted">
+          <span className="text-caption text-app-muted">
             <span title={swap.sold.address}>{symbols[swap.sold.address] ?? shortAddress(swap.sold.address)}</span> per{" "}
             <span title={swap.bought.address}>{symbols[swap.bought.address] ?? shortAddress(swap.bought.address)}</span>
           </span>
         </div>
-        <div className="text-label text-app-muted tabular-nums">Market {formatTokenAmount(marketRatio(row))}</div>
+        <div className="text-caption text-app-muted tabular-nums">Market {formatTokenAmount(marketRatio(row))}</div>
         {swap.executedSoldPriceUsd !== null && swap.executedBoughtPriceUsd !== null && (
-          <div className="text-label text-app-faint tabular-nums">
+          <div className="text-caption text-app-faint tabular-nums">
             Executed USD {formatTokenPrice(swap.executedSoldPriceUsd)} / {formatTokenPrice(swap.executedBoughtPriceUsd)}
             , shown only
           </div>
@@ -91,18 +91,18 @@ export function PricedCells({ row, symbols }: PricedCellsProps) {
         <div className={`text-title tabular-nums ${costTextClass(row.totalCost)}`} title={row.totalCost}>
           {formatUsd(row.totalCost)}
         </div>
-        <div className="text-label text-app-muted tabular-nums" title={row.costBps}>
+        <div className="text-caption text-app-muted tabular-nums" title={row.costBps}>
           {formatRate(row.costBps)}
         </div>
-        {unitText !== null && <div className="text-label text-app-down tabular-nums">{unitText}</div>}
+        {unitText !== null && <div className="text-caption text-app-down tabular-nums">{unitText}</div>}
         {row.status === "unreliable_market_price" && (
           <div className="mt-1">
             <Badge tone="warn">Unreliable price</Badge>
-            <div className="text-label text-app-down">Not in totals: market price unreliable</div>
+            <div className="text-caption text-app-down">Not in totals: market price unreliable</div>
           </div>
         )}
         <ExactValues entries={exactValues(row)} />
-        <div className="text-label text-app-faint tabular-nums">
+        <div className="text-caption text-app-faint tabular-nums">
           Sold worth {formatUsd(row.valueIn)}, bought worth {formatUsd(row.valueOut)}, price cost{" "}
           {formatUsd(row.priceCost)}
         </div>

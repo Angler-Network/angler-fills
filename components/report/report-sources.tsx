@@ -19,8 +19,8 @@ export function ReportSources({ sources }: ReportSourcesProps) {
             <dt className="text-app-ink">
               {SOURCE_LABELS[key]} <span className="text-app-muted">({PROVIDER_LABELS[sources[key].provider]})</span>
             </dt>
-            <dd className="break-all font-mono text-label text-app-faint">{sources[key].endpoint}</dd>
-            <dd className="text-label text-app-muted">{sources[key].note}</dd>
+            <dd className="break-all font-mono text-caption text-app-faint">{sources[key].endpoint}</dd>
+            <dd className="text-caption text-app-muted">{sources[key].note}</dd>
           </div>
         ))}
       </dl>

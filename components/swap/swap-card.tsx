@@ -88,7 +88,7 @@ export function SwapCard({
   return (
     <Card label="Swap" title="Swap" className="w-full max-w-md">
       <div className="flex flex-col gap-1.5">
-        <label htmlFor="swap-amount" className="text-label text-app-muted">
+        <label htmlFor="swap-amount" className="text-caption text-app-muted">
           You pay
         </label>
         <div className="flex items-center gap-2 accent-focus-box rounded-inset border border-app-field-border bg-app-field p-2">
@@ -122,7 +122,7 @@ export function SwapCard({
             ))}
           </select>
         </div>
-        <p className="text-label text-app-muted">
+        <p className="text-caption text-app-muted">
           You buy <span className="font-semibold text-app-ink">{buyToken.symbol}</span>
         </p>
         <MintAddress mint={buyToken.mint} />
@@ -138,7 +138,7 @@ export function SwapCard({
       />
 
       {amountText !== "" && amount === null && (
-        <Notice tone="error" size="label" announce={false}>
+        <Notice tone="error" size="caption" announce={false}>
           Enter an amount above zero.
         </Notice>
       )}
@@ -175,7 +175,7 @@ export function SwapCard({
           {busy ? "Confirm in your wallet…" : expired ? "Refresh quote" : "Swap"}
         </Button>
         {note && (
-          <Notice size="label" announce={false}>
+          <Notice size="caption" announce={false}>
             {note}
           </Notice>
         )}

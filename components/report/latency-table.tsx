@@ -39,7 +39,7 @@ function Outcome({ text, detail, hasToken = true }: { text: string; detail?: str
   return (
     <td colSpan={span} className="px-3 py-2 text-app-muted">
       {text}
-      {detail !== undefined && <div className="text-label text-app-faint tabular-nums">{detail}</div>}
+      {detail !== undefined && <div className="text-caption text-app-faint tabular-nums">{detail}</div>}
     </td>
   );
 }
@@ -118,7 +118,7 @@ export function LatencyTable({ entries, network, maxNewsAgeMinutes }: LatencyTab
         ))}
       </DataTable>
       {hidden > 0 && (
-        <div className="flex flex-wrap items-center gap-3 text-label text-app-muted">
+        <div className="flex flex-wrap items-center gap-3 text-caption text-app-muted">
           <span>
             Showing {shown} of {entries.length} swaps
           </span>

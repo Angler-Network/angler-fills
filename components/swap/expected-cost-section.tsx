@@ -52,14 +52,14 @@ const usd = formatUsd;
 export function ExpectedCostSection({ prices, cost, sellToken, buyToken, quoteAssets }: ExpectedCostSectionProps) {
   if (prices.status === "loading" || prices.status === "idle") {
     return (
-      <Notice size="label" announce={false}>
+      <Notice size="caption" announce={false}>
         Reading Coingecko prices…
       </Notice>
     );
   }
   if (prices.status === "error") {
     return (
-      <Notice size="label" announce={false}>
+      <Notice size="caption" announce={false}>
         The cost in USD is unavailable. {prices.message}
       </Notice>
     );
@@ -73,13 +73,13 @@ export function ExpectedCostSection({ prices, cost, sellToken, buyToken, quoteAs
     const symbols = cost.missing.map((side) => (side === "input" ? sellToken.symbol : buyToken.symbol));
     return (
       <div className="flex flex-col gap-1">
-        <Notice size="label" announce={false}>
+        <Notice size="caption" announce={false}>
           {unitNotes.length > 0
             ? "The cost in USD is unavailable."
             : `The cost in USD is unavailable: Coingecko has no price for ${symbols.join(" and ")}.`}
         </Notice>
         {unitNotes.map((note) => (
-          <Notice key={note} size="label" announce={false}>
+          <Notice key={note} size="caption" announce={false}>
             {note}
           </Notice>
         ))}
@@ -107,7 +107,7 @@ export function ExpectedCostSection({ prices, cost, sellToken, buyToken, quoteAs
       </Row>
       <Row label="Total expected cost">{`${usd(expected.totalUsd)} (${formatRate(expected.totalBps)})`}</Row>
       {gap !== null && (
-        <Notice size="label" announce={false}>
+        <Notice size="caption" announce={false}>
           {gap.kind === "same"
             ? `The route fills at about the pool price of ${gapSymbol}.`
             : `The route fills ${formatRate(gap.bps)} above the pool price of ${gapSymbol} used here: this is not a discount. The route trades in other pools at the price of now. ${priceAgeSentence(gapPool, prices.data.provenance)} The total counts the price cost as 0, and the worst case is the figure to plan with.`}
@@ -125,7 +125,7 @@ export function ExpectedCostSection({ prices, cost, sellToken, buyToken, quoteAs
           : usd(routeFees.usd)}
       </Row>
       {unitNotes.map((note) => (
-        <Notice key={note} size="label" announce={false}>
+        <Notice key={note} size="caption" announce={false}>
           {note}
         </Notice>
       ))}

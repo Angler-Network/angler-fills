@@ -24,7 +24,7 @@ const TITLE = "Am I late?";
 function Message({ children }: { children: string }) {
   return (
     <Section title={TITLE}>
-      <Notice size="label" announce={false}>
+      <Notice size="caption" announce={false}>
         {children}
       </Notice>
     </Section>
@@ -41,7 +41,7 @@ function ReadyGauge({ data }: { data: GaugeReady }) {
     <Section title={TITLE}>
       <Row label={`Newest news on ${data.symbol}, ingested by Angler`}>{age}</Row>
       {data.medianShare === null ? (
-        <Notice size="label" announce={false}>
+        <Notice size="caption" announce={false}>
           Not enough data: {sample.size} past {sample.size === 1 ? "item" : "items"} priced at this age, at least{" "}
           {settings.minSample} needed.
         </Notice>
@@ -71,7 +71,7 @@ export function GaugeSection({ gauge, buyToken }: GaugeSectionProps) {
   if (gauge.status === "idle") return null;
   if (gauge.status === "loading")
     return (
-      <Notice size="label" announce={false}>
+      <Notice size="caption" announce={false}>
         Reading the news on {buyToken.symbol}…
       </Notice>
     );

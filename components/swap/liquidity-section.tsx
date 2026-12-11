@@ -15,14 +15,14 @@ type LiquiditySectionProps = {
 export function LiquiditySection({ pool, liquidity, buyToken }: LiquiditySectionProps) {
   if (pool.status === "loading" || pool.status === "idle") {
     return (
-      <Notice size="label" announce={false}>
+      <Notice size="caption" announce={false}>
         Reading pool liquidity from Coingecko…
       </Notice>
     );
   }
   if (pool.status === "error") {
     return (
-      <Notice size="label" announce={false}>
+      <Notice size="caption" announce={false}>
         Pool liquidity is unavailable. {pool.message}
       </Notice>
     );
@@ -30,7 +30,7 @@ export function LiquiditySection({ pool, liquidity, buyToken }: LiquiditySection
   const { pool: main, provenance } = pool.data;
   if (main === null) {
     return (
-      <Notice size="label" announce={false}>
+      <Notice size="caption" announce={false}>
         Coingecko lists no pool for {buyToken.symbol}.
       </Notice>
     );
@@ -45,7 +45,7 @@ export function LiquiditySection({ pool, liquidity, buyToken }: LiquiditySection
         <Row label="This trade, as a share of the pool">{formatPercent(liquidity.tradeShare)}</Row>
       )}
       {liquidity?.flagged === true && (
-        <Notice tone="error" size="label">
+        <Notice tone="error" size="caption">
           Thin liquidity: a trade of {formatPercent(liquidity.threshold)} of the pool or more moves the price. Expect a
           worse fill, or trade a smaller amount.
         </Notice>

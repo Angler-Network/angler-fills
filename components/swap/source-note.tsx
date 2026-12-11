@@ -20,7 +20,7 @@ export function SourceNote({ read, children }: SourceNoteProps) {
   const time = read === undefined ? null : readTimeText(read, now);
   const cache = read === undefined ? null : cacheText(read.cacheSeconds ?? null);
   return (
-    <p className="text-label text-app-faint tabular-nums">
+    <p className="text-caption text-app-faint tabular-nums">
       Source: {children}
       {time === null ? "" : ` ${time[0]?.toUpperCase()}${time.slice(1)}${cache === null ? "" : `, ${cache}`}.`}
     </p>
