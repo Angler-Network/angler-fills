@@ -19,7 +19,7 @@ test("the pre-trade panel shows the cost of the recorded pair, the trade's share
   page,
 }) => {
   await fakeQuotes(page, COST_BPS);
-  await page.goto("/");
+  await page.goto("/swap");
   await page.getByLabel("You pay").fill(AMOUNT_SOL);
 
   // The numbers are redone here from the recorded prices and the quote the page was given.
@@ -51,7 +51,7 @@ test("the pre-trade panel shows the cost of the recorded pair, the trade's share
 
 test("the swap button is disabled in demo mode and says why, even with a quote", async ({ page }) => {
   await fakeQuotes(page, COST_BPS);
-  await page.goto("/");
+  await page.goto("/swap");
   await page.getByLabel("You pay").fill(AMOUNT_SOL);
   await expect(page.getByText("You receive (estimate)")).toBeVisible();
 
@@ -62,7 +62,7 @@ test("the swap button is disabled in demo mode and says why, even with a quote",
 // The same card on a phone and on a desktop.
 test("the quote says it is Jupiter's, when it was read, how long it stays valid and its state", async ({ page }) => {
   await fakeQuotes(page, COST_BPS);
-  await page.goto("/");
+  await page.goto("/swap");
   await page.getByLabel("You pay").fill(AMOUNT_SOL);
 
   const quote = page.getByRole("region", { name: "Jupiter quote" });
@@ -77,7 +77,7 @@ test("every section of the pre-trade panel says its source and the time it was r
   page,
 }) => {
   await fakeQuotes(page, COST_BPS);
-  await page.goto("/");
+  await page.goto("/swap");
   await page.getByLabel("You pay").fill(AMOUNT_SOL);
 
   const panel = page.getByRole("region", { name: "Swap" });
@@ -100,7 +100,7 @@ test("every section of the pre-trade panel says its source and the time it was r
 
 test("without a wallet the own-cost section says why it has no figure", async ({ page }) => {
   await fakeQuotes(page, COST_BPS);
-  await page.goto("/");
+  await page.goto("/swap");
   await page.getByLabel("You pay").fill(AMOUNT_SOL);
 
   await expect(page.getByText("Connect a wallet to see what its past swaps of JUP cost.")).toBeVisible();
@@ -113,7 +113,7 @@ test("a wallet with no report in demo mode is told so in words, and no report is
   });
   await installMockWallet(page, { features: [SIGN_TRANSACTION], cancelFirst: 0 });
   await fakeQuotes(page, COST_BPS);
-  await page.goto("/");
+  await page.goto("/swap");
   await page.getByRole("button", { name: "Connect wallet" }).click();
   await page.getByRole("dialog").getByRole("button", { name: MOCK_WALLET_NAME }).click();
   await page.getByLabel("You pay").fill(AMOUNT_SOL);
@@ -137,7 +137,7 @@ test("while the quote loads the card shows a placeholder for the cost block, and
     await gate;
     await route.fallback();
   });
-  await page.goto("/");
+  await page.goto("/swap");
   await page.getByLabel("You pay").fill(AMOUNT_SOL);
 
   const placeholder = page.getByRole("status", { name: "Reading the cost of this trade" });
@@ -155,7 +155,7 @@ test("a fill better than the pool price says the pool price is a recording, and 
   page,
 }) => {
   await fakeQuotes(page, -70);
-  await page.goto("/");
+  await page.goto("/swap");
   await page.getByLabel("You pay").fill(AMOUNT_SOL);
 
   const notice = page.getByText(/above the pool price of JUP used here/);

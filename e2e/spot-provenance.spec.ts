@@ -9,11 +9,11 @@ const POOLS_ROUTE = "**/api/spot/pools?**";
 test("every figure of the spot screen says its source and when it was read, and the page says it is a recording", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/swap");
   await expectChartDrawn(page);
   const recorded = recordedAtText();
 
-  await expect(page.getByRole("heading", { name: "Spot", level: 1 })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Swap", level: 1 })).toBeVisible();
   await expect(page.getByText("Demo: recorded", { exact: true }).first()).toBeVisible();
 
   // Each block has one chip: the provider (a link to its attribution page) and when it was read. The time opens the text.
@@ -51,7 +51,7 @@ test("a live read says the time it was read, its age and how long the server may
       json: { ...answer, provenance: { ...answer.provenance, mode: "live", readAt, cacheSeconds: 60 } },
     });
   });
-  await page.goto("/");
+  await page.goto("/swap");
 
   const clock = readAt.slice("yyyy-mm-ddT".length, "yyyy-mm-ddThh:mm:ss".length);
   const pools = page.getByRole("region", { name: "Pools" });
@@ -73,7 +73,7 @@ test("a pool with less liquidity than the limit is badged thin, in the table and
     const thin = answer.pools.map((pool: object) => ({ ...pool, reserveInUsd: "780" }));
     await route.fulfill({ json: { ...answer, pools: thin } });
   });
-  await page.goto("/");
+  await page.goto("/swap");
 
   await expect(page.getByRole("region", { name: "Price chart" }).getByText("Thin pool", { exact: true })).toBeVisible();
   expect(poolCount).toBeGreaterThan(0);
@@ -83,7 +83,7 @@ test("a pool with less liquidity than the limit is badged thin, in the table and
 test("the price of a pool picked from the search names the search as its source, not the pool list", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/swap");
   await expectChartDrawn(page);
   // A pool of the token on screen is charted from the search result: its price was read by the search, not the pool list.
   await page.getByLabel("Search a token or pool").fill("JUP");

@@ -27,7 +27,8 @@ Versions checked on 8 December 2026. We use the newest release that is older tha
 
 ```
 app/                    pages and server route handlers
-  page.tsx              spot screen
+  page.tsx              landing page (the finding, the swap pool share and the audit total, read by lib/landing)
+  swap/page.tsx         spot screen and swap card
   report/page.tsx       execution-quality report
   headline/page.tsx     Headline Orders backtest
   api/                  route handlers, the only place that calls outside services

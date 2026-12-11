@@ -87,7 +87,7 @@ async function openWithQuote(page: Page, wallet: MockWalletOptions, send: SendAn
   await installMockWallet(page, wallet);
   await blockMarketData(page);
   const swapped = await fakeSwapApi(page, send);
-  await page.goto(`/?token=${JUP_MINT}`);
+  await page.goto(`/swap?token=${JUP_MINT}`);
   await connectWallet(page);
   await page.getByLabel("You pay").fill(PAY_AMOUNT);
   await expect(page.getByText("You receive (estimate)")).toBeVisible();
@@ -119,7 +119,7 @@ test("the report page opens the report of a pasted address, says so when it is n
 test("a wallet connects, its address shows, and Disconnect takes it away", async ({ page }) => {
   await installMockWallet(page, { features: bothFeatures, cancelFirst: 0 });
   await blockMarketData(page);
-  await page.goto("/");
+  await page.goto("/swap");
   await expect(swapButton(page)).toBeDisabled();
 
   await connectWallet(page);

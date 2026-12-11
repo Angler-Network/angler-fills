@@ -3,7 +3,7 @@ import { savePageScreenshot } from "./support/screenshot";
 import { recordedWallet } from "./support/recorded";
 
 test("a token in the link that is no mint address is said, not replaced by the default token", async ({ page }) => {
-  await page.goto("/?token=abc");
+  await page.goto("/swap?token=abc");
   await expect(page.locator("p[role=alert]")).toHaveText(
     "This address is not a token mint, so there is nothing to swap.",
   );
@@ -11,7 +11,7 @@ test("a token in the link that is no mint address is said, not replaced by the d
   await savePageScreenshot(page, "spot-bad-token");
 
   await page.getByRole("button", { name: "Open the default pair" }).click();
-  await expect(page).toHaveURL(/\/$/);
+  await expect(page).toHaveURL(/\/swap$/);
   await expect(page.getByRole("region", { name: "Price chart" })).toBeVisible();
 });
 

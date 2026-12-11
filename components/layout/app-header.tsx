@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PROVIDERS } from "@/lib/links";
 import { WalletButton } from "@/components/wallet/wallet-button";
 
 type NavItem = { href: string; label: string };
@@ -21,7 +22,15 @@ export function AppHeader({ nav }: AppHeaderProps) {
           </Link>
         ))}
       </nav>
-      <div className="order-2 ml-auto whitespace-nowrap sm:order-3">
+      <div className="order-2 ml-auto flex items-center gap-3 whitespace-nowrap sm:order-3">
+        <a
+          href={PROVIDERS.coingecko.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="hidden rounded-control bg-app-chip px-2 py-0.5 text-caption text-app-muted sm:inline"
+        >
+          Data by CoinGecko
+        </a>
         <WalletButton />
       </div>
     </header>

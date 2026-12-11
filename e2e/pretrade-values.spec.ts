@@ -28,7 +28,7 @@ test("every value of the pre-trade panel is shown in full inside the swap card",
       }),
     });
   });
-  await page.goto("/");
+  await page.goto("/swap");
   const card = page.getByRole("region", { name: "Swap" });
   await card.getByLabel("You pay").fill(SELL_AMOUNT);
   await expect(card.getByText("Total expected cost")).toBeVisible();

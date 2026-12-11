@@ -22,7 +22,7 @@ export function BadTokenScreen({ message, demoMode, quoteAssets }: BadTokenScree
 
   function open(result: PoolView) {
     search.setText("");
-    router.push(`/?${new URLSearchParams({ token: result.baseToken.address, pool: result.address })}`);
+    router.push(`/swap?${new URLSearchParams({ token: result.baseToken.address, pool: result.address })}`);
   }
 
   return (
@@ -39,7 +39,7 @@ export function BadTokenScreen({ message, demoMode, quoteAssets }: BadTokenScree
         {message}
       </Notice>
       <div>
-        <Button type="button" variant="secondary" onClick={() => router.push("/")}>
+        <Button type="button" variant="secondary" onClick={() => router.push("/swap")}>
           Open the default pair
         </Button>
       </div>
