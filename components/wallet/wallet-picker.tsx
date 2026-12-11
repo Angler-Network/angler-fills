@@ -1,4 +1,5 @@
-import { Notice } from "@/components/ui/notice";
+import Link from "next/link";
+import { WALLET_DOWNLOADS } from "@/lib/links";
 
 type WalletChoice = {
   name: string;
@@ -26,7 +27,7 @@ export function WalletPicker({ wallets, pendingName, error, onSelect, onClose }:
         aria-modal="true"
         aria-labelledby="wallet-picker-title"
         onClick={(event) => event.stopPropagation()}
-        className="w-full max-w-sm rounded-card border border-app-hairline-strong bg-app-dialog p-4"
+        className="w-full max-w-sm whitespace-normal rounded-card border border-app-hairline-strong bg-app-dialog p-4"
       >
         <div className="mb-3 flex items-center justify-between">
           <h2 id="wallet-picker-title" className="text-title text-app-ink">
@@ -37,10 +38,32 @@ export function WalletPicker({ wallets, pendingName, error, onSelect, onClose }:
           </button>
         </div>
         {wallets.length === 0 ? (
-          <Notice announce={false}>
-            No Solana wallet found in this browser. Install a Wallet Standard wallet such as Phantom, Solflare or
-            Backpack, then reload.
-          </Notice>
+          <div className="flex min-w-0 flex-col gap-3 text-body text-app-muted">
+            <p>
+              No Solana wallet found. Install{" "}
+              {WALLET_DOWNLOADS.map((wallet, index) => (
+                <span key={wallet.name}>
+                  {index > 0 && (index === WALLET_DOWNLOADS.length - 1 ? " or " : ", ")}
+                  <a
+                    href={wallet.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-app-ink underline underline-offset-2"
+                  >
+                    {wallet.name}
+                  </a>
+                </span>
+              ))}
+              , then reload this page.
+            </p>
+            <p>
+              You can look at an example wallet without one:{" "}
+              <Link href="/report" onClick={onClose} className="text-app-ink underline underline-offset-2">
+                open the example report
+              </Link>
+              .
+            </p>
+          </div>
         ) : (
           <ul className="flex flex-col gap-2">
             {wallets.map((wallet) => (
