@@ -13,6 +13,8 @@ const settings: RateLimitSettings = {
   maxClients: 3,
   clientIpHeader: undefined,
   limits: { report: 2, swap: 3, backtest: 2, gauge: 2, arm: 2, guard: 2, spot: 2, pretrade: 2 },
+  reportCachedPerClient: 5,
+  reportBuildsGlobal: 3,
 };
 
 function from(address: string): Headers {

@@ -30,8 +30,11 @@ function loadReport(wallet: string, signal: AbortSignal): Promise<WalletReport> 
  */
 export function useWalletReport(wallet: string, attempt = 0): ReportState {
   const [settled, setSettled] = useState<Settled | null>(null);
-  const [autoRetries, setAutoRetries] = useState(0);
-  const key = `${attempt} ${autoRetries} ${wallet}`;
+  // The wallet and attempt the one automatic retry was used for: another wallet, or a press of "Try again", has its own.
+  const base = `${attempt} ${wallet}`;
+  const [retriedFor, setRetriedFor] = useState<string | null>(null);
+  const retried = retriedFor === base;
+  const key = retried ? `${base} again` : base;
 
   useEffect(() => {
     const controller = new AbortController();
@@ -41,21 +44,21 @@ export function useWalletReport(wallet: string, attempt = 0): ReportState {
         if (controller.signal.aborted) return;
         const message = error instanceof Error ? error.message : REPORT_FAILED;
         const retryAt =
-          error instanceof RateLimitedError && autoRetries === 0
+          error instanceof RateLimitedError && !retried
             ? Date.now() + error.retryAfterSeconds * MS_PER_SECOND
             : undefined;
         setSettled({ key, state: { status: "error", message, ...(retryAt !== undefined && { retryAt }) } });
       });
     return () => controller.abort();
-  }, [wallet, key, autoRetries]);
+  }, [wallet, key, retried]);
 
   const state = settled?.key === key ? settled.state : null;
   const retryAt = state?.status === "error" ? state.retryAt : undefined;
   useEffect(() => {
     if (retryAt === undefined) return;
-    const timer = setTimeout(() => setAutoRetries((count) => count + 1), Math.max(0, retryAt - Date.now()));
+    const timer = setTimeout(() => setRetriedFor(base), Math.max(0, retryAt - Date.now()));
     return () => clearTimeout(timer);
-  }, [retryAt]);
+  }, [retryAt, base]);
 
   return state ?? { status: "loading" };
 }

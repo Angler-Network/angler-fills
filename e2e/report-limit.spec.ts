@@ -17,7 +17,7 @@ test("a report refused with a 429 counts down and asks again once, then shows th
     });
   });
   await page.goto(`/report/${wallet.address}`);
-  await expect(page.getByText(/Too many requests\. The page tries again in [1-3] s\./)).toBeVisible();
+  await expect(page.getByText(/^The page tries again in [1-3] s\.$/)).toBeVisible();
   await savePageScreenshot(page, "report-429-countdown");
   await expect(page.getByRole("region", { name: "What your swaps cost" })).toBeVisible({ timeout: 15_000 });
   expect(asked).toBe(2);

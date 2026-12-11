@@ -1,13 +1,13 @@
 import "server-only";
 import { getConfig } from "@/lib/config";
-import { createRequestLimit } from "./request-limit";
+import { createReportLimits } from "./report-limits";
 import { tooManyRequests } from "./too-many-requests";
 
-let limit: ReturnType<typeof createRequestLimit> | undefined;
+let limits: ReturnType<typeof createReportLimits> | undefined;
 
-/** Counts a report request that has to be built, and answers 429 when the client is over its budget. Null: go on. */
-export function limitReportRequest(request: Request): ReturnType<typeof tooManyRequests> | null {
-  limit ??= createRequestLimit(getConfig().rateLimit, "route");
-  const decision = limit(new URL(request.url).pathname, request.headers, Date.now());
+/** Counts a report request, as a cached one or as a build, and answers 429 when a budget is spent. Null: go on. */
+export function limitReportRequest(request: Request, isCached: boolean): ReturnType<typeof tooManyRequests> | null {
+  limits ??= createReportLimits(getConfig().rateLimit);
+  const decision = limits(new URL(request.url).pathname, request.headers, isCached, Date.now());
   return decision.allowed ? null : tooManyRequests(decision);
 }

@@ -9,6 +9,10 @@ export type RateLimitSettings = {
   /** Undefined: no header is trusted. */
   clientIpHeader: string | undefined;
   limits: Record<RateLimitGroup, number>;
+  /** Reports served from the cache, per client per window. Generous: they cost no upstream call. */
+  reportCachedPerClient: number;
+  /** Reports built (not cached), for all clients together per window: each is up to `REPORT_MAX_COINGECKO_CALLS` Coingecko calls on the shared key. */
+  reportBuildsGlobal: number;
 };
 
 /**

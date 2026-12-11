@@ -104,9 +104,28 @@ describe("GET /api/report/[wallet]", () => {
       expect(builds[1]).toMatchObject({ status: 429, retryAfter: expect.stringMatching(/^\d+$/) });
     });
 
+    it("caps the builds of all clients together", async () => {
+      vi.stubEnv("RATE_LIMIT_REPORT_BUILDS_GLOBAL", "1");
+      installUpstreams({ [hosts.coingecko]: market, [hosts.angler]: market, [hosts.rpc]: market });
+      const { GET } = await loadRoute("report/[wallet]");
+      const read = async (wallet: string, client: string) => {
+        const headers = { "x-forwarded-for": client };
+        const response = await GET(getRequest(`/api/report/${wallet}`, {}, headers), {
+          params: Promise.resolve({ wallet }),
+        });
+        return { status: response.status, retryAfter: response.headers.get("retry-after") };
+      };
+      expect((await read(WALLET, "203.0.113.1")).status).toBe(200);
+      expect(await read(sampleAddress(801), "203.0.113.2")).toMatchObject({
+        status: 429,
+        retryAfter: expect.stringMatching(/^\d+$/),
+      });
+      expect((await read(WALLET, "203.0.113.3")).status).toBe(200);
+    });
+
     it("answers 200 when one Coingecko call times out and the second try is answered", async () => {
       let timedOut = false;
-      installUpstreams({
+      const installed = installUpstreams({
         [hosts.coingecko]: (call) => {
           if (timedOut || !call.url.pathname.endsWith("/trades")) return market(call);
           timedOut = true;
@@ -115,8 +134,13 @@ describe("GET /api/report/[wallet]", () => {
         [hosts.angler]: market,
         [hosts.rpc]: market,
       });
-      expect(await report(WALLET)).toMatchObject({ status: 200 });
+      const { calls } = installed;
+      const answer = await report(WALLET);
+      expect(answer).toMatchObject({ status: 200 });
       expect(timedOut).toBe(true);
+      // Both tries spend one budget: the report counts the call that timed out and the calls of the second try.
+      const sent = calls.filter((call) => call.url.hostname === hosts.coingecko).length;
+      expect(walletReportSchema.parse(answer.body).counts.coingeckoCalls).toBe(sent);
     });
 
     it("prices each swap against its minute candle and adds the costs up", async () => {
