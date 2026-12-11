@@ -9,6 +9,7 @@ import { Row } from "./row";
 import { Section } from "./section";
 import { SourceNote } from "./source-note";
 import { Notice } from "@/components/ui/notice";
+import { StaleNotice } from "@/components/ui/stale-notice";
 
 type ExpectedCostSectionProps = {
   prices: PreTrade["prices"];
@@ -93,6 +94,7 @@ export function ExpectedCostSection({ prices, cost, sellToken, buyToken, quoteAs
   const gapPool = gapSide.mint === sellToken.mint ? prices.data.pricePools.input : prices.data.pricePools.output;
   return (
     <Section title="Expected cost of this trade">
+      <StaleNotice subject="price" read={prices.data.provenance} />
       <Row label={`You pay (${sellToken.symbol} at its pool price)`}>{formatUsd(cost.valueInUsd)}</Row>
       <Row label={`You receive (${buyToken.symbol} at its pool price)`}>{formatUsd(expected.valueOutUsd)}</Row>
       <Row label="Price cost against the pool prices (pay minus receive)">{usd(expected.priceCostUsd)}</Row>

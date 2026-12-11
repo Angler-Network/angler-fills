@@ -18,6 +18,7 @@ import { isThinPool, tokenPriceUsd } from "@/lib/spot/pools";
 import { staleCandleMinutes } from "@/lib/spot/stale-candle";
 import { IntervalButtons } from "./interval-buttons";
 import { Notice } from "@/components/ui/notice";
+import { RetryNotice } from "@/components/ui/retry-notice";
 import { Card } from "@/components/ui/card";
 
 type ChartPanelProps = {
@@ -39,7 +40,7 @@ type ChartPanelProps = {
 const NO_CANDLES: readonly ChartCandle[] = [];
 
 function NoPoolNote({ pools }: { pools: QueryState<PoolsAnswer> }) {
-  if (pools.status === "error") return <Notice tone="error">{pools.message}</Notice>;
+  if (pools.status === "error") return <RetryNotice message={pools.message} onRetry={pools.retry} />;
   if (pools.status === "ready") return <Notice>Coingecko lists no pool for this token, so there is no chart.</Notice>;
   return <Notice>Loading the pool of this token, then its candles…</Notice>;
 }
@@ -52,7 +53,7 @@ function blockingNote(
   candleCount: number,
 ) {
   if (!pool) return <NoPoolNote pools={pools} />;
-  if (candles.status === "error") return <Notice tone="error">{candles.message}</Notice>;
+  if (candles.status === "error") return <RetryNotice message={candles.message} onRetry={candles.retry} />;
   if (candles.status === "ready" && candleCount === 0) return <Notice>This pool has no candles yet.</Notice>;
   return null;
 }

@@ -11,7 +11,8 @@ vi.mock("@/lib/spot/scaled-pricing", () => ({ readScaledPricing: async () => nul
 const TOKEN = sampleAddress(30);
 const UNKNOWN = sampleAddress(31);
 const NOW = new Date("2026-12-08T12:30:45.000Z");
-const config = parseConfig({ ...reportEnv, COINGECKO_API_KEY: "fake-key" });
+// Cache off: each test stubs the network its own way.
+const config = parseConfig({ ...reportEnv, COINGECKO_API_KEY: "fake-key", COINGECKO_CACHE_SECONDS: "0" });
 
 const tokenIncluded = (id: string, address: string, symbol: string) => ({
   id,
@@ -126,7 +127,7 @@ describe("readTradePrices", () => {
         endpoint: "/onchain/networks/{network}/tokens/{token}/pools",
         readAt: "2026-12-08T12:30:45.000Z",
         mode: "live",
-        cacheSeconds: 60,
+        cacheSeconds: 0,
       },
       pricePools: {
         input: { address: SOL_POOL, name: "SOL / USDC", dex: "Orca", newestCandleTime: NEWEST_CANDLE },
@@ -181,7 +182,7 @@ describe("readMainPool", () => {
         endpoint: "/onchain/networks/{network}/tokens/{token}/pools",
         readAt: "2026-12-08T12:30:45.000Z",
         mode: "live",
-        cacheSeconds: 60,
+        cacheSeconds: 0,
       },
       thinLiquidityTradeShare: "0.01",
       pool: { address: sampleAddress(40), name: "TOK / USDC", dex: "Orca", reserveInUsd: "250000.5" },

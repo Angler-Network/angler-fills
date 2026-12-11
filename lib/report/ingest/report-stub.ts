@@ -12,7 +12,12 @@ import {
   walletTradesBody,
 } from "./test-fixtures";
 
-export const config = parseConfig({ ...reportEnv, COINGECKO_API_KEY: "fakefakefakefake" });
+/** The cache is off: each test stubs the network its own way, and an answer kept from the test before would be served to it. */
+export const config = parseConfig({
+  ...reportEnv,
+  COINGECKO_API_KEY: "fakefakefakefake",
+  COINGECKO_CACHE_SECONDS: "0",
+});
 export const WALLET = sampleAddress(1);
 export const NOW = new Date("2026-12-08T12:30:00Z");
 

@@ -14,6 +14,8 @@ import { type SpotSettings, spotEnvShape, spotSettings } from "@/lib/spot/env";
 import { type SwapSettings, swapEnvShape, swapSettings } from "@/lib/swap/env";
 import { priorityCap } from "@/lib/swap/limits";
 
+const DEFAULT_CACHE_MAX_ENTRIES = 500;
+
 const httpsUrl = z.url({ protocol: /^https$/ });
 
 export const envSchema = z
@@ -24,6 +26,7 @@ export const envSchema = z
     COINGECKO_PUBLIC_API_BASE_URL: httpsUrl,
     COINGECKO_NETWORK: z.string().min(1),
     COINGECKO_CACHE_SECONDS: nonNegativeInt,
+    COINGECKO_CACHE_MAX_ENTRIES: positiveInt.default(DEFAULT_CACHE_MAX_ENTRIES),
     COINGECKO_TIMEOUT_MS: positiveInt,
     DEMO_MODE: booleanFromEnv,
     DEMO_WALLET_ADDRESS: optionalText.pipe(z.string().min(32).max(44).optional()),
@@ -78,6 +81,8 @@ export type AppConfig = {
     publicApiBaseUrl: string;
     network: string;
     cacheSeconds: number;
+    /** Answers kept in the server cache; the oldest goes first when full. */
+    cacheMaxEntries: number;
     timeoutMs: number;
   };
   demoMode: boolean;
@@ -134,6 +139,7 @@ export function parseConfig(env: Record<string, string | undefined>): AppConfig 
       publicApiBaseUrl: e.COINGECKO_PUBLIC_API_BASE_URL,
       network: e.COINGECKO_NETWORK,
       cacheSeconds: e.COINGECKO_CACHE_SECONDS,
+      cacheMaxEntries: e.COINGECKO_CACHE_MAX_ENTRIES,
       timeoutMs: e.COINGECKO_TIMEOUT_MS,
     },
     demoMode: e.DEMO_MODE || e.COINGECKO_API_KEY === undefined,

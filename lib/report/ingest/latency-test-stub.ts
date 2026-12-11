@@ -11,8 +11,10 @@ import { createReadCache, type ReadCache } from "./request-cache";
 
 // What the latency tests share: a wallet's swaps on three listed coins and a fake Coingecko and Angler.
 
+// The Coingecko cache is off: each test stubs the network its own way, and an answer kept from the test before would be served to it.
 export const config = parseConfig({
   ...reportEnv,
+  COINGECKO_CACHE_SECONDS: "0",
   COINGECKO_API_KEY: "fakefakefakefake",
   ANGLER_API_KEY: "fakefakefake",
 });

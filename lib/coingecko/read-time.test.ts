@@ -1,33 +1,30 @@
 import { describe, expect, it } from "vitest";
-import { collectReadTime, recordReadTime } from "./read-time";
+import { collectReadTime, recordReadAt } from "./read-time";
 
-const answer = (sentAt?: string) => new Response("{}", { headers: sentAt === undefined ? {} : { date: sentAt } });
+const sent = (at: string) => new Date(at);
 
 describe("collectReadTime", () => {
   it("is the oldest time Coingecko sent among the reads of one answer: the figures are as old as that", async () => {
     const { upstreamReadAt, newestReadAt } = await collectReadTime(async () => {
-      recordReadTime(answer("Tue, 08 Dec 2026 15:03:15 GMT"));
-      recordReadTime(answer("Tue, 08 Dec 2026 15:02:40 GMT"));
-      recordReadTime(answer("Tue, 08 Dec 2026 15:03:50 GMT"));
+      recordReadAt(sent("2026-12-08T15:03:15Z"));
+      recordReadAt(sent("2026-12-08T15:02:40Z"));
+      recordReadAt(sent("2026-12-08T15:03:50Z"));
     });
     expect(upstreamReadAt?.toISOString()).toBe("2026-12-08T15:02:40.000Z");
     expect(newestReadAt?.toISOString()).toBe("2026-12-08T15:03:50.000Z");
   });
 
-  it.each([
-    ["an answer with no Date header", answer()],
-    ["an answer with a Date that is not a date", answer("yesterday")],
-  ])("is null for %s, so the answer counts as read when it was served", async (_name, response) => {
-    const { upstreamReadAt } = await collectReadTime(async () => recordReadTime(response));
+  it("is null when no answer was fetched, so the answer counts as read when it was served", async () => {
+    const { upstreamReadAt } = await collectReadTime(async () => undefined);
     expect(upstreamReadAt).toBeNull();
   });
 
   it("keeps two answers apart that are read at the same time", async () => {
     const times = await Promise.all(
-      ["Tue, 08 Dec 2026 15:00:00 GMT", "Tue, 08 Dec 2026 16:00:00 GMT"].map((sent) =>
+      ["2026-12-08T15:00:00Z", "2026-12-08T16:00:00Z"].map((at) =>
         collectReadTime(async () => {
           await Promise.resolve();
-          recordReadTime(answer(sent));
+          recordReadAt(sent(at));
         }),
       ),
     );

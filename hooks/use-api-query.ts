@@ -1,11 +1,15 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import type { z } from "zod";
 import { type ErrorReader, getApiJson } from "@/lib/api/read-json";
 
 export type QueryState<T> =
-  { status: "idle" } | { status: "loading" } | { status: "ready"; data: T } | { status: "error"; message: string };
+  | { status: "idle" }
+  | { status: "loading" }
+  | { status: "ready"; data: T }
+  /** `retry` asks again for the same url. */
+  | { status: "error"; message: string; retry?: () => void };
 
 type Settled<T> = { key: string; state: { status: "ready"; data: T } | { status: "error"; message: string } };
 
@@ -23,7 +27,9 @@ export function useApiQuery<T>(
   readError?: ErrorReader,
 ): QueryState<T> {
   const [settled, setSettled] = useState<Settled<T> | null>(null);
-  const key = `${attempt} ${url}`;
+  const [retries, setRetries] = useState(0);
+  const key = `${attempt} ${retries} ${url}`;
+  const retry = useCallback(() => setRetries((count) => count + 1), []);
 
   useEffect(() => {
     if (url === null) return;
@@ -44,5 +50,5 @@ export function useApiQuery<T>(
 
   if (url === null) return { status: "idle" };
   if (settled?.key !== key) return { status: "loading" };
-  return settled.state;
+  return settled.state.status === "error" ? { ...settled.state, retry } : settled.state;
 }
