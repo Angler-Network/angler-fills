@@ -16,7 +16,8 @@ export function candleSpanText(candles: BacktestResponse["candles"], windowFrom:
   if (candles.coveredFrom === null) return "This run read no minute candles: Coingecko returned none for this pool.";
   const newest = candles.coveredTo === null ? "" : ` to ${formatUtcSecond(candles.coveredTo)}`;
   const span = `This run read ${candles.count} minute candles, from ${formatUtcSecond(candles.coveredFrom)}${newest}.`;
-  return candles.cut
+  if (!candles.cut) return span;
+  return candles.stoppedBy === "page_limit"
     ? `${span} It stopped at the app's limit of candle pages per run, so news from ${formatUtcIso(windowFrom)} until the first candle is not run.`
-    : span;
+    : `The pool's candles start at ${formatUtcSecond(candles.coveredFrom)}, after the news window starts at ${formatUtcIso(windowFrom)}; news before the first candle is not run.`;
 }
