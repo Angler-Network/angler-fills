@@ -31,8 +31,12 @@ export async function loadRoute<K extends RouteName>(name: K): Promise<Awaited<R
 
 const ORIGIN = "http://localhost:3000";
 
-export function getRequest(path: string, query: Record<string, string> = {}): NextRequest {
-  return new NextRequest(`${ORIGIN}${path}?${new URLSearchParams(query)}`);
+export function getRequest(
+  path: string,
+  query: Record<string, string> = {},
+  headers: Record<string, string> = {},
+): NextRequest {
+  return new NextRequest(`${ORIGIN}${path}?${new URLSearchParams(query)}`, { headers });
 }
 
 export function postRequest(path: string, body: unknown): NextRequest {

@@ -17,7 +17,7 @@ import { candlesInUiUnits, withScaledUi } from "./scaled-ui-swaps";
 import { mapLimit } from "@/lib/map-limit";
 import { networkFeesByTrade } from "./network-fees";
 import { readWalletTrades } from "./read-trades";
-import { cachedGet, createReadCache, isBudgetReached } from "./request-cache";
+import { cachedGet, createReadCache, isBudgetReached, type ReadCache } from "./request-cache";
 import type { WalletReport } from "./report-schema";
 import { reportProvenance } from "./report-provenance";
 import { reportSources } from "./report-sources";
@@ -65,9 +65,12 @@ export async function buildWalletReport(
   address: string,
   config: AppConfig = getConfig(),
   now: Date = new Date(),
+  cache: ReadCache = createReadCache(config.report.maxCoingeckoCalls),
 ): Promise<WalletReport> {
   const window = await reportWindow(config, now);
-  const { value, upstreamReadAt, newestReadAt } = await collectReadTime(() => readReport(address, window, config));
+  const { value, upstreamReadAt, newestReadAt } = await collectReadTime(() =>
+    readReport(address, window, config, cache),
+  );
   const provenance = await reportProvenance(config, now, {
     coingecko: upstreamReadAt,
     coingeckoNewest: newestReadAt,
@@ -90,8 +93,8 @@ async function readReport(
   address: string,
   window: WalletWindow,
   config: AppConfig,
+  cache: ReadCache,
 ): Promise<{ report: Omit<WalletReport, "dataAsOf" | "provenance">; feesReadAt: Date | null }> {
-  const cache = createReadCache(config.report.maxCoingeckoCalls);
   const read = await readWalletTrades(
     (cursor) =>
       cachedGet(

@@ -13,6 +13,8 @@ const settings: RateLimitSettings = {
   maxClients: 3,
   clientIpHeader: undefined,
   limits: { report: 2, swap: 3, backtest: 2, gauge: 2, arm: 2, guard: 2, spot: 2, pretrade: 2 },
+  reportCachedPerClient: 5,
+  reportBuildsGlobal: 3,
 };
 
 function from(address: string): Headers {
@@ -26,6 +28,17 @@ describe("request limit", () => {
     expect(limit(path, from(CALLER), START_MS).allowed).toBe(true);
     expect(limit(path, from(CALLER), START_MS + 1000).allowed).toBe(true);
     expect(limit(path, from(CALLER), START_MS + 20_000)).toEqual({ allowed: false, retryAfterSeconds: 40 });
+  });
+
+  it("counts the report in the route that serves it, and no other group there", () => {
+    const proxy = createRequestLimit(settings, "proxy");
+    const route = createRequestLimit(settings, "route");
+    const path = "/api/report/Wallet111";
+    for (let call = 0; call < 5; call += 1) expect(proxy(path, from(CALLER), START_MS).allowed).toBe(true);
+    expect(route(path, from(CALLER), START_MS).allowed).toBe(true);
+    expect(route(path, from(CALLER), START_MS).allowed).toBe(true);
+    expect(route(path, from(CALLER), START_MS).allowed).toBe(false);
+    for (let call = 0; call < 5; call += 1) expect(route("/api/gauge", from(CALLER), START_MS).allowed).toBe(true);
   });
 
   it("counts again from zero when the window has passed", () => {
@@ -90,7 +103,7 @@ describe("paths", () => {
   });
 
   it("limits a report path with a wallet, and leaves a malformed escape to the router", () => {
-    const limit = createRequestLimit(settings);
+    const limit = createRequestLimit(settings, "route");
     limit("/api/report/Wallet111", from(CALLER), START_MS);
     limit("/api/report/Wallet222", from(CALLER), START_MS);
     expect(limit("/api/report/Wallet333", from(CALLER), START_MS).allowed).toBe(false);

@@ -247,10 +247,25 @@ describe("GET /api/headline/backtest", () => {
       });
     });
 
+    it("answers 200 when one upstream call times out and the second try is answered", async () => {
+      let timedOut = false;
+      installLive({
+        [HOSTS.coingecko]: (call) => {
+          if (timedOut) return coingecko()(call);
+          timedOut = true;
+          return FAILURES["times out"]();
+        },
+        [HOSTS.angler]: angler([]),
+      });
+      const { status, body } = await backtest();
+      expect({ status, timedOut }).toEqual({ status: 200, timedOut: true });
+      expect(backtestResponseSchema.safeParse(body).success).toBe(true);
+    });
+
     describe.each([
       { upstream: "Coingecko", other: "angler" },
       { upstream: "Angler", other: "coingecko" },
-    ] as const)("when $upstream fails", ({ other }) => {
+    ] as const)("when $upstream fails", ({ upstream, other }) => {
       const handlers = (failing: UpstreamHandler) => ({
         [HOSTS.coingecko]: other === "coingecko" ? coingecko() : failing,
         [HOSTS.angler]: other === "angler" ? angler([]) : failing,
@@ -265,8 +280,8 @@ describe("GET /api/headline/backtest", () => {
           status: rateLimited ? 429 : 503,
           body: {
             error: rateLimited
-              ? "Coingecko or Angler is rate limiting this app. Try again in a minute."
-              : "Coingecko or Angler did not answer with usable data. Try again in a moment.",
+              ? `${upstream} is rate limiting this app. Try again in a minute.`
+              : `${upstream} did not answer with usable data. Try again in a moment.`,
           },
         });
         expect(answer.text).not.toContain(FAKE_COINGECKO_KEY);

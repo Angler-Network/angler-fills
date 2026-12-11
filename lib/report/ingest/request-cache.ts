@@ -9,10 +9,22 @@ import type { AppConfig } from "@/lib/config";
  * What one report has read. Each distinct Coingecko request is sent once, so swaps in the same pool or minute share
  * their reads, and the sent requests are counted: past `maxCalls` no request goes out (`CALL_BUDGET_REACHED`).
  */
-export type ReadCache = { entries: Map<string, Promise<unknown>>; calls: number; maxCalls: number };
+export type ReadCache = {
+  entries: Map<string, Promise<unknown>>;
+  /** Keys of the entries that failed: a second try of the same report sends them again, and counts them again. */
+  failed: Set<string>;
+  calls: number;
+  maxCalls: number;
+};
 
 export function createReadCache(maxCalls: number): ReadCache {
-  return { entries: new Map(), calls: 0, maxCalls };
+  return { entries: new Map(), failed: new Set(), calls: 0, maxCalls };
+}
+
+/** Drops the failed reads, so a second try sends them again. The calls already counted stay counted: both tries share one budget. */
+export function forgetFailedReads(cache: ReadCache): void {
+  for (const key of cache.failed) cache.entries.delete(key);
+  cache.failed.clear();
 }
 
 export function isBudgetReached(error: unknown): boolean {
@@ -34,6 +46,7 @@ export function cachedGet<T>(
     }
     cache.calls += 1;
     pending = coingeckoGet(request, schema, config);
+    pending.catch(() => cache.failed.add(key));
     cache.entries.set(key, pending);
   }
   return pending as Promise<T>;

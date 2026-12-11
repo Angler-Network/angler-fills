@@ -87,6 +87,62 @@ describe("GET /api/report/[wallet]", () => {
   describe("live", () => {
     beforeEach(useReportEnv);
 
+    it("counts a report that is built against the limit and not one that the cache serves", async () => {
+      vi.stubEnv("RATE_LIMIT_REPORT", "2");
+      installUpstreams({ [hosts.coingecko]: market, [hosts.angler]: market, [hosts.rpc]: market });
+      const { GET } = await loadRoute("report/[wallet]");
+      const read = async (wallet: string) => {
+        const response = await GET(getRequest(`/api/report/${wallet}`), { params: Promise.resolve({ wallet }) });
+        return { status: response.status, retryAfter: response.headers.get("retry-after") };
+      };
+      const cached = [await read(WALLET), await read(WALLET), await read(WALLET), await read(WALLET)];
+      expect(cached.map(({ status }) => status)).toEqual([200, 200, 200, 200]);
+      // The wallets below have no trades in the stub, so each is a build that the limit counts: the first one makes the
+      // second count of two, the next one is over.
+      const builds = [await read(sampleAddress(801)), await read(sampleAddress(802))];
+      expect(builds[0]?.status).not.toBe(429);
+      expect(builds[1]).toMatchObject({ status: 429, retryAfter: expect.stringMatching(/^\d+$/) });
+    });
+
+    it("caps the builds of all clients together", async () => {
+      vi.stubEnv("RATE_LIMIT_REPORT_BUILDS_GLOBAL", "1");
+      installUpstreams({ [hosts.coingecko]: market, [hosts.angler]: market, [hosts.rpc]: market });
+      const { GET } = await loadRoute("report/[wallet]");
+      const read = async (wallet: string, client: string) => {
+        const headers = { "x-forwarded-for": client };
+        const response = await GET(getRequest(`/api/report/${wallet}`, {}, headers), {
+          params: Promise.resolve({ wallet }),
+        });
+        return { status: response.status, retryAfter: response.headers.get("retry-after") };
+      };
+      expect((await read(WALLET, "203.0.113.1")).status).toBe(200);
+      expect(await read(sampleAddress(801), "203.0.113.2")).toMatchObject({
+        status: 429,
+        retryAfter: expect.stringMatching(/^\d+$/),
+      });
+      expect((await read(WALLET, "203.0.113.3")).status).toBe(200);
+    });
+
+    it("answers 200 when one Coingecko call times out and the second try is answered", async () => {
+      let timedOut = false;
+      const installed = installUpstreams({
+        [hosts.coingecko]: (call) => {
+          if (timedOut || !call.url.pathname.endsWith("/trades")) return market(call);
+          timedOut = true;
+          return FAILURES["times out"]();
+        },
+        [hosts.angler]: market,
+        [hosts.rpc]: market,
+      });
+      const { calls } = installed;
+      const answer = await report(WALLET);
+      expect(answer).toMatchObject({ status: 200 });
+      expect(timedOut).toBe(true);
+      // Both tries spend one budget: the report counts the call that timed out and the calls of the second try.
+      const sent = calls.filter((call) => call.url.hostname === hosts.coingecko).length;
+      expect(walletReportSchema.parse(answer.body).counts.coingeckoCalls).toBe(sent);
+    });
+
     it("prices each swap against its minute candle and adds the costs up", async () => {
       installUpstreams({ [hosts.coingecko]: market, [hosts.angler]: market, [hosts.rpc]: market });
       const answer = await report(WALLET);
