@@ -38,7 +38,9 @@ test("the pre-trade panel shows the cost of the recorded pair, the trade's share
   await expect(valueOf(page, "Price cost against the pool prices (pay minus receive)")).toHaveText(usdText(priceCost));
   await expect(valueOf(page, "Network fee, estimate (base fee only)")).toHaveText(usdText(fee));
   await expect(valueOf(page, "Total expected cost")).toHaveText(`${usdText(total)} (${rateText(totalBps)})`);
-  await expect(valueOf(page, "This trade, as a share of the pool")).toHaveText(`${poolShare.toFixed(3)}%`);
+  await expect(valueOf(page, "This trade, as a share of the pool")).toHaveText(
+    `${poolShare.toSignificantDigits(3, Dec.ROUND_DOWN).toFixed()}%`,
+  );
 
   await expect(valueOf(page, "Newest news on JUP, ingested by Angler")).toContainText(/\(recorded\)$/);
   await expect(valueOf(page, "Median share of the move already done at this age")).toHaveText(/^\d+(\.\d+)?%$/);

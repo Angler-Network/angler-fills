@@ -1,13 +1,6 @@
-import { formatRate, formatUsd, formatUsdWhole } from "@/lib/format";
+import { formatPercent, formatRate, formatUsd, formatUsdWhole } from "@/lib/format";
 import type { GuardReason, GuardResult } from "@/lib/headline/arm/guard";
 import { parseDecimal } from "@/lib/money";
-
-const PERCENT = 100;
-const SHARE_PLACES = 3;
-
-function percent(fraction: string): string {
-  return `${parseDecimal(fraction).times(PERCENT).toFixed(SHARE_PLACES)}%`;
-}
 
 /** One sentence per reason, each with the two numbers that were compared. */
 export function reasonText(reason: GuardReason): string {
@@ -15,7 +8,7 @@ export function reasonText(reason: GuardReason): string {
     case "cost_above_limit":
       return `The estimated cost of the round trip is ${formatRate(reason.estimatedCostBps)}, above the limit of ${formatRate(reason.limitBps)}.`;
     case "thin_liquidity":
-      return `The trade is ${percent(reason.tradeShare)} of the pool's liquidity, at or above the thin-liquidity share of ${percent(reason.threshold)}.`;
+      return `The trade is ${formatPercent(reason.tradeShare)} of the pool's liquidity, at or above the thin-liquidity share of ${formatPercent(reason.threshold)}.`;
     case "quote_impact_above_limit":
       return `The quote's own price impact for the entry is ${formatRate(reason.impactBps)}, above the limit of ${formatRate(reason.limitBps)}.`;
     case "price_unavailable":
@@ -55,7 +48,7 @@ export function guardRows(guard: GuardResult): GuardRow[] {
   if (thin.tradeShare !== null) {
     rows.push({
       label: "Share of the pool against the thin share",
-      value: `${percent(thin.tradeShare)} / ${percent(thin.threshold)}`,
+      value: `${formatPercent(thin.tradeShare)} / ${formatPercent(thin.threshold)}`,
     });
   }
   if (guard.quoteImpactBps !== null) {

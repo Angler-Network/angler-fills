@@ -1,4 +1,4 @@
-import { formatUsd, formatUsdWhole } from "@/lib/format";
+import { formatTokenPrice, formatUsdWhole } from "@/lib/format";
 import type { BacktestResponse } from "@/lib/headline/api";
 import { linkRuleText } from "@/lib/headline/view/news-counts";
 import { candleSpanText, newsSpanText } from "@/lib/headline/view/spans";
@@ -44,7 +44,7 @@ export function BacktestSources({ response }: BacktestSourcesProps) {
           <dd className="text-label text-app-muted">
             {sol === null
               ? `${response.networkFeeLamports} lamports per swap. No SOL price was found, so the fee is left out of the cost.`
-              : `${response.networkFeeLamports} lamports per swap at ${formatUsd(sol.priceUsd)} per SOL: the close so far of the ${formatUtcSecond(sol.candleTime)} minute candle of ${sol.poolName}. The newest candle is the minute the window ends in, so it may still be forming.`}
+              : `${response.networkFeeLamports} lamports per swap at ${formatTokenPrice(sol.priceUsd)} per SOL: the close so far of the ${formatUtcSecond(sol.candleTime)} minute candle of ${sol.poolName}. The newest candle is the minute the window ends in, so it may still be forming.`}
           </dd>
         </div>
       </dl>

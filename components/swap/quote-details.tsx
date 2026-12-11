@@ -1,5 +1,5 @@
 import { routeLabels, type JupiterQuote } from "@/lib/jupiter/schema";
-import { fractionToPercent } from "@/lib/base-units";
+import { formatPercent } from "@/lib/format";
 import { amountOfUnits } from "@/lib/solana/scaled-ui";
 import type { SwapToken } from "@/lib/solana/tokens";
 import { bpsToPercent } from "@/lib/swap/slippage";
@@ -27,7 +27,7 @@ export function QuoteDetails({ quote, buyToken, auto, at }: QuoteDetailsProps) {
       {buyToken.scaledUi && (
         <Row label="Raw amount on-chain">{`${receive.raw} ${buyToken.symbol} x ${receive.multiplier} = ${receive.ui}`}</Row>
       )}
-      <Row label="Price impact">{`${fractionToPercent(quote.priceImpactPct)}%`}</Row>
+      <Row label="Price impact">{formatPercent(quote.priceImpactPct)}</Row>
       <Row label="Max slippage">{`${bpsToPercent(quote.slippageBps)}${auto ? " (auto)" : ""}`}</Row>
       <Row label="Platform fee">None</Row>
       {route.length > 0 && <Row label="Route">{route.join(" → ")}</Row>}

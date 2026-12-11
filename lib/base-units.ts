@@ -20,11 +20,6 @@ export function fromBaseUnits(units: string, decimals: number, maxFractionDigits
     .toFixed();
 }
 
-/** Jupiter reports price impact as a fraction (0.01 is 1%). Returns percent text with `fractionDigits` places. */
-export function fractionToPercent(fraction: string, fractionDigits = 3): string {
-  return new Money(fraction).mul(100).toDecimalPlaces(fractionDigits, Money.ROUND_HALF_UP).toFixed();
-}
-
 const U64_MAX = 2n ** 64n - 1n;
 
 /** True for integer base-unit text that fits in the u64 an SPL token amount is stored in. */

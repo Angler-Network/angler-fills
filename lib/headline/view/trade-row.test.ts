@@ -62,8 +62,8 @@ describe("tradeRowView", () => {
         url: "https://news.example.test/a",
         publishedText: "2026-12-08 10:00:00 UTC",
       },
-      entry: { timeText: "2026-12-08 10:01:00 UTC", priceText: "$2.00" },
-      exit: { timeText: "2026-12-08 10:11:00 UTC", priceText: "$2.20" },
+      entry: { timeText: "2026-12-08 10:01:00 UTC", priceText: "$2" },
+      exit: { timeText: "2026-12-08 10:11:00 UTC", priceText: "$2.2" },
       money: {
         grossText: "$100.00",
         grossReturnText: "10%",
@@ -161,7 +161,7 @@ describe("the inputs of a priced row", () => {
       "Pool $1,998,000 today (read 2026-12-08 10:00:30 UTC) · size $1,000.00 · impact 0.1% in, 0.1% out",
     );
     expect(row.money?.realisedInputsText).toBe(
-      "Exit $1,100.00, impact 0.11% · fee 5000 lamports x 2 at SOL $200.00, close so far of the candle opening 2026-12-08 10:00:00 UTC (that minute may still be forming)",
+      "Exit $1,100.00, impact 0.11% · fee 5000 lamports x 2 at SOL $200, close so far of the candle opening 2026-12-08 10:00:00 UTC (that minute may still be forming)",
     );
   });
 });

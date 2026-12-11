@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fitsU64, fractionToPercent, fromBaseUnits, toBaseUnits } from "./base-units";
+import { fitsU64, fromBaseUnits, toBaseUnits } from "./base-units";
 
 describe("toBaseUnits", () => {
   it("scales exactly where a float would not", () => {
@@ -41,13 +41,5 @@ describe("fromBaseUnits", () => {
 
   it("cuts, never rounds up", () => {
     expect(fromBaseUnits("1999999", 6, 2)).toBe("1.99");
-  });
-});
-
-describe("fractionToPercent", () => {
-  it("turns Jupiter's fraction into percent", () => {
-    expect(fractionToPercent("0.000887391013697695640150428")).toBe("0.089");
-    expect(fractionToPercent("0")).toBe("0");
-    expect(fractionToPercent("0.01", 2)).toBe("1");
   });
 });

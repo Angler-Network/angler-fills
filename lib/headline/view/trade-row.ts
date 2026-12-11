@@ -1,4 +1,4 @@
-import { formatPercent, formatRate, formatUsd, formatUsdWhole } from "@/lib/format";
+import { formatPercent, formatRate, formatTokenPrice, formatUsd, formatUsdWhole } from "@/lib/format";
 import type { Article } from "@/lib/headline/api";
 import type { PricedTrade, PricePoint, TradeResult } from "@/lib/headline/types";
 import { parseDecimal } from "@/lib/money";
@@ -69,7 +69,7 @@ export function toneOf(value: string): Tone {
 }
 
 function point(candle: PricePoint): PointView {
-  return { timeText: formatUtcSecond(candle.candleTime), priceText: formatUsd(candle.price) };
+  return { timeText: formatUtcSecond(candle.candleTime), priceText: formatTokenPrice(candle.price) };
 }
 
 function entryWait(trade: TradeResult): string | null {
@@ -135,7 +135,7 @@ function realisedInputs(trade: PricedTrade, sources: RowSources): string {
   const sol =
     networkFee.solPriceUsd === null
       ? "no SOL price, fee left out"
-      : `SOL ${formatUsd(networkFee.solPriceUsd)}, close so far of the candle opening ${sources.solCandleText ?? "?"} (that minute may still be forming)`;
+      : `SOL ${formatTokenPrice(networkFee.solPriceUsd)}, close so far of the candle opening ${sources.solCandleText ?? "?"} (that minute may still be forming)`;
   return `Exit ${usd(trade.realisedCost.exit.sizeUsd)}, impact ${formatPercent(trade.realisedCost.exit.impactFraction)} · fee ${networkFee.lamports} lamports x 2 at ${sol}`;
 }
 

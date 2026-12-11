@@ -1,4 +1,4 @@
-import { formatRate, formatTokenAmount, formatUsd } from "@/lib/format";
+import { formatRate, formatTokenAmount, formatTokenPrice, formatUsd } from "@/lib/format";
 import { Badge } from "@/components/ui/badge";
 import { exactValues, marketRatio } from "@/lib/report/view/exact-values";
 import { assumedUnitText } from "@/lib/report/view/unit-bound-text";
@@ -73,7 +73,8 @@ export function PricedCells({ row, symbols }: PricedCellsProps) {
         <div className="text-label text-app-muted tabular-nums">Market {formatTokenAmount(marketRatio(row))}</div>
         {swap.executedSoldPriceUsd !== null && swap.executedBoughtPriceUsd !== null && (
           <div className="text-label text-app-faint tabular-nums">
-            Executed USD {formatUsd(swap.executedSoldPriceUsd)} / {formatUsd(swap.executedBoughtPriceUsd)}, shown only
+            Executed USD {formatTokenPrice(swap.executedSoldPriceUsd)} / {formatTokenPrice(swap.executedBoughtPriceUsd)}
+            , shown only
           </div>
         )}
       </td>

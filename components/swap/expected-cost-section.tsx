@@ -1,5 +1,4 @@
-import { formatRate, formatUsd } from "@/lib/format";
-import { fractionToPercent } from "@/lib/base-units";
+import { formatPercent, formatRate, formatUsd } from "@/lib/format";
 import type { PreTrade } from "@/hooks/use-pre-trade";
 import type { PricePool, TradePrices } from "@/lib/pretrade/api";
 import { poolPriceAgeText } from "@/lib/pretrade/pool-price-age";
@@ -111,7 +110,7 @@ export function ExpectedCostSection({ prices, cost, sellToken, buyToken, quoteAs
       <Row label="Worst case, at the minimum received">
         {`${usd(worstCase.totalUsd)} (${formatRate(worstCase.totalBps)})`}
       </Row>
-      <Row label={`Jupiter price impact ${fractionToPercent(jupiter.priceImpact.fraction)}% (information)`}>
+      <Row label={`Jupiter price impact ${formatPercent(jupiter.priceImpact.fraction)} (information)`}>
         {usd(jupiter.priceImpact.usd)}
       </Row>
       <Row label="Jupiter route fees (information)">

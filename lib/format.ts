@@ -1,6 +1,6 @@
 import type Decimal from "decimal.js";
 import { BPS_SCALE, Money, parseDecimal } from "./money";
-import { HOURS_PER_DAY, SECONDS_PER_HOUR, SECONDS_PER_MINUTE } from "./time";
+import { HOURS_PER_DAY, MINUTES_PER_HOUR, SECONDS_PER_MINUTE } from "./time";
 
 /**
  * Every figure the pages print goes through this module, so one kind of number has one format. Display only: the
@@ -11,12 +11,14 @@ const NOT_AVAILABLE = "n/a";
 const USD_PLACES = 2;
 const SMALL_USD_SIGNIFICANT_DIGITS = 4;
 const TOKEN_SIGNIFICANT_DIGITS = 6;
+const PRICE_SIGNIFICANT_DIGITS = 6;
 const EXACT_SIGNIFICANT_DIGITS = 12;
 const RATE_PERCENT_PLACES = 2;
-const BPS_SIGNIFICANT_DIGITS = 3;
+const BPS_PLACES = 1;
 const SHARE_SIGNIFICANT_DIGITS = 3;
 const PERCENT_SCALE = 100;
 const COMPACT_PLACES = 2;
+const THOUSAND = 1000;
 const COMPACT_STEPS = [
   { from: "1e9", suffix: "B" },
   { from: "1e6", suffix: "M" },
@@ -76,38 +78,58 @@ export function formatUsd(value: string | Decimal): string {
   return `${sign}$${text.replace(/(\.\d{2}\d*?)0+$/, "$1")}`;
 }
 
-/** A token's USD price, or "n/a" when the provider sent none. */
-export function formatTokenPrice(value: string | null): string {
-  return value === null ? NOT_AVAILABLE : formatUsd(value);
+/**
+ * The USD price of one token, or "n/a" when the provider sent none. Six significant digits, not the two decimals of an
+ * amount: a fill of 1.0049 and a market price of 1.0051 must not both read $1.00.
+ */
+export function formatTokenPrice(value: string | Decimal | null): string {
+  if (value === null) return NOT_AVAILABLE;
+  const decimal = toDecimal(value);
+  const [integer = "0", fraction] = significant(decimal.abs(), PRICE_SIGNIFICANT_DIGITS).split(".");
+  const sign = decimal.isNegative() && (integer !== "0" || fraction !== undefined) ? "-" : "";
+  return `${sign}$${groupThousands(integer)}${fraction === undefined ? "" : `.${fraction}`}`;
 }
 
-/** Whole dollars, for a pool's liquidity and a trade size: figures that are large and approximate. */
+/** A whole amount without decimals ("$1,000"), any other with the dollar rule ("$2.50"): what the user typed, as typed. */
+export function formatUsdSize(value: string | Decimal): string {
+  const decimal = toDecimal(value);
+  return decimal.isInteger() ? formatUsdWhole(decimal) : formatUsd(decimal);
+}
+
+/** Rounded to whole dollars, for a pool's liquidity: large and approximate. */
 export function formatUsdWhole(value: string | Decimal): string {
   const { sign, text } = fixedGrouped(toDecimal(value), 0);
   return `${sign}$${text}`;
 }
 
-/** Liquidity and volume: $1.23M. */
+/** Liquidity and volume: $1.23M. A value that rounds up to the next step moves to it: $1.00M, not $1,000.00K. */
 export function formatUsdCompact(value: string | null): string {
   if (value === null) return NOT_AVAILABLE;
   const amount = parseDecimal(value);
-  for (const { from, suffix } of COMPACT_STEPS) {
-    if (amount.abs().gte(from)) {
-      const { sign, text } = fixedGrouped(amount.div(from), COMPACT_PLACES);
-      return `${sign}$${text}${suffix}`;
-    }
-  }
-  return formatUsd(amount);
+  const start = COMPACT_STEPS.findIndex(({ from }) => amount.abs().gte(from));
+  if (start === -1) return formatUsd(amount);
+  const fits = (index: number) =>
+    amount
+      .div(COMPACT_STEPS[index]?.from ?? 1)
+      .abs()
+      .toDecimalPlaces(COMPACT_PLACES, Money.ROUND_HALF_UP)
+      .lt(THOUSAND);
+  const index = start > 0 && !fits(start) ? start - 1 : start;
+  const step = COMPACT_STEPS[index];
+  if (step === undefined) return formatUsd(amount);
+  const { sign, text } = fixedGrouped(amount.div(step.from), COMPACT_PLACES);
+  return `${sign}$${text}${step.suffix}`;
 }
 
 /**
- * A cost rate given in basis points: percent first, bps in brackets, "0.80% (80 bps)". The bps keep three
- * significant digits, so 4.4 bps stays 4.4 and 151.05 bps reads 151.
+ * A cost rate given in basis points: percent first, bps in brackets, "0.80% (80 bps)". The bps show one decimal when
+ * they are not whole, so a cost of 150.4 bps never reads as the limit of 150 ("1.50% (150.4 bps)").
  */
 export function formatRate(bps: string | Decimal): string {
   const decimal = toDecimal(bps);
   const percent = decimal.div(BPS_SCALE / PERCENT_SCALE).toFixed(RATE_PERCENT_PLACES, Money.ROUND_HALF_UP);
-  return `${percent === "-0.00" ? "0.00" : percent}% (${significant(decimal, BPS_SIGNIFICANT_DIGITS)} bps)`;
+  const basis = decimal.toFixed(BPS_PLACES, Money.ROUND_HALF_UP).replace(/[.]0$/, "");
+  return `${percent === "-0.00" ? "0.00" : percent}% (${basis === "-0" ? "0" : basis} bps)`;
 }
 
 /** A share (0.02 is 2%) as a percent, rounded down: a share just under a threshold must not read as equal to it. */
@@ -132,11 +154,21 @@ export function formatExact(value: string): string {
   }
 }
 
-/** How long ago, in the largest unit that is at least one: "12 s ago", "2 min ago", "3 h ago", "2 d ago". */
-export function formatRelativeTime(seconds: number): string {
+/** "42 s", "14 min", "3 h 5 min", "2 d 4 h": the two largest units, so a long age stays short to read. */
+export function formatDuration(seconds: number): string {
   const elapsed = Math.max(0, Math.floor(seconds));
-  if (elapsed < SECONDS_PER_MINUTE) return `${elapsed} s ago`;
-  if (elapsed < SECONDS_PER_HOUR) return `${Math.floor(elapsed / SECONDS_PER_MINUTE)} min ago`;
-  if (elapsed < SECONDS_PER_HOUR * HOURS_PER_DAY) return `${Math.floor(elapsed / SECONDS_PER_HOUR)} h ago`;
-  return `${Math.floor(elapsed / (SECONDS_PER_HOUR * HOURS_PER_DAY))} d ago`;
+  const minutes = Math.floor(elapsed / SECONDS_PER_MINUTE);
+  if (minutes < 1) return `${elapsed} s`;
+  const hours = Math.floor(minutes / MINUTES_PER_HOUR);
+  if (hours < 1) return `${minutes} min`;
+  const days = Math.floor(hours / HOURS_PER_DAY);
+  const restMinutes = minutes % MINUTES_PER_HOUR;
+  if (days < 1) return restMinutes === 0 ? `${hours} h` : `${hours} h ${restMinutes} min`;
+  const restHours = hours % HOURS_PER_DAY;
+  return restHours === 0 ? `${days} d` : `${days} d ${restHours} h`;
+}
+
+/** How long ago: "12 s ago", "2 min ago", "3 h 5 min ago". */
+export function formatRelativeTime(seconds: number): string {
+  return `${formatDuration(seconds)} ago`;
 }

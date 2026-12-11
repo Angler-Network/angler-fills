@@ -1,4 +1,4 @@
-import { formatUsd, formatUsdWhole } from "@/lib/format";
+import { formatUsd, formatUsdSize } from "@/lib/format";
 import { useEffect, useRef } from "react";
 import { SwapResult } from "@/components/swap/swap-result";
 import { Badge } from "@/components/ui/badge";
@@ -129,7 +129,7 @@ export function TriggerResult({ trigger, sign, demoMode, sizeUsd, canRetry, onRe
   if (!shown) return null;
   return (
     <div ref={box} className="scroll-mt-4">
-      <Card titleId="trigger-title" title={`Trigger: ${formatUsdWhole(sizeUsd)} entry`}>
+      <Card titleId="trigger-title" title={`Trigger: ${formatUsdSize(sizeUsd)} entry`}>
         {trigger.item !== null && <Article item={trigger.item} />}
         {trigger.status === "checking" && <Notice>Getting a quote and running the guard…</Notice>}
         {trigger.status === "error" && <Notice tone="error">{trigger.message} Nothing was signed.</Notice>}

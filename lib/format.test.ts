@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   formatExact,
+  formatDuration,
   formatPercent,
   formatRate,
   formatRelativeTime,
@@ -8,6 +9,7 @@ import {
   formatTokenPrice,
   formatUsd,
   formatUsdCompact,
+  formatUsdSize,
   formatUsdWhole,
 } from "./format";
 
@@ -29,13 +31,52 @@ describe("formatUsd", () => {
     expect(formatUsd(value)).toBe(expected);
   });
 
-  it("rounds whole dollars and compact figures half up", () => {
+  it("rounds liquidity to whole dollars", () => {
     expect(formatUsdWhole("26112.5")).toBe("$26,113");
-    expect(formatUsdCompact("1234567.89")).toBe("$1.23M");
-    expect(formatUsdCompact("45678")).toBe("$45.68K");
-    expect(formatUsdCompact("999.994")).toBe("$999.99");
+  });
+
+  it.each([
+    ["1000", "$1,000"],
+    ["50", "$50"],
+    ["2.5", "$2.50"],
+    ["0.4", "$0.40"],
+  ])("prints the size %s the user typed as %s", (value, expected) => {
+    expect(formatUsdSize(value)).toBe(expected);
+  });
+});
+
+describe("formatUsdCompact", () => {
+  it.each([
+    ["1234567.89", "$1.23M"],
+    ["45678", "$45.68K"],
+    ["2500000000", "$2.50B"],
+    ["999.994", "$999.99"],
+    ["999994", "$999.99K"],
+    ["999999.99", "$1.00M"],
+    ["999999999.99", "$1.00B"],
+    ["-999999.99", "-$1.00M"],
+    ["0", "$0.00"],
+  ])("prints %s as %s", (value, expected) => {
+    expect(formatUsdCompact(value)).toBe(expected);
+  });
+
+  it("says n/a when the provider sent no value", () => {
     expect(formatUsdCompact(null)).toBe("n/a");
-    expect(formatTokenPrice(null)).toBe("n/a");
+  });
+});
+
+describe("formatTokenPrice", () => {
+  it.each([
+    ["1.0049", "$1.0049"],
+    ["1.0051", "$1.0051"],
+    ["151.05324", "$151.053"],
+    ["0.17674", "$0.17674"],
+    ["0.000018594321", "$0.0000185943"],
+    ["64321.55", "$64,321.6"],
+    ["2", "$2"],
+    [null, "n/a"],
+  ])("prints %s as %s", (value, expected) => {
+    expect(formatTokenPrice(value)).toBe(expected);
   });
 });
 
@@ -44,8 +85,10 @@ describe("formatRate", () => {
     ["80", "0.80% (80 bps)"],
     ["31", "0.31% (31 bps)"],
     ["4.4", "0.04% (4.4 bps)"],
-    ["151.05", "1.51% (151 bps)"],
-    ["1234.4", "12.34% (1234 bps)"],
+    ["150", "1.50% (150 bps)"],
+    ["150.4", "1.50% (150.4 bps)"],
+    ["151.05", "1.51% (151.1 bps)"],
+    ["1000.4", "10.00% (1000.4 bps)"],
     ["0", "0.00% (0 bps)"],
     ["-0.3", "0.00% (-0.3 bps)"],
   ])("prints %s bps as %s", (bps, expected) => {
@@ -83,6 +126,14 @@ describe("formatPercent", () => {
   });
 });
 
+describe("formatDuration", () => {
+  it("keeps the two largest units", () => {
+    expect(formatDuration(42)).toBe("42 s");
+    expect(formatDuration(14 * 60 + 30)).toBe("14 min");
+    expect(formatDuration(3 * 3600)).toBe("3 h");
+  });
+});
+
 describe("formatRelativeTime", () => {
   it.each([
     [-5, "0 s ago"],
@@ -91,6 +142,8 @@ describe("formatRelativeTime", () => {
     [3599, "59 min ago"],
     [3600, "1 h ago"],
     [86400, "1 d ago"],
+    [11100, "3 h 5 min ago"],
+    [187200, "2 d 4 h ago"],
   ])("says %i seconds as %s", (seconds, text) => {
     expect(formatRelativeTime(seconds)).toBe(text);
   });
