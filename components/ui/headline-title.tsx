@@ -18,8 +18,9 @@ type HeadlineTitleProps = {
 };
 
 function CoinTags({ coins }: { coins: readonly string[] }) {
-  const shown = coins.slice(0, COIN_TAGS_SHOWN);
-  const folded = coins.length - shown.length;
+  const distinct = [...new Set(coins)];
+  const shown = distinct.slice(0, COIN_TAGS_SHOWN);
+  const folded = distinct.length - shown.length;
   return (
     <span className="mt-0.5 flex flex-wrap items-center gap-1" aria-label="Coins in the headline">
       {shown.map((coin) => (
@@ -56,10 +57,13 @@ export function HeadlineTitle({
           {title}
         </a>
       )}
-      {originalTitle !== undefined && (
+      {(originalTitle !== undefined || language !== undefined) && (
         <>
           {" "}
-          <Badge tone="neutral" title={`Original title: ${originalTitle}`}>
+          <Badge
+            tone="neutral"
+            title={originalTitle === undefined ? `Original language: ${language}` : `Original title: ${originalTitle}`}
+          >
             {language ?? "translated"}
           </Badge>
         </>

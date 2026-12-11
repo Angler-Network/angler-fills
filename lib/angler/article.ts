@@ -16,16 +16,24 @@ export const newsArticleSchema = z.object({
   ingestedAt: z.string(),
 });
 
-/** The fields of a route's article that come from the headline, as `newsArticleSchema` has them. */
-export function headlineFields(item: {
-  title: string;
-  originalTitle?: string | undefined;
-  language?: string | undefined;
-  coins: string[];
-}) {
+/**
+ * The fields of a route's article that come from the headline, as `newsArticleSchema` has them. The coins are listed
+ * once each, the one the rule or the swap is about first, so a long list never hides the coin that matched.
+ */
+export function headlineFields(
+  item: {
+    title: string;
+    originalTitle?: string | undefined;
+    language?: string | undefined;
+    coins: string[];
+  },
+  matchedSymbol: string,
+) {
+  const matched = matchedSymbol.toUpperCase();
+  const others = [...new Set(item.coins)].filter((coin) => coin !== matched);
   return {
     title: item.title,
-    coins: item.coins,
+    coins: item.coins.includes(matched) ? [matched, ...others] : others,
     ...(item.originalTitle !== undefined && { originalTitle: item.originalTitle }),
     ...(item.language !== undefined && { language: item.language }),
   };

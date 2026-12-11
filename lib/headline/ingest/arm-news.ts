@@ -17,9 +17,9 @@ import { MS_PER_MINUTE } from "@/lib/time";
 
 const NO_SEEN: ReadonlySet<number> = new Set();
 
-function toArmNews(item: NewsItem): ArmNews {
+function toArmNews(item: NewsItem, symbol: string): ArmNews {
   const { id, url, importanceScore, publishedAt, ingestedAt, late } = item;
-  return { id, ...headlineFields(item), url: url ?? null, importanceScore, publishedAt, ingestedAt, late };
+  return { id, ...headlineFields(item, symbol), url: url ?? null, importanceScore, publishedAt, ingestedAt, late };
 }
 
 /** The token's default pool and listed coin, which are the ones the backtest matches its news on. Throws `HeadlineDataError` without them. */
@@ -62,7 +62,7 @@ export async function pollNews(query: ArmQuery, config: AppConfig = getConfig(),
     provenance,
     cursor: new Date(advanceCursor(sinceMs, items)).toISOString(),
     truncated: news.truncated,
-    items: matches.map(toArmNews),
+    items: matches.map((item) => toArmNews(item, token.symbol)),
   };
 }
 
@@ -88,6 +88,6 @@ export async function replayNews(query: ArmQuery, config: AppConfig = getConfig(
     provenance: anglerProvenance(config, recordedAt),
     cursor: newest.ingestedAt,
     truncated: news.truncated,
-    items: [toArmNews(newest)],
+    items: [toArmNews(newest, resolved.token.symbol)],
   };
 }

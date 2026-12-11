@@ -91,7 +91,13 @@ export async function buildBacktest(
     const item = byId.get(trade.newsId);
     if (item === undefined) continue;
     const { url, publishedAt, ingestedAt, importanceScore } = item;
-    articles[trade.newsId] = { ...headlineFields(item), url: url ?? null, publishedAt, ingestedAt, importanceScore };
+    articles[trade.newsId] = {
+      ...headlineFields(item, token.symbol),
+      url: url ?? null,
+      publishedAt,
+      ingestedAt,
+      importanceScore,
+    };
   }
   return {
     provenance: await coingeckoProvenance(config, BACKTEST_SOURCE, asOf, readTimes.oldest),

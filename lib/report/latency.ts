@@ -125,10 +125,10 @@ export type EntryInput = {
   maxAgeMinutes: number;
 };
 
-function articleOf(item: NewsItem): LatencyArticle {
+function articleOf(item: NewsItem, symbol: string): LatencyArticle {
   return {
     id: item.id,
-    ...headlineFields(item),
+    ...headlineFields(item, symbol),
     url: item.url ?? null,
     importanceScore: item.importanceScore,
     publishedAt: item.publishedAt,
@@ -163,7 +163,7 @@ export function latencyEntry({ row, traded, news, newsNotRead, publication, maxA
       : { status: "no_news", swap: ref, token };
   }
   const articleFields = {
-    news: articleOf(news.item),
+    news: articleOf(news.item, token.symbol),
     delaySeconds: delaySeconds(news.item.ingestedAt, swap.timestamp),
   };
   if (!withinNewsAge(news.item, swap.timestamp, maxAgeMinutes)) {
