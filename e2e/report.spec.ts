@@ -15,6 +15,7 @@ test("the report opens the demo wallet with its swaps, its totals and its latenc
   await expect(page.getByText(wallet.address)).toBeVisible();
 
   const rows = page.getByRole("table", { name: "Swaps, most expensive first" }).locator("tbody tr:has(td)");
+  await expect(rows.first()).toBeVisible();
   // Each table comes in pages of SWAP_PAGE_SIZE rows, and a button opens the rest.
   const showAll = page
     .getByRole("region", { name: "Swaps, most expensive first" })
