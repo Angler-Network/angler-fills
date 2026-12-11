@@ -2,7 +2,7 @@
 
 import { useMemo } from "react";
 import { Badge } from "@/components/ui/badge";
-import { SourceLine } from "@/components/ui/source-line";
+import { SourceChip } from "@/components/ui/source-chip";
 import { PoolChart } from "@/components/chart/pool-chart";
 import type { QueryState } from "@/hooks/use-api-query";
 import type { OhlcvTimeframe } from "@/lib/coingecko/ohlcv";
@@ -127,7 +127,7 @@ export function ChartPanel({
             </p>
           )}
           {pool && priceProvenance !== undefined && (
-            <SourceLine subject="Price" provider={PROVIDERS.coingecko} provenance={priceProvenance} />
+            <SourceChip subject="Price" provider={PROVIDERS.coingecko} provenance={priceProvenance} />
           )}
         </div>
         <IntervalButtons intervals={SPOT_INTERVALS} value={timeframe} onChange={onTimeframeChange} />
@@ -151,7 +151,7 @@ export function ChartPanel({
         )}
       </div>
       {candles.status === "ready" && (
-        <SourceLine
+        <SourceChip
           subject="Candles"
           provider={PROVIDERS.coingecko}
           provenance={candles.data.provenance}

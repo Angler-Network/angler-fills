@@ -1,7 +1,7 @@
 "use client";
 
 import { Fragment, useState } from "react";
-import { SourceLine } from "@/components/ui/source-line";
+import { SourceChip } from "@/components/ui/source-chip";
 import { PROVIDERS } from "@/lib/links";
 import type { ReportRow, WalletReport } from "@/lib/report/ingest/report-schema";
 import { rpcLimitedText } from "@/lib/report/view/source-notes";
@@ -51,13 +51,13 @@ export function SwapTable({
   const page = pageSwapRows(rows, shown, shownUnpriced);
   return (
     <Card gap="none" titleId="swaps-title" title="Swaps, most expensive first">
-      <div className="mb-3 flex flex-col gap-0.5">
-        <SourceLine
+      <div className="mb-3 flex flex-wrap items-center gap-1.5">
+        <SourceChip
           subject="Fill, market price and pool liquidity"
           provider={PROVIDERS.coingecko}
           provenance={provenance.coingecko}
         />
-        <SourceLine
+        <SourceChip
           subject="Network fee"
           provider={{ name: "Solana" }}
           provenance={provenance.solana}

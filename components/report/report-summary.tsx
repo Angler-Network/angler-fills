@@ -1,7 +1,7 @@
 import { formatRate, formatUsd } from "@/lib/format";
 import type { WalletReport } from "@/lib/report/ingest/report-schema";
 import { CALL_BUDGET_REACHED } from "@/lib/coingecko/errors";
-import { SourceLine } from "@/components/ui/source-line";
+import { SourceChip } from "@/components/ui/source-chip";
 import { PROVIDERS } from "@/lib/links";
 import { rpcLimitedText } from "@/lib/report/view/source-notes";
 import { costTextClass } from "./cost-tone";
@@ -84,20 +84,20 @@ export function ReportSummary({ totals, provenance }: ReportSummaryProps) {
           Every swap of the window is in the totals: each has a market price, a readable amount and its network fee.
         </p>
       )}
-      <div className="mt-3 flex flex-col gap-0.5">
-        <SourceLine
+      <div className="mt-3 flex flex-wrap items-center gap-1.5">
+        <SourceChip
           subject="Market prices and pool liquidity"
           provider={PROVIDERS.coingecko}
           provenance={provenance.coingecko}
           detail="liquidity is today's value"
         />
-        <SourceLine
+        <SourceChip
           subject="Network fees"
           provider={{ name: "Solana" }}
           provenance={provenance.solana}
           detail={rpcLimitedText(totals.transactionsNetworkFeeRpcLimited)}
         />
-        <p className="text-label text-app-faint">
+        <p className="w-full text-label text-app-faint">
           The figures are computed by this app from the swaps below. Each row shows its own inputs.
         </p>
       </div>

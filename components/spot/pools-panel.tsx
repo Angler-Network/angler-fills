@@ -1,5 +1,5 @@
 import type { QueryState } from "@/hooks/use-api-query";
-import { SourceLine } from "@/components/ui/source-line";
+import { SourceChip } from "@/components/ui/source-chip";
 import { PROVIDERS } from "@/lib/links";
 import type { PoolsAnswer, PoolView } from "@/lib/spot/api";
 import { PoolTable } from "./pool-table";
@@ -31,7 +31,7 @@ export function PoolsPanel({ pools, tokenAddress, selectedAddress, onSelect }: P
         />
       )}
       {pools.status === "ready" && (
-        <SourceLine
+        <SourceChip
           subject="Pools, price, liquidity and volume"
           provider={PROVIDERS.coingecko}
           provenance={pools.data.provenance}

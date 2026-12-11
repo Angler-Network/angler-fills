@@ -45,7 +45,7 @@ describe("where the figures of the spot routes come from", () => {
     const live = await read();
     vi.useRealTimers();
     expect(live).toMatchObject({ mode: "live", readAt: NOW.toISOString(), cacheSeconds: 60 });
-    expect(live["source"]).toMatch(/^CG /);
+    expect(live["source"]).toMatch(/^(token pools|pool search|pool OHLCV)/);
     expect(live["endpoint"]).toMatch(/^\/onchain\//);
   });
 

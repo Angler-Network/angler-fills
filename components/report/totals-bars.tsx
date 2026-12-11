@@ -1,7 +1,7 @@
 import { formatRate, formatUsd } from "@/lib/format";
 import { parseDecimal } from "@/lib/money";
 import type { WalletReport } from "@/lib/report/ingest/report-schema";
-import { SourceLine } from "@/components/ui/source-line";
+import { SourceChip } from "@/components/ui/source-chip";
 import { PROVIDERS } from "@/lib/links";
 import { barPercents } from "@/lib/report/view/bar-shares";
 import { costTextClass } from "./cost-tone";
@@ -83,7 +83,7 @@ export function TotalsBars({ title, groups, provenance, labelOf = identity, limi
         </>
       )}
       <div className="mt-3">
-        <SourceLine subject="Sums of the priced swaps; prices" provider={PROVIDERS.coingecko} provenance={provenance} />
+        <SourceChip subject="Sums of the priced swaps; prices" provider={PROVIDERS.coingecko} provenance={provenance} />
       </div>
     </Card>
   );

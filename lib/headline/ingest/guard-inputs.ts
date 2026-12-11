@@ -18,7 +18,7 @@ function guardProvenance(pool: Provenance, pricesRead: boolean, pricesReadAt: Da
   const older = pricesReadAt !== null && pool.mode === "live" && pricesReadAt.getTime() < Date.parse(pool.readAt);
   return {
     ...pool,
-    source: "CG token pools + token prices",
+    source: "token pools + token prices",
     endpoint: `${pool.endpoint}, /onchain/simple/networks/{network}/token_price/{addresses}`,
     readAt: older ? pricesReadAt.toISOString() : pool.readAt,
   };

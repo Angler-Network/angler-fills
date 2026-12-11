@@ -1,6 +1,6 @@
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { SourceLine } from "@/components/ui/source-line";
+import { SourceChip } from "@/components/ui/source-chip";
 import type { NewsPollState } from "@/lib/headline/arm/poll-state";
 import { PROVIDERS } from "@/lib/links";
 import { formatUtcIso, formatUtcSecond } from "@/lib/report/view/format-time";
@@ -94,7 +94,7 @@ export function ArmPanel({
                   : `, and only news Angler ingests after ${formatUtcIso(poll.after)} can match`}
                 .
               </p>
-              {poll.read !== null && <SourceLine subject="News" provider={PROVIDERS.angler} provenance={poll.read} />}
+              {poll.read !== null && <SourceChip subject="News" provider={PROVIDERS.angler} provenance={poll.read} />}
             </>
           )}
         </div>

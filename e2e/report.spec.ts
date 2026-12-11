@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { BPS, Dec } from "./support/decimal";
 import { recordedAtText, recordedWallet } from "./support/recorded";
+import { openSourceChip } from "./support/source-chip";
 import { savePageScreenshot } from "./support/screenshot";
 
 // Exact values show 12 significant digits, so a sum holds to the rounding of the last digit shown: a relative bound.
@@ -124,23 +125,25 @@ test("each group of figures of the report names its source and when it was read,
   await expect(page.getByText("Demo: recorded", { exact: true }).first()).toBeVisible();
 
   const summary = page.getByRole("region", { name: "What your swaps cost" });
-  await expect(
-    summary.getByText(
-      `Market prices and pool liquidity: CoinGecko CG wallet trades + pool OHLCV + pools · ${recorded} · liquidity is today's value`,
-    ),
-  ).toBeVisible();
-  await expect(summary.getByText(`Network fees: Solana RPC getTransaction · ${recorded}`)).toBeVisible();
+  await expect(summary.getByRole("link", { name: "CoinGecko" })).toHaveAttribute("href", /coingecko\.com/);
+  const prices = await openSourceChip(summary, "Market prices and pool liquidity");
+  expect(prices).toContain("wallet trades + pool OHLCV + pools");
+  expect(prices).toContain(recorded);
+  expect(prices).toContain("liquidity is today's value");
+  const fees = await openSourceChip(summary, "Network fees");
+  expect(fees).toContain("RPC getTransaction");
+  expect(fees).toContain(recorded);
 
   for (const title of ["Cost by token", "Cost by venue", "Cost by day (UTC)"]) {
-    await expect(
-      page
-        .getByRole("region", { name: title })
-        .getByText(`Sums of the priced swaps; prices: CoinGecko CG wallet trades + pool OHLCV + pools · ${recorded}`),
-    ).toBeVisible();
+    const sums = await openSourceChip(page.getByRole("region", { name: title }), "Sums of the priced swaps; prices");
+    expect(sums).toContain("wallet trades + pool OHLCV + pools");
+    expect(sums).toContain(recorded);
   }
 
   const swaps = page.getByRole("region", { name: "Swaps, most expensive first" });
-  await expect(swaps.getByText(`Network fee: Solana RPC getTransaction · ${recorded}`)).toBeVisible();
+  const swapFee = await openSourceChip(swaps, "Network fee");
+  expect(swapFee).toContain("RPC getTransaction");
+  expect(swapFee).toContain(recorded);
   for (const header of [
     "Fill price (sold per bought)",
     "Market price used (USD)",
@@ -157,7 +160,10 @@ test("each group of figures of the report names its source and when it was read,
   );
 
   const latency = page.getByRole("region", { name: "Latency tax" });
-  await expect(latency.getByText(`News: Angler news /v1/news · ${recorded}`)).toBeVisible();
+  await expect(latency.getByRole("link", { name: "News by Angler" })).toBeVisible();
+  const news = await openSourceChip(latency, "News");
+  expect(news).toContain("news /v1/news");
+  expect(news).toContain(recorded);
 });
 
 test("a report with fees the RPC did not serve and news that was not read says so on its source lines", async ({
@@ -176,17 +182,13 @@ test("a report with fees the RPC did not serve and news that was not read says s
   await expect(
     page.getByRole("status").filter({ hasText: "The network fees of 2 swaps are not in the total cost." }),
   ).toContainText("2 transactions were refused");
-  await expect(
-    page
-      .getByRole("region", { name: "What your swaps cost" })
-      .getByText(/^Network fees: .*2 transactions not read \(RPC limited\)$/),
-  ).toBeVisible();
-  await expect(
-    page
-      .getByRole("region", { name: "Swaps, most expensive first" })
-      .getByText(/^Network fee: .*2 transactions not read \(RPC limited\)$/),
-  ).toBeVisible();
-  await expect(
-    page.getByRole("region", { name: "Latency tax" }).getByText(/^News: .*news of 1 coin not read: JUP$/),
-  ).toBeVisible();
+  const summaryFees = await openSourceChip(page.getByRole("region", { name: "What your swaps cost" }), "Network fees");
+  expect(summaryFees).toContain("2 transactions not read (RPC limited)");
+  const tableFee = await openSourceChip(
+    page.getByRole("region", { name: "Swaps, most expensive first" }),
+    "Network fee",
+  );
+  expect(tableFee).toContain("2 transactions not read (RPC limited)");
+  const news = await openSourceChip(page.getByRole("region", { name: "Latency tax" }), "News");
+  expect(news).toContain("news of 1 coin not read: JUP");
 });

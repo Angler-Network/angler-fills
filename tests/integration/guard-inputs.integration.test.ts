@@ -57,7 +57,7 @@ describe("GET /api/headline/guard: where the guard's inputs come from", () => {
     const inputs = await guardInputs();
     expect(inputs).toMatchObject({ payPriceUsd: "1.0002", solPriceUsd: "142.5" });
     expect(inputs.provenance).toMatchObject({
-      source: "CG token pools + token prices",
+      source: "token pools + token prices",
       readAt: PRICES_SENT_AT.toISOString(),
       mode: "live",
     });
@@ -68,7 +68,7 @@ describe("GET /api/headline/guard: where the guard's inputs come from", () => {
     installUpstreams({ [HOSTS.coingecko]: coingecko("missing") });
     const inputs = await guardInputs();
     expect(inputs).toMatchObject({ payPriceUsd: null, solPriceUsd: null });
-    expect(inputs.provenance).toMatchObject({ source: "CG token pools", readAt: POOLS_SENT_AT.toISOString() });
+    expect(inputs.provenance).toMatchObject({ source: "token pools", readAt: POOLS_SENT_AT.toISOString() });
   });
 
   it("names the prices in demo mode exactly when the recording holds one", async () => {

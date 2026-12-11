@@ -21,12 +21,12 @@ import { timedGet } from "./timed-get";
 import { headlineWindow } from "./window";
 
 const POOL_SOURCE = {
-  source: "CG token pools",
+  source: "token pools",
   endpoint: "/onchain/networks/{network}/tokens/{token}/pools",
 };
 
 const BACKTEST_SOURCE = {
-  source: "CG token pools + pool OHLCV",
+  source: "token pools + pool OHLCV",
   endpoint: "/onchain/networks/{network}/tokens/{token}/pools, /pools/{pool}/ohlcv/minute",
 };
 

@@ -12,7 +12,7 @@ import { priceForCost } from "./scaled-price";
 import type { MainPool, PricePool, TradePrices } from "./api";
 
 /** Both reads are the token pools list: a price is the token's price in its default pool, and the main pool is the bought token's default pool. */
-const POOLS_SOURCE = { source: "CG token pools", endpoint: "/onchain/networks/{network}/tokens/{token}/pools" };
+const POOLS_SOURCE = { source: "token pools", endpoint: "/onchain/networks/{network}/tokens/{token}/pools" };
 
 type PricedFrom = { priceUsd: string | null; pool: Pool | null };
 
