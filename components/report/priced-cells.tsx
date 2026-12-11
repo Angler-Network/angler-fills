@@ -94,11 +94,11 @@ export function PricedCells({ row, symbols }: PricedCellsProps) {
         <div className="text-caption text-app-muted tabular-nums" title={row.costBps}>
           {formatRate(row.costBps)}
         </div>
-        {unitText !== null && <div className="text-caption text-app-down tabular-nums">{unitText}</div>}
+        {unitText !== null && <div className="text-caption text-app-warn tabular-nums">{unitText}</div>}
         {row.status === "unreliable_market_price" && (
           <div className="mt-1">
             <Badge tone="warn">Unreliable price</Badge>
-            <div className="text-caption text-app-down">Not in totals: market price unreliable</div>
+            <div className="text-caption text-app-warn">Not in totals: market price unreliable</div>
           </div>
         )}
         <ExactValues entries={exactValues(row)} />

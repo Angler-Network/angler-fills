@@ -6,9 +6,9 @@ type ThinLiquidityCellProps = {
   thin: CostRow["thinLiquidity"];
 };
 
-function verdict(flagged: boolean | null): { text: string; tone: "neutral" | "warn" } {
+function verdict(flagged: boolean | null): { text: string; tone: "neutral" | "good" | "bad" } {
   if (flagged === null) return { text: "Liquidity unknown", tone: "neutral" };
-  return flagged ? { text: "Thin", tone: "warn" } : { text: "Not thin", tone: "neutral" };
+  return flagged ? { text: "Thin", tone: "bad" } : { text: "Not thin", tone: "good" };
 }
 
 /** The flag with its inputs. Coingecko gives the pool's liquidity now, so the cell says so. */

@@ -70,7 +70,7 @@ export function PoolTable({ pools, tokenAddress, selectedAddress, thinLiquidityU
                 <td className={`${cell} text-right`}>
                   {formatTokenPrice(tokenPriceUsd(pool, tokenAddress))}
                   {pool.scaledUi && (
-                    <span className="block text-caption text-app-faint">{UNIT_MARK[pool.scaledUi.unit]}</span>
+                    <span className="block text-caption text-app-warn">{UNIT_MARK[pool.scaledUi.unit]}</span>
                   )}
                 </td>
                 <td className={`${cell} text-right`}>

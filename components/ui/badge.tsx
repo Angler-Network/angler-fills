@@ -19,6 +19,7 @@ const ICON_PATHS: Partial<Record<Tone, string>> = {
   good: "M2 6.5 4.8 9 10 3",
   warn: "M6 2.5v4.2M6 9.2v.1",
   bad: "M3 3l6 6M9 3 3 9",
+  neutral: "M6 3.2a2.8 2.8 0 1 0 0 5.6 2.8 2.8 0 0 0 0-5.6Z",
 };
 
 type BadgeProps = {
