@@ -3,7 +3,7 @@
 import { Badge } from "@/components/ui/badge";
 import { RecordedTokens } from "@/components/ui/recorded-tokens";
 import type { RecordedToken } from "@/lib/coingecko/manifest";
-import { SourceLine } from "@/components/ui/source-line";
+import { SourceChip } from "@/components/ui/source-chip";
 import { Notice } from "@/components/ui/notice";
 import { PROVIDERS } from "@/lib/links";
 import { useTokenSearch } from "@/hooks/use-token-search";
@@ -58,7 +58,7 @@ export function TokenPicker({ recorded, quoteAssets, canSearch, onPick }: TokenP
         />
       )}
       {searching && search.results.status === "ready" && (
-        <SourceLine
+        <SourceChip
           subject="Search results"
           provider={PROVIDERS.coingecko}
           provenance={search.results.data.provenance}

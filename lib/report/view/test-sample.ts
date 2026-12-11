@@ -96,7 +96,7 @@ export function sampleReport(): WalletReport {
     dataAsOf: "2026-12-08T12:00:00.000Z",
     provenance: {
       coingecko: {
-        source: "CG wallet trades + pool OHLCV + pools",
+        source: "wallet trades + pool OHLCV + pools",
         endpoint: "/onchain/networks/solana/wallets/{wallet}/trades",
         readAt: "2026-12-08T12:00:00.000Z",
         mode: "demo",

@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import { SwapResult } from "@/components/swap/swap-result";
 import { Button } from "@/components/ui/button";
 import { HeadlineTitle } from "@/components/ui/headline-title";
-import { SourceLine } from "@/components/ui/source-line";
+import { SourceChip } from "@/components/ui/source-chip";
 import { PROVIDERS } from "@/lib/links";
 import type { Evaluation } from "@/lib/headline/arm/evaluate-trigger";
 import type { TriggerState } from "@/hooks/use-headline-arm";
@@ -104,15 +104,15 @@ function Decision({ evaluation, demoMode, replayed, sign, unsent }: DecisionProp
           ))}
         </dl>
       </details>
-      <div className="flex flex-col gap-0.5">
-        <SourceLine
+      <div className="flex flex-wrap items-center gap-1.5">
+        <SourceChip
           subject="Guard inputs"
           provider={PROVIDERS.coingecko}
           provenance={evaluation.inputsProvenance}
           detail="pool liquidity is today's value"
         />
         {evaluation.quoteProvenance !== null && (
-          <SourceLine subject="Quote" provider={{ name: "Jupiter" }} provenance={evaluation.quoteProvenance} />
+          <SourceChip subject="Quote" provider={{ name: "Jupiter" }} provenance={evaluation.quoteProvenance} />
         )}
       </div>
       {guard.allowed && <SwapResult state={sign} />}

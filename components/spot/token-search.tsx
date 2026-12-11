@@ -3,7 +3,7 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import type { QueryState } from "@/hooks/use-api-query";
 import { Badge } from "@/components/ui/badge";
-import { SourceLine } from "@/components/ui/source-line";
+import { SourceChip } from "@/components/ui/source-chip";
 import { PROVIDERS } from "@/lib/links";
 import { type PoolsAnswer, type PoolView, SEARCH_MIN_LENGTH } from "@/lib/spot/api";
 import { shortAddress } from "@/lib/solana/tokens";
@@ -133,7 +133,7 @@ export function TokenSearch({ text, onTextChange, results, quoteAssets, onSelect
             </ul>
           )}
           {results.status === "ready" && (
-            <SourceLine
+            <SourceChip
               subject="Search results"
               provider={PROVIDERS.coingecko}
               provenance={results.data.provenance}

@@ -1,6 +1,6 @@
-import { formatRelativeTime } from "./format";
+import { formatDuration, formatRelativeTime } from "./format";
 import type { Provenance } from "./provenance";
-import { formatUtcClock, formatUtcSecond } from "./report/view/format-time";
+import { formatUtcClock, formatUtcMinute, formatUtcSecond } from "./report/view/format-time";
 import { MS_PER_SECOND } from "./time";
 
 type ReadTime = Pick<Provenance, "readAt" | "newestReadAt" | "mode">;
@@ -38,7 +38,18 @@ export function readTimeText(read: ReadTime, nowMs: number): string {
   return `${stamp} (${oldest}${formatRelativeTime(ageSeconds)})`;
 }
 
+/**
+ * The time on a source chip: how long ago a live read was made ("3 min ago"), and for a recording the minute it was
+ * made, never an age. A read time after the browser's clock has no age: "just now" would be a guess about the clock.
+ */
+export function chipTimeText(read: Pick<Provenance, "readAt" | "mode">, nowMs: number): string {
+  const readSeconds = Date.parse(read.readAt) / MS_PER_SECOND;
+  if (read.mode === "demo") return `recorded ${formatUtcMinute(readSeconds)}`;
+  const ageSeconds = nowMs / MS_PER_SECOND - readSeconds;
+  return ageSeconds < 0 ? `read ${formatUtcClock(readSeconds)}` : formatRelativeTime(ageSeconds);
+}
+
 /** How much older than its read time a figure can be, or null when nothing is cached. */
 export function cacheText(cacheSeconds: number | null): string | null {
-  return cacheSeconds === null ? null : `cache up to ${cacheSeconds} s`;
+  return cacheSeconds === null ? null : `cache up to ${formatDuration(cacheSeconds)}`;
 }

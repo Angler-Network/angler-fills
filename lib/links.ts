@@ -1,8 +1,8 @@
 // Fixed public links required by the Coingecko attribution guide. Not configuration: they never change per deployment.
 // Angler's is where its news API documents itself. Shown with the news the backtest uses.
 export const PROVIDERS = {
-  coingecko: { name: "CoinGecko", url: "https://www.coingecko.com/en/api" },
-  angler: { name: "Angler", url: "https://api.angler.network/docs" },
+  coingecko: { name: "CoinGecko", chipLabel: "CoinGecko", url: "https://www.coingecko.com/en/api" },
+  angler: { name: "Angler", chipLabel: "News by Angler", url: "https://api.angler.network/docs" },
 } as const;
 
 /** Where a visitor with no Solana wallet installs one. Fixed public pages, not configuration. */

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cacheText, readTimeText } from "./format-read-time";
+import { cacheText, chipTimeText, readTimeText } from "./format-read-time";
 
 const READ_AT = "2026-12-08T15:03:15.000Z";
 const at = (seconds: number) => Date.parse(READ_AT) + seconds * 1000;
@@ -30,9 +30,22 @@ describe("readTimeText", () => {
 
 describe("cacheText", () => {
   it.each([
-    [60, "cache up to 60 s"],
+    [45, "cache up to 45 s"],
+    [60, "cache up to 1 min"],
+    [86_400, "cache up to 1 d"],
     [null, null],
   ])("%s", (seconds, text) => {
     expect(cacheText(seconds)).toBe(text);
+  });
+});
+
+describe("chipTimeText", () => {
+  it.each([
+    ["live", 12, "12 s ago"],
+    ["live", 125, "2 min ago"],
+    ["live", -4, "read 15:03:15 UTC"],
+    ["demo", 86_400 * 3, "recorded 2026-12-08 15:03 UTC"],
+  ] as const)("a %s read, %i s later", (mode, later, text) => {
+    expect(chipTimeText({ readAt: READ_AT, mode }, at(later))).toBe(text);
   });
 });

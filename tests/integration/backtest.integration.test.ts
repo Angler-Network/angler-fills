@@ -161,7 +161,7 @@ describe("GET /api/headline/backtest", () => {
       expect(response).toMatchObject({
         provenance: { readAt: (await headlineRecordedAt()).toISOString(), mode: "demo" },
         newsProvenance: {
-          source: "Angler news /v1/news",
+          source: "news /v1/news",
           readAt: (await headlineRecordedAt()).toISOString(),
           mode: "demo",
         },

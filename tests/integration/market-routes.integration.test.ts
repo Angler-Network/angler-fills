@@ -264,7 +264,7 @@ describe("pretrade/prices", () => {
 
     const known = await answerOf(await GET(getRequest("/api/pretrade/prices", { inputMint: USDT, outputMint: JUP })));
     expect(known.body).toMatchObject({
-      provenance: { source: "CG token pools", readAt: "2026-12-08T12:00:00.000Z", mode: "live", cacheSeconds: 60 },
+      provenance: { source: "token pools", readAt: "2026-12-08T12:00:00.000Z", mode: "live", cacheSeconds: 60 },
       inputPriceUsd: PRICES[USDT],
       outputPriceUsd: PRICES[JUP],
       solPriceUsd: PRICES[SOL],

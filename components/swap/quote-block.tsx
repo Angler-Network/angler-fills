@@ -1,7 +1,7 @@
 "use client";
 
 import { Badge } from "@/components/ui/badge";
-import { SourceLine } from "@/components/ui/source-line";
+import { SourceChip } from "@/components/ui/source-chip";
 import { useNow } from "@/hooks/use-now";
 import type { QuoteState } from "@/hooks/use-swap-quote";
 import type { JupiterQuote } from "@/lib/jupiter/schema";
@@ -45,7 +45,7 @@ export function QuoteBlock({ state, quote, buyToken, auto, maxAgeSeconds }: Quot
       {state.status === "ready" && quote !== null && (
         <>
           <QuoteDetails quote={quote} buyToken={buyToken} auto={auto} at={state.fetchedAt} />
-          <SourceLine
+          <SourceChip
             subject="Quote"
             provider={JUPITER}
             provenance={state.provenance}

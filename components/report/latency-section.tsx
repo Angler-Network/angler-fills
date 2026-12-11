@@ -1,4 +1,4 @@
-import { SourceLine } from "@/components/ui/source-line";
+import { SourceChip } from "@/components/ui/source-chip";
 import { PROVIDERS } from "@/lib/links";
 import type { Latency } from "@/lib/report/ingest/latency-schema";
 import type { WalletReport } from "@/lib/report/ingest/report-schema";
@@ -64,13 +64,13 @@ export function LatencySection({ latency, network, provenance }: LatencySectionP
               </li>
             ))}
           </ul>
-          <div className="flex flex-col gap-0.5">
-            <SourceLine
+          <div className="flex flex-wrap items-center gap-1.5">
+            <SourceChip
               subject="Prices at publication"
               provider={PROVIDERS.coingecko}
               provenance={provenance.coingecko}
             />
-            <SourceLine
+            <SourceChip
               subject="News"
               provider={PROVIDERS.angler}
               provenance={provenance.angler}

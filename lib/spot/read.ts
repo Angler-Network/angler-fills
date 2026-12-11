@@ -11,10 +11,10 @@ import type { CandlesAnswer, PoolsAnswer } from "./api";
 import { withScaledUnits } from "./scaled-pools";
 import { readScaledPricing } from "./scaled-pricing";
 
-const POOLS_SOURCE = { source: "CG token pools", endpoint: "/onchain/networks/{network}/tokens/{token}/pools" };
-const SEARCH_SOURCE = { source: "CG pool search", endpoint: "/onchain/search/pools" };
+const POOLS_SOURCE = { source: "token pools", endpoint: "/onchain/networks/{network}/tokens/{token}/pools" };
+const SEARCH_SOURCE = { source: "pool search", endpoint: "/onchain/search/pools" };
 const CANDLES_SOURCE = {
-  source: "CG pool OHLCV",
+  source: "pool OHLCV",
   endpoint: "/onchain/networks/{network}/pools/{pool}/ohlcv/{timeframe}",
 };
 

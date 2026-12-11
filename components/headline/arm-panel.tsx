@@ -1,7 +1,7 @@
 import { Badge } from "@/components/ui/badge";
 import { ArmedStatus } from "./armed-status";
 import { Button } from "@/components/ui/button";
-import { SourceLine } from "@/components/ui/source-line";
+import { SourceChip } from "@/components/ui/source-chip";
 import type { NewsPollState } from "@/lib/headline/arm/poll-state";
 import { PROVIDERS } from "@/lib/links";
 import { formatUtcIso } from "@/lib/report/view/format-time";
@@ -99,7 +99,7 @@ export function ArmPanel({
       {armed && (
         <div role="status" className="flex flex-col gap-2">
           <ArmedStatus poll={poll} pollSeconds={pollSeconds} minImportance={rule?.minImportance ?? 0} symbol={symbol} />
-          {poll.read !== null && <SourceLine subject="News" provider={PROVIDERS.angler} provenance={poll.read} />}
+          {poll.read !== null && <SourceChip subject="News" provider={PROVIDERS.angler} provenance={poll.read} />}
           {poll.after !== null && (
             <p className="text-caption text-app-muted">
               Only news Angler ingests after {formatUtcIso(poll.after)} can match; the rule disarms on the first match.

@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { fakeQuotes, SMALL_IMPACT } from "./support/jupiter";
+import { openSourceChip } from "./support/source-chip";
 import { savePageScreenshot } from "./support/screenshot";
 
 const COST_BPS = 10;
@@ -38,13 +39,11 @@ for (const { name, impact, verdict, note, ...rest } of replays) {
     if ("reason" in rest) await expect(trigger.getByText(rest.reason)).toBeVisible();
     await expect(trigger.getByRole("link").first()).toHaveAttribute("href", /^https?:\/\//);
     await expect(trigger.getByText("Estimated cost against the limit")).toBeVisible();
-    await expect(
-      trigger.getByText(/^Guard inputs: CoinGecko CG token pools( \+ token prices)? · recorded /),
-    ).toBeVisible();
-    await expect(
-      trigger.getByText(/^Quote: Jupiter swap API \/quote · read \d\d:\d\d:\d\d UTC \(\d+ s ago\)$/),
-    ).toBeVisible();
-    await expect(trigger.getByText(/^Pool liquidity \(CG token pools, today's value\)$/)).toBeVisible();
+    expect(await openSourceChip(trigger, "Guard inputs")).toMatch(/token pools( \+ token prices)?\s[\s\S]*recorded /);
+    expect(await openSourceChip(trigger, "Quote")).toMatch(
+      /Jupiter · swap API \/quote[\s\S]*read \d\d:\d\d:\d\d UTC \(\d+ s ago\)/,
+    );
+    await expect(trigger.getByText(/^Pool liquidity \(CoinGecko token pools, today's value\)$/)).toBeVisible();
     await savePageScreenshot(page, `headline-replay-${impact === SMALL_IMPACT ? "allowed" : "blocked"}`);
   });
 }

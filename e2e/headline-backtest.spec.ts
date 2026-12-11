@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { headlineRecordedAtText } from "./support/recorded";
+import { openSourceChip } from "./support/source-chip";
 import { savePageScreenshot } from "./support/screenshot";
 
 const BACKTEST_ROUTE = "/api/headline/backtest";
@@ -126,12 +127,14 @@ test("the headline screen says it shows a recording, and the result says where i
   await page.getByRole("button", { name: "Run backtest" }).click();
   const result = page.getByRole("region", { name: "Backtest result" });
   const recorded = `recorded ${headlineRecordedAtText()}`;
-  await expect(
-    result.getByText(
-      `Prices, pool and liquidity: CoinGecko CG token pools + pool OHLCV · ${recorded} · liquidity is today's value`,
-    ),
-  ).toBeVisible();
-  await expect(result.getByText(`News: Angler Angler news /v1/news · ${recorded}`)).toBeVisible();
+  const prices = await openSourceChip(result, "Prices, pool and liquidity");
+  expect(prices).toContain("token pools + pool OHLCV");
+  expect(prices).toContain(recorded);
+  expect(prices).toContain("liquidity is today's value");
+  await expect(result.getByRole("link", { name: "News by Angler" })).toBeVisible();
+  const news = await openSourceChip(result, "News");
+  expect(news).toContain("news /v1/news");
+  expect(news).toContain(recorded);
 
   const trades = result.getByRole("table");
   for (const header of [
