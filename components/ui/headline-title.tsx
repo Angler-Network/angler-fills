@@ -28,7 +28,7 @@ function CoinTags({ coins }: { coins: readonly string[] }) {
           {coin}
         </Badge>
       ))}
-      {folded > 0 && <span className="text-label text-app-faint">+{folded}</span>}
+      {folded > 0 && <span className="text-caption text-app-faint">+{folded}</span>}
     </span>
   );
 }
