@@ -21,7 +21,13 @@ export function bucketCounts(scores: readonly number[]): number[] {
   return counts;
 }
 
-const tokenCount = z.object({ address: z.string(), symbol: z.string(), count: z.number().int() });
+const tokenCount = z.object({
+  address: z.string(),
+  symbol: z.string(),
+  count: z.number().int(),
+  /** A tokenized stock (`TOKENIZED_STOCKS`): its news is the company's. */
+  stock: z.boolean(),
+});
 
 export const newsProfileSchema = z.object({
   /** Angler: the news the counts are of. In demo mode: when the fixtures were recorded. */

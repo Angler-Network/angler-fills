@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { provenanceSchema } from "@/lib/provenance";
+import { type Provenance, provenanceSchema } from "@/lib/provenance";
 import { quoteSchema } from "./schema";
 
 /**
@@ -9,3 +9,14 @@ import { quoteSchema } from "./schema";
 export const quoteAnswerSchema = z.object({ quote: quoteSchema, provenance: provenanceSchema });
 
 export type QuoteAnswer = z.infer<typeof quoteAnswerSchema>;
+
+/** Where and when a quote was read: `readAt` is taken when the answer arrives. Quotes are never cached. */
+export function quoteProvenance(readAt: Date): Provenance {
+  return {
+    source: "swap API /quote",
+    endpoint: "/swap/v1/quote",
+    readAt: readAt.toISOString(),
+    mode: "live",
+    cacheSeconds: null,
+  };
+}

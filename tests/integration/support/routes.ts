@@ -24,10 +24,13 @@ export const ROUTE_LOADERS = {
 
 export type RouteName = keyof typeof ROUTE_LOADERS;
 
-/** A fresh copy of the route and everything it imports: `getConfig()` and the report and gauge caches live at module level (the report cache on `globalThis`). */
+/** Caches kept on `globalThis` so the start-up warm-up and the page heads share them: a fresh module does not reset them. */
+const GLOBAL_CACHES = ["headlineBacktestCache", "headlineChipCounts", REPORT_CACHE_KEY] as const;
+
+/** A fresh copy of the route and everything it imports: `getConfig()` and the report and gauge caches live at module level. */
 export async function loadRoute<K extends RouteName>(name: K): Promise<Awaited<ReturnType<(typeof ROUTE_LOADERS)[K]>>> {
   vi.resetModules();
-  Reflect.deleteProperty(globalThis, REPORT_CACHE_KEY);
+  for (const cache of GLOBAL_CACHES) Reflect.deleteProperty(globalThis, cache);
   return (await ROUTE_LOADERS[name]()) as Awaited<ReturnType<(typeof ROUTE_LOADERS)[K]>>;
 }
 
