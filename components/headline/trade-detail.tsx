@@ -1,0 +1,114 @@
+import type { ReactNode } from "react";
+import { ExactValues } from "@/components/ui/exact-values";
+import { HeadlineTitle } from "@/components/ui/headline-title";
+import type { TradeRowView } from "@/lib/headline/view/trade-row";
+import type { RowReplay } from "./row-replay";
+import { toneClass } from "./tone";
+
+type TradeDetailProps = {
+  row: TradeRowView;
+  chart?: ReactNode;
+  replay?: RowReplay | null;
+};
+
+function Item({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div data-label={label} className="flex flex-col gap-0.5">
+      <dt className="text-caption text-app-muted">{label}</dt>
+      <dd className="tabular-nums text-app-ink">{children}</dd>
+    </div>
+  );
+}
+
+function Candle({ point, wait }: { point: TradeRowView["entry"]; wait?: string | null }) {
+  if (point === null) return <span className="text-app-faint">none</span>;
+  return (
+    <>
+      {point.priceText}
+      <span className="block text-caption text-app-muted">{point.timeText}</span>
+      {wait != null && <span className="block text-caption text-app-muted">{wait} after Angler read it</span>}
+    </>
+  );
+}
+
+function Figures({ money }: { money: NonNullable<TradeRowView["money"]> }) {
+  return (
+    <dl className="grid content-start gap-3 sm:grid-cols-2">
+      <Item label="Gross (USD, % of size)">
+        <span className={toneClass(money.grossTone)}>{money.grossText}</span>
+        <span className="block text-caption text-app-muted">{money.grossReturnText}</span>
+      </Item>
+      <Item label="Net (USD)">
+        <span className={toneClass(money.netTone)}>{money.netText}</span>
+      </Item>
+      <Item label="Entry cost (bps)">
+        {money.estimatedBpsText}
+        <span className="block text-caption text-app-muted">Limit {money.limitBpsText}</span>
+        <span className="block text-caption text-app-faint">{money.estimatedInputsText}</span>
+      </Item>
+      <Item label="Round-trip cost (est., USD, bps)">
+        {money.realisedUsdText}
+        <span className="block text-caption text-app-muted">{money.realisedBpsText}</span>
+        <span className="block text-caption text-app-faint">{money.realisedInputsText}</span>
+      </Item>
+      <div className="sm:col-span-2">
+        <ExactValues entries={money.exact} />
+      </div>
+    </dl>
+  );
+}
+
+/** What a trade row opens to: the article and its times, the two candles, every figure with its inputs, and the candles round the trade. */
+export function TradeDetail({ row, chart, replay }: TradeDetailProps) {
+  const { article } = row;
+  return (
+    <div className="grid gap-4 rounded-control bg-app-panel p-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+      <div className="flex min-w-0 flex-col gap-3">
+        <div className="flex flex-col gap-1 text-body">
+          <p>
+            {article === null ? (
+              <span className="text-app-muted">News {row.newsId}</span>
+            ) : (
+              <HeadlineTitle {...article} />
+            )}
+          </p>
+          <span className="text-caption text-app-muted">
+            Angler read it {row.ingestedText} (rounded up to the second)
+          </span>
+          {article !== null && (
+            <span className="text-caption text-app-faint">
+              Published {article.publishedText}, importance {article.importance}
+            </span>
+          )}
+        </div>
+        {row.reason !== null && <p className="text-body text-app-muted">{row.reason}</p>}
+        <dl className="grid grid-cols-2 gap-3">
+          <Item label="Entry candle (close, USD)">
+            <Candle point={row.entry} wait={row.entryWaitText} />
+          </Item>
+          <Item label="Exit candle (close, USD)">
+            <Candle point={row.exit} />
+          </Item>
+        </dl>
+        {chart != null && <div className="min-w-0">{chart}</div>}
+        {replay?.ids.has(row.newsId) === true && (
+          <div>
+            <button
+              type="button"
+              disabled={replay.disabled}
+              onClick={() => replay.onReplay(row.newsId)}
+              className="accent-focus h-8 rounded-control bg-app-chip px-3 text-caption font-semibold text-app-ink disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              Replay this headline now
+            </button>
+          </div>
+        )}
+      </div>
+      {row.money === null ? (
+        <p className="text-body text-app-faint">No figures: the trade has no prices.</p>
+      ) : (
+        <Figures money={row.money} />
+      )}
+    </div>
+  );
+}

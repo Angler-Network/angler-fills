@@ -2,6 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { headlineRecordedAtText } from "./support/recorded";
 import { openSourceChip } from "./support/source-chip";
 import { savePageScreenshot } from "./support/screenshot";
+import { openTrade, tradeLines, tradeTable } from "./support/trades";
 
 const BACKTEST_ROUTE = "/api/headline/backtest";
 /** Above every recorded news item, whatever the recording holds: the form's largest valid value is 100. */
@@ -74,11 +75,8 @@ test("a trade row links its article and shows the ingest time, an entry candle a
   const holdingSeconds = Number(await page.getByLabel("Holding time (minutes)").inputValue()) * SECONDS_PER_MINUTE;
   await page.getByRole("button", { name: "Run backtest" }).click();
 
-  const result = page.getByRole("region", { name: "Backtest result" });
-  const row = result
-    .locator("tbody tr")
-    .filter({ has: page.getByText("Exact values") })
-    .first();
+  await expect(tradeLines(page).first()).toBeVisible();
+  const row = await openTrade(page);
   await expect(row).toBeVisible();
 
   const link = row.getByRole("link");
@@ -88,8 +86,8 @@ test("a trade row links its article and shows the ingest time, an entry candle a
   await expect(link).not.toBeEmpty();
 
   const ingested = unixSeconds(await row.getByText(/^Angler read it .* \(rounded up to the second\)$/).textContent());
-  const entry = unixSeconds(await row.locator('td[data-label="Entry candle (close, USD)"]').textContent());
-  const exit = unixSeconds(await row.locator('td[data-label="Exit candle (close, USD)"]').textContent());
+  const entry = unixSeconds(await row.locator('[data-label="Entry candle (close, USD)"]').textContent());
+  const exit = unixSeconds(await row.locator('[data-label="Exit candle (close, USD)"]').textContent());
   // Each candle is the first to open at or after its time, within the gap the env allows (MARKET_PRICE_MAX_GAP_MINUTES).
   expect(entry).toBeGreaterThanOrEqual(ingested);
   expect(entry - ingested).toBeLessThanOrEqual(MAX_GAP_SECONDS);
@@ -137,62 +135,48 @@ test("the headline screen says it shows a recording, and the result says where i
   expect(news).toContain("news /v1/news");
   expect(news).toContain(recorded);
 
-  const trades = result.getByRole("table", { name: "Trades, by the time Angler read the news" });
-  for (const header of [
-    "Gross (USD, % of size)",
-    "Entry cost (bps)",
-    "Round-trip cost (est., USD, bps)",
-    "Net (USD)",
-  ]) {
-    // On a phone a trade is a card: the column title is inside each value, and the headings are not drawn.
-    const title =
-      info.project.name === "phone"
-        ? trades
-            .locator("tbody tr")
-            .first()
-            .getByText(header, { exact: typeof header === "string" })
-        : trades.getByRole("columnheader", { name: header });
-    await expect(title.first()).toBeVisible();
+  const trades = tradeTable(page);
+  const line = tradeLines(page).first();
+  if (info.project.name === "phone") {
+    // On a phone a trade is a card of two lines: the headline, then its status, time, cost and net.
+    await expect(line.getByText(/^Cost [\d.]+ bps$/)).toBeVisible();
+  } else {
+    for (const header of ["Read (UTC)", "Headline", "Entry → exit (USD)", "Gross", "Cost", "Net (USD)"]) {
+      await expect(trades.getByRole("columnheader", { name: header, exact: true })).toBeVisible();
+    }
   }
-  await expect(
-    trades
-      .locator("tbody tr")
-      .first()
-      .getByText(/^(Taken|Blocked by cost|Blocked: no edge|Skipped, .+|No price)$/),
-  ).toBeVisible();
+  await expect(line.getByText(/^(Taken|Blocked by cost|Blocked: no edge|Skipped, .+|No price)$/).first()).toBeVisible();
 
-  // A priced row names the inputs of its cost and where they were read, next to the figures.
-  const priced = trades.locator("tbody tr").filter({ hasText: "lamports" }).first();
-  await expect(priced).toContainText(`today (${recorded})`);
-  await expect(priced).toContainText(
+  // An open trade names the inputs of its cost and where they were read, next to the figures.
+  const detail = await openTrade(page);
+  await expect(detail).toContainText(`today (${recorded})`);
+  await expect(detail).toContainText(
     /close so far of the candle opening \d{4}-\d\d-\d\d \d\d:\d\d:\d\d UTC \(that minute may still be forming\)/,
   );
 });
 
-test("on a phone every number of a trade is on screen: the trade is a card, not a table cut off", async ({
-  page,
-}, info) => {
+test("on a phone a trade is a card with no sideways scroll, and it opens to every number", async ({ page }, info) => {
   test.skip(info.project.name !== "phone", "the card layout is for small screens");
   await page.goto("/headline");
   await page.getByRole("button", { name: "Run backtest" }).click();
-  const row = page.getByRole("table", { name: "Trades, by the time Angler read the news" }).locator("tbody tr").first();
-  await expect(row).toBeVisible();
-  const overflow = await row.evaluate((element) => {
-    const box = element.closest("[role=region]");
-    return box === null ? 0 : box.scrollWidth - box.clientWidth;
-  });
+  const line = tradeLines(page).first();
+  await expect(line).toBeVisible();
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
   expect(overflow).toBe(0);
+  const detail = await openTrade(page);
   for (const title of [
     "Entry candle (close, USD)",
     "Exit candle (close, USD)",
     "Gross (USD, % of size)",
     "Net (USD)",
   ]) {
-    await expect(row.locator(`td[data-label="${title}"]`)).toBeVisible();
+    await expect(detail.locator(`[data-label="${title}"]`)).toBeVisible();
   }
 });
 
-test("the result shows the move of the price after a headline with its sample size, and a trade row opens to its candles", async ({
+test("the result shows the move of the price after a headline with its sample size, and an open trade shows its candles", async ({
   page,
 }) => {
   await page.goto("/headline");
@@ -205,10 +189,6 @@ test("the result shows the move of the price after a headline with its sample si
   await expect(study.getByText(/Your round trip costs [\d.]+% \([\d.]+ bps\) at \$1,000\./)).toBeVisible();
   await expect(study.getByText(/n = \d+/).first()).toBeVisible();
 
-  const row = result
-    .locator("tbody tr")
-    .filter({ has: page.getByText("Show the candles") })
-    .first();
-  await row.getByText("Show the candles").click();
+  const row = await openTrade(page);
   await expect(row.getByRole("img", { name: /^Minute candles from \d\d:\d\d to \d\d:\d\d UTC/ })).toBeVisible();
 });

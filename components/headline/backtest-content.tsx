@@ -10,7 +10,6 @@ import { type FunnelSegment, funnelOf } from "@/lib/headline/view/funnel";
 import { stockNotice } from "@/lib/headline/view/stock-notice";
 import { rowSources } from "@/lib/headline/view/row-sources";
 import { testedLine } from "@/lib/headline/view/spans";
-import { tradeRowView } from "@/lib/headline/view/trade-row";
 import { BacktestProvenance } from "./backtest-provenance";
 import { BacktestSources } from "./backtest-sources";
 import { BacktestTotals } from "./backtest-totals";
@@ -53,9 +52,7 @@ export function BacktestContent({ response, onChangeRule, replay }: BacktestCont
   const sources = rowSources(response);
   const funnel = funnelOf(response);
   const statuses = funnel.segments.find((segment) => segment.key === selected)?.statuses;
-  const rows = response.result.trades
-    .filter((trade) => statuses === undefined || statuses.includes(trade.status))
-    .map((trade) => tradeRowView(trade, response.articles[trade.newsId], sources));
+  const trades = response.result.trades.filter((trade) => statuses === undefined || statuses.includes(trade.status));
   const notices = emptyNotices(response);
   const { suggestion } = response;
   const hasTrades = response.result.trades.length > 0;
@@ -88,7 +85,13 @@ export function BacktestContent({ response, onChangeRule, replay }: BacktestCont
           <BacktestTotals response={response} onChangeRule={onChangeRule} />
           <EventStudyBlock study={response.study} symbol={response.token.symbol} rule={response.result.rule} />
           <FunnelBar funnel={funnel} selected={selected} onSelect={setSelected} />
-          <TradeTable rows={rows} charts={chartsOf(response)} replay={replay} />
+          <TradeTable
+            trades={trades}
+            articles={response.articles}
+            sources={sources}
+            charts={chartsOf(response)}
+            replay={replay}
+          />
         </>
       )}
       <BacktestSources response={response} />

@@ -65,6 +65,12 @@ const pages: PageUnderTest[] = [
       await page.goto("/headline");
       await page.getByRole("button", { name: "Run backtest" }).click();
       await expect(page.getByRole("region", { name: "Backtest result" }).locator("tbody tr").first()).toBeVisible();
+      // An open trade too: its details are part of the page a reader sees.
+      await page
+        .getByRole("table", { name: "Trades, by the time Angler read the news" })
+        .locator("tbody > tr")
+        .first()
+        .click();
     },
   },
   {

@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import { openArmCard } from "./support/arm-card";
 import { fakeEdge } from "./support/edge";
 import { fakeQuotes, SMALL_IMPACT } from "./support/jupiter";
+import { openTrade, tradeLines } from "./support/trades";
 
 const COST_BPS = 10;
 
@@ -12,14 +13,14 @@ test("one click sets a size the guard calls thin, and the replay of a headline i
   await fakeQuotes(page, COST_BPS, SMALL_IMPACT);
   await page.goto("/headline");
   await page.getByRole("button", { name: "Run backtest" }).click();
-  await expect(page.getByRole("region", { name: "Backtest result" }).locator("tbody tr").first()).toBeVisible();
+  await expect(tradeLines(page).first()).toBeVisible();
 
   await openArmCard(page);
   const size = page.getByLabel("Size (USD)");
   const before = await size.inputValue();
   await page.getByRole("button", { name: "Try a size that blocks" }).click();
   await expect(size).not.toHaveValue(before);
-  await expect(page.getByRole("region", { name: "Backtest result" }).locator("tbody tr").first()).toBeVisible();
+  await expect(tradeLines(page).first()).toBeVisible();
 
   await openArmCard(page);
   await page.getByRole("button", { name: "Replay a recorded headline" }).click();
@@ -33,10 +34,10 @@ test("a trade row replays its own headline now, with no wallet and nothing sent"
   await fakeQuotes(page, COST_BPS, SMALL_IMPACT);
   await page.goto("/headline");
   await page.getByRole("button", { name: "Run backtest" }).click();
-  const result = page.getByRole("region", { name: "Backtest result" });
-  await expect(result.locator("tbody tr").first()).toBeVisible();
+  await expect(tradeLines(page).first()).toBeVisible();
 
-  await result.getByRole("button", { name: "Replay this headline now" }).first().click();
+  const row = await openTrade(page);
+  await row.getByRole("button", { name: "Replay this headline now" }).click();
   const trigger = page.getByRole("region", { name: /^Replay:/ });
   await expect(trigger.getByText("Replay. Nothing is sent.")).toBeVisible();
   await expect(trigger.getByText(/^Importance \d+\. Angler read it /)).toBeVisible();
