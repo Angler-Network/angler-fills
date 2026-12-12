@@ -57,7 +57,7 @@ async function fakeSwapApi(page: Page, send: SendAnswer): Promise<Swapped> {
   );
   const answer = (route: Route) => {
     if (send === "network-down") return route.abort("connectionreset");
-    if (send === "refused") return route.fulfill({ status: 422, json: { error: REFUSAL } });
+    if (send === "refused") return route.fulfill({ status: 422, json: { error: "swap_failed", message: REFUSAL } });
     return route.fulfill({ json: { signature: SIGNATURE } });
   };
   await page.route("**/api/swap/send", (route) => {
@@ -75,7 +75,7 @@ async function fakeSwapApi(page: Page, send: SendAnswer): Promise<Swapped> {
 async function blockMarketData(page: Page): Promise<void> {
   await fakeBalances(page, { [SOL_MINT]: WALLET_LAMPORTS });
   await page.route(/\/api\/(pretrade|gauge|spot|report)[/?]/, (route) =>
-    route.fulfill({ status: 503, json: { error: "Not available in this test." } }),
+    route.fulfill({ status: 503, json: { error: "upstream_failed", message: "Not available in this test." } }),
   );
 }
 

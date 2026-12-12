@@ -1,6 +1,6 @@
 import "server-only";
 import type { z } from "zod";
-import { HTTP_BAD_REQUEST } from "@/lib/http-status";
+import { failureResponse, invalidInput } from "./api-error";
 import { json } from "./json";
 
 export function queryParams(request: Request): Record<string, string> {
@@ -8,8 +8,6 @@ export function queryParams(request: Request): Record<string, string> {
 }
 
 type QueryRoute<Q, A> = {
-  /** The text of the 400 answer for a query that does not match the schema. */
-  invalid: string;
   read: (query: Q) => Promise<A>;
   onError: (error: unknown) => Response;
 };
@@ -18,10 +16,11 @@ type QueryRoute<Q, A> = {
 export async function queryRoute<Q, A>(
   request: Request,
   schema: z.ZodType<Q>,
-  { invalid, read, onError }: QueryRoute<Q, A>,
+  { read, onError }: QueryRoute<Q, A>,
 ): Promise<Response> {
-  const parsed = schema.safeParse(queryParams(request));
-  if (!parsed.success) return json({ error: invalid }, HTTP_BAD_REQUEST);
+  const query = queryParams(request);
+  const parsed = schema.safeParse(query);
+  if (!parsed.success) return failureResponse(invalidInput("invalid_query", parsed.error.issues, query));
   try {
     return json(await read(parsed.data));
   } catch (error) {

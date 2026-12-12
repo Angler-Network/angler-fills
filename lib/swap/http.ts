@@ -1,24 +1,26 @@
 import "server-only";
-import { json } from "@/lib/api/json";
-import { HTTP_SERVICE_UNAVAILABLE } from "@/lib/http-status";
-import { errorResponse } from "@/lib/jupiter/http";
+import { type ApiFailure, apiFailure, failureResponse } from "@/lib/api/api-error";
+import { toJupiterFailure } from "@/lib/jupiter/http";
 import { RpcError } from "@/lib/solana/rpc";
 import { SwapSendError } from "./send";
 
-/** `errorResponse` of the Jupiter calls, plus the Solana RPC failing. The RPC's own text never leaves the server. */
-export function swapErrorResponse(error: unknown) {
+/** The Jupiter failures, plus the Solana RPC failing. The RPC's own text never leaves the server. */
+function toSwapFailure(error: unknown): ApiFailure {
   if (error instanceof RpcError) {
-    return json(
-      { error: "The Solana network service is unavailable. Nothing was signed or sent." },
-      HTTP_SERVICE_UNAVAILABLE,
-    );
+    return apiFailure("upstream_failed", "The Solana network service is unavailable. Nothing was signed or sent.");
   }
-  return errorResponse(error);
+  return toJupiterFailure(error);
 }
 
-export function sendErrorResponse(error: unknown) {
+export function swapErrorResponse(error: unknown): Response {
+  return failureResponse(toSwapFailure(error));
+}
+
+export function sendErrorResponse(error: unknown): Response {
   if (error instanceof SwapSendError) {
-    return json({ error: error.message, ...(error.signature ? { signature: error.signature } : {}) }, error.status);
+    return failureResponse(
+      apiFailure(error.code, error.message, error.signature ? { signature: error.signature } : {}),
+    );
   }
   return swapErrorResponse(error);
 }

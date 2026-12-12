@@ -50,7 +50,7 @@ describe("GET /api/gauge", () => {
     useLiveEnv();
     const { calls } = installUpstreams({});
     const answer = await answerOf(await (await loadRoute("gauge")).GET(getRequest(PATH, query)));
-    expect(answer).toMatchObject({ status: 400, body: { error: "Invalid request." } });
+    expect(answer).toMatchObject({ status: 400, body: { error: "invalid_query" } });
     expect(calls).toEqual([]);
   });
 
@@ -117,13 +117,13 @@ describe("GET /api/gauge", () => {
     });
 
     it.each([
-      ["answers 500", 503, "The market data service did not answer. Try again in a moment."],
-      ["rate limits", 429, "Market data is busy. Try again in a moment."],
-      ["times out", 503, "The market data service took too long to answer. Try again in a moment."],
-    ] as const)("answers a fixed text when Coingecko %s", async (failure, status, error) => {
+      ["answers 500", 503, "upstream_failed", "The market data service did not answer. Try again in a moment."],
+      ["rate limits", 429, "rate_limited", "Market data is busy. Try again in a moment."],
+      ["times out", 503, "upstream_failed", "The market data service took too long to answer. Try again in a moment."],
+    ] as const)("answers a fixed text when Coingecko %s", async (failure, status, code, message) => {
       installUpstreams({ [HOSTS.coingecko]: FAILURES[failure], [HOSTS.angler]: angler([]) });
       const answer = await gauge();
-      expect({ status: answer.status, body: answer.body }).toEqual({ status, body: { error } });
+      expect({ status: answer.status, body: answer.body }).toEqual({ status, body: { error: code, message } });
     });
   });
 });

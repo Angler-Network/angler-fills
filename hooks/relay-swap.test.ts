@@ -24,7 +24,11 @@ describe("a swap the page gave to the server", () => {
     ],
     [
       "the server refuses with its own words",
-      async () => Response.json({ error: "The swap expired before it landed.", signature: "x" }, { status: 422 }),
+      async () =>
+        Response.json(
+          { error: "swap_failed", message: "The swap expired before it landed.", signature: "x" },
+          { status: 422 },
+        ),
       /expired before it landed/,
     ],
   ])("names the transaction by its own signature when %s", async (_name, answer, message) => {
@@ -58,7 +62,11 @@ describe("a swap the wallet sent itself", () => {
     ["the connection drops", () => Promise.reject(new TypeError("fetch failed")), /may have been sent/],
     [
       "the server says the swap expired",
-      async () => Response.json({ error: "The swap expired before it landed.", signature: "x" }, { status: 422 }),
+      async () =>
+        Response.json(
+          { error: "swap_failed", message: "The swap expired before it landed.", signature: "x" },
+          { status: 422 },
+        ),
       /expired before it landed/,
     ],
   ])("shows the signature the wallet returned when %s", async (_name, answer, message) => {

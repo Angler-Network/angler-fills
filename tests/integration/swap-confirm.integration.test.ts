@@ -63,7 +63,7 @@ describe("POST /api/swap/confirm", () => {
     const answer = await confirm();
     expect(answer.status).toBe(status);
     expect(answer.body).toMatchObject({ signature: SIGNATURE });
-    expect((answer.body as { error: string }).error).toMatch(message);
+    expect((answer.body as { message: string }).message).toMatch(message);
   });
 
   it("refuses a block height far past the chain's before it polls, so one call cannot hold the server for the whole timeout", async () => {
@@ -81,7 +81,7 @@ describe("POST /api/swap/confirm", () => {
     installUpstreams({ [HOSTS.solanaRpc]: fakeRpc({}) });
     const answer = await confirm();
     expect(answer).toMatchObject({ status: 503, body: { signature: SIGNATURE } });
-    expect((answer.body as { error: string }).error).toMatch(/may have been sent/);
+    expect((answer.body as { message: string }).message).toMatch(/may have been sent/);
   });
 
   it.each([
@@ -90,7 +90,7 @@ describe("POST /api/swap/confirm", () => {
     ["no block height", { signature: SIGNATURE }],
   ])("refuses %s before it asks the RPC", async (_name, body) => {
     const { calls } = installUpstreams({ [HOSTS.solanaRpc]: fakeRpc({}) });
-    expect(await confirm(body)).toMatchObject({ status: 400, body: { error: "Invalid confirm request." } });
+    expect(await confirm(body)).toMatchObject({ status: 400, body: { error: "invalid_body" } });
     expect(calls).toEqual([]);
   });
 });

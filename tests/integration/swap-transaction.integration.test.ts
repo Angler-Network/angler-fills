@@ -58,7 +58,7 @@ describe("POST /api/swap/transaction", () => {
     const answer = await answerOf(
       await (await loadRoute("swap/transaction")).POST(postRequest(TRANSACTION_PATH, payload)),
     );
-    expect(answer).toMatchObject({ status: 400, body: { error: "Invalid swap request." } });
+    expect(answer).toMatchObject({ status: 400, body: { error: "invalid_body" } });
     expect(calls).toEqual([]);
   });
 
@@ -113,7 +113,8 @@ describe("POST /api/swap/transaction", () => {
     expect(answer).toMatchObject({
       status: 422,
       body: {
-        error: "This route is too large for the wallet; try a smaller amount or another pair. Nothing was signed.",
+        error: "swap_refused",
+        message: "This route is too large for the wallet; try a smaller amount or another pair. Nothing was signed.",
       },
     });
     expect(simulationsOf(calls)).toEqual([]);
@@ -136,7 +137,10 @@ describe("POST /api/swap/transaction", () => {
     );
     expect(answer).toMatchObject({
       status: 422,
-      body: { error: "Your wallet does not hold enough of the token you are selling. Nothing was signed." },
+      body: {
+        error: "swap_refused",
+        message: "Your wallet does not hold enough of the token you are selling. Nothing was signed.",
+      },
     });
     expect(answer.body).not.toHaveProperty("transaction");
   });
@@ -157,7 +161,10 @@ describe("POST /api/swap/transaction", () => {
     );
     expect(answer).toMatchObject({
       status: 422,
-      body: { error: expect.stringContaining("only swaps what your wallet alone signs and pays") },
+      body: {
+        error: "swap_refused",
+        message: expect.stringContaining("only swaps what your wallet alone signs and pays"),
+      },
     });
     expect(calls.filter((call) => call.url.hostname === HOSTS.solanaRpc)).toEqual([]);
   });
@@ -176,12 +183,15 @@ describe("POST /api/swap/transaction", () => {
       503,
       "The Solana network service is unavailable. Nothing was signed or sent.",
     ],
-  ])("refuses to hand over a swap it could not check when the RPC %s", async (_name, rpc, status, error) => {
+  ])("refuses to hand over a swap it could not check when the RPC %s", async (_name, rpc, status, message) => {
     installUpstreams({ [HOSTS.jupiter]: jupiter(), [HOSTS.solanaRpc]: rpc });
     const answer = await answerOf(
       await (await loadRoute("swap/transaction")).POST(postRequest(TRANSACTION_PATH, body)),
     );
-    expect({ status: answer.status, body: answer.body }).toEqual({ status, body: { error } });
+    expect({ status: answer.status, body: answer.body }).toEqual({
+      status,
+      body: { error: "upstream_failed", message },
+    });
   });
 
   it("refuses a quote that carries a platform fee", async () => {
@@ -190,18 +200,21 @@ describe("POST /api/swap/transaction", () => {
     const answer = await answerOf(
       await (await loadRoute("swap/transaction")).POST(postRequest(TRANSACTION_PATH, { ...body, quote: feeQuote })),
     );
-    expect(answer).toMatchObject({ status: 400, body: { error: "A quote with a platform fee is not accepted." } });
+    expect(answer).toMatchObject({
+      status: 400,
+      body: { error: "swap_rejected", message: "A quote with a platform fee is not accepted." },
+    });
     expect(calls).toEqual([]);
   });
 
   it.each(JUPITER_FAILURES.filter((failure) => failure.name !== "sends a body that is not a quote"))(
     "answers a fixed text when Jupiter $name",
-    async ({ handler, status, error }) => {
+    async ({ handler, status, code, message }) => {
       installUpstreams({ [HOSTS.jupiter]: handler });
       const answer = await answerOf(
         await (await loadRoute("swap/transaction")).POST(postRequest(TRANSACTION_PATH, body)),
       );
-      expect({ status: answer.status, body: answer.body }).toEqual({ status, body: { error } });
+      expect({ status: answer.status, body: answer.body }).toEqual({ status, body: { error: code, message } });
     },
   );
 
@@ -212,7 +225,7 @@ describe("POST /api/swap/transaction", () => {
     );
     expect(answer).toMatchObject({
       status: 503,
-      body: { error: "Jupiter returned a response this app does not understand." },
+      body: { error: "upstream_failed", message: "Jupiter returned a response this app does not understand." },
     });
   });
 });

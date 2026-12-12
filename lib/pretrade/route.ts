@@ -1,20 +1,17 @@
 import "server-only";
 import type { z } from "zod";
+import { apiFailure, failureResponse } from "@/lib/api/api-error";
 import { describeError } from "@/lib/api/describe-error";
 import { BusyError } from "@/lib/api/busy-error";
-import { json } from "@/lib/api/json";
 import { queryRoute } from "@/lib/api/query-route";
-import { errorResponse, NOT_FOUND_TEXT } from "@/lib/coingecko/http";
-import { HTTP_SERVICE_UNAVAILABLE } from "@/lib/http-status";
+import { errorResponse, NOT_FOUND } from "@/lib/coingecko/http";
 
-const BAD_REQUEST = "Invalid request.";
-
-function onErrorWith(notFound: string) {
+function onErrorWith(notFound: (typeof NOT_FOUND)[keyof typeof NOT_FOUND]) {
   return (error: unknown): Response => {
     if (error instanceof BusyError) {
-      return json({ error: error.message }, HTTP_SERVICE_UNAVAILABLE, {
-        "retry-after": String(error.retryAfterSeconds),
-      });
+      return failureResponse(
+        apiFailure("busy", error.message, { headers: { "retry-after": String(error.retryAfterSeconds) } }),
+      );
     }
     console.error("pretrade failed:", describeError(error));
     return errorResponse(error, notFound);
@@ -23,13 +20,13 @@ function onErrorWith(notFound: string) {
 
 /**
  * Parses the query, runs one Coingecko read and answers with it. A failure becomes a fixed text: Coingecko's own
- * text is only logged, by kind, and never reaches the browser. `notFound` is the text of a Coingecko 404 on this route.
+ * text is only logged, by kind, and never reaches the browser. `notFound` is the answer of a Coingecko 404 on this route.
  */
 export function pretradeResponse<Q, A>(
   request: Request,
   query: z.ZodType<Q>,
   read: (query: Q) => Promise<A>,
-  notFound: string = NOT_FOUND_TEXT.pool,
+  notFound: (typeof NOT_FOUND)[keyof typeof NOT_FOUND] = NOT_FOUND.pool,
 ): Promise<Response> {
-  return queryRoute(request, query, { invalid: BAD_REQUEST, read, onError: onErrorWith(notFound) });
+  return queryRoute(request, query, { read, onError: onErrorWith(notFound) });
 }

@@ -9,37 +9,54 @@ export const JUPITER_TRANSACTION = jupiterTransaction({ feePayer: WALLET });
 export const SWAP_TRANSACTION = { swapTransaction: JUPITER_TRANSACTION, lastValidBlockHeight: 412_345_678 };
 
 /** What the browser gets when Jupiter fails: its own text passes only for a rejected request. */
-export const JUPITER_FAILURES: { name: string; handler: UpstreamHandler; status: number; error: string }[] = [
+export const JUPITER_FAILURES: {
+  name: string;
+  handler: UpstreamHandler;
+  status: number;
+  code: string;
+  message: string;
+}[] = [
   {
     name: "rate limits",
     handler: () => jsonResponse({ error: "Rate limit exceeded" }, 429),
     status: 429,
-    error: "The swap service is busy. Try again in a moment.",
+    code: "rate_limited",
+    message: "The swap service is busy. Try again in a moment.",
   },
   {
     name: "answers 500 with an internal message",
     handler: () => jsonResponse({ error: "upstream db at 10.0.0.7 is down" }, 500),
     status: 503,
-    error: "The swap service is unavailable.",
+    code: "upstream_failed",
+    message: "The swap service is unavailable.",
   },
   {
     name: "refuses the key",
     handler: () => jsonResponse({ error: "Unauthorized" }, 401),
     status: 503,
-    error: "The swap service is unavailable.",
+    code: "upstream_failed",
+    message: "The swap service is unavailable.",
   },
-  { name: "times out", handler: timeout, status: 503, error: "The swap service took too long to answer." },
+  {
+    name: "times out",
+    handler: timeout,
+    status: 503,
+    code: "upstream_failed",
+    message: "The swap service took too long to answer.",
+  },
   {
     name: "sends a body that is not a quote",
     handler: () => jsonResponse({ unexpected: true }),
     status: 503,
-    error: "Jupiter returned a response this app does not understand.",
+    code: "upstream_failed",
+    message: "Jupiter returned a response this app does not understand.",
   },
   {
     name: "finds no route",
     handler: () => jsonResponse({ error: "Could not find any route", errorCode: "COULD_NOT_FIND_ANY_ROUTE" }, 400),
     status: 400,
-    error: "Could not find any route",
+    code: "swap_rejected",
+    message: "Could not find any route",
   },
 ];
 

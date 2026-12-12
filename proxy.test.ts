@@ -22,7 +22,10 @@ describe("proxy", () => {
     expect(call("/api/%67auge").status).toBe(200);
     const blocked = call("/api/gauge");
     expect(blocked.status).toBe(429);
-    expect(await blocked.json()).toEqual({ error: "Too many requests. Try again in a moment." });
+    expect(await blocked.json()).toEqual({
+      error: "rate_limited",
+      message: "Too many requests. Try again in a moment.",
+    });
     expect(blocked.headers.get("retry-after")).toMatch(/^\d+$/);
     for (let n = 0; n < 20; n += 1) expect(call("/api/health").status).toBe(200);
   });

@@ -113,7 +113,11 @@ describe("GET /api/headline/backtest", () => {
     const { calls } = installUpstreams({});
     const answer = await backtest(rule);
     expect(answer.status).toBe(400);
-    expect(answer.body).toEqual({ error: expect.stringMatching(/^The rule is not valid: /) });
+    expect(answer.body).toEqual({
+      error: "invalid_query",
+      message: expect.stringMatching(/^The request is not valid: /),
+      fields: expect.any(Object),
+    });
     expect(calls).toEqual([]);
   });
 
@@ -176,7 +180,7 @@ describe("GET /api/headline/backtest", () => {
       installUpstreams({});
       const answer = await backtest({ ...RULE, token: sampleAddress(900) });
       expect(answer.status).toBe(404);
-      expect(answer.body).toEqual({ error: expect.any(String) });
+      expect(answer.body).toEqual({ error: "no_demo_data", message: expect.any(String) });
     });
   });
 
@@ -326,11 +330,15 @@ describe("GET /api/headline/backtest", () => {
         const rateLimited = failure === "rate limits";
         expect({ status: answer.status, body: answer.body }).toEqual({
           status: rateLimited ? 429 : 503,
-          body: {
-            error: rateLimited
-              ? `${upstream} is rate limiting this app. Try again in a minute.`
-              : `${upstream} did not answer with usable data. Try again in a moment.`,
-          },
+          body: rateLimited
+            ? {
+                error: "rate_limited",
+                message: `${upstream} is rate limiting this app. Try again in a minute.`,
+              }
+            : {
+                error: "upstream_failed",
+                message: `${upstream} did not answer with usable data. Try again in a moment.`,
+              },
         });
         expect(answer.text).not.toContain(FAKE_COINGECKO_KEY);
         expect(answer.text).not.toContain(FAKE_ANGLER_KEY);

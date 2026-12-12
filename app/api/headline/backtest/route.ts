@@ -1,24 +1,23 @@
+import { failureResponse, invalidInput } from "@/lib/api/api-error";
 import { describeError } from "@/lib/api/describe-error";
 import { json } from "@/lib/api/json";
 import { retryOnTimeout } from "@/lib/api/retry-timeout";
 import { queryParams } from "@/lib/api/query-route";
 import { backtestQuerySchema } from "@/lib/headline/api";
-import { invalidRule, toBacktestFailure } from "@/lib/headline/ingest/backtest-failure";
+import { toBacktestFailure } from "@/lib/headline/ingest/backtest-failure";
 import { buildBacktest } from "@/lib/headline/ingest/build-backtest";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(request: Request): Promise<Response> {
-  const rule = backtestQuerySchema.safeParse(queryParams(request));
-  if (!rule.success) {
-    const failure = invalidRule(rule.error.issues.map((issue) => `${issue.path.join(".")}: ${issue.message}`));
-    return json(failure.body, failure.status);
-  }
+  const params = queryParams(request);
+  const rule = backtestQuerySchema.safeParse(params);
+  if (!rule.success) return failureResponse(invalidInput("invalid_query", rule.error.issues, params));
   try {
     return json(await retryOnTimeout(() => buildBacktest(rule.data)));
   } catch (error) {
     const failure = toBacktestFailure(error);
-    console.error("backtest failed:", failure.kind, describeError(error));
-    return json(failure.body, failure.status, failure.headers);
+    console.error("backtest failed:", failure.body.error, describeError(error));
+    return failureResponse(failure);
   }
 }
