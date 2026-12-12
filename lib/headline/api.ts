@@ -8,6 +8,7 @@ import { ruleLockSchema } from "./lock/schema";
 import { backtestResultSchema } from "./result-schema";
 import { ruleSchema } from "./rule";
 import { studySchema, tradeChartsSchema } from "./study/schema";
+import { timelineStepSchema, timelineSummarySchema } from "./timeline/schema";
 import { HOLDING_MINUTES_MAX, IMPORTANCE_MAX, IMPORTANCE_MIN, KEYWORD_MAX_LENGTH, type Rule } from "./types";
 
 // Query and answer of our own /api/headline/backtest route. The server builds the answer, the browser parses it with the same schema.
@@ -145,6 +146,10 @@ export const backtestResponseSchema = z.object({
   tradeCharts: tradeChartsSchema,
   /** The article of each trade, by news id. */
   articles: z.record(z.string(), article),
+  /** Each priced trade's timeline, by news id: the publisher's time, when Angler received the item, and the entry, each priced from the pool's candles. */
+  timelines: z.record(z.string(), z.array(timelineStepSchema)),
+  /** The medians of those timelines: how long each step took and how much of the move was already in the price. */
+  timelineSummary: timelineSummarySchema,
   result: backtestResultSchema,
   /** Today's Jupiter quote for one swap of the rule, next to the estimate of one swap. Past trades keep the estimate. */
   quoteCheck: quoteCheckSchema,

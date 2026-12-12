@@ -16,6 +16,8 @@ import { formatUtcIso } from "@/lib/report/view/format-time";
 import { USDC } from "@/lib/solana/tokens";
 import { Notice } from "@/components/ui/notice";
 import { Card } from "@/components/ui/card";
+import type { Side } from "@/lib/headline/types";
+import { TriggerTimeline } from "./trigger-timeline";
 
 type TriggerResultProps = {
   trigger: TriggerState;
@@ -24,6 +26,9 @@ type TriggerResultProps = {
   /** The trigger is a replay of a past headline: nothing is sent. */
   replayed: boolean;
   sizeUsd: string;
+  /** The rule's token and side: the timeline prices its moments in that token's pool. */
+  token: string;
+  side: Side;
   canRetry: boolean;
   onRetry: () => void;
 };
@@ -121,7 +126,17 @@ function Decision({ evaluation, demoMode, replayed, sign, unsent }: DecisionProp
 }
 
 /** What a trigger did: the article, the guard's decision with its numbers, and the wallet's part when it was allowed. */
-export function TriggerResult({ trigger, sign, demoMode, replayed, sizeUsd, canRetry, onRetry }: TriggerResultProps) {
+export function TriggerResult({
+  trigger,
+  sign,
+  demoMode,
+  replayed,
+  sizeUsd,
+  token,
+  side,
+  canRetry,
+  onRetry,
+}: TriggerResultProps) {
   const box = useRef<HTMLDivElement>(null);
   const shown = trigger.status !== "idle";
   // The result opens under the arm panel, below the screen on a phone: bring it into view as the backtest does. Again
@@ -146,6 +161,21 @@ export function TriggerResult({ trigger, sign, demoMode, replayed, sizeUsd, canR
             sign={sign}
             unsent={trigger.unsent}
           />
+        )}
+        {trigger.status === "decided" && (
+          <section
+            aria-label="From the headline to the order"
+            className="flex flex-col gap-2 border-t border-app-hairline pt-3"
+          >
+            <h3 className="text-body font-semibold text-app-ink">From the headline to the order</h3>
+            <TriggerTimeline
+              token={token}
+              side={side}
+              item={trigger.item}
+              matchedAtMs={trigger.matchedAtMs}
+              sign={sign}
+            />
+          </section>
         )}
         {canRetry && (
           <div>

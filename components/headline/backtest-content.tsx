@@ -19,6 +19,7 @@ import type { RowReplay } from "./row-replay";
 import { StockNotice } from "./stock-notice";
 import { TradeChart } from "./trade-chart";
 import { TradeTable } from "./trade-table";
+import { TimelineSummaryLine } from "./timeline-summary";
 
 type BacktestContentProps = {
   response: BacktestResponse;
@@ -83,12 +84,15 @@ export function BacktestContent({ response, onChangeRule, replay }: BacktestCont
         <>
           <p className="text-title text-app-ink">{testedLine(response)}</p>
           <BacktestTotals response={response} onChangeRule={onChangeRule} />
+          <TimelineSummaryLine summary={response.timelineSummary} />
           <EventStudyBlock study={response.study} symbol={response.token.symbol} rule={response.result.rule} />
           <FunnelBar funnel={funnel} selected={selected} onSelect={setSelected} />
           <TradeTable
             trades={trades}
             articles={response.articles}
             sources={sources}
+            timelines={response.timelines}
+            priceSource={`the ${response.pool.name} pool's minute candles (CoinGecko)`}
             charts={chartsOf(response)}
             replay={replay}
           />

@@ -17,8 +17,11 @@ import { MS_PER_SECOND } from "@/lib/time";
 export type TriggerState =
   | { status: "idle" }
   | { status: "checking"; item: ArmNews | null }
-  /** `unsent` says why an allowed trade did not reach the wallet. The item stays, so it can be tried again. */
-  | { status: "decided"; item: ArmNews; evaluation: Evaluation; unsent: string | null }
+  /**
+   * `unsent` says why an allowed trade did not reach the wallet. The item stays, so it can be tried again. `matchedAtMs`:
+   * client time when the rule matched the item (a poll's answer, or the click of a replay).
+   */
+  | { status: "decided"; item: ArmNews; evaluation: Evaluation; unsent: string | null; matchedAtMs: number }
   | { status: "error"; item: ArmNews | null; message: string };
 
 export type ArmOptions = {
@@ -98,12 +101,13 @@ export function useHeadlineArm({
       let item: ArmNews | null = null;
       try {
         const news = await getItem();
+        const matchedAtMs = Date.now();
         item = news;
         setTrigger({ status: "checking", item: news });
         const evaluation = await evaluateTrigger(ruleToRun, edgeToRun, demoMode, new AbortController().signal);
         const allowed = evaluation.guard.allowed && evaluation.quote !== null;
         const unsent = allowed && send && !demoMode && address === null ? NOT_CONNECTED : null;
-        setTrigger({ status: "decided", item: news, evaluation, unsent });
+        setTrigger({ status: "decided", item: news, evaluation, unsent, matchedAtMs });
         if (!allowed || !send || demoMode || unsent !== null || evaluation.quote === null) return;
         const validUntil = evaluation.quotedAt + quoteMaxAgeSeconds * MS_PER_SECOND;
         await submit(evaluation.quote, validUntil);
