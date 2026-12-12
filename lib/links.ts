@@ -5,6 +5,9 @@ export const PROVIDERS = {
   angler: { name: "Angler", chipLabel: "News by Angler", url: "https://api.angler.network/docs" },
 } as const;
 
+/** The source of this app, linked from the documents an agent reads. */
+export const REPOSITORY_URL = "https://github.com/Angler-Network/angler-fills";
+
 /** Where a visitor with no Solana wallet installs one. Fixed public pages, not configuration. */
 export const WALLET_DOWNLOADS = [
   { name: "Phantom", url: "https://phantom.com/download" },

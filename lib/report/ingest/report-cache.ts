@@ -5,6 +5,7 @@ import { TtlCache } from "@/lib/ttl-cache";
 import { retryOnTimeout } from "@/lib/api/retry-timeout";
 import { buildWalletReport } from "./build-report";
 import { isFillingFees, startFeeFill } from "./fee-fill";
+import { REPORT_CACHE_KEY } from "./report-cache-key";
 import { createReadCache, forgetFailedReads } from "./request-cache";
 import { finishProgress, NO_PROGRESS, trackProgress, type ProgressSink } from "./report-progress";
 import type { WalletReport } from "./report-schema";
@@ -19,11 +20,28 @@ function isIncomplete(report: WalletReport): boolean {
   );
 }
 
-let shared: TtlCache<WalletReport> | undefined;
+/**
+ * The pages and the route handlers are bundled apart, so each holds its own copy of this module. The cache is kept on
+ * `globalThis` so that a report a route built is the one a page's head reads.
+ */
+const holder = globalThis as typeof globalThis & { [REPORT_CACHE_KEY]?: TtlCache<WalletReport> };
+
+const sharedCache = (): TtlCache<WalletReport> | undefined => holder[REPORT_CACHE_KEY];
 
 /** True when the report of the wallet is kept, or being built for a request that came first: answering costs no upstream call. */
 export function hasCachedReport(wallet: string): boolean {
-  return shared?.peek(wallet) !== undefined;
+  return sharedCache()?.peek(wallet) !== undefined;
+}
+
+/**
+ * The finished report of the wallet when one is kept, else undefined: a build still running is not waited for, and a
+ * failed one is not a report. It starts no build and makes no upstream call.
+ */
+export async function peekCachedReport(wallet: string): Promise<WalletReport | undefined> {
+  const kept = sharedCache()?.peek(wallet);
+  if (kept === undefined) return undefined;
+  // A promise that has settled wins the race by its place in the array; one still pending loses to the second.
+  return Promise.race([kept, Promise.resolve(undefined)]).catch(() => undefined);
 }
 
 /**
@@ -53,9 +71,9 @@ async function buildWithRetry(wallet: string, config: AppConfig): Promise<Wallet
       rounds: config.report.feeFillRounds,
       first: report,
       rebuild: attempt(NO_PROGRESS),
-      publish: (better) => shared?.replace(wallet, better),
+      publish: (better) => sharedCache()?.replace(wallet, better),
       finish: (last) => {
-        if (isIncomplete(last)) shared?.shorten(wallet, config.report.limitedCacheSeconds * MS_PER_SECOND);
+        if (isIncomplete(last)) sharedCache()?.shorten(wallet, config.report.limitedCacheSeconds * MS_PER_SECOND);
       },
     });
   }
@@ -73,10 +91,10 @@ async function buildWithRetry(wallet: string, config: AppConfig): Promise<Wallet
 export async function cachedWalletReport(wallet: string, config: AppConfig = getConfig()): Promise<WalletReport> {
   const ttlMs = config.coingecko.cacheSeconds * MS_PER_SECOND;
   if (ttlMs <= 0) return buildWithRetry(wallet, config);
-  shared ??= new TtlCache<WalletReport>(ttlMs, 0, config.report.cacheMaxWallets);
-  const report = await shared.get(wallet, () => buildWithRetry(wallet, config));
+  const cache = (holder[REPORT_CACHE_KEY] ??= new TtlCache<WalletReport>(ttlMs, 0, config.report.cacheMaxWallets));
+  const report = await cache.get(wallet, () => buildWithRetry(wallet, config));
   if (isIncomplete(report) && !isFillingFees(wallet)) {
-    shared.shorten(wallet, config.report.limitedCacheSeconds * MS_PER_SECOND);
+    cache.shorten(wallet, config.report.limitedCacheSeconds * MS_PER_SECOND);
   }
   return report;
 }
