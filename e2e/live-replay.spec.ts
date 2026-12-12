@@ -53,6 +53,9 @@ for (const { name, impact, verdict } of [
   });
 }
 
+/** Under any minimum importance the rule form starts with, so the armed card has a reason to give. */
+const UNDER_THE_MINIMUM = 5;
+
 test("an armed rule shows when it looks next and why the newest headlines did not match", async ({ page }) => {
   await installMockWallet(page, { features: [SIGN_TRANSACTION], cancelFirst: 0 });
   await fakeMarket(page, SMALL_IMPACT);
@@ -61,7 +64,7 @@ test("an armed rule shows when it looks next and why the newest headlines did no
     id: 7,
     title: "A quiet headline about Jupiter",
     url: null,
-    importanceScore: 22,
+    importanceScore: UNDER_THE_MINIMUM,
     publishedAt: new Date(now.getTime() - 60_000).toISOString(),
     ingestedAt: new Date(now.getTime() - 50_000).toISOString(),
     late: false,
@@ -95,8 +98,9 @@ test("an armed rule shows when it looks next and why the newest headlines did no
   await expect(page.getByText(/^Watching JUP news\.$/)).toBeVisible();
   await expect(page.getByText(/^Last check \d+ s ago, next in \d+ s\.$/)).toBeVisible();
   await expect(page.getByRole("img", { name: /^Next check in \d+ s$/ })).toBeVisible();
+  const minimum = await page.getByLabel("Minimum importance").inputValue();
   await expect(page.getByRole("list", { name: "Newest headlines and why they did not match" })).toContainText(
-    "A quiet headline about Jupiter: importance 22 under 30",
+    `A quiet headline about Jupiter: importance ${UNDER_THE_MINIMUM} under ${minimum}`,
   );
   await savePageScreenshot(page, "headline-armed");
 
