@@ -71,7 +71,7 @@ for (const { label, timeframe } of [
 // Pools and search answer what Coingecko answers; the browser fakes the answer for the states a recording does not hold.
 const POOLS_ROUTE = "**/api/spot/pools?**";
 const SEARCH_ROUTE = "**/api/spot/search?**";
-const COINGECKO_DOWN = { error: "Coingecko could not be read. Try again in a moment." };
+const COINGECKO_DOWN = { error: "upstream_failed", message: "Coingecko could not be read. Try again in a moment." };
 
 const PROVENANCE = {
   source: "token pools",
@@ -99,7 +99,7 @@ const emptyAndErrorStates = [
   {
     name: "Coingecko failing",
     answer: { status: 503, json: COINGECKO_DOWN },
-    expected: [COINGECKO_DOWN.error, COINGECKO_DOWN.error],
+    expected: [COINGECKO_DOWN.message, COINGECKO_DOWN.message],
   },
 ];
 

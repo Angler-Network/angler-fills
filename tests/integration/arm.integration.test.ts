@@ -64,7 +64,7 @@ describe("GET /api/headline/arm", () => {
     for (const query of BAD_QUERIES) {
       expect(await arm(query), JSON.stringify(query)).toMatchObject({
         status: 400,
-        body: { error: expect.any(String) },
+        body: { error: "invalid_query", message: expect.any(String), fields: expect.any(Object) },
       });
     }
     expect(calls).toEqual([]);
@@ -75,7 +75,7 @@ describe("GET /api/headline/arm", () => {
     const { calls } = installUpstreams({});
     expect(await arm(QUERY)).toMatchObject({
       status: 409,
-      body: { error: "Polling is off in demo mode. Replay a recorded headline instead." },
+      body: { error: "wrong_mode", message: "Polling is off in demo mode. Replay a recorded headline instead." },
     });
     expect(calls).toEqual([]);
   });
@@ -148,11 +148,11 @@ describe("GET /api/headline/arm", () => {
 
 const rateLimited = (provider: string) => ({
   status: 429,
-  body: { error: `${provider} is rate limiting this app. Try again in a minute.` },
+  body: { error: "rate_limited", message: `${provider} is rate limiting this app. Try again in a minute.` },
 });
 const unusable = (provider: string) => ({
   status: 503,
-  body: { error: `${provider} did not answer with usable data. Try again in a moment.` },
+  body: { error: "upstream_failed", message: `${provider} did not answer with usable data. Try again in a moment.` },
 });
 
 describe("GET /api/headline/replay", () => {
@@ -169,7 +169,7 @@ describe("GET /api/headline/replay", () => {
     const { calls } = installUpstreams({});
     expect(await replay(QUERY)).toMatchObject({
       status: 409,
-      body: { error: "A recorded headline can be replayed in demo mode only." },
+      body: { error: "wrong_mode", message: "A recorded headline can be replayed in demo mode only." },
     });
     expect(calls).toEqual([]);
   });
@@ -199,7 +199,10 @@ describe("GET /api/headline/replay", () => {
       installUpstreams({});
       const answer = await replay({ ...QUERY, minImportance: "100" });
       expect(answer.status).toBe(404);
-      expect(answer.body).toEqual({ error: expect.stringContaining("Lower the minimum importance.") });
+      expect(answer.body).toEqual({
+        error: "no_news",
+        message: expect.stringContaining("Lower the minimum importance."),
+      });
     });
   });
 });
