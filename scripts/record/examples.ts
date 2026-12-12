@@ -4,7 +4,8 @@ import { walletWindow } from "@/lib/coingecko/report-requests";
 import type { AppConfig } from "@/lib/config";
 import { buildWalletReport } from "@/lib/report/ingest/build-report";
 import type { WalletReport } from "@/lib/report/ingest/report-schema";
-import { BOT_MAX_PAGES } from "./criteria";
+import { BOT_MAX_PAGES, EXAMPLE_MIN_PRICED_SHARE } from "./criteria";
+import { parseDecimal } from "@/lib/money";
 import { highFrequencyPickedBy, majorsPickedBy } from "./picked-by";
 import { readWalletPages, samplePoolTrades } from "./pick";
 import type { Recorder } from "./recorder";
@@ -35,6 +36,11 @@ export function exampleResult(picked: Picked, report: WalletReport, recordedAt: 
   };
 }
 
+/** Whether a report prices enough of its swaps to be shown as an example (`EXAMPLE_MIN_PRICED_SHARE`). */
+export function pricesEnough(result: Pick<ExampleResult, "swaps" | "pricedSwaps">): boolean {
+  return result.swaps > 0 && parseDecimal(String(result.pricedSwaps)).div(result.swaps).gte(EXAMPLE_MIN_PRICED_SHARE);
+}
+
 /** The first candidate whose pages fit `fits`. The pages of each candidate are read once. */
 async function firstFit(
   recorder: Recorder,
@@ -57,7 +63,7 @@ async function firstFit(
 /**
  * The example wallets of the report page, each with the result of its report read now: the demo wallet as the memecoin
  * seller, a majors swing trader and a high-frequency wallet picked from the trades of the sampled pools by the rules in
- * criteria.ts. A profile no candidate fits is left out and said so.
+ * criteria.ts. A profile no candidate fits, or whose report prices too few of its swaps, is left out and said so.
  */
 export async function recordExamples(
   recorder: Recorder,
@@ -101,7 +107,13 @@ export async function recordExamples(
   const results: ExampleResult[] = [];
   for (const picked of picks) {
     console.log(`Reading the report of ${picked.label} (${picked.address})`);
-    results.push(exampleResult(picked, await buildWalletReport(picked.address, config, now), now));
+    const result = exampleResult(picked, await buildWalletReport(picked.address, config, now), now);
+    if (pricesEnough(result)) results.push(result);
+    else {
+      console.log(
+        `${picked.label}: ${result.pricedSwaps} of ${result.swaps} swaps priced, under ${EXAMPLE_MIN_PRICED_SHARE} of them: left out.`,
+      );
+    }
   }
   return results;
 }
