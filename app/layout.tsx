@@ -5,7 +5,7 @@ import { SolanaWalletProvider } from "@/hooks/use-solana-wallet";
 import "./globals.css";
 
 const TITLE = "Angler Fills";
-const DESCRIPTION = "See what your Solana swaps really cost you.";
+const DESCRIPTION = "Trade the headline. Keep the move. News-triggered orders for Solana with a cost guard.";
 
 // Phantom shows the Open Graph title, or the title when there is none, and the apple touch icon, or the favicon, in its approval dialogs.
 export const metadata: Metadata = {
@@ -26,7 +26,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body className="min-h-screen font-sans antialiased">
         <SolanaWalletProvider>
           <AppHeader nav={NAV} />
-          <main className="mx-auto max-w-7xl p-4">{children}</main>
+          <main className="mx-auto max-w-[100rem] p-4">{children}</main>
         </SolanaWalletProvider>
       </body>
     </html>
