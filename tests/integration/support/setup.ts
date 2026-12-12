@@ -1,7 +1,9 @@
 import { afterEach, expect, vi } from "vitest";
+import { REPORT_CACHE_KEY } from "@/lib/report/ingest/report-cache-key";
 import { takeStrayCalls } from "./fake-upstream";
 
 afterEach(() => {
+  Reflect.deleteProperty(globalThis, REPORT_CACHE_KEY);
   const stray = takeStrayCalls();
   vi.unstubAllEnvs();
   vi.unstubAllGlobals();

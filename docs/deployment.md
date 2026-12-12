@@ -59,6 +59,7 @@ To pin a release, use `sha-<short commit>` instead of `main`.
 | `SWAP_TRANSACTION_SIZE_MARGIN_BYTES` | no                        | yes      | `100` (bytes left free of the 1232 of a packet, for the wallet's guard instructions)      |
 | `ANGLER_API_BASE_URL`                | no                        | yes      | `https://api.angler.network`                                                              |
 | `ANGLER_API_KEY`                     | yes                       | no       | empty (news is read from fixtures)                                                        |
+| `PUBLIC_APP_URL`                     | no                        | yes      | `https://fills.angler.network` (the public address: canonical links, link previews)       |
 | `APP_COMMIT`                         | no                        | no       | set by the image build to the git commit; `/api/health` reports it                        |
 | `SWAP_QUOTE_MAX_AGE_SECONDS`         | no                        | yes      | `30`                                                                                      |
 | `SWAP_COST_MEDIUM_BPS`               | no                        | yes      | `50`                                                                                      |

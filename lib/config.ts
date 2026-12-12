@@ -19,6 +19,7 @@ const DEFAULT_CACHE_MAX_ENTRIES = 500;
 const MAX_COINGECKO_CALLS_PER_MINUTE = 500;
 
 const httpsUrl = z.url({ protocol: /^https$/ });
+const webUrl = z.url({ protocol: /^https?$/ });
 
 export const envSchema = z
   .object({
@@ -40,6 +41,7 @@ export const envSchema = z
     ANGLER_API_BASE_URL: httpsUrl,
     ANGLER_API_KEY: optionalText,
     APP_COMMIT: optionalText,
+    PUBLIC_APP_URL: webUrl,
     UPSTREAM_TIMEOUT_MS: positiveInt,
     NETWORK_FEE_ESTIMATE_LAMPORTS: nonNegativeInt,
     DEFAULT_TOKEN_MINT: solanaAddress,
@@ -104,6 +106,8 @@ export type AppConfig = {
   swap: SwapSettings;
   /** The git commit the image was built from (set by the image build), shown by /api/health. */
   appCommit: string | undefined;
+  /** The public address of this deployment: the base of canonical links, link previews, the sitemap and llms.txt. */
+  publicAppUrl: string;
   angler: {
     baseUrl: string;
     /** Server only. Without it the news client has no live data: demo mode reads fixtures instead. */
@@ -157,6 +161,7 @@ export function parseConfig(env: Record<string, string | undefined>): AppConfig 
     jupiterApiKey: e.JUPITER_API_KEY,
     swap: swapSettings(e),
     appCommit: e.APP_COMMIT,
+    publicAppUrl: e.PUBLIC_APP_URL,
     angler: { baseUrl: e.ANGLER_API_BASE_URL, apiKey: e.ANGLER_API_KEY },
     upstreamTimeoutMs: e.UPSTREAM_TIMEOUT_MS,
     networkFeeEstimateLamports: e.NETWORK_FEE_ESTIMATE_LAMPORTS,

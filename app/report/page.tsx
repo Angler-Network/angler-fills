@@ -6,9 +6,12 @@ import { getConfig } from "@/lib/config";
 import { Notice } from "@/components/ui/notice";
 import { readAddressInput } from "@/lib/report/view/address-input";
 import { exampleCards } from "@/lib/report/view/example-cards";
+import { pageMetadata } from "@/lib/seo/page-metadata";
 
 // The mode comes from the environment of the running server, never from the build.
 export const dynamic = "force-dynamic";
+
+export const generateMetadata = () => pageMetadata({ page: "report-entry" });
 
 function DemoWalletProblem({ message }: { message: string }) {
   return (

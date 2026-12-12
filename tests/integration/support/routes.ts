@@ -1,3 +1,4 @@
+import { REPORT_CACHE_KEY } from "@/lib/report/ingest/report-cache-key";
 import { NextRequest } from "next/server";
 import { vi } from "vitest";
 
@@ -23,9 +24,10 @@ export const ROUTE_LOADERS = {
 
 export type RouteName = keyof typeof ROUTE_LOADERS;
 
-/** A fresh copy of the route and everything it imports: `getConfig()` and the report and gauge caches live at module level. */
+/** A fresh copy of the route and everything it imports: `getConfig()` and the report and gauge caches live at module level (the report cache on `globalThis`). */
 export async function loadRoute<K extends RouteName>(name: K): Promise<Awaited<ReturnType<(typeof ROUTE_LOADERS)[K]>>> {
   vi.resetModules();
+  Reflect.deleteProperty(globalThis, REPORT_CACHE_KEY);
   return (await ROUTE_LOADERS[name]()) as Awaited<ReturnType<(typeof ROUTE_LOADERS)[K]>>;
 }
 
