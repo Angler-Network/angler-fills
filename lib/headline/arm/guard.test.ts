@@ -11,6 +11,7 @@ const BASE: GuardInput = {
   thinShare: "0.01",
   quotePriceImpact: "0.0010",
   payPriceUsd: "1",
+  edge: null,
   allowMissingPrices: false,
 };
 
@@ -29,6 +30,27 @@ describe("runGuard", () => {
   it("blocks when the estimate is above the limit, and an estimate equal to it passes, as in the backtest", () => {
     expect(kinds({ rule: { ...RULE, maxCostBps: "15" } })).toEqual(["cost_above_limit"]);
     expect(kinds({ rule: { ...RULE, maxCostBps: COST_TOTAL_BPS } })).toEqual([]);
+  });
+
+  // The round trip costs 20.02 bps here: a median move of 20 is below it, of 20.1 or more is not.
+  it.each([
+    ["the cost is above the median move", "20", 12, ["no_edge"]],
+    ["the median move is just above the cost", "20.1", 12, []],
+    ["the median move is above the cost", "140", 12, []],
+    ["the median move is negative", "-30", 12, ["no_edge"]],
+    ["fewer headlines than the minimum, however small the move", "1", 9, []],
+  ])("edge check: %s", (_name, medianMoveBps, n, expected) => {
+    const edge = { n, minSample: 10, medianMoveBps, holdingMinutes: 10 };
+    const result = runGuard({ ...BASE, edge });
+    expect(result.reasons.map((reason) => reason.kind)).toEqual(expected);
+    expect(result.edge?.verdict).toBe(n < 10 ? "not_checked" : expected.length === 0 ? "edge" : "no_edge");
+  });
+
+  it("says which numbers decided the edge block", () => {
+    const edge = { n: 36, minSample: 10, medianMoveBps: "1.9", holdingMinutes: 60 };
+    expect(runGuard({ ...BASE, edge }).reasons).toEqual([
+      { kind: "no_edge", costBps: expect.stringMatching(/^20\.0/), medianMoveBps: "1.9", n: 36, holdingMinutes: 60 },
+    ]);
   });
 
   it("blocks a trade that is 1% of the pool or more, even when its cost is under the limit", () => {

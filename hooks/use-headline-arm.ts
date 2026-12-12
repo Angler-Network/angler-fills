@@ -6,6 +6,7 @@ import { type Evaluation, evaluateTrigger } from "@/lib/headline/arm/evaluate-tr
 import { announceMatch, askNotificationPermission } from "@/lib/headline/arm/match-alert";
 import { matchNews } from "@/lib/headline/arm/matcher";
 import { readArmAnswer } from "@/lib/headline/arm/read-arm-answer";
+import type { EdgeEvidence } from "@/lib/headline/edge";
 import type { Rule } from "@/lib/headline/types";
 import type { NewsPollState } from "@/lib/headline/arm/poll-state";
 import { type Armed, useNewsPoll } from "./use-news-poll";
@@ -23,6 +24,8 @@ export type TriggerState =
 export type ArmOptions = {
   /** The rule of the last backtest. Null when none has been run. */
   rule: Rule | null;
+  /** The median move of the last backtest's headlines, for the guard. Null until that backtest is read: nothing is armed or replayed without it. */
+  edge: EdgeEvidence | null;
   /** The headlines of the last backtest, newest first: what a replay uses outside demo mode (`replayHeadlines`). */
   headlines: readonly ArmNews[];
   demoMode: boolean;
@@ -67,6 +70,7 @@ const BUSY = "A headline matched while another check was running, so it was not 
  */
 export function useHeadlineArm({
   rule,
+  edge,
   headlines,
   demoMode,
   pollSeconds,
@@ -82,7 +86,7 @@ export function useHeadlineArm({
   const checking = useRef(false);
 
   const run = useCallback(
-    async (ruleToRun: Rule, getItem: () => Promise<ArmNews>, send: boolean) => {
+    async (ruleToRun: Rule, edgeToRun: EdgeEvidence, getItem: () => Promise<ArmNews>, send: boolean) => {
       if (checking.current) {
         const dropped = await getItem().catch(() => null);
         setTrigger({ status: "error", item: dropped, message: BUSY });
@@ -96,7 +100,7 @@ export function useHeadlineArm({
         const news = await getItem();
         item = news;
         setTrigger({ status: "checking", item: news });
-        const evaluation = await evaluateTrigger(ruleToRun, demoMode, new AbortController().signal);
+        const evaluation = await evaluateTrigger(ruleToRun, edgeToRun, demoMode, new AbortController().signal);
         const allowed = evaluation.guard.allowed && evaluation.quote !== null;
         const unsent = allowed && send && !demoMode && address === null ? NOT_CONNECTED : null;
         setTrigger({ status: "decided", item: news, evaluation, unsent });
@@ -117,7 +121,7 @@ export function useHeadlineArm({
   const poll = useNewsPoll(isArmed ? armed : null, pollSeconds * MS_PER_SECOND, (item) => {
     setArmed(null);
     setReplayed(false);
-    if (rule !== null) void run(rule, () => Promise.resolve(item), true);
+    if (rule !== null && edge !== null) void run(rule, edge, () => Promise.resolve(item), true);
     announceMatch(item.title);
   });
 
@@ -125,7 +129,7 @@ export function useHeadlineArm({
 
   const replay = useCallback(() => {
     // A replay must not take the place of a real trigger that is being checked or waits for the wallet.
-    if (rule === null || rule.side === "sell" || checking.current || sign.status === "signing") return;
+    if (rule === null || edge === null || rule.side === "sell" || checking.current || sign.status === "signing") return;
     const fetchItem = async (): Promise<ArmNews> => {
       const found = demoMode ? (await readArmAnswer(replayUrl(rule), new AbortController().signal)).items : headlines;
       const [first] = matchNews(found, { minImportance: rule.minImportance, sinceMs: 0, seen: new Set() }).reverse();
@@ -139,13 +143,14 @@ export function useHeadlineArm({
       return first;
     };
     setReplayed(true);
-    void run(rule, fetchItem, false);
-  }, [demoMode, headlines, rule, run, sign.status]);
+    void run(rule, edge, fetchItem, false);
+  }, [demoMode, edge, headlines, rule, run, sign.status]);
 
   /** Replays one headline of the backtest result, the one of a trade row, through the matcher, a real quote and the guard. */
   const replayItem = useCallback(
     (newsId: string) => {
-      if (rule === null || rule.side === "sell" || checking.current || sign.status === "signing") return;
+      if (rule === null || edge === null || rule.side === "sell" || checking.current || sign.status === "signing")
+        return;
       const fetchItem = async (): Promise<ArmNews> => {
         const [first] = matchNews(
           headlines.filter((item) => String(item.id) === newsId),
@@ -155,9 +160,9 @@ export function useHeadlineArm({
         return first;
       };
       setReplayed(true);
-      void run(rule, fetchItem, false);
+      void run(rule, edge, fetchItem, false);
     },
-    [headlines, rule, run, sign.status],
+    [edge, headlines, rule, run, sign.status],
   );
 
   const matched = trigger.status === "decided" || trigger.status === "error" ? trigger.item : null;
@@ -175,9 +180,11 @@ export function useHeadlineArm({
         ? "Demo mode does not poll live news."
         : rule === null
           ? "Run the backtest first: the rule that was run is the one that is armed."
-          : address === null
-            ? CONNECT_WALLET
-            : null;
+          : edge === null
+            ? "Wait for the backtest to finish: the guard needs its median move."
+            : address === null
+              ? CONNECT_WALLET
+              : null;
 
   return {
     armed: isArmed,
@@ -189,7 +196,7 @@ export function useHeadlineArm({
     busy,
     canRetry,
     arm: () => {
-      if (armBlock === null && rule !== null) {
+      if (armBlock === null && rule !== null && edge !== null) {
         setTrigger({ status: "idle" });
         setReplayed(false);
         reset();
@@ -202,7 +209,8 @@ export function useHeadlineArm({
     replay,
     replayItem,
     retry: () => {
-      if (rule !== null && matched !== null) void run(rule, () => Promise.resolve(matched), true);
+      if (rule !== null && edge !== null && matched !== null)
+        void run(rule, edge, () => Promise.resolve(matched), true);
     },
   };
 }

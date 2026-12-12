@@ -104,6 +104,7 @@ export async function buildBacktest(
     candles: scaled.candles,
     cost: { networkFeeLamports: config.networkFeeEstimateLamports, solPriceUsd: sol?.priceUsd ?? null },
     maxGapMinutes: config.marketPriceMaxGapMinutes,
+    edgeMinSample: config.headline.minTrades,
   };
   const result = runBacktest(engineInput);
 

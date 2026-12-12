@@ -19,6 +19,7 @@ const base = {
   thinShare: "0.05",
   quotePriceImpact: "0.0001",
   payPriceUsd: "1",
+  edge: null,
   allowMissingPrices: false,
 };
 
@@ -29,6 +30,21 @@ describe("verdictSentence", () => {
     expect(verdictSentence(guard)).toMatch(
       /^Allowed: estimated cost [\d.]+% \([\d.]+ bps\) is under your 0\.50% \(50 bps\) limit\.$/,
     );
+  });
+
+  it("names the cost and the median move when the edge check blocks, as in the backtest", () => {
+    // 1000 USD in a 1.5M pool: the round trip costs about 13 bps, the median move of the headlines 1.9 bps.
+    const edge = { n: 36, minSample: 10, medianMoveBps: "1.9", holdingMinutes: 60 };
+    const guard = runGuard({ ...base, edge, pool: { address: "P", liquidityUsd: "1500000" } });
+    expect(verdictSentence(guard)).toMatch(
+      /^Blocked: no edge\. Cost [\d.]+ bps is above the median move of 1\.9 bps after 60 min \(n = 36\)\.$/,
+    );
+  });
+
+  it("allows, and says the edge was not checked, with fewer headlines than the minimum", () => {
+    const edge = { n: 4, minSample: 10, medianMoveBps: "1.9", holdingMinutes: 60 };
+    const guard = runGuard({ ...base, edge, pool: { address: "P", liquidityUsd: "1500000" } });
+    expect(verdictSentence(guard)).toMatch(/ Edge not checked: fewer than 10 headlines with a price \(n = 4\)\.$/);
   });
 
   it("names the cost, the limit, the pool and the share of the pool when the cost blocks", () => {

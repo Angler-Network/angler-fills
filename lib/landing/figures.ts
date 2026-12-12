@@ -1,5 +1,7 @@
 import type Decimal from "decimal.js";
 import type { BacktestResponse } from "@/lib/headline/api";
+import type { EdgeVerdict } from "@/lib/headline/edge";
+import { isPricedTrade } from "@/lib/headline/priced-trade";
 import { BPS_SCALE, Money, parseDecimal, ratioToBps, toDecimalString } from "@/lib/money";
 import type { WalletReport } from "@/lib/report/ingest/report-schema";
 import type { Provenance } from "@/lib/provenance";
@@ -17,6 +19,8 @@ export type Finding = {
   sizeUsd: string;
   /** Trades with an entry and an exit price: the sample of both medians. */
   n: number;
+  /** What the guard's edge check says of the rule: it blocks every priced trade when there is no edge. */
+  edgeVerdict: EdgeVerdict;
   /** The news the rule ran on, ISO times. */
   from: string;
   to: string;
@@ -37,10 +41,7 @@ export function findingOf(
   response: BacktestResponse,
   rule: { holdingMinutes: number; sizeUsd: string },
 ): Finding | null {
-  const priced = response.result.trades.filter(
-    (trade): trade is Extract<typeof trade, { status: "taken" | "blocked_by_cost" }> =>
-      trade.status === "taken" || trade.status === "blocked_by_cost",
-  );
+  const priced = response.result.trades.filter(isPricedTrade);
   if (priced.length === 0) return null;
   const toBps = (fraction: string) => parseDecimal(fraction).times(BPS_SCALE);
   return {
@@ -50,6 +51,7 @@ export function findingOf(
     holdingMinutes: rule.holdingMinutes,
     sizeUsd: rule.sizeUsd,
     n: priced.length,
+    edgeVerdict: response.result.edge.verdict,
     from: response.news.coveredFrom,
     to: response.news.to,
     provenance: response.provenance,

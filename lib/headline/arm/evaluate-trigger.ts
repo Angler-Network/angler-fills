@@ -1,6 +1,7 @@
 import { getApiJson } from "@/lib/api/read-json";
 import { guardInputsSchema, guardUrl } from "@/lib/headline/arm/api";
 import { runGuard, type GuardResult } from "@/lib/headline/arm/guard";
+import type { EdgeEvidence } from "@/lib/headline/edge";
 import { sizeToBaseUnits, USD_PAR } from "@/lib/headline/arm/size";
 import type { Rule } from "@/lib/headline/types";
 import type { JupiterQuote } from "@/lib/jupiter/schema";
@@ -29,11 +30,16 @@ const UNREADABLE = "The market data for the guard came back in a format this app
 
 /**
  * What a match does before anything is signed: reads the pool and the prices (one route), gets a real Jupiter quote for the
- * rule's size in USDC through our own route, and runs the guard on all of it. Outside demo mode a missing USDC price asks
+ * rule's size in USDC through our own route, and runs the guard on all of it, with the median move that the rule's backtest measured. Outside demo mode a missing USDC price asks
  * for no quote (the size cannot be set) and the guard blocks on it. Throws when a read fails: with no answer from the
  * guard nothing is traded.
  */
-export async function evaluateTrigger(rule: Rule, demoMode: boolean, signal: AbortSignal): Promise<Evaluation> {
+export async function evaluateTrigger(
+  rule: Rule,
+  edge: EdgeEvidence,
+  demoMode: boolean,
+  signal: AbortSignal,
+): Promise<Evaluation> {
   const inputs = await getApiJson(guardUrl(rule.token), guardInputsSchema, signal, {
     failed: READ_FAILED,
     unreadable: UNREADABLE,
@@ -44,6 +50,7 @@ export async function evaluateTrigger(rule: Rule, demoMode: boolean, signal: Abo
     networkFeeLamports: inputs.networkFeeLamports,
     solPriceUsd: inputs.solPriceUsd,
     payPriceUsd: inputs.payPriceUsd,
+    edge,
     allowMissingPrices: demoMode,
     thinShare: inputs.thinLiquidityTradeShare,
   };

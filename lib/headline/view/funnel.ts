@@ -3,7 +3,7 @@ import type { TradeResult } from "@/lib/headline/types";
 import { newsSubject } from "./news-subject";
 
 export type FunnelSegment = {
-  key: "taken" | "blocked" | "no_price" | "skipped" | "not_run";
+  key: "taken" | "blocked" | "no_edge" | "no_price" | "skipped" | "not_run";
   label: string;
   count: number;
   /** The trade rows behind the segment. Empty for items that never reached the engine as a row. */
@@ -28,6 +28,7 @@ export function funnelOf({ news, result, token }: Pick<BacktestResponse, "news" 
     segments: [
       { key: "taken", label: "Traded", count: totals.taken, statuses: ["taken"] },
       { key: "blocked", label: "Blocked by cost", count: totals.blockedByCost, statuses: ["blocked_by_cost"] },
+      { key: "no_edge", label: "Blocked: no edge", count: totals.blockedNoEdge, statuses: ["blocked_no_edge"] },
       { key: "no_price", label: "No price", count: totals.noPrice, statuses: ["no_price"] },
       {
         key: "skipped",

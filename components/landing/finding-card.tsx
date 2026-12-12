@@ -52,10 +52,16 @@ export function FindingCard({ finding }: FindingCardProps) {
           <p className="text-body tabular-nums text-app-ink">
             Round trip at {formatUsdSize(finding.sizeUsd)}: {formatRate(finding.medianCostBps)}
           </p>
-          {parseDecimal(finding.medianMoveBps).abs().lte(parseDecimal(finding.medianCostBps)) && (
+          {finding.edgeVerdict === "no_edge" ? (
             <p className="text-body text-app-warn">
-              The median move is inside the cost: a trade this size loses on average. That is why the guard exists.
+              The median move is inside the cost, so the guard blocks all {finding.n} trades: no edge, no trade.
             </p>
+          ) : (
+            parseDecimal(finding.medianMoveBps).abs().lte(parseDecimal(finding.medianCostBps)) && (
+              <p className="text-body text-app-warn">
+                The median move is inside the cost: a trade this size loses on average.
+              </p>
+            )
           )}
           <p className="text-caption tabular-nums text-app-muted">
             n = {finding.n} {finding.n === 1 ? "headline" : "headlines"} with a price · {dayText(finding.from)} to{" "}
