@@ -92,8 +92,9 @@ test("a trade row links its article and shows the ingest time, an entry candle a
   // Each candle is the first to open at or after its time, within the gap the env allows (MARKET_PRICE_MAX_GAP_MINUTES).
   expect(entry).toBeGreaterThanOrEqual(ingested);
   expect(entry - ingested).toBeLessThanOrEqual(MAX_GAP_SECONDS);
-  expect(exit).toBeGreaterThanOrEqual(ingested + holdingSeconds);
-  expect(exit - (ingested + holdingSeconds)).toBeLessThanOrEqual(MAX_GAP_SECONDS);
+  // The holding time counts from the entry candle, which can open up to the gap after the ingest time.
+  expect(exit).toBeGreaterThanOrEqual(entry + holdingSeconds);
+  expect(exit - (entry + holdingSeconds)).toBeLessThanOrEqual(MAX_GAP_SECONDS);
 
   await row.getByText("Exact values").click();
   const exactIngest = row
