@@ -9,7 +9,7 @@ import { transactionRequestSchema } from "@/lib/jupiter/requests";
 import { MAX_COMPUTE_UNITS } from "@/lib/swap/limits";
 import { rpcCall } from "@/lib/solana/rpc";
 import { shortAddress, USDC } from "@/lib/solana/tokens";
-import { defaultPool } from "@/lib/spot/pools";
+import { mainPool } from "@/lib/spot/main-pool";
 import { topLevelPrograms, unlistedPrograms } from "@/lib/swap/programs";
 import { prepareSwap } from "@/lib/swap/prepare";
 
@@ -54,7 +54,7 @@ async function pickPayer(token: string, needed: bigint): Promise<{ address: stri
   liveCalls.coingecko += 1;
   const pools = await tokenPools({ tokenAddress: token }, config);
   const withUsdc = pools.find((pool) => pool.baseToken.address === USDC.mint || pool.quoteToken.address === USDC.mint);
-  const pool = withUsdc ?? defaultPool(pools, token).pool;
+  const pool = withUsdc ?? mainPool(pools, token, config.spot.maxLiquidityToVolume).pool;
   if (pool === undefined) throw new Error("Coingecko lists no pool for the token.");
   liveCalls.coingecko += 1;
   const { trades } = await getPoolTrades({ poolAddress: pool.address }, config);

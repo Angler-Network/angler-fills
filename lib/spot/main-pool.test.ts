@@ -1,0 +1,126 @@
+import { describe, expect, it } from "vitest";
+import { isQuoteSide, liquidityNotCredible, mainPool, rankPools, type RankablePool } from "./main-pool";
+
+const MINT = "MINT";
+const LIMIT = "100";
+
+type Overrides = Partial<RankablePool> & { name: string };
+
+/** A pool of MINT / LISTED with 1,000,000 of liquidity and 100,000 of volume, which is credible. */
+function pool({ name, ...overrides }: Overrides): RankablePool & { name: string } {
+  return {
+    name,
+    baseToken: { address: MINT, coingeckoCoinId: "token" },
+    quoteToken: { address: "LISTED", coingeckoCoinId: "coin" },
+    reserveInUsd: "1000000",
+    volumeH24Usd: "100000",
+    transactionsH24: 10,
+    ...overrides,
+  };
+}
+
+const names = (pools: readonly { name: string }[]) => pools.map((entry) => entry.name);
+
+describe("liquidityNotCredible", () => {
+  it.each([
+    ["1.64 billion of liquidity on 7.7 million of volume", "1640000000", "7700000", true],
+    ["14 million of liquidity on 61 million of volume", "14000000", "61000000", false],
+    ["exactly the limit times the volume", "10000", "100", false],
+    ["a cent over the limit times the volume", "10000.01", "100", true],
+    ["liquidity and no volume at all", "5000", "0", true],
+    ["no liquidity", "0", "0", false],
+    ["no volume figure: it cannot be judged", "5000", null, false],
+  ])("%s", (_name, reserveInUsd, volumeH24Usd, expected) => {
+    expect(liquidityNotCredible({ reserveInUsd, volumeH24Usd }, LIMIT)).toBe(expected);
+  });
+
+  it("does not judge a pool with no liquidity figure", () => {
+    expect(liquidityNotCredible({ reserveInUsd: null, volumeH24Usd: "1" }, LIMIT)).toBe(false);
+  });
+});
+
+describe("rankPools", () => {
+  const cases: [name: string, pools: RankablePool[], order: string[]][] = [
+    [
+      "the pool with the most trades first, not the first one or the deepest",
+      [pool({ name: "deep", transactionsH24: 1100 }), pool({ name: "busy", transactionsH24: 10220 })],
+      ["busy", "deep"],
+    ],
+    [
+      "equal trades keep Coingecko's order",
+      [pool({ name: "first", transactionsH24: 5 }), pool({ name: "second", transactionsH24: 5 })],
+      ["first", "second"],
+    ],
+    [
+      "a pool with a trade count before one with none",
+      [pool({ name: "none", transactionsH24: null }), pool({ name: "some", transactionsH24: 1 })],
+      ["some", "none"],
+    ],
+    [
+      "a pool whose liquidity is not credible after every pool whose is, however busy",
+      [
+        pool({ name: "monero", reserveInUsd: "1640000000", volumeH24Usd: "7700000", transactionsH24: 99999 }),
+        pool({ name: "real", reserveInUsd: "14000000", volumeH24Usd: "61000000", transactionsH24: 5 }),
+      ],
+      ["real", "monero"],
+    ],
+    [
+      "a pool with a listed coin on the other side before a look-alike's, however busy",
+      [
+        pool({ name: "look-alike", quoteToken: { address: "FAKE" }, transactionsH24: 9999 }),
+        pool({ name: "real", transactionsH24: 1 }),
+      ],
+      ["real", "look-alike"],
+    ],
+    [
+      "a pool where the token is the base side before one where it is the quote side, however busy",
+      [
+        pool({
+          name: "launchpad",
+          baseToken: { address: "OTHER", coingeckoCoinId: "other" },
+          quoteToken: { address: MINT, coingeckoCoinId: "token" },
+          transactionsH24: 99999,
+        }),
+        pool({ name: "base", transactionsH24: 1 }),
+      ],
+      ["base", "launchpad"],
+    ],
+  ];
+  it.each(cases)("%s", (_name, pools, order) => {
+    expect(names(rankPools(pools as (RankablePool & { name: string })[], MINT, LIMIT))).toEqual(order);
+  });
+
+  it("does not change the list it is given", () => {
+    const pools = [pool({ name: "a", transactionsH24: 1 }), pool({ name: "b", transactionsH24: 2 })];
+    rankPools(pools, MINT, LIMIT);
+    expect(names(pools)).toEqual(["a", "b"]);
+  });
+});
+
+describe("mainPool", () => {
+  it("is the first of the ranking, and says nothing when its other token is listed", () => {
+    const pools = [pool({ name: "deep", transactionsH24: 1 }), pool({ name: "busy", transactionsH24: 9 })];
+    const { pool: main, notice } = mainPool(pools, MINT, LIMIT);
+    expect((main as { name: string }).name).toBe("busy");
+    expect(notice).toBeUndefined();
+  });
+
+  it("takes a look-alike's pool, with the notice, when no pool has a listed coin on the other side", () => {
+    const { pool: main, notice } = mainPool([pool({ name: "only", quoteToken: { address: "FAKE" } })], MINT, LIMIT);
+    expect((main as { name: string }).name).toBe("only");
+    expect(notice).toMatch(/links no pool of this token to a listed coin/);
+  });
+
+  it("has no pool and no notice for an empty list", () => {
+    expect(mainPool([], MINT, LIMIT)).toEqual({ pool: undefined, notice: undefined });
+  });
+});
+
+describe("isQuoteSide", () => {
+  it("is true only for a pool where the token is the quote and not the base", () => {
+    const base = pool({ name: "base" });
+    const quote = pool({ name: "quote", baseToken: { address: "OTHER" }, quoteToken: { address: MINT } });
+    const both = pool({ name: "both", baseToken: { address: MINT }, quoteToken: { address: MINT } });
+    expect([isQuoteSide(base, MINT), isQuoteSide(quote, MINT), isQuoteSide(both, MINT)]).toEqual([false, true, false]);
+  });
+});

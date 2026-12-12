@@ -128,6 +128,7 @@ To pin a release, use `sha-<short commit>` instead of `main`.
 | `CANDLE_STALE_MINUTES_1M`            | no                        | yes      | `15` (the chart is badged "Stale" past this age of the newest 1m candle at the read)      |
 | `CANDLE_STALE_MINUTES_1H`            | no                        | yes      | `180` (the same for 1h candles)                                                           |
 | `CANDLE_STALE_MINUTES_1D`            | no                        | yes      | `2880` (the same for 1D candles)                                                          |
+| `POOL_MAX_LIQUIDITY_TO_VOLUME`       | no                        | yes      | `100` (a pool with more liquidity than this times its 24h volume is not credible)         |
 | `GAUGE_CACHE_MAX_ENTRIES`            | no                        | yes      | `200` (at most 2000)                                                                      |
 
 Notes:

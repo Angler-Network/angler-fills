@@ -77,7 +77,9 @@ export function SpotScreen({
   const [timeframe, setTimeframe] = useState<OhlcvTimeframe>(DEFAULT_TIMEFRAME);
 
   const poolList = pools.status === "ready" ? pools.data.pools : [];
-  const { pool, notice } = selectPool(poolList, token.mint, picked?.pool, initialPoolAddress);
+  // The limit travels with the pools: with no pool there is nothing to rank.
+  const maxLiquidityToVolume = pools.status === "ready" ? pools.data.maxLiquidityToVolume : "";
+  const { pool, notice } = selectPool(poolList, token.mint, maxLiquidityToVolume, picked?.pool, initialPoolAddress);
   const poolsProvenance = pools.status === "ready" ? pools.data.provenance : undefined;
   const priceProvenance = picked?.provenance ?? poolsProvenance;
   const candles = usePoolCandles({

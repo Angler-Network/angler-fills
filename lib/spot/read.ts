@@ -30,6 +30,7 @@ export async function readTokenPools(
   return {
     provenance: await coingeckoProvenance(config, POOLS_SOURCE, now, upstreamReadAt),
     thinPoolLiquidityUsd: config.report.minPoolLiquidityUsd,
+    maxLiquidityToVolume: config.spot.maxLiquidityToVolume,
     pools: withScaledUnits(
       pools,
       tokenAddress,
@@ -57,6 +58,7 @@ export async function readSearch(
   return {
     provenance: await coingeckoProvenance(config, SEARCH_SOURCE, now, upstreamReadAt),
     thinPoolLiquidityUsd: config.report.minPoolLiquidityUsd,
+    maxLiquidityToVolume: config.spot.maxLiquidityToVolume,
     pools,
   };
 }

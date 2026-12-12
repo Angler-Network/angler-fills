@@ -7,6 +7,7 @@ import { openSourceChip } from "./support/source-chip";
 import { savePageScreenshot } from "./support/screenshot";
 
 const CANDLES_ROUTE = "/api/spot/candles";
+const MS_PER_HOUR = 3_600_000;
 
 function candlesPool(request: { url: () => string }): string | null {
   return new URL(request.url()).searchParams.get("pool");
@@ -79,7 +80,12 @@ const PROVENANCE = {
   mode: "demo",
   cacheSeconds: null,
 };
-const poolsAnswer = (pools: unknown[]) => ({ provenance: PROVENANCE, thinPoolLiquidityUsd: "1000", pools });
+const poolsAnswer = (pools: unknown[]) => ({
+  provenance: PROVENANCE,
+  thinPoolLiquidityUsd: "1000",
+  maxLiquidityToVolume: "100",
+  pools,
+});
 
 const emptyAndErrorStates = [
   {
@@ -120,10 +126,10 @@ test("a search with no match says no pools were found", async ({ page }) => {
 
 test("the sideways-scroll hint shows only where the pool table overflows", async ({ page }) => {
   await page.goto("/swap");
-  const region = page.getByRole("region", { name: "Pool table, scrolls sideways" });
+  const region = page.getByRole("region", { name: "Pool table, scrolls sideways" }).first();
   await expect(region).toBeVisible();
   const overflows = await region.evaluate((element) => element.scrollWidth > element.clientWidth);
-  const hint = page.getByText("Scroll sideways: the table has more columns.");
+  const hint = page.getByText("Scroll sideways: the table has more columns.").first();
   if (overflows) await expect(hint).toBeVisible();
   else await expect(hint).toHaveCount(0);
 });
@@ -290,7 +296,9 @@ test("a chart whose newest candle is older than the limit is badged Stale, and a
 
   await page.route("**/api/spot/candles?**", async (route) => {
     const answer = await (await route.fetch()).json();
-    await route.fulfill({ json: { ...answer, staleAfterSeconds: 1 } });
+    // The recording's newest candle can be a few seconds after the recorded read time: the read is moved an hour on.
+    const readAt = new Date(Date.parse(answer.provenance.readAt) + MS_PER_HOUR).toISOString();
+    await route.fulfill({ json: { ...answer, provenance: { ...answer.provenance, readAt }, staleAfterSeconds: 1 } });
   });
   await page.getByRole("button", { name: "1m", exact: true }).click();
   await expect(header.getByText("Stale", { exact: true })).toBeVisible();

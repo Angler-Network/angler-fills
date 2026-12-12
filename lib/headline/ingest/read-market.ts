@@ -9,7 +9,8 @@ import type { AppConfig } from "@/lib/config";
 import { getOrNull } from "@/lib/coingecko/get-or-null";
 import { rankSolFeePools } from "@/lib/report/ingest/sol-fee-pool";
 import { parseDecimal } from "@/lib/money";
-import { mostActivePool, tokenSide } from "@/lib/spot/pools";
+import { mainPool } from "@/lib/spot/main-pool";
+import { tokenSide } from "@/lib/spot/pools";
 import { candlePageRequest } from "./requests";
 
 /** One Coingecko read. The route passes the client, the recorder a function that also writes the fixture. */
@@ -49,7 +50,7 @@ export async function readSolPrice(config: AppConfig, end: number, get: Get): Pr
 }
 
 export type TokenRead = {
-  /** The spot screen's default pool (`defaultPool`). */
+  /** The token's main pool (`mainPool`): the chart's and the swap card's. */
   pool: Pool;
   /** Set when no pool had a listed coin on the other side and the first pool was taken. */
   poolNotice: string | undefined;
@@ -62,12 +63,12 @@ export type TokenRead = {
 };
 
 /**
- * The token's default pool and the listed coin whose name its news is matched on: the part of the backtest read that the
+ * The token's main pool and the listed coin whose name its news is matched on: the part of the backtest read that the
  * armed rule's poll repeats. Null when Coingecko lists no pool for the token.
  */
 export async function readTokenCoin(tokenAddress: string, config: AppConfig, get: Get): Promise<TokenRead | null> {
   const pools = await getOrNull(get(tokenPoolsRequest(config.coingecko.network, { tokenAddress }), tokenPoolsSchema));
-  const { pool, notice: poolNotice } = mostActivePool(pools ?? [], tokenAddress);
+  const { pool, notice: poolNotice } = mainPool(pools ?? [], tokenAddress, config.spot.maxLiquidityToVolume);
   if (pool === undefined) return null;
   const token = tokenSide(pool, tokenAddress) === "quote" ? pool.quoteToken : pool.baseToken;
   const coinId = token.coingeckoCoinId;

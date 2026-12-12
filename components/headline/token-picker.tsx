@@ -47,7 +47,12 @@ export function TokenPicker({ quoteAssets, canSearch, onPick }: TokenPickerProps
       )}
       {searching && search.results.status === "ready" && (
         <SearchResults
-          tokens={searchTokens(search.results.data.pools, search.text, new Set(quoteAssets))}
+          tokens={searchTokens(
+            search.results.data.pools,
+            search.text,
+            new Set(quoteAssets),
+            search.results.data.maxLiquidityToVolume,
+          )}
           onPick={(address) => {
             search.setText("");
             onPick(address);

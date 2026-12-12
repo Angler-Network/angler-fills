@@ -6,6 +6,7 @@ import { tokenPoolsRequest, tokenPoolsSchema } from "@/lib/coingecko/token-pools
 import { tokenPriceRequests, tokenPriceSchema } from "@/lib/coingecko/token-price";
 import type { AppConfig } from "@/lib/config";
 import { getSellTokens } from "@/lib/solana/tokens";
+import { rankPools } from "@/lib/spot/main-pool";
 import { tokenSide } from "@/lib/spot/pools";
 import { SPOT_POOLS_PER_TOKEN, SPOT_TOKEN_COUNT } from "./criteria";
 import { SPOT_DEFAULT_TOKEN_PICKED_BY, SPOT_TOKEN_PICKED_BY } from "./picked-by";
@@ -49,7 +50,7 @@ export async function pickScreenTokens(recorder: Recorder, config: AppConfig, po
 }
 
 /**
- * What the spot screen reads: search by token symbol, each token's pools, every timeframe of the top pools' candles on
+ * What the spot screen reads: search by token symbol, each token's pools, every timeframe of the candles of its main pool and the next ranked pools on
  * the token's own side (the screen asks for the same side), prices.
  * The swap card's pre-trade cost prices the sold token, the bought token and SOL in their default pools: the pools of
  * every token are recorded above, and those of a sell token that is not one of them below. The token prices of each pair
@@ -62,7 +63,11 @@ export async function recordSpotScreen(recorder: Recorder, config: AppConfig, to
   }
   for (const token of tokens) {
     const pools = await recorder.record(tokenPoolsRequest(network, { tokenAddress: token.address }), tokenPoolsSchema);
-    for (const pool of pools.slice(0, SPOT_POOLS_PER_TOKEN)) {
+    // The main pool of the token first: it is the pool the chart opens with, so its candles are what the demo needs.
+    for (const pool of rankPools(pools, token.address, config.spot.maxLiquidityToVolume).slice(
+      0,
+      SPOT_POOLS_PER_TOKEN,
+    )) {
       const side = tokenSide(pool, token.address);
       for (const timeframe of OHLCV_TIMEFRAMES) {
         await recorder.record(

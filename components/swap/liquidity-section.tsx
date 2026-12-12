@@ -51,7 +51,8 @@ export function LiquiditySection({ pool, liquidity, token }: LiquiditySectionPro
         </Notice>
       )}
       <SourceNote read={provenance}>
-        Coingecko pool {shortAddress(main.address)}, the first pool it lists for the token. The liquidity is its current
+        Coingecko pool {shortAddress(main.address)}, the main pool of the token: the pool of the table and the chart,
+        the one with the most trades in 24 hours among those whose liquidity is credible. The liquidity is its current
         reserve in USD. The warning uses the report&apos;s threshold, but the report measures each swap against the pool
         that swap used.
       </SourceNote>
