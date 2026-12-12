@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { CoingeckoError } from "@/lib/coingecko/errors";
-import { reportErrorSchema } from "./report-schema";
+import { apiErrorSchema } from "@/lib/api/error-body";
 import { toReportFailure } from "./report-error";
 
 const failure = (kind: ConstructorParameters<typeof CoingeckoError>[0]) =>
@@ -13,11 +13,11 @@ describe("toReportFailure", () => {
     ["http", 503, "upstream_failed"],
     ["timeout", 503, "upstream_failed"],
     ["schema", 503, "upstream_failed"],
-    ["config", 500, "report_failed"],
+    ["config", 500, "internal_error"],
   ] as const)("maps a %s error to %i %s without echoing the upstream text", (kind, status, code) => {
     const result = failure(kind);
     expect(result.status).toBe(status);
-    expect(reportErrorSchema.parse(result.body).error).toBe(code);
+    expect(apiErrorSchema.parse(result.body).error).toBe(code);
     expect(JSON.stringify(result.body)).not.toContain("SECRETPATH");
   });
 

@@ -53,13 +53,13 @@ describe("GET /api/swap/quote", () => {
   ])("refuses %s before it calls Jupiter", async (_name, query) => {
     const { calls } = installUpstreams({ [HOSTS.jupiter]: jupiter() });
     const answer = await answerOf(await (await loadRoute("swap/quote")).GET(getRequest(QUOTE_PATH, query)));
-    expect(answer).toMatchObject({ status: 400, body: { error: "Invalid quote request." } });
+    expect(answer).toMatchObject({ status: 400, body: { error: "invalid_query", fields: expect.any(Object) } });
     expect(calls).toEqual([]);
   });
 
-  it.each(JUPITER_FAILURES)("answers a fixed text when Jupiter $name", async ({ handler, status, error }) => {
+  it.each(JUPITER_FAILURES)("answers a fixed text when Jupiter $name", async ({ handler, status, code, message }) => {
     installUpstreams({ [HOSTS.jupiter]: handler });
     const answer = await answerOf(await (await loadRoute("swap/quote")).GET(getRequest(QUOTE_PATH, QUOTE_QUERY)));
-    expect({ status: answer.status, body: answer.body }).toEqual({ status, body: { error } });
+    expect({ status: answer.status, body: answer.body }).toEqual({ status, body: { error: code, message } });
   });
 });

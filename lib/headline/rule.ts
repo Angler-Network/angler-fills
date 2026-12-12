@@ -17,8 +17,8 @@ export const ruleSchema = z.object({
   token: z.string().min(1),
   side: z.enum(["buy", "sell"]),
   minImportance: z.number().min(IMPORTANCE_MIN).max(IMPORTANCE_MAX),
-  sizeUsd: decimalString((value) => value.gt(0), "a decimal above 0"),
+  sizeUsd: decimalString((value) => value.gt(0), "must be a decimal above 0"),
   keyword: z.string().trim().max(KEYWORD_MAX_LENGTH),
   holdingMinutes: z.number().int().positive().max(HOLDING_MINUTES_MAX),
-  maxCostBps: decimalString((value) => value.gte(0), "a decimal at or above 0"),
+  maxCostBps: decimalString((value) => value.gte(0), "must be a decimal at or above 0"),
 }) satisfies z.ZodType<Rule>;
