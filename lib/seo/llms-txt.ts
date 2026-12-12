@@ -2,6 +2,7 @@ import { API_ERRORS } from "@/lib/api/error-codes";
 import { formatPercent } from "@/lib/format";
 import { PROVIDERS, REPOSITORY_URL } from "@/lib/links";
 import type { RateLimitSettings } from "@/lib/rate-limit/request-limit";
+import { mcpToolDocs } from "@/lib/mcp/tool-docs";
 import type { ApiRouteDoc } from "./api-docs";
 import { parametersOf } from "./openapi";
 
@@ -70,6 +71,25 @@ function limitsSection({ windowSeconds, limits, reportCachedPerClient }: RateLim
   ];
 }
 
+/** The MCP endpoint: what it is, its tools with their inputs, and one client configuration. */
+function mcpSection(baseUrl: string, newsDays: number): string[] {
+  const url = `${baseUrl}/mcp`;
+  const tools = Object.entries(mcpToolDocs(newsDays)).map(
+    ([name, { description, inputs }]) => `- \`${name}(${inputs.join(", ")})\`: ${description}`,
+  );
+  return [
+    `A read-only Model Context Protocol server at ${url} (Streamable HTTP, no sessions, no key). No tool signs or sends a transaction. The tools read the same modules as the API routes and count against the same limits, so each returns the figures of the page for the same input. Amounts are decimal strings with the unit in the field name (\`cost_bps\`, \`size_usd\`); every result carries \`sources\` with provider, endpoint and read time, and the attribution "Data by CoinGecko". A failed call is the JSON error described under Errors.`,
+    "",
+    ...tools,
+    "",
+    "Client configuration (Claude Code: `claude mcp add --transport http angler-fills " + url + "`):",
+    "",
+    "```json",
+    JSON.stringify({ mcpServers: { "angler-fills": { type: "http", url } } }, null, 2),
+    "```",
+  ];
+}
+
 /** `/llms.txt` in the llmstxt.org format: what the app does, the read routes with an example each, the rules of the numbers, the error codes and the limits. */
 export function buildLlmsTxt({ baseUrl, routes, rules, rateLimit }: LlmsTxtInput): string {
   return [
@@ -83,6 +103,10 @@ export function buildLlmsTxt({ baseUrl, routes, rules, rateLimit }: LlmsTxtInput
     "",
     `- [OpenAPI document](${baseUrl}/openapi.json): the routes below with every schema and the error codes, as OpenAPI 3.1.`,
     ...routes.map((route) => routeItem(baseUrl, route)),
+    "",
+    "## MCP",
+    "",
+    ...mcpSection(baseUrl, rules.newsDays),
     "",
     "## Rules of the numbers",
     "",

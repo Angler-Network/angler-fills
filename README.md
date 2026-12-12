@@ -24,7 +24,25 @@ You need no wallet and no key.
 
 ## For agents and developers
 
-The read routes answer JSON with no key and no account. [llms.txt](https://fills.angler.network/llms.txt) describes them for an agent: the parameters and their units, one example URL each, the rules of the numbers (entry and exit, cost model, the arrival-price benchmark), the error codes and the rate limits. [openapi.json](https://fills.angler.network/openapi.json) is the OpenAPI 3.1 document, built from the zod schemas the app itself parses with. Each backtest and each report on screen has a "JSON" link next to its source chips that returns the same figures. Every error is `{ "error": "<code>", "message": "...", "fields": { ... } }`. `robots.txt` sets `Content-Signal: search=yes, ai-input=yes, ai-train=no`, and `/sitemap.xml` lists the pages.
+The read routes answer JSON with no key and no account. [llms.txt](https://fills.angler.network/llms.txt) describes them for an agent: the parameters and their units, one example URL each, the rules of the numbers (entry and exit, cost model, the arrival-price benchmark), the error codes and the rate limits. [openapi.json](https://fills.angler.network/openapi.json) is the OpenAPI 3.1 document, built from the zod schemas the app itself parses with. Each backtest and each report on screen has a "JSON" link next to its source chips that returns the same figures. Every error is `{ "error": "<code>", "message": "...", "fields": { ... } }`. The same three reads are tools of a read-only MCP server at [/mcp](https://fills.angler.network/mcp) (see below). `robots.txt` sets `Content-Signal: search=yes, ai-input=yes, ai-train=no`, and `/sitemap.xml` lists the pages.
+
+### MCP endpoint
+
+`/mcp` is a read-only [Model Context Protocol](https://modelcontextprotocol.io) server (Streamable HTTP, no sessions, no key) with three tools: `backtest_headline_rule` (a news rule over the Angler headlines and CoinGecko minute candles), `wallet_execution_report` (what a wallet paid in slippage and fees) and `swap_cost_estimate` (the expected cost of a swap now). No tool signs or sends a transaction. Each reads the same server modules as the matching API route and counts against the same rate limits, so it returns the figures of the page for the same input; amounts are decimal strings with their unit in the field name (`cost_bps`, `size_usd`), and every result carries its `sources` with read times and "Data by CoinGecko". A failed call is the same `{ "error", "message", "fields" }` JSON as the API.
+
+Add it to a client with one line, for example Claude Code:
+
+```sh
+claude mcp add --transport http angler-fills https://fills.angler.network/mcp
+```
+
+or in the configuration file of a client that reads `mcpServers`:
+
+```json
+{ "mcpServers": { "angler-fills": { "type": "http", "url": "https://fills.angler.network/mcp" } } }
+```
+
+For a local run, use `http://localhost:3000/mcp` and set `PUBLIC_APP_URL` to the same address, so the links in the results point to your app.
 
 ## Run it without keys
 

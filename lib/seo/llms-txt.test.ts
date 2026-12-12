@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { API_ERRORS } from "@/lib/api/error-codes";
+import { mcpToolDocs } from "@/lib/mcp/tool-docs";
 import { REPORT_USDC } from "@/lib/test/report-env";
 import { apiRouteDocs } from "./api-docs";
 import { buildLlmsTxt } from "./llms-txt";
@@ -33,6 +34,7 @@ describe("llms.txt", () => {
     expect(lines.filter((line) => line.startsWith("# "))).toHaveLength(1);
     expect(lines.filter((line) => line.startsWith("## "))).toEqual([
       "## API",
+      "## MCP",
       "## Rules of the numbers",
       "## Errors",
       "## Limits and attribution",
@@ -46,6 +48,13 @@ describe("llms.txt", () => {
     expect(text).toContain(`${BASE}/openapi.json`);
     expect(text).toContain('"Data by CoinGecko"');
     expect(text).toContain('"News by Angler"');
+  });
+
+  it("documents the MCP endpoint with its tools, their inputs and a client configuration", () => {
+    expect(text).toContain(`${BASE}/mcp`);
+    for (const [name, { inputs }] of Object.entries(mcpToolDocs(180)))
+      expect(text).toContain(`\`${name}(${inputs.join(", ")})\``);
+    expect(text).toContain(`"url": "${BASE}/mcp"`);
   });
 
   it("states the rules of the numbers with this deployment's settings, and lists every error code with its status", () => {

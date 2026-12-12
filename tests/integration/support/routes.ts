@@ -2,13 +2,14 @@ import { REPORT_CACHE_KEY } from "@/lib/report/ingest/report-cache-key";
 import { NextRequest } from "next/server";
 import { vi } from "vitest";
 
-/** Every route handler under app/api, loaded on demand. `routes.integration.test.ts` fails when a route is missing here. */
+/** Every route handler under app/api, and the MCP endpoint, loaded on demand. */
 export const ROUTE_LOADERS = {
   gauge: () => import("@/app/api/gauge/route"),
   health: () => import("@/app/api/health/route"),
   "headline/arm": () => import("@/app/api/headline/arm/route"),
   "headline/backtest": () => import("@/app/api/headline/backtest/route"),
   "headline/guard": () => import("@/app/api/headline/guard/route"),
+  mcp: () => import("@/app/mcp/route"),
   "headline/replay": () => import("@/app/api/headline/replay/route"),
   "pretrade/pool": () => import("@/app/api/pretrade/pool/route"),
   "pretrade/prices": () => import("@/app/api/pretrade/prices/route"),
