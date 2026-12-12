@@ -145,7 +145,10 @@ test("the headline screen says it shows a recording, and the result says where i
       await expect(trades.getByRole("columnheader", { name: header, exact: true })).toBeVisible();
     }
   }
-  await expect(line.getByText(/^(Taken|Blocked by cost|Blocked: no edge|Skipped, .+|No price)$/).first()).toBeVisible();
+  // The status is in the first cell on a wide screen and on the card's second line on a phone: one of the two is drawn.
+  await expect(
+    line.getByText(/^(Taken|Blocked by cost|Blocked: no edge|Skipped, .+|No price)$/).filter({ visible: true }),
+  ).toBeVisible();
 
   // An open trade names the inputs of its cost and where they were read, next to the figures.
   const detail = await openTrade(page);

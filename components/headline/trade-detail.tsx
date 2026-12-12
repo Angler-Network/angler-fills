@@ -33,28 +33,28 @@ function Candle({ point, wait }: { point: TradeRowView["entry"]; wait?: string |
 
 function Figures({ money }: { money: NonNullable<TradeRowView["money"]> }) {
   return (
-    <dl className="grid content-start gap-3 sm:grid-cols-2">
-      <Item label="Gross (USD, % of size)">
-        <span className={toneClass(money.grossTone)}>{money.grossText}</span>
-        <span className="block text-caption text-app-muted">{money.grossReturnText}</span>
-      </Item>
-      <Item label="Net (USD)">
-        <span className={toneClass(money.netTone)}>{money.netText}</span>
-      </Item>
-      <Item label="Entry cost (bps)">
-        {money.estimatedBpsText}
-        <span className="block text-caption text-app-muted">Limit {money.limitBpsText}</span>
-        <span className="block text-caption text-app-faint">{money.estimatedInputsText}</span>
-      </Item>
-      <Item label="Round-trip cost (est., USD, bps)">
-        {money.realisedUsdText}
-        <span className="block text-caption text-app-muted">{money.realisedBpsText}</span>
-        <span className="block text-caption text-app-faint">{money.realisedInputsText}</span>
-      </Item>
-      <div className="sm:col-span-2">
-        <ExactValues entries={money.exact} />
-      </div>
-    </dl>
+    <div className="flex flex-col gap-3">
+      <dl className="grid content-start gap-3 sm:grid-cols-2">
+        <Item label="Gross (USD, % of size)">
+          <span className={toneClass(money.grossTone)}>{money.grossText}</span>
+          <span className="block text-caption text-app-muted">{money.grossReturnText}</span>
+        </Item>
+        <Item label="Net (USD)">
+          <span className={toneClass(money.netTone)}>{money.netText}</span>
+        </Item>
+        <Item label="Entry cost (bps)">
+          {money.estimatedBpsText}
+          <span className="block text-caption text-app-muted">Limit {money.limitBpsText}</span>
+          <span className="block text-caption text-app-faint">{money.estimatedInputsText}</span>
+        </Item>
+        <Item label="Round-trip cost (est., USD, bps)">
+          {money.realisedUsdText}
+          <span className="block text-caption text-app-muted">{money.realisedBpsText}</span>
+          <span className="block text-caption text-app-faint">{money.realisedInputsText}</span>
+        </Item>
+      </dl>
+      <ExactValues entries={money.exact} />
+    </div>
   );
 }
 
