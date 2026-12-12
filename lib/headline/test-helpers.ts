@@ -42,6 +42,7 @@ export function input(overrides: Partial<BacktestInput> = {}): BacktestInput {
     candles: minuteCandles(120),
     cost: { networkFeeLamports: 5000, solPriceUsd: "200" },
     maxGapMinutes: 5,
+    edgeMinSample: 10,
     ...overrides,
   };
 }

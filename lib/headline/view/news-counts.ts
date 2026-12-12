@@ -38,6 +38,11 @@ export function tradeCounts(totals: BacktestResponse["result"]["totals"]): NewsC
   return [
     { label: "Taken", value: totals.taken, hint: "In the figures above" },
     { label: "Blocked by cost", value: totals.blockedByCost, hint: "Estimated above the limit: not in the totals" },
+    {
+      label: "Blocked: no edge",
+      value: totals.blockedNoEdge,
+      hint: "The rule's median move is below its cost: not in the totals",
+    },
     { label: "No price", value: totals.noPrice, hint: "No candle near the entry or the exit" },
     { label: "Skipped, late", value: totals.skippedLate, hint: "Read by Angler long after publication" },
     { label: "Skipped, trade open", value: totals.skippedOverlap, hint: "Ingested while a trade was open" },

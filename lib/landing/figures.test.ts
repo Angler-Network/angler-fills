@@ -21,7 +21,12 @@ const response = (trades: unknown[]) =>
     news: { coveredFrom: "2026-06-14T00:00:00.000Z", to: "2026-12-11T00:00:00.000Z" },
     provenance: PROVENANCE,
     newsProvenance: PROVENANCE,
-    result: { trades },
+    result: {
+      trades,
+      edge: {
+        verdict: trades.some((t) => (t as { status: string }).status === "blocked_no_edge") ? "no_edge" : "edge",
+      },
+    },
   }) as unknown as BacktestResponse;
 
 const RULE = { holdingMinutes: 60, sizeUsd: "1000" };
@@ -50,6 +55,14 @@ describe("findingOf", () => {
   it("averages the two middle values of an even sample", () => {
     const finding = findingOf(response([trade("taken", "0.0010", "10"), trade("taken", "0.0030", "30")]), RULE);
     expect(finding).toMatchObject({ medianMoveBps: "20", medianCostBps: "20", n: 2 });
+  });
+
+  it("counts the trades the edge check blocked in the sample, and carries its verdict", () => {
+    const finding = findingOf(
+      response([trade("blocked_no_edge", "0.0002", "96"), trade("blocked_no_edge", "0.0001", "97")]),
+      RULE,
+    );
+    expect(finding).toMatchObject({ n: 2, edgeVerdict: "no_edge" });
   });
 
   it("is null when no trade has both prices", () => {

@@ -1,4 +1,5 @@
 import { estimateTradeCost, isAboveLimit } from "@/lib/headline/cost";
+import { type EdgeCheck, type EdgeEvidence, edgeCheck } from "@/lib/headline/edge";
 import type { CostEstimate, Rule } from "@/lib/headline/types";
 import { BPS_SCALE, parseDecimal, toDecimalString } from "@/lib/money";
 import { flagThinLiquidity, type ThinLiquidity } from "@/lib/report/thin-liquidity";
@@ -16,12 +17,15 @@ export type GuardInput = {
   quotePriceImpact: string | null;
   /** Coingecko's USD price of the paying token. Null: unknown. */
   payPriceUsd: string | null;
+  /** The median move of the rule's headlines at its holding time, from the backtest of the rule. Null: no backtest figure, the edge is not checked. */
+  edge: EdgeEvidence | null;
   /** Demo mode only: a missing price does not block, the size counts USDC at par and the fee is left out, and the page says so. */
   allowMissingPrices: boolean;
 };
 
 export type GuardReason =
   | { kind: "cost_above_limit"; estimatedCostBps: string; limitBps: string }
+  | { kind: "no_edge"; costBps: string; medianMoveBps: string; n: number; holdingMinutes: number }
   | { kind: "thin_liquidity"; tradeShare: string; threshold: string }
   | { kind: "quote_impact_above_limit"; impactBps: string; limitBps: string }
   | { kind: "liquidity_unknown" }
@@ -34,17 +38,22 @@ export type GuardResult = {
   /** The backtest engine's estimate. Null when the pool has no liquidity figure. */
   estimate: CostEstimate | null;
   thin: ThinLiquidity;
+  /** The edge check on the guard's own estimate. Null when it could not be made: no backtest figure or no estimate. */
+  edge: EdgeCheck | null;
   /** The quote's own price impact of the entry swap in bps of the size. Null when there is no quote. */
   quoteImpactBps: string | null;
 };
 
 /**
- * Decides whether an armed rule may ask the wallet to sign. Three checks, and any one blocks:
+ * Decides whether an armed rule may ask the wallet to sign. Four checks, and any one blocks:
  *  1. the engine's `estimateTradeCost` on the pool's current liquidity, against the rule's limit: the one estimate the
  *     backtest gates on, so a trade the backtest would block is blocked here;
  *  2. the thin-liquidity flag of the report and the swap card: the size against the pool's liquidity;
  *  3. the quote's own price impact for the entry swap against the same limit: the engine's figure is a model of the pool,
  *     the quote is what the route would really pay, and an entry alone above the whole round trip's limit cannot pass.
+ *  4. the edge: the round-trip cost of check 1 against the median move that the rule's backtest measured at its holding
+ *     time. A trade whose cost is above what the rule's headlines moved the price on average does not pay, whatever the
+ *     limit. Not checked under `minSample` priced headlines.
  * No liquidity figure blocks too: the risk cannot be checked. So does a missing USD price of USDC or SOL outside demo
  * mode: with it the size and the network fee would be guesses, and a guess can let a trade above the limit through. Throws `HeadlineInputError` for input the engine refuses.
  */
@@ -59,6 +68,7 @@ export function runGuard(input: GuardInput): GuardResult {
   const reasons: GuardReason[] = [];
 
   let estimate: CostEstimate | null = null;
+  let edge: EdgeCheck | null = null;
   if (input.pool === null || liquidityUsd === null) {
     reasons.push({ kind: "liquidity_unknown" });
   } else {
@@ -67,6 +77,7 @@ export function runGuard(input: GuardInput): GuardResult {
       { address: input.pool.address, liquidityUsd },
       { networkFeeLamports: input.networkFeeLamports, solPriceUsd: input.solPriceUsd },
     );
+    if (input.edge !== null) edge = edgeCheck(input.edge, estimate.estimatedCostBps);
     if (isAboveLimit(estimate)) {
       reasons.push({
         kind: "cost_above_limit",
@@ -74,6 +85,15 @@ export function runGuard(input: GuardInput): GuardResult {
         limitBps: estimate.limitBps,
       });
     }
+  }
+  if (edge?.verdict === "no_edge" && edge.medianMoveBps !== null) {
+    reasons.push({
+      kind: "no_edge",
+      costBps: edge.costBps,
+      medianMoveBps: edge.medianMoveBps,
+      n: edge.n,
+      holdingMinutes: edge.holdingMinutes,
+    });
   }
   if (thin.flagged === true && thin.tradeShare !== null) {
     reasons.push({ kind: "thin_liquidity", tradeShare: thin.tradeShare, threshold: thin.threshold });
@@ -95,6 +115,7 @@ export function runGuard(input: GuardInput): GuardResult {
     reasons,
     estimate,
     thin,
+    edge,
     quoteImpactBps: quoteImpactBps === null ? null : toDecimalString(quoteImpactBps),
   };
 }

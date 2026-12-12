@@ -47,7 +47,15 @@ const article: Article = {
   importanceScore: 90,
 };
 
-const SOURCES = { liquidityRead: "read 2026-12-08 10:00:30 UTC", solCandleText: "2026-12-08 10:00:00 UTC" };
+const EDGE = {
+  n: 36,
+  minSample: 10,
+  medianMoveBps: "1.9",
+  holdingMinutes: 60,
+  costBps: "96.2",
+  verdict: "edge",
+} as const;
+const SOURCES = { liquidityRead: "read 2026-12-08 10:00:30 UTC", solCandleText: "2026-12-08 10:00:00 UTC", edge: EDGE };
 
 describe("tradeRowView", () => {
   it("shows a taken trade with its article, both candles, the gate and the realised cost", () => {

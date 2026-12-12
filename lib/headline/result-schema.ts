@@ -34,7 +34,7 @@ const tradeBase = { newsId: z.string(), ingestedAt: unixSeconds, importanceScore
 
 const pricedTrade = z.object({
   ...tradeBase,
-  status: z.enum(["taken", "blocked_by_cost"]),
+  status: z.enum(["taken", "blocked_by_cost", "blocked_no_edge"]),
   entry: pricePoint,
   exit: pricePoint,
   grossReturn: decimal,
@@ -67,6 +67,7 @@ const totals = z.object({
   belowImportance: z.number().int(),
   taken: z.number().int(),
   blockedByCost: z.number().int(),
+  blockedNoEdge: z.number().int(),
   noPrice: z.number().int(),
   skippedLate: z.number().int(),
   skippedOverlap: z.number().int(),
@@ -74,6 +75,15 @@ const totals = z.object({
   costUsd: decimal,
   netPnlUsd: decimal,
   hitRate: decimal.nullable(),
+});
+
+const edge = z.object({
+  n: z.number().int(),
+  minSample: z.number().int(),
+  medianMoveBps: decimal.nullable(),
+  holdingMinutes: z.number().int(),
+  costBps: decimal,
+  verdict: z.enum(["edge", "no_edge", "not_checked"]),
 });
 
 export const backtestResultSchema = z.object({
@@ -90,4 +100,5 @@ export const backtestResultSchema = z.object({
   maxGapMinutes: z.number().int(),
   trades: z.array(z.union([pricedTrade, noPriceTrade, skippedLateTrade, skippedOverlapTrade])),
   totals,
+  edge,
 }) satisfies z.ZodType<BacktestResult>;

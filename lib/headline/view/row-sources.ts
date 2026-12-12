@@ -8,5 +8,6 @@ export function rowSources(response: BacktestResponse): RowSources {
   return {
     liquidityRead: readStampText(response.poolProvenance),
     solCandleText: response.sol === null ? null : formatUtcSecond(response.sol.candleTime),
+    edge: response.result.edge,
   };
 }

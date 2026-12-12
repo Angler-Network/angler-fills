@@ -10,6 +10,14 @@ const COST_BPS = 10;
 const LARGE_IMPACT = "0.05";
 const USDC_PRICE = "1";
 
+/** The guard inputs get a USDC price; the backtest gets an edge, which the recorded JUP news does not have at this size (see `fakeEdge`). */
+function patched(path: string, answer: Record<string, unknown>): Record<string, unknown> {
+  if (path.endsWith("/guard")) return { ...answer, payPriceUsd: USDC_PRICE };
+  if (!path.endsWith("/backtest")) return answer;
+  const result = answer["result"] as { edge: Record<string, unknown> };
+  return { ...answer, result: { ...result, edge: { ...result.edge, verdict: "edge", medianMoveBps: "500" } } };
+}
+
 async function fakeMarket(page: Page, impact: string): Promise<{ sent: string[] }> {
   const sent: string[] = [];
   await fakeQuotes(page, COST_BPS, impact);
@@ -20,9 +28,7 @@ async function fakeMarket(page: Page, impact: string): Promise<{ sent: string[] 
   await page.route(/\/api\/headline\/(backtest|guard|news-profile)\?/, async (route) => {
     const url = new URL(route.request().url());
     const answer = await (await route.fetch({ url: `${DEMO_URL}${url.pathname}${url.search}` })).json();
-    await route.fulfill({
-      json: url.pathname.endsWith("/guard") ? { ...answer, payPriceUsd: USDC_PRICE } : answer,
-    });
+    await route.fulfill({ json: patched(url.pathname, answer) });
   });
   // The screen reads the pool's liquidity for the size that blocks: from the recorded server too.
   await page.route(/\/api\/pretrade\/pool\?/, async (route) => {

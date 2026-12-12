@@ -138,6 +138,7 @@ describe("a tokenized stock on the headline routes", () => {
         networkFeeLamports: inputs.networkFeeLamports,
         solPriceUsd: inputs.solPriceUsd,
         thinShare: inputs.thinLiquidityTradeShare,
+        edge: response.result.edge,
         quotePriceImpact: null,
         payPriceUsd: inputs.payPriceUsd,
         allowMissingPrices: true,

@@ -10,6 +10,7 @@ type FunnelBarProps = {
 const BAR_TONES: Record<FunnelSegment["key"], string> = {
   taken: "bg-app-brand",
   blocked: "bg-app-down",
+  no_edge: "bg-app-warn",
   no_price: "bg-app-muted",
   skipped: "bg-app-hairline-strong",
   not_run: "bg-app-chip",

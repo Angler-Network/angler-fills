@@ -45,7 +45,8 @@ export function HeadlineScreen({
   const { rule } = backtest;
   const result = backtest.state.status === "ready" ? backtest.state.data : null;
   const headlines = useMemo(() => (result === null ? [] : replayHeadlines(result)), [result]);
-  const arm = useHeadlineArm({ rule, headlines, demoMode, pollSeconds, quoteMaxAgeSeconds });
+  const edge = result?.result.edge ?? null;
+  const arm = useHeadlineArm({ rule, edge, headlines, demoMode, pollSeconds, quoteMaxAgeSeconds });
   const pool = useMainPool(rule?.token ?? backtest.values.token);
   const blockingSize =
     rule !== null && pool.status === "ready"
@@ -111,7 +112,8 @@ export function HeadlineScreen({
               armBlock={arm.armBlock}
               rule={rule}
               busy={arm.busy}
-              canReplay={rule !== null && rule.side === "buy" && (demoMode || headlines.length > 0)}
+              canReplay={rule !== null && edge !== null && rule.side === "buy" && (demoMode || headlines.length > 0)}
+              edge={edge}
               symbol={result?.token.symbol ?? "the token"}
               pollSeconds={pollSeconds}
               poll={arm.poll}

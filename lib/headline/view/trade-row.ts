@@ -4,6 +4,9 @@ import type { PricedTrade, PricePoint, TradeResult } from "@/lib/headline/types"
 import { parseDecimal } from "@/lib/money";
 import type { ExactValue } from "@/lib/report/view/exact-values";
 import { formatUtcSecond } from "@/lib/report/view/format-time";
+import type { EdgeCheck } from "@/lib/headline/edge";
+import { isPricedTrade } from "@/lib/headline/priced-trade";
+import { noEdgeComparison } from "./edge-text";
 import { formatDelay } from "@/lib/report/view/latency-view";
 import { MS_PER_SECOND } from "@/lib/time";
 
@@ -47,6 +50,8 @@ export type RowSources = {
   liquidityRead: string;
   /** Text of the time of the SOL price's candle, or null when there is no SOL price. */
   solCandleText: string | null;
+  /** The edge check of the whole run: it decides the rows the edge blocked. */
+  edge: EdgeCheck;
 };
 
 export type TradeRowView = {
@@ -76,7 +81,7 @@ function point(candle: PricePoint): PointView {
 }
 
 function entryWait(trade: TradeResult): string | null {
-  const entry = isPriced(trade) || (trade.status === "no_price" && trade.entry !== null) ? trade.entry : null;
+  const entry = isPricedTrade(trade) || (trade.status === "no_price" && trade.entry !== null) ? trade.entry : null;
   return entry === null ? null : formatDelay(String(Math.max(0, entry.candleTime - trade.ingestedAt)));
 }
 
@@ -163,7 +168,7 @@ function moneyView(trade: PricedTrade, sources: RowSources): MoneyView {
   };
 }
 
-const NOT_TRADED: Record<Exclude<TradeResult["status"], "taken" | "blocked_by_cost">, string> = {
+const NOT_TRADED: Record<Exclude<TradeResult["status"], PricedTrade["status"]>, string> = {
   no_price: "No price",
   skipped_late: "Skipped, late",
   skipped_overlap: "Skipped, trade open",
@@ -181,8 +186,24 @@ function reasonOf(trade: Exclude<TradeResult, PricedTrade>): string {
     : "No minute candle opens within the gap after the holding time: there is no exit price.";
 }
 
-function isPriced(trade: TradeResult): trade is PricedTrade {
-  return trade.status === "taken" || trade.status === "blocked_by_cost";
+function pricedStatus(trade: PricedTrade, edge: EdgeCheck): Pick<TradeRowView, "statusLabel" | "reason" | "counted"> {
+  const unlisted = "The figures show what the trade would have made; no total counts it.";
+  switch (trade.status) {
+    case "taken":
+      return { statusLabel: "Taken", reason: null, counted: true };
+    case "blocked_by_cost":
+      return {
+        statusLabel: "Blocked by cost",
+        reason: `The estimated cost, ${formatRate(trade.estimate.estimatedCostBps)}, is above the limit of ${formatRate(trade.estimate.limitBps)}. ${unlisted}`,
+        counted: false,
+      };
+    case "blocked_no_edge":
+      return {
+        statusLabel: "Blocked: no edge",
+        reason: `${noEdgeComparison(edge)} The median is over every headline of the run, so it is the rule's verdict. ${unlisted}`,
+        counted: false,
+      };
+  }
 }
 
 /** One row of the trade table as display text. The exact values hold every input a reader needs to redo the figures. */
@@ -193,15 +214,10 @@ export function tradeRowView(trade: TradeResult, article: Article | undefined, s
     ingestedText: formatUtcSecond(trade.ingestedAt),
     entryWaitText: entryWait(trade),
   };
-  if (isPriced(trade)) {
-    const blocked = trade.status === "blocked_by_cost";
+  if (isPricedTrade(trade)) {
     return {
       ...base,
-      statusLabel: blocked ? "Blocked by cost" : "Taken",
-      reason: blocked
-        ? `The estimated cost, ${formatRate(trade.estimate.estimatedCostBps)}, is above the limit of ${formatRate(trade.estimate.limitBps)}. The figures show what the trade would have made; no total counts it.`
-        : null,
-      counted: !blocked,
+      ...pricedStatus(trade, sources.edge),
       entry: point(trade.entry),
       exit: point(trade.exit),
       money: moneyView(trade, sources),

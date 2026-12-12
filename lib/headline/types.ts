@@ -1,4 +1,5 @@
 import type { MinuteCandle } from "@/lib/report/types";
+import type { EdgeCheck } from "./edge";
 
 export const IMPORTANCE_MIN = 0;
 export const IMPORTANCE_MAX = 100;
@@ -64,6 +65,8 @@ export type BacktestInput = {
   cost: CostParams;
   /** `MARKET_PRICE_MAX_GAP_MINUTES`: the furthest a candle may open after the point it stands for. */
   maxGapMinutes: number;
+  /** `HEADLINE_MIN_TRADES`: priced headlines the edge check needs. */
+  edgeMinSample: number;
 };
 
 export type NetworkFee = {
@@ -119,7 +122,7 @@ export type PricePoint = {
   price: string;
 };
 
-type TradeStatus = "taken" | "blocked_by_cost";
+type TradeStatus = "taken" | "blocked_by_cost" | "blocked_no_edge";
 
 export type PricedTrade = {
   status: TradeStatus;
@@ -179,6 +182,8 @@ export type Totals = {
   belowImportance: number;
   taken: number;
   blockedByCost: number;
+  /** Trades the edge check blocked: the rule's median move is below its cost. */
+  blockedNoEdge: number;
   noPrice: number;
   skippedLate: number;
   skippedOverlap: number;
@@ -198,4 +203,6 @@ export type BacktestResult = {
   /** One entry per matching news item, by ingest time, then id. */
   trades: TradeResult[];
   totals: Totals;
+  /** The median move of the rule's headlines against its cost: the guard's second condition, read over the whole window. */
+  edge: EdgeCheck;
 };
