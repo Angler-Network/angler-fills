@@ -1,6 +1,6 @@
 import "server-only";
 import { anglerProvenance } from "@/lib/angler/provenance";
-import { readRecordedBacktestTokens } from "@/lib/coingecko/manifest";
+import { readRecordedBacktestTokens, readRecordedTokens } from "@/lib/coingecko/manifest";
 import { type AppConfig, getConfig } from "@/lib/config";
 import { bucketCounts, type NewsProfile } from "@/lib/headline/profile";
 import { shortAddress } from "@/lib/solana/tokens";
@@ -54,12 +54,14 @@ function coreOf(address: string, config: AppConfig, now: Date): Promise<Core> {
   return getUnlessLimited(armCaches(config).profiles, address, () => readCore(address, config, now));
 }
 
-/** The tokens the page offers as chips: the recorded ones, a stablecoin left out (news on it is no trade), SOL kept. */
+/**
+ * The tokens the page offers as chips: in demo mode the ones with a recorded backtest, in live mode every recorded token
+ * (a live read works for any of them). A stablecoin is left out (news on it is no trade), SOL kept.
+ */
 async function offeredTokens(config: AppConfig): Promise<string[]> {
   const stablecoins = new Set(config.quoteAssetAddresses.filter((address) => address !== config.solMint));
-  return (await readRecordedBacktestTokens())
-    .map(({ address }) => address)
-    .filter((address) => !stablecoins.has(address));
+  const tokens = config.demoMode ? await readRecordedBacktestTokens() : await readRecordedTokens();
+  return tokens.map(({ address }) => address).filter((address) => !stablecoins.has(address));
 }
 
 /**
