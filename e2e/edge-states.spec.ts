@@ -55,7 +55,7 @@ test("a report that fails keeps its frame, says why and loads on a retry", async
 
   failing = false;
   await page.getByRole("button", { name: "Try again" }).click();
-  await expect(page.getByRole("heading", { name: "What your swaps cost" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /^This wallet (paid|beat)/ })).toBeVisible();
 });
 
 test("a report that is still loading names the wallet it reads, in the frame the report fills", async ({ page }) => {
@@ -76,5 +76,5 @@ test("a report that is still loading names the wallet it reads, in the frame the
   await savePageScreenshot(page, "report-loading");
 
   release();
-  await expect(page.getByRole("heading", { name: "What your swaps cost" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /^This wallet (paid|beat)/ })).toBeVisible();
 });

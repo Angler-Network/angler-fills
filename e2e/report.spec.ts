@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 import { BPS, Dec } from "./support/decimal";
 import { recordedAtText, recordedWallet } from "./support/recorded";
 import { openSourceChip } from "./support/source-chip";
@@ -18,25 +18,38 @@ function agree(
 }
 const UNREAD_REASON = "rate_limited";
 
+/** The totals and the sums by token, venue and day sit behind "Details"; a test that reads them opens it first. */
+async function openDetails(page: Page) {
+  await page.getByText("Details", { exact: true }).click();
+}
+
+/** The list of swaps, one line for each transaction. */
+const swapLines = (page: Page) =>
+  page.getByRole("table", { name: "Swaps", exact: true }).locator("tbody > tr:has(th button[aria-expanded])");
+
 test("the report opens the demo wallet with its swaps, its totals and its latency tax", async ({ page }) => {
   const wallet = recordedWallet();
+  const { rows, tokenSymbols, latency } = (await (await page.request.get(`/api/report/${wallet.address}`)).json()) as {
+    rows: { swap: { txSignature: string } }[];
+    tokenSymbols: Record<string, string>;
+    latency: { swaps: { status: string }[] };
+  };
   await page.goto("/report");
 
   await expect(page).toHaveURL(new RegExp(`/report/${wallet.address}$`));
   await expect(page.getByText(wallet.address)).toBeVisible();
 
-  const rows = page.getByRole("table", { name: "Swaps, most expensive first" }).locator("tbody tr:has(td)");
-  await expect(rows.first()).toBeVisible();
-  // Each table comes in pages of SWAP_PAGE_SIZE rows, and a button opens the rest.
-  const showAll = page
-    .getByRole("region", { name: "Swaps, most expensive first" })
-    .getByRole("button", { name: "Show all" });
-  await expect(rows.first()).toBeVisible();
+  // One line for each transaction; a route through two pools is one line with two legs.
+  const lines = swapLines(page);
+  await expect(lines.first()).toBeVisible();
+  const showAll = page.getByRole("region", { name: "Swaps", exact: true }).getByRole("button", { name: "Show all" });
   if (await showAll.isVisible()) {
-    expect(await rows.count()).toBeLessThan(wallet.swaps);
+    expect(await lines.count()).toBeLessThan(wallet.swaps);
     await showAll.click();
   }
-  await expect(rows).toHaveCount(wallet.swaps);
+  await expect(lines).toHaveCount(new Set(rows.map((row) => row.swap.txSignature)).size);
+
+  await openDetails(page);
   const tile = (label: string) =>
     page
       .getByRole("region", { name: "What your swaps cost" })
@@ -52,18 +65,19 @@ test("the report opens the demo wallet with its swaps, its totals and its latenc
   await expect(tile("Total cost")).toHaveText(/^-?\$[\d,]+(\.\d+)?$/);
   await expect(tile("Cost")).toHaveText(/^-?[\d,]+\.\d{2}% \(-?[\d,]+(\.\d)? bps\)$/);
 
-  // The swap table names each token by the symbol Coingecko gives it, not only by a shortened mint.
-  const { tokenSymbols, latency } = (await (await page.request.get(`/api/report/${wallet.address}`)).json()) as {
-    tokenSymbols: Record<string, string>;
-    latency: { swaps: { status: string }[] };
-  };
+  // The list names each token by the symbol Coingecko gives it, not only by a shortened mint.
   const symbols = Object.values(tokenSymbols);
   expect(symbols.length).toBeGreaterThan(0);
-  const tableText = await page.getByRole("table", { name: "Swaps, most expensive first" }).innerText();
-  expect(symbols.some((symbol) => tableText.includes(symbol))).toBe(true);
+  const swaps = page.getByRole("table", { name: "Swaps", exact: true });
+  const listText = await swaps.innerText();
+  expect(symbols.some((symbol) => listText.includes(symbol))).toBe(true);
+  expect(listText).toMatch(/\S+ → \S+/);
+  expect(listText).not.toMatch(/ → [A-Za-z0-9]{4}…[A-Za-z0-9]{4}/);
   // Every token of the recorded wallet has a symbol, so a fill price reads "CLAUDIA per SOL", never "per So11…1112".
-  expect(tableText).toMatch(/\S+ per \S+/);
-  expect(tableText).not.toMatch(/ per [A-Za-z0-9]{4}…[A-Za-z0-9]{4}/);
+  await lines.first().getByRole("button").click();
+  const detailText = await swaps.innerText();
+  expect(detailText).toMatch(/\S+ per \S+/);
+  expect(detailText).not.toMatch(/ per [A-Za-z0-9]{4}…[A-Za-z0-9]{4}/);
 
   const latencyRows = page.getByRole("table", { name: "Latency tax by swap" }).locator("tbody tr");
   const latencyShowAll = page.getByRole("region", { name: "Latency tax" }).getByRole("button", { name: "Show all" });
@@ -79,7 +93,37 @@ test("the report opens the demo wallet with its swaps, its totals and its latenc
       new RegExp(`${quoteSwaps} of the ${wallet.swaps} swaps trade no token`),
     );
   }
+  await lines.first().getByRole("button").click();
   await savePageScreenshot(page, "report");
+});
+
+test("the report opens with a verdict, and the rates in its sentence are those of the cost by pool block", async ({
+  page,
+}) => {
+  await page.goto(`/report/${recordedWallet().address}`);
+
+  const verdict = page.getByRole("region", { name: /^This wallet (paid|beat)/ });
+  await expect(verdict.getByRole("heading")).toHaveText(/^This wallet paid -?\$[\d,]+(\.\d+)?$/);
+  await expect(verdict).toContainText(/\d+ swaps?, \d+ priced/);
+  await expect(verdict).toContainText("Benchmark: arrival price");
+  await expect(verdict.getByRole("link", { name: /^Swap .+ with the cost shown first$/ })).toHaveAttribute(
+    "href",
+    /^\/swap\?token=/,
+  );
+
+  const poolRates = await page
+    .getByRole("table", { name: "Cost by pool" })
+    .locator("tbody tr td:nth-child(6)")
+    .allInnerTexts();
+  expect(poolRates.length).toBeGreaterThan(0);
+  const sentenceRates = (await verdict.innerText()).match(/-?\d[\d,]*\.\d{2}% \(-?[\d,]+(?:\.\d)? bps\)/g) ?? [];
+  // The first is the total of the wallet; the pool sentence quotes two of the block.
+  const quoted = sentenceRates.slice(1).filter((rate) => poolRates.includes(rate));
+  expect(quoted.length).toBeGreaterThanOrEqual(poolRates.length > 1 ? 2 : 0);
+
+  // The 30 swaps of the demo wallet fit in about 1,600 px on a desktop.
+  const list = await page.getByRole("region", { name: "Swaps", exact: true }).boundingBox();
+  expect(list?.height ?? Infinity).toBeLessThanOrEqual(1700);
 });
 
 test("a row's exact values add up: the total is the price cost plus the network fee, and the bps follow from it", async ({
@@ -88,7 +132,8 @@ test("a row's exact values add up: the total is the price cost plus the network 
   const wallet = recordedWallet();
   await page.goto(`/report/${wallet.address}`);
 
-  const first = page.getByRole("table", { name: "Swaps, most expensive first" }).locator("tbody tr").first();
+  await swapLines(page).first().getByRole("button").click();
+  const first = page.locator('tr[id^="swap-detail-"] tbody tr').first();
   await first.getByText("Exact values").click();
   const entries = await first
     .locator("dl > div")
@@ -121,6 +166,7 @@ test("each group of figures of the report names its source and when it was read,
   const wallet = recordedWallet();
   await page.goto(`/report/${wallet.address}`);
   const recorded = `recorded ${recordedAtText()}`;
+  await openDetails(page);
 
   await expect(page.getByRole("heading", { name: "Execution report", level: 1 })).toBeVisible();
   await expect(page.getByText("Demo: recorded", { exact: true }).first()).toBeVisible();
@@ -135,30 +181,30 @@ test("each group of figures of the report names its source and when it was read,
   expect(fees).toContain("RPC getTransaction");
   expect(fees).toContain(recorded);
 
-  for (const title of ["Cost by token", "Cost by venue", "Cost by day (UTC)"]) {
+  for (const title of ["Cost by pool", "Cost by token", "Cost by venue", "Cost by day (UTC)"]) {
     const sums = await openSourceChip(page.getByRole("region", { name: title }), "Sums of the priced swaps; prices");
     expect(sums).toContain("wallet trades + pool OHLCV + pools");
     expect(sums).toContain(recorded);
   }
 
-  const swaps = page.getByRole("region", { name: "Swaps, most expensive first" });
+  const swaps = page.getByRole("region", { name: "Swaps", exact: true });
   const swapFee = await openSourceChip(swaps, "Network fee");
   expect(swapFee).toContain("RPC getTransaction");
   expect(swapFee).toContain(recorded);
+  await swapLines(page).first().getByRole("button").click();
   for (const header of [
     "Fill price (sold per bought)",
     "Market price used (USD)",
     "Network fee (USD)",
     "Cost (USD, bps)",
   ]) {
-    await expect(swaps.getByRole("columnheader", { name: header })).toBeVisible();
+    await expect(swaps.getByRole("columnheader", { name: header }).first()).toBeVisible();
   }
-  const first = swaps.locator("tbody tr").first();
-  await expect(first.getByText(/^(Thin|Not thin|Liquidity unknown)$/)).toBeVisible();
-  await expect(first.getByRole("link", { name: /open its candles and liquidity at GeckoTerminal/ })).toHaveAttribute(
-    "href",
-    /^https:\/\/www\.geckoterminal\.com\/solana\/pools\/\w+$/,
-  );
+  const first = page.locator('tr[id^="swap-detail-"]').first();
+  await expect(first.getByText(/^(Thin|Not thin|Liquidity unknown)$/).first()).toBeVisible();
+  await expect(
+    first.getByRole("link", { name: /open its candles and liquidity at GeckoTerminal/ }).first(),
+  ).toHaveAttribute("href", /^https:\/\/www\.geckoterminal\.com\/solana\/pools\/\w+$/);
 
   const latency = page.getByRole("region", { name: "Latency tax" });
   await expect(latency.getByRole("link", { name: "News by Angler" })).toBeVisible();
@@ -180,15 +226,13 @@ test("a report with fees the RPC did not serve and news that was not read says s
   });
   await page.goto(`/report/${recordedWallet().address}`);
 
+  await openDetails(page);
   await expect(
     page.getByRole("status").filter({ hasText: "The network fees of 2 swaps are not in the total cost." }),
   ).toContainText("2 transactions were refused");
   const summaryFees = await openSourceChip(page.getByRole("region", { name: "What your swaps cost" }), "Network fees");
   expect(summaryFees).toContain("2 transactions not read (RPC limited)");
-  const tableFee = await openSourceChip(
-    page.getByRole("region", { name: "Swaps, most expensive first" }),
-    "Network fee",
-  );
+  const tableFee = await openSourceChip(page.getByRole("region", { name: "Swaps", exact: true }), "Network fee");
   expect(tableFee).toContain("2 transactions not read (RPC limited)");
   const news = await openSourceChip(page.getByRole("region", { name: "Latency tax" }), "News");
   expect(news).toContain("news of 1 coin not read: JUP");
@@ -215,7 +259,7 @@ test("an open source chip stays inside a 390 px screen, and Tab closes it", asyn
   await page.goto(`/report/${recordedWallet().address}`);
 
   const chip = page
-    .getByRole("region", { name: "What your swaps cost" })
+    .getByRole("region", { name: /^This wallet (paid|beat)/ })
     .getByRole("group", { name: "Source: Network fees" });
   await expect(chip.getByRole("button")).toHaveText(/^\d+ s ago$/);
   await chip.getByRole("button").click();

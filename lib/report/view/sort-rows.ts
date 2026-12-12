@@ -1,7 +1,8 @@
 import { parseDecimal } from "../../money";
 import type { ReportRow } from "../ingest/report-schema";
+import type { PricedRow } from "./row-types";
 
-const STATUS_ORDER: Record<ReportRow["status"], number> = {
+export const STATUS_ORDER: Record<ReportRow["status"], number> = {
   priced: 0,
   no_market_price: 1,
   unreliable_market_price: 2,
@@ -11,7 +12,7 @@ const STATUS_ORDER: Record<ReportRow["status"], number> = {
 };
 
 // Plain code-unit order, the same on every machine.
-function compareText(a: string, b: string): number {
+export function compareText(a: string, b: string): number {
   if (a === b) return 0;
   return a < b ? -1 : 1;
 }
@@ -32,7 +33,7 @@ export function sortRows(rows: readonly ReportRow[]): ReportRow[] {
 }
 
 /** The first row of a sorted list, when it cost money. A report where every swap cost nothing or less has none. */
-export function mostExpensiveRow(sorted: readonly ReportRow[]): ReportRow | null {
+export function mostExpensiveRow(sorted: readonly ReportRow[]): PricedRow | null {
   const first = sorted[0];
   return first?.status === "priced" && parseDecimal(first.totalCost).gt(0) ? first : null;
 }

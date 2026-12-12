@@ -85,7 +85,7 @@ describe("computeTotals", () => {
     const priced = rows.flatMap((result) => (result.status === "priced" ? [result] : []));
     const sumOfRows = priced.reduce((sum, result) => sum.plus(result.totalCost), new Decimal(0));
     expect(totals.overall.totalCost).toBe(sumOfRows.toFixed());
-    for (const group of [totals.byToken, totals.byVenue, totals.byDay]) {
+    for (const group of [totals.byToken, totals.byVenue, totals.byDay, totals.byPool]) {
       const sumOfGroups = group.reduce((sum, item) => sum.plus(item.totalCost), new Decimal(0));
       expect(sumOfGroups.toFixed()).toBe(totals.overall.totalCost);
     }
@@ -97,6 +97,15 @@ describe("computeTotals", () => {
       [TOKEN_A, 2, "0.30075"],
       [TOKEN_B, 2, "-0.009999999999999999"],
     ]);
+  });
+
+  it("groups by pool and token, dearest cost rate first, with the pool's liquidity", () => {
+    expect(totals.byPool.map((item) => [item.key, item.token, item.dex, item.swaps, item.costBps])).toEqual([
+      ["pool-1", TOKEN_C, "meteora", 1, "2507.5"],
+      ["pool-1", TOKEN_A, "orca", 2, "1503.75"],
+      ["pool-1", TOKEN_B, "raydium", 2, "-49.999999999999995"],
+    ]);
+    expect(totals.byPool.map((item) => item.poolLiquidityUsd)).toEqual(["1000000", "1000000", "1000000"]);
   });
 
   it("groups by venue, highest cost first, and keeps the sign of a cost below zero", () => {

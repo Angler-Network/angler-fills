@@ -117,12 +117,19 @@ const costTotals = z.object({
   assumedUnitBound: decimal,
 });
 const keyedTotals = costTotals.extend({ key: z.string() });
+const poolTotals = keyedTotals.extend({
+  token: z.string(),
+  dex: z.string(),
+  /** The pool's reserve as Coingecko reports it today, not at the time of the swaps. */
+  poolLiquidityUsd: decimal.nullable(),
+});
 
 const totals = z.object({
   overall: costTotals,
   byToken: z.array(keyedTotals),
   byVenue: z.array(keyedTotals),
   byDay: z.array(keyedTotals),
+  byPool: z.array(poolTotals),
   swapsWithoutMarketPrice: z.number().int(),
   swapsWithUnreliableMarketPrice: z.number().int(),
   unreliableNetworkFee: decimal,

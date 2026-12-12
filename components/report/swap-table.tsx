@@ -1,22 +1,20 @@
 "use client";
 
-import { Fragment, useState } from "react";
+import { Fragment, useMemo, useState } from "react";
+import { Card } from "@/components/ui/card";
+import { DataTable } from "@/components/ui/data-table";
 import { SourceChip } from "@/components/ui/source-chip";
 import { PROVIDERS } from "@/lib/links";
 import type { ReportRow, WalletReport } from "@/lib/report/ingest/report-schema";
+import { pageSwapRows, SWAP_LINES_PAGE_SIZE } from "@/lib/report/view/paging";
 import { rpcLimitedText } from "@/lib/report/view/source-notes";
-import { pageSwapRows, SWAP_PAGE_SIZE } from "@/lib/report/view/paging";
-import { AmountCell } from "./amount-cell";
-import { PricedCells } from "./priced-cells";
-import { TransactionCell } from "./transaction-cell";
-import { UnpricedCell } from "./unpriced-cell";
-import { UnreliableReasons } from "./unreliable-reasons";
-import { Card } from "@/components/ui/card";
-import { DATA_ROW, DataTable } from "@/components/ui/data-table";
+import { groupLegs, sortGroups, type SwapOrder } from "@/lib/report/view/swap-groups";
+import { LINE_COLUMNS, LINE_HEADINGS, SwapLine } from "./swap-line";
+import { SwapDetail } from "./swap-detail";
 
 type SwapTableProps = {
-  /** Sorted by the caller. */
   rows: readonly ReportRow[];
+  /** The swap that cost the most: its line is marked. */
   mostExpensive: ReportRow | null;
   provenance: WalletReport["provenance"];
   network: string;
@@ -26,18 +24,40 @@ type SwapTableProps = {
   transactionsRpcLimited: number;
 };
 
-const HEADINGS = [
-  "Transaction (UTC)",
-  "Sold (amount)",
-  "Bought (amount)",
-  "Fill price (sold per bought)",
-  "Market price used (USD)",
-  "Network fee (USD)",
-  "Cost (USD, bps)",
-  "Thin liquidity (share of pool)",
-] as const;
+const ORDERS: readonly { order: SwapOrder; label: string }[] = [
+  { order: "cost", label: "Cost" },
+  { order: "time", label: "Time" },
+];
 
-/** Every swap with the inputs of its cost, so a reader can redo the figure from the row. */
+function ShowMore({
+  shown,
+  total,
+  noun,
+  onMore,
+  onAll,
+}: {
+  shown: number;
+  total: number;
+  noun: string;
+  onMore: () => void;
+  onAll: () => void;
+}) {
+  return (
+    <div className="mt-3 flex flex-wrap items-center gap-3 text-caption text-app-muted">
+      <span>
+        Showing {shown} of {total} {noun}
+      </span>
+      <button type="button" className="underline underline-offset-2" onClick={onMore}>
+        Show {Math.min(SWAP_LINES_PAGE_SIZE, total - shown)} more
+      </button>
+      <button type="button" className="underline underline-offset-2" onClick={onAll}>
+        Show all
+      </button>
+    </div>
+  );
+}
+
+/** Every transaction in one line; a click opens the inputs of its cost. The legs of a route are one line with a chip. */
 export function SwapTable({
   rows,
   mostExpensive,
@@ -46,12 +66,36 @@ export function SwapTable({
   symbols,
   transactionsRpcLimited,
 }: SwapTableProps) {
-  const [shown, setShown] = useState(SWAP_PAGE_SIZE);
-  const [shownUnpriced, setShownUnpriced] = useState(SWAP_PAGE_SIZE);
-  const page = pageSwapRows(rows, shown, shownUnpriced);
+  const [order, setOrder] = useState<SwapOrder>("cost");
+  const [shown, setShown] = useState(SWAP_LINES_PAGE_SIZE);
+  const [shownUnpriced, setShownUnpriced] = useState(SWAP_LINES_PAGE_SIZE);
+  const [open, setOpen] = useState<ReadonlySet<string>>(new Set());
+  const groups = useMemo(() => sortGroups(groupLegs(rows), order), [rows, order]);
+  const page = pageSwapRows(groups, shown, shownUnpriced);
+  const toggle = (signature: string) => {
+    const next = new Set(open);
+    if (!next.delete(signature)) next.add(signature);
+    setOpen(next);
+  };
   return (
-    <Card gap="none" titleId="swaps-title" title="Swaps, most expensive first">
-      <div className="mb-3 flex flex-wrap items-center gap-1.5">
+    <Card gap="none" titleId="swaps-title" title="Swaps">
+      <div className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+        <div className="flex items-center gap-1.5 text-caption text-app-muted">
+          <span id="swap-order-label">Sort by</span>
+          <div role="group" aria-labelledby="swap-order-label" className="flex gap-1">
+            {ORDERS.map((item) => (
+              <button
+                key={item.order}
+                type="button"
+                aria-pressed={order === item.order}
+                onClick={() => setOrder(item.order)}
+                className={`rounded-control px-2 py-0.5 ${order === item.order ? "bg-app-selected text-app-ink" : "bg-app-chip"}`}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
+        </div>
         <SourceChip
           subject="Fill, market price and pool liquidity"
           provider={PROVIDERS.coingecko}
@@ -64,13 +108,13 @@ export function SwapTable({
           detail={rpcLimitedText(transactionsRpcLimited)}
         />
       </div>
-      <DataTable scrollLabel="Swap table, scrolls sideways" labelledBy="swaps-title" headings={HEADINGS}>
-        {page.visible.map((row, index) => (
-          <Fragment key={`${row.swap.txSignature}-${index}`}>
+      <DataTable scrollLabel="Swap list, scrolls sideways" labelledBy="swaps-title" headings={LINE_HEADINGS} compact>
+        {page.visible.map((group, index) => (
+          <Fragment key={group.signature}>
             {index === page.unpricedFrom && page.unpricedCount > 0 && (
               <tr>
                 <th
-                  colSpan={HEADINGS.length}
+                  colSpan={LINE_COLUMNS}
                   scope="rowgroup"
                   className="px-3 pb-1 pt-4 text-left text-caption font-normal text-app-muted"
                 >
@@ -79,65 +123,47 @@ export function SwapTable({
                 </th>
               </tr>
             )}
-            <tr className={`${DATA_ROW} ${row === mostExpensive ? "bg-app-selected" : ""}`}>
-              <TransactionCell swap={row.swap} network={network} mostExpensive={row === mostExpensive} />
-              <AmountCell side={row.swap.sold} symbol={symbols[row.swap.sold.address]} scaledUi={row.swap.scaledUi} />
-              <AmountCell
-                side={row.swap.bought}
-                symbol={symbols[row.swap.bought.address]}
-                scaledUi={row.swap.scaledUi}
-              />
-              {row.status === "priced" || row.status === "unreliable_market_price" ? (
-                <PricedCells row={row} symbols={symbols} />
-              ) : (
-                <UnpricedCell row={row} />
-              )}
-            </tr>
-            {row.status === "unreliable_market_price" && (
-              <tr>
-                <UnreliableReasons row={row} />
+            <SwapLine
+              group={group}
+              symbols={symbols}
+              expanded={open.has(group.signature)}
+              detailId={`swap-detail-${group.signature}`}
+              highlighted={mostExpensive !== null && group.legs.includes(mostExpensive)}
+              onToggle={() => toggle(group.signature)}
+            />
+            {open.has(group.signature) && (
+              <tr id={`swap-detail-${group.signature}`}>
+                <td colSpan={LINE_COLUMNS} className="px-3 pb-3">
+                  <SwapDetail
+                    legs={group.legs}
+                    mostExpensive={mostExpensive}
+                    network={network}
+                    symbols={symbols}
+                    label={`Inputs of the swap at ${group.signature}`}
+                  />
+                </td>
               </tr>
             )}
           </Fragment>
         ))}
       </DataTable>
       {page.hidden > 0 && (
-        <div className="mt-3 flex flex-wrap items-center gap-3 text-caption text-app-muted">
-          <span>
-            Showing {shown} of {page.pricedCount} priced swaps
-          </span>
-          <button
-            type="button"
-            className="underline underline-offset-2"
-            onClick={() => setShown(shown + SWAP_PAGE_SIZE)}
-          >
-            Show {Math.min(SWAP_PAGE_SIZE, page.hidden)} more
-          </button>
-          <button type="button" className="underline underline-offset-2" onClick={() => setShown(page.pricedCount)}>
-            Show all
-          </button>
-        </div>
+        <ShowMore
+          shown={shown}
+          total={page.pricedCount}
+          noun="priced swaps"
+          onMore={() => setShown(shown + SWAP_LINES_PAGE_SIZE)}
+          onAll={() => setShown(page.pricedCount)}
+        />
       )}
       {page.hiddenUnpriced > 0 && (
-        <div className="mt-3 flex flex-wrap items-center gap-3 text-caption text-app-muted">
-          <span>
-            Showing {shownUnpriced} of {page.unpricedCount} swaps without a priced cost
-          </span>
-          <button
-            type="button"
-            className="underline underline-offset-2"
-            onClick={() => setShownUnpriced(shownUnpriced + SWAP_PAGE_SIZE)}
-          >
-            Show {Math.min(SWAP_PAGE_SIZE, page.hiddenUnpriced)} more
-          </button>
-          <button
-            type="button"
-            className="underline underline-offset-2"
-            onClick={() => setShownUnpriced(page.unpricedCount)}
-          >
-            Show all
-          </button>
-        </div>
+        <ShowMore
+          shown={shownUnpriced}
+          total={page.unpricedCount}
+          noun="swaps without a priced cost"
+          onMore={() => setShownUnpriced(shownUnpriced + SWAP_LINES_PAGE_SIZE)}
+          onAll={() => setShownUnpriced(page.unpricedCount)}
+        />
       )}
     </Card>
   );

@@ -1,6 +1,9 @@
 /** Rows of the swap table shown at first, and added by each "show more". A busy wallet has hundreds of swaps. */
 export const SWAP_PAGE_SIZE = 20;
 
+/** Transactions listed at first in the swap list, one line each: a wallet of a month fits without a click. */
+export const SWAP_LINES_PAGE_SIZE = 50;
+
 /** Tokens listed in "Cost by token" before "show all". */
 export const TOP_TOKENS = 10;
 
