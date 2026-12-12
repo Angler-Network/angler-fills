@@ -4,6 +4,7 @@ import { MS_PER_SECOND } from "@/lib/time";
 import { TtlCache } from "@/lib/ttl-cache";
 import { retryOnTimeout } from "@/lib/api/retry-timeout";
 import { buildWalletReport } from "./build-report";
+import { finishProgress, trackProgress } from "./report-progress";
 import { createReadCache, forgetFailedReads } from "./request-cache";
 import type { WalletReport } from "./report-schema";
 
@@ -29,12 +30,17 @@ export function hasCachedReport(wallet: string): boolean {
  * with the same call budget and the answers that did come, so both tries together stay within
  * `REPORT_MAX_COINGECKO_CALLS`. Requests that join the build wait for its result and never retry it.
  */
-function buildWithRetry(wallet: string, config: AppConfig): Promise<WalletReport> {
+async function buildWithRetry(wallet: string, config: AppConfig): Promise<WalletReport> {
   const budget = createReadCache(config.report.maxCoingeckoCalls);
-  return retryOnTimeout(() => {
-    forgetFailedReads(budget);
-    return buildWalletReport(wallet, config, new Date(), budget);
-  });
+  const progress = trackProgress(wallet);
+  try {
+    return await retryOnTimeout(() => {
+      forgetFailedReads(budget);
+      return buildWalletReport(wallet, config, new Date(), budget, progress);
+    });
+  } finally {
+    finishProgress(wallet);
+  }
 }
 
 /**

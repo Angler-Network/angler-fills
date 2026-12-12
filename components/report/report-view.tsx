@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useReportProgress } from "@/hooks/use-report-progress";
 import { useWalletReport } from "@/hooks/use-wallet-report";
 import { ReportContent } from "./report-content";
 import { ReportError } from "./report-error";
@@ -14,9 +15,10 @@ type ReportViewProps = {
 export function ReportView({ wallet, demoMode }: ReportViewProps) {
   const [attempt, setAttempt] = useState(0);
   const state = useWalletReport(wallet, attempt);
+  const progress = useReportProgress(wallet, state.status === "loading");
 
   if (state.status === "loading") {
-    return <ReportLoading wallet={wallet} demoMode={demoMode} />;
+    return <ReportLoading wallet={wallet} demoMode={demoMode} progress={progress} />;
   }
   if (state.status === "error") {
     return (
