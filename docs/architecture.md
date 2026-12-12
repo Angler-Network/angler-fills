@@ -329,6 +329,12 @@ Every page sets its own title, description, canonical link and preview image thr
 
 The preview image is `/og?page=<page>[&token=<mint>|&wallet=<address>]` (`app/og/route.tsx`, `next/og`, 1200 x 630, "Data by CoinGecko" on it). The query names a page and its subject and never the text: the route reads the same `PageMeta` as the head, so it cannot print what it is told to. The report cache lives on `globalThis` (`report-cache-key.ts`) because pages and route handlers are bundled apart, and a page's head must see the report a route built.
 
+## MCP endpoint
+
+`app/mcp/route.ts` serves the read-only MCP endpoint with `createMcpHandler` of `@modelcontextprotocol/server` (the current stable line of the TypeScript SDK, 2.x; the 1.x line is `@modelcontextprotocol/sdk`). Every request builds its own `McpServer` (`lib/mcp/server.ts`) and answers alone: no session, no stored state. The three tools (`backtest_headline_rule`, `wallet_execution_report`, `swap_cost_estimate`) are annotated `readOnlyHint` and none can sign or send: there is no wallet, no key and no write path in this module. Each tool calls the module its API route calls (`buildBacktest`, `cachedWalletReport`, `readGuardInputs` with the engine's `estimateSwapCost`), so the figures are the route's. The output is the route's answer in snake_case (`lib/mcp/schemas.ts`), with each figure named `*_bps` or `*_usd` rounded for a reader (4 and 6 decimals, `round-figures.ts`), its `sources` and the CoinGecko attribution. A token given as a symbol is looked up with the spot search and the best listed token of that exact symbol is used. A failed call is `isError` with the API's `{ error, message, fields }` as text.
+
+The limits are the API's (`RATE_LIMIT_*`): a backtest call counts in the backtest budget, a swap cost call in the pre-trade budget and a report call in the report budgets (cached or build). The proxy that counts the API routes does not see `/mcp`, so the tools keep their own counters (`lib/mcp/limits.ts`) with the same numbers.
+
 ## Rules that apply to every module
 
 See `AGENTS.md`. In short: one module, one job; components do not fetch; `lib/config.ts` is the only reader of `process.env`; the only URLs outside it are fixed public links that never change per deployment (the Coingecko attribution link and explorer links), kept in `lib/links.ts`; every external response is parsed with zod; money math in decimals.

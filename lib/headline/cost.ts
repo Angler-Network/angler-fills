@@ -64,6 +64,20 @@ export function estimateTradeCost(rule: Rule, pool: Pool, params: CostParams): C
   };
 }
 
+/** What one swap of `sizeUsd` costs now in a pool of `poolLiquidityUsd`: its impact and its network fee, one leg of a trade. */
+export function estimateSwapCost(
+  sizeUsd: string,
+  poolLiquidityUsd: string,
+  params: CostParams,
+): { leg: LegCost; networkFee: NetworkFee; totalUsd: string; totalBps: string } {
+  const size = parseDecimal(sizeUsd);
+  const leg = legCost(size, parseDecimal(poolLiquidityUsd));
+  const fee = networkFee(params);
+  const feeUsd = fee.usdPerLeg === null ? new Money(0) : parseDecimal(fee.usdPerLeg);
+  const total = parseDecimal(leg.impactUsd).plus(feeUsd);
+  return { leg, networkFee: fee, totalUsd: toDecimalString(total), totalBps: toDecimalString(ratioToBps(total, size)) };
+}
+
 /** The estimate redone for an exit that sells `exitSize` USD, which is the size times exit price over entry price. */
 export function realisedCost(estimate: CostEstimate, exitSize: Decimal): RealisedCost {
   const exit = legCost(exitSize, parseDecimal(estimate.poolLiquidityUsd));
