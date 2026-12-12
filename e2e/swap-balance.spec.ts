@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { fakeBalances } from "./support/balance";
 import { fakeQuotes } from "./support/jupiter";
 import { installMockWallet, MOCK_WALLET_NAME, SIGN_TRANSACTION } from "./support/mock-wallet";
 import { JUP_MINT, SOL_MINT } from "./support/recorded";
@@ -7,29 +8,10 @@ const COST_BPS = 40;
 const SOL_LAMPORTS = "20000000";
 const JUP_UNITS = "12500000";
 
-/** Demo mode reads no wallet balance, so the page is given one, as the route answers it. */
-async function fakeBalances(page: Page): Promise<void> {
-  await page.route("**/api/swap/balance?**", (route) => {
-    const mint = new URL(route.request().url()).searchParams.get("mint");
-    return route.fulfill({
-      json: {
-        amount: mint === SOL_MINT ? SOL_LAMPORTS : mint === JUP_MINT ? JUP_UNITS : "0",
-        provenance: {
-          source: "Solana RPC",
-          endpoint: "getBalance, getTokenAccountsByOwner",
-          readAt: new Date().toISOString(),
-          mode: "live",
-          cacheSeconds: null,
-        },
-      },
-    });
-  });
-}
-
 async function openWithWallet(page: Page): Promise<void> {
   await installMockWallet(page, { features: [SIGN_TRANSACTION], cancelFirst: 0 });
   await fakeQuotes(page, COST_BPS);
-  await fakeBalances(page);
+  await fakeBalances(page, { [SOL_MINT]: SOL_LAMPORTS, [JUP_MINT]: JUP_UNITS });
   await page.goto("/swap");
   await page.getByRole("button", { name: "Connect wallet" }).click();
   await page.getByRole("dialog").getByRole("button", { name: MOCK_WALLET_NAME }).click();
