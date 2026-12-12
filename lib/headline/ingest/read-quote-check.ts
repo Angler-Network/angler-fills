@@ -1,0 +1,141 @@
+import "server-only";
+import type { Pool } from "@/lib/coingecko/pool";
+import { coingeckoProvenance } from "@/lib/coingecko/provenance";
+import { collectReadTime } from "@/lib/coingecko/read-time";
+import { tokenPools } from "@/lib/coingecko/token-pools";
+import type { AppConfig } from "@/lib/config";
+import { fetchQuote } from "@/lib/jupiter/client";
+import { toJupiterFailure } from "@/lib/jupiter/http";
+import { quoteProvenance } from "@/lib/jupiter/quote-answer";
+import type { JupiterQuote } from "@/lib/jupiter/schema";
+import type { Provenance } from "@/lib/provenance";
+import type { PoolPricing } from "@/lib/solana/scaled-unit";
+import { USDC } from "@/lib/solana/tokens";
+import { mainPool } from "@/lib/spot/main-pool";
+import { tokenPriceUsd, tokenSide } from "@/lib/spot/pools";
+import { MS_PER_SECOND } from "@/lib/time";
+import { estimatePerLegBps, planQuote, quoteFigures } from "@/lib/headline/quote-check";
+import type { QuoteCheck, QuotedToken } from "@/lib/headline/quote-check-schema";
+import type { CostEstimate, CostParams, Rule } from "@/lib/headline/types";
+
+const PRICES_SOURCE = {
+  source: "token pools (the token's, USDC's)",
+  endpoint: "/onchain/networks/{network}/tokens/{token}/pools",
+};
+
+const DEMO_MODE =
+  "Demo mode reads no live quote: the Coingecko prices here are a recording, and a quote of now held against them would measure how the market moved since, not the cost.";
+
+type NotRead = { status: "not_read"; reason: string };
+
+/** The quote of one swap and the prices it is held against, before the backtest's SOL price is known. */
+export type QuoteLeg =
+  | {
+      status: "read";
+      input: QuotedToken;
+      output: QuotedToken;
+      quote: JupiterQuote;
+      pricePool: { address: string; name: string };
+      quoteProvenance: Provenance;
+      pricesProvenance: Provenance;
+    }
+  | NotRead;
+
+type QuoteLegArgs = {
+  rule: Rule;
+  /** The token's main pool, read by the backtest: its price is the token's. */
+  pool: Pool;
+  token: { address: string; symbol: string };
+  pricing: Promise<PoolPricing | null>;
+  /** When Coingecko sent the token's pools. */
+  poolsReadAt: Date | null;
+  config: AppConfig;
+  now: Date;
+};
+
+const notRead = (reason: string): NotRead => ({ status: "not_read", reason });
+
+const times = (dates: (Date | null)[]) => dates.filter((date) => date !== null).map((date) => date.getTime());
+
+async function usdcPrice(config: AppConfig): Promise<{ priceUsd: string | null; readAt: Date | null }> {
+  const { value, upstreamReadAt } = await collectReadTime(() => tokenPools({ tokenAddress: USDC.mint }, config));
+  const { pool } = mainPool(value, USDC.mint, config.spot.maxLiquidityToVolume);
+  return { priceUsd: pool === undefined ? null : tokenPriceUsd(pool, USDC.mint), readAt: upstreamReadAt };
+}
+
+/**
+ * One Jupiter quote per backtest answer, for the swap that opens the rule's trade at its size, and the Coingecko prices
+ * of both tokens: the token's from the pools answer the backtest already read, USDC's from its own main pool, as the
+ * swap card prices a trade. Never rejects: a failed read is the reason the page shows. Demo mode reads no quote.
+ */
+export async function readQuoteLeg(args: QuoteLegArgs): Promise<QuoteLeg> {
+  const { rule, pool, token, config, now } = args;
+  if (config.demoMode) return notRead(DEMO_MODE);
+  let usdc;
+  try {
+    usdc = await usdcPrice(config);
+  } catch {
+    return notRead("Coingecko did not answer with the price of USDC.");
+  }
+  if (usdc.priceUsd === null) return notRead("Coingecko has no price for USDC in its main pool.");
+  const side = tokenSide(pool, token.address) === "quote" ? pool.quoteToken : pool.baseToken;
+  const plan = planQuote(
+    rule.side,
+    rule.sizeUsd,
+    {
+      mint: token.address,
+      symbol: token.symbol,
+      decimals: side.decimals,
+      poolPriceUsd: tokenPriceUsd(pool, token.address),
+      pricing: await args.pricing,
+    },
+    { mint: USDC.mint, symbol: USDC.symbol, decimals: USDC.decimals, priceUsd: usdc.priceUsd },
+    { tolerancePercent: config.scaledUi.unitTolerancePercent, nowSeconds: Math.floor(now.getTime() / MS_PER_SECOND) },
+  );
+  if ("reason" in plan) return notRead(plan.reason);
+  let quote;
+  try {
+    quote = await fetchQuote({ inputMint: plan.input.mint, outputMint: plan.output.mint, amount: plan.amount });
+  } catch (error) {
+    return notRead(`Jupiter gave no quote: ${toJupiterFailure(error).body.message}`);
+  }
+  const readAt = new Date();
+  const read = times([args.poolsReadAt, usdc.readAt]);
+  return {
+    status: "read",
+    input: plan.input,
+    output: plan.output,
+    quote,
+    pricePool: { address: pool.address, name: pool.name },
+    quoteProvenance: quoteProvenance(readAt),
+    pricesProvenance: await coingeckoProvenance(
+      config,
+      PRICES_SOURCE,
+      now,
+      read.length === 0 ? null : new Date(Math.min(...read)),
+      read.length === 0 ? null : new Date(Math.max(...read)),
+    ),
+  };
+}
+
+/** The check of the answer: the quote's figures held against the estimate, with the backtest's network fee. */
+export function quoteCheckOf(rule: Rule, leg: QuoteLeg, estimate: CostEstimate, cost: CostParams): QuoteCheck {
+  const perLeg = estimatePerLegBps(estimate);
+  const base = { side: rule.side, sizeUsd: rule.sizeUsd, estimatePerLegBps: perLeg };
+  if (leg.status === "not_read") return { ...base, quote: leg };
+  const figures = quoteFigures(rule.side, leg.quote, leg, cost, perLeg);
+  if (figures === null) return { ...base, quote: notRead("The quote's amounts could not be priced.") };
+  const { input, output, pricePool, quoteProvenance: quoteRead, pricesProvenance } = leg;
+  return {
+    ...base,
+    quote: {
+      status: "read",
+      input,
+      output,
+      pricePool,
+      ...figures,
+      quoteProvenance: quoteRead,
+      pricesProvenance,
+    },
+  };
+}

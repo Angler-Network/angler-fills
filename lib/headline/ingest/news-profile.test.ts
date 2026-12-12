@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { parseConfig } from "@/lib/config";
 import { reportEnv } from "@/lib/test/report-env";
-import { readNewsProfile } from "./news-profile";
+import { offeredTokens, readNewsProfile } from "./news-profile";
 
 const demo = parseConfig(reportEnv);
 const JUP = "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN";
@@ -30,5 +30,20 @@ describe("readNewsProfile in demo mode", () => {
     expect(profile.total).toBe(0);
     expect(profile.unavailable).not.toBeNull();
     expect(profile.candidates.length).toBeGreaterThan(0);
+  });
+});
+
+describe("offeredTokens in live mode", () => {
+  const NVDAX = "Xsc9qvGR1efVDFGLrVsmkzv3qi45LTBjeUKSPmx9qEh";
+  const live = parseConfig({
+    ...reportEnv,
+    DEMO_MODE: "false",
+    COINGECKO_API_KEY: "fake",
+    HEADLINE_SUGGESTED_TOKENS: `${JUP},${NVDAX}`,
+    TOKENIZED_STOCKS: `${NVDAX}:NVDA:Nvidia`,
+  });
+
+  it("offers the configured crypto tokens and every tokenized stock, each once", async () => {
+    expect(await offeredTokens(live)).toEqual([JUP, NVDAX]);
   });
 });

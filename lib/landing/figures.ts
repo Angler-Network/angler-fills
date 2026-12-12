@@ -1,5 +1,5 @@
 import type Decimal from "decimal.js";
-import type { BacktestResponse } from "@/lib/headline/api";
+import type { BuiltBacktest } from "@/lib/headline/api";
 import type { EdgeVerdict } from "@/lib/headline/edge";
 import { isPricedTrade } from "@/lib/headline/priced-trade";
 import { formatRateParts } from "@/lib/format";
@@ -46,10 +46,7 @@ function median(values: readonly Decimal[]): Decimal {
 }
 
 /** Null when no trade has both prices: the page then says there is nothing to show instead of a number. */
-export function findingOf(
-  response: BacktestResponse,
-  rule: { holdingMinutes: number; sizeUsd: string },
-): Finding | null {
+export function findingOf(response: BuiltBacktest, rule: { holdingMinutes: number; sizeUsd: string }): Finding | null {
   const priced = response.result.trades.filter(isPricedTrade);
   if (priced.length === 0) return null;
   const toBps = (fraction: string) => parseDecimal(fraction).times(BPS_SCALE);
