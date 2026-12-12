@@ -60,14 +60,14 @@ Click **Connect wallet** and pick a Wallet Standard wallet on Solana mainnet. Ev
 
 ### Other commands
 
-- `pnpm fixtures:record` records `fixtures/` from live data. See [docs/deployment.md](docs/deployment.md#record-the-fixtures).
+- `pnpm fixtures:record` records `fixtures/` from live data. `pnpm fixtures:record --headline-only` adds only the Headline Orders backtest data. See [docs/deployment.md](docs/deployment.md#record-the-fixtures).
 - `pnpm simulate:swap [mint] [size]` proves a swap up to the signature and spends nothing. It needs `COINGECKO_API_KEY`. It takes a real Jupiter quote, builds the transaction with a public wallet as payer, and simulates it.
 - `pnpm check` runs lint, the format check, the typecheck and the unit tests.
 
 ## Features
 
 - **Headline Orders** (`/headline`). A rule is an order whose trigger is a news event, not a price. You set the token, the minimum news importance, the size in USD, the holding time and the maximum cost in bps. The rule has no direction input, because the Angler key of the hackathon gets no sentiment.
-  - **Backtest.** The rule runs over the Angler news of the token and the Coingecko minute candles of its main pool. A trade enters at the first candle that opens after the app could have known the news (`ingested_at`, never `published_at`) and exits after the holding time. Each trade shows its article, its entry and exit candles, and the inputs of its cost.
+  - **Backtest.** The rule runs over the last 180 days of Angler news of the token and the Coingecko minute candles of its main pool, one window around each headline. Every figure carries its trade count, and a result under 10 trades is not shown as a result. A trade enters at the first candle that opens after the app could have known the news (`ingested_at`, never `published_at`) and exits after the holding time. Each trade shows its article, its entry and exit candles, and the inputs of its cost.
   - **Arm.** While the page is open, an armed rule polls new news. When a story matches, the app prepares the Jupiter swap and your wallet signs it. Nothing runs when the tab is closed. The app never holds funds and never signs by itself.
   - **Cost guard.** The guard blocks the trade when the estimated cost, the thin pool or the quote's price impact is above your limit. The page says why, with the numbers.
   - **Token picker.** You do not need a mint address. The recorded tokens are one click away. In live mode you can also search by name or symbol.
@@ -123,7 +123,7 @@ Coingecko data is the core of the product. The server calls the onchain API of t
 - **Attribution.** Every screen that shows Coingecko data shows "by CoinGecko" with a link to <https://www.coingecko.com/en/api>: search, pools, chart, swap card, report, backtest. The component is `components/ui/attribution.tsx`. The report and the backtest also list the endpoint of each price.
 - **Caching.** The server keeps each response for `COINGECKO_CACHE_SECONDS` (60 by default): minutes, not days. An answer older than that is never served: the next request waits for a new one. An open page reads again every half of that time while the tab is visible, and the badge says Stale when the newest read is older than twice the cache time. A finished report is kept in memory for that time.
 - **Limits.** A call with no answer in `COINGECKO_TIMEOUT_MS` fails as a timeout. A 429 fails as a rate limit. A swap whose pool or candles Coingecko does not have is shown as "No market price" and is left out of the totals.
-- **What Coingecko does not give.** Only today's liquidity of a pool, so every page that uses it says "today's value". Coingecko serves minute candles for a pool as far back as the pool trades. The backtest reads only a number of candles per run that the app sets, and states the span it read.
+- **What Coingecko does not give.** Only today's liquidity of a pool, so every page that uses it says "today's value". Coingecko serves minute candles for a pool as far back as the pool trades. The backtest reads one window of candles around each headline, up to a number of Coingecko calls per run that the app sets, and states what it read.
 
 ## How Solana is used
 

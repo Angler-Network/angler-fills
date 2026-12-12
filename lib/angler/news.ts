@@ -16,6 +16,8 @@ export type NewsArgs = {
   from: Date;
   to: Date;
   limit?: number;
+  /** Whole number 0 to 100. Angler then returns only items scored at or above it; left out, the request has no filter. */
+  minImportance?: number;
   /** The `nextCursor` of the previous page. */
   cursor?: string;
 };
@@ -35,9 +37,20 @@ export function newsRequest(args: NewsArgs): AnglerRequest {
   if (!Number.isInteger(limit) || limit < 1 || limit > NEWS_MAX_LIMIT) {
     throw new AnglerError("input", NEWS_ENDPOINT, `limit is not an integer from 1 to ${NEWS_MAX_LIMIT}`);
   }
+  const { minImportance } = args;
+  if (minImportance !== undefined && (!Number.isInteger(minImportance) || minImportance < 0 || minImportance > 100)) {
+    throw new AnglerError("input", NEWS_ENDPOINT, "minImportance is not an integer from 0 to 100");
+  }
   return {
     path: NEWS_ENDPOINT,
-    query: { coin, from: args.from.toISOString(), to: args.to.toISOString(), limit, cursor: args.cursor },
+    query: {
+      coin,
+      from: args.from.toISOString(),
+      to: args.to.toISOString(),
+      limit,
+      min_importance: minImportance,
+      cursor: args.cursor,
+    },
   };
 }
 

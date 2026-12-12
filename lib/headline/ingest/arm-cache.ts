@@ -1,6 +1,7 @@
 import "server-only";
 import { TtlCache } from "@/lib/ttl-cache";
 import type { AppConfig } from "@/lib/config";
+import { SiteLimitError } from "@/lib/coingecko/site-limit";
 import type { GuardInputs } from "@/lib/headline/arm/api";
 import type { TokenRead } from "./read-market";
 import { MS_PER_SECOND } from "@/lib/time";
@@ -19,4 +20,16 @@ export function armCaches(config: AppConfig): ArmCaches {
   const { cacheMaxTokens } = config.headline;
   shared ??= { tokens: new TtlCache(ttl, ttl, cacheMaxTokens), guards: new TtlCache(ttl, ttl, cacheMaxTokens) };
   return shared;
+}
+
+/**
+ * `cache.get`, except that a refusal by the site-wide limit is not kept: it says nothing about the token, and the next
+ * poll must try again. Every other failure stays for the cache's failure time, so a provider's rate limit is not met by a burst.
+ */
+export function getUnlessLimited<T>(cache: TtlCache<T>, key: string, build: () => Promise<T>): Promise<T> {
+  const read = cache.get(key, build);
+  read.catch((error: unknown) => {
+    if (error instanceof SiteLimitError) cache.shorten(key, 0);
+  });
+  return read;
 }

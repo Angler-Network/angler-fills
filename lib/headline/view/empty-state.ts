@@ -19,14 +19,18 @@ export function emptyNotices(response: BacktestResponse): string[] {
   } else if (result.trades.length === 0 && totals.newsItems > 0) {
     notices.push(belowMinimum(response));
   }
-  if (candles.count === 0) notices.push("Coingecko has no minute candles for this pool, so no trade has a price.");
-  else if (result.trades.length > 0 && totals.taken === 0) notices.push(noTradeTaken(response));
+  if (candles.count === 0 && candles.windows.planned > 0) {
+    notices.push("Coingecko returned no minute candles for this pool, so no trade has a price.");
+  } else if (result.trades.length > 0 && totals.taken === 0) notices.push(noTradeTaken(response));
   return notices;
 }
 
-function noMatchedNews({ news, token }: BacktestResponse): string {
+function noMatchedNews({ news, token, suggestion }: BacktestResponse): string {
   const coin = token.coinName ?? "the coin";
-  if (news.fetched === 0) return `Angler has no news about ${token.symbol} in the window.`;
+  if (news.fetched === 0) {
+    const none = `Angler has no news about ${token.symbol} at importance ${news.askedMinImportance} or more in the window.`;
+    return suggestion === null ? none : `${none} The highest among its newest items is ${suggestion.minImportance}.`;
+  }
   if (news.named === 0) {
     return `Angler returned ${news.fetched} items for the ticker ${token.symbol}, and none names ${coin}: they are about another coin with the same ticker, so they are left out.`;
   }
@@ -43,7 +47,7 @@ function belowMinimum({ news, suggestion, result }: BacktestResponse): string {
   const reach = `None of the ${plural(newsItems, "item")} inside the candle span reaches importance ${result.rule.minImportance}.`;
   if (news.highestImportance === null) return reach;
   const highest = `The highest is ${news.highestImportance}.`;
-  if (suggestion === null) return `${reach} ${highest}`;
+  if (suggestion === null || suggestion.trades === null) return `${reach} ${highest}`;
   return `${reach} ${highest} A minimum of ${suggestion.minImportance} gives ${plural(suggestion.trades, "trade")}.`;
 }
 

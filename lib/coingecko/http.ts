@@ -4,6 +4,7 @@ import { json } from "@/lib/api/json";
 import { CoingeckoError } from "./errors";
 import { isCoingeckoNotFound } from "./get-or-null";
 import { NO_RECORDING_TEXT } from "./no-recording";
+import { retryAfterHeaders } from "./site-limit";
 import {
   HTTP_BAD_REQUEST,
   HTTP_INTERNAL_SERVER_ERROR,
@@ -32,7 +33,11 @@ export function errorResponse(error: unknown, notFound: string = NOT_FOUND_TEXT.
   if (isCoingeckoNotFound(error)) return json({ error: notFound }, HTTP_NOT_FOUND);
   if (error instanceof CoingeckoError) {
     if (error.kind === "rate_limit")
-      return json({ error: "Market data is busy. Try again in a moment." }, HTTP_TOO_MANY_REQUESTS);
+      return json(
+        { error: "Market data is busy. Try again in a moment." },
+        HTTP_TOO_MANY_REQUESTS,
+        retryAfterHeaders(error),
+      );
     if (error.kind === "timeout")
       return json(
         { error: "The market data service took too long to answer. Try again in a moment." },

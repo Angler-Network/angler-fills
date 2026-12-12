@@ -1,7 +1,15 @@
 import { fetchLive, parseResponse } from "@/lib/angler/client";
 import { AnglerError } from "@/lib/angler/errors";
 import { writeFixture } from "@/lib/angler/fixtures";
-import { type NewsItem, newsPageSchema, newsPageWireSchema, newsRequest, normalizeSymbol } from "@/lib/angler/news";
+import {
+  type NewsArgs,
+  type NewsItem,
+  type NewsPage,
+  newsPageSchema,
+  newsPageWireSchema,
+  newsRequest,
+  normalizeSymbol,
+} from "@/lib/angler/news";
 import { collectNews, NEWS_MAX_PAGES } from "@/lib/angler/news-window";
 import type { FixtureManifest } from "@/lib/coingecko/manifest";
 import type { AppConfig } from "@/lib/config";
@@ -11,6 +19,27 @@ import { retryOnRateLimit, sleep } from "./retry";
 
 function isRateLimited(error: unknown): boolean {
   return error instanceof AnglerError && error.kind === "rate_limit";
+}
+
+/**
+ * Reads one news page live and writes it as a fixture, spacing the calls and waiting out a rate limit. A failed call
+ * throws: the run writes into a staging directory, so a failure leaves the published fixtures as they were. With no
+ * directory it only reads, to look at the news before recording it.
+ */
+export function recordedNewsLoader(
+  config: AppConfig,
+  fixturesDir: string | null,
+): (args: NewsArgs) => Promise<NewsPage> {
+  let calls = 0;
+  return async (args) => {
+    if (calls > 0) await sleep(NEWS_REQUEST_INTERVAL_MS);
+    calls += 1;
+    const request = newsRequest(args);
+    const body = await retryOnRateLimit(() => fetchLive(request, config), isRateLimited);
+    const stored = parseResponse(request, newsPageWireSchema, body);
+    if (fixturesDir !== null) await writeFixture(request, stored, fixturesDir);
+    return parseResponse(request, newsPageSchema, stored);
+  };
 }
 
 export type RecordedNews = {
@@ -43,18 +72,11 @@ export async function recordNews(
   const { from, to } = headlineWindow(now);
   const coins: RecordedNews["manifest"]["coins"] = [];
   const items = new Map<string, NewsItem[]>();
-  let calls = 0;
+  const load = recordedNewsLoader(config, fixturesDir);
   for (const symbol of symbolsOnce) {
-    const loadPage = async (cursor: string | undefined) => {
-      if (calls > 0) await sleep(NEWS_REQUEST_INTERVAL_MS);
-      calls += 1;
-      const request = newsRequest({ coin: symbol, from, to, cursor });
-      const body = await retryOnRateLimit(() => fetchLive(request, config), isRateLimited);
-      const stored = parseResponse(request, newsPageWireSchema, body);
-      await writeFixture(request, stored, fixturesDir);
-      return parseResponse(request, newsPageSchema, stored);
-    };
-    const news = await collectNews({ coin: symbol, from, to }, NEWS_MAX_PAGES, loadPage);
+    const news = await collectNews({ coin: symbol, from, to }, NEWS_MAX_PAGES, (cursor) =>
+      load({ coin: symbol, from, to, cursor }),
+    );
     coins.push({ symbol, coveredFrom: news.coveredFrom, truncated: news.truncated });
     items.set(symbol, news.items);
     console.log(`News ${symbol}: ${news.items.length} items from ${news.coveredFrom}${news.truncated ? " (cut)" : ""}`);

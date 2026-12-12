@@ -114,6 +114,14 @@ describe("newsRequest", () => {
     expect(newsRequest({ coin: "Bonk", from, to })).toEqual(upper);
   });
 
+  it("asks for a minimum importance only when the caller gives one, and refuses a number that is not 0 to 100", () => {
+    expect(newsRequest({ coin: "JUP", from, to, minImportance: 30 }).query).toMatchObject({ min_importance: 30 });
+    expect(newsRequest({ coin: "JUP", from, to }).query).not.toHaveProperty("min_importance", expect.anything());
+    for (const minImportance of [-1, 101, 30.5]) {
+      expect(() => newsRequest({ coin: "JUP", from, to, minImportance })).toThrowError(AnglerError);
+    }
+  });
+
   it("adds the cursor of the previous page", () => {
     expect(newsRequest({ coin: "SOL", from, to, cursor: "abc" }).query).toMatchObject({ cursor: "abc" });
     expect(newsRequest({ coin: "SOL", from, to }).query).not.toHaveProperty("cursor", expect.anything());

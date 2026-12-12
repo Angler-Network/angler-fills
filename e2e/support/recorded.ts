@@ -36,6 +36,7 @@ export function recordedPrices(mints: readonly string[]): Record<string, string>
 const manifestSchema = z.object({
   recordedAt: z.iso.datetime(),
   wallet: z.object({ address: z.string(), swaps: z.number().int() }),
+  headline: z.array(z.object({ recordedAt: z.iso.datetime(), mint: z.string() })),
 });
 
 export function recordedWallet(): { address: string; swaps: number } {
@@ -58,8 +59,20 @@ export function firstPoolReserveUsd(mint: string): string {
 
 const UTC_SECOND_END = "yyyy-mm-dd hh:mm:ss".length;
 
+function utcText(iso: string): string {
+  return `${iso.replace("T", " ").slice(0, UTC_SECOND_END)} UTC`;
+}
+
 /** When the fixtures were recorded, as the pages print it in demo mode: `2026-12-08 13:06:35 UTC`. */
 export function recordedAtText(): string {
-  const { recordedAt } = manifestSchema.parse(readJson(path.join(FIXTURES, "manifest.json")));
-  return `${recordedAt.replace("T", " ").slice(0, UTC_SECOND_END)} UTC`;
+  return utcText(manifestSchema.parse(readJson(path.join(FIXTURES, "manifest.json"))).recordedAt);
+}
+
+/** When the headline backtest was recorded (`--headline-only` records it on its own): the Headline Orders page prints this time. */
+export function headlineRecordedAtText(mint = JUP_MINT): string {
+  const entry = manifestSchema
+    .parse(readJson(path.join(FIXTURES, "manifest.json")))
+    .headline.find((recorded) => recorded.mint === mint);
+  if (entry === undefined) throw new Error(`The manifest holds no headline recording of ${mint}.`);
+  return utcText(entry.recordedAt);
 }

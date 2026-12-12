@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { recordedAtText } from "./support/recorded";
+import { headlineRecordedAtText } from "./support/recorded";
 import { savePageScreenshot } from "./support/screenshot";
 
 const BACKTEST_ROUTE = "/api/headline/backtest";
@@ -92,8 +92,9 @@ test("a trade row links its article and shows the ingest time, an entry candle a
   // Each candle is the first to open at or after its time, within the gap the env allows (MARKET_PRICE_MAX_GAP_MINUTES).
   expect(entry).toBeGreaterThanOrEqual(ingested);
   expect(entry - ingested).toBeLessThanOrEqual(MAX_GAP_SECONDS);
-  expect(exit).toBeGreaterThanOrEqual(ingested + holdingSeconds);
-  expect(exit - (ingested + holdingSeconds)).toBeLessThanOrEqual(MAX_GAP_SECONDS);
+  // The holding time counts from the entry candle, which can open up to the gap after the ingest time.
+  expect(exit).toBeGreaterThanOrEqual(entry + holdingSeconds);
+  expect(exit - (entry + holdingSeconds)).toBeLessThanOrEqual(MAX_GAP_SECONDS);
 
   await row.getByText("Exact values").click();
   const exactIngest = row
@@ -124,7 +125,7 @@ test("the headline screen says it shows a recording, and the result says where i
 
   await page.getByRole("button", { name: "Run backtest" }).click();
   const result = page.getByRole("region", { name: "Backtest result" });
-  const recorded = `recorded ${recordedAtText()}`;
+  const recorded = `recorded ${headlineRecordedAtText()}`;
   await expect(
     result.getByText(
       `Prices, pool and liquidity: CoinGecko CG token pools + pool OHLCV · ${recorded} · liquidity is today's value`,

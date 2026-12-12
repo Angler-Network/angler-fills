@@ -32,6 +32,6 @@ export async function armResponse(request: Request, needsDemo: boolean, read: Re
   } catch (error) {
     const failure = toArmFailure(error);
     console.error("arm failed:", failure.kind, describeError(error));
-    return json(failure.body, failure.status);
+    return json(failure.body, failure.status, failure.headers);
   }
 }

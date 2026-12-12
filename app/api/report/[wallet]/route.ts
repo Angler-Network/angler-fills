@@ -17,6 +17,6 @@ export async function GET(request: Request, context: { params: Promise<{ wallet:
   } catch (error) {
     console.error("report failed:", describeError(error));
     const failure = toReportFailure(error);
-    return Response.json(failure.body, { status: failure.status });
+    return Response.json(failure.body, { status: failure.status, headers: failure.headers });
   }
 }

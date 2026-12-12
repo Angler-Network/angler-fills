@@ -6,7 +6,7 @@ import type { Pool } from "@/lib/coingecko/pool";
 import type { WalletTrade } from "@/lib/coingecko/wallet-trades";
 import { type AppConfig, getConfig } from "@/lib/config";
 import { FIXTURES_DIR } from "@/lib/fixtures-dir";
-import { recordHeadlineMarket } from "./record/headline";
+import { recordHeadlineBacktests } from "./record/headline";
 import { recordGauge } from "./record/gauge";
 import { latencySymbols, recordPublicationCandles } from "./record/latency";
 import { recordNews } from "./record/news";
@@ -22,6 +22,9 @@ import { recordSwapData } from "./record/swaps";
 // `--out <dir>` writes somewhere other than fixtures/. `--pick-only` (needs a key) picks the pools and the wallet,
 // prints the choice and writes nothing. `--gauge-only` (needs ANGLER_API_KEY) adds the "Am I late?" gauge to the
 // recording already in the target directory: it writes the gauge's files next to the others and then the manifest.
+// `--headline-only` (needs COINGECKO_API_KEY and ANGLER_API_KEY) adds the Headline Orders backtest of each demo token that has
+// none (not a stablecoin) to the recording already in the target directory: its news, one candle window around each
+// headline, the SOL price. It sets the manifest's `headline`; at most `HEADLINE_RECORD_MAX_WINDOWS` windows a token.
 // `--news-only` (needs ANGLER_API_KEY and a recording with no report) records the Angler news of the manifest's tokens
 // for the window of the manifest and changes nothing else. The run records into a staging directory next to the target and
 // replaces the recorded files only when everything succeeded.
@@ -35,11 +38,13 @@ function outputDir(): string {
 const PICK_ONLY = process.argv.includes("--pick-only");
 const GAUGE_ONLY = process.argv.includes("--gauge-only");
 const NEWS_ONLY = process.argv.includes("--news-only");
+const HEADLINE_ONLY = process.argv.includes("--headline-only");
 
 async function main(): Promise<void> {
   const config = getConfig();
   const fixturesDir = outputDir();
   if (GAUGE_ONLY) return addGauge(config, fixturesDir);
+  if (HEADLINE_ONLY) return addHeadline(config, fixturesDir);
   const staging = stagingDir(fixturesDir);
   await rm(staging, { recursive: true, force: true });
   await mkdir(staging, { recursive: true });
@@ -70,6 +75,26 @@ async function addGauge(config: AppConfig, fixturesDir: string): Promise<void> {
   if (gauge === null) throw new Error("--gauge-only needs ANGLER_API_KEY.");
   await writeManifestField(fixturesDir, { gauge });
   console.log(`Done: ${recorder.requestCount()} requests, gauge added to the manifest.`);
+}
+
+/** Records the headline backtest of each demo token that has none in the recording already in the target directory, then sets the manifest field. */
+async function addHeadline(config: AppConfig, fixturesDir: string): Promise<void> {
+  const recorder = createRecorder(config, fixturesDir);
+  const manifest = await readManifest(fixturesDir);
+  const headline = await recordHeadlineBacktests(
+    recorder,
+    config,
+    fixturesDir,
+    manifest.tokens,
+    manifest.headline,
+    new Date(),
+  );
+  if (headline.length === manifest.headline.length)
+    throw new Error(
+      "--headline-only found nothing to record. It needs COINGECKO_API_KEY and ANGLER_API_KEY, and a token with no recorded backtest.",
+    );
+  await writeManifestField(fixturesDir, { headline });
+  console.log(`Done: ${recorder.requestCount()} Coingecko requests, headline backtest added to the manifest.`);
 }
 
 /**
@@ -158,10 +183,12 @@ async function record(config: AppConfig, fixturesDir: string): Promise<void> {
   );
 
   console.log("Recording the headline backtest data of the demo tokens");
-  await recordHeadlineMarket(
+  const headline = await recordHeadlineBacktests(
     recorder,
     config,
+    fixturesDir,
     screenTokens.map((entry) => entry.token),
+    [],
     now,
   );
 
@@ -201,6 +228,7 @@ async function record(config: AppConfig, fixturesDir: string): Promise<void> {
     })),
     swapTxHashes: report?.swapTxHashes ?? [],
     news: news?.manifest ?? null,
+    headline,
     gauge,
   };
   await writeFile(path.join(fixturesDir, MANIFEST_FILE), `${JSON.stringify(manifest, null, 2)}\n`);

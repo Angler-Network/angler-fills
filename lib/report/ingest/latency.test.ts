@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { SiteLimitError, resetSiteLimit } from "@/lib/coingecko/site-limit";
 import { parseConfig } from "@/lib/config";
 import { reportEnv } from "@/lib/test/report-env";
 import { buildLatency } from "./latency";
@@ -122,5 +123,24 @@ describe("buildLatency", () => {
       totals: { swapsWithNews: 0, swapsWithoutRecentNews: 1, medianDelaySeconds: null },
     });
     expect(urlsOf(fetchMock).some((url) => url.pathname.includes("/ohlcv/"))).toBe(false);
+  });
+});
+
+describe("buildLatency when the site-wide Coingecko limit is used up", () => {
+  it("fails the build, so no report with rows missing is answered or kept", async () => {
+    stubNetwork({ publicationPrice: 190, news: okNews });
+    resetSiteLimit();
+    // The pool read of the swap takes the one call; the candle read at publication is refused.
+    const limited = parseConfig({
+      ...reportEnv,
+      COINGECKO_CACHE_SECONDS: "0",
+      COINGECKO_API_KEY: "fakefakefakefake",
+      ANGLER_API_KEY: "fakefakefake",
+      COINGECKO_MAX_CALLS_PER_MINUTE: "1",
+    });
+    await expect(buildLatency([buy(LISTED, POOL, SWAP_TIMESTAMP)], limited, cache(), WINDOW)).rejects.toBeInstanceOf(
+      SiteLimitError,
+    );
+    resetSiteLimit();
   });
 });

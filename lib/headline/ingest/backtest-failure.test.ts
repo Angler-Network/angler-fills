@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { AnglerError } from "@/lib/angler/errors";
 import { CoingeckoError } from "@/lib/coingecko/errors";
+import { SiteLimitError } from "@/lib/coingecko/site-limit";
 import { toBacktestFailure } from "./backtest-failure";
 
 // Cloudflare replaces an origin 502 or 504 with its own page and drops our JSON: an upstream failure answers 503.
@@ -22,5 +23,14 @@ describe("toBacktestFailure", () => {
     ["Angler rate limits", new AnglerError("rate_limit", "/v1/news", "slow down", 429), "Angler is rate limiting"],
   ])("names the provider when %s", (_name, error, text) => {
     expect(toBacktestFailure(error).body.error).toContain(text);
+  });
+
+  it("tells a client the site-wide limit is used up when to come back, and a provider's own 429 nothing it does not know", () => {
+    expect(toBacktestFailure(new SiteLimitError("/x", 17))).toMatchObject({
+      status: 429,
+      kind: "rate_limited",
+      headers: { "retry-after": "17" },
+    });
+    expect(toBacktestFailure(new CoingeckoError("rate_limit", "/x", "slow down", 429)).headers).toEqual({});
   });
 });

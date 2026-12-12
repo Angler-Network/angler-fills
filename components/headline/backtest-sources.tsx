@@ -28,7 +28,7 @@ export function BacktestSources({ response }: BacktestSourcesProps) {
         <div>
           <dt className="text-app-ink">Pool candles: {pool.name}</dt>
           <dd className="break-all font-mono text-caption text-app-faint">{pool.address}</dd>
-          <dd className="text-caption text-app-muted">{candleSpanText(candles, news.from)}</dd>
+          <dd className="text-caption text-app-muted">{candleSpanText(candles)}</dd>
           {pool.notice !== null && <dd className="text-caption text-app-down">{pool.notice}</dd>}
           {pool.scaledUi && (
             <dd className="text-caption text-app-muted">{priceUnitText(pool.scaledUi, token.symbol)}</dd>

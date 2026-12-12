@@ -5,6 +5,7 @@ import { CoingeckoError } from "./errors";
 import { readFixture } from "./fixtures";
 import { recordReadAt } from "./read-time";
 import { type CoingeckoRequest, isOnchain, publicRequestUrl, requestUrl } from "./request";
+import { takeSiteCall } from "./site-limit";
 import { type Fail, httpFailureKind, parseBody, readJsonBody, transportFailure } from "@/lib/upstream/http";
 import { TtlCache } from "@/lib/ttl-cache";
 import { MS_PER_SECOND } from "@/lib/time";
@@ -80,6 +81,9 @@ async function fetchAnswer(url: string, config: AppConfig, apiKey: string | unde
   const timeoutMs = config.coingecko.timeoutMs;
   const headers: Record<string, string> = { accept: "application/json" };
   if (apiKey !== undefined) headers[API_KEY_HEADER] = apiKey;
+  // The keyed calls of the app share one plan, so they share one limit; the keyless recorder has its own pace. Only a call
+  // that reaches here is counted: an answer of the cache above never does.
+  if (apiKey !== undefined) takeSiteCall(config.coingecko.maxCallsPerMinute, new URL(url).pathname);
   let response: Response;
   try {
     response = await fetch(url, { headers, cache: "no-store", signal: AbortSignal.timeout(timeoutMs) });

@@ -3,6 +3,7 @@ import { type AppConfig, parseConfig } from "@/lib/config";
 import { coingeckoGet, fetchPublic } from "./client";
 import { CoingeckoError } from "./errors";
 import { collectReadTime } from "./read-time";
+import { resetSiteLimit, SiteLimitError } from "./site-limit";
 import { z } from "zod";
 import { reportEnv } from "@/lib/test/report-env";
 
@@ -32,6 +33,7 @@ async function failure(run: () => Promise<unknown>): Promise<CoingeckoError> {
 
 beforeEach(() => {
   config = parseConfig(env);
+  resetSiteLimit();
 });
 
 afterEach(() => {
@@ -135,5 +137,27 @@ describe("fetchPublic", () => {
   it("gives a 429 its own error kind", async () => {
     respond(429, "{}");
     expect(await failure(() => fetchPublic(request, config))).toMatchObject({ kind: "rate_limit", status: 429 });
+  });
+});
+
+describe("the site-wide call limit", () => {
+  const other = { path: `/onchain/networks/solana/pools/${POOL}/ohlcv/minute`, query: {} };
+  const third = { path: `/onchain/networks/solana/pools/${POOL}/trades`, query: {} };
+
+  it("counts a call once when it goes upstream, never when the cache answers, and refuses the next before any fetch", async () => {
+    config = parseConfig({ ...env, COINGECKO_MAX_CALLS_PER_MINUTE: "2", COINGECKO_CACHE_SECONDS: "60" });
+    respond(200, JSON.stringify({ ok: true }));
+    await coingeckoGet(request, schema, config);
+    await coingeckoGet(request, schema, config);
+    await coingeckoGet(request, schema, config);
+    expect(fetch).toHaveBeenCalledTimes(1);
+    await coingeckoGet(other, schema, config);
+    expect(fetch).toHaveBeenCalledTimes(2);
+
+    const refused = await failure(() => coingeckoGet(third, schema, config));
+    expect(refused).toBeInstanceOf(SiteLimitError);
+    expect(refused).toMatchObject({ kind: "rate_limit" });
+    expect(fetch).toHaveBeenCalledTimes(2);
+    await expect(coingeckoGet(request, schema, config)).resolves.toEqual({ ok: true });
   });
 });

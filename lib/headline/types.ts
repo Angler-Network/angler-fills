@@ -2,6 +2,8 @@ import type { MinuteCandle } from "@/lib/report/types";
 
 export const IMPORTANCE_MIN = 0;
 export const IMPORTANCE_MAX = 100;
+/** Longest holding time of a rule. The candle windows of a backtest are sized for it, so a read does not depend on the rule's own holding time. */
+export const HOLDING_MINUTES_MAX = 240;
 
 /** A headline order. Amounts and limits are decimal strings; the news history is already limited to `token`. */
 export type Rule = {
@@ -14,6 +16,9 @@ export type Rule = {
   /** Highest estimated cost of the round trip (entry and exit) in bps of `sizeUsd`. */
   maxCostBps: string;
 };
+
+/** The parts of a rule the result offers to change in one click. */
+export type RulePatch = Partial<Pick<Rule, "minImportance" | "maxCostBps" | "holdingMinutes">>;
 
 /** What the engine needs of one news item. The news client's item is mapped onto it. */
 export type NewsInput = {

@@ -1,5 +1,5 @@
 import { HeadlineScreen } from "@/components/headline/headline-screen";
-import { readRecordedTokens } from "@/lib/coingecko/manifest";
+import { readRecordedBacktestTokens } from "@/lib/coingecko/manifest";
 import { getConfig } from "@/lib/config";
 import { isMintAddress } from "@/lib/solana/mint";
 
@@ -17,7 +17,7 @@ export default async function HeadlinePage({ searchParams }: HeadlinePageProps) 
   const { defaults } = config.headline;
   return (
     <HeadlineScreen
-      tokens={await readRecordedTokens()}
+      tokens={await readRecordedBacktestTokens()}
       demoMode={config.demoMode}
       quoteAssets={config.quoteAssetAddresses}
       pollSeconds={config.headline.pollSeconds}

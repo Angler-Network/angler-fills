@@ -44,6 +44,14 @@ export const manifestSchema = z.object({
     .nullable()
     .default(null),
   /**
+   * What the Headline Orders backtest was recorded for, one entry per token: the time its news and candle windows end (the
+   * backtest's "now" in demo mode) and the importance its news was asked for. A rule below it has no recorded news. A
+   * token with no entry has no recorded backtest.
+   */
+  headline: z
+    .array(z.object({ recordedAt: z.iso.datetime(), mint: z.string(), minImportance: z.number().int() }))
+    .default([]),
+  /**
    * What the "Am I late?" gauge was recorded for: the news window (the gauge's "now" in demo mode is its end) and the
    * tokens whose gauge was computed. Null when it was not recorded: the card then says the news is not recorded.
    */
@@ -91,6 +99,19 @@ export type RecordedToken = { address: string; symbol: string };
 export async function readRecordedTokens(fixturesDir = FIXTURES_DIR): Promise<RecordedToken[]> {
   try {
     return (await readManifest(fixturesDir)).tokens.map(({ address, symbol }) => ({ address, symbol }));
+  } catch {
+    return [];
+  }
+}
+
+/** The recorded tokens the Headline Orders backtest has data for: a stablecoin or a token not recorded for it is not one. */
+export async function readRecordedBacktestTokens(fixturesDir = FIXTURES_DIR): Promise<RecordedToken[]> {
+  try {
+    const manifest = await readManifest(fixturesDir);
+    const recorded = new Set(manifest.headline.map(({ mint }) => mint));
+    return manifest.tokens
+      .filter(({ address }) => recorded.has(address))
+      .map(({ address, symbol }) => ({ address, symbol }));
   } catch {
     return [];
   }

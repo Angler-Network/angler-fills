@@ -8,7 +8,7 @@ import { readRecordedManifest } from "@/lib/coingecko/manifest";
 import { type AppConfig, getConfig } from "@/lib/config";
 import { type ArmAnswer, type ArmNews, type ArmQuery, RECENT_HEADLINES } from "@/lib/headline/arm/api";
 import { advanceCursor, matchNews } from "@/lib/headline/arm/matcher";
-import { armCaches } from "./arm-cache";
+import { armCaches, getUnlessLimited } from "./arm-cache";
 import { HeadlineDataError } from "./data-error";
 import { missingCoin, newsOfToken, readHeadlineNews } from "./read-news";
 import { readTokenCoin, type TokenRead } from "./read-market";
@@ -32,7 +32,7 @@ function recentOf(items: readonly NewsItem[], symbol: string): ArmNews[] {
 
 /** The token's default pool and listed coin, which are the ones the backtest matches its news on. Throws `HeadlineDataError` without them. */
 async function resolveToken(tokenAddress: string, config: AppConfig): Promise<TokenRead> {
-  const found = await armCaches(config).tokens.get(tokenAddress, () =>
+  const found = await getUnlessLimited(armCaches(config).tokens, tokenAddress, () =>
     readTokenCoin(tokenAddress, config, (request, schema) => coingeckoGet(request, schema, config)),
   );
   if (found === null) throw new HeadlineDataError("no_pool", "Coingecko lists no pool for this token.");
