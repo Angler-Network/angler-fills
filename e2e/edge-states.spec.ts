@@ -72,9 +72,39 @@ test("a report that is still loading names the wallet it reads, in the frame the
   await expect(page.getByRole("heading", { name: "Execution report" })).toBeVisible();
   await expect(page.getByText(wallet)).toBeVisible();
   await expect(page.getByText("Demo: recorded")).toBeVisible();
-  await expect(page.getByRole("status")).toContainText("Reading the wallet's swaps");
+  // The server has no build of the wallet yet (the request is held), so it names no step as running.
+  await expect(page.getByRole("status")).toContainText("Waiting for the server to start the report.");
+  await expect(page.getByRole("list", { name: "Steps of the report" }).getByRole("listitem")).toHaveCount(4);
   await savePageScreenshot(page, "report-loading");
 
   release();
   await expect(page.getByRole("heading", { name: /^This wallet (paid|beat)/ })).toBeVisible();
+});
+
+test("a report that is loading shows the steps the server says it took, with their counts", async ({ page }) => {
+  const wallet = recordedWallet().address;
+  let release: () => void = () => undefined;
+  const held = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route(`**/api/report/${wallet}`, async (route) => {
+    await held;
+    await route.continue();
+  });
+  await page.route(`**/api/report-progress/${wallet}`, (route) =>
+    route.fulfill({
+      json: { step: "market", tradesRead: 30, feesRead: 25, feesTotal: 25, swapsPriced: 12 },
+    }),
+  );
+  await page.goto(`/report/${wallet}`);
+  const steps = page.getByRole("list", { name: "Steps of the report" });
+  await expect(page.getByRole("status")).toHaveText("Pricing each swap against the market: 12 of 30 swaps");
+  await expect(steps.getByRole("listitem").nth(0)).toContainText("30 swaps read (done)");
+  await expect(steps.getByRole("listitem").nth(1)).toContainText("25 of 25 transactions (done)");
+  await expect(steps.getByRole("listitem").nth(2)).toContainText("(in progress)");
+  await expect(steps.getByRole("listitem").nth(3)).toContainText("(not started)");
+  await savePageScreenshot(page, "report-loading-steps");
+
+  release();
+  await expect(steps).toBeHidden();
 });
