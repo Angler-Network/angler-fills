@@ -10,7 +10,7 @@ News-triggered orders for Solana that refuse to fire when the cost eats the edge
 
 ![The landing page: the finding of the default rule and the three ways in](docs/screenshots/landing.png)
 
-- **Headline Orders.** An order whose trigger is a news event, not a price. Write a rule in a sentence, test it on the past news of a token (each trade with its article, its candles and its cost), then arm it. The guard blocks the trigger when the expected cost is above your limit, or above the median move that the rule's own backtest measured. Your wallet signs; the app never signs by itself.
+- **Headline Orders.** An order whose trigger is a news event, not a price. Write a rule in a sentence, pick a crypto token or a tokenized stock from the chips (each with its headline count), test it on the past news of the token (each trade with its article, its candles and its cost), then arm it. The guard blocks the trigger when the expected cost is above your limit, or above the median move that the rule's own backtest measured. Your wallet signs; the app never signs by itself.
 - **Swap.** Find a token, read its pools and chart, and swap it. Under the amount the card shows what the swap will cost, how big it is against the pool, and a level (low, medium, high). A thin pool turns the strip and the button red.
 - **My fills.** Paste any Solana address. The report says what the wallet paid in slippage and fees, with a verdict, the cost by pool, and every swap down to its inputs.
 
