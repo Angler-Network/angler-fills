@@ -32,7 +32,7 @@ export function TooFewTrades({
         Too few trades to judge (n = {totals.taken}). The result needs at least {minTrades}.
       </p>
       {plan.reasons.map((reason) => (
-        <p key={reason} className="text-label text-app-muted">
+        <p key={reason} className="text-caption text-app-muted">
           {reason}
         </p>
       ))}
