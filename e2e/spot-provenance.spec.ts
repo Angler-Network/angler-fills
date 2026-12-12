@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { expectChartDrawn } from "./support/chart";
 import { recordedAtText } from "./support/recorded";
+import { openSourceChip } from "./support/source-chip";
 
 const POOLS_ROUTE = "**/api/spot/pools?**";
 
@@ -15,28 +16,30 @@ test("every figure of the spot screen says its source and when it was read, and 
   await expect(page.getByRole("heading", { name: "Spot", level: 1 })).toBeVisible();
   await expect(page.getByText("Demo: recorded", { exact: true }).first()).toBeVisible();
 
+  // Each block has one chip: the provider (a link to its attribution page) and when it was read. The time opens the text.
   const chart = page.getByRole("region", { name: "Price chart" });
-  await expect(chart.getByText(`Price: CoinGecko CG token pools · recorded ${recorded}`)).toBeVisible();
-  await expect(
-    chart.getByText(
-      new RegExp(
-        `^Candles: CoinGecko CG pool OHLCV · recorded ${recorded} · \\d+ 1h candles, last \\d{4}-\\d\\d-\\d\\d \\d\\d:\\d\\d UTC$`,
-      ),
-    ),
-  ).toBeVisible();
+  await expect(chart.getByRole("link", { name: "CoinGecko" }).first()).toHaveAttribute("href", /coingecko\.com/);
+  const price = await openSourceChip(chart, "Price");
+  expect(price).toContain(`recorded ${recorded}`);
+  expect(price).toContain("token pools");
+  const candles = await openSourceChip(chart, "Candles");
+  expect(candles).toContain("pool OHLCV");
+  expect(candles).toContain(`recorded ${recorded}`);
+  expect(candles).toMatch(/\d+ 1h candles, last \d{4}-\d\d-\d\d \d\d:\d\d UTC/);
 
   const pools = page.getByRole("region", { name: "Pools" });
-  for (const header of ["Price (USD)", "Liquidity (USD)", "24h volume (USD)"]) {
+  for (const header of ["Price (USD)", "Liquidity (USD) today", "24h volume (USD)"]) {
     await expect(pools.getByRole("columnheader", { name: header })).toBeVisible();
   }
-  await expect(
-    pools.getByText(
-      `Pools, price, liquidity and volume: CoinGecko CG token pools · recorded ${recorded} · liquidity is today's value`,
-    ),
-  ).toBeVisible();
+  const poolSource = await openSourceChip(pools, "Pools, price, liquidity and volume");
+  expect(poolSource).toContain("token pools");
+  expect(poolSource).toContain(`recorded ${recorded}`);
+  expect(poolSource).toContain("liquidity is today's value");
 
   await page.getByLabel("Search a token or pool").fill("JUP");
-  await expect(page.getByText(`Search results: CoinGecko CG pool search · recorded ${recorded}`)).toBeVisible();
+  const search = await openSourceChip(page, "Search results");
+  expect(search).toContain("pool search");
+  expect(search).toContain(`recorded ${recorded}`);
 });
 
 test("a live read says the time it was read, its age and how long the server may cache it", async ({ page }) => {
@@ -51,11 +54,13 @@ test("a live read says the time it was read, its age and how long the server may
   await page.goto("/");
 
   const clock = readAt.slice("yyyy-mm-ddT".length, "yyyy-mm-ddThh:mm:ss".length);
-  await expect(
-    page
-      .getByRole("region", { name: "Pools" })
-      .getByText(new RegExp(`read ${clock} UTC \\([12] min ago\\) · cache up to 60 s`)),
-  ).toBeVisible();
+  const pools = page.getByRole("region", { name: "Pools" });
+  const chip = pools.getByRole("group", { name: "Source: Pools, price, liquidity and volume" });
+  await expect(chip.getByRole("button")).toHaveText(/^[12] min ago$/);
+  await expect(chip.getByRole("button")).toHaveAttribute("title", `read ${clock} UTC`);
+  expect(await openSourceChip(pools, "Pools, price, liquidity and volume")).toMatch(
+    new RegExp(`read ${clock} UTC \\([12] min ago\\)\\s+cache up to 1 min`),
+  );
 });
 
 test("a pool with less liquidity than the limit is badged thin, in the table and in the chart header", async ({
@@ -91,5 +96,7 @@ test("the price of a pool picked from the search names the search as its source,
 
   const chart = page.getByRole("region", { name: "Price chart" });
   await expect(chart.getByRole("heading", { name: /JUP/ })).toBeVisible();
-  await expect(chart.getByText(/^Price: CoinGecko CG pool search · recorded /)).toBeVisible();
+  const price = await openSourceChip(chart, "Price");
+  expect(price).toContain("pool search");
+  expect(price).toContain("recorded ");
 });

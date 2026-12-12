@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { cacheText, readTimeText } from "./format-read-time";
+import { cacheText, chipTimeText, readTimeText } from "./format-read-time";
+import { readAgeSeconds } from "./stale-read";
 
 const READ_AT = "2026-12-08T15:03:15.000Z";
 const at = (seconds: number) => Date.parse(READ_AT) + seconds * 1000;
@@ -30,9 +31,29 @@ describe("readTimeText", () => {
 
 describe("cacheText", () => {
   it.each([
-    [60, "cache up to 60 s"],
+    [45, "cache up to 45 s"],
+    [60, "cache up to 1 min"],
+    [86_400, "cache up to 1 d"],
     [null, null],
   ])("%s", (seconds, text) => {
     expect(cacheText(seconds)).toBe(text);
+  });
+});
+
+describe("chipTimeText", () => {
+  it.each([
+    ["live", 12, "12 s ago"],
+    ["live", 125, "2 min ago"],
+    ["demo", 86_400 * 3, "recorded 2026-12-08 15:03 UTC"],
+  ] as const)("a %s read of age %i s", (mode, age, text) => {
+    expect(chipTimeText({ readAt: READ_AT, mode }, age)).toBe(text);
+  });
+
+  it("takes its age from the server's clock, so a browser clock 10 minutes ahead does not age a fresh read", () => {
+    const seen = {
+      provenance: { readAt: READ_AT, servedAt: "2026-12-08T15:03:17.000Z", mode: "live", cacheSeconds: 60 },
+      receivedAt: at(600),
+    } as const;
+    expect(chipTimeText(seen.provenance, readAgeSeconds(seen, at(603)))).toBe("5 s ago");
   });
 });

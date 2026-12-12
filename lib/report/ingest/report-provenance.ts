@@ -34,7 +34,7 @@ export async function reportProvenance(
     coingecko: await coingeckoProvenance(
       config,
       {
-        source: "CG wallet trades + pool OHLCV + pools",
+        source: "wallet trades + pool OHLCV + pools",
         endpoint: `${onchain}/wallets/{wallet}/trades, ${onchain}/pools/{pool}/ohlcv/minute, ${onchain}/pools/{pool}`,
       },
       now,

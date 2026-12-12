@@ -86,14 +86,16 @@ export function guardRows(guard: GuardResult): GuardRow[] {
     const fee = estimate.networkFee;
     rows.push(
       {
-        label: "Pool liquidity (CG token pools, today's value)",
+        label: "Pool liquidity (CoinGecko token pools, today's value)",
         value: formatUsdWhole(estimate.poolLiquidityUsd),
       },
       { label: "Entry impact (estimate, constant product)", value: formatUsd(estimate.entry.impactUsd) },
       { label: "Exit impact (estimate, constant product)", value: formatUsd(estimate.exit.impactUsd) },
       {
         label:
-          fee.usdPerLeg === null ? "Network fee, two swaps" : "Network fee, two swaps (SOL price: CG token prices)",
+          fee.usdPerLeg === null
+            ? "Network fee, two swaps"
+            : "Network fee, two swaps (SOL price: CoinGecko token prices)",
         value: fee.usdPerLeg === null ? "not counted: no SOL price" : formatUsd(parseDecimal(fee.usdPerLeg).times(2)),
       },
       { label: "Estimated cost of the round trip", value: formatUsd(estimate.totalUsd) },

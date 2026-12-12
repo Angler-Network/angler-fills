@@ -1,4 +1,4 @@
-import { SourceLine } from "@/components/ui/source-line";
+import { SourceChip } from "@/components/ui/source-chip";
 import type { BacktestResponse } from "@/lib/headline/api";
 import { PROVIDERS } from "@/lib/links";
 
@@ -12,15 +12,15 @@ type BacktestProvenanceProps = {
  */
 export function BacktestProvenance({ response }: BacktestProvenanceProps) {
   return (
-    <div className="flex flex-col gap-0.5 rounded-card bg-app-card p-4">
-      <SourceLine
+    <div className="flex flex-wrap items-center gap-1.5 rounded-card bg-app-card p-4">
+      <SourceChip
         subject="Prices, pool and liquidity"
         provider={PROVIDERS.coingecko}
         provenance={response.provenance}
         detail="liquidity is today's value"
       />
-      <SourceLine subject="News" provider={PROVIDERS.angler} provenance={response.newsProvenance} />
-      <p className="text-caption text-app-faint">
+      <SourceChip subject="News" provider={PROVIDERS.angler} provenance={response.newsProvenance} />
+      <p className="w-full text-caption text-app-faint">
         The totals below are computed by this app from these two reads. The cost is an estimate, not a fill.
       </p>
     </div>

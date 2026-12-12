@@ -3,7 +3,7 @@
 import { Badge } from "@/components/ui/badge";
 import { RecordedTokens } from "@/components/ui/recorded-tokens";
 import type { RecordedToken } from "@/lib/coingecko/manifest";
-import { SourceLine } from "@/components/ui/source-line";
+import { SourceChip } from "@/components/ui/source-chip";
 import { Notice } from "@/components/ui/notice";
 import { PROVIDERS } from "@/lib/links";
 import { useTokenSearch } from "@/hooks/use-token-search";
@@ -58,7 +58,7 @@ export function TokenPicker({ recorded, quoteAssets, canSearch, onPick }: TokenP
         />
       )}
       {searching && search.results.status === "ready" && (
-        <SourceLine
+        <SourceChip
           subject="Search results"
           provider={PROVIDERS.coingecko}
           provenance={search.results.data.provenance}
@@ -91,7 +91,7 @@ function SearchResults({
               {!token.listed && <Badge tone="warn">Not a listed coin</Badge>}
             </span>
             <span className="text-caption tabular-nums text-app-muted">
-              {formatTokenPrice(token.priceUsd)} · {formatUsdCompact(token.liquidityUsd)} liquidity
+              {formatTokenPrice(token.priceUsd)} · {formatUsdCompact(token.liquidityUsd)} liquidity today
             </span>
           </button>
         </li>

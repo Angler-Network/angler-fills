@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { BPS, Dec, rateText, usdText } from "./support/decimal";
 import { fakeQuotes, quoteAtCost } from "./support/jupiter";
+import { openSourceChip } from "./support/source-chip";
 import { installMockWallet, MOCK_WALLET_NAME, SIGN_TRANSACTION } from "./support/mock-wallet";
 import { firstPoolReserveUsd, JUP_MINT, recordedAtText, recordedPrices, SOL_MINT } from "./support/recorded";
 import { savePageScreenshot } from "./support/screenshot";
@@ -68,9 +69,8 @@ test("the quote says it is Jupiter's, when it was read, how long it stays valid 
   await expect(quote.getByRole("heading", { name: "Jupiter quote" })).toBeVisible();
   await expect(quote.getByText(/^Fresh, \d+ seconds? left$/)).toBeVisible();
   await expect(quote.getByText("You receive (estimate)")).toBeVisible();
-  await expect(
-    quote.getByText(/^Quote: Jupiter swap API \/quote · read \d\d:\d\d:\d\d UTC \(\d+ s ago\) · valid for 30 s$/),
-  ).toBeVisible();
+  const source = await openSourceChip(quote, "Quote");
+  expect(source).toMatch(/Jupiter · swap API \/quote[\s\S]*read \d\d:\d\d:\d\d UTC \(\d+ s ago\)[\s\S]*valid for 30 s/);
 });
 
 test("every section of the pre-trade panel says its source and the time it was read, and the checks are badged", async ({

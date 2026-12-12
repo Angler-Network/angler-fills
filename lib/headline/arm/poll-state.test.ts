@@ -3,7 +3,7 @@ import type { Provenance } from "@/lib/provenance";
 import { NOT_POLLED, pollAnswered, pollFailed } from "./poll-state";
 
 const read = (readAt: string): Provenance => ({
-  source: "Angler news /v1/news",
+  source: "news /v1/news",
   endpoint: "/v1/news",
   readAt,
   mode: "live",

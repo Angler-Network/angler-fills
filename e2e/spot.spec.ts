@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import { expectChartDrawn } from "./support/chart";
 import { fakeQuotes } from "./support/jupiter";
 import { USDC_MINT } from "./support/recorded";
+import { openSourceChip } from "./support/source-chip";
 import { savePageScreenshot } from "./support/screenshot";
 
 const CANDLES_ROUTE = "/api/spot/candles";
@@ -71,7 +72,7 @@ const SEARCH_ROUTE = "**/api/spot/search?**";
 const COINGECKO_DOWN = { error: "Coingecko could not be read. Try again in a moment." };
 
 const PROVENANCE = {
-  source: "CG token pools",
+  source: "token pools",
   endpoint: "/onchain/networks/{network}/tokens/{token}/pools",
   readAt: "2026-12-08T15:03:15.000Z",
   mode: "demo",
@@ -157,7 +158,7 @@ test("the pools stay under the chart when a quote makes the swap card taller tha
   const pools = page.getByRole("region", { name: "Pools" });
   await expect(pools).toBeVisible();
   // The chart grows by its candle source line once its candles are read: measure after that, not before.
-  await expect(page.getByText(/^Candles:/)).toBeVisible();
+  await expect(page.getByRole("group", { name: "Source: Candles" })).toBeVisible();
   const before = await pools.boundingBox();
   const chart = await page.getByRole("region", { name: "Price chart", exact: true }).boundingBox();
 
@@ -289,6 +290,6 @@ test("a chart whose newest candle is older than the limit is badged Stale, and a
   });
   await page.getByRole("button", { name: "1m", exact: true }).click();
   await expect(header.getByText("Stale", { exact: true })).toBeVisible();
-  await expect(header.getByText(/min before the read/)).toBeVisible();
+  expect(await openSourceChip(header, "Candles")).toMatch(/min before the read/);
   await savePageScreenshot(page, "spot-stale-candle");
 });

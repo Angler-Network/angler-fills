@@ -14,7 +14,7 @@ import { readGuardInputs } from "./guard-inputs";
 const config = parseConfig({ ...reportEnv, COINGECKO_API_KEY: "fakefakefakefake" });
 const MAIN = {
   provenance: {
-    source: "CG token pools",
+    source: "token pools",
     endpoint: "/x",
     readAt: "2026-12-08T12:00:00.000Z",
     mode: "live",

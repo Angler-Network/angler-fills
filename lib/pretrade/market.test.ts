@@ -123,7 +123,7 @@ describe("readTradePrices", () => {
     const prices = await readTradePrices(REPORT_SOL, TOKEN, config, NOW);
     expect(prices).toEqual({
       provenance: {
-        source: "CG token pools",
+        source: "token pools",
         endpoint: "/onchain/networks/{network}/tokens/{token}/pools",
         readAt: "2026-12-08T12:30:45.000Z",
         mode: "live",
@@ -179,7 +179,7 @@ describe("readMainPool", () => {
     });
     expect(await readMainPool(TOKEN, config, NOW)).toEqual({
       provenance: {
-        source: "CG token pools",
+        source: "token pools",
         endpoint: "/onchain/networks/{network}/tokens/{token}/pools",
         readAt: "2026-12-08T12:30:45.000Z",
         mode: "live",
