@@ -1,7 +1,7 @@
 import type { Study } from "@/lib/headline/study/schema";
 import type { Rule } from "@/lib/headline/types";
 import { bucketLabel, studySentence } from "@/lib/headline/view/study-view";
-import { formatRate } from "@/lib/format";
+import { formatCount, formatRate } from "@/lib/format";
 import { parseDecimal } from "@/lib/money";
 import { Card } from "@/components/ui/card";
 import { AveragePathChart } from "./average-path-chart";
@@ -66,7 +66,9 @@ export function EventStudyBlock({ study, symbol, rule }: EventStudyBlockProps) {
               <tr key={row.label} className="border-t border-app-hairline">
                 <th scope="row" className="px-3 py-2 font-normal text-app-ink">
                   {row.label}
-                  <span className="block text-caption text-app-faint">{row.priced} headlines with a price</span>
+                  <span className="block text-caption text-app-faint">
+                    {formatCount(row.priced, "headline")} with a price
+                  </span>
                 </th>
                 {row.byHorizon.map((point) => (
                   <Cell key={point.minutes} point={point} cost={study.roundTripBps} />

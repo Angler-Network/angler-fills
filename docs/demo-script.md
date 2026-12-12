@@ -1,140 +1,97 @@
 # Demo script
 
-This script is for the 3-minute demo video. It runs on the live site, <https://fills.angler.network>, in live mode. You click, you say one line, and the screen shows figures that name their source and their time. Nothing is signed and no money moves.
+A three-minute walk through Angler Fills on the live site, <https://fills.angler.network>. You click, you say one line, and the screen shows figures that name their source and their time. It needs no wallet and no key. Nothing is signed and no money moves.
 
-The click path was walked once on the live build with one headless Chromium and a mock wallet. The times in "Measured" are from that walk (9 December 2026, commit 354c1c3). The figures in the "On screen" lines are from the same walk. Figures move with the market: read them from your screen, not from this page.
+The click path was walked on the live build on 12 December 2026. The figures below are from that walk. They move with the market and the news: read the screen, not this page.
 
-## Before you record
+## Before you start
 
-1. Use a screen 1440 pixels wide and a browser zoom of 100%. Close other tabs and notifications.
+1. Use a screen 1440 pixels wide, a browser zoom of 100%, and no other tabs or notifications.
 2. Open two tabs.
    - Tab 1: <https://fills.angler.network>.
-   - Tab 2: <https://fills.angler.network/report/FapKH9zrVMQzwA4zGkXEuj5z3BGpTCbfSfHXcbmFpBxS>. Let it load. A cold report took 19 s in the walk, so you load it before you record. Do not reload it while you record.
-3. Read the top of tab 2. If it says "The network fees of N swaps are not in the total cost", the free Solana RPC refused some reads. Wait a minute and reload once. The fees already read are kept. If the notice stays, leave it on screen and say it in step 9: it is true, and the page says so.
-4. Have a Wallet Standard wallet ready for step 8. You connect it. You never approve a signature.
-5. Do not click **Swap**. A swap on mainnet spends real money. The quote and the cost block cost nothing.
+   - Tab 2: <https://fills.angler.network/report/FapKH9zrVMQzwA4zGkXEuj5z3BGpTCbfSfHXcbmFpBxS>. Let it load. A cold report takes about 20 seconds. Do not reload it during the walk.
+3. Do not click **Swap**. A swap on mainnet spends real money. The quote and the cost cost nothing.
 
 ## Timeline
 
-| Time        | Step | Part                                 | Where                  |
-| ----------- | ---- | ------------------------------------ | ---------------------- |
-| 0:00 - 0:10 | 1    | Open the spot screen                 | Tab 1, `/`             |
-| 0:10 - 0:20 | 2    | Find a token: chart and pools        | Tab 1, `/`             |
-| 0:20 - 0:50 | 3-4  | The swap card: cost and "Am I late?" | Tab 1, `/`             |
-| 0:50 - 1:00 | 5    | The rule                             | Tab 1, `/headline`     |
-| 1:00 - 1:15 | 6    | Run the backtest                     | Tab 1, `/headline`     |
-| 1:15 - 1:30 | 7    | One trade: article, candles, cost    | Tab 1, `/headline`     |
-| 1:30 - 1:40 | 8    | Arm the rule                         | Tab 1, `/headline`     |
-| 1:40 - 1:55 | 9    | The report: total cost               | Tab 2, `/report/FapK…` |
-| 1:55 - 2:10 | 10   | Cost by token                        | Tab 2                  |
-| 2:10 - 2:45 | 11   | One row, from its inputs to its cost | Tab 2                  |
-| 2:45 - 3:00 | 12   | Close                                | Tab 2                  |
+| Time        | Step | Part                                  | Where                  |
+| ----------- | ---- | ------------------------------------- | ---------------------- |
+| 0:00 - 0:12 | 1    | The finding                           | Tab 1, `/`             |
+| 0:12 - 0:30 | 2    | The rule and the backtest             | `/headline`            |
+| 0:30 - 0:55 | 3    | How far the price moved, against cost | `/headline`            |
+| 0:55 - 1:15 | 4    | One trade: article, candles, cost     | `/headline`            |
+| 1:15 - 1:45 | 5    | The guard blocks a replayed headline  | `/headline`            |
+| 1:45 - 2:15 | 6    | The cost of a swap, before you sign   | `/swap`                |
+| 2:15 - 2:50 | 7    | What a wallet really paid             | Tab 2, `/report/FapK…` |
+| 2:50 - 3:00 | 8    | Close                                 | Tab 2                  |
 
-Speak at about 130 words per minute. Each "Say" line fits its time. If a step runs long, say less. Do not speed up.
-
-Measured on live, from the click to the figure on screen: search results 0.8 s, chart and pools 0.8 s, quote and cost block 0.8 s, Headline Orders page 2.3 s, backtest 0.8 s, report 19.4 s (cold; this is why tab 2 is loaded before you record).
+Speak at about 130 words per minute. If a step runs long, say less. Do not speed up.
 
 ## Script
 
-### Spot screen (0:00 - 0:50)
+### The finding (0:00 - 0:30)
 
-**1. Open the spot screen (0:00 - 0:10).**
+**1. The finding (0:00 - 0:12).**
 
-- Do: show tab 1. The page shows the **Live** badge next to **Spot**. Do not scroll.
-- Say: "This is Angler Fills. It shows what a Solana trade will cost, and what your trades really cost."
-- On screen: the badge **Live**, the header links **Spot**, **Headline Orders** and **Execution report**.
+- Do: show tab 1. Do not scroll.
+- Say: "A headline moves the price. The cost of getting in decides what you keep. This is the finding on JUP: the median move after a headline is two basis points, and a round trip costs ninety-six."
+- On screen: "Median move after a JUP headline", the large median move (+0.02%, 1.9 bps in 60 min), "Round trip at $1,000: 0.96% (96.4 bps)", the sentence "The median move is inside the cost", "n = 36 headlines with a price", and the source chips "CoinGecko" and "News by Angler" with their read times.
 
-**2. Find a token (0:10 - 0:20).**
+**2. The rule and the backtest (0:12 - 0:30).**
 
-- Do: click **Search a token or pool**, type `bonk`, click the **Bonk** result.
-- Say: "I search Bonk. Here is its chart and its pools, from Coingecko."
-- On screen: the chart **Bonk / SOL** with the line "Candles: CoinGecko CG pool OHLCV · read hh:mm:ss UTC". The table **Pools** with price, liquidity and 24h volume, and the line "Pools, price, liquidity and volume: CoinGecko … read hh:mm:ss UTC · liquidity is today's value".
+- Do: click **Run this backtest**. On `/headline`, point at the rule sentence ("When JUP news scores 20 or more, buy $1,000, hold 60 min, skip if the cost is above 100 bps"). Click **Run backtest**.
+- Say: "A Headline Order is a rule on news. I test it on a hundred and eighty days of real headlines and CoinGecko minute candles."
+- On screen: the sentence, the importance histogram, the chips of tokens with headlines. Within five seconds: "Tested on 36 headlines from 15 Jun 2026 to 12 Dec 2026 · CoinGecko minute OHLCV, 32 windows", then three totals, each with its n: Net PnL (n = 36), Hit rate (n = 36), Average round trip (n = 36).
 
-**3. The cost of the trade (0:20 - 0:40).**
+### The result (0:30 - 1:15)
 
-- Do: click **You pay**, type `1` (SOL). Wait for the quote. Point at **Expected cost of this trade**: the rows **Total expected cost**, then **Worst case, at the minimum received**. Point at **This trade, as a share of the pool**.
-- Say: "I type one SOL. Before I sign, the card shows what it costs: a few cents, in basis points. And how big my trade is against the pool."
-- On screen: the **Jupiter quote** block with the badge "Fresh, N seconds left" and the line "Quote: Jupiter swap API /quote · read hh:mm:ss UTC · valid for 30 s". In the walk: total expected cost $0.0090 (1.5 bps), the share of the pool 0.032%. The source line under the rows names the Coingecko pools, the candle times and the base fee of 5000 lamports.
+**3. How far the price moved (0:30 - 0:55).**
 
-**4. "Am I late?" (0:40 - 0:50).**
+- Do: scroll to **How far the price moved after a headline**. Point at the sentence, the chart and the first row of the table. Then point at the funnel bar.
+- Say: "The chart shows the median path of the price after a headline, with its quartiles. The dashed line is what the round trip costs. The price never leaves the cost. So this rule loses, and the page says so with its sample."
+- On screen: "Headlines of importance 20 or more moved JUP a median of +0.02% (1.9 bps) in 60 minutes (n = 36). Your round trip costs 0.96% (96.4 bps) at $1,000. The median move is inside the cost." The funnel: "197 headlines from Angler at importance 20 or more · 170 name Jupiter · 36 linked to it", then the counts traded, blocked by cost, no price, skipped, not run.
 
-- Do: point at **Am I late?** at the bottom of the card. Do not click **Swap**.
-- Say: "Am I late shows how old the newest news on this token is. Here it is old, so the move it started is over."
-- On screen: the sentence "The newest news on Bonk is … old, past the 60 minutes the gauge measures: the move it started is over." This is the state in the walk. If the news is newer, the card shows its age, the share of the move already done and the number of past items it comes from. Read what the card shows.
+**4. One trade (0:55 - 1:15).**
 
-### Headline Orders (0:50 - 1:40)
+- Do: scroll to **Trades, by the time Angler read the news**. Take the first row. Point at the article link, "Angler read it … UTC", the entry candle and the exit candle, and the wait ("N s after Angler read it"). Click **Show the candles**.
+- Say: "Every trade shows its article, the time Angler read it, and the candle it entered on. The app enters at a price that traded after the news, never before it. Here are the candles around it."
+- On screen: the entry and exit candles with their time and close price, the cost inputs, and the chart with a line where Angler read the headline and the entry and exit marked.
 
-**5. The rule (0:50 - 1:00).**
+### The guard (1:15 - 1:45)
 
-- Do: click **Headline Orders** in the header. Point at the five fields: **Token**, **Minimum importance**, **Size (USD)**, **Holding time (minutes)**, **Maximum cost (bps)**. Do not change them.
-- Say: "A Headline Order is an order whose trigger is news, not a price. Jupiter news, importance 30 or more, one thousand dollars, one hour, cost under 50 bps."
-- On screen: the rule with the defaults: token JUP, importance 30, size 1000, holding time 60, maximum cost 50.
+**5. The guard blocks a replayed headline (1:15 - 1:45).**
 
-**6. Run the backtest (1:00 - 1:15).**
+- Do: in the Arm card, click **Try a size that blocks**. Wait for the backtest to run again (about five seconds). Click **Replay a past headline**. Wait about eight seconds.
+- Say: "Now the guard. I set a size that is too big for this pool and replay a past headline: a real Jupiter quote, the real matcher, nothing sent. The guard blocks it and says why. When the rule is armed, your wallet is only asked to sign if the guard allows it."
+- On screen: "Replay: $4,131 entry", "Replay. Nothing is sent.", the article, then in red "Blocked: estimated cost 3.93% (392.6 bps) is above your 1.00% (100 bps) limit. Pool $412,638; your trade is 1% of it.", and "Nothing is signed." Open **The inputs of the decision** if you have time.
 
-- Do: click **Run backtest**. Point at the two source lines, then at the four tiles under **Totals**, then at **Where the news went**.
-- Say: "The backtest runs the rule on past news and Coingecko minute candles. Every news item is counted: taken, blocked, or not run, and why."
-- On screen: the lines "Prices, pool and liquidity: CoinGecko … read hh:mm:ss UTC" and "News: Angler … read hh:mm:ss UTC", and the note "The cost is an estimate, not a fill". Tiles **Net PnL**, **Gross PnL**, **Cost**, **Hit rate**. In the walk: 20 news items, 1 taken, 1 with no price, 12 before the first candle, 6 below the importance.
+### The swap card (1:45 - 2:15)
 
-**7. One trade (1:15 - 1:30).**
+**6. The cost of a swap, before you sign (1:45 - 2:15).**
 
-- Do: scroll to **Trades, by the time Angler read the news**. Point at the **News** cell of the taken row, then at **Entry candle** and **Exit candle**, then click **Exact values** in the last column.
-- Say: "One trade. Here is the article. The app enters at the price that traded in the first minute after Angler read the news, not after it was published. Entry, exit and the cost inputs are all on the row."
-- On screen: the article title with "Ingested … UTC" and "Published … UTC, importance N"; the entry candle open price, its time and "N min N s after the ingest"; the exit candle; **Entry cost** with the limit and the pool liquidity "today (read hh:mm:ss UTC)"; **Round-trip cost** with the SOL price for the fee. In the walk: the DeFi story ingested 2026-12-06 12:44:41 UTC, entry $0.210165 at 12:48:00 UTC, exit $0.208171 at 13:57:00 UTC.
+- Do: click **Swap** in the header. In **You pay**, type `1`. Point at the cost strip. Then change the amount to `2000`. Point at the red strip and the red button. Click **Details**.
+- Say: "The same cost check sits on the swap card. One SOL costs a few cents and the strip says low. Two thousand SOL is a large share of this pool, the strip turns red, and the button says what the swap will cost. Every row, with its source, is under Details."
+- On screen: "Cost of this swap", the cost in dollars and as a rate, the badge **Low cost** or **High cost**, "Worst case … if the price slips to your limit"; at 2,000 SOL "Thin pool: this trade is 27.9% of it" and the button "Swap anyway: costs $1,457.81". Under Details: the quote, each cost row, the pool liquidity and the sources. The figures move with the quote.
 
-**8. Arm the rule (1:30 - 1:40).**
+### What a wallet really paid (2:15 - 3:00)
 
-- Do: scroll to **Arm this rule**. Click **Connect wallet** in the header, pick your wallet, approve the connection only. Click **Arm**. Point at the badge **Armed**.
-- Say: "I arm the rule. While this tab is open it watches new news. A match prepares the swap and asks my wallet to sign. The app never signs by itself. Nothing runs when I close the tab."
-- On screen: the badge **Armed**, the line "Armed rule: JUPy…DvCN, news of importance 30 or more, $1,000 per trade, held 60 minutes, cost limit 50.0 bps.", and "Waiting for the first poll…" or the poll count. Click **Disarm** before you leave the page.
-- The live page has no replay button: **Replay a recorded headline** exists only in demo mode. See "Replay" below.
+**7. What a wallet really paid (2:15 - 2:50).**
 
-### Execution report (1:40 - 3:00)
+- Do: switch to tab 2. Point at the verdict, the sentence about the same token in different pools, then **Cost by pool**. Click the first swap line (**Most expensive swap**) and then **Exact values**.
+- Say: "This is a real wallet from Coingecko's data. It paid one hundred and fifty dollars to slippage and fees. The same token cost it eighty-six basis points on one pool and a hundred and eighty on another. Open any swap: the transaction, what was sold and bought, the fill price, the minute candle it is compared with, and the sum, to the last digit."
+- On screen: "This wallet paid $149.96", the basis line (0.80% (79.6 bps) of $18,844.69 traded in 29 days · 30 swaps), "Cost by pool", the benchmark line ("arrival price, the pool's price in the minute before each swap"), the source chips "CoinGecko" and "Solana". If a chip "Partial: N of M fees read" shows, say it: the public RPC refused some reads and the page fills them in by itself.
 
-**9. The total (1:40 - 1:55).**
+**8. Close (2:50 - 3:00).**
 
-- Do: switch to tab 2. Point at **Window** and **Trades**, then at the tiles **Total cost** and **Cost**, then at the source lines under them.
-- Say: "The report reads this wallet's swaps from the last 29 days. Total cost, a hundred and fifty-one dollars, ninety-three basis points of what it sold."
-- On screen: **Window** 2026-11-10 06:40 UTC to 2026-12-09 06:40 UTC, **Trades** "28 read, 28 in the report". In the walk: **Total cost** $151.1685 ("Price cost $145.8403 plus network fee $5.3282"), **Cost** 93.4 bps "Of $16,188.6934 sold at the market price". The lines "Market prices and pool liquidity: CoinGecko … read hh:mm:ss to hh:mm:ss UTC (oldest N s ago)" and "Network fees: Solana RPC getTransaction · read hh:mm:ss UTC". If the notice about fees shows, read it: "The network fees of N swaps are not in the total. The page says which."
-
-**10. Cost by token (1:55 - 2:10).**
-
-- Do: point at **Cost by token**, then briefly at **Cost by venue** and **Cost by day (UTC)**.
-- Say: "Cost by token, venue and day. This wallet paid most on one token."
-- On screen: bars with dollars, bps and the swap count, and under each block the line "Sums of the swaps with a price; prices: CoinGecko … read hh:mm:ss UTC". In the walk: CLAUDIA $147.4710, 103.6 bps, 25 swaps; USDC $3.6976, 18.9 bps, 3 swaps.
-
-**11. One row (2:10 - 2:45).**
-
-- Do: scroll to **Swaps, most expensive first**. Keep the first row (label **Most expensive swap**) on screen. Work along the row from left to right.
-  1. **Transaction**: point at the link (Solscan) and at the pool link (GeckoTerminal).
-  2. **Sold** and **Bought**: the amounts.
-  3. **Fill price** and the line "Market": the two prices.
-  4. **Market price used**: the rule ("Swap minute open" or "Previous minute close"), the candle time and its age.
-  5. **Network fee (USD)**: the lamports.
-  6. **Cost (USD, bps)**: click **Exact values**.
-- Say: "The most expensive swap. Here is the transaction. I sold this, I bought that. The fill price comes from those two amounts only. The market price is a Coingecko minute candle of the same pool, and its time is here. Sold worth minus bought worth plus the fee is the cost. You can redo it with a calculator."
-- On screen: sold worth, bought worth and price cost in **Exact values**, each tied to its candle time; the fee in USD; the share of the pool and the badge **Not thin** or **Thin** with "Current pool liquidity … not at the swap's time". Read these figures from the row. Redo the sum before you record: sold worth minus bought worth plus the fee must equal the cost shown. If it does not, stop and open an issue with the transaction signature.
-
-**12. Close (2:45 - 3:00).**
-
-- Do: stay on the row, or scroll up to the totals. Show the "by CoinGecko" link.
-- Say: "Every figure shows its source and its time. You can redo every number from its row. This is Angler Fills."
-
-## Replay (optional, demo mode only)
-
-The cost guard of an armed rule is shown with **Replay a recorded headline**. This button exists only in demo mode, because live news cannot be made to arrive on cue. If you want this shot, record it apart and cut it in after step 8 (15 seconds):
-
-1. Run the app without keys (README, "Run it without keys"). The page shows the badge **Demo: recorded**.
-2. Open `/headline`, click **Run backtest**, then **Replay a recorded headline**.
-3. Point at the badge **Guard allows** or **Guard blocks**, the article with its ingest time, and the guard rows. Say: "A recorded headline matches the rule. The guard checks the cost against my limit. Here it blocks, and says why. Nothing is signed."
-
-The badge, the numbers and the reason depend on the live Jupiter quote at that moment. Read them from the screen.
+- Do: stay on the report, or scroll up to the verdict.
+- Say: "Trade the headline. Keep the move. Every figure shows its source and its time, and you can redo every number from its row. This is Angler Fills."
 
 ## If something goes wrong
 
-- **The report is slow or shows an error.** A cold report reads many Coingecko pages and one Solana transaction per swap. Load tab 2 before you record. Do not click through to it during the video. The page allows 2 report loads a minute for each client: after an answer of 429, wait a minute.
-- **The notice about network fees stays.** The free public RPC refuses reads when many arrive. Reload after a minute. Leave the notice on screen if it stays, and say it.
-- **No quote loads.** Jupiter did not answer. Wait 10 seconds and type the amount again.
-- **The price of the token shows "Stale".** The Coingecko read is too old. Reload the page.
-- **The gauge says "not enough data" or shows other words.** Read what the card shows. Do not read this script's sentence.
-- **The calculator result does not equal the cost.** Stop. The report must be right before the video shows it.
+- **The report is slow or shows an error.** A cold report reads many CoinGecko pages and one Solana transaction per swap. Load tab 2 before you start and do not reload it. The page allows two report loads a minute for each address.
+- **A "Partial" chip stays.** The free public Solana RPC refused some reads. The page reads the rest in the background; wait a minute. If it stays, leave it on screen and say it.
+- **The backtest says there is no recorded or no news data.** In live mode this means the news service did not answer. Wait ten seconds and press **Run backtest** again.
+- **No quote loads on the swap card.** Jupiter did not answer. Wait ten seconds and type the amount again.
+- **The price shows "Stale".** The CoinGecko read is too old. Reload the page.
+- **The replay says "Allowed".** The guard decided from the live quote. Press **Try a size that blocks** again, or read what the screen says. Do not read this page's sentence.
+- **A figure on screen does not match its inputs.** Stop. The report must be right before it is shown.
