@@ -28,7 +28,7 @@ test("a report with fees the RPC did not serve and news that was not read says s
   expect(summaryFees).toContain("2 transactions not read (RPC limited)");
   const tableFee = await openSourceChip(page.getByRole("region", { name: "Swaps", exact: true }), "Network fee");
   expect(tableFee).toContain("2 transactions not read (RPC limited)");
-  const news = await openSourceChip(page.getByRole("region", { name: "Latency tax" }), "News");
+  const news = await openSourceChip(page.getByRole("region", { name: "News before your swaps" }), "News");
   expect(news).toContain("news of 1 coin not read: JUP");
 });
 
