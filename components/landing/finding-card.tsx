@@ -22,6 +22,14 @@ function signedParts(bps: string): { percent: string; basis: string } {
 /** The finding of the default rule over the news history: what the price did after a headline, and what getting in cost. */
 export function FindingCard({ finding }: FindingCardProps) {
   const move = finding === null ? null : signedParts(finding.medianMoveBps);
+  const runLink = (
+    <Link
+      href="/headline"
+      className="accent-focus inline-flex h-10 w-fit items-center rounded-cta bg-app-brand px-4 text-title text-app-on-brand"
+    >
+      Run this backtest
+    </Link>
+  );
   return (
     <section aria-label="Finding" className="flex flex-col gap-3 rounded-card bg-app-card p-6">
       {finding === null ? (
@@ -30,6 +38,7 @@ export function FindingCard({ finding }: FindingCardProps) {
           <p className="text-body text-app-muted">
             No headline of the default token has a price in the window yet. Open the backtest to pick another token.
           </p>
+          {runLink}
         </>
       ) : (
         <>
@@ -52,6 +61,7 @@ export function FindingCard({ finding }: FindingCardProps) {
             n = {finding.n} priced {finding.n === 1 ? "headline" : "headlines"} · {dayText(finding.from)} to{" "}
             {dayText(finding.to)}
           </p>
+          {runLink}
           <div className="flex flex-col gap-0.5">
             <SourceChip
               subject="Candles"
@@ -68,12 +78,6 @@ export function FindingCard({ finding }: FindingCardProps) {
           </div>
         </>
       )}
-      <Link
-        href="/headline"
-        className="accent-focus mt-1 inline-flex h-10 w-fit items-center rounded-cta bg-app-brand px-4 text-title text-app-on-brand"
-      >
-        Run this backtest
-      </Link>
     </section>
   );
 }
