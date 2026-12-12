@@ -112,7 +112,7 @@ export function SwapCard({
     />
   );
   return (
-    <Card label="Swap" title="Swap" className="w-full max-w-md">
+    <Card label="Swap" title="Swap" className="w-full">
       <div className="flex flex-col gap-1.5">
         <label htmlFor="swap-amount" className="text-caption text-app-muted">
           You pay
