@@ -4,6 +4,7 @@ import type { EdgeVerdict } from "@/lib/headline/edge";
 import { isPricedTrade } from "@/lib/headline/priced-trade";
 import { formatRateParts } from "@/lib/format";
 import { BPS_SCALE, Money, parseDecimal, ratioToBps, toDecimalString } from "@/lib/money";
+import type { ExampleResult } from "@/lib/coingecko/manifest";
 import type { WalletReport } from "@/lib/report/ingest/report-schema";
 import type { Provenance } from "@/lib/provenance";
 import { MS_PER_DAY } from "@/lib/time";
@@ -93,12 +94,47 @@ export function poolShareOf(args: {
   };
 }
 
-/** What one wallet paid, as the report's totals say it. */
-export type Audit = { totalCostUsd: string; swaps: number; days: number; provenance: Provenance };
+/** What one wallet paid, as the report's totals say it, and when the figures were read or recorded. */
+export type Audit = {
+  /** The example's label, such as "Memecoin seller". Null for a wallet with none. */
+  name: string | null;
+  totalCostUsd: string;
+  costBps: string;
+  swaps: number;
+  days: number;
+  /** ISO time of the newest read behind the figures. */
+  readAt: string;
+  /** True when the figures come from the recording of the examples, not from a report built now. */
+  recorded: boolean;
+};
 
-export function auditOf(report: WalletReport): Audit | null {
+const daysOf = (window: { from: string; to: string }) =>
+  Math.round((Date.parse(`${window.to}Z`) - Date.parse(`${window.from}Z`)) / MS_PER_DAY);
+
+export function auditOf(report: WalletReport, name: string | null = null): Audit | null {
   const { overall } = report.totals;
   if (overall.swaps === 0) return null;
-  const days = Math.round((Date.parse(`${report.window.to}Z`) - Date.parse(`${report.window.from}Z`)) / MS_PER_DAY);
-  return { totalCostUsd: overall.totalCost, swaps: overall.swaps, days, provenance: report.provenance.coingecko };
+  return {
+    name,
+    totalCostUsd: overall.totalCost,
+    costBps: overall.costBps,
+    swaps: overall.swaps,
+    days: daysOf(report.window),
+    readAt: report.dataAsOf,
+    recorded: report.provenance.coingecko.mode === "demo",
+  };
+}
+
+/** The same from the recorded result of an example wallet: what the report page's card shows for it. */
+export function auditOfExample(result: ExampleResult): Audit | null {
+  if (result.pricedSwaps === 0) return null;
+  return {
+    name: result.label,
+    totalCostUsd: result.totalCost,
+    costBps: result.costBps,
+    swaps: result.pricedSwaps,
+    days: daysOf(result.window),
+    readAt: result.recordedAt,
+    recorded: true,
+  };
 }
