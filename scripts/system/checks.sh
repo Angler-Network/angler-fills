@@ -63,7 +63,7 @@ check_unknown_token() {
     fail "$name" "status $STATUS: Cloudflare replaces the body of these"
   elif [ "$STATUS" != 404 ]; then
     fail "$name" "status $STATUS, expected 404"
-  elif ! jq -e '.error | type == "string" and length > 0' "$BODY" >/dev/null 2>&1; then
+  elif ! jq -e '(.error | type == "string" and length > 0) and (.message | type == "string" and length > 0)' "$BODY" >/dev/null 2>&1; then
     fail "$name" "404 body is not the JSON error: $(head -c 200 "$BODY")"
   else
     pass "$name ($(jq -r .error "$BODY"))"
@@ -86,7 +86,7 @@ check_rate_limit() {
     fail "$name" "request $((GUARD_LIMIT + 1)) answered $STATUS, expected 429"
   elif ! [[ "$retry_after" =~ ^[1-9][0-9]*$ ]]; then
     fail "$name" "429 without a Retry-After in seconds (got '${retry_after}')"
-  elif ! jq -e '.error | type == "string"' "$BODY" >/dev/null 2>&1; then
+  elif ! jq -e '(.error | type == "string") and (.message | type == "string")' "$BODY" >/dev/null 2>&1; then
     fail "$name" "429 body is not the JSON error"
   else
     pass "$name ($GUARD_LIMIT pass, then 429, retry in ${retry_after} s)"

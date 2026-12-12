@@ -136,7 +136,7 @@ describe("POST /api/swap/send", () => {
 
     expect(answer.status).toBe(status);
     expect(answer.body).toMatchObject({ signature });
-    expect((answer.body as { error: string }).error).toMatch(message);
+    expect((answer.body as { message: string }).message).toMatch(message);
     expect(answer.text).not.toContain(RPC_SECRET);
   });
 
@@ -169,7 +169,7 @@ describe("POST /api/swap/send", () => {
 
     expect(answer.status).toBe(503);
     expect(answer.body).toMatchObject({ signature });
-    expect((answer.body as { error: string }).error).toMatch(/may have been sent/);
+    expect((answer.body as { message: string }).message).toMatch(/may have been sent/);
     expect(answer.text).not.toMatch(/was not sent/);
   });
 
@@ -217,7 +217,7 @@ describe("POST /api/swap/send", () => {
       const answer = await send(base64);
 
       expect(answer.status).toBe(400);
-      expect((answer.body as { error: string }).error).toMatch(/swaps only/);
+      expect((answer.body as { message: string }).message).toMatch(/swaps only/);
       expect(calls).toEqual([]);
     });
   });

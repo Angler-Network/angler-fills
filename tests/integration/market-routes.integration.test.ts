@@ -30,11 +30,11 @@ type MarketRoute = {
   /** Each of these is refused before any upstream is called. */
   badQueries: Record<string, string>[];
   /** A valid query the fixtures hold no answer for: what demo mode says. */
-  unrecorded: { query: Record<string, string>; status: number; error: string };
+  unrecorded: { query: Record<string, string>; status: number; error: string; message: string };
   /** The text of a Coingecko 404: what was not found, by route. */
-  notFound: string;
+  notFound: { error: string; message: string };
   /** What the browser gets when the upstream fails. The UI branches on these statuses. */
-  failures: Record<FailureName, { status: number; error: string }>;
+  failures: Record<FailureName, { status: number; error: string; message: string }>;
   /**
    * The routes of one family share one error mapper, so the whole failure matrix runs on one route of each family.
    * The others run "answers 500" only, which still fails a route that forgot the mapper.
@@ -47,18 +47,26 @@ const NOT_RECORDED = sampleAddress(900);
 // Cloudflare replaces an origin 502 or 504 with its own page and drops our JSON: a failed upstream answers 503.
 const NO_ANSWER = "The market data service did not answer. Try again in a moment.";
 const FAILURES_ANSWERED: MarketRoute["failures"] = {
-  "answers 500": { status: 503, error: NO_ANSWER },
-  "rate limits": { status: 429, error: "Market data is busy. Try again in a moment." },
-  "times out": { status: 503, error: "The market data service took too long to answer. Try again in a moment." },
-  "sends a body the schema rejects": { status: 503, error: NO_ANSWER },
+  "answers 500": { status: 503, error: "upstream_failed", message: NO_ANSWER },
+  "rate limits": { status: 429, error: "rate_limited", message: "Market data is busy. Try again in a moment." },
+  "times out": {
+    status: 503,
+    error: "upstream_failed",
+    message: "The market data service took too long to answer. Try again in a moment.",
+  },
+  "sends a body the schema rejects": { status: 503, error: "upstream_failed", message: NO_ANSWER },
 };
 
-const UNRECORDED = { status: 404, error: "Demo mode has no recording for this request." };
+const UNRECORDED = {
+  status: 404,
+  error: "no_demo_data",
+  message: "Demo mode has no recording for this request.",
+};
 
 const ROUTES: MarketRoute[] = [
   {
     name: "spot/search",
-    notFound: "No pool found for this token.",
+    notFound: { error: "no_pool", message: "No pool found for this token." },
     path: "/api/spot/search",
     load: async () => (await loadRoute("spot/search")).GET,
     query: { q: "JUP" },
@@ -69,7 +77,7 @@ const ROUTES: MarketRoute[] = [
   },
   {
     name: "spot/pools",
-    notFound: "No pool found for this token.",
+    notFound: { error: "no_pool", message: "No pool found for this token." },
     path: "/api/spot/pools",
     load: async () => (await loadRoute("spot/pools")).GET,
     query: { token: JUP },
@@ -81,7 +89,7 @@ const ROUTES: MarketRoute[] = [
   },
   {
     name: "spot/candles",
-    notFound: "No candles for this pool.",
+    notFound: { error: "no_candles", message: "No candles for this pool." },
     path: "/api/spot/candles",
     load: async () => (await loadRoute("spot/candles")).GET,
     query: { pool: JUP_POOL, timeframe: "hour", token: "base" },
@@ -96,7 +104,7 @@ const ROUTES: MarketRoute[] = [
   },
   {
     name: "pretrade/pool",
-    notFound: "No pool data for this pool.",
+    notFound: { error: "no_pool_data", message: "No pool data for this pool." },
     path: "/api/pretrade/pool",
     load: async () => (await loadRoute("pretrade/pool")).GET,
     query: { token: JUP },
@@ -107,7 +115,7 @@ const ROUTES: MarketRoute[] = [
   },
   {
     name: "headline/guard",
-    notFound: "No pool found for this token.",
+    notFound: { error: "no_pool", message: "No pool found for this token." },
     path: "/api/headline/guard",
     load: async () => (await loadRoute("headline/guard")).GET,
     query: { token: JUP },
@@ -118,7 +126,7 @@ const ROUTES: MarketRoute[] = [
   },
   {
     name: "pretrade/prices",
-    notFound: "No price for this token.",
+    notFound: { error: "no_price", message: "No price for this token." },
     path: "/api/pretrade/prices",
     load: async () => (await loadRoute("pretrade/prices")).GET,
     query: { inputMint: SOL, outputMint: JUP },
@@ -142,7 +150,7 @@ describe.each(ROUTES)("$name", (route) => {
     for (const query of route.badQueries) {
       const answer = await answerOf(await handler(getRequest(route.path, query)));
       expect(answer.status, JSON.stringify(query)).toBe(400);
-      expect(answer.body).toEqual({ error: expect.any(String) });
+      expect(answer.body).toEqual({ error: "invalid_query", message: expect.any(String), fields: expect.any(Object) });
     }
     expect(calls).toEqual([]);
   });
@@ -153,7 +161,7 @@ describe.each(ROUTES)("$name", (route) => {
     const answer = await answerOf(await (await route.load())(getRequest(route.path, route.unrecorded.query)));
     expect({ status: answer.status, body: answer.body }).toEqual({
       status: route.unrecorded.status,
-      body: { error: route.unrecorded.error },
+      body: { error: route.unrecorded.error, message: route.unrecorded.message },
     });
   });
 
@@ -166,7 +174,7 @@ describe.each(ROUTES)("$name", (route) => {
     const answer = await answerOf(await (await route.load())(getRequest(route.path, route.query)));
     expect({ status: answer.status, body: answer.body }).toEqual({
       status: 404,
-      body: { error: route.notFound },
+      body: route.notFound,
     });
   });
 
@@ -179,7 +187,7 @@ describe.each(ROUTES)("$name", (route) => {
     const expected = route.failures[failure];
     expect({ status: answer.status, body: answer.body }).toEqual({
       status: expected.status,
-      body: { error: expected.error },
+      body: { error: expected.error, message: expected.message },
     });
     expect(answer.text).not.toContain(FAKE_COINGECKO_KEY);
   });
@@ -276,7 +284,7 @@ describe("pretrade/prices", () => {
     );
     expect({ status: unknown.status, body: unknown.body }).toEqual({
       status: 404,
-      body: { error: "No price for this token." },
+      body: { error: "no_price", message: "No price for this token." },
     });
   });
 });
