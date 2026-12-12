@@ -32,7 +32,7 @@ export function LandingScreen({ landing }: LandingScreenProps) {
             decides before your wallet signs.
           </p>
         </div>
-        <FindingCard finding={finding} />
+        <FindingCard finding={finding} ruleHref={landing.ruleHref} />
       </div>
       <div className="grid gap-4 md:grid-cols-3">
         <ActionCard
