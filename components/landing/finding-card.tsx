@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { SourceLine } from "@/components/ui/source-line";
+import { SourceChip } from "@/components/ui/source-chip";
 import { type Finding } from "@/lib/landing/figures";
 import { PROVIDERS } from "@/lib/links";
 import { formatRate, formatUsdSize } from "@/lib/format";
@@ -53,13 +53,13 @@ export function FindingCard({ finding }: FindingCardProps) {
             {dayText(finding.to)}
           </p>
           <div className="flex flex-col gap-0.5">
-            <SourceLine
+            <SourceChip
               subject="Candles"
               provider={PROVIDERS.coingecko}
               provenance={finding.provenance}
               detail="pool minute OHLCV"
             />
-            <SourceLine
+            <SourceChip
               subject="News"
               provider={PROVIDERS.angler}
               provenance={finding.newsProvenance}
