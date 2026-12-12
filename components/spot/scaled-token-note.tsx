@@ -14,7 +14,7 @@ type ScaledTokenNoteProps = {
 export function ScaledTokenNote({ symbol, scaledUi }: ScaledTokenNoteProps) {
   const multiplier = multiplierAt(scaledUi, Date.parse(scaledUi.readAt) / MS_PER_SECOND);
   return (
-    <p className="rounded-inset border border-app-hairline p-2.5 text-label text-app-muted">
+    <p className="rounded-inset border border-app-hairline p-2.5 text-caption text-app-muted">
       {symbol} is a scaled token: your wallet shows its on-chain amount times {multiplier}. Coingecko prices some of its
       pools per on-chain token and others per wallet token. The prices below are in wallet units where the unit of the
       pool could be decided; a pool marked &quot;unit not decided&quot; shows Coingecko&apos;s price as it is. Liquidity

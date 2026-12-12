@@ -14,15 +14,15 @@ export function LatencyNewsCell({ news }: LatencyNewsCellProps) {
       <div>
         <HeadlineTitle {...news} />
       </div>
-      <div className="text-label text-app-muted tabular-nums">Published {formatUtcIso(news.publishedAt)}</div>
-      <div className="text-label text-app-muted tabular-nums">
+      <div className="text-caption text-app-muted tabular-nums">Published {formatUtcIso(news.publishedAt)}</div>
+      <div className="text-caption text-app-muted tabular-nums">
         Ingested {formatUtcIso(news.ingestedAt)}
         <span title={`${news.ingestLagSeconds} seconds from publication to ingest`}>
           {" "}
           (Angler lag {formatDelay(news.ingestLagSeconds)})
         </span>
       </div>
-      <div className="text-label text-app-faint">Importance {news.importanceScore}</div>
+      <div className="text-caption text-app-faint">Importance {news.importanceScore}</div>
     </td>
   );
 }

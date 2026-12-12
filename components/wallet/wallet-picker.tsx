@@ -55,7 +55,7 @@ export function WalletPicker({ wallets, pendingName, error, onSelect, onClose }:
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={wallet.icon} alt="" className="size-6 rounded-control" />
                   <span className="flex-1">{wallet.name}</span>
-                  {pendingName === wallet.name && <span className="text-label text-app-faint">Connecting…</span>}
+                  {pendingName === wallet.name && <span className="text-caption text-app-faint">Connecting…</span>}
                 </button>
               </li>
             ))}

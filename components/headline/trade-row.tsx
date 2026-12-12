@@ -16,8 +16,8 @@ function Article({ row }: TradeRowProps) {
   return (
     <>
       <HeadlineTitle {...article} />
-      <span className="block text-label text-app-muted">Ingested {row.ingestedText} (rounded up to the second)</span>
-      <span className="block text-label text-app-faint">
+      <span className="block text-caption text-app-muted">Ingested {row.ingestedText} (rounded up to the second)</span>
+      <span className="block text-caption text-app-faint">
         Published {article.publishedText}, importance {article.importance}
       </span>
     </>
@@ -29,8 +29,8 @@ function Candle({ point, wait }: { point: TradeRowView["entry"]; wait?: string |
   return (
     <>
       <span className="block tabular-nums text-app-ink">{point.priceText}</span>
-      <span className="block text-label text-app-muted">{point.timeText}</span>
-      {wait != null && <span className="block text-label text-app-muted">{wait} after the ingest</span>}
+      <span className="block text-caption text-app-muted">{point.timeText}</span>
+      {wait != null && <span className="block text-caption text-app-muted">{wait} after the ingest</span>}
     </>
   );
 }
@@ -58,7 +58,7 @@ export function TradeRow({ row }: TradeRowProps) {
     <tr role="row" className="border-t border-app-hairline align-top max-md:block max-md:py-3">
       <TradeCell column="status">
         <Badge tone={row.statusLabel === "Blocked by cost" ? "warn" : "neutral"}>{row.statusLabel}</Badge>
-        {row.reason !== null && <span className="block max-w-56 text-label text-app-muted">{row.reason}</span>}
+        {row.reason !== null && <span className="block max-w-56 text-caption text-app-muted">{row.reason}</span>}
       </TradeCell>
       {money === null ? (
         <TradeCell column="net">
@@ -86,17 +86,17 @@ export function TradeRow({ row }: TradeRowProps) {
         <>
           <TradeCell column="gross" className={`tabular-nums ${toneClass(money.grossTone)}`}>
             {money.grossText}
-            <span className="block text-label text-app-muted">{money.grossReturnText}</span>
+            <span className="block text-caption text-app-muted">{money.grossReturnText}</span>
           </TradeCell>
           <TradeCell column="estimate" className="tabular-nums">
             {money.estimatedBpsText}
-            <span className="block text-label text-app-muted">Limit {money.limitBpsText}</span>
-            <span className="block max-w-56 text-label text-app-faint">{money.estimatedInputsText}</span>
+            <span className="block text-caption text-app-muted">Limit {money.limitBpsText}</span>
+            <span className="block max-w-56 text-caption text-app-faint">{money.estimatedInputsText}</span>
           </TradeCell>
           <TradeCell column="cost" className="tabular-nums">
             {money.realisedUsdText}
-            <span className="block text-label text-app-muted">{money.realisedBpsText}</span>
-            <span className="block max-w-56 text-label text-app-faint">{money.realisedInputsText}</span>
+            <span className="block text-caption text-app-muted">{money.realisedBpsText}</span>
+            <span className="block max-w-56 text-caption text-app-faint">{money.realisedInputsText}</span>
             <ExactValues entries={money.exact} />
           </TradeCell>
         </>

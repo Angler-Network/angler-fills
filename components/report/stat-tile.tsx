@@ -9,9 +9,9 @@ type StatTileProps = {
 export function StatTile({ label, value, hint, valueClassName = "text-app-ink" }: StatTileProps) {
   return (
     <div className="flex flex-col gap-1 rounded-inset bg-app-chip p-3">
-      <dt className="text-label text-app-muted">{label}</dt>
+      <dt className="text-caption text-app-muted">{label}</dt>
       <dd className={`text-metric tabular-nums ${valueClassName}`}>{value}</dd>
-      <dd className="text-label text-app-faint">{hint}</dd>
+      <dd className="text-caption text-app-faint">{hint}</dd>
     </div>
   );
 }

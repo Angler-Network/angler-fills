@@ -22,7 +22,7 @@ export function ReportSummary({ totals, provenance }: ReportSummaryProps) {
   return (
     <Card gap="none" titleId="summary-title" title="What your swaps cost">
       {totals.swapsNetworkFeeRpcLimited > 0 && (
-        <p role="status" className="mb-3 rounded-card bg-app-field p-3 text-label text-app-muted">
+        <p role="status" className="mb-3 rounded-card bg-app-field p-3 text-caption text-app-muted">
           {totals.swapsNetworkFeeRpcLimited === 1
             ? "The network fee of 1 swap is"
             : `The network fees of ${totals.swapsNetworkFeeRpcLimited} swaps are`}{" "}
@@ -33,7 +33,7 @@ export function ReportSummary({ totals, provenance }: ReportSummaryProps) {
         </p>
       )}
       {overall.assumedUnitSwaps > 0 && (
-        <p role="status" className="mb-3 rounded-card bg-app-field p-3 text-label text-app-muted">
+        <p role="status" className="mb-3 rounded-card bg-app-field p-3 text-caption text-app-muted">
           {overall.assumedUnitSwaps} {overall.assumedUnitSwaps === 1 ? "swap" : "swaps"} in the totals{" "}
           {overall.assumedUnitSwaps === 1 ? "has" : "have"} a tokenized stock whose unit the transaction could not
           settle (a route that returns to the same token nets to zero). The amounts are taken as raw. If they were the
@@ -41,7 +41,7 @@ export function ReportSummary({ totals, provenance }: ReportSummaryProps) {
         </p>
       )}
       {totals.swapsMultiplierNotRead > 0 && (
-        <p role="status" className="mb-3 rounded-card bg-app-field p-3 text-label text-app-muted">
+        <p role="status" className="mb-3 rounded-card bg-app-field p-3 text-caption text-app-muted">
           {totals.swapsMultiplierNotRead} {totals.swapsMultiplierNotRead === 1 ? "swap is" : "swaps are"} left out of
           the totals: the multiplier of {totals.mintsMultiplierNotRead}{" "}
           {totals.mintsMultiplierNotRead === 1 ? "token" : "tokens"} could not be read because the Solana RPC did not
@@ -50,14 +50,14 @@ export function ReportSummary({ totals, provenance }: ReportSummaryProps) {
         </p>
       )}
       {totals.swapsWithUnreliableMarketPrice > 0 && (
-        <p role="status" className="mb-3 rounded-card bg-app-field p-3 text-label text-app-muted">
+        <p role="status" className="mb-3 rounded-card bg-app-field p-3 text-caption text-app-muted">
           {totals.swapsWithUnreliableMarketPrice} {totals.swapsWithUnreliableMarketPrice === 1 ? "swap" : "swaps"} with
           an unreliable market price, {formatUsd(totals.unreliableTotalCost)}, not in the total. Each is listed below
           with its inputs and the reason.
         </p>
       )}
       {totals.swapsBudgetExhausted > 0 && (
-        <p role="status" className="mb-3 rounded-card bg-app-field p-3 text-label text-app-muted">
+        <p role="status" className="mb-3 rounded-card bg-app-field p-3 text-caption text-app-muted">
           {totals.swapsBudgetExhausted} {totals.swapsBudgetExhausted === 1 ? "swap is" : "swaps are"} left out of the
           totals: {CALL_BUDGET_REACHED}. The wallet trades in more pools than one report may read; the swaps read first
           are priced, the others are listed as not read.
@@ -80,7 +80,7 @@ export function ReportSummary({ totals, provenance }: ReportSummaryProps) {
         <LeftOutTiles counters={leftOut} />
       </dl>
       {leftOut.length === 0 && (
-        <p className="mt-3 text-label text-app-muted">
+        <p className="mt-3 text-caption text-app-muted">
           Every swap of the window is in the totals: each has a market price, a readable amount and its network fee.
         </p>
       )}
@@ -97,7 +97,7 @@ export function ReportSummary({ totals, provenance }: ReportSummaryProps) {
           provenance={provenance.solana}
           detail={rpcLimitedText(totals.transactionsNetworkFeeRpcLimited)}
         />
-        <p className="text-label text-app-faint">
+        <p className="text-caption text-app-faint">
           The figures are computed by this app from the swaps below. Each row shows its own inputs.
         </p>
       </div>

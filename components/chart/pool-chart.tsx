@@ -74,7 +74,7 @@ export function PoolChart({ candles, intervalLabel, loading }: PoolChartProps) {
     >
       <div ref={containerRef} data-chart={state} className="absolute inset-0" />
       {state === "error" && (
-        <p className="absolute inset-0 flex items-center justify-center bg-app-card px-6 text-center text-label text-app-muted">
+        <p className="absolute inset-0 flex items-center justify-center bg-app-card px-6 text-center text-caption text-app-muted">
           This browser cannot draw the chart. It needs WebGPU or WebGL2: turn on hardware acceleration.
         </p>
       )}

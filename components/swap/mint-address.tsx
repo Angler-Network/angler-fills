@@ -24,7 +24,7 @@ export function MintAddress({ mint }: MintAddressProps) {
   }
 
   return (
-    <div className="flex items-start gap-2 text-label">
+    <div className="flex items-start gap-2 text-caption">
       <span className="shrink-0 text-app-muted">Mint</span>
       <code className="min-w-0 flex-1 break-all font-mono text-app-ink">{mint}</code>
       <button

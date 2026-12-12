@@ -17,7 +17,7 @@ export function DataTable({ scrollLabel, headings, label, labelledBy, children }
     <ScrollTable label={scrollLabel}>
       <table aria-label={label} aria-labelledby={labelledBy} className="w-full min-w-[72rem] text-left text-body">
         <thead>
-          <tr className="text-label text-app-muted">
+          <tr className="text-caption text-app-muted">
             {headings.map((heading) => (
               <th key={heading} scope="col" className="px-3 py-2 font-normal">
                 {heading}

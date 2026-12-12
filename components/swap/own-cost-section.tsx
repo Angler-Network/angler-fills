@@ -15,7 +15,7 @@ type OwnCostSectionProps = {
 function Message({ symbol, children }: { symbol: string; children: string }) {
   return (
     <Section title={`Your past cost on ${symbol}`}>
-      <Notice size="label" announce={false}>
+      <Notice size="caption" announce={false}>
         {children}
       </Notice>
     </Section>
@@ -39,7 +39,7 @@ export function OwnCostSection({ own, buyToken }: OwnCostSectionProps) {
     case "demo_no_report":
       return (
         <Section title={`Your past cost on ${symbol}`}>
-          <Notice size="label" announce={false}>
+          <Notice size="caption" announce={false}>
             Demo mode has no report for this wallet. Connect a wallet in live mode, or open{" "}
             <Link href="/report" className="underline underline-offset-2">
               the demo wallet report

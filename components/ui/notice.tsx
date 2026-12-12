@@ -7,7 +7,7 @@ const TONES = {
 
 const SIZES = {
   body: "text-body",
-  label: "text-label",
+  caption: "text-caption",
 } as const;
 
 type NoticeProps = {

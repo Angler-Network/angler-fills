@@ -8,7 +8,7 @@ type AttributionProps = {
 
 function Attribution({ subject, provider }: AttributionProps) {
   return (
-    <p className="text-label text-app-faint">
+    <p className="text-caption text-app-faint">
       {subject} by{" "}
       <a
         href={provider.url}

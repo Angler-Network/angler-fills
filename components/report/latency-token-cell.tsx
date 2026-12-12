@@ -15,11 +15,11 @@ export function LatencyTokenCell({ token, amount }: LatencyTokenCellProps) {
         {token.side === "buy" ? "Bought" : "Sold"} {token.symbol}
       </div>
       {amount !== undefined && (
-        <div className="text-label text-app-muted tabular-nums" title={amount}>
+        <div className="text-caption text-app-muted tabular-nums" title={amount}>
           {formatTokenAmount(amount)}
         </div>
       )}
-      <div className="font-mono text-label text-app-faint" title={token.address}>
+      <div className="font-mono text-caption text-app-faint" title={token.address}>
         {shortAddress(token.address)}
       </div>
     </td>

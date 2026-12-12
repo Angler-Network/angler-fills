@@ -19,36 +19,38 @@ export function BacktestSources({ response }: BacktestSourcesProps) {
       <dl className="flex flex-col gap-3 text-body">
         <div>
           <dt className="text-app-ink">News of {token.coinName ?? token.symbol}</dt>
-          <dd className="text-label text-app-muted">{newsSpanText(news)}</dd>
-          <dd className="text-label text-app-faint">
+          <dd className="text-caption text-app-muted">{newsSpanText(news)}</dd>
+          <dd className="text-caption text-app-faint">
             {linkRuleText(news, token.symbol)} A trade is entered from the time Angler read the news (ingested), never
             from its publication time.
           </dd>
         </div>
         <div>
           <dt className="text-app-ink">Pool candles: {pool.name}</dt>
-          <dd className="break-all font-mono text-label text-app-faint">{pool.address}</dd>
-          <dd className="text-label text-app-muted">{candleSpanText(candles, news.from)}</dd>
-          {pool.notice !== null && <dd className="text-label text-app-down">{pool.notice}</dd>}
-          {pool.scaledUi && <dd className="text-label text-app-muted">{priceUnitText(pool.scaledUi, token.symbol)}</dd>}
+          <dd className="break-all font-mono text-caption text-app-faint">{pool.address}</dd>
+          <dd className="text-caption text-app-muted">{candleSpanText(candles, news.from)}</dd>
+          {pool.notice !== null && <dd className="text-caption text-app-down">{pool.notice}</dd>}
+          {pool.scaledUi && (
+            <dd className="text-caption text-app-muted">{priceUnitText(pool.scaledUi, token.symbol)}</dd>
+          )}
         </div>
         <div>
           <dt className="text-app-ink">Pool liquidity, today&apos;s value</dt>
-          <dd className="text-label text-app-muted">
+          <dd className="text-caption text-app-muted">
             {formatUsdWhole(result.pool.liquidityUsd)}, {readStampText(response.poolProvenance)}. Coingecko gives no
             earlier value, so a pool that was deeper or thinner at the time of the news is mispriced.
           </dd>
         </div>
         <div>
           <dt className="text-app-ink">Network fee</dt>
-          <dd className="text-label text-app-muted">
+          <dd className="text-caption text-app-muted">
             {sol === null
               ? `${response.networkFeeLamports} lamports per swap. No SOL price was found, so the fee is left out of the cost.`
               : `${response.networkFeeLamports} lamports per swap at ${formatTokenPrice(sol.priceUsd)} per SOL: the close so far of the ${formatUtcSecond(sol.candleTime)} minute candle of ${sol.poolName}. The newest candle is the minute the window ends in, so it may still be forming.`}
           </dd>
         </div>
       </dl>
-      <p className="text-label text-app-faint">
+      <p className="text-caption text-app-faint">
         The cost is an estimate, not a fill: the price impact of the size on the pool&apos;s liquidity (constant
         product) plus the network fee, for the entry swap and the exit swap.
       </p>

@@ -12,7 +12,7 @@ export function GuardBadges({ cost, liquidity }: GuardBadgesProps) {
   return (
     <div className="flex flex-wrap gap-1.5" aria-label="Pre-trade checks">
       {cost.status === "priced" ? (
-        <Badge tone="neutral">Cost priced</Badge>
+        <Badge tone="good">Cost priced</Badge>
       ) : (
         <Badge tone="warn" title="Coingecko has no price for one of the tokens, so the cost in USD cannot be computed.">
           Cost not priced
@@ -20,11 +20,11 @@ export function GuardBadges({ cost, liquidity }: GuardBadgesProps) {
       )}
       {liquidity !== null &&
         (liquidity.flagged === true ? (
-          <Badge tone="warn" title="This trade is a large share of the pool: expect a worse fill.">
+          <Badge tone="bad" title="This trade is a large share of the pool: expect a worse fill.">
             Thin pool
           </Badge>
         ) : liquidity.flagged === false ? (
-          <Badge tone="neutral">Pool not thin</Badge>
+          <Badge tone="good">Pool not thin</Badge>
         ) : (
           <Badge tone="neutral" title="Coingecko gives no liquidity for the pool.">
             Liquidity unknown

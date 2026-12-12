@@ -33,7 +33,7 @@ function Article({ item }: { item: ArmNews }) {
       <p className="text-body text-app-ink">
         <HeadlineTitle {...item} className="" />
       </p>
-      <p className="text-label text-app-muted">
+      <p className="text-caption text-app-muted">
         Importance {item.importanceScore}. Angler read it {formatUtcIso(item.ingestedAt)}; published{" "}
         {formatUtcIso(item.publishedAt)}. The app counts it from the time it was read.
       </p>
@@ -57,14 +57,14 @@ function Decision({ evaluation, demoMode, sign, unsent }: DecisionProps) {
       {guard.allowed ? (
         <div role="status" className="flex flex-col gap-1">
           <div>
-            <Badge tone="neutral">Guard allows</Badge>
+            <Badge tone="good">Guard allows</Badge>
           </div>
           <p className="text-title text-app-ink">The guard allows this trade. {allowedText(demoMode, unsent)}</p>
         </div>
       ) : (
         <div role="alert" className="flex flex-col gap-1">
           <div>
-            <Badge tone="warn">Guard blocks</Badge>
+            <Badge tone="bad">Guard blocks</Badge>
           </div>
           <p className="text-title text-app-down">Blocked by the guard. Nothing is signed.</p>
           <ul className="list-disc pl-5 text-body text-app-down">
@@ -74,7 +74,7 @@ function Decision({ evaluation, demoMode, sign, unsent }: DecisionProps) {
           </ul>
         </div>
       )}
-      <dl className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 text-label">
+      <dl className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 text-caption">
         {quote !== null && (
           <>
             <dt className="text-app-muted">Quote: pay</dt>

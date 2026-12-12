@@ -12,7 +12,7 @@ type SlippageSettingsProps = {
 };
 
 function chipClass(active: boolean): string {
-  return `h-7 shrink-0 rounded-control px-2 text-label font-semibold ${
+  return `h-7 shrink-0 rounded-control px-2 text-caption font-semibold ${
     active ? "bg-app-brand text-app-on-brand" : "bg-app-chip text-app-muted hover:text-app-ink"
   } disabled:cursor-not-allowed disabled:opacity-50`;
 }
@@ -23,7 +23,7 @@ export function SlippageSettings({ value, onChange, disabled }: SlippageSettings
 
   return (
     <div className="flex flex-col gap-2 rounded-inset border border-app-hairline bg-app-chip/30 p-2.5">
-      <div className="flex items-center justify-between text-label">
+      <div className="flex items-center justify-between text-caption">
         <span className="font-semibold text-app-ink">Max slippage</span>
         <span className="text-app-faint">
           {value === null ? "Auto: Jupiter default" : `Fixed ${bpsToPercent(value)}`}
@@ -56,7 +56,7 @@ export function SlippageSettings({ value, onChange, disabled }: SlippageSettings
           </button>
         ))}
         <label
-          className={`accent-focus-box flex h-7 min-w-0 flex-1 items-center gap-1 rounded-control border px-2 text-label ${
+          className={`accent-focus-box flex h-7 min-w-0 flex-1 items-center gap-1 rounded-control border px-2 text-caption ${
             custom ? "border-app-brand" : "border-app-hairline-strong"
           }`}
         >
@@ -77,7 +77,7 @@ export function SlippageSettings({ value, onChange, disabled }: SlippageSettings
           <span className="text-app-muted">%</span>
         </label>
       </div>
-      {warning && <p className="text-label text-app-danger">{warning}</p>}
+      {warning && <p className="text-caption text-app-danger">{warning}</p>}
     </div>
   );
 }

@@ -23,7 +23,7 @@ describe("quoteBadge", () => {
 
   it.each([
     ["expired", "warn", "Expired"],
-    ["error", "warn", "Failed"],
+    ["error", "bad", "Failed"],
     ["loading", "neutral", "Refreshing"],
   ] as const)("names the %s state", (status, tone, text) => {
     expect(quoteBadge({ status }, MAX_AGE, FETCHED_AT)).toEqual({ tone, text });
