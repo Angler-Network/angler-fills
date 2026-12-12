@@ -8,7 +8,7 @@ import { type AppConfig, getConfig } from "@/lib/config";
 import type { Provenance } from "@/lib/provenance";
 import { readScaledPricing } from "@/lib/spot/scaled-pricing";
 import { MS_PER_SECOND } from "@/lib/time";
-import type { BacktestResponse } from "@/lib/headline/api";
+import type { BacktestResponse, BuiltBacktest } from "@/lib/headline/api";
 import { runBacktest } from "@/lib/headline/backtest";
 import { highestImportance, suggestMinImportance } from "@/lib/headline/suggest";
 import type { BacktestInput, Rule } from "@/lib/headline/types";
@@ -57,7 +57,7 @@ export async function buildBacktest(
   rule: Rule,
   config: AppConfig = getConfig(),
   now = new Date(),
-): Promise<BacktestResponse> {
+): Promise<BuiltBacktest> {
   const { asOf, newsMinImportance, unavailable } = await recording(rule, config, now);
   await demoStockUnrecorded(rule.token, config);
   const window = backtestWindow(asOf, config.headline.newsDays);
