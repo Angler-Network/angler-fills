@@ -1,5 +1,5 @@
 import "server-only";
-import { readDemoWallet } from "@/lib/coingecko/manifest";
+import { readDemoWallet, readExampleResults } from "@/lib/coingecko/manifest";
 import { type AppConfig, getConfig } from "@/lib/config";
 import { buildBacktest } from "@/lib/headline/ingest/build-backtest";
 import type { Rule } from "@/lib/headline/types";
@@ -8,7 +8,7 @@ import { readMainPool, readTradePrices } from "@/lib/pretrade/market";
 import { cachedWalletReport, hasCachedReport } from "@/lib/report/ingest/report-cache";
 import { MS_PER_SECOND } from "@/lib/time";
 import { TtlCache } from "@/lib/ttl-cache";
-import { type Audit, auditOf, type Finding, findingOf, type PoolShare, poolShareOf } from "./figures";
+import { type Audit, auditOf, auditOfExample, type Finding, findingOf, type PoolShare, poolShareOf } from "./figures";
 
 export type Landing = {
   finding: Finding | null;
@@ -76,12 +76,24 @@ async function readSwap(config: AppConfig): Promise<PoolShare | null> {
   });
 }
 
-/** Demo mode audits the recorded wallet. Live mode only reads a report that is already in the cache: a build is 100 or more Coingecko calls. */
+/**
+ * Demo mode audits the recorded wallet. Live mode shows the first example wallet: its report when one is already in the
+ * cache (a build is 100 or more Coingecko calls, too many for a landing page), else the result the recorder read for it.
+ */
 async function readAudit(config: AppConfig): Promise<{ audit: Audit | null; wallet: string | null }> {
-  const wallet = config.demoMode ? await readDemoWallet(config) : (config.report.exampleWallets[0]?.address ?? null);
-  if (wallet === null) return { audit: null, wallet: null };
-  if (!config.demoMode && !hasCachedReport(wallet)) return { audit: null, wallet };
-  return { audit: auditOf(await cachedWalletReport(wallet, config)), wallet };
+  if (config.demoMode) {
+    const wallet = await readDemoWallet(config);
+    if (wallet === null) return { audit: null, wallet };
+    const label = config.report.exampleWallets.find((example) => example.address === wallet)?.label ?? null;
+    return { audit: auditOf(await cachedWalletReport(wallet, config), label), wallet };
+  }
+  const example = config.report.exampleWallets[0];
+  if (example === undefined) return { audit: null, wallet: null };
+  const { address, label } = example;
+  if (hasCachedReport(address))
+    return { audit: auditOf(await cachedWalletReport(address, config), label), wallet: address };
+  const recorded = (await readExampleResults()).find((result) => result.address === address);
+  return { audit: recorded === undefined ? null : auditOfExample(recorded), wallet: address };
 }
 
 let shared: TtlCache<Landing> | undefined;
