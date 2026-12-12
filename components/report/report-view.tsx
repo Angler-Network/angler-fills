@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { type ComponentProps, useState } from "react";
 import { useReportProgress } from "@/hooks/use-report-progress";
 import { useWalletReport } from "@/hooks/use-wallet-report";
 import { ReportContent } from "./report-content";
@@ -10,9 +10,11 @@ import { ReportLoading } from "./report-loading";
 type ReportViewProps = {
   wallet: string;
   demoMode: boolean;
+  /** An example wallet whose swaps came after headlines, for a report that has none. */
+  newsExample: ComponentProps<typeof ReportContent>["newsExample"];
 };
 
-export function ReportView({ wallet, demoMode }: ReportViewProps) {
+export function ReportView({ wallet, demoMode, newsExample }: ReportViewProps) {
   const [attempt, setAttempt] = useState(0);
   const state = useWalletReport(wallet, attempt);
   const progress = useReportProgress(wallet, state.status === "loading");
@@ -31,5 +33,5 @@ export function ReportView({ wallet, demoMode }: ReportViewProps) {
       />
     );
   }
-  return <ReportContent report={state.report} />;
+  return <ReportContent report={state.report} newsExample={newsExample} />;
 }

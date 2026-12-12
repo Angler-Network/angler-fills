@@ -14,6 +14,26 @@ const picked = z.object({ pickedBy: z.string() });
 const RECORDING_SOURCES = ["coingecko-pro", "geckoterminal-public"] as const;
 export type RecordingSource = (typeof RECORDING_SOURCES)[number];
 
+/** What the report of an example wallet came to when the recorder read it: the card on the report page shows it. */
+export const exampleResultSchema = picked.extend({
+  label: z.string(),
+  address: z.string(),
+  recordedAt: z.iso.datetime(),
+  window: z.object({ from: z.string(), to: z.string() }),
+  /** Swaps in the report, and the part of them that is in the totals. */
+  swaps: z.number().int(),
+  pricedSwaps: z.number().int(),
+  valueIn: z.string(),
+  totalCost: z.string(),
+  costBps: z.string(),
+  /** Priced swaps whose network fee could not be read: their cost has no fee. */
+  swapsWithoutNetworkFee: z.number().int(),
+  /** Swaps that came within the news window of a headline. Null when the news was not read. */
+  swapsWithNews: z.number().int().nullable().default(null),
+});
+
+export type ExampleResult = z.infer<typeof exampleResultSchema>;
+
 export const manifestSchema = z.object({
   recordedAt: z.iso.datetime(),
   network: z.string(),
@@ -28,6 +48,8 @@ export const manifestSchema = z.object({
       dexes: z.number().int(),
     })
     .nullable(),
+  /** The example wallets of the report page, one result each. Empty when the recorder did not read them. */
+  examples: z.array(exampleResultSchema).default([]),
   tokens: z.array(picked.extend({ address: z.string(), symbol: z.string() })),
   pools: z.array(picked.extend({ address: z.string(), name: z.string(), dex: z.string().nullable() })),
   swapTxHashes: z.array(z.string()),
@@ -128,5 +150,14 @@ export async function readDemoWallet(config: AppConfig, fixturesDir = FIXTURES_D
   } catch (error) {
     if (isMissingFile(error)) return null;
     throw error;
+  }
+}
+
+/** The recorded results of the example wallets. None when there is no manifest or it holds none. */
+export async function readExampleResults(fixturesDir = FIXTURES_DIR): Promise<ExampleResult[]> {
+  try {
+    return (await readManifest(fixturesDir)).examples;
+  } catch {
+    return [];
   }
 }

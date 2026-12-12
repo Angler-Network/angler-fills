@@ -128,5 +128,41 @@
       "mint": "So11111111111111111111111111111111111111112",
       "minImportance": 60
     }
+  ],
+  "examples": [
+    {
+      "label": "Memecoin seller",
+      "address": "FapKH9zrVMQzwA4zGkXEuj5z3BGpTCbfSfHXcbmFpBxS",
+      "pickedBy": "Traded in the 7d trades of the 10 top pools or of the 10 trending pools (24h, at least 25000 USD of liquidity, both tokens listed); 5 candidate wallets checked, fewest sampled trades first. Picked with 8 to 40 swaps, 2 tokens and 2 dexes in the last 29 days; 14 of its swaps are in a token outside the quote assets, in a pool below 1000000 USD of liquidity.",
+      "recordedAt": "2026-12-12T06:32:31.030Z",
+      "window": {
+        "from": "2026-11-13T06:32",
+        "to": "2026-12-12T06:32"
+      },
+      "swaps": 30,
+      "pricedSwaps": 30,
+      "valueIn": "18844.6927137508972307079888577",
+      "totalCost": "149.959656552012240825128617915",
+      "costBps": "79.5765995391303338164543404550705913036598191184645732276474",
+      "swapsWithoutNetworkFee": 2,
+      "swapsWithNews": null
+    },
+    {
+      "label": "High-frequency bot",
+      "address": "AgmLJBMDCqWynYnQiPCuj9ewsNNsBJXyzoUhD9LJzN51",
+      "pickedBy": "Traded in the 7d trades of the 10 top or 10 trending pools; 1 candidate wallets checked, busiest sampled wallet first. Picked with 400 swaps in the last 29 days, at least the 200 a report reads.",
+      "recordedAt": "2026-12-12T06:32:31.030Z",
+      "window": {
+        "from": "2026-11-13T06:32",
+        "to": "2026-12-12T06:32"
+      },
+      "swaps": 200,
+      "pricedSwaps": 123,
+      "valueIn": "6683.3362755079430271879114762",
+      "totalCost": "172.617666665335442077903784665",
+      "costBps": "258.280684301219385841977731002822626547279504377058654558033",
+      "swapsWithoutNetworkFee": 112,
+      "swapsWithNews": null
+    }
   ]
 }

@@ -69,17 +69,18 @@ export async function pickTrendingPools(recorder: Recorder, config: AppConfig): 
   return pools.filter((pool) => isDeepListedPool(pool, MIN_LONG_TAIL_POOL_LIQUIDITY_USD)).slice(0, TRENDING_POOL_COUNT);
 }
 
-async function readWalletPages(
+export async function readWalletPages(
   recorder: Recorder,
   config: AppConfig,
   address: string,
   window: WalletWindow,
   includeAnomalous: boolean,
+  maxPages = WALLET_MAX_PAGES,
 ) {
   const trades: WalletTrade[] = [];
   const pages: { request: CoingeckoRequest; body: unknown }[] = [];
   let cursor: string | undefined;
-  for (let page = 0; page < WALLET_MAX_PAGES; page += 1) {
+  for (let page = 0; page < maxPages; page += 1) {
     const request = reportWalletTradesRequest(config.coingecko.network, { address, window, includeAnomalous, cursor });
     const { data, body } = await recorder.fetch(request, walletTradesSchema);
     trades.push(...data.trades);
@@ -88,6 +89,23 @@ async function readWalletPages(
     cursor = data.nextCursor;
   }
   return { trades, pages, complete: false };
+}
+
+/** The recent trades of each pool, and the current liquidity of each pool: the wallets that traded in them are the candidates. */
+export async function samplePoolTrades(recorder: Recorder, config: AppConfig, pools: Pool[]) {
+  const samples = [];
+  const poolLiquidity = new Map<string, string>();
+  for (const pool of uniquePools(pools)) {
+    if (pool.reserveInUsd !== null) poolLiquidity.set(pool.address, pool.reserveInUsd);
+    const request = poolTradesRequest(config.coingecko.network, {
+      poolAddress: pool.address,
+      tradingPeriod: POOL_TRADES_PERIOD,
+      minVolumeUsd: POOL_TRADES_MIN_VOLUME_USD,
+      perPage: POOL_TRADES_PER_PAGE,
+    });
+    samples.push((await recorder.fetch(request, poolTradesSchema)).data);
+  }
+  return { samples, poolLiquidity };
 }
 
 /**
@@ -101,18 +119,7 @@ export async function pickWallet(
   pools: Pool[],
   now: Date,
 ): Promise<PickedWallet> {
-  const samples = [];
-  const poolLiquidity = new Map<string, string>();
-  for (const pool of uniquePools(pools)) {
-    if (pool.reserveInUsd !== null) poolLiquidity.set(pool.address, pool.reserveInUsd);
-    const request = poolTradesRequest(config.coingecko.network, {
-      poolAddress: pool.address,
-      tradingPeriod: POOL_TRADES_PERIOD,
-      minVolumeUsd: POOL_TRADES_MIN_VOLUME_USD,
-      perPage: POOL_TRADES_PER_PAGE,
-    });
-    samples.push((await recorder.fetch(request, poolTradesSchema)).data);
-  }
+  const { samples, poolLiquidity } = await samplePoolTrades(recorder, config, pools);
   const candidates = rankCandidates(samples);
   const window = walletWindow(now);
   let checked = 0;

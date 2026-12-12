@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { sampleReport } from "./test-sample";
-import { formatDelay, quoteSwapNote, sortLatency } from "./latency-view";
+import { formatDelay, newsOverview, otherSwapsNote, sortLatency } from "./latency-view";
 
 describe("formatDelay", () => {
   it("shows the two largest units of the whole seconds", () => {
@@ -48,15 +48,46 @@ describe("sortLatency", () => {
   });
 });
 
-describe("quoteSwapNote", () => {
-  it.each([
-    ["no quote swap: no line", 5, 0, null],
-    ["every swap: the line replaces the table", 200, 200, /^None of the 200 swaps trade a token/],
-    ["one swap only: singular", 1, 1, /^None of the 1 swap trades a token/],
-    ["some: the count of both, so none is hidden", 28, 3, /^3 of the 28 swaps trade no token/],
-  ])("%s", (_name, total, quoteSwaps, expected) => {
-    const note = quoteSwapNote(total, quoteSwaps);
-    if (expected === null) expect(note).toBeNull();
-    else expect(note).toMatch(expected);
+describe("newsOverview", () => {
+  const ready = () => {
+    const { latency } = sampleReport();
+    if (latency.status !== "ready") throw new Error("the sample is ready");
+    return latency;
+  };
+
+  it("counts the swaps that came after a headline, how long after, and what they paid against the price at publication", () => {
+    const overview = newsOverview(ready());
+    expect(overview.kind).toBe("matches");
+    expect(overview.text).toMatch(
+      /^3 swaps came 20 min to 40 min after a headline and paid -?\$[\d,.]+ (more|less) than the price at publication \(counted on 2 of them\)\.$/,
+    );
+    expect(overview.kind === "matches" && overview.entries.map((entry) => entry.status)).toEqual([
+      "matched",
+      "matched",
+      "no_publication_price",
+    ]);
+  });
+
+  it("is one line for a wallet with no swap inside the window", () => {
+    const latency = ready();
+    const none = { ...latency, swaps: latency.swaps.filter((entry) => entry.status === "no_news") };
+    expect(newsOverview(none)).toEqual({
+      kind: "none",
+      text: "No swap of this wallet came within 60 min of a headline.",
+    });
+  });
+});
+
+describe("otherSwapsNote", () => {
+  it("names how each swap outside the window was left out, and is silent when none was", () => {
+    const { latency } = sampleReport();
+    if (latency.status !== "ready") throw new Error("the sample is ready");
+    expect(otherSwapsNote(latency)).toBe("The other swaps: 1 no news before the swap, 1 no listed coin, 2 not priced.");
+    expect(
+      otherSwapsNote({
+        ...latency,
+        totals: { ...latency.totals, swapsWithoutNews: 0, swapsWithoutListedCoin: 0, swapsNotPriced: 0 },
+      }),
+    ).toBeNull();
   });
 });

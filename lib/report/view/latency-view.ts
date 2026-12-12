@@ -1,3 +1,4 @@
+import { formatCount, formatDuration, formatUsd } from "@/lib/format";
 import { parseDecimal } from "../../money";
 import type { Latency, LatencyEntry, UnreadReason } from "../ingest/latency-schema";
 import { HOURS_PER_DAY, MINUTES_PER_HOUR, SECONDS_PER_MINUTE } from "@/lib/time";
@@ -42,40 +43,8 @@ function compareEntries(a: LatencyEntry, b: LatencyEntry): number {
 }
 
 /** Swaps with a delay cost first, the dearest on top; then the other outcomes, so no swap is hidden. */
-export function sortLatency(entries: readonly LatencyEntry[]): LatencyEntry[] {
+export function sortLatency<T extends LatencyEntry>(entries: readonly T[]): T[] {
   return [...entries].sort(compareEntries);
-}
-
-/** What the section says for a swap that has no delay cost. `news_not_covered` and `no_recent_news` add details in the cell. */
-export const OUTCOME_TEXT: Record<
-  Exclude<LatencyEntry["status"], "matched" | "no_publication_price" | "no_recent_news">,
-  string
-> = {
-  no_news: "No news before this swap.",
-  news_not_covered: "Not checked: the news pages read do not reach back to this swap.",
-  news_not_read: "Not checked: the news of this token's coin could not be read, so nothing is claimed about it.",
-  no_listed_coin:
-    "No listed coin, news not matched. Coingecko links this token to no coin, so a headline about a coin with its ticker is not used.",
-  quote_swap: "Both sides are quote assets: this swap trades no token.",
-  swap_not_priced:
-    "The swap is not priced in the report above (no market price, or an invalid amount), so there is no fill to compare.",
-};
-
-/**
- * The one line for the swaps of two quote assets, which trade no token and have no news to compare. They are counted
- * here and left out of the table, so a wallet of SOL/USDC swaps does not get a table of identical rows. Null: none.
- */
-export function quoteSwapNote(total: number, quoteSwaps: number): string | null {
-  if (quoteSwaps === 0) return null;
-  if (quoteSwaps === total) {
-    return `None of the ${total} ${total === 1 ? "swap trades" : "swaps trade"} a token (both sides are quote assets: SOL or a stablecoin), so there is no news to compare.`;
-  }
-  return `${quoteSwaps} of the ${total} swaps trade no token (both sides are quote assets: SOL or a stablecoin), so they have no news to compare and are not listed in the table.`;
-}
-
-/** The gauge's own limit is the article's age limit: past it the price move is the trend, not the article. */
-export function noRecentNewsText(maxMinutes: number): string {
-  return `No news within ${maxMinutes} min before this swap. The newest article is older, so its price move is the trend and not the delay: no cost is charged.`;
 }
 
 export const UNREAD_TEXT: Record<UnreadReason, string> = {
@@ -98,3 +67,61 @@ export const UNAVAILABLE_TEXT: Record<Extract<Latency, { status: "unavailable" }
   no_news_recording: "The news is not available: the demo fixtures hold no recorded news for this wallet's tokens.",
   news_failed: "The news could not be read from Angler. The report above is not affected.",
 };
+
+type ReadyLatency = Extract<Latency, { status: "ready" }>;
+
+/** The swaps that came within the news window of a headline: the ones with a delay and the ones whose publication price is missing. */
+export type NewsMatch = Extract<LatencyEntry, { status: "matched" | "no_publication_price" }>;
+
+function isNewsMatch(entry: LatencyEntry): entry is NewsMatch {
+  return entry.status === "matched" || entry.status === "no_publication_price";
+}
+
+function costClause(totals: ReadyLatency["totals"]): string {
+  if (totals.swapsWithDelayCost === 0) return "";
+  const cost = parseDecimal(totals.totalDelayCostUsd);
+  const amount = formatUsd(cost.abs());
+  const what = cost.isZero()
+    ? "paid the price at publication"
+    : `paid ${amount} ${cost.gt(0) ? "more" : "less"} than the price at publication`;
+  const counted =
+    totals.swapsWithDelayCost < totals.swapsWithNews ? ` (counted on ${totals.swapsWithDelayCost} of them)` : "";
+  return ` and ${what}${counted}`;
+}
+
+export type NewsOverview = { kind: "none"; text: string } | { kind: "matches"; text: string; entries: NewsMatch[] };
+
+/**
+ * What the news section says first. With no swap inside the window of a headline, one line. Otherwise one sentence
+ * (how many swaps, how long after a headline, what they paid against the price at publication) and the swaps it counts.
+ */
+export function newsOverview(latency: ReadyLatency): NewsOverview {
+  const matches = latency.swaps.filter(isNewsMatch);
+  if (matches.length === 0) {
+    return { kind: "none", text: `No swap of this wallet came within ${latency.maxNewsAgeMinutes} min of a headline.` };
+  }
+  const delays = matches.map((entry) => parseDecimal(entry.delaySeconds).toNumber());
+  const [fastest, slowest] = [Math.min(...delays), Math.max(...delays)];
+  const range =
+    fastest === slowest ? formatDuration(fastest) : `${formatDuration(fastest)} to ${formatDuration(slowest)}`;
+  return {
+    kind: "matches",
+    text: `${formatCount(matches.length, "swap")} came ${range} after a headline${costClause(latency.totals)}.`,
+    entries: sortLatency(matches),
+  };
+}
+
+/** How the swaps outside the window were left out, so the count of the swaps with news can be checked against the wallet's. */
+export function otherSwapsNote(latency: ReadyLatency): string | null {
+  const { totals, maxNewsAgeMinutes } = latency;
+  const parts = [
+    [totals.swapsWithoutNews, "no news before the swap"],
+    [totals.swapsWithoutRecentNews, `no news within ${maxNewsAgeMinutes} min`],
+    [totals.swapsNewsNotCovered, "not checked: the news read does not reach back"],
+    [totals.swapsNewsNotRead, "not checked: the news was not read"],
+    [totals.swapsWithoutListedCoin, "no listed coin"],
+    [totals.quoteSwaps, "trade no token"],
+    [totals.swapsNotPriced, "not priced"],
+  ].filter(([count]) => count !== 0);
+  return parts.length === 0 ? null : `The other swaps: ${parts.map(([count, what]) => `${count} ${what}`).join(", ")}.`;
+}

@@ -3,6 +3,13 @@ import type { PoolTrade } from "@/lib/coingecko/pool-trades";
 import type { WalletTrade } from "@/lib/coingecko/wallet-trades";
 import {
   LONG_TAIL_POOL_LIQUIDITY_USD,
+  MAJORS_MAX_SAMPLED,
+  MAJORS_MAX_SWAPS,
+  MAJORS_MIN_DAYS,
+  MAJORS_MIN_SAMPLED,
+  MAJORS_MIN_SHARE,
+  MAJORS_MIN_SWAPS,
+  MAJORS_POOL_LIQUIDITY_USD,
   MAX_SWAPS,
   MAX_WALLET_CANDIDATES,
   MIN_DEXES,
@@ -92,4 +99,58 @@ export function hasLongTailSwap(fit: { longTailSwaps: number }): boolean {
 export function preferFit<T extends { longTailSwaps: number }>(best: T | undefined, next: T): T {
   if (best === undefined) return next;
   return !hasLongTailSwap(best) && hasLongTailSwap(next) ? next : best;
+}
+
+const SECONDS_PER_DAY = 86_400;
+
+/**
+ * A swing trader of majors: a few dozen swaps spread over several days, nearly all of them in pools of at least
+ * `MAJORS_POOL_LIQUIDITY_USD`. `poolLiquidity` maps a pool address to its current liquidity; a pool missing from it is not a major's.
+ */
+export function isMajorsTrader(
+  trades: readonly WalletTrade[],
+  poolLiquidity: ReadonlyMap<string, string>,
+  allPagesRead: boolean,
+): boolean {
+  if (!allPagesRead || trades.length < MAJORS_MIN_SWAPS || trades.length > MAJORS_MAX_SWAPS) return false;
+  const days = new Set(trades.map((trade) => Math.floor(trade.timestamp / SECONDS_PER_DAY)));
+  const inMajorPools = trades.filter((trade) => {
+    const liquidity = poolLiquidity.get(trade.poolAddress);
+    return liquidity !== undefined && parseDecimal(liquidity).gte(MAJORS_POOL_LIQUIDITY_USD);
+  }).length;
+  return days.size >= MAJORS_MIN_DAYS && parseDecimal(String(inMajorPools)).div(trades.length).gte(MAJORS_MIN_SHARE);
+}
+
+/** A high-frequency wallet has at least as many swaps in the window as one report reads. */
+export function isHighFrequency(swaps: number, reportMaxTrades: number): boolean {
+  return swaps >= reportMaxTrades;
+}
+
+/** The busiest wallets of the sample first: where `rankCandidates` looks for a person, this looks for a bot. */
+export function rankBusiest(samples: { trades: PoolTrade[] }[]): string[] {
+  const counts = new Map<string, number>();
+  for (const sample of samples) {
+    for (const trade of sample.trades) {
+      if (!trade.isAnomalous) counts.set(trade.txFromAddress, (counts.get(trade.txFromAddress) ?? 0) + 1);
+    }
+  }
+  return [...counts.entries()]
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, MAX_WALLET_CANDIDATES)
+    .map(([address]) => address);
+}
+
+/** Wallets seen a few times in the sample, the most seen first: active, not yet a bot. Where a person's one-off swap cannot be a swing trader. */
+export function rankRegulars(samples: { trades: PoolTrade[] }[]): string[] {
+  const counts = new Map<string, number>();
+  for (const sample of samples) {
+    for (const trade of sample.trades) {
+      if (!trade.isAnomalous) counts.set(trade.txFromAddress, (counts.get(trade.txFromAddress) ?? 0) + 1);
+    }
+  }
+  return [...counts.entries()]
+    .filter(([, count]) => count >= MAJORS_MIN_SAMPLED && count <= MAJORS_MAX_SAMPLED)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, MAX_WALLET_CANDIDATES)
+    .map(([address]) => address);
 }

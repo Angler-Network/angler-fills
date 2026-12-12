@@ -84,7 +84,7 @@ const pages: PageUnderTest[] = [
     name: "execution report of the demo wallet",
     open: async (page) => {
       await page.goto(`/report/${recordedWallet().address}`);
-      await expect(page.getByRole("table", { name: "Latency tax by swap" })).toBeVisible();
+      await expect(page.getByRole("region", { name: "News before your swaps" })).toBeVisible();
     },
   },
   {

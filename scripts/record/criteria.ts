@@ -27,6 +27,21 @@ export const MAX_SWAPS = 40;
 export const MIN_TOKENS = 2;
 export const MIN_DEXES = 2;
 
+/** Example wallets of the report page. The memecoin seller is the demo wallet; the other two are picked by these rules. */
+export const MAJORS_MIN_SWAPS = 10;
+export const MAJORS_MAX_SWAPS = 60;
+/** A swing trader holds for days: its swaps fall on at least this many UTC days. */
+export const MAJORS_MIN_DAYS = 3;
+/** A swap in a pool with at least this liquidity is a swap of a major. */
+export const MAJORS_POOL_LIQUIDITY_USD = 1_000_000;
+/** The share of the wallet's swaps that must be swaps of majors, 0.8 for 80%. */
+export const MAJORS_MIN_SHARE = "0.8";
+/** A swing trader is seen in the sampled pools at least this often, and a wallet seen more than MAJORS_MAX_SAMPLED times is a bot in these pools. */
+export const MAJORS_MIN_SAMPLED = 2;
+export const MAJORS_MAX_SAMPLED = 12;
+/** The pages of a wallet read when looking for a high-frequency one: more than the report reads of it. */
+export const BOT_MAX_PAGES = 4;
+
 export const SPOT_TOKEN_COUNT = 5;
 export const SPOT_POOLS_PER_TOKEN = 3;
 
