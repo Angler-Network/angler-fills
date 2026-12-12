@@ -4,7 +4,7 @@ import { openDetails } from "./support/details";
 import { fakeQuotes, quoteAtCost } from "./support/jupiter";
 import { openSourceChip } from "./support/source-chip";
 import { installMockWallet, MOCK_WALLET_NAME, SIGN_TRANSACTION } from "./support/mock-wallet";
-import { firstPoolReserveUsd, JUP_MINT, recordedAtText, recordedPrices, SOL_MINT } from "./support/recorded";
+import { mainPoolReserveUsd, JUP_MINT, recordedAtText, recordedPrices, SOL_MINT } from "./support/recorded";
 import { savePageScreenshot } from "./support/screenshot";
 
 const COST_BPS = 80;
@@ -35,7 +35,7 @@ test("the pre-trade panel shows the cost of the recorded pair, the trade's share
   const fee = new Dec(BASE_FEE_LAMPORTS).div(LAMPORTS_PER_SOL).times(solPrice);
   const total = priceCost.plus(fee);
   const totalBps = total.div(pay).times(BPS);
-  const poolShare = pay.div(firstPoolReserveUsd(JUP_MINT)).times(100);
+  const poolShare = pay.div(mainPoolReserveUsd(JUP_MINT)).times(100);
 
   const strip = page.getByRole("region", { name: "Cost estimate" });
   await expect(strip).toContainText(`${usdText(total)} ${rateText(totalBps)}`);
@@ -176,7 +176,7 @@ test("a fill better than the pool price says the pool price is a recording, and 
   await expect(notice).not.toContainText("up to a minute");
   await expect(
     page.getByText(
-      /JUP in JUP \/ SOL \(Meteora, newest 1m candle \d{4}-\d\d-\d\d \d\d:\d\d UTC, \d+ min before the read\)/,
+      /JUP in JUP \/ SOL \([A-Za-z0-9 .()-]+, newest 1m candle \d{4}-\d\d-\d\d \d\d:\d\d UTC, \d+ min before the read\)/,
     ),
   ).toBeVisible();
 });

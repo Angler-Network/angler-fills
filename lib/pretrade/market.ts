@@ -6,19 +6,20 @@ import { getPoolOhlcv } from "@/lib/coingecko/pool-ohlcv";
 import { tokenPools } from "@/lib/coingecko/token-pools";
 import { type AppConfig, getConfig } from "@/lib/config";
 import { MS_PER_SECOND } from "@/lib/time";
-import { defaultPool, tokenPriceUsd, tokenSide } from "@/lib/spot/pools";
+import { mainPool } from "@/lib/spot/main-pool";
+import { tokenPriceUsd, tokenSide } from "@/lib/spot/pools";
 import { readScaledPricing } from "@/lib/spot/scaled-pricing";
 import { priceForCost } from "./scaled-price";
 import type { MainPool, PricePool, TradePrices } from "./api";
 
-/** Both reads are the token pools list: a price is the token's price in its default pool, and the main pool is the bought token's default pool. */
+/** Both reads are the token pools list: a price is the token's price in its main pool, and the main pool is the card's token's main pool. */
 const POOLS_SOURCE = { source: "token pools", endpoint: "/onchain/networks/{network}/tokens/{token}/pools" };
 
 type PricedFrom = { priceUsd: string | null; pool: Pool | null };
 
-/** The price of the token in its default pool (the spot screen's, the backtest's) and that pool. */
-function poolPrice(pools: readonly Pool[], mint: string): PricedFrom {
-  const { pool } = defaultPool(pools, mint);
+/** The price of the token in its main pool (the chart's, the backtest's) and that pool. */
+function poolPrice(pools: readonly Pool[], mint: string, maxLiquidityToVolume: string): PricedFrom {
+  const { pool } = mainPool(pools, mint, maxLiquidityToVolume);
   const priceUsd = pool === undefined ? null : tokenPriceUsd(pool, mint);
   return pool === undefined || priceUsd === null ? { priceUsd: null, pool: null } : { priceUsd, pool };
 }
@@ -68,7 +69,9 @@ export async function readTradePrices(
     readScaledPricing(inputMint, config),
     readScaledPricing(outputMint, config),
   ]);
-  const priced = new Map(mints.map((mint, index) => [mint, poolPrice(poolLists[index] ?? [], mint)]));
+  const priced = new Map(
+    mints.map((mint, index) => [mint, poolPrice(poolLists[index] ?? [], mint, config.spot.maxLiquidityToVolume)]),
+  );
   const from = (mint: string): PricedFrom => priced.get(mint) ?? { priceUsd: null, pool: null };
   const seconds = Math.floor(now.getTime() / MS_PER_SECOND);
   const { unitTolerancePercent } = config.scaledUi;
@@ -93,14 +96,14 @@ export async function readTradePrices(
   };
 }
 
-/** The spot screen's default pool: the first Coingecko lists (24h volume and liquidity, highest first) with a listed coin on the other side. */
+/** The main pool of the token, by the one rule of `rankPools`: the chart, the backtest and this card name the same pool. */
 export async function readMainPool(
   token: string,
   config: AppConfig = getConfig(),
   now: Date = new Date(),
 ): Promise<MainPool> {
   const { value: pools, upstreamReadAt } = await collectReadTime(() => tokenPools({ tokenAddress: token }, config));
-  const main = defaultPool(pools, token).pool;
+  const main = mainPool(pools, token, config.spot.maxLiquidityToVolume).pool;
   return {
     provenance: await coingeckoProvenance(config, POOLS_SOURCE, now, upstreamReadAt),
     thinLiquidityTradeShare: config.thinLiquidityTradeShare,

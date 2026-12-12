@@ -1,8 +1,10 @@
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { z } from "zod";
-import { poolListSchema } from "@/lib/coingecko/pool";
-import { defaultPool, tokenPriceUsd } from "@/lib/spot/pools";
+import { type Pool, poolListSchema } from "@/lib/coingecko/pool";
+import { mainPool } from "@/lib/spot/main-pool";
+import { tokenPriceUsd } from "@/lib/spot/pools";
+import { readEnvExample } from "@/lib/test/env-example";
 
 export const SOL_MINT = "So11111111111111111111111111111111111111112";
 export const USDC_MINT = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
@@ -17,16 +19,28 @@ function readJson(file: string): unknown {
 
 const poolsEnvelope = z.object({ body: z.unknown() });
 
-/** The USD price of each token in its default pool in the recorded pool lists: the price the pre-trade card values it at. */
-export function recordedPrices(mints: readonly string[]): Record<string, string> {
+/** The limit of `.env.example`, which the demo server runs with. */
+const MAX_LIQUIDITY_TO_VOLUME = readEnvExample()["POOL_MAX_LIQUIDITY_TO_VOLUME"] ?? "";
+
+function recordedPools(mint: string): Pool[] {
   const dir = path.join(FIXTURES, "coingecko");
+  const name = readdirSync(dir).find((file) => file.startsWith(`onchain__networks__solana__tokens__${mint}__pools.`));
+  if (name === undefined) throw new Error(`No recorded pools fixture for ${mint}.`);
+  return poolListSchema.parse(poolsEnvelope.parse(readJson(path.join(dir, name))).body);
+}
+
+/** The main pool of a token in the recorded pool lists: the pool the page, the swap card and the backtest use for it. */
+function recordedMainPool(mint: string): Pool {
+  const { pool } = mainPool(recordedPools(mint), mint, MAX_LIQUIDITY_TO_VOLUME);
+  if (pool === undefined) throw new Error(`The recorded pools of ${mint} are empty.`);
+  return pool;
+}
+
+/** The USD price of each token in its main pool in the recorded pool lists: the price the pre-trade card values it at. */
+export function recordedPrices(mints: readonly string[]): Record<string, string> {
   const prices: Record<string, string> = {};
   for (const mint of mints) {
-    const name = readdirSync(dir).find((file) => file.startsWith(`onchain__networks__solana__tokens__${mint}__pools.`));
-    if (name === undefined) throw new Error(`No recorded pools fixture for ${mint}.`);
-    const pools = poolListSchema.parse(poolsEnvelope.parse(readJson(path.join(dir, name))).body);
-    const { pool } = defaultPool(pools, mint);
-    const price = pool === undefined ? null : tokenPriceUsd(pool, mint);
+    const price = tokenPriceUsd(recordedMainPool(mint), mint);
     if (price === null) throw new Error(`The recorded pools of ${mint} give no price.`);
     prices[mint] = price;
   }
@@ -43,18 +57,11 @@ export function recordedWallet(): { address: string; swaps: number } {
   return manifestSchema.parse(readJson(path.join(FIXTURES, "manifest.json"))).wallet;
 }
 
-const reserveEnvelope = z.object({
-  body: z.object({ data: z.array(z.object({ id: z.string(), attributes: z.object({ reserve_in_usd: z.string() }) })) }),
-});
-
-/** The reserve in USD of the first pool the demo lists for a token. */
-export function firstPoolReserveUsd(mint: string): string {
-  const dir = path.join(FIXTURES, "coingecko");
-  const name = readdirSync(dir).find((file) => file.startsWith(`onchain__networks__solana__tokens__${mint}__pools.`));
-  if (name === undefined) throw new Error(`No recorded pools fixture for ${mint}.`);
-  const [first] = reserveEnvelope.parse(readJson(path.join(dir, name))).body.data;
-  if (first === undefined) throw new Error(`The recorded pools of ${mint} are empty.`);
-  return first.attributes.reserve_in_usd;
+/** The reserve in USD of the main pool of a token in the recorded pool lists. */
+export function mainPoolReserveUsd(mint: string): string {
+  const { reserveInUsd } = recordedMainPool(mint);
+  if (reserveInUsd === null) throw new Error(`The main pool of ${mint} has no recorded liquidity.`);
+  return reserveInUsd;
 }
 
 const UTC_SECOND_END = "yyyy-mm-dd hh:mm:ss".length;

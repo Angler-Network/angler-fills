@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { ScrollTable } from "@/components/ui/scroll-table";
 import type { PoolView } from "@/lib/spot/api";
 import { formatTokenPrice, formatUsdCompact } from "@/lib/format";
+import { liquidityNotCredible } from "@/lib/spot/main-pool";
 import { isThinPool, tokenPriceUsd } from "@/lib/spot/pools";
 
 type PoolTableProps = {
@@ -14,6 +15,10 @@ type PoolTableProps = {
   selectedAddress: string | undefined;
   /** A pool with less liquidity than this (USD) gets the "thin" badge. */
   thinLiquidityUsd: string;
+  /** The token's main pool, by the one rule of the page: it carries the "Main pool" tag wherever it is listed. */
+  mainAddress: string | undefined;
+  /** A pool that lists more liquidity than this times its 24h volume is flagged. */
+  maxLiquidityToVolume: string;
   onSelect: (pool: PoolView) => void;
 };
 
@@ -31,7 +36,15 @@ const cell = "px-1.5 py-2 sm:px-2 text-body tabular-nums text-app-ink";
 /** Rows a phone shows before "Show all": the list can be 20 rows long, and the swap card sits next to it. */
 const PHONE_ROWS = 5;
 
-export function PoolTable({ pools, tokenAddress, selectedAddress, thinLiquidityUsd, onSelect }: PoolTableProps) {
+export function PoolTable({
+  pools,
+  tokenAddress,
+  selectedAddress,
+  thinLiquidityUsd,
+  mainAddress,
+  maxLiquidityToVolume,
+  onSelect,
+}: PoolTableProps) {
   const [showAll, setShowAll] = useState(false);
   const hidden = (pool: PoolView, index: number) => !showAll && index >= PHONE_ROWS && pool.address !== selectedAddress;
   return (
@@ -67,6 +80,16 @@ export function PoolTable({ pools, tokenAddress, selectedAddress, thinLiquidityU
                   >
                     {pool.name}
                   </button>
+                  {pool.address === mainAddress && (
+                    <span className="mt-0.5 block">
+                      <Badge
+                        tone="neutral"
+                        title="The pool the chart, the swap card and the backtest use for this token."
+                      >
+                        Main pool
+                      </Badge>
+                    </span>
+                  )}
                   <span className="block text-caption text-app-muted sm:hidden">{pool.dex?.name ?? "Unknown"}</span>
                 </td>
                 <td className={`${cell} hidden text-app-muted sm:table-cell`}>{pool.dex?.name ?? "Unknown"}</td>
@@ -81,6 +104,16 @@ export function PoolTable({ pools, tokenAddress, selectedAddress, thinLiquidityU
                     <span className="mr-2">
                       <Badge tone="bad" title="Less liquidity than the limit: its price moves with a small trade.">
                         Thin
+                      </Badge>
+                    </span>
+                  )}
+                  {liquidityNotCredible(pool, maxLiquidityToVolume) && (
+                    <span className="mr-2">
+                      <Badge
+                        tone="warn"
+                        title={`This pool lists more than ${maxLiquidityToVolume} times its 24h volume as liquidity, so the figure is not credible and no trade is measured against it.`}
+                      >
+                        Liquidity not credible
                       </Badge>
                     </span>
                   )}

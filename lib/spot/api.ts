@@ -50,6 +50,8 @@ const poolViewSchema = z.object({
   volumeH24Usd: z.string().nullable(),
   /** Percent change over 24 hours of the base token's price. */
   priceChangeH24Percent: z.string().nullish(),
+  /** Buys and sells of the last 24 hours: the main pool is the one with the most. */
+  transactionsH24: z.number().int().nullish(),
   createdAt: z.string().nullable(),
   /** Set by the pools route for a pool of a scaled token: what was decided about the unit of its price. */
   scaledUi: priceScaledUiSchema.optional(),
@@ -64,6 +66,8 @@ export const poolsResponseSchema = z.object({
   provenance: provenanceSchema,
   /** A pool whose liquidity is below this (USD, decimal string) holds too little for its price to be trusted. */
   thinPoolLiquidityUsd: z.string(),
+  /** A pool that lists more liquidity than this times its 24 hour volume is flagged "Liquidity not credible" and is never the main pool. */
+  maxLiquidityToVolume: z.string(),
   pools: poolListSchema,
 });
 

@@ -2,6 +2,7 @@ import type { QueryState } from "@/hooks/use-api-query";
 import { SourceChip } from "@/components/ui/source-chip";
 import { PROVIDERS } from "@/lib/links";
 import type { PoolsAnswer, PoolView } from "@/lib/spot/api";
+import { isQuoteSide, rankPools } from "@/lib/spot/main-pool";
 import { PoolTable } from "./pool-table";
 import { Notice } from "@/components/ui/notice";
 import { RetryNotice } from "@/components/ui/retry-notice";
@@ -14,6 +15,48 @@ type PoolsPanelProps = {
   onSelect: (pool: PoolView) => void;
 };
 
+type RankedTablesProps = {
+  pools: PoolsAnswer;
+  tokenAddress: string;
+  selectedAddress: string | undefined;
+  onSelect: (pool: PoolView) => void;
+};
+
+/**
+ * The token's pools in the order of the one main-pool rule, the main pool first. Pools where the token is the quote side
+ * ("X / Bonk" on a launchpad is a pool of X) are under "More pools", unless the token is never the base side.
+ */
+function RankedTables({ pools, tokenAddress, selectedAddress, onSelect }: RankedTablesProps) {
+  const ranked = rankPools(pools.pools, tokenAddress, pools.maxLiquidityToVolume);
+  const base = ranked.filter((pool) => !isQuoteSide(pool, tokenAddress));
+  const shown = base.length > 0 ? base : ranked;
+  const more = base.length > 0 ? ranked.filter((pool) => isQuoteSide(pool, tokenAddress)) : [];
+  const table = (list: readonly PoolView[]) => (
+    <PoolTable
+      pools={list}
+      tokenAddress={tokenAddress}
+      selectedAddress={selectedAddress}
+      thinLiquidityUsd={pools.thinPoolLiquidityUsd}
+      mainAddress={ranked[0]?.address}
+      maxLiquidityToVolume={pools.maxLiquidityToVolume}
+      onSelect={onSelect}
+    />
+  );
+  return (
+    <>
+      {table(shown)}
+      {more.length > 0 && (
+        <details open={more.some((pool) => pool.address === selectedAddress)} className="mt-2">
+          <summary className="cursor-pointer text-body text-app-muted">
+            More pools ({more.length}): the token is the quote side
+          </summary>
+          {table(more)}
+        </details>
+      )}
+    </>
+  );
+}
+
 export function PoolsPanel({ pools, tokenAddress, selectedAddress, onSelect }: PoolsPanelProps) {
   return (
     <Card label="Pools" title="Pools">
@@ -23,11 +66,10 @@ export function PoolsPanel({ pools, tokenAddress, selectedAddress, onSelect }: P
         <Notice>Coingecko lists no pools for this token.</Notice>
       )}
       {pools.status === "ready" && pools.data.pools.length > 0 && (
-        <PoolTable
-          pools={pools.data.pools}
+        <RankedTables
+          pools={pools.data}
           tokenAddress={tokenAddress}
           selectedAddress={selectedAddress}
-          thinLiquidityUsd={pools.data.thinPoolLiquidityUsd}
           onSelect={onSelect}
         />
       )}

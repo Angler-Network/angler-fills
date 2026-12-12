@@ -30,7 +30,10 @@ const ROWS_SHOWN = 6;
 
 export function TokenSearch({ text, onTextChange, results, quoteAssets, onSelect }: TokenSearchProps) {
   const searching = text.trim().length >= SEARCH_MIN_LENGTH;
-  const tokens = results.status === "ready" ? searchTokens(results.data.pools, text, new Set(quoteAssets)) : [];
+  const tokens =
+    results.status === "ready"
+      ? searchTokens(results.data.pools, text, new Set(quoteAssets), results.data.maxLiquidityToVolume)
+      : [];
   const [highlighted, setHighlighted] = useState(0);
   const listRef = useRef<HTMLUListElement>(null);
   const id = useId();
