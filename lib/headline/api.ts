@@ -31,9 +31,10 @@ export const backtestQuerySchema = z
   })
   .pipe(ruleSchema);
 
-export function backtestUrl(rule: Rule): string {
+/** The rule as a query string, with the route's own names: the backtest route and the page's link read the same text. */
+export function ruleQuery(rule: Rule): URLSearchParams {
   const { token, side, minImportance, keyword, sizeUsd, holdingMinutes, maxCostBps } = rule;
-  const query = new URLSearchParams({
+  return new URLSearchParams({
     token,
     side,
     minImportance: String(minImportance),
@@ -42,7 +43,10 @@ export function backtestUrl(rule: Rule): string {
     holdingMinutes: String(holdingMinutes),
     maxCostBps,
   });
-  return `${BACKTEST_PATH}?${query}`;
+}
+
+export function backtestUrl(rule: Rule): string {
+  return `${BACKTEST_PATH}?${ruleQuery(rule)}`;
 }
 
 const article = newsArticleSchema.omit({ id: true }).extend({ importanceScore: z.number() });
