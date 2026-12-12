@@ -49,7 +49,7 @@ test("the pre-trade panel shows the cost of the recorded pair, the trade's share
     `${poolShare.toSignificantDigits(3, Dec.ROUND_DOWN).toFixed()}%`,
   );
 
-  await expect(valueOf(page, "Newest news on JUP, ingested by Angler")).toContainText(/\(recorded\)$/);
+  await expect(valueOf(page, "Newest news on JUP, read by Angler")).toContainText(/\(recorded\)$/);
   await expect(valueOf(page, "Median share of the move already done at this age")).toHaveText(/^\d+(\.\d+)?%$/);
   await expect(valueOf(page, "Past items it comes from")).toHaveText(/^\d+ items on \d+ tokens?$/);
   await savePageScreenshot(page, "swap-card");
