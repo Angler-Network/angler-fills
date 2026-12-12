@@ -139,6 +139,14 @@ Coingecko data is the core of the product. The server calls the onchain API of t
   4. The wallet signs and sends it (`solana:signAndSendTransaction`). A wallet that cannot send signs, and our server sends the signed bytes with the preflight on. The server then reads the signature on the RPC until the swap is confirmed, failed or expired. The page always shows the signature.
      The details and the evidence are in [docs/architecture.md](docs/architecture.md#swap-transaction-and-phantom).
 - **Network fee.** For each swap in the report, the server calls `getTransaction` and reads `meta.fee` in lamports. A transaction with several swaps pays its fee once, and the report counts it once. The server retries a read that the RPC limits (`SOLANA_RPC_RETRIES`, with a growing pause) and stops all reads of the report when a time budget ends. A fee that was read is kept in memory (`SOLANA_FEE_CACHE_SECONDS`), because it never changes. If a fee cannot be read, the row shows "No fee" and says why, the total cost leaves that fee out, and a "Partial" chip under the total says how many fees were read and how many swaps are not priced. The server then reads the missing fees again in the background (`REPORT_FEE_FILL_ROUNDS` rounds, each paced and backed off like the first read) and the page fills in the total on its own, with no reload. A dedicated `SOLANA_RPC_URL` avoids this.
+- **Rule lock.** Before a live backtest builds its result, the server writes the SHA-256 of the rule to the Memo program (`lib/headline/lock/`): every parameter of the rule, the length of the news window and the code commit, as one line of JSON with a fixed key order. The memo is paid by a server wallet that holds only the fees (`RULE_LOCK_SIGNER_KEY`, about 0.000005 SOL a memo, at most `RULE_LOCK_MAX_PER_DAY` new memos a day); it sends no funds and signs nothing else. The result page shows "Rule locked before the result" with the time, the hash and a link to the memo. Open "Check the hash yourself" for the exact text that was hashed, and check it in a shell:
+
+  ```sh
+  printf '%s' '<the text the page shows>' | sha256sum
+  ```
+
+  The memo reads `angler-fills rule-lock v1 sha256:<hash>`. The same rule run again reuses its lock: the older memo still proves the rule came first. A failed or missing memo still shows the result, marked "Rule not locked" with the reason. Demo mode writes nothing on chain.
+
 - **Token decimals.** When you open `/swap?token=<mint>`, the server calls `getAccountInfo` on the mint to read its decimals.
 - **RPC advice.** The public RPC is enough for the demo. For the report of a wallet with many swaps, and for swaps, use a paid RPC in `SOLANA_RPC_URL`: the report reads one transaction per swap.
 

@@ -4,6 +4,7 @@ import { addressList, solanaAddress } from "@/lib/address-list";
 import { MAX_WINDOW_GAP_MINUTES } from "@/lib/coingecko/ohlcv";
 import { gaugeEnvShape, type GaugeSettings, gaugeSettings } from "@/lib/gauge/env";
 import { headlineEnvShape, type HeadlineSettings, headlineSettings } from "@/lib/headline/env";
+import { ruleLockEnvShape, type RuleLockSettings, ruleLockSettings } from "@/lib/headline/lock/env";
 import { rateLimitEnvShape, rateLimitSettings } from "@/lib/rate-limit/env";
 import type { RateLimitSettings } from "@/lib/rate-limit/request-limit";
 import { booleanFromEnv, nonNegativeInt, optionalText, positiveInt, positiveIntMax } from "@/lib/env-parsers";
@@ -50,6 +51,7 @@ export const envSchema = z
     QUOTE_ASSET_ADDRESSES: addressList,
     ...reportEnvShape,
     ...headlineEnvShape,
+    ...ruleLockEnvShape,
     ...gaugeEnvShape,
     ...scaledUiEnvShape,
     ...spotEnvShape,
@@ -122,6 +124,8 @@ export type AppConfig = {
   quoteAssetAddresses: string[];
   report: ReportSettings;
   headline: HeadlineSettings;
+  /** The memo that fixes a backtest rule on chain before its result is built. */
+  ruleLock: RuleLockSettings;
   gauge: GaugeSettings;
   scaledUi: ScaledUiSettings;
   spot: SpotSettings;
@@ -166,6 +170,7 @@ export function parseConfig(env: Record<string, string | undefined>): AppConfig 
     quoteAssetAddresses: e.QUOTE_ASSET_ADDRESSES,
     report: reportSettings(e),
     headline: headlineSettings(e),
+    ruleLock: ruleLockSettings(e),
     gauge: gaugeSettings(e),
     scaledUi: scaledUiSettings(e),
     spot: spotSettings(e),

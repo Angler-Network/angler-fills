@@ -3,6 +3,7 @@ import { solanaAddress } from "@/lib/address-list";
 import { newsArticleSchema } from "@/lib/angler/article";
 import { provenanceSchema } from "@/lib/provenance";
 import { priceScaledUiSchema } from "@/lib/solana/scaled-unit";
+import { ruleLockSchema } from "./lock/schema";
 import { backtestResultSchema } from "./result-schema";
 import { ruleSchema } from "./rule";
 import { studySchema, tradeChartsSchema } from "./study/schema";
@@ -127,6 +128,11 @@ export const backtestResponseSchema = z.object({
   /** The article of each trade, by news id. */
   articles: z.record(z.string(), article),
   result: backtestResultSchema,
+  /** The rule, hashed and written to a Solana memo before the result was built; or why it was not. */
+  lock: ruleLockSchema,
 });
 
 export type BacktestResponse = z.infer<typeof backtestResponseSchema>;
+
+/** A backtest as the engine builds it, before the route adds the lock of its rule. */
+export type BuiltBacktest = Omit<BacktestResponse, "lock">;

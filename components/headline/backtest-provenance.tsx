@@ -1,6 +1,7 @@
 import { SourceChip } from "@/components/ui/source-chip";
 import type { BacktestResponse } from "@/lib/headline/api";
 import { PROVIDERS } from "@/lib/links";
+import { RuleLockLine } from "./rule-lock-line";
 
 type BacktestProvenanceProps = {
   response: BacktestResponse;
@@ -23,6 +24,9 @@ export function BacktestProvenance({ response }: BacktestProvenanceProps) {
       <p className="w-full text-caption text-app-faint">
         The totals below are computed by this app from these two reads. The cost is an estimate, not a fill.
       </p>
+      <div className="w-full">
+        <RuleLockLine lock={response.lock} />
+      </div>
     </div>
   );
 }

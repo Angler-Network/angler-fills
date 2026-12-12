@@ -106,6 +106,10 @@ To pin a release, use `sha-<short commit>` instead of `main`.
 | `HEADLINE_MIN_COIN_CONFIDENCE`       | no                        | yes      | `0.91` (above 0, at most 1; Angler's score of the coin an article needs to count)         |
 | `HEADLINE_MIN_EQUITY_CONFIDENCE`     | no                        | yes      | `0.8` (above 0, at most 1; the same, for a tokenized stock's company)                     |
 | `TOKENIZED_STOCKS`                   | no                        | yes      | `mint:TICKER:Company`, comma separated (at most 20; empty for none)                       |
+| `RULE_LOCK_SIGNER_KEY`               | no (blank: no lock)       | yes      | secret key of the memo wallet, the JSON array of 64 bytes `solana-keygen` writes. Secret. |
+| `RULE_LOCK_MEMO_PROGRAM`             | no                        | yes      | `MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr`                                             |
+| `RULE_LOCK_MAX_PER_DAY`              | no                        | yes      | `200` (new memos a day; a rule locked before is reused)                                   |
+| `RULE_LOCK_CONFIRM_SECONDS`          | no                        | yes      | `20` (at most 90; past it the result shows as not locked)                                 |
 | `COINGECKO_PUBLIC_API_BASE_URL`      | no                        | yes      | `https://api.coingecko.com/api/v3` (recorder only)                                        |
 | `LATENCY_NEWS_CONCURRENCY`           | no                        | yes      | `2` (at most 10; coins whose news is read from Angler at the same time)                   |
 | `LATENCY_NEWS_MAX_CALLS`             | no                        | yes      | `120` (3 to 1000; Angler calls one report may spend on the news of its coins)             |
