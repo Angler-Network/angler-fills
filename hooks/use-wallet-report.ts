@@ -13,6 +13,9 @@ export type ReportState =
 
 type Settled = { key: string; state: Exclude<ReportState, { status: "loading" }> };
 
+/** While the server reads the missing fees in the background, the page asks for the report this often. The answer comes from memory. */
+const FILL_POLL_SECONDS = 5;
+
 const REPORT_FAILED = "The server did not say why. Try again in a moment.";
 const REPORT_UNREADABLE = "The report came back in a format this app does not understand.";
 
@@ -27,6 +30,8 @@ function loadReport(wallet: string, signal: AbortSignal): Promise<WalletReport> 
 /**
  * Fetches the report of one wallet from our own route and validates it. A change of wallet cancels the request. A new
  * `attempt` asks again for the same wallet. A 429 that says when to come back is asked again once, at that time.
+ * A report whose missing fees the server is still reading (`feesFilling`) is asked for again every few seconds and
+ * replaced by each better one, with no loading state in between; a failed ask is tried again at the next turn.
  */
 export function useWalletReport(wallet: string, attempt = 0): ReportState {
   const [settled, setSettled] = useState<Settled | null>(null);
@@ -59,6 +64,23 @@ export function useWalletReport(wallet: string, attempt = 0): ReportState {
     const timer = setTimeout(() => setRetriedFor(base), Math.max(0, retryAt - Date.now()));
     return () => clearTimeout(timer);
   }, [retryAt, base]);
+
+  const filling = state?.status === "ready" && state.report.feesFilling;
+  const [polls, setPolls] = useState(0);
+  useEffect(() => {
+    if (!filling) return;
+    const controller = new AbortController();
+    const timer = setTimeout(() => {
+      loadReport(wallet, controller.signal)
+        .then((report) => setSettled({ key, state: { status: "ready", report } }))
+        .catch(() => undefined)
+        .finally(() => !controller.signal.aborted && setPolls((count) => count + 1));
+    }, FILL_POLL_SECONDS * MS_PER_SECOND);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [filling, polls, wallet, key]);
 
   return state ?? { status: "loading" };
 }

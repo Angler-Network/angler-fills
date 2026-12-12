@@ -82,6 +82,7 @@ To pin a release, use `sha-<short commit>` instead of `main`.
 | `REPORT_MIN_POOL_LIQUIDITY_USD`      | no                        | yes      | `1000` (a decimal above 0)                                                                |
 | `REPORT_MAX_PRICE_DEVIATION_BPS`     | no                        | yes      | `1000` (at most 100000)                                                                   |
 | `REPORT_LIMITED_CACHE_SECONDS`       | no                        | yes      | `15` (at most 3600; how long a report that lacks limited fees stays cached)               |
+| `REPORT_FEE_FILL_ROUNDS`             | no                        | yes      | `8` (at most 20; background reads of the fees the RPC limited; 0 is off)                  |
 | `SOL_FEE_POOL_FALLBACKS`             | no                        | yes      | `2` (at most 5)                                                                           |
 | `HEADLINE_NEWS_DAYS`                 | no                        | yes      | `180` (at most 365; days of news a backtest reads)                                        |
 | `HEADLINE_NEWS_MAX_PAGES`            | no                        | yes      | `10` (at most 30; pages of 200 news items)                                                |

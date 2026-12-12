@@ -1,7 +1,8 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import { BPS, Dec } from "./support/decimal";
 import { recordedAtText, recordedWallet } from "./support/recorded";
 import { SIGNING_URL } from "./support/servers";
+import { openDetails, swapLines } from "./support/report-page";
 import { openSourceChip } from "./support/source-chip";
 import { savePageScreenshot } from "./support/screenshot";
 
@@ -17,17 +18,6 @@ function agree(
   const scale = Dec.max(...operands.map((operand) => operand.abs()));
   return actual.minus(expected).abs().lte(scale.times(RELATIVE_TOLERANCE));
 }
-const UNREAD_REASON = "rate_limited";
-
-/** The totals and the sums by token, venue and day sit behind "Details"; a test that reads them opens it first. */
-async function openDetails(page: Page) {
-  await page.getByText("Details", { exact: true }).click();
-}
-
-/** The list of swaps, one line for each transaction. */
-const swapLines = (page: Page) =>
-  page.getByRole("table", { name: "Swaps", exact: true }).locator("tbody > tr:has(th button[aria-expanded])");
-
 test("the report opens the demo wallet with its swaps, its totals and its news", async ({ page }) => {
   const wallet = recordedWallet();
   const { rows, tokenSymbols, latency } = (await (await page.request.get(`/api/report/${wallet.address}`)).json()) as {
@@ -210,31 +200,6 @@ test("each group of figures of the report names its source and when it was read,
   const news = await openSourceChip(latency, "News");
   expect(news).toContain("news /v1/news");
   expect(news).toContain(recorded);
-});
-
-test("a report with fees the RPC did not serve and news that was not read says so on its source lines", async ({
-  page,
-}) => {
-  await page.route("**/api/report/**", async (route) => {
-    const response = await route.fetch();
-    const body = await response.json();
-    body.totals.transactionsNetworkFeeRpcLimited = 2;
-    body.totals.swapsNetworkFeeRpcLimited = 2;
-    body.latency.news.unreadCoins = [{ symbol: "JUP", reason: UNREAD_REASON }];
-    await route.fulfill({ response, json: body });
-  });
-  await page.goto(`/report/${recordedWallet().address}`);
-
-  await openDetails(page);
-  await expect(
-    page.getByRole("status").filter({ hasText: "The network fees of 2 swaps are not in the total cost." }),
-  ).toContainText("2 transactions were refused");
-  const summaryFees = await openSourceChip(page.getByRole("region", { name: "What your swaps cost" }), "Network fees");
-  expect(summaryFees).toContain("2 transactions not read (RPC limited)");
-  const tableFee = await openSourceChip(page.getByRole("region", { name: "Swaps", exact: true }), "Network fee");
-  expect(tableFee).toContain("2 transactions not read (RPC limited)");
-  const news = await openSourceChip(page.getByRole("region", { name: "News before your swaps" }), "News");
-  expect(news).toContain("news of 1 coin not read: JUP");
 });
 
 test("an open source chip stays inside a 390 px screen, and Tab closes it", async ({ page }) => {

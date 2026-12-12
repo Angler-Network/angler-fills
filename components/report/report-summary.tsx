@@ -1,6 +1,5 @@
 import { formatRate, formatUsd } from "@/lib/format";
 import type { WalletReport } from "@/lib/report/ingest/report-schema";
-import { CALL_BUDGET_REACHED } from "@/lib/coingecko/errors";
 import { SourceChip } from "@/components/ui/source-chip";
 import { PROVIDERS } from "@/lib/links";
 import { rpcLimitedText } from "@/lib/report/view/source-notes";
@@ -21,17 +20,6 @@ export function ReportSummary({ totals, provenance }: ReportSummaryProps) {
   const leftOut = leftOutCounters(totals);
   return (
     <Card gap="none" titleId="summary-title" title="What your swaps cost">
-      {totals.swapsNetworkFeeRpcLimited > 0 && (
-        <p role="status" className="mb-3 rounded-card bg-app-field p-3 text-caption text-app-muted">
-          {totals.swapsNetworkFeeRpcLimited === 1
-            ? "The network fee of 1 swap is"
-            : `The network fees of ${totals.swapsNetworkFeeRpcLimited} swaps are`}{" "}
-          not in the total cost. A fee comes from the Solana RPC, and the free public RPC refuses reads when many
-          arrive: {totals.transactionsNetworkFeeRpcLimited}{" "}
-          {totals.transactionsNetworkFeeRpcLimited === 1 ? "transaction was" : "transactions were"} refused. Reload the
-          report in a minute to read the rest; the fees already read are kept. A dedicated SOLANA_RPC_URL avoids this.
-        </p>
-      )}
       {overall.assumedUnitSwaps > 0 && (
         <p role="status" className="mb-3 rounded-card bg-app-field p-3 text-caption text-app-muted">
           {overall.assumedUnitSwaps} {overall.assumedUnitSwaps === 1 ? "swap" : "swaps"} in the totals{" "}
@@ -40,27 +28,11 @@ export function ReportSummary({ totals, provenance }: ReportSummaryProps) {
           wallet&apos;s units, the total cost would move by up to {formatUsd(overall.assumedUnitBound)}.
         </p>
       )}
-      {totals.swapsMultiplierNotRead > 0 && (
-        <p role="status" className="mb-3 rounded-card bg-app-field p-3 text-caption text-app-muted">
-          {totals.swapsMultiplierNotRead} {totals.swapsMultiplierNotRead === 1 ? "swap is" : "swaps are"} left out of
-          the totals: the multiplier of {totals.mintsMultiplierNotRead}{" "}
-          {totals.mintsMultiplierNotRead === 1 ? "token" : "tokens"} could not be read because the Solana RPC did not
-          serve the mint. Without it the unit of the amounts is not known and the cost could be off by the multiplier.
-          Reload the report in a minute to read the rest; the mints already read are kept.
-        </p>
-      )}
       {totals.swapsWithUnreliableMarketPrice > 0 && (
         <p role="status" className="mb-3 rounded-card bg-app-field p-3 text-caption text-app-muted">
           {totals.swapsWithUnreliableMarketPrice} {totals.swapsWithUnreliableMarketPrice === 1 ? "swap" : "swaps"} with
           an unreliable market price, {formatUsd(totals.unreliableTotalCost)}, not in the total. Each is listed below
           with its inputs and the reason.
-        </p>
-      )}
-      {totals.swapsBudgetExhausted > 0 && (
-        <p role="status" className="mb-3 rounded-card bg-app-field p-3 text-caption text-app-muted">
-          {totals.swapsBudgetExhausted} {totals.swapsBudgetExhausted === 1 ? "swap is" : "swaps are"} left out of the
-          totals: {CALL_BUDGET_REACHED}. The wallet trades in more pools than one report may read; the swaps read first
-          are priced, the others are listed as not read.
         </p>
       )}
       <dl className="grid grid-cols-2 gap-3 md:grid-cols-[repeat(auto-fit,minmax(13rem,1fr))]">

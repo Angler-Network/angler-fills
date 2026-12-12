@@ -27,6 +27,8 @@ type BadgeProps = {
   children: ReactNode;
   /** A longer explanation, shown on hover. */
   title?: string;
+  /** Lets a long text break onto lines; by default a badge is one short line. */
+  wrap?: boolean;
 };
 
 function ToneMark({ tone }: { tone: Tone }) {
@@ -50,11 +52,11 @@ function ToneMark({ tone }: { tone: Tone }) {
 }
 
 /** A short status in sentence case, with a mark that does not depend on colour. One component for every screen. */
-export function Badge({ tone, children, title }: BadgeProps) {
+export function Badge({ tone, children, title, wrap = false }: BadgeProps) {
   return (
     <span
       title={title}
-      className={`inline-flex items-center gap-1 whitespace-nowrap rounded-control px-1.5 py-0.5 text-caption font-medium ${TONES[tone]}`}
+      className={`inline-flex items-center gap-1 ${wrap ? "" : "whitespace-nowrap"} rounded-control px-1.5 py-0.5 text-caption font-medium ${TONES[tone]}`}
     >
       <ToneMark tone={tone} />
       {children}

@@ -30,6 +30,11 @@ export class TtlCache<T> {
     else entry.expiresAt = Math.min(entry.expiresAt, this.now() + ttlMs);
   }
 
+  /** Keeps `value` for `key` for a whole life from now, in place of what was there: a read that got better, or one that is still being improved. */
+  replace(key: string, value: T): void {
+    this.entries.set(key, { expiresAt: this.now() + this.ttlMs, value: Promise.resolve(value) });
+  }
+
   get(key: string, build: () => Promise<T>): Promise<T> {
     const found = this.entries.get(key);
     if (found !== undefined && found.expiresAt > this.now()) return found.value;

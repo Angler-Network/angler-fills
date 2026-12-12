@@ -4,12 +4,14 @@ import { explorerTxUrl, PROVIDERS } from "@/lib/links";
 import type { WalletReport } from "@/lib/report/ingest/report-schema";
 import { rpcLimitedText } from "@/lib/report/view/source-notes";
 import type { PricedRow } from "@/lib/report/view/row-types";
+import { partialSummary } from "@/lib/report/view/partial";
 import { poolSentence, verdictBasis, verdictHeadline, worstSwapSentence } from "@/lib/report/view/verdict";
 import { shortAddress } from "@/lib/solana/tokens";
 import { costTextClass } from "./cost-tone";
+import { PartialChip } from "./partial-chip";
 
 type VerdictBlockProps = {
-  report: Pick<WalletReport, "totals" | "counts" | "window" | "tokenSymbols" | "provenance">;
+  report: Pick<WalletReport, "totals" | "counts" | "window" | "tokenSymbols" | "provenance" | "rows" | "feesFilling">;
   mostExpensive: PricedRow | null;
 };
 
@@ -19,6 +21,7 @@ export function VerdictBlock({ report, mostExpensive }: VerdictBlockProps) {
   const [topToken] = totals.byToken;
   const worst = worstSwapSentence(mostExpensive);
   const notPriced = report.counts.swaps - totals.overall.swaps;
+  const partial = partialSummary(report);
   return (
     <section aria-labelledby="verdict-title" className="flex flex-col gap-3 rounded-card bg-app-card p-4">
       <h2
@@ -28,6 +31,7 @@ export function VerdictBlock({ report, mostExpensive }: VerdictBlockProps) {
         {verdictHeadline(totals.overall)}
       </h2>
       <p className="text-body text-app-muted tabular-nums">{verdictBasis(report)}</p>
+      {partial !== null && <PartialChip summary={partial} filling={report.feesFilling} />}
       {notPriced > 0 && (
         <p className="text-body text-app-muted">
           {notPriced} {notPriced === 1 ? "swap is" : "swaps are"} not in this total. The list says why, and Details

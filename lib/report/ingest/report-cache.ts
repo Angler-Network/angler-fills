@@ -4,8 +4,9 @@ import { MS_PER_SECOND } from "@/lib/time";
 import { TtlCache } from "@/lib/ttl-cache";
 import { retryOnTimeout } from "@/lib/api/retry-timeout";
 import { buildWalletReport } from "./build-report";
-import { finishProgress, trackProgress } from "./report-progress";
+import { isFillingFees, startFeeFill } from "./fee-fill";
 import { createReadCache, forgetFailedReads } from "./request-cache";
+import { finishProgress, NO_PROGRESS, trackProgress, type ProgressSink } from "./report-progress";
 import type { WalletReport } from "./report-schema";
 
 /** The report lacks fees or Token-2022 mints the Solana RPC limited, or the news of coins that were not read: a later build may have them. */
@@ -29,24 +30,43 @@ export function hasCachedReport(wallet: string): boolean {
  * One build: the request that starts it owns the retry. A provider that did not answer in time is asked again once,
  * with the same call budget and the answers that did come, so both tries together stay within
  * `REPORT_MAX_COINGECKO_CALLS`. Requests that join the build wait for its result and never retry it.
+ * A report that lacks fees the RPC limited starts the background read of the rest (`startFeeFill`): it builds the
+ * report again from the answers this build kept, so the wallet's trades and pools are not asked of Coingecko again (only the SOL price that prices the new fees is read), and keeps each better report in the cache.
  */
 async function buildWithRetry(wallet: string, config: AppConfig): Promise<WalletReport> {
   const budget = createReadCache(config.report.maxCoingeckoCalls);
+  const now = new Date();
+  const attempt = (sink: ProgressSink) => () => {
+    forgetFailedReads(budget);
+    return buildWalletReport(wallet, config, now, budget, sink);
+  };
   const progress = trackProgress(wallet);
+  let report: WalletReport;
   try {
-    return await retryOnTimeout(() => {
-      forgetFailedReads(budget);
-      return buildWalletReport(wallet, config, new Date(), budget, progress);
-    });
+    report = await retryOnTimeout(attempt(progress));
   } finally {
     finishProgress(wallet);
   }
+  if (config.coingecko.cacheSeconds > 0) {
+    startFeeFill({
+      wallet,
+      rounds: config.report.feeFillRounds,
+      first: report,
+      rebuild: attempt(NO_PROGRESS),
+      publish: (better) => shared?.replace(wallet, better),
+      finish: (last) => {
+        if (isIncomplete(last)) shared?.shorten(wallet, config.report.limitedCacheSeconds * MS_PER_SECOND);
+      },
+    });
+  }
+  return report;
 }
 
 /**
  * Finished reports by wallet, in memory, so a reload or a second tab does not repeat the fan-out to Coingecko.
  * A failed build is not kept. A report that lacks fees the Solana RPC limited, or the news of coins
- * that were not read, is kept only for `REPORT_LIMITED_CACHE_SECONDS`: a reload after that builds it again and reads just the missing fees (the others come
+ * that were not read, is kept only for `REPORT_LIMITED_CACHE_SECONDS` (a report whose fees the server is still reading
+ * in the background is kept as long as it reads, each better report for a whole life): a reload after that builds it again and reads just the missing fees (the others come
  * from the fee cache), and reloads before it do not rebuild the whole report.
  * `COINGECKO_CACHE_SECONDS=0` turns the cache off.
  */
@@ -55,6 +75,8 @@ export async function cachedWalletReport(wallet: string, config: AppConfig = get
   if (ttlMs <= 0) return buildWithRetry(wallet, config);
   shared ??= new TtlCache<WalletReport>(ttlMs, 0, config.report.cacheMaxWallets);
   const report = await shared.get(wallet, () => buildWithRetry(wallet, config));
-  if (isIncomplete(report)) shared.shorten(wallet, config.report.limitedCacheSeconds * MS_PER_SECOND);
+  if (isIncomplete(report) && !isFillingFees(wallet)) {
+    shared.shorten(wallet, config.report.limitedCacheSeconds * MS_PER_SECOND);
+  }
   return report;
 }

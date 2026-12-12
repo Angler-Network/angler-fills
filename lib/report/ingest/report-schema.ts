@@ -174,6 +174,8 @@ export const walletReportSchema = z.object({
     /** Coingecko calls this report sent (the news of Angler and the Solana RPC are not counted), of at most `REPORT_MAX_COINGECKO_CALLS`. */
     coingeckoCalls: z.number().int(),
   }),
+  /** True while the server reads, in the background, the fees the Solana RPC limited: the page asks for the report again. Set by the route when it answers. */
+  feesFilling: z.boolean(),
   rows: z.array(row),
   totals,
   /** The symbol of each token of the swaps, by address, where Coingecko names one. A token with no symbol is not here. */
