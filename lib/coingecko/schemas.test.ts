@@ -80,6 +80,32 @@ describe("pool schemas", () => {
     expect(pool?.baseToken.symbol).toBe("USDC");
   });
 
+  it.each([
+    ["an https link", "https://x.test/a.png?1704266489", "https://x.test/a.png?1704266489"],
+    ["no image", null, undefined],
+    [
+      "the placeholder Coingecko sends for a token with no image",
+      "https://assets.geckoterminal.com/missing.png",
+      undefined,
+    ],
+    ["a link that is not https", "http://x.test/a.png", undefined],
+    ["a link that is not a link", "javascript:alert(1)", undefined],
+  ])("keeps the logo of a token for %s", (_name, image, expected) => {
+    const token = { ...tokenA, attributes: { ...tokenA.attributes, image_url: image } };
+    const [pool] = poolListSchema.parse({ data: [poolItem], included: [token, tokenB, dex] });
+    expect(pool?.baseToken.imageUrl).toBe(expected);
+  });
+
+  it("reads the 24 hour price change as text, and has none when Coingecko sends none", () => {
+    const body = { data: [poolItem], included: [tokenA, tokenB, dex] };
+    expect(poolListSchema.parse(body)[0]?.priceChangeH24Percent).toBeNull();
+    const changed = {
+      ...poolItem,
+      attributes: { ...poolItem.attributes, price_change_percentage: { m5: "0", h24: "-4.25" } },
+    };
+    expect(poolListSchema.parse({ ...body, data: [changed] })[0]?.priceChangeH24Percent).toBe("-4.25");
+  });
+
   it("rejects a pool whose token is missing from included", () => {
     expect(() => poolSchema.parse({ data: poolItem, included: [tokenA] })).toThrowError(/eth_0xdac1/);
   });

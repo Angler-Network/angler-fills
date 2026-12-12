@@ -23,6 +23,7 @@ import { PoolsPanel } from "./pools-panel";
 import type { CostLevels } from "@/lib/pretrade/cost-level";
 import { ScaledTokenNote } from "./scaled-token-note";
 import { SpotIntro } from "./spot-intro";
+import { TokenHeader } from "./token-header";
 import { TokenSearch } from "./token-search";
 
 type SpotScreenProps = {
@@ -122,6 +123,7 @@ export function SpotScreen({
       <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-[minmax(0,1fr)_24rem] lg:grid-rows-[auto_minmax(0,1fr)]">
         <div className="flex min-w-0 flex-col gap-4 lg:col-start-1 lg:row-start-1">
           {token.scaledUi && <ScaledTokenNote symbol={symbol} scaledUi={token.scaledUi} />}
+          <TokenHeader token={{ ...token, symbol }} pool={pool} provenance={priceProvenance} />
           <ChartPanel
             pool={pool}
             pools={pools}

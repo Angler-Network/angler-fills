@@ -1,6 +1,7 @@
 "use client";
 
-import { Badge } from "@/components/ui/badge";
+import { ListedMark } from "@/components/ui/listed-mark";
+import { TokenLogo } from "@/components/ui/token-logo";
 import { SourceChip } from "@/components/ui/source-chip";
 import { Notice } from "@/components/ui/notice";
 import { PROVIDERS } from "@/lib/links";
@@ -82,9 +83,10 @@ function SearchResults({
             onClick={() => onPick(token.address)}
             className="flex w-full items-center justify-between gap-3 px-2 py-1.5 text-left hover:bg-app-hover"
           >
-            <span className="text-body text-app-ink">
+            <span className="flex items-center gap-2 text-body text-app-ink">
+              <TokenLogo symbol={token.symbol} imageUrl={token.imageUrl} size="row" />
               {token.symbol} <span className="text-caption text-app-muted">{shortAddress(token.address)}</span>{" "}
-              {!token.listed && <Badge tone="warn">Not a listed coin</Badge>}
+              <ListedMark listed={token.listed} />
             </span>
             <span className="text-caption tabular-nums text-app-muted">
               {formatTokenPrice(token.priceUsd)} · {formatUsdCompact(token.liquidityUsd)} liquidity today

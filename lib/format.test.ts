@@ -3,6 +3,7 @@ import {
   formatExact,
   formatDuration,
   formatPercent,
+  formatSignedPercent,
   formatRate,
   formatRelativeTime,
   formatTokenAmount,
@@ -146,5 +147,17 @@ describe("formatRelativeTime", () => {
     [187200, "2 d 4 h ago"],
   ])("says %i seconds as %s", (seconds, text) => {
     expect(formatRelativeTime(seconds)).toBe(text);
+  });
+});
+
+describe("formatSignedPercent", () => {
+  it.each([
+    ["0.2", "+0.20%"],
+    ["-4.25", "-4.25%"],
+    ["0", "0.00%"],
+    ["-0.001", "0.00%"],
+    ["1234.5", "+1,234.50%"],
+  ])("prints %s as %s", (value, expected) => {
+    expect(formatSignedPercent(value)).toBe(expected);
   });
 });

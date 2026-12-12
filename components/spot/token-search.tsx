@@ -3,6 +3,8 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import type { QueryState } from "@/hooks/use-api-query";
 import { Badge } from "@/components/ui/badge";
+import { ListedMark } from "@/components/ui/listed-mark";
+import { TokenLogo } from "@/components/ui/token-logo";
 import { SourceChip } from "@/components/ui/source-chip";
 import { PROVIDERS } from "@/lib/links";
 import { type PoolsAnswer, type PoolView, SEARCH_MIN_LENGTH } from "@/lib/spot/api";
@@ -109,24 +111,28 @@ export function TokenSearch({ text, onTextChange, results, quoteAssets, onSelect
                     index === active ? "bg-app-hover" : ""
                   }`}
                 >
-                  <span className="min-w-0">
+                  <TokenLogo symbol={token.symbol} imageUrl={token.imageUrl} size="row" />
+                  <span className="min-w-0 flex-1">
                     <span className="block truncate text-body text-app-ink">
                       {token.symbol}
                       {token.name !== token.symbol && (
                         <span className="text-caption text-app-muted"> {token.name}</span>
                       )}
                     </span>
-                    <span className="block text-caption text-app-muted" title={token.address}>
-                      {shortAddress(token.address)}
+                    <span className="flex items-center gap-1.5 text-caption text-app-muted">
+                      <span title={token.address}>{shortAddress(token.address)}</span>
+                      <ListedMark listed={token.listed} />
                     </span>
                   </span>
                   <span className="flex shrink-0 flex-col items-end text-caption tabular-nums text-app-muted">
                     <span className="flex items-center gap-2">
-                      {!token.listed && <Badge tone="warn">Not a listed coin</Badge>}
                       {isThinPool(token.pool, results.data.thinPoolLiquidityUsd) && <Badge tone="bad">Thin</Badge>}
                       {formatTokenPrice(token.priceUsd)}
                     </span>
-                    <span>{formatUsdCompact(token.liquidityUsd)} liquidity today</span>
+                    <span>
+                      {formatUsdCompact(token.liquidityUsd)} liquidity today in {token.pools}{" "}
+                      {token.pools === 1 ? "pool" : "pools"}
+                    </span>
                   </span>
                 </li>
               ))}
