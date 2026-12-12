@@ -49,11 +49,17 @@ async function fakeLiveReads(page: Page, fake: Fake): Promise<{ poolReads: () =>
   return { poolReads: () => poolReads };
 }
 
+test.afterEach(async ({ page }) => {
+  // The page reads again on a timer: close it before the faked routes go, so no read reaches the real server.
+  await page.goto("about:blank");
+  await page.unrouteAll({ behavior: "wait" });
+});
+
 const hoursAgo = (hours: number) => () => new Date(Date.now() - hours * HOUR_MS - MINUTE_MS).toISOString();
 
 test("a page whose newest read is hours old says Stale, not Live", async ({ page }) => {
   await fakeLiveReads(page, { readAt: hoursAgo(5), cacheSeconds: LONG_CACHE_SECONDS });
-  await page.goto(`/?token=${JUP_MINT}`);
+  await page.goto(`/swap?token=${JUP_MINT}`);
   await expect(page.getByText(/^Stale · 5 h [12] min$/).first()).toBeVisible();
   await expect(page.getByText("Live", { exact: true })).toHaveCount(0);
 });
@@ -63,7 +69,7 @@ test("an open page reads again and stays Live", async ({ page }) => {
     readAt: () => new Date().toISOString(),
     cacheSeconds: SHORT_CACHE_SECONDS,
   });
-  await page.goto(`/?token=${JUP_MINT}`);
+  await page.goto(`/swap?token=${JUP_MINT}`);
   await expect(page.getByText("Live", { exact: true }).first()).toBeVisible();
   await expect.poll(reads.poolReads, { timeout: 10_000 }).toBeGreaterThan(2);
   await expect(page.getByText(/^Stale · /)).toHaveCount(0);
@@ -76,7 +82,7 @@ test("the age of a read comes from the server's clock, not the browser's", async
     servedAt: () => new Date(Date.now() - 5 * HOUR_MS - 50_000).toISOString(),
     cacheSeconds: LONG_CACHE_SECONDS,
   });
-  await page.goto(`/?token=${JUP_MINT}`);
+  await page.goto(`/swap?token=${JUP_MINT}`);
   await expect(page.getByText("Live", { exact: true }).first()).toBeVisible();
   await expect(page.getByText(/^Stale · /)).toHaveCount(0);
 });
@@ -89,7 +95,7 @@ test("a stale page says Live while a refresh is in flight, and Stale again if it
     cacheSeconds: REFRESH_CACHE_SECONDS,
     slowRefreshMs: SLOW_REFRESH_MS,
   });
-  await page.goto(`/?token=${JUP_MINT}`);
+  await page.goto(`/swap?token=${JUP_MINT}`);
   await expect(page.getByText(/^Stale · /).first()).toBeVisible();
   await expect(page.getByText("Live", { exact: true }).first()).toBeVisible();
   await expect(page.getByText(/^Stale · /).first()).toBeVisible();

@@ -21,7 +21,7 @@ const pages: PageUnderTest[] = [
   {
     name: "spot screen with the chart and the pools",
     open: async (page) => {
-      await page.goto("/");
+      await page.goto("/swap");
       await expectChartDrawn(page);
       await expect(page.getByRole("region", { name: "Pools" }).getByRole("table")).toBeVisible();
     },
@@ -29,7 +29,7 @@ const pages: PageUnderTest[] = [
   {
     name: "spot screen with the search results open",
     open: async (page) => {
-      await page.goto("/");
+      await page.goto("/swap");
       await page.getByLabel("Search a token or pool").fill("JUP");
       await expect(
         page
@@ -43,7 +43,7 @@ const pages: PageUnderTest[] = [
     name: "swap card with the pre-trade cost and the Am I late gauge",
     open: async (page) => {
       await fakeQuotes(page, COST_BPS);
-      await page.goto("/");
+      await page.goto("/swap");
       await page.getByLabel("You pay").fill("1");
       await expect(page.getByText("Median share of the move already done at this age")).toBeVisible();
     },
@@ -51,7 +51,7 @@ const pages: PageUnderTest[] = [
   {
     name: "wallet picker with no wallet installed",
     open: async (page) => {
-      await page.goto("/");
+      await page.goto("/swap");
       await page.getByRole("button", { name: "Connect wallet" }).click();
       await expect(page.getByRole("dialog")).toBeVisible();
     },
@@ -111,8 +111,8 @@ for (const { name, open } of pages) {
 }
 
 const fields = [
-  { name: "the token search", path: "/", field: (page: Page) => page.getByLabel("Search a token or pool") },
-  { name: "the swap amount", path: "/", field: (page: Page) => page.locator("#swap-amount") },
+  { name: "the token search", path: "/swap", field: (page: Page) => page.getByLabel("Search a token or pool") },
+  { name: "the swap amount", path: "/swap", field: (page: Page) => page.locator("#swap-amount") },
   { name: "a rule field", path: "/headline", field: (page: Page) => page.getByLabel("Minimum importance") },
 ];
 

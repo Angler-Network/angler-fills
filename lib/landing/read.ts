@@ -1,0 +1,85 @@
+import "server-only";
+import { readDemoWallet } from "@/lib/coingecko/manifest";
+import { type AppConfig, getConfig } from "@/lib/config";
+import { buildBacktest } from "@/lib/headline/ingest/build-backtest";
+import { readMainPool, readTradePrices } from "@/lib/pretrade/market";
+import { cachedWalletReport, hasCachedReport } from "@/lib/report/ingest/report-cache";
+import { MS_PER_SECOND } from "@/lib/time";
+import { TtlCache } from "@/lib/ttl-cache";
+import { type Audit, auditOf, type Finding, findingOf, type PoolShare, poolShareOf } from "./figures";
+
+export type Landing = {
+  finding: Finding | null;
+  swap: PoolShare | null;
+  audit: Audit | null;
+  /** The wallet the audit card opens, when there is one: the recorded demo wallet, or the first example wallet. */
+  auditWallet: string | null;
+};
+
+/** The size the swap card is shown for on the landing page: one SOL. */
+const SWAP_SIZE_SOL = "1";
+const KEEP_FAILURE_MS = 0;
+const KEPT_LANDINGS = 1;
+
+/** A card whose read failed or has nothing to show is `null`: the page still opens, with the card and no number. */
+async function orNull<T>(read: () => Promise<T | null>): Promise<T | null> {
+  try {
+    return await read();
+  } catch (error) {
+    console.error("landing figure failed:", error instanceof Error ? error.name : "unknown");
+    return null;
+  }
+}
+
+async function readFinding(config: AppConfig): Promise<Finding | null> {
+  const { defaults } = config.headline;
+  const rule = {
+    token: config.defaultTokenMint,
+    minImportance: defaults.minImportance,
+    sizeUsd: defaults.sizeUsd,
+    holdingMinutes: defaults.holdingMinutes,
+    maxCostBps: defaults.maxCostBps,
+  };
+  return findingOf(await buildBacktest(rule, config), defaults);
+}
+
+async function readSwap(config: AppConfig): Promise<PoolShare | null> {
+  const [prices, main] = await Promise.all([
+    readTradePrices(config.solMint, config.defaultTokenMint, config),
+    readMainPool(config.defaultTokenMint, config),
+  ]);
+  if (main.pool === null) return null;
+  return poolShareOf({
+    sizeSol: SWAP_SIZE_SOL,
+    solPriceUsd: prices.solPriceUsd,
+    poolName: main.pool.name,
+    reserveInUsd: main.pool.reserveInUsd,
+    provenance: main.provenance,
+  });
+}
+
+/** Demo mode audits the recorded wallet. Live mode only reads a report that is already in the cache: a build is 100 or more Coingecko calls. */
+async function readAudit(config: AppConfig): Promise<{ audit: Audit | null; wallet: string | null }> {
+  const wallet = config.demoMode ? await readDemoWallet(config) : (config.report.exampleWallets[0] ?? null);
+  if (wallet === null) return { audit: null, wallet: null };
+  if (!config.demoMode && !hasCachedReport(wallet)) return { audit: null, wallet };
+  return { audit: auditOf(await cachedWalletReport(wallet, config)), wallet };
+}
+
+let shared: TtlCache<Landing> | undefined;
+
+/**
+ * The three figures of the landing page, read the way their screens read them and kept for `COINGECKO_CACHE_SECONDS`,
+ * so a visit makes no new upstream call. Nothing on the page is typed in.
+ */
+export async function readLanding(config: AppConfig = getConfig()): Promise<Landing> {
+  shared ??= new TtlCache<Landing>(config.coingecko.cacheSeconds * MS_PER_SECOND, KEEP_FAILURE_MS, KEPT_LANDINGS);
+  return shared.get("landing", async () => {
+    const [finding, swap, auditRead] = await Promise.all([
+      orNull(() => readFinding(config)),
+      orNull(() => readSwap(config)),
+      orNull(() => readAudit(config)),
+    ]);
+    return { finding, swap, audit: auditRead?.audit ?? null, auditWallet: auditRead?.wallet ?? null };
+  });
+}

@@ -75,7 +75,7 @@ export function TradeRow({ row, chart }: TradeRowProps) {
         <Article row={row} />
         {chart != null && (
           <details className="mt-2">
-            <summary className="cursor-pointer text-label text-app-muted">Show the candles</summary>
+            <summary className="cursor-pointer text-caption text-app-muted">Show the candles</summary>
             <div className="mt-2 min-w-72">{chart}</div>
           </details>
         )}

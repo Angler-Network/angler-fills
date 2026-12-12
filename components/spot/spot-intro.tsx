@@ -16,7 +16,7 @@ export function SpotIntro({
   return (
     <>
       <div className="flex items-center gap-2">
-        <h1 className="text-title text-app-ink">Spot</h1>
+        <h1 className="text-title text-app-ink">Swap</h1>
         <ModeBadge demoMode={demoMode} newestRead={newestRead} refreshing={refreshing} />
       </div>
       <PageIntro>

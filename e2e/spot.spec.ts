@@ -22,7 +22,7 @@ test("searching another token and picking its pool opens that pool and charts it
     await route.fulfill({ json: { ...answer, pools } });
   });
   const firstCandles = page.waitForRequest((request) => request.url().includes(CANDLES_ROUTE));
-  await page.goto("/");
+  await page.goto("/swap");
   const defaultPool = candlesPool(await firstCandles);
   await expectChartDrawn(page);
 
@@ -51,7 +51,7 @@ for (const { label, timeframe } of [
   { label: "1D", timeframe: "day" },
 ]) {
   test(`the ${label} button loads that timeframe's candles and the chart stays drawn`, async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/swap");
     await expectChartDrawn(page);
 
     const [candles] = await Promise.all([
@@ -99,7 +99,7 @@ const emptyAndErrorStates = [
 for (const { name, answer, expected } of emptyAndErrorStates) {
   test(`${name} says so instead of drawing a chart`, async ({ page }) => {
     await page.route(POOLS_ROUTE, (route) => route.fulfill(answer));
-    await page.goto(`/?token=${USDC_MINT}`);
+    await page.goto(`/swap?token=${USDC_MINT}`);
 
     const chartPanel = page.getByRole("region", { name: "Price chart" });
     await expect(chartPanel.getByText(expected[0] ?? "")).toBeVisible();
@@ -111,14 +111,14 @@ for (const { name, answer, expected } of emptyAndErrorStates) {
 
 test("a search with no match says no pools were found", async ({ page }) => {
   await page.route(SEARCH_ROUTE, (route) => route.fulfill({ json: poolsAnswer([]) }));
-  await page.goto("/");
+  await page.goto("/swap");
 
   await page.getByLabel("Search a token or pool").fill("zzzzzz");
   await expect(page.getByText("No tokens found.")).toBeVisible();
 });
 
 test("the sideways-scroll hint shows only where the pool table overflows", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/swap");
   const region = page.getByRole("region", { name: "Pool table, scrolls sideways" });
   await expect(region).toBeVisible();
   const overflows = await region.evaluate((element) => element.scrollWidth > element.clientWidth);
@@ -131,7 +131,7 @@ test("the swap card is next to the chart on a desktop and right after it on a ph
   page,
   isMobile,
 }) => {
-  await page.goto("/");
+  await page.goto("/swap");
   const box = async (name: string) => {
     const region = page.getByRole("region", { name, exact: true });
     await expect(region).toBeVisible();
@@ -154,7 +154,7 @@ test("the swap card is next to the chart on a desktop and right after it on a ph
 test("the pools stay under the chart when a quote makes the swap card taller than both", async ({ page, isMobile }) => {
   test.skip(isMobile, "The desktop layout only: a phone has one column.");
   await fakeQuotes(page, 80);
-  await page.goto("/");
+  await page.goto("/swap");
   const pools = page.getByRole("region", { name: "Pools" });
   await expect(pools).toBeVisible();
   // The chart grows by its candle source line once its candles are read: measure after that, not before.
@@ -178,7 +178,7 @@ test("a phone shows 5 pools until Show all, and the Swap button stays in view on
 }) => {
   test.skip(!isMobile, "The phone layout only.");
   await fakeQuotes(page, 80);
-  await page.goto("/");
+  await page.goto("/swap");
   const rows = page.getByRole("region", { name: "Pools" }).locator("tbody tr");
   await expect(rows.filter({ visible: true })).toHaveCount(5);
   await page.getByRole("button", { name: /^Show all \d+ pools$/ }).click();
@@ -193,7 +193,7 @@ test("a phone shows 5 pools until Show all, and the Swap button stays in view on
 });
 
 test("the demo lists the recorded tokens and finds one by its symbol in any case", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/swap");
   const recorded = page.getByRole("group", { name: "Recorded tokens" });
   for (const symbol of ["JUP", "SOL", "USDT"])
     await expect(recorded.getByRole("button", { name: symbol })).toBeVisible();
@@ -208,7 +208,7 @@ test("the demo lists the recorded tokens and finds one by its symbol in any case
 });
 
 test("a search the demo has no recording for names the tokens it has", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/swap");
   await page.getByLabel("Search a token or pool").fill("zzzzqqqq");
   await expect(
     page.getByText("Demo mode has recorded JUP, SOL and USDT only. Run with COINGECKO_API_KEY for any token."),
@@ -219,7 +219,7 @@ test("a search the demo has no recording for names the tokens it has", async ({ 
 test("the search is a combobox: arrow keys move the highlight, Enter opens the highlighted token, no row is cut", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/swap");
   const search = page.getByLabel("Search a token or pool");
   await search.fill("SOL");
   const list = page.getByRole("listbox", { name: "Search results" });
@@ -262,7 +262,7 @@ test("while the candles load the chart says so, and a screen reader is not told 
     await gate;
     await route.continue();
   });
-  await page.goto("/");
+  await page.goto("/swap");
 
   await expect(page.getByText("Loading candles…")).toBeVisible();
   // The widget's own summary reads "1h, candles: no data." until the candles arrive: the chart is hidden from a screen reader until then.
@@ -279,7 +279,7 @@ test("while the candles load the chart says so, and a screen reader is not told 
 test("a chart whose newest candle is older than the limit is badged Stale, and a fresh one is not", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/swap");
   await expectChartDrawn(page);
   const header = page.getByRole("region", { name: "Price chart" });
   await expect(header.getByText("Stale", { exact: true })).toHaveCount(0);

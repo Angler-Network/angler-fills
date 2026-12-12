@@ -87,7 +87,7 @@ export function SpotScreen({
     (candles.status === "ready" && candles.refreshing === true);
 
   function openToken(address: string) {
-    router.push(`/?${new URLSearchParams({ token: address })}`);
+    router.push(`/swap?${new URLSearchParams({ token: address })}`);
   }
 
   function openFromSearch(result: PoolView) {
@@ -97,7 +97,7 @@ export function SpotScreen({
       if (search.results.status === "ready") setPicked({ pool: result, provenance: search.results.data.provenance });
       return;
     }
-    router.push(`/?${new URLSearchParams({ token: result.baseToken.address, pool: result.address })}`);
+    router.push(`/swap?${new URLSearchParams({ token: result.baseToken.address, pool: result.address })}`);
   }
 
   return (

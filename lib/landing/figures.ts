@@ -1,0 +1,96 @@
+import type Decimal from "decimal.js";
+import type { BacktestResponse } from "@/lib/headline/api";
+import { BPS_SCALE, Money, parseDecimal, ratioToBps, toDecimalString } from "@/lib/money";
+import type { WalletReport } from "@/lib/report/ingest/report-schema";
+import type { Provenance } from "@/lib/provenance";
+import { MS_PER_DAY } from "@/lib/time";
+
+/** What the landing page says about the backtest: the median of the priced trades, not a claim about the future. */
+export type Finding = {
+  symbol: string;
+  /** Median gross move from the entry candle to the exit candle, in bps (signed). */
+  medianMoveBps: string;
+  /** Median round-trip cost of the same trades, in bps of the rule's size. */
+  medianCostBps: string;
+  holdingMinutes: number;
+  /** The size of the trade the cost is for, in USD. */
+  sizeUsd: string;
+  /** Trades with an entry and an exit price: the sample of both medians. */
+  n: number;
+  /** The news the rule ran on, ISO times. */
+  from: string;
+  to: string;
+  provenance: Provenance;
+  newsProvenance: Provenance;
+};
+
+function median(values: readonly Decimal[]): Decimal {
+  const sorted = [...values].sort((a, b) => a.comparedTo(b));
+  const middle = Math.floor(sorted.length / 2);
+  const high = sorted[middle] ?? new Money(0);
+  const low = sorted[middle - 1] ?? high;
+  return sorted.length % 2 === 1 ? high : low.plus(high).div(2);
+}
+
+/** Null when no trade has both prices: the page then says there is nothing to show instead of a number. */
+export function findingOf(
+  response: BacktestResponse,
+  rule: { holdingMinutes: number; sizeUsd: string },
+): Finding | null {
+  const priced = response.result.trades.filter(
+    (trade): trade is Extract<typeof trade, { status: "taken" | "blocked_by_cost" }> =>
+      trade.status === "taken" || trade.status === "blocked_by_cost",
+  );
+  if (priced.length === 0) return null;
+  const toBps = (fraction: string) => parseDecimal(fraction).times(BPS_SCALE);
+  return {
+    symbol: response.token.symbol,
+    medianMoveBps: toDecimalString(median(priced.map((trade) => toBps(trade.grossReturn)))),
+    medianCostBps: toDecimalString(median(priced.map((trade) => parseDecimal(trade.realisedCost.totalBps)))),
+    holdingMinutes: rule.holdingMinutes,
+    sizeUsd: rule.sizeUsd,
+    n: priced.length,
+    from: response.news.coveredFrom,
+    to: response.news.to,
+    provenance: response.provenance,
+    newsProvenance: response.newsProvenance,
+  };
+}
+
+/** How much of a pool a trade is: the share the swap card's thin-liquidity check uses. */
+export type PoolShare = {
+  sizeSol: string;
+  shareBps: string;
+  poolName: string;
+  poolLiquidityUsd: string;
+  provenance: Provenance;
+};
+
+/** Null without a SOL price or a pool liquidity. */
+export function poolShareOf(args: {
+  sizeSol: string;
+  solPriceUsd: string | null;
+  poolName: string;
+  reserveInUsd: string | null;
+  provenance: Provenance;
+}): PoolShare | null {
+  if (args.solPriceUsd === null || args.reserveInUsd === null) return null;
+  const sizeUsd = parseDecimal(args.sizeSol).times(parseDecimal(args.solPriceUsd));
+  return {
+    sizeSol: args.sizeSol,
+    shareBps: toDecimalString(ratioToBps(sizeUsd, parseDecimal(args.reserveInUsd))),
+    poolName: args.poolName,
+    poolLiquidityUsd: args.reserveInUsd,
+    provenance: args.provenance,
+  };
+}
+
+/** What one wallet paid, as the report's totals say it. */
+export type Audit = { totalCostUsd: string; swaps: number; days: number; provenance: Provenance };
+
+export function auditOf(report: WalletReport): Audit | null {
+  const { overall } = report.totals;
+  if (overall.swaps === 0) return null;
+  const days = Math.round((Date.parse(`${report.window.to}Z`) - Date.parse(`${report.window.from}Z`)) / MS_PER_DAY);
+  return { totalCostUsd: overall.totalCost, swaps: overall.swaps, days, provenance: report.provenance.coingecko };
+}

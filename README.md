@@ -14,7 +14,7 @@ Live: <https://fills.angler.network>. Built for the [Long Tail hackathon](https:
 
 You need no wallet and no key.
 
-- [/](https://fills.angler.network) is the spot screen. Type an amount in "You pay". The card shows the expected cost.
+- [/](https://fills.angler.network) is the landing page: the finding of the default rule and the three ways in. [/swap](https://fills.angler.network/swap) is the swap screen. Type an amount in "You pay". The card shows the expected cost.
 - [/headline](https://fills.angler.network/headline) is Headline Orders. Press "Run backtest". Each trade shows its article, its candles and its cost.
 - [/report](https://fills.angler.network/report) is the execution report. Paste an address, or click the example wallet: [FapK...pBxS](https://fills.angler.network/report/FapKH9zrVMQzwA4zGkXEuj5z3BGpTCbfSfHXcbmFpBxS). The page shows the source and the read time of every figure.
 
@@ -71,7 +71,7 @@ Click **Connect wallet** and pick a Wallet Standard wallet on Solana mainnet. Ev
   - **Arm.** While the page is open, an armed rule polls new news. When a story matches, the app prepares the Jupiter swap and your wallet signs it. Nothing runs when the tab is closed. The app never holds funds and never signs by itself.
   - **Cost guard.** The guard blocks the trade when the estimated cost, the thin pool or the quote's price impact is above your limit. The page says why, with the numbers.
   - **Token picker.** You do not need a mint address. The recorded tokens are one click away. In live mode you can also search by name or symbol.
-- **Spot screen** (`/`). Search a Solana token. The results are grouped by token: each token shows its symbol, its price and the liquidity of its most liquid pool, with a badge when it is not a listed coin or its pool is thin. A click opens that pool. See its pool candles (1m, 1h, 1D), its pools, their liquidity and volume. Swap it from a connected wallet.
+- **Spot screen** (`/swap`; `/?token=<mint>` links of earlier versions redirect there). Search a Solana token. The results are grouped by token: each token shows its symbol, its price and the liquidity of its most liquid pool, with a badge when it is not a listed coin or its pool is thin. A click opens that pool. See its pool candles (1m, 1h, 1D), its pools, their liquidity and volume. Swap it from a connected wallet.
 - **Swap card.** Before you sign, the card shows the expected cost of the trade in USD and bps, the size of the trade against the pool's liquidity, and your own past cost on the token. The "Am I late?" gauge shows how old the newest news on the token is and how much of the move such news usually had done by that age.
 - **Execution-quality report** (`/report/<wallet>`). The page `/report` has a field for any Solana address, and links to the example wallets of `REPORT_EXAMPLE_WALLETS`. In demo mode it opens the demo wallet. For each swap of a wallet: the fill price, the market price at that minute, the cost of slippage and fees in US dollars, and the totals by token, venue and day. The page shows token symbols. It lists the 10 tokens with the highest cost, the first 20 priced swaps, the first 20 swaps that are not in the totals, and the first 20 rows of the latency table; a button under each opens the rest. The latency tax shows, for each swap, the newest news before it and what the delay cost. A swap with no market price, or with an unreliable one, is marked and not hidden. Every number can be checked from its row.
 - **Source and time on every figure.** See [Source and time](#source-and-time-on-every-figure).
@@ -135,7 +135,7 @@ Coingecko data is the core of the product. The server calls the onchain API of t
   4. The wallet signs and sends it (`solana:signAndSendTransaction`). A wallet that cannot send signs, and our server sends the signed bytes with the preflight on. The server then reads the signature on the RPC until the swap is confirmed, failed or expired. The page always shows the signature.
      The details and the evidence are in [docs/architecture.md](docs/architecture.md#swap-transaction-and-phantom).
 - **Network fee.** For each swap in the report, the server calls `getTransaction` and reads `meta.fee` in lamports. A transaction with several swaps pays its fee once, and the report counts it once. The server retries a read that the RPC limits (`SOLANA_RPC_RETRIES`, with a growing pause) and stops all reads of the report when a time budget ends. A fee that was read is kept in memory (`SOLANA_FEE_CACHE_SECONDS`), because it never changes. If a fee cannot be read, the row shows "No fee" and says why, the total cost leaves that fee out, and a notice above the totals says how many swaps and transactions it concerns. Reload the report after a minute: it reads the missing fees and keeps the others. A dedicated `SOLANA_RPC_URL` avoids this.
-- **Token decimals.** When you open `/?token=<mint>`, the server calls `getAccountInfo` on the mint to read its decimals.
+- **Token decimals.** When you open `/swap?token=<mint>`, the server calls `getAccountInfo` on the mint to read its decimals.
 - **RPC advice.** The public RPC is enough for the demo. For the report of a wallet with many swaps, and for swaps, use a paid RPC in `SOLANA_RPC_URL`: the report reads one transaction per swap.
 
 ## Limits and errors
