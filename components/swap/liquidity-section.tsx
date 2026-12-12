@@ -38,7 +38,7 @@ export function LiquiditySection({ pool, liquidity, buyToken }: LiquiditySection
   const poolName = `${main.name}${main.dex === null ? "" : ` on ${main.dex}`}`;
   return (
     <Section title="Trade size against pool liquidity">
-      <Row label={`Main pool on Coingecko: ${poolName}`}>
+      <Row label={`Liquidity today, main pool on Coingecko: ${poolName}`}>
         {main.reserveInUsd === null ? "liquidity unknown" : formatUsdWhole(main.reserveInUsd)}
       </Row>
       {liquidity?.tradeShare != null && (

@@ -27,12 +27,13 @@ function newestReadSeconds({ readAt, newestReadAt }: ReadTime): number | null {
 /**
  * The stamp with the age of a live read: "read 15:03:15 UTC (12 s ago)". With two read times the age is the oldest one's
  * and says so: "read 15:02:40 to 15:03:15 UTC (oldest 47 s ago)". A recording has no age. A read time after the
- * browser's clock (the clock is behind the server's) has no age either: "0 s ago" would be a guess.
+ * browser's clock (the clock is behind the server's) has no age either: "0 s ago" would be a guess. A caller that knows
+ * the age without the browser's clock (`readAgeSeconds`) passes it.
  */
-export function readTimeText(read: ReadTime, nowMs: number): string {
+export function readTimeText(read: ReadTime, nowMs: number, knownAgeSeconds?: number): string {
   const stamp = readStampText(read);
   if (read.mode === "demo") return stamp;
-  const ageSeconds = nowMs / MS_PER_SECOND - Date.parse(read.readAt) / MS_PER_SECOND;
+  const ageSeconds = knownAgeSeconds ?? nowMs / MS_PER_SECOND - Date.parse(read.readAt) / MS_PER_SECOND;
   if (ageSeconds < 0) return stamp;
   const oldest = newestReadSeconds(read) === null ? "" : "oldest ";
   return `${stamp} (${oldest}${formatRelativeTime(ageSeconds)})`;
@@ -40,13 +41,12 @@ export function readTimeText(read: ReadTime, nowMs: number): string {
 
 /**
  * The time on a source chip: how long ago a live read was made ("3 min ago"), and for a recording the minute it was
- * made, never an age. A read time after the browser's clock has no age: "just now" would be a guess about the clock.
+ * made, never an age. The age is the one `readAgeSeconds` gives, which does not depend on the browser's clock being
+ * right, so the chip and the stale notice agree.
  */
-export function chipTimeText(read: Pick<Provenance, "readAt" | "mode">, nowMs: number): string {
-  const readSeconds = Date.parse(read.readAt) / MS_PER_SECOND;
-  if (read.mode === "demo") return `recorded ${formatUtcMinute(readSeconds)}`;
-  const ageSeconds = nowMs / MS_PER_SECOND - readSeconds;
-  return ageSeconds < 0 ? `read ${formatUtcClock(readSeconds)}` : formatRelativeTime(ageSeconds);
+export function chipTimeText(read: Pick<Provenance, "readAt" | "mode">, ageSeconds: number): string {
+  if (read.mode === "demo") return `recorded ${formatUtcMinute(Date.parse(read.readAt) / MS_PER_SECOND)}`;
+  return formatRelativeTime(ageSeconds);
 }
 
 /** How much older than its read time a figure can be, or null when nothing is cached. */

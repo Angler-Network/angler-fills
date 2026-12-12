@@ -91,7 +91,7 @@ function SearchResults({
               {!token.listed && <Badge tone="warn">Not a listed coin</Badge>}
             </span>
             <span className="text-caption tabular-nums text-app-muted">
-              {formatTokenPrice(token.priceUsd)} · {formatUsdCompact(token.liquidityUsd)} liquidity
+              {formatTokenPrice(token.priceUsd)} · {formatUsdCompact(token.liquidityUsd)} liquidity today
             </span>
           </button>
         </li>

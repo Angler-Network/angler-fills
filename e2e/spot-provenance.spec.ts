@@ -28,7 +28,7 @@ test("every figure of the spot screen says its source and when it was read, and 
   expect(candles).toMatch(/\d+ 1h candles, last \d{4}-\d\d-\d\d \d\d:\d\d UTC/);
 
   const pools = page.getByRole("region", { name: "Pools" });
-  for (const header of ["Price (USD)", "Liquidity (USD)", "24h volume (USD)"]) {
+  for (const header of ["Price (USD)", "Liquidity (USD) today", "24h volume (USD)"]) {
     await expect(pools.getByRole("columnheader", { name: header })).toBeVisible();
   }
   const poolSource = await openSourceChip(pools, "Pools, price, liquidity and volume");

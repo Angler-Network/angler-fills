@@ -43,7 +43,10 @@ export function PoolTable({ pools, tokenAddress, selectedAddress, thinLiquidityU
               <th className={head}>Pool</th>
               <th className={`${head} hidden sm:table-cell`}>Venue</th>
               <th className={`${head} text-right`}>Price (USD)</th>
-              <th className={`${head} text-right`}>Liquidity (USD)</th>
+              <th className={`${head} text-right`}>
+                Liquidity (USD)
+                <span className="block font-normal">today</span>
+              </th>
               <th className={`${head} text-right`}>24h volume (USD)</th>
             </tr>
           </thead>

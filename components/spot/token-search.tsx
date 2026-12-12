@@ -126,7 +126,7 @@ export function TokenSearch({ text, onTextChange, results, quoteAssets, onSelect
                       {isThinPool(token.pool, results.data.thinPoolLiquidityUsd) && <Badge tone="bad">Thin</Badge>}
                       {formatTokenPrice(token.priceUsd)}
                     </span>
-                    <span>{formatUsdCompact(token.liquidityUsd)} liquidity</span>
+                    <span>{formatUsdCompact(token.liquidityUsd)} liquidity today</span>
                   </span>
                 </li>
               ))}

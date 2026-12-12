@@ -193,3 +193,37 @@ test("a report with fees the RPC did not serve and news that was not read says s
   const news = await openSourceChip(page.getByRole("region", { name: "Latency tax" }), "News");
   expect(news).toContain("news of 1 coin not read: JUP");
 });
+
+test("an open source chip stays inside a 390 px screen, and Tab closes it", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  // A live-shaped read: the chip shows an age, and a second chip sits late in its row.
+  await page.route("**/api/report/**", async (route) => {
+    const response = await route.fetch();
+    const body = await response.json();
+    const readAt = new Date(Date.now() - 20_000).toISOString();
+    for (const key of Object.keys(body.provenance)) {
+      body.provenance[key] = {
+        ...body.provenance[key],
+        mode: "live",
+        readAt,
+        servedAt: new Date().toISOString(),
+        cacheSeconds: 60,
+      };
+    }
+    await route.fulfill({ response, json: body });
+  });
+  await page.goto(`/report/${recordedWallet().address}`);
+
+  const chip = page
+    .getByRole("region", { name: "What your swaps cost" })
+    .getByRole("group", { name: "Source: Network fees" });
+  await expect(chip.getByRole("button")).toHaveText(/^\d+ s ago$/);
+  await chip.getByRole("button").click();
+  const panel = chip.locator('div[tabindex="-1"]');
+  const box = await panel.boundingBox();
+  expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(390);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+
+  await chip.getByRole("button").press("Tab");
+  await expect(panel).toHaveCount(0);
+});
