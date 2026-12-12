@@ -119,6 +119,8 @@ const costTotals = z.object({
 const keyedTotals = costTotals.extend({ key: z.string() });
 const poolTotals = keyedTotals.extend({
   token: z.string(),
+  /** The other token of the pool, as the wallet's swaps in it show: with `token`, the pair's name. */
+  pairedWith: z.string(),
   dex: z.string(),
   /** The pool's reserve as Coingecko reports it today, not at the time of the swaps. */
   poolLiquidityUsd: decimal.nullable(),
@@ -178,6 +180,8 @@ export const walletReportSchema = z.object({
   feesFilling: z.boolean(),
   rows: z.array(row),
   totals,
+  /** The cost levels the page colours a cost rate by, in bps: below `mediumBps` low, up to `highBps` medium, above it high (the swap card's levels). */
+  costLevels: z.object({ mediumBps: z.number(), highBps: z.number() }),
   /** The symbol of each token of the swaps, by address, where Coingecko names one. A token with no symbol is not here. */
   tokenSymbols: z.record(z.string(), z.string()),
   /** The news before each swap and what the delay cost. Unavailable when the news could not be read: the rest still holds. */

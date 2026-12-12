@@ -22,7 +22,13 @@ type CostTotals = {
 type KeyedTotals = CostTotals & { key: string };
 
 /** One pool and the token the wallet traded in it. `poolLiquidityUsd` is the pool's current reserve (today's value), null when unknown. */
-type PoolTotals = KeyedTotals & { token: string; dex: string; poolLiquidityUsd: string | null };
+type PoolTotals = KeyedTotals & {
+  token: string;
+  /** The other token of the pool, as the wallet's swaps in it show: with `token`, the pair's name. */
+  pairedWith: string;
+  dex: string;
+  poolLiquidityUsd: string | null;
+};
 
 export type ReportTotals = {
   overall: CostTotals;
@@ -148,6 +154,10 @@ function poolTotals(rows: readonly PricedSwap[], quoteAssets: ReadonlySet<string
       return {
         key: first.swap.poolAddress,
         token: tokenOf(first.swap, quoteAssets),
+        pairedWith:
+          first.swap.sold.address === tokenOf(first.swap, quoteAssets)
+            ? first.swap.bought.address
+            : first.swap.sold.address,
         dex: first.swap.dex,
         poolLiquidityUsd: first.thinLiquidity.poolLiquidityUsd,
         ...sumRows(group),

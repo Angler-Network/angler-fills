@@ -11,6 +11,7 @@ import { ReportDetails } from "./report-details";
 import { SwapTable } from "./swap-table";
 import { VerdictBlock } from "./verdict-block";
 import { PoolTable } from "./pool-table";
+import { CostLevelsProvider } from "./cost-levels";
 
 type ReportContentProps = {
   report: WalletReport;
@@ -33,31 +34,33 @@ export function ReportContent({ report, newsExample }: ReportContentProps) {
     );
   }
   return (
-    <div className="flex flex-col gap-4">
-      <ReportHeader report={report} />
-      <VerdictBlock report={report} mostExpensive={mostExpensive} />
-      <PoolTable
-        pools={report.totals.byPool}
-        symbols={report.tokenSymbols}
-        network={report.network}
-        provenance={report.provenance.coingecko}
-      />
-      <SwapTable
-        rows={rows}
-        mostExpensive={mostExpensive}
-        provenance={report.provenance}
-        network={report.network}
-        symbols={report.tokenSymbols}
-        transactionsRpcLimited={report.totals.transactionsNetworkFeeRpcLimited}
-      />
-      <ReportDetails report={report} />
-      <LatencySection
-        latency={report.latency}
-        network={report.network}
-        provenance={report.provenance}
-        newsExample={newsExample}
-      />
-      <ReportSources sources={report.sources} />
-    </div>
+    <CostLevelsProvider levels={report.costLevels}>
+      <div className="flex flex-col gap-4">
+        <ReportHeader report={report} />
+        <VerdictBlock report={report} mostExpensive={mostExpensive} />
+        <PoolTable
+          pools={report.totals.byPool}
+          symbols={report.tokenSymbols}
+          network={report.network}
+          provenance={report.provenance.coingecko}
+        />
+        <SwapTable
+          rows={rows}
+          mostExpensive={mostExpensive}
+          provenance={report.provenance}
+          network={report.network}
+          symbols={report.tokenSymbols}
+          transactionsRpcLimited={report.totals.transactionsNetworkFeeRpcLimited}
+        />
+        <ReportDetails report={report} />
+        <LatencySection
+          latency={report.latency}
+          network={report.network}
+          provenance={report.provenance}
+          newsExample={newsExample}
+        />
+        <ReportSources sources={report.sources} />
+      </div>
+    </CostLevelsProvider>
   );
 }

@@ -4,9 +4,8 @@ import { SourceChip } from "@/components/ui/source-chip";
 import { formatRate, formatUsd, formatUsdCompact } from "@/lib/format";
 import { PROVIDERS, poolPageUrl } from "@/lib/links";
 import type { WalletReport } from "@/lib/report/ingest/report-schema";
-import { tokenLabel } from "@/lib/report/view/token-label";
 import { shortAddress } from "@/lib/solana/tokens";
-import { costTextClass } from "./cost-tone";
+import { useCostTone } from "./cost-levels";
 
 type PoolTableProps = {
   pools: WalletReport["totals"]["byPool"];
@@ -20,22 +19,27 @@ const HEADINGS = ["Token", "Pool", "Venue", "Swaps", "Sold worth", "Cost rate", 
 
 /** Where the cost came from: each pool the wallet traded in, the dearest rate first, so the same token can be compared across pools. */
 export function PoolTable({ pools, symbols, network, provenance }: PoolTableProps) {
+  const tone = useCostTone();
   return (
     <Card gap="none" titleId="pools-title" title="Cost by pool">
       <DataTable scrollLabel="Cost by pool, scrolls sideways" labelledBy="pools-title" headings={HEADINGS} compact>
         {pools.map((pool) => (
           <tr key={`${pool.key}-${pool.token}`} className={`${DATA_ROW} whitespace-nowrap tabular-nums`}>
             <th scope="row" className="px-3 py-2 text-left font-normal" title={pool.token}>
-              {tokenLabel(pool.token, symbols)}
+              {symbols[pool.token] ?? shortAddress(pool.token)}
             </th>
             <td className="px-3 py-2">
+              <span className="block text-app-ink">
+                {symbols[pool.token] ?? shortAddress(pool.token)} /{" "}
+                {symbols[pool.pairedWith] ?? shortAddress(pool.pairedWith)}
+              </span>
               <a
                 href={poolPageUrl(network, pool.key)}
                 target="_blank"
                 rel="noopener noreferrer"
                 title={pool.key}
                 aria-label={`${pool.dex} pool ${shortAddress(pool.key)}, open its candles and liquidity at GeckoTerminal (new tab)`}
-                className="font-mono text-app-muted underline underline-offset-2"
+                className="font-mono text-caption text-app-muted underline underline-offset-2"
               >
                 {shortAddress(pool.key)}
               </a>
@@ -44,7 +48,7 @@ export function PoolTable({ pools, symbols, network, provenance }: PoolTableProp
             <td className="px-3 py-2 text-right">{pool.swaps}</td>
             <td className="px-3 py-2 text-right">{formatUsd(pool.valueIn)}</td>
             <td
-              className={`px-3 py-2 text-right ${costTextClass(pool.totalCost)}`}
+              className={`px-3 py-2 text-right ${tone.rate(pool.costBps)}`}
               title={`${formatUsd(pool.totalCost)} of cost`}
             >
               {formatRate(pool.costBps)}

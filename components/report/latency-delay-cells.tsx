@@ -1,7 +1,7 @@
 import { formatPercent, formatTokenPrice, formatUsd } from "@/lib/format";
 import { formatUtcMinute } from "@/lib/report/view/format-time";
 import { formatDelay } from "@/lib/report/view/latency-view";
-import { costTextClass } from "./cost-tone";
+import { useCostTone } from "./cost-levels";
 import type { LatencyEntry } from "@/lib/report/ingest/latency-schema";
 
 type Matched = Extract<LatencyEntry, { status: "matched" }>;
@@ -17,7 +17,7 @@ export function DelayCell({ seconds, label }: { seconds: string; label?: string 
 
 /** The three figures of a delay cost, each next to the input it comes from. */
 export function DelayCostCells({ entry }: { entry: Matched }) {
-  const tone = costTextClass(entry.delayCostUsd);
+  const tone = useCostTone().share(entry.delayCostShare);
   return (
     <>
       <td className="px-3 py-2">
