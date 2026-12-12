@@ -58,7 +58,7 @@ export function FindingCard({ finding }: FindingCardProps) {
             </p>
           )}
           <p className="text-caption tabular-nums text-app-muted">
-            n = {finding.n} priced {finding.n === 1 ? "headline" : "headlines"} · {dayText(finding.from)} to{" "}
+            n = {finding.n} {finding.n === 1 ? "headline" : "headlines"} with a price · {dayText(finding.from)} to{" "}
             {dayText(finding.to)}
           </p>
           {runLink}
@@ -73,7 +73,7 @@ export function FindingCard({ finding }: FindingCardProps) {
               subject="News"
               provider={PROVIDERS.angler}
               provenance={finding.newsProvenance}
-              detail="read when Angler ingested it"
+              detail="when Angler read it"
             />
           </div>
         </>

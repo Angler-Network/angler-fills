@@ -43,12 +43,12 @@ function Method({ latency }: { latency: Extract<Latency, { status: "ready" }> })
     <details className="text-caption text-app-muted">
       <summary className="cursor-pointer">How the cost of waiting is counted, and the news read</summary>
       <p className="mt-2 text-body">
-        For each swap, the newest article about the token that Angler ingested less than {latency.maxNewsAgeMinutes}{" "}
-        minutes before the swap, the same limit as the &quot;Am I late?&quot; gauge: a longer wait is the price trend of
-        the day, not the cost of the delay, so that swap is charged no cost. The delay runs from the ingest time, the
-        first moment the app could know. The cost counts from the publication: the price when the article was published
-        against the price the swap paid. It therefore includes Angler&apos;s own lag between publication and ingest,
-        shown on its own in each row. A positive cost is money lost to the delay.
+        For each swap, the newest article about the token that Angler read less than {latency.maxNewsAgeMinutes} minutes
+        before the swap, the same limit as the &quot;Am I late?&quot; gauge: a longer wait is the price trend of the
+        day, not the cost of the delay, so that swap is charged no cost. The delay runs from the time Angler read it,
+        the first moment the app could know. The cost counts from the publication: the price when the article was
+        published against the price the swap paid. It therefore includes Angler&apos;s own lag between publication and
+        the time it read the article, shown on its own in each row. A positive cost is money lost to the delay.
       </p>
       <ul className="mt-2">
         {latency.news.coins.map((coin) => (

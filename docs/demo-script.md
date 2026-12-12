@@ -78,7 +78,7 @@ Measured on live, from the click to the figure on screen: search results 0.8 s, 
 
 **7. One trade (1:15 - 1:30).**
 
-- Do: scroll to **Trades, by ingest time**. Point at the **News** cell of the taken row, then at **Entry candle** and **Exit candle**, then click **Exact values** in the last column.
+- Do: scroll to **Trades, by the time Angler read the news**. Point at the **News** cell of the taken row, then at **Entry candle** and **Exit candle**, then click **Exact values** in the last column.
 - Say: "One trade. Here is the article. The app enters at the price that traded in the first minute after Angler read the news, not after it was published. Entry, exit and the cost inputs are all on the row."
 - On screen: the article title with "Ingested … UTC" and "Published … UTC, importance N"; the entry candle open price, its time and "N min N s after the ingest"; the exit candle; **Entry cost** with the limit and the pool liquidity "today (read hh:mm:ss UTC)"; **Round-trip cost** with the SOL price for the fee. In the walk: the DeFi story ingested 2026-12-06 12:44:41 UTC, entry $0.210165 at 12:48:00 UTC, exit $0.208171 at 13:57:00 UTC.
 
@@ -101,7 +101,7 @@ Measured on live, from the click to the figure on screen: search results 0.8 s, 
 
 - Do: point at **Cost by token**, then briefly at **Cost by venue** and **Cost by day (UTC)**.
 - Say: "Cost by token, venue and day. This wallet paid most on one token."
-- On screen: bars with dollars, bps and the swap count, and under each block the line "Sums of the priced swaps; prices: CoinGecko … read hh:mm:ss UTC". In the walk: CLAUDIA $147.4710, 103.6 bps, 25 swaps; USDC $3.6976, 18.9 bps, 3 swaps.
+- On screen: bars with dollars, bps and the swap count, and under each block the line "Sums of the swaps with a price; prices: CoinGecko … read hh:mm:ss UTC". In the walk: CLAUDIA $147.4710, 103.6 bps, 25 swaps; USDC $3.6976, 18.9 bps, 3 swaps.
 
 **11. One row (2:10 - 2:45).**
 

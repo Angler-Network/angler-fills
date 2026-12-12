@@ -102,7 +102,7 @@ test("every section of the pre-trade panel says its source and the time it was r
   );
 
   const checks = panel.getByLabel("Pre-trade checks");
-  await expect(checks.getByText("Cost priced", { exact: true })).toBeVisible();
+  await expect(checks.getByText("Cost known", { exact: true })).toBeVisible();
   await expect(checks.getByText(/^(Pool not thin|Thin pool)$/)).toBeVisible();
 });
 

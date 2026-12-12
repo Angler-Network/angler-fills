@@ -39,10 +39,10 @@ function ReadyGauge({ data }: { data: GaugeReady }) {
     : formatRelativeTime(data.ageSeconds);
   return (
     <Section title={TITLE}>
-      <Row label={`Newest news on ${data.symbol}, ingested by Angler`}>{age}</Row>
+      <Row label={`Newest news on ${data.symbol}, read by Angler`}>{age}</Row>
       {data.medianShare === null ? (
         <Notice size="caption" announce={false}>
-          Not enough data: {sample.size} past {sample.size === 1 ? "item" : "items"} priced at this age, at least{" "}
+          Not enough data: {sample.size} past {sample.size === 1 ? "item" : "items"} with a price at this age, at least{" "}
           {settings.minSample} needed.
         </Notice>
       ) : (
@@ -57,7 +57,8 @@ function ReadyGauge({ data }: { data: GaugeReady }) {
         whose pool liquidity is within {settings.liquidityBand}x of this one&apos;s
         {sample.tokens.length === 0 ? "" : ` (${sample.tokens.map((entry) => entry.symbol).join(", ")})`}, that moved at
         least {formatRate(settings.minMoveBps)} in the {settings.horizonMinutes} minutes after publication. The share is
-        the price at this age after the ingest, over the whole move of those {settings.horizonMinutes} minutes.
+        the price at this age after Angler read the news, over the whole move of those {settings.horizonMinutes}{" "}
+        minutes.
         {data.recorded
           ? " The other tokens come from the trending and top pools at the time of the recording, not of the news."
           : ""}

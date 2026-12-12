@@ -87,7 +87,7 @@ test("a trade row links its article and shows the ingest time, an entry candle a
   await expect(link).toHaveAttribute("rel", /noopener/);
   await expect(link).not.toBeEmpty();
 
-  const ingested = unixSeconds(await row.getByText(/^Ingested .* \(rounded up to the second\)$/).textContent());
+  const ingested = unixSeconds(await row.getByText(/^Angler read it .* \(rounded up to the second\)$/).textContent());
   const entry = unixSeconds(await row.locator('td[data-label="Entry candle (close, USD)"]').textContent());
   const exit = unixSeconds(await row.locator('td[data-label="Exit candle (close, USD)"]').textContent());
   // Each candle is the first to open at or after its time, within the gap the env allows (MARKET_PRICE_MAX_GAP_MINUTES).
@@ -136,10 +136,10 @@ test("the headline screen says it shows a recording, and the result says where i
   expect(news).toContain("news /v1/news");
   expect(news).toContain(recorded);
 
-  const trades = result.getByRole("table", { name: "Trades, by ingest time" });
+  const trades = result.getByRole("table", { name: "Trades, by the time Angler read the news" });
   for (const header of [
     "Gross (USD, % of size)",
-    "Entry cost (gate, bps)",
+    "Entry cost (bps)",
     "Round-trip cost (est., USD, bps)",
     "Net (USD)",
   ]) {
@@ -174,7 +174,7 @@ test("on a phone every number of a trade is on screen: the trade is a card, not 
   test.skip(info.project.name !== "phone", "the card layout is for small screens");
   await page.goto("/headline");
   await page.getByRole("button", { name: "Run backtest" }).click();
-  const row = page.getByRole("table", { name: "Trades, by ingest time" }).locator("tbody tr").first();
+  const row = page.getByRole("table", { name: "Trades, by the time Angler read the news" }).locator("tbody tr").first();
   await expect(row).toBeVisible();
   const overflow = await row.evaluate((element) => {
     const box = element.closest("[role=region]");

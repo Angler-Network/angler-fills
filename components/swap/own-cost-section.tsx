@@ -25,7 +25,7 @@ function Message({ symbol, children }: { symbol: string; children: string }) {
 function unpricedText(count: number): string {
   return count === 0
     ? ""
-    : ` ${count} ${count === 1 ? "swap is" : "swaps are"} in the report but not priced: no market price, an unreliable one, or an invalid amount.`;
+    : ` ${count} ${count === 1 ? "swap is" : "swaps are"} in the report without a price: no market price, an unreliable one, or an invalid amount.`;
 }
 
 /** One line under the cost when the wallet has priced swaps of the token; nothing otherwise. */
@@ -76,7 +76,7 @@ export function OwnCostSection({ own, buyToken }: OwnCostSectionProps) {
             {formatRate(own.own.costBps)}
           </Row>
           <SourceNote read={own.read}>
-            your execution report: total cost over total value in, priced from Coingecko minute candles and Solana
+            your execution report: total cost over total value in, valued with Coingecko minute candles and Solana
             transactions.
           </SourceNote>
         </Section>

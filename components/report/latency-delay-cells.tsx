@@ -8,7 +8,7 @@ type Matched = Extract<LatencyEntry, { status: "matched" }>;
 
 export function DelayCell({ seconds, label }: { seconds: string; label?: string }) {
   return (
-    <td className="px-3 py-2 tabular-nums" title={`${seconds} seconds from ingest to swap`}>
+    <td className="px-3 py-2 tabular-nums" title={`${seconds} seconds from the time Angler read it to the swap`}>
       {formatDelay(seconds)}
       {label !== undefined && <div className="text-caption text-app-faint">{label}</div>}
     </td>

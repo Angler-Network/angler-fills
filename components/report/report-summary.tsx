@@ -48,7 +48,7 @@ export function ReportSummary({ totals, provenance }: ReportSummaryProps) {
           hint={`Of ${formatUsd(overall.valueIn)} sold at the market price`}
           valueClassName={tone}
         />
-        <StatTile label="Swaps priced" value={String(overall.swaps)} hint="In the totals below" />
+        <StatTile label="Swaps counted" value={String(overall.swaps)} hint="In the totals below" />
         <LeftOutTiles counters={leftOut} />
       </dl>
       {leftOut.length === 0 && (

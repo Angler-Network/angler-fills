@@ -151,7 +151,7 @@ export function SwapTable({
         <ShowMore
           shown={shown}
           total={page.pricedCount}
-          noun="priced swaps"
+          noun="swaps with a price"
           onMore={() => setShown(shown + SWAP_LINES_PAGE_SIZE)}
           onAll={() => setShown(page.pricedCount)}
         />
@@ -160,7 +160,7 @@ export function SwapTable({
         <ShowMore
           shown={shownUnpriced}
           total={page.unpricedCount}
-          noun="swaps without a priced cost"
+          noun="swaps without a cost"
           onMore={() => setShownUnpriced(shownUnpriced + SWAP_LINES_PAGE_SIZE)}
           onAll={() => setShownUnpriced(page.unpricedCount)}
         />

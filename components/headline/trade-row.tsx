@@ -18,7 +18,9 @@ function Article({ row }: { row: TradeRowView }) {
   return (
     <>
       <HeadlineTitle {...article} />
-      <span className="block text-caption text-app-muted">Ingested {row.ingestedText} (rounded up to the second)</span>
+      <span className="block text-caption text-app-muted">
+        Angler read it {row.ingestedText} (rounded up to the second)
+      </span>
       <span className="block text-caption text-app-faint">
         Published {article.publishedText}, importance {article.importance}
       </span>
@@ -32,7 +34,7 @@ function Candle({ point, wait }: { point: TradeRowView["entry"]; wait?: string |
     <>
       <span className="block tabular-nums text-app-ink">{point.priceText}</span>
       <span className="block text-caption text-app-muted">{point.timeText}</span>
-      {wait != null && <span className="block text-caption text-app-muted">{wait} after the ingest</span>}
+      {wait != null && <span className="block text-caption text-app-muted">{wait} after Angler read it</span>}
     </>
   );
 }

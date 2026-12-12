@@ -22,7 +22,7 @@ export function leftOutCounters(totals: LeftOutTilesProps["totals"]) {
     {
       label: "Without network fee",
       count: totals.swapsWithoutNetworkFee,
-      hint: "Priced, but the fee could not be read: their cost is the price cost alone",
+      hint: "Has a price, but the fee could not be read: their cost is the price cost alone",
     },
     {
       label: "No market price",

@@ -48,7 +48,7 @@ test("the report opens the demo wallet with its swaps, its totals and its news",
       .locator("xpath=following-sibling::dd[1]");
   // A kind of swap with none has no tile.
   const counted = await Promise.all(
-    ["Swaps priced", "No market price", "Unreliable market price", "Invalid amount", "Multiplier not read"].map(
+    ["Swaps counted", "No market price", "Unreliable market price", "Invalid amount", "Multiplier not read"].map(
       async (label) => ((await tile(label).count()) === 0 ? 0 : Number(await tile(label).innerText())),
     ),
   );
@@ -171,7 +171,10 @@ test("each group of figures of the report names its source and when it was read,
   expect(fees).toContain(recorded);
 
   for (const title of ["Cost by pool", "Cost by token", "Cost by venue", "Cost by day (UTC)"]) {
-    const sums = await openSourceChip(page.getByRole("region", { name: title }), "Sums of the priced swaps; prices");
+    const sums = await openSourceChip(
+      page.getByRole("region", { name: title }),
+      "Sums of the swaps with a price; prices",
+    );
     expect(sums).toContain("wallet trades + pool OHLCV + pools");
     expect(sums).toContain(recorded);
   }
