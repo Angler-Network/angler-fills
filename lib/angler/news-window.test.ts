@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import type { NewsItem, NewsPage } from "./news";
+import { AnglerError } from "./errors";
 import { collectNews } from "./news-window";
 
 const from = new Date("2026-11-09T00:00:00.000Z");
@@ -51,5 +52,23 @@ describe("collectNews", () => {
   it("is complete, not cut, when the cap is the last page", async () => {
     const result = await collectNews({ coin: "SOL", from, to }, 1, pages(last));
     expect(result.truncated).toBe(false);
+  });
+
+  it.each([
+    ["asks a page that timed out once more, and keeps the pages before it", 1, [3, 2, 0]],
+    ["fails when the same page times out twice", 2, null],
+  ])("%s", async (_name, timeouts, ids) => {
+    let failures = timeouts;
+    const load = vi.fn(async (cursor: string | undefined) => {
+      if (cursor === "c1" && failures > 0) {
+        failures -= 1;
+        throw new AnglerError("timeout", "/v1/news", "slow");
+      }
+      return cursor === undefined ? first : last;
+    });
+    const read = collectNews({ coin: "SOL", from, to }, 3, load);
+    if (ids === null) await expect(read).rejects.toThrow(AnglerError);
+    else expect((await read).items.map((entry) => entry.id)).toEqual(ids);
+    expect(load.mock.calls.filter(([cursor]) => cursor === undefined)).toHaveLength(1);
   });
 });
