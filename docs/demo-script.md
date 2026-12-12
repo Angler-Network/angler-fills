@@ -63,7 +63,7 @@ Speak at about 130 words per minute. If a step runs long, say less. Do not speed
 
 - Do: in the Arm card, read the line "The guard will block every trigger of this rule". Click **Replay a past headline**. Wait about eight seconds. Then click **Try a size that blocks**, wait for the backtest to run again (about five seconds) and replay again.
 - Say: "Now the guard. The backtest measured that the price moved less than the round trip costs, so the guard blocks this rule before it asks my wallet: no edge, no trade. This replay is a real Jupiter quote, the real matcher, nothing sent. A rule whose median move is above its cost passes the edge check; a size that is too big for the pool is blocked by cost."
-- On screen: "Replay: $1,000 entry", "Replay. Nothing is sent.", the article, then in red "Blocked: no edge. Cost 96.2 bps is above the median move of 1.9 bps after 60 min (n = 36).", and "Nothing is signed." After the larger size: "Blocked: no edge" first, with the pool-size reason listed under **The inputs of the decision**.
+- On screen: "Replay: $1,000 entry", "Replay. Nothing is sent.", the article, then in red "Blocked: no edge. Cost 96.2 bps is above the median move of 1.9 bps after 60 min (n = 36).", and "Nothing is signed." After the larger size the cost limit decides first: "Blocked: estimated cost … is above your 1.00% (100 bps) limit. Pool …; your trade is 1% of it."
 
 ### The swap card (1:45 - 2:15)
 
