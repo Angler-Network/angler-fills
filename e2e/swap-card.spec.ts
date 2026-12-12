@@ -49,7 +49,7 @@ test("the pre-trade panel shows the cost of the recorded pair, the trade's share
     `${poolShare.toSignificantDigits(3, Dec.ROUND_DOWN).toFixed()}%`,
   );
 
-  await expect(valueOf(page, "Newest news on JUP, ingested by Angler")).toContainText(/\(recorded\)$/);
+  await expect(valueOf(page, "Newest news on JUP, read by Angler")).toContainText(/\(recorded\)$/);
   await expect(valueOf(page, "Median share of the move already done at this age")).toHaveText(/^\d+(\.\d+)?%$/);
   await expect(valueOf(page, "Past items it comes from")).toHaveText(/^\d+ items on \d+ tokens?$/);
   await savePageScreenshot(page, "swap-card");
@@ -102,7 +102,7 @@ test("every section of the pre-trade panel says its source and the time it was r
   );
 
   const checks = panel.getByLabel("Pre-trade checks");
-  await expect(checks.getByText("Cost priced", { exact: true })).toBeVisible();
+  await expect(checks.getByText("Cost known", { exact: true })).toBeVisible();
   await expect(checks.getByText(/^(Pool not thin|Thin pool)$/)).toBeVisible();
 });
 

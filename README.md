@@ -87,7 +87,7 @@ Every figure says where it comes from and when it was read. The rule is in [docs
 - **Columns.** Table headers carry the unit, for example "Market price used (USD)" or "Cost (USD, bps)".
 - **Badges.** One badge component shows the state of a figure:
   - Spot: "Thin" for a pool with less liquidity than `REPORT_MIN_POOL_LIQUIDITY_USD`.
-  - Swap card: the quote is "Fresh" with the seconds left, "Refreshing", "Expired" or "Failed". The checks show "Cost priced" or "Cost not priced", and "Pool not thin", "Thin pool" or "Liquidity unknown". The browser counts the age of a quote from when it arrived. The server cannot check it, because a Jupiter quote has no issue time. The simulation of the transaction is the check on the server.
+  - Swap card: the quote is "Fresh" with the seconds left, "Refreshing", "Expired" or "Failed". The checks show "Cost known" or "Cost unknown", and "Pool not thin", "Thin pool" or "Liquidity unknown". The browser counts the age of a quote from when it arrived. The server cannot check it, because a Jupiter quote has no issue time. The simulation of the transaction is the check on the server.
   - Backtest: "Taken", "Blocked by cost", "Skipped" or "No price" for each trade. The arm panel shows "Armed" or "Disarmed", and the trigger shows "Guard allows" or "Guard blocks".
   - Report: "Thin", "Not thin" or "Liquidity unknown" for the pool. "No fee" and "Fee on another swap" for the network fee. "Unpriced", "Invalid amount" and "Unreliable price" for a swap that is not in the totals.
 - **Rows.** Each report row links its transaction (Solscan) and its pool (GeckoTerminal), and holds "Exact values" to redo the sum.

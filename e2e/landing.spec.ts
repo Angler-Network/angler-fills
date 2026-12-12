@@ -10,7 +10,7 @@ test("the landing page says what the product is, with the finding number and its
   await expect(h1).toHaveText(/Trade the headline\.\s*Keep the move\./);
   const finding = page.getByRole("region", { name: "Finding" });
   await expect(finding).toContainText(/Median move after a JUP headline/);
-  await expect(finding).toContainText(/n = \d+ priced headlines?/);
+  await expect(finding).toContainText(/n = \d+ headlines? with a price/);
   await expect(finding.getByRole("link", { name: "Run this backtest" })).toBeVisible();
   await expect(finding.getByRole("link", { name: "CoinGecko" })).toBeVisible();
   for (const action of ["Backtest a news rule", "Swap with the cost shown first", "Audit a wallet"]) {

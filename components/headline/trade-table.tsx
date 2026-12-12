@@ -14,7 +14,7 @@ type TradeTableProps = {
 /** Every news item that matched the rule, by ingest time, with the reason when it was not traded. Not drawn for no item. */
 export function TradeTable({ rows, charts }: TradeTableProps) {
   return (
-    <Card gap="none" titleId="trades-title" title="Trades, by ingest time">
+    <Card gap="none" titleId="trades-title" title="Trades, by the time Angler read the news">
       <>
         <p className="mb-3 text-caption text-app-muted">
           Entry: the close of the first minute candle that opens at or after the time Angler read the news. Exit: the

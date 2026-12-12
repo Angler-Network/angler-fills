@@ -55,7 +55,7 @@ export function PoolTable({ pools, symbols, network, provenance }: PoolTableProp
       </DataTable>
       <div className="mt-3">
         <SourceChip
-          subject="Sums of the priced swaps; prices"
+          subject="Sums of the swaps with a price; prices"
           provider={PROVIDERS.coingecko}
           provenance={provenance}
           detail="liquidity is today's value"

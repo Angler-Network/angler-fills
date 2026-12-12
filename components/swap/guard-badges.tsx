@@ -12,10 +12,10 @@ export function GuardBadges({ cost, liquidity }: GuardBadgesProps) {
   return (
     <div className="flex flex-wrap gap-1.5" aria-label="Pre-trade checks">
       {cost.status === "priced" ? (
-        <Badge tone="good">Cost priced</Badge>
+        <Badge tone="good">Cost known</Badge>
       ) : (
         <Badge tone="warn" title="Coingecko has no price for one of the tokens, so the cost in USD cannot be computed.">
-          Cost not priced
+          Cost unknown
         </Badge>
       )}
       {liquidity !== null &&

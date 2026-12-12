@@ -16,8 +16,8 @@ export function LatencyNewsCell({ news }: LatencyNewsCellProps) {
       </div>
       <div className="text-caption text-app-muted tabular-nums">Published {formatUtcIso(news.publishedAt)}</div>
       <div className="text-caption text-app-muted tabular-nums">
-        Ingested {formatUtcIso(news.ingestedAt)}
-        <span title={`${news.ingestLagSeconds} seconds from publication to ingest`}>
+        Read by Angler {formatUtcIso(news.ingestedAt)}
+        <span title={`${news.ingestLagSeconds} seconds from publication to the time Angler read it`}>
           {" "}
           (Angler lag {formatDelay(news.ingestLagSeconds)})
         </span>

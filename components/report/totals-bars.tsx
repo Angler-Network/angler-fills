@@ -83,7 +83,11 @@ export function TotalsBars({ title, groups, provenance, labelOf = identity, limi
         </>
       )}
       <div className="mt-3">
-        <SourceChip subject="Sums of the priced swaps; prices" provider={PROVIDERS.coingecko} provenance={provenance} />
+        <SourceChip
+          subject="Sums of the swaps with a price; prices"
+          provider={PROVIDERS.coingecko}
+          provenance={provenance}
+        />
       </div>
     </Card>
   );

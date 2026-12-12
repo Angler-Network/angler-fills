@@ -102,7 +102,7 @@ export function ArmPanel({
           {poll.read !== null && <SourceChip subject="News" provider={PROVIDERS.angler} provenance={poll.read} />}
           {poll.after !== null && (
             <p className="text-caption text-app-muted">
-              Only news Angler ingests after {formatUtcIso(poll.after)} can match; the rule disarms on the first match.
+              Only news Angler reads after {formatUtcIso(poll.after)} can match; the rule disarms on the first match.
             </p>
           )}
         </div>

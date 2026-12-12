@@ -9,7 +9,7 @@ export const TRADE_COLUMNS = {
   entry: "Entry candle (close, USD)",
   exit: "Exit candle (close, USD)",
   gross: "Gross (USD, % of size)",
-  estimate: "Entry cost (gate, bps)",
+  estimate: "Entry cost (bps)",
   cost: "Round-trip cost (est., USD, bps)",
 } as const;
 

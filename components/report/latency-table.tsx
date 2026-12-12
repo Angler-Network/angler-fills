@@ -18,8 +18,8 @@ type LatencyTableProps = {
 const HEADINGS = [
   "Transaction (UTC)",
   "Token",
-  "News before the swap (Angler ingest time, UTC)",
-  "Delay (ingest to swap)",
+  "News before the swap (time Angler read it, UTC)",
+  "Delay (read to swap)",
   "Price at publication (USD)",
   "Fill price (USD)",
   "Delay cost (USD)",

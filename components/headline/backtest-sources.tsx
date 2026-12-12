@@ -21,8 +21,8 @@ export function BacktestSources({ response }: BacktestSourcesProps) {
           <dt className="text-app-ink">News of {token.coinName ?? token.symbol}</dt>
           <dd className="text-caption text-app-muted">{newsSpanText(news)}</dd>
           <dd className="text-caption text-app-faint">
-            {linkRuleText(news, token.symbol)} A trade is entered from the time Angler read the news (ingested), never
-            from its publication time.
+            {linkRuleText(news, token.symbol)} A trade is entered from the time Angler read the news, never from its
+            publication time.
           </dd>
         </div>
         <div>
