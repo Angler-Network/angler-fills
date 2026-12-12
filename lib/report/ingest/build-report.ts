@@ -185,6 +185,7 @@ async function readReport(
       truncated: read.truncated,
       coingeckoCalls: cache.calls,
     },
+    feesFilling: false,
     rows,
     totals: computeTotals(rows, {
       quoteAssets: new Set(config.quoteAssetAddresses),

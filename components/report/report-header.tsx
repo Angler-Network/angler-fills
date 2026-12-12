@@ -33,11 +33,6 @@ export function ReportHeader({ report }: ReportHeaderProps) {
           </dd>
         </div>
       </dl>
-      {report.counts.truncated && (
-        <p role="status" className="text-body text-app-down">
-          This wallet has more trades in the window than one report reads. The figures cover only the swaps read.
-        </p>
-      )}
     </section>
   );
 }

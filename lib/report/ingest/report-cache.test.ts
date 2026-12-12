@@ -17,19 +17,21 @@ const unreadNews = (wallet: string) =>
 
 vi.mock("./build-report", () => ({ buildWalletReport: vi.fn(async (wallet: string) => complete(wallet)) }));
 
-const configWith = (cacheSeconds: number, limitedSeconds = 15) =>
+const configWith = (cacheSeconds: number, limitedSeconds = 15, fillRounds = 0) =>
   parseConfig({
     ...reportEnv,
     COINGECKO_API_KEY: "fake-key",
     COINGECKO_CACHE_SECONDS: String(cacheSeconds),
     REPORT_LIMITED_CACHE_SECONDS: String(limitedSeconds),
+    REPORT_FEE_FILL_ROUNDS: String(fillRounds),
   });
 
 async function load() {
   vi.resetModules();
   const { cachedWalletReport } = await import("./report-cache");
+  const { isFillingFees } = await import("./fee-fill");
   const { buildWalletReport } = await import("./build-report");
-  return { cachedWalletReport, build: vi.mocked(buildWalletReport) };
+  return { cachedWalletReport, isFillingFees, build: vi.mocked(buildWalletReport) };
 }
 
 beforeEach(() => vi.clearAllMocks());
@@ -62,4 +64,34 @@ describe("cachedWalletReport", () => {
       expect(build).toHaveBeenCalledTimes(row.builds);
     },
   );
+});
+
+describe("the background read of the missing fees", () => {
+  it("builds the report again until the fees are in, keeps it cached meanwhile, and serves the whole one without a new build", async () => {
+    const { cachedWalletReport, isFillingFees, build } = await load();
+    const config = configWith(60, 15, 5);
+    build
+      .mockImplementationOnce(async (wallet) => limitedFees(wallet))
+      .mockImplementationOnce(async (wallet) => limitedFees(wallet))
+      .mockImplementation(async (wallet) => complete(wallet));
+
+    expect((await cachedWalletReport("w", config)).totals.transactionsNetworkFeeRpcLimited).toBe(2);
+    await vi.waitFor(() => expect(isFillingFees("w")).toBe(false));
+    expect(build).toHaveBeenCalledTimes(3);
+    expect((await cachedWalletReport("w", config)).totals.transactionsNetworkFeeRpcLimited).toBe(0);
+    expect(build).toHaveBeenCalledTimes(3);
+  });
+
+  it("stops when two rounds in a row read nothing new, and after the rounds it was given", async () => {
+    const { cachedWalletReport, isFillingFees, build } = await load();
+    build.mockImplementation(async (wallet) => limitedFees(wallet));
+    await cachedWalletReport("w", configWith(60, 15, 8));
+    await vi.waitFor(() => expect(isFillingFees("w")).toBe(false));
+    expect(build).toHaveBeenCalledTimes(3);
+
+    build.mockClear();
+    await cachedWalletReport("other", configWith(60, 15, 1));
+    await vi.waitFor(() => expect(isFillingFees("other")).toBe(false));
+    expect(build).toHaveBeenCalledTimes(2);
+  });
 });

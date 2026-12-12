@@ -11,6 +11,7 @@ const MAX_REPORT_CACHE_WALLETS = 500;
 const MAX_SOL_FEE_POOL_FALLBACKS = 5;
 const MAX_PRICE_DEVIATION_BPS = 100_000;
 const MAX_LIMITED_CACHE_SECONDS = 3600;
+const MAX_FEE_FILL_ROUNDS = 20;
 const MAX_LATENCY_NEWS_CONCURRENCY = 10;
 const MAX_LATENCY_NEWS_CALLS = 1000;
 const MAX_EXAMPLE_WALLETS = 3;
@@ -24,6 +25,7 @@ export const reportEnvShape = {
   REPORT_MIN_POOL_LIQUIDITY_USD: positiveDecimalText,
   REPORT_MAX_PRICE_DEVIATION_BPS: positiveIntMax(MAX_PRICE_DEVIATION_BPS),
   REPORT_LIMITED_CACHE_SECONDS: nonNegativeInt.max(MAX_LIMITED_CACHE_SECONDS),
+  REPORT_FEE_FILL_ROUNDS: nonNegativeInt.max(MAX_FEE_FILL_ROUNDS),
   // Blank means no examples on the report page.
   REPORT_EXAMPLE_WALLETS: optionalText.pipe(labelledAddressList(MAX_EXAMPLE_WALLETS).optional()),
   LATENCY_NEWS_CONCURRENCY: positiveIntMax(MAX_LATENCY_NEWS_CONCURRENCY),
@@ -48,6 +50,8 @@ export type ReportSettings = {
   maxPriceDeviationBps: number;
   /** How long a report that lacks fees the Solana RPC limited stays in the cache (at most `COINGECKO_CACHE_SECONDS`). 0 keeps none. A reload after it reads only the missing fees. */
   limitedCacheSeconds: number;
+  /** Times the server reads again, in the background, the network fees and mints the Solana RPC limited in a report, until all are read. 0 turns it off. */
+  feeFillRounds: number;
   /** Wallets with swaps that the report page offers as examples, as cards above the address field, each with a label. Empty shows none. */
   exampleWallets: LabelledAddress[];
   /** Coins whose news is read from Angler at the same time for the latency section. */
@@ -66,6 +70,7 @@ export function reportSettings(e: z.output<z.ZodObject<typeof reportEnvShape>>):
     minPoolLiquidityUsd: e.REPORT_MIN_POOL_LIQUIDITY_USD,
     maxPriceDeviationBps: e.REPORT_MAX_PRICE_DEVIATION_BPS,
     limitedCacheSeconds: e.REPORT_LIMITED_CACHE_SECONDS,
+    feeFillRounds: e.REPORT_FEE_FILL_ROUNDS,
     exampleWallets: e.REPORT_EXAMPLE_WALLETS ?? [],
     latencyNewsConcurrency: e.LATENCY_NEWS_CONCURRENCY,
     latencyNewsMaxCalls: e.LATENCY_NEWS_MAX_CALLS,
