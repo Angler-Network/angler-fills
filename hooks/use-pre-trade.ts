@@ -31,6 +31,8 @@ type PreTradeArgs = {
   quote: JupiterQuote | null;
   sellToken: SwapToken;
   buyToken: SwapToken;
+  /** The token the card is about: the one the pool, the gauge and the wallet's past cost are read for, whichever side of the trade it is on. */
+  token: SwapToken;
   wallet: string | null;
   /** The report counts a swap under its non-quote side, so for a quote asset its totals are another token's. */
   quoteAssets: readonly string[];
@@ -38,13 +40,21 @@ type PreTradeArgs = {
 };
 
 /** The four sources behind the pre-trade panel, and the numbers computed from them. */
-export function usePreTrade({ quote, sellToken, buyToken, wallet, quoteAssets, reportScope }: PreTradeArgs): PreTrade {
+export function usePreTrade({
+  quote,
+  sellToken,
+  buyToken,
+  token,
+  wallet,
+  quoteAssets,
+  reportScope,
+}: PreTradeArgs): PreTrade {
   // Each read is keyed on what it is about, not on the quote: a new amount or slippage reads nothing again.
   const prices = useTradePrices({ inputMint: sellToken.mint, outputMint: buyToken.mint });
-  const pool = useMainPool(buyToken.mint);
-  const isQuoteAsset = quoteAssets.includes(buyToken.mint);
-  const own = useOwnTokenCost(wallet, buyToken.mint, quoteAssets, !isQuoteAsset, reportScope);
-  const gauge = useGauge(isQuoteAsset ? null : buyToken.mint);
+  const pool = useMainPool(token.mint);
+  const isQuoteAsset = quoteAssets.includes(token.mint);
+  const own = useOwnTokenCost(wallet, token.mint, quoteAssets, !isQuoteAsset, reportScope);
+  const gauge = useGauge(isQuoteAsset ? null : token.mint);
 
   const cost =
     quote !== null && prices.status === "ready"

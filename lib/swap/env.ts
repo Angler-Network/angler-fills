@@ -12,6 +12,7 @@ export const swapEnvShape = {
   SWAP_QUOTE_MAX_AGE_SECONDS: positiveInt,
   SWAP_COST_MEDIUM_BPS: positiveInt,
   SWAP_COST_HIGH_BPS: positiveInt,
+  SWAP_SOL_RESERVE_LAMPORTS: nonNegativeInt,
   SOLANA_COMMITMENT: z.enum(["confirmed", "finalized"]),
   SWAP_COMPUTE_MARGIN_PERCENT: nonNegativeInt,
   SWAP_COMPUTE_MARGIN_UNITS: nonNegativeInt,
@@ -49,6 +50,8 @@ export type SwapSettings = {
   quoteMaxAgeSeconds: number;
   /** The cost of a swap in bps is LOW below `mediumBps`, MEDIUM up to `highBps` and HIGH above it. */
   costLevels: { mediumBps: number; highBps: number };
+  /** Lamports the card keeps in the wallet when it sells SOL, for the network fee and the rent of the account of the token it buys. Max stops there. */
+  solReserveLamports: number;
   /** The level a sent swap must reach to count as confirmed. The preflight and the simulation always run at `confirmed`. */
   commitment: "confirmed" | "finalized";
   budget: SwapBudgetSettings;
@@ -62,6 +65,7 @@ export function swapSettings(e: z.output<z.ZodObject<typeof swapEnvShape>>): Swa
   return {
     quoteMaxAgeSeconds: e.SWAP_QUOTE_MAX_AGE_SECONDS,
     costLevels: { mediumBps: e.SWAP_COST_MEDIUM_BPS, highBps: e.SWAP_COST_HIGH_BPS },
+    solReserveLamports: e.SWAP_SOL_RESERVE_LAMPORTS,
     commitment: e.SOLANA_COMMITMENT,
     budget: {
       computeUnits: {

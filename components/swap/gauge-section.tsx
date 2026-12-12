@@ -10,7 +10,7 @@ import { Notice } from "@/components/ui/notice";
 
 type GaugeSectionProps = {
   gauge: PreTrade["gauge"];
-  buyToken: SwapToken;
+  token: SwapToken;
 };
 
 const UNAVAILABLE_TEXT = {
@@ -71,7 +71,7 @@ function ReadyGauge({ data }: { data: GaugeReady }) {
  * usually done by then, or that there is no fresh news. The full block is under Details; the states that belong only
  * there (loading, an error, a missing key) have no line.
  */
-export function GaugeSummary({ gauge, buyToken }: GaugeSectionProps) {
+export function GaugeSummary({ gauge, token }: GaugeSectionProps) {
   if (gauge.status !== "ready") return null;
   const { data } = gauge;
   switch (data.status) {
@@ -93,7 +93,7 @@ export function GaugeSummary({ gauge, buyToken }: GaugeSectionProps) {
       );
     case "no_news":
       return data.reason === "no_listed_coin" ? null : (
-        <p className="text-caption text-app-muted">{`No news on ${buyToken.symbol} since ${data.windowFrom.slice(0, 10)}.`}</p>
+        <p className="text-caption text-app-muted">{`No news on ${token.symbol} since ${data.windowFrom.slice(0, 10)}.`}</p>
       );
     default:
       return null;
@@ -101,12 +101,12 @@ export function GaugeSummary({ gauge, buyToken }: GaugeSectionProps) {
 }
 
 /** How much of a news move has usually happened by the age of the newest news on the token being bought. */
-export function GaugeSection({ gauge, buyToken }: GaugeSectionProps) {
+export function GaugeSection({ gauge, token }: GaugeSectionProps) {
   if (gauge.status === "idle") return null;
   if (gauge.status === "loading")
     return (
       <Notice size="caption" announce={false}>
-        Reading the news on {buyToken.symbol}…
+        Reading the news on {token.symbol}…
       </Notice>
     );
   if (gauge.status === "error") {
@@ -123,7 +123,7 @@ export function GaugeSection({ gauge, buyToken }: GaugeSectionProps) {
         </Message>
       );
     case "no_pool":
-      return <Message>{`No gauge: Coingecko lists no pool with a known liquidity for ${buyToken.symbol}.`}</Message>;
+      return <Message>{`No gauge: Coingecko lists no pool with a known liquidity for ${token.symbol}.`}</Message>;
     case "news_unavailable":
       return <Message>{UNAVAILABLE_TEXT[data.reason]}</Message>;
     case "no_news":

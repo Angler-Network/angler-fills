@@ -4,25 +4,27 @@ import { useState } from "react";
 import { useSolanaWallet } from "@/hooks/use-solana-wallet";
 import { useSwapQuote } from "@/hooks/use-swap-quote";
 import { useSwapSubmit } from "@/hooks/use-swap-submit";
-import { toBaseUnits } from "@/lib/base-units";
+import { useWalletBalance } from "@/hooks/use-wallet-balance";
 import type { CostLevels } from "@/lib/pretrade/cost-level";
 import type { ReportScope } from "@/lib/pretrade/own-cost";
 import type { SwapToken } from "@/lib/solana/tokens";
+import { balanceText, maxAmountText, shortfallText, typedAmountUnits, type Holding } from "@/lib/swap/balance";
 import { isQuoteFresh, quoteMatchesForm } from "@/lib/swap/quote-guard";
-import { MintAddress } from "./mint-address";
+import { PayField, type BalanceView } from "./pay-field";
 import { PreTradePanel } from "./pre-trade-panel";
 import { QuoteBlock } from "./quote-block";
 import { SlippageSettings } from "./slippage-settings";
 import { ReceiveLine } from "./receive-line";
 import { SwapResult } from "./swap-result";
+import { TradeDirection, type Direction } from "./trade-direction";
 import { MS_PER_SECOND } from "@/lib/time";
 import { Notice } from "@/components/ui/notice";
 import { Card } from "@/components/ui/card";
 
 type SwapCardProps = {
-  /** The token to buy. */
-  buyToken: SwapToken;
-  /** The tokens the user can pay with, from the server's configuration. */
+  /** The token the card is about: bought with SOL or USDC, or sold for one of them. */
+  token: SwapToken;
+  /** SOL and USDC, from the server's configuration: what the token is bought with or sold for. */
   sellTokens: readonly SwapToken[];
   /** Quotes still load in demo mode; only signing and sending is off. */
   demoMode: boolean;
@@ -34,36 +36,77 @@ type SwapCardProps = {
   reportScope: ReportScope;
   /** The cost levels of the cost strip, from the server's configuration. */
   costLevels: CostLevels;
+  /** The mint of SOL and the lamports of it that a sale keeps in the wallet for fees, from the server's configuration. */
+  solReserve: { mint: string; lamports: number };
 };
 
 export function SwapCard({
-  buyToken,
+  token,
   sellTokens,
   demoMode,
   quoteMaxAgeSeconds,
   quoteAssets,
   reportScope,
   costLevels,
+  solReserve,
 }: SwapCardProps) {
-  const sellOptions = sellTokens.filter((token) => token.mint !== buyToken.mint);
-  const [sellMint, setSellMint] = useState(sellOptions[0]?.mint);
+  const counters = sellTokens.filter((option) => option.mint !== token.mint);
+  const [direction, setDirection] = useState<Direction>("buy");
+  const [counterMint, setCounterMint] = useState(counters[0]?.mint);
   const [amountText, setAmountText] = useState("");
   const [slippageBps, setSlippageBps] = useState<number | null>(null);
+  const [balanceReads, setBalanceReads] = useState(0);
+  // A scaled token's amount is converted with the multiplier of the time the page opened.
+  const [openedAtSeconds] = useState(() => Math.floor(Date.now() / MS_PER_SECOND));
   const { address } = useSolanaWallet();
   const { state: submitState, submit, reset } = useSwapSubmit();
 
-  const sellToken = sellOptions.find((token) => token.mint === sellMint) ?? sellOptions[0];
-  const amount = sellToken ? toBaseUnits(amountText, sellToken.decimals) : null;
+  const counter = counters.find((option) => option.mint === counterMint) ?? counters[0];
+  const payToken = direction === "buy" ? counter : token;
+  const receiveToken = direction === "buy" ? token : counter;
+  const balance = useWalletBalance(address, payToken?.mint ?? "", balanceReads);
+  const amount = payToken ? typedAmountUnits(amountText, payToken, openedAtSeconds) : null;
   const quoteMaxAgeMs = quoteMaxAgeSeconds * MS_PER_SECOND;
   const form = {
-    inputMint: sellToken?.mint ?? "",
-    outputMint: buyToken.mint,
-    amount: sellToken ? amount : null,
+    inputMint: payToken?.mint ?? "",
+    outputMint: receiveToken?.mint ?? "",
+    amount: payToken ? amount : null,
     slippageBps,
   };
   const { state: quoteState, refresh: refreshQuote } = useSwapQuote(form, quoteMaxAgeMs);
 
-  if (!sellToken) return null;
+  if (!counter || !payToken || !receiveToken) return null;
+
+  const holding: Holding | null =
+    balance.status === "ready"
+      ? {
+          token: payToken,
+          units: balance.data.amount,
+          isNative: payToken.mint === solReserve.mint,
+          reserveLamports: solReserve.lamports,
+          seconds: openedAtSeconds,
+        }
+      : null;
+  const shortfall = holding && shortfallText(holding, amount);
+  const balanceView: BalanceView =
+    address === null
+      ? { status: "none" }
+      : holding && balance.status === "ready"
+        ? {
+            status: "ready",
+            text: `${balanceText(holding)} ${payToken.symbol}`,
+            provenance: balance.data.provenance,
+            onMax: () => changeAmount(maxAmountText(holding)),
+            maxDisabled: maxAmountText(holding) === "0",
+          }
+        : balance.status === "error"
+          ? { status: "unavailable", message: balance.message }
+          : { status: "loading" };
+
+  function changeAmount(text: string) {
+    setAmountText(text);
+    reset();
+  }
 
   // A quote that no longer matches the form must not be signed: the effect that refetches runs after the render.
   const quote = quoteState.status === "ready" && quoteMatchesForm(quoteState.quote, form) ? quoteState.quote : null;
@@ -85,6 +128,7 @@ export function SwapCard({
     // One quote, one swap: after a send the form is emptied and the loaded quote is dropped, so a second click has nothing to sign.
     if (await submit(quote)) {
       setAmountText("");
+      setBalanceReads((count) => count + 1);
       refreshQuote();
     }
   }
@@ -96,7 +140,7 @@ export function SwapCard({
     <QuoteBlock
       state={quoteState}
       quote={quote}
-      buyToken={buyToken}
+      buyToken={receiveToken}
       auto={slippageBps === null}
       maxAgeSeconds={quoteMaxAgeSeconds}
     />
@@ -111,47 +155,52 @@ export function SwapCard({
       }}
     />
   );
+  const tokenControl =
+    direction === "buy" ? (
+      <select
+        aria-label="Token to sell"
+        disabled={busy}
+        value={payToken.mint}
+        onChange={(event) => {
+          setCounterMint(event.target.value);
+          reset();
+        }}
+        className="h-8 rounded-control bg-app-chip px-2 text-body text-app-ink"
+      >
+        {counters.map((option) => (
+          <option key={option.mint} value={option.mint}>
+            {option.symbol}
+          </option>
+        ))}
+      </select>
+    ) : (
+      <span className="text-body font-semibold text-app-ink">{payToken.symbol}</span>
+    );
   return (
     <Card label="Swap" title="Swap" className="w-full">
       <div className="flex flex-col gap-1.5">
-        <label htmlFor="swap-amount" className="text-caption text-app-muted">
-          You pay
-        </label>
-        <div className="flex items-center gap-2 accent-focus-box rounded-inset border border-app-field-border bg-app-field p-2">
-          <input
-            id="swap-amount"
-            inputMode="decimal"
-            placeholder="0.0"
-            autoComplete="off"
-            disabled={busy}
-            value={amountText}
-            onChange={(event) => {
-              setAmountText(event.target.value.replace(/[^0-9.]/g, ""));
-              reset();
-            }}
-            className="min-w-0 flex-1 bg-transparent text-metric tabular-nums text-app-ink outline-hidden placeholder:text-app-faint"
-          />
-          <select
-            aria-label="Token to sell"
-            disabled={busy}
-            value={sellToken.mint}
-            onChange={(event) => {
-              setSellMint(event.target.value);
-              reset();
-            }}
-            className="h-8 rounded-control bg-app-chip px-2 text-body text-app-ink"
-          >
-            {sellOptions.map((token) => (
-              <option key={token.mint} value={token.mint}>
-                {token.symbol}
-              </option>
-            ))}
-          </select>
-        </div>
-        <p className="text-caption text-app-muted">
-          You buy <span className="font-semibold text-app-ink">{buyToken.symbol}</span>
-        </p>
-        <MintAddress mint={buyToken.mint} />
+        <PayField
+          amountText={amountText}
+          disabled={busy}
+          onAmountChange={changeAmount}
+          tokenControl={tokenControl}
+          balance={balanceView}
+        />
+        <TradeDirection
+          direction={direction}
+          token={token}
+          counters={counters}
+          counter={counter}
+          disabled={busy}
+          onFlip={() => {
+            setDirection(direction === "buy" ? "sell" : "buy");
+            changeAmount("");
+          }}
+          onCounterChange={(mint) => {
+            setCounterMint(mint);
+            reset();
+          }}
+        />
       </div>
 
       {amountText !== "" && amount === null && (
@@ -159,13 +208,14 @@ export function SwapCard({
           Enter an amount above zero.
         </Notice>
       )}
-      {quote !== null && <ReceiveLine quote={quote} buyToken={buyToken} at={quoteReadAt} />}
+      {quote !== null && <ReceiveLine quote={quote} buyToken={receiveToken} at={quoteReadAt} />}
       {amount !== null && quoteState.status !== "idle" && quoteNeedsAttention && quoteBlock}
       <PreTradePanel
         quote={quote}
         quoteLoading={amount !== null && quoteState.status === "loading"}
-        sellToken={sellToken}
-        buyToken={buyToken}
+        sellToken={payToken}
+        buyToken={receiveToken}
+        token={token}
         wallet={address}
         quoteAssets={quoteAssets}
         reportScope={reportScope}
@@ -173,9 +223,10 @@ export function SwapCard({
         action={{
           busy,
           expired,
-          disabled: expired ? busy : demoMode || !address || !quote || busy,
+          disabled: shortfall !== null || (expired ? busy : demoMode || !address || !quote || busy),
           sticky: quote !== null,
           note,
+          blocked: shortfall,
           onClick: () => (expired ? refreshQuote() : void handleSwap()),
         }}
         quoteDetails={

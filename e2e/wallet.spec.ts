@@ -1,6 +1,7 @@
 import { getBase58Decoder } from "@solana/kit";
 import { expect, test, type Page, type Request, type Route } from "@playwright/test";
 import { unsignedTransaction } from "@/lib/test/signed-transaction";
+import { fakeBalances } from "./support/balance";
 import { quoteAnswer, quoteAtCost } from "./support/jupiter";
 import {
   installMockWallet,
@@ -21,6 +22,7 @@ import { savePageScreenshot } from "./support/screenshot";
 const SHORT_ADDRESS = `${MOCK_WALLET_ADDRESS.slice(0, 4)}…${MOCK_WALLET_ADDRESS.slice(-4)}`;
 const PAY_AMOUNT = "1";
 const LAMPORTS = "1000000000";
+const WALLET_LAMPORTS = "5000000000";
 const COST_BPS = 40;
 const SIGNATURE = getBase58Decoder().decode(Uint8Array.from(SIGNATURE_BYTES));
 const SHORT_SIGNATURE = `${SIGNATURE.slice(0, 4)}…${SIGNATURE.slice(-4)}`;
@@ -69,8 +71,9 @@ async function fakeSwapApi(page: Page, send: SendAnswer): Promise<Swapped> {
   return { built, sent, confirmed };
 }
 
-/** Prices, pool liquidity, the gauge, the pools and the wallet's report are not what these flows are about. */
+/** Prices, pool liquidity, the gauge, the pools and the wallet's report are not what these flows are about. The wallet holds enough SOL for them. */
 async function blockMarketData(page: Page): Promise<void> {
+  await fakeBalances(page, { [SOL_MINT]: WALLET_LAMPORTS });
   await page.route(/\/api\/(pretrade|gauge|spot|report)[/?]/, (route) =>
     route.fulfill({ status: 503, json: { error: "Not available in this test." } }),
   );

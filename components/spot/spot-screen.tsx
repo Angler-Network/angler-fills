@@ -39,6 +39,8 @@ type SpotScreenProps = {
   costLevels: CostLevels;
   /** Addresses of the quote assets, for the swap card. */
   quoteAssets: readonly string[];
+  /** The mint of SOL and the lamports of it the swap card keeps for fees when it sells SOL. */
+  solReserve: { mint: string; lamports: number };
 };
 
 const SYMBOLS = new Intl.ListFormat("en-GB", { style: "long", type: "conjunction" });
@@ -63,6 +65,7 @@ export function SpotScreen({
   quoteMaxAgeSeconds,
   costLevels,
   quoteAssets,
+  solReserve,
 }: SpotScreenProps) {
   const router = useRouter();
   const search = useTokenSearch();
@@ -132,13 +135,14 @@ export function SpotScreen({
         </div>
         <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1">
           <SwapCard
-            buyToken={{ ...token, symbol }}
+            token={{ ...token, symbol }}
             sellTokens={sellTokens}
             demoMode={demoMode}
             quoteMaxAgeSeconds={quoteMaxAgeSeconds}
             quoteAssets={quoteAssets}
             reportScope={reportScope}
             costLevels={costLevels}
+            solReserve={solReserve}
           />
         </div>
         <div className="min-w-0 lg:col-start-1 lg:row-start-2">
