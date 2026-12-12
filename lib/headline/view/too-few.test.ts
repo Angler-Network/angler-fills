@@ -2,7 +2,15 @@ import { describe, expect, it } from "vitest";
 import type { Rule } from "@/lib/headline/types";
 import { tooFewTradesPlan } from "./too-few";
 
-const rule: Rule = { token: "T", minImportance: 30, sizeUsd: "1000", holdingMinutes: 60, maxCostBps: "50" };
+const rule: Rule = {
+  token: "T",
+  side: "buy",
+  minImportance: 30,
+  keyword: "",
+  sizeUsd: "1000",
+  holdingMinutes: 60,
+  maxCostBps: "50",
+};
 const totals = (parts: Partial<{ taken: number; blockedByCost: number; noPrice: number }>) =>
   ({ taken: 0, blockedByCost: 0, noPrice: 0, ...parts }) as Parameters<typeof tooFewTradesPlan>[0]["totals"];
 

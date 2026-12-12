@@ -73,6 +73,7 @@ export async function recordHeadlineBacktest(
   const { news, candles } = await readBacktest(found, config, {
     window,
     newsMinImportance: minImportance,
+    keyword: "",
     get,
     loadNewsPage: recordedNewsLoader(config, fixturesDir),
   });

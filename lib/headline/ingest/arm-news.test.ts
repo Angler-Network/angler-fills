@@ -21,7 +21,7 @@ vi.mock("@/lib/coingecko/client", () => ({ coingeckoGet: async () => ({}) }));
 
 const config = parseConfig({ ...reportEnv, ANGLER_API_KEY: "fakefakefake" });
 const now = new Date("2026-12-08T12:00:00.000Z");
-const query = { token: "TokenA", minImportance: 70 };
+const query = { token: "TokenA", side: "buy" as const, minImportance: 70, keyword: "" };
 
 function article(id: number, ingestedAt: string, overrides: Partial<NewsItem> = {}): NewsItem {
   return {
@@ -77,6 +77,19 @@ describe("pollNews", () => {
     });
     expect(answer.items.map((found) => found.id)).toEqual([2]);
     expect(answer.cursor).toBe(since);
+  });
+
+  it("matches only the items whose headline holds the rule's keyword", async () => {
+    getNews.mockResolvedValue({
+      nextCursor: null,
+      items: [
+        article(1, "2026-12-08T11:59:00.000Z", { title: "Jupiter lists a new market" }),
+        article(2, "2026-12-08T11:59:10.000Z", { title: "Jupiter team unlocks tokens" }),
+      ],
+    });
+    const answer = await pollNews({ ...query, keyword: "LISTS", since: "2026-12-08T11:58:00.000Z" }, config, now);
+    expect(answer.items.map((found) => found.id)).toEqual([1]);
+    expect(answer.recent.map((found) => found.id)).toEqual([1]);
   });
 
   it("holds a cursor from long ago to the lookback, so a caller cannot widen the read or match old news", async () => {

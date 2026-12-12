@@ -66,7 +66,7 @@ export function ArmPanel({
       <p className="text-body text-app-ink">Nothing runs when this tab is closed.</p>
       <div className="flex flex-wrap items-center gap-3">
         {demoMode ? (
-          <Button type="button" variant="primary" disabled={rule === null || busy} onClick={onReplay}>
+          <Button type="button" variant="primary" disabled={!canReplay || busy} onClick={onReplay}>
             {busy ? "Checking…" : "Replay a recorded headline"}
           </Button>
         ) : armed ? (
@@ -91,7 +91,7 @@ export function ArmPanel({
           sent, and no wallet is needed.
         </Notice>
       )}
-      {!demoMode && !armed && armBlock !== null && (
+      {!armed && armBlock !== null && (!demoMode || rule?.side === "sell") && (
         <Notice size="caption" announce={false}>
           {armBlock}
         </Notice>

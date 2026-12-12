@@ -11,7 +11,9 @@ export const POOL = { address: "Pool1111111111111111111111111111111111111111", l
 /** Size 1000 in a pool of 1998000: 2 x 1000 / 2000000 = 0.1% impact per leg, 1 USD. 5000 lamports at 200 USD = 0.001 USD. */
 export const RULE: Rule = {
   token: "TokenA11111111111111111111111111111111111111",
+  side: "buy",
   minImportance: 50,
+  keyword: "",
   sizeUsd: "1000",
   holdingMinutes: 10,
   maxCostBps: "25",

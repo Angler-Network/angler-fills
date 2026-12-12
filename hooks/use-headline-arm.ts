@@ -49,6 +49,8 @@ export type HeadlineArm = {
   retry: () => void;
 };
 
+const SELL_NOT_ARMED =
+  "A sell rule is tested here, not armed: arming would sell from your wallet, which this version does not do. Set the side to buy to arm or replay.";
 const CONNECT_WALLET = "Connect a wallet to arm the rule: it asks that wallet to sign.";
 const GUARD_FAILED = "The guard could not run, so nothing was traded.";
 const NOT_CONNECTED = "wallet not connected";
@@ -121,11 +123,9 @@ export function useHeadlineArm({
 
   const replay = useCallback(() => {
     // A replay must not take the place of a real trigger that is being checked or waits for the wallet.
-    if (rule === null || checking.current || sign.status === "signing") return;
+    if (rule === null || rule.side === "sell" || checking.current || sign.status === "signing") return;
     const fetchItem = async (): Promise<ArmNews> => {
-      const found = demoMode
-        ? (await readArmAnswer(replayUrl(rule.token, rule.minImportance), new AbortController().signal)).items
-        : headlines;
+      const found = demoMode ? (await readArmAnswer(replayUrl(rule), new AbortController().signal)).items : headlines;
       const [first] = matchNews(found, { minImportance: rule.minImportance, sinceMs: 0, seen: new Set() }).reverse();
       if (first === undefined) {
         throw new Error(
@@ -148,13 +148,16 @@ export function useHeadlineArm({
     sign.status !== "signing";
   const canRetry = !demoMode && !replayed && matched !== null && (allowedUnsent || trigger.status === "error");
 
-  const armBlock = demoMode
-    ? "Demo mode does not poll live news."
-    : rule === null
-      ? "Run the backtest first: the rule that was run is the one that is armed."
-      : address === null
-        ? CONNECT_WALLET
-        : null;
+  const armBlock =
+    rule?.side === "sell"
+      ? SELL_NOT_ARMED
+      : demoMode
+        ? "Demo mode does not poll live news."
+        : rule === null
+          ? "Run the backtest first: the rule that was run is the one that is armed."
+          : address === null
+            ? CONNECT_WALLET
+            : null;
 
   return {
     armed: isArmed,

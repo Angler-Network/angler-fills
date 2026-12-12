@@ -24,7 +24,9 @@ export default async function HeadlinePage({ searchParams }: HeadlinePageProps) 
       quoteMaxAgeSeconds={config.swap.quoteMaxAgeSeconds}
       initial={{
         token: requested ?? config.defaultTokenMint,
+        side: "buy",
         minImportance: String(defaults.minImportance),
+        keyword: "",
         sizeUsd: defaults.sizeUsd,
         holdingMinutes: String(defaults.holdingMinutes),
         maxCostBps: defaults.maxCostBps,

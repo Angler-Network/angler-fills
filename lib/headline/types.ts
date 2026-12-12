@@ -5,12 +5,24 @@ export const IMPORTANCE_MAX = 100;
 /** Longest holding time of a rule. The candle windows of a backtest are sized for it, so a read does not depend on the rule's own holding time. */
 export const HOLDING_MINUTES_MAX = 240;
 
+/** The longest keyword a rule holds. */
+export const KEYWORD_MAX_LENGTH = 40;
+
+export type Side = "buy" | "sell";
+
 /** A headline order. Amounts and limits are decimal strings; the news history is already limited to `token`. */
 export type Rule = {
   /** Mint address of the token the rule trades. */
   token: string;
+  /**
+   * `buy` buys the token at the entry and sells it at the exit. `sell` sells it at the entry and buys the same amount
+   * back at the exit: it earns when the price falls.
+   */
+  side: Side;
   /** A news item matches when its importance score is at or above this, 0 to 100. */
   minImportance: number;
+  /** A news item also needs this text in its headline, any case. Empty: no filter. */
+  keyword: string;
   sizeUsd: string;
   holdingMinutes: number;
   /** Highest estimated cost of the round trip (entry and exit) in bps of `sizeUsd`. */
@@ -89,7 +101,7 @@ export type CostEstimate = {
 };
 
 /**
- * The same estimate once the prices are known: the exit sells about size x exit price / entry price, not the size.
+ * The same estimate once the prices are known: the exit swaps about size x exit price / entry price, not the size.
  * `net = gross - totalUsd` holds with this cost.
  */
 export type RealisedCost = {
@@ -116,7 +128,7 @@ export type PricedTrade = {
   importanceScore: number;
   entry: PricePoint;
   exit: PricePoint;
-  /** exit price / entry price - 1. */
+  /** The return of the rule's side on its size: exit price / entry price - 1 for a buy, the opposite for a sell. */
   grossReturn: string;
   grossUsd: string;
   estimate: CostEstimate;

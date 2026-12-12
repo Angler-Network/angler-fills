@@ -6,7 +6,7 @@ const RATE_LIMIT_GROUPS = [
   // The report route counts a request itself, after it has looked in the cache: an answer from memory costs no upstream call.
   { name: "report", paths: ["/api/report"], countedIn: "route" },
   { name: "swap", paths: ["/api/swap"], countedIn: "proxy" },
-  { name: "backtest", paths: ["/api/headline/backtest"], countedIn: "proxy" },
+  { name: "backtest", paths: ["/api/headline/backtest", "/api/headline/news-profile"], countedIn: "proxy" },
   { name: "gauge", paths: ["/api/gauge"], countedIn: "proxy" },
   // The replay route is the demo-mode twin of the arm poll, so it shares the poll's budget.
   { name: "arm", paths: ["/api/headline/arm", "/api/headline/replay"], countedIn: "proxy" },

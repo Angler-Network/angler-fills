@@ -4,7 +4,6 @@ import { anglerProvenance } from "@/lib/angler/provenance";
 import { coingeckoGet } from "@/lib/coingecko/client";
 import { coingeckoProvenance } from "@/lib/coingecko/provenance";
 import { tokenPoolsRequest } from "@/lib/coingecko/token-pools";
-import { readRecordedManifest } from "@/lib/coingecko/manifest";
 import { type AppConfig, getConfig } from "@/lib/config";
 import type { Provenance } from "@/lib/provenance";
 import { readScaledPricing } from "@/lib/spot/scaled-pricing";
@@ -22,6 +21,7 @@ import { readTokenCoin, type TokenRead } from "./read-market";
 import { backtestCandles } from "./scaled-candles";
 import { timedGet } from "./timed-get";
 import { studyViews } from "./study-views";
+import { recording } from "./recording";
 import { backtestWindow, type HeadlineWindow } from "./window";
 
 const POOL_SOURCE = {
@@ -33,34 +33,6 @@ const BACKTEST_SOURCE = {
   source: "token pools + pool OHLCV",
   endpoint: "/onchain/networks/{network}/tokens/{token}/pools, /pools/{pool}/ohlcv/minute",
 };
-
-type Recording = { asOf: Date; newsMinImportance: number; unavailable: string | undefined };
-
-/**
- * Live: now, and Angler is asked for the rule's minimum. Demo mode: the time of the recording, because the time is part of
- * the requests that name the fixtures, and the importance the news was recorded for; a rule below it has no news.
- */
-async function recording(rule: Rule, config: AppConfig, now: Date): Promise<Recording> {
-  if (!config.demoMode) return { asOf: now, newsMinImportance: rule.minImportance, unavailable: undefined };
-  const manifest = await readRecordedManifest();
-  const recorded = manifest.headline.find(({ mint }) => mint === rule.token);
-  if (recorded === undefined) {
-    return {
-      asOf: new Date(manifest.recordedAt),
-      newsMinImportance: config.headline.defaults.minImportance,
-      unavailable: "The demo has no recorded news for this token. Pick a recorded token, or use live mode.",
-    };
-  }
-  const floor = recorded.minImportance;
-  return {
-    asOf: new Date(recorded.recordedAt),
-    newsMinImportance: floor,
-    unavailable:
-      rule.minImportance < floor
-        ? `The demo recorded the news of importance ${floor} and above. Use a minimum of ${floor} or more, or live mode for a lower one.`
-        : undefined,
-  };
-}
 
 /** Live only: the demo's news is recorded for one importance. Asks Angler once when the rule's minimum found nothing. */
 async function offerLowerMinimum(
@@ -108,6 +80,7 @@ export async function buildBacktest(
   const { news, candles, sol } = await readBacktest(found, config, {
     window,
     newsMinImportance,
+    keyword: rule.keyword,
     get: read.get,
     newsUnavailable: unavailable,
   });
@@ -168,6 +141,7 @@ export async function buildBacktest(
       truncated: news.truncated,
       fetched: news.fetched,
       named: news.named,
+      keywordExcluded: news.keywordExcluded,
       minCoinConfidence: config.headline.minCoinConfidence,
       askedMinImportance: newsMinImportance,
       pageLimit: config.headline.newsMaxPages,

@@ -226,3 +226,25 @@ describe("runBacktest exit size", () => {
     expect(trade.realisedCost.exit.sizeUsd).toBe("500");
   });
 });
+
+describe("runBacktest on a sell rule", () => {
+  // Entry at minute 1 (price 1.00), exit 10 minutes later (price 1.01 or 0.99).
+  const rising = minuteCandles(60, { 1: "1", 11: "1.01" });
+  const falling = minuteCandles(60, { 1: "1", 11: "0.99" });
+  const sell = { ...RULE, side: "sell" as const };
+
+  it("earns what the price falls and loses what it rises, on the same size", () => {
+    const won = only(runBacktest(input({ rule: sell, candles: falling, news: [news("a", at(1))] })).trades, "taken");
+    expect(won).toMatchObject({ grossReturn: "0.01", grossUsd: "10" });
+    const lost = only(runBacktest(input({ rule: sell, candles: rising, news: [news("a", at(1))] })).trades, "taken");
+    expect(lost).toMatchObject({ grossReturn: "-0.01", grossUsd: "-10" });
+  });
+
+  it("buys back what it sold: the exit swaps the size times the price move, as a buy does, whatever the side", () => {
+    const bought = only(runBacktest(input({ candles: rising, news: [news("a", at(1))] })).trades, "taken");
+    const sold = only(runBacktest(input({ rule: sell, candles: rising, news: [news("a", at(1))] })).trades, "taken");
+    expect(sold.realisedCost.exit.sizeUsd).toBe("1010");
+    expect(sold.realisedCost.totalUsd).toBe(bought.realisedCost.totalUsd);
+    expect(closeTo(sold.netUsd, new Money(-10).minus(realisedUsd("1010")).toFixed())).toBe(true);
+  });
+});

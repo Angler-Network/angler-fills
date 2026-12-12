@@ -42,7 +42,15 @@ const OLD_NEWS_IMPORTANCE = 75;
 
 const config = parseConfig({ ...reportEnv, ANGLER_API_KEY: "fakefakefake" });
 
-const RULE: Rule = { token: TOKEN, minImportance: 70, sizeUsd: "1000", holdingMinutes: 30, maxCostBps: "50" };
+const RULE: Rule = {
+  token: TOKEN,
+  side: "buy",
+  minImportance: 70,
+  keyword: "",
+  sizeUsd: "1000",
+  holdingMinutes: 30,
+  maxCostBps: "50",
+};
 
 /** Coingecko lists the look-alike's pool first, as it does for the SOL mint. */
 const tokenPools = poolListBody(

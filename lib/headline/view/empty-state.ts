@@ -25,8 +25,11 @@ export function emptyNotices(response: BacktestResponse): string[] {
   return notices;
 }
 
-function noMatchedNews({ news, token, suggestion }: BacktestResponse): string {
+function noMatchedNews({ news, token, suggestion, result }: BacktestResponse): string {
   const coin = token.coinName ?? "the coin";
+  if (news.keywordExcluded > 0) {
+    return `Angler has ${plural(news.keywordExcluded, "headline")} linked to ${token.symbol} in the window, and none holds "${result.rule.keyword}" in its headline.`;
+  }
   if (news.fetched === 0) {
     const none = `Angler has no news about ${token.symbol} at importance ${news.askedMinImportance} or more in the window.`;
     return suggestion === null ? none : `${none} The highest among its newest items is ${suggestion.minImportance}.`;

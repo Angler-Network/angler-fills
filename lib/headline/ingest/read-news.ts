@@ -1,5 +1,6 @@
 import "server-only";
 import { AnglerError } from "@/lib/angler/errors";
+import { newsWithKeyword } from "@/lib/angler/keyword";
 import { getNews, type NewsArgs, type NewsItem, type NewsPage } from "@/lib/angler/news";
 import { collectNews, NEWS_MAX_PAGES } from "@/lib/angler/news-window";
 import { newsForSymbol, newsForToken } from "@/lib/angler/token-match";
@@ -14,6 +15,8 @@ export type HeadlineNews = {
   fetched: number;
   /** Items that pass the name check, linked or not. */
   named: number;
+  /** Linked items the rule's keyword left out. 0 without a keyword. */
+  keywordExcluded: number;
   coveredFrom: string;
   truncated: boolean;
   /** Why there is no news to read. A backtest then runs on no news and says so. */
@@ -29,7 +32,15 @@ export type NewsToken = {
 
 /** No news, for a reason the page states: the backtest then runs on none. */
 export function unavailableNews(window: HeadlineWindow, unavailable: string): HeadlineNews {
-  return { items: [], fetched: 0, named: 0, coveredFrom: window.from.toISOString(), truncated: false, unavailable };
+  return {
+    items: [],
+    fetched: 0,
+    named: 0,
+    keywordExcluded: 0,
+    coveredFrom: window.from.toISOString(),
+    truncated: false,
+    unavailable,
+  };
 }
 
 export function missingCoin(coinId: string | undefined): string {
@@ -66,6 +77,8 @@ export type NewsReadOptions = {
   minImportance?: number;
   /** Pages of 200 items to read at most. Default `NEWS_MAX_PAGES`. */
   maxPages?: number;
+  /** Only the items whose headline holds this text are kept. Default: none. */
+  keyword?: string;
 };
 
 /** The news of one token over the window, by `newsOfToken`. The recorder passes its own `loadPage`, which writes each page. */
@@ -75,15 +88,18 @@ export async function readHeadlineNews(
   window: HeadlineWindow,
   config: AppConfig,
   loadPage: (args: NewsArgs, config: AppConfig) => Promise<NewsPage> = getNews,
-  { minImportance, maxPages = NEWS_MAX_PAGES }: NewsReadOptions = {},
+  { minImportance, maxPages = NEWS_MAX_PAGES, keyword = "" }: NewsReadOptions = {},
 ): Promise<HeadlineNews> {
   const native = token.address === config.solMint;
   if (!native && coin === null) return unavailableNews(window, missingCoin(token.coinId));
   const args = { coin: token.symbol, from: window.from, to: window.to, minImportance };
   try {
     const news = await collectNews(args, maxPages, (cursor) => loadPage({ ...args, cursor }, config));
+    const linked = newsOfToken(news.items, token, coin, config);
+    const items = newsWithKeyword(linked, keyword);
     return {
-      items: newsOfToken(news.items, token, coin, config),
+      items,
+      keywordExcluded: linked.length - items.length,
       fetched: news.items.length,
       named: newsOfToken(news.items, token, coin, config, 0).length,
       coveredFrom: news.coveredFrom,

@@ -1,0 +1,69 @@
+import { expect, test } from "@playwright/test";
+import { USDC_MINT } from "./support/recorded";
+
+const RANGE_ABOVE_NOTHING = "Enter a whole number from 0 to 100";
+
+test("the rule reads as a sentence with the token as a chip, and the chips of tokens show their headlines", async ({
+  page,
+}) => {
+  await page.goto("/headline");
+  const form = page.getByRole("form", { name: "Headline Order rule" });
+
+  await expect(form.getByText("When", { exact: true })).toBeVisible();
+  await expect(form.getByText("news scores", { exact: true })).toBeVisible();
+  await expect(form.locator("span[title]").first()).toHaveAttribute(
+    "title",
+    /^JUP · .+ · [1-9A-HJ-NP-Za-km-z]{32,44}$/,
+  );
+  const offered = form.getByRole("group", { name: "Tokens with headlines" });
+  await expect(offered.getByRole("button", { name: /^SOL, \d+ headlines?$/ })).toBeVisible();
+  await expect(offered.getByRole("button", { name: /^USD[CT]/ })).toHaveCount(0);
+  await expect(
+    form.getByText(/^\d+ is the highest importance among \d+ headlines in the last \d+ days\./),
+  ).toBeVisible();
+  await expect(form.getByRole("img", { name: /^Headlines by importance\./ })).toBeVisible();
+});
+
+test("the importance slider and its field are one value", async ({ page }) => {
+  await page.goto("/headline");
+  const field = page.getByLabel("Minimum importance");
+  await page.getByLabel("Importance slider").fill("45");
+  await expect(field).toHaveValue("45");
+  await field.fill("60");
+  await expect(page.getByLabel("Importance slider")).toHaveValue("60");
+});
+
+for (const bad of ["abc", "-5", "101"]) {
+  test(`${JSON.stringify(bad)} in a rule field says what to enter under the field and turns Run backtest off`, async ({
+    page,
+  }) => {
+    await page.goto("/headline");
+    await page.getByLabel("Minimum importance").fill(bad);
+    await expect(page.getByText(RANGE_ABOVE_NOTHING)).toBeVisible();
+    await expect(page.getByRole("button", { name: "Run backtest" })).toBeDisabled();
+  });
+}
+
+test("a token with no recorded news says so and offers the tokens that have some", async ({ page }) => {
+  await page.goto(`/headline?token=${USDC_MINT}`);
+  const form = page.getByRole("form", { name: "Headline Order rule" });
+  await expect(form.getByText(/^The demo has no recorded news for this token\./)).toBeVisible();
+  const offered = form.getByRole("group", { name: "Tokens with headlines" });
+  await expect(offered.getByRole("button").first()).toBeVisible();
+  await offered.getByRole("button", { name: /^JUP, \d+ headlines?$/ }).click();
+  await expect(form.getByText(/^The demo has no recorded news for this token\./)).toHaveCount(0);
+});
+
+test("a sell rule is tested and not armed, and a keyword no headline holds says so", async ({ page }) => {
+  await page.goto("/headline");
+  await page.getByRole("radio", { name: "sell" }).click();
+  await page.getByRole("button", { name: "Run backtest" }).click();
+  const result = page.getByRole("region", { name: "Backtest result" });
+  await expect(result.locator("tbody tr").first()).toBeVisible();
+  await expect(page.getByText(/^A sell rule is tested here, not armed/)).toBeVisible();
+  await expect(page.getByRole("button", { name: "Replay a recorded headline" })).toBeDisabled();
+
+  await page.getByLabel("Headline contains (optional)").fill("zzzznoheadlineholdsthis");
+  await page.getByRole("button", { name: "Run backtest" }).click();
+  await expect(result.getByText(/none holds "zzzznoheadlineholdsthis" in its headline/)).toBeVisible();
+});

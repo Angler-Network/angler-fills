@@ -3,7 +3,15 @@ import type { Study } from "@/lib/headline/study/schema";
 import type { Rule } from "@/lib/headline/types";
 import { bucketLabel, pathGeometry, studySentence } from "./study-view";
 
-const rule: Rule = { token: "T", minImportance: 20, sizeUsd: "1000", holdingMinutes: 60, maxCostBps: "50" };
+const rule: Rule = {
+  token: "T",
+  side: "buy",
+  minImportance: 20,
+  keyword: "",
+  sizeUsd: "1000",
+  holdingMinutes: 60,
+  maxCostBps: "50",
+};
 const point = (minutes: number, median: string, n = 30) => ({ minutes, n, median, q1: "-5", q3: "9" });
 const study = (median15: string, median60: string): Study => ({
   roundTripBps: "40.5",

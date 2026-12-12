@@ -23,6 +23,8 @@ export type BacktestReadArgs = {
   get: Get;
   /** The recorder passes a loader that writes each page. */
   loadNewsPage?: (args: NewsArgs, config: AppConfig) => Promise<NewsPage>;
+  /** Only the news whose headline holds this text is kept. Empty: all of it. */
+  keyword: string;
   /** Set when the news cannot be read for a reason the page states, in place of a read. */
   newsUnavailable?: string;
 };
@@ -36,7 +38,7 @@ export type BacktestReadArgs = {
 export async function readBacktest(
   found: TokenRead,
   config: AppConfig,
-  { window, newsMinImportance, get, loadNewsPage, newsUnavailable }: BacktestReadArgs,
+  { window, newsMinImportance, keyword, get, loadNewsPage, newsUnavailable }: BacktestReadArgs,
 ): Promise<BacktestRead> {
   const { headline } = config;
   const news =
@@ -44,6 +46,7 @@ export async function readBacktest(
       ? await readHeadlineNews(found.token, found.coin, window, config, loadNewsPage, {
           minImportance: newsMinImportance,
           maxPages: headline.newsMaxPages,
+          keyword,
         })
       : unavailableNews(window, newsUnavailable);
   const tradable = news.items.filter((item) => !item.late).map((item) => toNewsInput(item).ingestedAt);

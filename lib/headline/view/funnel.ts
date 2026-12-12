@@ -20,8 +20,10 @@ export type Funnel = {
 export function funnelOf({ news, result, token }: Pick<BacktestResponse, "news" | "result" | "token">): Funnel {
   const { totals } = result;
   const coin = token.coinName ?? token.symbol;
+  const { keyword } = result.rule;
+  const withKeyword = keyword === "" ? "" : ` · ${news.matched} with "${keyword}" in the headline`;
   return {
-    lead: `${news.fetched} headlines from Angler at importance ${news.askedMinImportance} or more · ${news.named} name ${coin} · ${news.matched} linked to it`,
+    lead: `${news.fetched} headlines from Angler at importance ${news.askedMinImportance} or more · ${news.named} name ${coin} · ${news.matched + news.keywordExcluded} linked to it${withKeyword}`,
     segments: [
       { key: "taken", label: "Traded", count: totals.taken, statuses: ["taken"] },
       { key: "blocked", label: "Blocked by cost", count: totals.blockedByCost, statuses: ["blocked_by_cost"] },
