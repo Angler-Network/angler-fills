@@ -21,6 +21,7 @@ import { highestImportanceAvailable } from "./read-news";
 import { readTokenCoin, type TokenRead } from "./read-market";
 import { backtestCandles } from "./scaled-candles";
 import { timedGet } from "./timed-get";
+import { studyViews } from "./study-views";
 import { backtestWindow, type HeadlineWindow } from "./window";
 
 const POOL_SOURCE = {
@@ -189,7 +190,8 @@ export async function buildBacktest(
     },
     networkFeeLamports: config.networkFeeEstimateLamports,
     minTrades: config.headline.minTrades,
-    suggestion: suggestion,
+    suggestion,
+    ...studyViews(engineInput, result, config),
     articles,
     result,
   };

@@ -5,6 +5,7 @@ import { provenanceSchema } from "@/lib/provenance";
 import { priceScaledUiSchema } from "@/lib/solana/scaled-unit";
 import { backtestResultSchema } from "./result-schema";
 import { ruleSchema } from "./rule";
+import { studySchema, tradeChartsSchema } from "./study/schema";
 import type { Rule } from "./types";
 
 // Query and answer of our own /api/headline/backtest route. The server builds the answer, the browser parses it with the same schema.
@@ -111,6 +112,10 @@ export const backtestResponseSchema = z.object({
   minTrades: z.number().int(),
   /** Set when the rule listed no trade: the minimum importance that gives trades. Null otherwise, and when none does. */
   suggestion: z.object({ minImportance: z.number().int(), trades: z.number().int().nullable() }).nullable(),
+  /** The move of the price after the headlines of the rule, by importance, and its average path. */
+  study: studySchema,
+  /** The candles round each trade that has an entry price, by news id, for the chart of an open row. */
+  tradeCharts: tradeChartsSchema,
   /** The article of each trade, by news id. */
   articles: z.record(z.string(), article),
   result: backtestResultSchema,

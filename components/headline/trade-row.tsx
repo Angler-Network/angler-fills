@@ -8,9 +8,11 @@ import { CELL, CELL_TITLE, TRADE_COLUMNS } from "./trade-columns";
 
 type TradeRowProps = {
   row: TradeRowView;
+  /** The candles round the trade, drawn under the article when the row has them. */
+  chart?: ReactNode;
 };
 
-function Article({ row }: TradeRowProps) {
+function Article({ row }: { row: TradeRowView }) {
   const { article } = row;
   if (article === null) return <span className="text-app-muted">News {row.newsId}</span>;
   return (
@@ -52,7 +54,7 @@ function TradeCell({ column, className = "", children }: TradeCellProps) {
 }
 
 /** One news item of the backtest: what happened to it, and for a priced trade the figures with their inputs. */
-export function TradeRow({ row }: TradeRowProps) {
+export function TradeRow({ row, chart }: TradeRowProps) {
   const { money } = row;
   return (
     <tr role="row" className="border-t border-app-hairline align-top max-md:block max-md:py-3">
@@ -71,6 +73,12 @@ export function TradeRow({ row }: TradeRowProps) {
       )}
       <TradeCell column="news" className="max-w-80">
         <Article row={row} />
+        {chart != null && (
+          <details className="mt-2">
+            <summary className="cursor-pointer text-label text-app-muted">Show the candles</summary>
+            <div className="mt-2 min-w-72">{chart}</div>
+          </details>
+        )}
       </TradeCell>
       <TradeCell column="entry">
         <Candle point={row.entry} wait={row.entryWaitText} />

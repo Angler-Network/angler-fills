@@ -1,0 +1,43 @@
+import type { BacktestResponse } from "@/lib/headline/api";
+import type { TradeResult } from "@/lib/headline/types";
+
+export type FunnelSegment = {
+  key: "taken" | "blocked" | "no_price" | "skipped" | "not_run";
+  label: string;
+  count: number;
+  /** The trade rows behind the segment. Empty for items that never reached the engine as a row. */
+  statuses: readonly TradeResult["status"][];
+};
+
+export type Funnel = {
+  /** What Angler returned, and how much of it is about the coin. */
+  lead: string;
+  /** Splits the headlines linked to the coin by what became of them: every one is in exactly one segment. */
+  segments: FunnelSegment[];
+};
+
+/** Headlines Angler returned for the rule, down to what each linked headline became. */
+export function funnelOf({ news, result, token }: Pick<BacktestResponse, "news" | "result" | "token">): Funnel {
+  const { totals } = result;
+  const coin = token.coinName ?? token.symbol;
+  return {
+    lead: `${news.fetched} headlines from Angler at importance ${news.askedMinImportance} or more · ${news.named} name ${coin} · ${news.matched} linked to it`,
+    segments: [
+      { key: "taken", label: "Traded", count: totals.taken, statuses: ["taken"] },
+      { key: "blocked", label: "Blocked by cost", count: totals.blockedByCost, statuses: ["blocked_by_cost"] },
+      { key: "no_price", label: "No price", count: totals.noPrice, statuses: ["no_price"] },
+      {
+        key: "skipped",
+        label: "Skipped",
+        count: totals.skippedLate + totals.skippedOverlap,
+        statuses: ["skipped_late", "skipped_overlap"],
+      },
+      {
+        key: "not_run",
+        label: "Not run",
+        count: news.beforeCandles + totals.duplicateNews + totals.belowImportance,
+        statuses: [],
+      },
+    ],
+  };
+}

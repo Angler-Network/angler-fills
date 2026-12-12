@@ -1,13 +1,21 @@
+"use client";
+
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import type { BacktestResponse } from "@/lib/headline/api";
 import type { RulePatch } from "@/lib/headline/types";
+import { SECONDS_PER_MINUTE } from "@/lib/time";
 import { emptyNotices } from "@/lib/headline/view/empty-state";
+import { type FunnelSegment, funnelOf } from "@/lib/headline/view/funnel";
 import { rowSources } from "@/lib/headline/view/row-sources";
+import { testedLine } from "@/lib/headline/view/spans";
 import { tradeRowView } from "@/lib/headline/view/trade-row";
 import { BacktestProvenance } from "./backtest-provenance";
 import { BacktestSources } from "./backtest-sources";
 import { BacktestTotals } from "./backtest-totals";
-import { testedLine } from "@/lib/headline/view/spans";
+import { EventStudyBlock } from "./event-study-block";
+import { FunnelBar } from "./funnel-bar";
+import { TradeChart } from "./trade-chart";
 import { TradeTable } from "./trade-table";
 
 type BacktestContentProps = {
@@ -15,12 +23,38 @@ type BacktestContentProps = {
   onChangeRule: (patch: RulePatch) => void;
 };
 
-/** One backtest: what it ran on, the totals and every trade. With no trade the notices speak alone: zero tiles would read like a result. */
+function chartsOf(response: BacktestResponse) {
+  const holdSeconds = response.result.rule.holdingMinutes * SECONDS_PER_MINUTE;
+  return Object.fromEntries(
+    response.result.trades.flatMap((trade) => {
+      const candles = response.tradeCharts[trade.newsId];
+      if (candles === undefined) return [];
+      const chart = (
+        <TradeChart
+          candles={candles}
+          ingestedAt={trade.ingestedAt}
+          entryTime={"entry" in trade ? (trade.entry?.candleTime ?? null) : null}
+          exitTime={"exit" in trade ? trade.exit.candleTime : null}
+          holdSeconds={holdSeconds}
+        />
+      );
+      return [[trade.newsId, chart] as const];
+    }),
+  );
+}
+
+/** One backtest: what it ran on, the result, the move of the price after the headlines and every trade. With no trade the notices speak alone: zero tiles would read like a result. */
 export function BacktestContent({ response, onChangeRule }: BacktestContentProps) {
+  const [selected, setSelected] = useState<FunnelSegment["key"] | null>(null);
   const sources = rowSources(response);
-  const rows = response.result.trades.map((trade) => tradeRowView(trade, response.articles[trade.newsId], sources));
+  const funnel = funnelOf(response);
+  const statuses = funnel.segments.find((segment) => segment.key === selected)?.statuses;
+  const rows = response.result.trades
+    .filter((trade) => statuses === undefined || statuses.includes(trade.status))
+    .map((trade) => tradeRowView(trade, response.articles[trade.newsId], sources));
   const notices = emptyNotices(response);
   const { suggestion } = response;
+  const hasTrades = response.result.trades.length > 0;
   return (
     <div className="flex flex-col gap-4">
       {notices.length > 0 && (
@@ -42,11 +76,13 @@ export function BacktestContent({ response, onChangeRule }: BacktestContentProps
         </div>
       )}
       <BacktestProvenance response={response} />
-      {rows.length > 0 && (
+      {hasTrades && (
         <>
           <p className="text-title text-app-ink">{testedLine(response)}</p>
           <BacktestTotals response={response} onChangeRule={onChangeRule} />
-          <TradeTable rows={rows} />
+          <EventStudyBlock study={response.study} symbol={response.token.symbol} rule={response.result.rule} />
+          <FunnelBar funnel={funnel} selected={selected} onSelect={setSelected} />
+          <TradeTable rows={rows} charts={chartsOf(response)} />
         </>
       )}
       <BacktestSources response={response} />
