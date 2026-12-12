@@ -30,12 +30,12 @@ function TotalsBar({ group, label, percent }: { group: TotalsGroup; label: strin
       </span>
       <span className="flex flex-col items-end tabular-nums">
         <span className={costTextClass(group.totalCost)}>{formatUsd(group.totalCost)}</span>
-        <span className="whitespace-nowrap text-label text-app-faint">
+        <span className="whitespace-nowrap text-caption text-app-faint">
           {formatRate(group.costBps)} · {group.swaps} {group.swaps === 1 ? "swap" : "swaps"}
         </span>
         {group.assumedUnitSwaps > 0 && (
           <span
-            className="block text-label text-app-down"
+            className="block text-caption text-app-down"
             title="The unit of a tokenized stock's amounts could not be read from the transaction, so the cost of these swaps is off by up to this much"
           >
             Unit assumed in {group.assumedUnitSwaps} {group.assumedUnitSwaps === 1 ? "swap" : "swaps"}: cost off by up
@@ -74,7 +74,7 @@ export function TotalsBars({ title, groups, provenance, labelOf = identity, limi
           <ul className="flex flex-col gap-3">{rows.slice(0, limit)}</ul>
           {rows.length > limit && (
             <details className="mt-2">
-              <summary className="cursor-pointer text-label text-app-muted">
+              <summary className="cursor-pointer text-caption text-app-muted">
                 Show all {rows.length} (the other {rows.length - limit})
               </summary>
               <ul className="mt-3 flex flex-col gap-3">{rows.slice(limit)}</ul>

@@ -18,7 +18,7 @@ export function BenchmarkLine({ label, benchmark, swapTimestamp }: BenchmarkLine
         <span className="text-app-muted">{label} </span>
         <span title={benchmark.price}>{formatTokenPrice(benchmark.price)}</span>
       </div>
-      <div className="text-label text-app-faint">
+      <div className="text-caption text-app-faint">
         {ruleLabel(benchmark, swapTimestamp)}, candle {formatUtcMinute(benchmark.candleTimestamp)},{" "}
         {ageText(benchmark.ageSeconds)}
       </div>

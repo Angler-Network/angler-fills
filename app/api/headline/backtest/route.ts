@@ -1,5 +1,6 @@
 import { describeError } from "@/lib/api/describe-error";
 import { json } from "@/lib/api/json";
+import { retryOnTimeout } from "@/lib/api/retry-timeout";
 import { queryParams } from "@/lib/api/query-route";
 import { backtestQuerySchema } from "@/lib/headline/api";
 import { invalidRule, toBacktestFailure } from "@/lib/headline/ingest/backtest-failure";
@@ -14,7 +15,7 @@ export async function GET(request: Request): Promise<Response> {
     return json(failure.body, failure.status);
   }
   try {
-    return json(await buildBacktest(rule.data));
+    return json(await retryOnTimeout(() => buildBacktest(rule.data)));
   } catch (error) {
     const failure = toBacktestFailure(error);
     console.error("backtest failed:", failure.kind, describeError(error));

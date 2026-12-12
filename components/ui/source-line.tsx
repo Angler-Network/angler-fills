@@ -26,7 +26,7 @@ export function SourceLine({ subject, provider, provenance, detail }: SourceLine
   const read = readTimeText(provenance, now);
   const cache = cacheText(provenance.cacheSeconds);
   return (
-    <p className="text-label text-app-faint tabular-nums">
+    <p className="text-caption text-app-faint tabular-nums">
       {subject}:{" "}
       {provider.url === undefined ? (
         provider.name

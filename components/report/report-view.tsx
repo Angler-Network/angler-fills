@@ -24,6 +24,7 @@ export function ReportView({ wallet, demoMode }: ReportViewProps) {
         wallet={wallet}
         demoMode={demoMode}
         message={state.message}
+        retryAt={state.retryAt}
         onRetry={() => setAttempt(attempt + 1)}
       />
     );

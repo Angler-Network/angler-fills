@@ -39,7 +39,7 @@ export function QuoteBlock({ state, quote, buyToken, auto, maxAgeSeconds }: Quot
       className="flex flex-col gap-1.5 rounded-inset border border-app-hairline p-2.5"
     >
       <div className="flex items-center justify-between gap-2">
-        <h3 className="text-label font-semibold text-app-ink">Jupiter quote</h3>
+        <h3 className="text-caption font-semibold text-app-ink">Jupiter quote</h3>
         <StateBadge state={state} maxAgeSeconds={maxAgeSeconds} />
       </div>
       {state.status === "ready" && quote !== null && (
@@ -54,17 +54,17 @@ export function QuoteBlock({ state, quote, buyToken, auto, maxAgeSeconds }: Quot
         </>
       )}
       {state.status === "loading" && (
-        <Notice size="label" announce={false}>
+        <Notice size="caption" announce={false}>
           Getting a quote from Jupiter…
         </Notice>
       )}
       {state.status === "error" && (
-        <Notice tone="error" size="label">
+        <Notice tone="error" size="caption">
           {state.message}
         </Notice>
       )}
       {state.status === "expired" && (
-        <Notice size="label" announce={false}>
+        <Notice size="caption" announce={false}>
           This quote is older than {maxAgeSeconds} s and can no longer be signed. Get a new one before you swap.
         </Notice>
       )}

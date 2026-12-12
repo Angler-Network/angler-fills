@@ -31,7 +31,7 @@ export function TokenPicker({ recorded, quoteAssets, canSearch, onPick }: TokenP
       <RecordedTokens tokens={recorded} onPick={onPick} />
       {canSearch && (
         <div className="flex flex-col gap-1">
-          <label htmlFor="rule-token-search" className="text-label text-app-muted">
+          <label htmlFor="rule-token-search" className="text-caption text-app-muted">
             Search a token by name or symbol
           </label>
           <input
@@ -87,10 +87,10 @@ function SearchResults({
             className="flex w-full items-center justify-between gap-3 px-2 py-1.5 text-left hover:bg-app-hover"
           >
             <span className="text-body text-app-ink">
-              {token.symbol} <span className="text-label text-app-muted">{shortAddress(token.address)}</span>{" "}
+              {token.symbol} <span className="text-caption text-app-muted">{shortAddress(token.address)}</span>{" "}
               {!token.listed && <Badge tone="warn">Not a listed coin</Badge>}
             </span>
-            <span className="text-label tabular-nums text-app-muted">
+            <span className="text-caption tabular-nums text-app-muted">
               {formatTokenPrice(token.priceUsd)} · {formatUsdCompact(token.liquidityUsd)} liquidity
             </span>
           </button>

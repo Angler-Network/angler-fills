@@ -23,6 +23,11 @@ export function invalidRule(issues: readonly string[]): BacktestFailure {
   return failure(HTTP_BAD_REQUEST, "invalid_rule", `The rule is not valid: ${issues.join("; ")}.`);
 }
 
+/** The provider that failed, so the reader knows which one to blame and the log does not need to say. */
+function providerOf(error: unknown): string {
+  return error instanceof AnglerError ? "Angler" : "Coingecko";
+}
+
 /** Fixed texts: an upstream error can name a path with the token or a URL of a provider. Only a rule's own issues are sent. */
 export function toBacktestFailure(error: unknown): BacktestFailure {
   if (error instanceof HeadlineInputError) return invalidRule(error.issues);
@@ -35,14 +40,14 @@ export function toBacktestFailure(error: unknown): BacktestFailure {
     return failure(
       HTTP_TOO_MANY_REQUESTS,
       "rate_limited",
-      "Coingecko or Angler is rate limiting this app. Try again in a minute.",
+      `${providerOf(error)} is rate limiting this app. Try again in a minute.`,
     );
   }
   return isUpstreamFailure(error)
     ? failure(
         HTTP_SERVICE_UNAVAILABLE,
         "upstream_failed",
-        "Coingecko or Angler did not answer with usable data. Try again in a moment.",
+        `${providerOf(error)} did not answer with usable data. Try again in a moment.`,
       )
     : failure(HTTP_INTERNAL_SERVER_ERROR, "backtest_failed", "The backtest could not be run.");
 }

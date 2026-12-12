@@ -72,7 +72,7 @@ export function SwapTable({
                 <th
                   colSpan={HEADINGS.length}
                   scope="rowgroup"
-                  className="px-3 pb-1 pt-4 text-left text-label font-normal text-app-muted"
+                  className="px-3 pb-1 pt-4 text-left text-caption font-normal text-app-muted"
                 >
                   {page.unpricedCount} {page.unpricedCount === 1 ? "swap" : "swaps"} without a priced cost, not in the
                   totals
@@ -102,7 +102,7 @@ export function SwapTable({
         ))}
       </DataTable>
       {page.hidden > 0 && (
-        <div className="mt-3 flex flex-wrap items-center gap-3 text-label text-app-muted">
+        <div className="mt-3 flex flex-wrap items-center gap-3 text-caption text-app-muted">
           <span>
             Showing {shown} of {page.pricedCount} priced swaps
           </span>
@@ -119,7 +119,7 @@ export function SwapTable({
         </div>
       )}
       {page.hiddenUnpriced > 0 && (
-        <div className="mt-3 flex flex-wrap items-center gap-3 text-label text-app-muted">
+        <div className="mt-3 flex flex-wrap items-center gap-3 text-caption text-app-muted">
           <span>
             Showing {shownUnpriced} of {page.unpricedCount} swaps without a priced cost
           </span>

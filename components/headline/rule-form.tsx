@@ -33,7 +33,7 @@ type FieldProps = {
 function Field({ name, label, hint, value, onChange, inputMode }: FieldProps) {
   return (
     <div className="flex flex-col gap-1">
-      <label htmlFor={`rule-${name}`} className="text-label text-app-muted">
+      <label htmlFor={`rule-${name}`} className="text-caption text-app-muted">
         {label}
       </label>
       <input
@@ -46,7 +46,7 @@ function Field({ name, label, hint, value, onChange, inputMode }: FieldProps) {
         onChange={(event) => onChange(name, event.target.value)}
         className={INPUT}
       />
-      <span className="text-label text-app-faint">{hint}</span>
+      <span className="text-caption text-app-faint">{hint}</span>
     </div>
   );
 }
@@ -115,7 +115,7 @@ export function RuleForm({ values, onChange, tokens, demoMode, quoteAssets, busy
         onPick={(address) => onChange("token", address)}
       />
       {checked.issues.length > 0 && (
-        <ul role="alert" className="text-label text-app-down">
+        <ul role="alert" className="text-caption text-app-down">
           {checked.issues.map((issue) => (
             <li key={issue}>{issue}</li>
           ))}
@@ -125,7 +125,7 @@ export function RuleForm({ values, onChange, tokens, demoMode, quoteAssets, busy
         <Button type="submit" variant="primary" disabled={busy || checked.rule === null}>
           {busy ? "Running…" : "Run backtest"}
         </Button>
-        {lastRun !== null && <span className="text-label text-app-muted">Last run {lastRun}</span>}
+        {lastRun !== null && <span className="text-caption text-app-muted">Last run {lastRun}</span>}
       </div>
     </form>
   );

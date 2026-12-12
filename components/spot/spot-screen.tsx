@@ -113,7 +113,7 @@ export function SpotScreen({
       <RecordedTokens tokens={recordedTokens} onPick={openToken} />
       {/* One column on a phone: the chart, the swap card, then the pools. From lg the card is a second column over both rows;
           the second row takes the height the card adds, so the pools stay under the chart. */}
-      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_24rem] lg:grid-rows-[auto_minmax(0,1fr)]">
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-[minmax(0,1fr)_24rem] lg:grid-rows-[auto_minmax(0,1fr)]">
         <div className="flex min-w-0 flex-col gap-4 lg:col-start-1 lg:row-start-1">
           {token.scaledUi && <ScaledTokenNote symbol={symbol} scaledUi={token.scaledUi} />}
           <ChartPanel

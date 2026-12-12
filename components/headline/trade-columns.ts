@@ -17,4 +17,4 @@ export const TRADE_COLUMNS = {
 export const CELL = "px-3 py-2 max-md:block max-md:px-0 max-md:py-1";
 
 /** The classes of the title inside a cell: shown on a phone, where the column headings are hidden; the heading names the cell above it. */
-export const CELL_TITLE = "block text-label text-app-muted md:hidden";
+export const CELL_TITLE = "block text-caption text-app-muted md:hidden";

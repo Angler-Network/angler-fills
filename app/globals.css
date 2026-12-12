@@ -60,6 +60,7 @@
   --color-app-shell-top: rgb(var(--app-shell-top));
   --color-app-toggle-off: rgb(var(--app-toggle-off));
   --color-app-up: rgb(var(--app-up));
+  --color-app-warn: rgb(var(--app-warn));
   /* A row under the pointer (ledger lists): the chip tone, see-through. */
   --color-app-hover: rgb(var(--app-chip) / 0.55);
   /*
@@ -69,7 +70,7 @@
       - the primary call to action (bg-app-brand + text-app-on-brand);
       - a live-data dot;
       - focus rings, and a 2px accent left edge on a hovered or focused table row (accent-row, accent-focus).
-    Never for decoration, numbers or icons. Green and red (--app-up / --app-down) stay for price direction and PnL only.
+    Never for decoration, numbers or icons. Green and red (--app-up / --app-down) mean a gain or a passed check and a loss or a block; amber (--app-warn) a warning.
   */
   --color-app-brand: rgb(var(--app-brand));
   --color-app-on-brand: rgb(var(--app-on-brand));
@@ -81,22 +82,34 @@
   /* Solid call-to-action buttons. */
   --radius-cta: 6px;
 
-  /* Type scale. Metrics (prices, points, volume) are tabular with a slight negative tracking. */
-  --text-metric-lg: 1.75rem;
-  --text-metric-lg--line-height: 2.125rem;
-  --text-metric-lg--letter-spacing: -0.025em;
-  --text-metric-lg--font-weight: 600;
-  --text-metric: 1.125rem;
-  --text-metric--line-height: 1.5rem;
-  --text-metric--letter-spacing: -0.015em;
+  /*
+    Type scale (Sora). Metrics (prices, points, volume) are tabular with a slight negative tracking.
+      display    56/60  the landing H1, the verdict number of the report
+      metric-xl  40/44  the finding number, the first tile of a result
+      metric     24/28  cost strip, pay and receive amounts, token price, other tiles
+      title      18/24  page and card titles
+      body       14/20  text and table cells
+      caption    12/16  units and chips, one line at most
+  */
+  --text-display: 3.5rem;
+  --text-display--line-height: 3.75rem;
+  --text-display--letter-spacing: -0.03em;
+  --text-display--font-weight: 600;
+  --text-metric-xl: 2.5rem;
+  --text-metric-xl--line-height: 2.75rem;
+  --text-metric-xl--letter-spacing: -0.025em;
+  --text-metric-xl--font-weight: 600;
+  --text-metric: 1.5rem;
+  --text-metric--line-height: 1.75rem;
+  --text-metric--letter-spacing: -0.02em;
   --text-metric--font-weight: 600;
-  --text-title: 0.8125rem;
-  --text-title--line-height: 1.25rem;
+  --text-title: 1.125rem;
+  --text-title--line-height: 1.5rem;
   --text-title--font-weight: 600;
-  --text-body: 0.75rem;
-  --text-body--line-height: 1.125rem;
-  --text-label: 0.6875rem;
-  --text-label--line-height: 1rem;
+  --text-body: 0.875rem;
+  --text-body--line-height: 1.25rem;
+  --text-caption: 0.75rem;
+  --text-caption--line-height: 1rem;
 }
 
 @layer base {
@@ -130,6 +143,8 @@
   --app-danger: 240 129 120;
   --app-up: 38 166 154;
   --app-down: 246 98 95;
+  /* Amber: a warning that is not a block (cost level medium, stale, unreliable price). Reads 9.7:1 on the card, 8.7:1 on a chip. */
+  --app-warn: 245 176 65;
   --app-accent: 11 19 32;
   --app-on-accent: 255 255 255;
   --app-brand: 110 168 255;

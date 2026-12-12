@@ -14,6 +14,9 @@ export type Tone = "up" | "down" | "flat";
 
 type ArticleView = {
   title: string;
+  originalTitle?: string | undefined;
+  language?: string | undefined;
+  coins?: string[] | undefined;
   /** Only an http(s) link: the news client drops any other. */
   url: string | null;
   publishedText: string;
@@ -84,6 +87,9 @@ function seconds(iso: string): number {
 function articleView(article: Article): ArticleView {
   return {
     title: article.title,
+    originalTitle: article.originalTitle,
+    language: article.language,
+    coins: article.coins,
     url: article.url,
     publishedText: formatUtcSecond(seconds(article.publishedAt)),
     importance: article.importanceScore,

@@ -32,7 +32,7 @@ export function QuoteDetails({ quote, buyToken, auto, at }: QuoteDetailsProps) {
       <Row label="Platform fee">None</Row>
       {route.length > 0 && <Row label="Route">{route.join(" → ")}</Row>}
       {buyToken.scaledUi && (
-        <p className="text-label text-app-muted">
+        <p className="text-caption text-app-muted">
           {buyToken.symbol} is a scaled token: your wallet shows its raw amount times a multiplier. The multiplier is
           from the mint&apos;s scaledUiAmountConfig extension, read {buyToken.scaledUi.readAt.slice(0, 19)} UTC.
         </p>

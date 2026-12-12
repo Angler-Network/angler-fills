@@ -3,18 +3,26 @@
  * share. A path in no group, such as /api/health, is not limited.
  */
 const RATE_LIMIT_GROUPS = [
-  { name: "report", paths: ["/api/report"] },
-  { name: "swap", paths: ["/api/swap"] },
-  { name: "backtest", paths: ["/api/headline/backtest"] },
-  { name: "gauge", paths: ["/api/gauge"] },
+  // The report route counts a request itself, after it has looked in the cache: an answer from memory costs no upstream call.
+  { name: "report", paths: ["/api/report"], countedIn: "route" },
+  { name: "swap", paths: ["/api/swap"], countedIn: "proxy" },
+  { name: "backtest", paths: ["/api/headline/backtest"], countedIn: "proxy" },
+  { name: "gauge", paths: ["/api/gauge"], countedIn: "proxy" },
   // The replay route is the demo-mode twin of the arm poll, so it shares the poll's budget.
-  { name: "arm", paths: ["/api/headline/arm", "/api/headline/replay"] },
-  { name: "guard", paths: ["/api/headline/guard"] },
-  { name: "spot", paths: ["/api/spot"] },
-  { name: "pretrade", paths: ["/api/pretrade"] },
+  { name: "arm", paths: ["/api/headline/arm", "/api/headline/replay"], countedIn: "proxy" },
+  { name: "guard", paths: ["/api/headline/guard"], countedIn: "proxy" },
+  { name: "spot", paths: ["/api/spot"], countedIn: "proxy" },
+  { name: "pretrade", paths: ["/api/pretrade"], countedIn: "proxy" },
 ] as const;
 
 export type RateLimitGroup = (typeof RATE_LIMIT_GROUPS)[number]["name"];
+
+/** Where a group is counted: in the proxy before the route runs, or by the route itself. */
+export type LimitPlace = (typeof RATE_LIMIT_GROUPS)[number]["countedIn"];
+
+export function placeOf(group: RateLimitGroup): LimitPlace {
+  return RATE_LIMIT_GROUPS.find(({ name }) => name === group)?.countedIn ?? "proxy";
+}
 
 /** The path as the router reads it: percent escapes decoded and repeated slashes collapsed. An undecodable path stays as it is. */
 function routedPath(pathname: string): string {

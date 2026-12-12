@@ -13,7 +13,7 @@ type TransactionCellProps = {
 export function TransactionCell({ swap, network, mostExpensive = false }: TransactionCellProps) {
   return (
     <th scope="row" className="px-3 py-2 text-left font-normal">
-      {mostExpensive && <div className="mb-1 text-label text-app-down">Most expensive swap</div>}
+      {mostExpensive && <div className="mb-1 text-caption text-app-down">Most expensive swap</div>}
       <a
         href={explorerTxUrl(swap.txSignature)}
         target="_blank"
@@ -24,8 +24,8 @@ export function TransactionCell({ swap, network, mostExpensive = false }: Transa
       >
         {shortAddress(swap.txSignature)}
       </a>
-      <div className="text-label text-app-muted">{formatUtcSecond(swap.timestamp)}</div>
-      <div className="text-label text-app-faint" title={swap.poolAddress}>
+      <div className="text-caption text-app-muted">{formatUtcSecond(swap.timestamp)}</div>
+      <div className="text-caption text-app-faint" title={swap.poolAddress}>
         {swap.dex} pool{" "}
         <a
           href={poolPageUrl(network, swap.poolAddress)}

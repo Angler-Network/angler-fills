@@ -105,13 +105,13 @@ export function ChartPanel({
         <div>
           <h2 className="text-title text-app-ink">{pool?.name ?? "Price"}</h2>
           {pool && (
-            <p className="flex flex-wrap items-center gap-2 text-label text-app-muted">
+            <p className="flex flex-wrap items-center gap-2 text-caption text-app-muted">
               <span>
                 {pool.dex?.name ?? "Unknown venue"} · {token.symbol} {formatTokenPrice(tokenPriceUsd(pool, token.mint))}
               </span>
               {thin && (
                 <Badge
-                  tone="warn"
+                  tone="bad"
                   title="Coingecko lists less liquidity in this pool than the limit: its price moves with a small trade."
                 >
                   Thin pool

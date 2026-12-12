@@ -170,16 +170,18 @@ The app counts requests per client IP in a Next.js proxy (`proxy.ts`) and answer
 
 Each route group has its own budget, in requests per client per window:
 
-| Env key               | Default | Paths                                         |
-| --------------------- | ------- | --------------------------------------------- |
-| `RATE_LIMIT_REPORT`   | 2       | `/api/report/*`                               |
-| `RATE_LIMIT_SWAP`     | 30      | `/api/swap/*`                                 |
-| `RATE_LIMIT_BACKTEST` | 6       | `/api/headline/backtest`                      |
-| `RATE_LIMIT_GAUGE`    | 10      | `/api/gauge`                                  |
-| `RATE_LIMIT_ARM`      | 12      | `/api/headline/arm`, `/api/headline/replay`   |
-| `RATE_LIMIT_GUARD`    | 6       | `/api/headline/guard`                         |
-| `RATE_LIMIT_SPOT`     | 60      | `/api/spot/*` (search is typed, so it bursts) |
-| `RATE_LIMIT_PRETRADE` | 30      | `/api/pretrade/*`                             |
+| Env key                           | Default | Paths                                          |
+| --------------------------------- | ------- | ---------------------------------------------- |
+| `RATE_LIMIT_REPORT`               | 6       | `/api/report/*`, reports that are built        |
+| `RATE_LIMIT_REPORT_CACHED`        | 60      | `/api/report/*`, reports served from the cache |
+| `RATE_LIMIT_REPORT_BUILDS_GLOBAL` | 3       | reports that are built, all clients together   |
+| `RATE_LIMIT_SWAP`                 | 30      | `/api/swap/*`                                  |
+| `RATE_LIMIT_BACKTEST`             | 6       | `/api/headline/backtest`                       |
+| `RATE_LIMIT_GAUGE`                | 10      | `/api/gauge`                                   |
+| `RATE_LIMIT_ARM`                  | 12      | `/api/headline/arm`, `/api/headline/replay`    |
+| `RATE_LIMIT_GUARD`                | 6       | `/api/headline/guard`                          |
+| `RATE_LIMIT_SPOT`                 | 60      | `/api/spot/*` (search is typed, so it bursts)  |
+| `RATE_LIMIT_PRETRADE`             | 30      | `/api/pretrade/*`                              |
 
 The first six defaults are the start values below. The spot and pretrade defaults are not from this document: each of their calls reads one pool list, one candle series or one price from Coingecko, kept in the server cache. Change all of them after you see real traffic.
 
@@ -189,7 +191,7 @@ The first six defaults are the start values below. The spot and pretrade default
 
 The paths below spend upstream calls, so they are limited. This is what one call can cost:
 
-- `/api/report/*`. The latency section of one report spends at most `LATENCY_NEWS_MAX_CALLS` Angler calls. One report that is not in the cache reads up to `REPORT_MAX_TRADES` swaps. It sends at most `REPORT_MAX_COINGECKO_CALLS` calls to Coingecko (the wallet's pages, one pool read per pool, the candles of a pool in windows of up to 1000 minutes, the SOL pool and the candles at publication; the rest of the swaps are listed as not read) and one `getTransaction` call per transaction to the Solana RPC. The limit of `RATE_LIMIT_REPORT` is 2 reports a minute for one client, so one client can spend at most 240 Coingecko calls a minute through reports, and only with wallets that reach the budget; a wallet already in the report cache costs none. The cache is per wallet, so a caller who sends a new wallet each time skips it.
+- `/api/report/*`. The latency section of one report spends at most `LATENCY_NEWS_MAX_CALLS` Angler calls. One report that is not in the cache reads up to `REPORT_MAX_TRADES` swaps. It sends at most `REPORT_MAX_COINGECKO_CALLS` calls to Coingecko (the wallet's pages, one pool read per pool, the candles of a pool in windows of up to 1000 minutes, the SOL pool and the candles at publication; the rest of the swaps are listed as not read) and one `getTransaction` call per transaction to the Solana RPC. The limit of `RATE_LIMIT_REPORT` is 6 reports a minute for one client, so one client can spend at most 720 Coingecko calls a minute through reports, and only with wallets that reach the budget; a wallet already in the report cache (or being built for another request) is answered before the limit counts it and costs none. The report route counts its own requests (`lib/rate-limit/report-limit.ts`); the proxy counts the other groups. The cache is per wallet, so a caller who sends a new wallet each time skips it.
 - `/api/swap/*`. Each call goes to Jupiter and the Solana RPC on the server.
 - `/api/headline/backtest`. One backtest that is not in the server cache makes up to `HEADLINE_CANDLE_PAGES` candle reads, a token pools read, a coin read, a SOL pools read and up to `SOL_FEE_POOL_FALLBACKS` SOL candle reads on the Pro key (at most about 12 calls), and up to 3 Angler calls. The end of the window is cut to the minute, so repeated reads of one token within a minute hit the cache, and a caller who changes the token or the minute skips it.
 - `/api/gauge`. One computation that is not in the server cache makes 1 token pools read and 1 Angler news read, and, when the newest news is under `GAUGE_HORIZON_MINUTES` old, 2 pool list reads, up to `GAUGE_MAX_TOKENS - 1` Angler reads and up to `GAUGE_MAX_CANDLE_CALLS` minute-candle reads on the Pro key (at most about 63 Coingecko calls). The cache holds both for `GAUGE_CACHE_MINUTES`, and a caller who changes the token skips it.
@@ -197,7 +199,7 @@ The paths below spend upstream calls, so they are limited. This is what one call
 - `/api/headline/guard`. One trigger makes 1 token pools read and 1 token price read on the Pro key (2 calls), kept per token for `COINGECKO_CACHE_SECONDS`; a caller who changes the token skips the cache.
 - `/` with `?token=<mint>`. A mint that is not a known sell token makes the server read the mint from the Solana RPC. The app does not limit this path (the limiter covers `/api/*` only), so a limit in front of the app should cover it.
 
-Start values (change them after you see real traffic): 10 requests per minute per IP for `/api/report/*`, 6 requests per minute per IP for `/api/headline/backtest`, 10 requests per minute per IP for `/api/gauge` (the swap card asks once per token it shows; a cached token costs no upstream call, and `GAUGE_MAX_UNCACHED_PER_HOUR` bounds the uncached ones for all clients together), 12 requests per minute per IP for `/api/headline/arm` (one armed tab needs 2), 6 requests per minute per IP for `/api/headline/guard`, 30 requests per minute per IP for `/api/swap/*`. The app answers with `429`.
+Start values (change them after you see real traffic): 6 builds and 60 cached answers per minute per IP for `/api/report/*` (and 3 builds a minute for all clients together), 6 requests per minute per IP for `/api/headline/backtest`, 10 requests per minute per IP for `/api/gauge` (the swap card asks once per token it shows; a cached token costs no upstream call, and `GAUGE_MAX_UNCACHED_PER_HOUR` bounds the uncached ones for all clients together), 12 requests per minute per IP for `/api/headline/arm` (one armed tab needs 2), 6 requests per minute per IP for `/api/headline/guard`, 30 requests per minute per IP for `/api/swap/*`. The app answers with `429`.
 
 Also:
 

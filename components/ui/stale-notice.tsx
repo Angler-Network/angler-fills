@@ -22,7 +22,7 @@ export function StaleNotice({ subject, read, refreshing = false }: StaleNoticePr
   const staleSeconds = refreshing ? null : staleAgeSeconds(read, now);
   if (staleSeconds === null) return null;
   return (
-    <Notice size="label" tone="error">
+    <Notice size="caption" tone="error">
       The {subject} is {formatDuration(staleSeconds)} old. Reload the page to read it again.
     </Notice>
   );

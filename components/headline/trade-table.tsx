@@ -13,7 +13,7 @@ export function TradeTable({ rows }: TradeTableProps) {
   return (
     <Card gap="none" titleId="trades-title" title="Trades, by ingest time">
       <>
-        <p className="mb-3 text-label text-app-muted">
+        <p className="mb-3 text-caption text-app-muted">
           Entry candle (open): the series has a candle only for a minute with a trade, so in a quiet pool the first
           candle that opens after the ingest can be minutes later. Coingecko opens a candle at the close of the previous
           candle, so the open is the close of the last minute with a trade before the entry candle, which can be before
@@ -26,7 +26,7 @@ export function TradeTable({ rows }: TradeTableProps) {
             className="w-full text-left text-body max-md:block md:min-w-[64rem]"
           >
             <thead role="rowgroup" className="max-md:hidden">
-              <tr className="text-label text-app-muted">
+              <tr className="text-caption text-app-muted">
                 {Object.values(TRADE_COLUMNS).map((heading) => (
                   <th key={heading} scope="col" className="px-3 py-2 font-normal">
                     {heading}

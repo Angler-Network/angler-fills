@@ -20,7 +20,7 @@ export function BacktestProvenance({ response }: BacktestProvenanceProps) {
         detail="liquidity is today's value"
       />
       <SourceLine subject="News" provider={PROVIDERS.angler} provenance={response.newsProvenance} />
-      <p className="text-label text-app-faint">
+      <p className="text-caption text-app-faint">
         The totals below are computed by this app from these two reads. The cost is an estimate, not a fill.
       </p>
     </div>

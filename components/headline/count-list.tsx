@@ -9,7 +9,7 @@ type CountListProps = {
 export function CountList({ title, counts }: CountListProps) {
   return (
     <div className="mt-4 flex flex-col gap-1">
-      <h3 className="text-label font-medium text-app-muted">{title}</h3>
+      <h3 className="text-caption font-medium text-app-muted">{title}</h3>
       <dl className="grid gap-x-8 md:grid-cols-2">
         {counts.map((count) => (
           <div key={count.label} className="grid grid-cols-[1fr_auto] gap-x-3 border-b border-app-hairline py-2">
@@ -17,7 +17,7 @@ export function CountList({ title, counts }: CountListProps) {
             <dd className="col-start-2 row-span-2 row-start-1 self-center text-metric tabular-nums text-app-ink">
               {count.value}
             </dd>
-            <dd className="text-label text-app-faint">{count.hint}</dd>
+            <dd className="text-caption text-app-faint">{count.hint}</dd>
           </div>
         ))}
       </dl>

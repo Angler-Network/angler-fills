@@ -36,7 +36,7 @@ export function LatencySection({ latency, network, provenance }: LatencySectionP
             publication and ingest, shown on its own in each row. A positive cost is money lost to the delay.
           </p>
           {latency.news.unreadCoins.length > 0 && (
-            <div role="status" className="rounded-card bg-app-field p-3 text-label text-app-muted">
+            <div role="status" className="rounded-card bg-app-field p-3 text-caption text-app-muted">
               <p>
                 The news of {latency.news.unreadCoins.length} of{" "}
                 {latency.news.coins.length + latency.news.unreadCoins.length} coins was not read. Their swaps are listed
@@ -56,7 +56,7 @@ export function LatencySection({ latency, network, provenance }: LatencySectionP
             <LatencyTable entries={listed} network={network} maxNewsAgeMinutes={latency.maxNewsAgeMinutes} />
           )}
           {quoteNote !== null && <p className="text-body text-app-muted">{quoteNote}</p>}
-          <ul className="text-label text-app-faint">
+          <ul className="text-caption text-app-faint">
             {latency.news.coins.map((coin) => (
               <li key={coin.symbol} className="tabular-nums">
                 {coin.symbol} news read from {formatUtcIso(coin.coveredFrom)} to {formatUtcIso(latency.news.window.to)}
