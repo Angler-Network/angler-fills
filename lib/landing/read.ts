@@ -2,6 +2,8 @@ import "server-only";
 import { readDemoWallet } from "@/lib/coingecko/manifest";
 import { type AppConfig, getConfig } from "@/lib/config";
 import { buildBacktest } from "@/lib/headline/ingest/build-backtest";
+import type { Rule } from "@/lib/headline/types";
+import { rulePageUrl } from "@/lib/headline/view/rule-link";
 import { readMainPool, readTradePrices } from "@/lib/pretrade/market";
 import { cachedWalletReport, hasCachedReport } from "@/lib/report/ingest/report-cache";
 import { MS_PER_SECOND } from "@/lib/time";
@@ -12,6 +14,8 @@ export type Landing = {
   finding: Finding | null;
   swap: PoolShare | null;
   audit: Audit | null;
+  /** The page's link to the rule of the finding: it opens the same rule and runs it. */
+  ruleHref: string;
   /** The wallet the audit card opens, when there is one: the recorded demo wallet, or the first example wallet. */
   auditWallet: string | null;
 };
@@ -39,9 +43,10 @@ async function orNull<T>(
   }
 }
 
-async function readFinding(config: AppConfig): Promise<Finding | null> {
+/** The rule of the finding: the page's default rule on the default token. */
+function defaultRule(config: AppConfig): Rule {
   const { defaults } = config.headline;
-  const rule = {
+  return {
     token: config.defaultTokenMint,
     side: "buy" as const,
     minImportance: defaults.minImportance,
@@ -50,7 +55,10 @@ async function readFinding(config: AppConfig): Promise<Finding | null> {
     holdingMinutes: defaults.holdingMinutes,
     maxCostBps: defaults.maxCostBps,
   };
-  return findingOf(await buildBacktest(rule, config), defaults);
+}
+
+async function readFinding(config: AppConfig): Promise<Finding | null> {
+  return findingOf(await buildBacktest(defaultRule(config), config), config.headline.defaults);
 }
 
 async function readSwap(config: AppConfig): Promise<PoolShare | null> {
@@ -90,6 +98,12 @@ export async function readLanding(config: AppConfig = getConfig()): Promise<Land
       orNull(() => readSwap(config), { get: () => lastGood.swap, set: (value) => (lastGood.swap = value) }),
       orNull(() => readAudit(config)),
     ]);
-    return { finding, swap, audit: auditRead?.audit ?? null, auditWallet: auditRead?.wallet ?? null };
+    return {
+      finding,
+      swap,
+      ruleHref: rulePageUrl(defaultRule(config)),
+      audit: auditRead?.audit ?? null,
+      auditWallet: auditRead?.wallet ?? null,
+    };
   });
 }

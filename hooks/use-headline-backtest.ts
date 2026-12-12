@@ -5,6 +5,7 @@ import { backtestResponseSchema, backtestUrl } from "@/lib/headline/api";
 import type { BacktestResponse } from "@/lib/headline/api";
 import type { Rule, RulePatch } from "@/lib/headline/types";
 import { readRuleForm, type RuleFormValues } from "@/lib/headline/view/rule-form";
+import { rulePageUrl } from "@/lib/headline/view/rule-link";
 import { type QueryState, useApiQuery } from "./use-api-query";
 
 type Run = {
@@ -40,6 +41,9 @@ export function useHeadlineBacktest(initial: RuleFormValues): HeadlineBacktest {
     if (rule === null) return;
     const startedAt = Date.now();
     setLast((previous) => ({ rule, id: previous.id + 1, startedAt }));
+    // The address bar holds the rule that was run, so the link a reader copies opens the same result. No navigation:
+    // the page has the result already.
+    window.history.replaceState(window.history.state, "", rulePageUrl(rule));
   }
 
   return {

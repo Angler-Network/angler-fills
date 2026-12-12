@@ -16,6 +16,8 @@ import { BacktestPanel } from "./backtest-panel";
 import { RuleForm } from "./rule-form";
 import type { RecordedToken } from "@/lib/coingecko/manifest";
 import { PageIntro } from "@/components/ui/page-intro";
+import { Notice } from "@/components/ui/notice";
+import { invalidLinkText, rulePageUrl } from "@/lib/headline/view/rule-link";
 import { TriggerResult } from "./trigger-result";
 import { MS_PER_SECOND } from "@/lib/time";
 
@@ -29,6 +31,8 @@ type HeadlineScreenProps = {
   pollSeconds: number;
   /** A quote older than this cannot be signed. */
   quoteMaxAgeSeconds: number;
+  /** The fields of the page's link that were not a valid rule: the page then runs the defaults and says so. */
+  invalidLink: readonly (keyof RuleFormValues)[];
 };
 
 /** The Headline Orders backtest: the rule form and the backtest of the last rule run. */
@@ -39,6 +43,7 @@ export function HeadlineScreen({
   quoteAssets,
   pollSeconds,
   quoteMaxAgeSeconds,
+  invalidLink,
 }: HeadlineScreenProps) {
   const backtest = useHeadlineBacktest(initial);
   const profile = useNewsProfile(backtest.values.token);
@@ -71,6 +76,7 @@ export function HeadlineScreen({
         A Headline Order trades on news, not on a price. Write a rule, test it on the past news of a token below, then
         arm it further down: while this tab is open it watches for matching news and asks your wallet to sign.
       </PageIntro>
+      {invalidLinkText(invalidLink) !== null && <Notice tone="error">{invalidLinkText(invalidLink)}</Notice>}
       {/* From 1,280 px the arm card sits beside the rule and stays in view while the backtest scrolls. */}
       <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <div className="flex min-w-0 flex-col gap-4">
@@ -86,6 +92,7 @@ export function HeadlineScreen({
               backtest.startedAt === null ? null : formatUtcClock(Math.floor(backtest.startedAt / MS_PER_SECOND))
             }
             onRun={backtest.run}
+            shareUrl={rule === null ? null : rulePageUrl(rule)}
           />
           <BacktestPanel
             state={backtest.state}
