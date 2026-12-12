@@ -4,7 +4,6 @@ import { z } from "zod";
 import { type Pool, poolListSchema } from "@/lib/coingecko/pool";
 import { mainPool } from "@/lib/spot/main-pool";
 import { tokenPriceUsd } from "@/lib/spot/pools";
-import { readEnvExample } from "@/lib/test/env-example";
 
 export const SOL_MINT = "So11111111111111111111111111111111111111112";
 export const USDC_MINT = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
@@ -20,7 +19,9 @@ function readJson(file: string): unknown {
 const poolsEnvelope = z.object({ body: z.unknown() });
 
 /** The limit of `.env.example`, which the demo server runs with. */
-const MAX_LIQUIDITY_TO_VOLUME = readEnvExample()["POOL_MAX_LIQUIDITY_TO_VOLUME"] ?? "";
+const MAX_LIQUIDITY_TO_VOLUME =
+  /^POOL_MAX_LIQUIDITY_TO_VOLUME=(.+)$/m.exec(readFileSync(path.join(process.cwd(), ".env.example"), "utf8"))?.[1] ??
+  "";
 
 function recordedPools(mint: string): Pool[] {
   const dir = path.join(FIXTURES, "coingecko");
