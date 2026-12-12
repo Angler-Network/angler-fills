@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import example from "../lib/jupiter/quote.example.json";
+import { openDetails } from "./support/details";
 import { quoteAnswer } from "./support/jupiter";
 
 const SELL_AMOUNT = "1";
@@ -31,6 +32,7 @@ test("every value of the pre-trade panel is shown in full inside the swap card",
   await page.goto("/swap");
   const card = page.getByRole("region", { name: "Swap" });
   await card.getByLabel("You pay").fill(SELL_AMOUNT);
+  await openDetails(page);
   await expect(card.getByText("Total expected cost")).toBeVisible();
   await expect(card.getByText("Main pool on Coingecko")).toBeVisible();
   const cardBox = await card.boundingBox();

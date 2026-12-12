@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { expectChartDrawn } from "./support/chart";
+import { openDetails } from "./support/details";
 import { fakeQuotes } from "./support/jupiter";
 import { recordedWallet } from "./support/recorded";
 import { SIGNING_URL } from "./support/servers";
@@ -45,6 +46,7 @@ const pages: PageUnderTest[] = [
       await fakeQuotes(page, COST_BPS);
       await page.goto("/swap");
       await page.getByLabel("You pay").fill("1");
+      await openDetails(page);
       await expect(page.getByText("Median share of the move already done at this age")).toBeVisible();
     },
   },

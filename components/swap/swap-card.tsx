@@ -1,11 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
 import { useSolanaWallet } from "@/hooks/use-solana-wallet";
 import { useSwapQuote } from "@/hooks/use-swap-quote";
 import { useSwapSubmit } from "@/hooks/use-swap-submit";
 import { toBaseUnits } from "@/lib/base-units";
+import type { CostLevels } from "@/lib/pretrade/cost-level";
 import type { ReportScope } from "@/lib/pretrade/own-cost";
 import type { SwapToken } from "@/lib/solana/tokens";
 import { isQuoteFresh, quoteMatchesForm } from "@/lib/swap/quote-guard";
@@ -13,6 +13,7 @@ import { MintAddress } from "./mint-address";
 import { PreTradePanel } from "./pre-trade-panel";
 import { QuoteBlock } from "./quote-block";
 import { SlippageSettings } from "./slippage-settings";
+import { ReceiveLine } from "./receive-line";
 import { SwapResult } from "./swap-result";
 import { MS_PER_SECOND } from "@/lib/time";
 import { Notice } from "@/components/ui/notice";
@@ -31,6 +32,8 @@ type SwapCardProps = {
   quoteAssets: readonly string[];
   /** Which wallets have an execution report: the card reads the wallet's past cost only where one can exist. */
   reportScope: ReportScope;
+  /** The cost levels of the cost strip, from the server's configuration. */
+  costLevels: CostLevels;
 };
 
 export function SwapCard({
@@ -40,6 +43,7 @@ export function SwapCard({
   quoteMaxAgeSeconds,
   quoteAssets,
   reportScope,
+  costLevels,
 }: SwapCardProps) {
   const sellOptions = sellTokens.filter((token) => token.mint !== buyToken.mint);
   const [sellMint, setSellMint] = useState(sellOptions[0]?.mint);
@@ -85,6 +89,28 @@ export function SwapCard({
     }
   }
 
+  const quoteReadAt = quoteState.status === "ready" ? quoteState.fetchedAt : 0;
+  // A quote that failed or aged out says so above the button; a loaded one is a row under Details.
+  const quoteNeedsAttention = quoteState.status === "error" || quoteState.status === "expired";
+  const quoteBlock = (
+    <QuoteBlock
+      state={quoteState}
+      quote={quote}
+      buyToken={buyToken}
+      auto={slippageBps === null}
+      maxAgeSeconds={quoteMaxAgeSeconds}
+    />
+  );
+  const slippage = (
+    <SlippageSettings
+      disabled={busy}
+      value={slippageBps}
+      onChange={(bps) => {
+        setSlippageBps(bps);
+        reset();
+      }}
+    />
+  );
   return (
     <Card label="Swap" title="Swap" className="w-full max-w-md">
       <div className="flex flex-col gap-1.5">
@@ -128,29 +154,13 @@ export function SwapCard({
         <MintAddress mint={buyToken.mint} />
       </div>
 
-      <SlippageSettings
-        disabled={busy}
-        value={slippageBps}
-        onChange={(bps) => {
-          setSlippageBps(bps);
-          reset();
-        }}
-      />
-
       {amountText !== "" && amount === null && (
         <Notice tone="error" size="caption" announce={false}>
           Enter an amount above zero.
         </Notice>
       )}
-      {amount !== null && quoteState.status !== "idle" && (
-        <QuoteBlock
-          state={quoteState}
-          quote={quote}
-          buyToken={buyToken}
-          auto={slippageBps === null}
-          maxAgeSeconds={quoteMaxAgeSeconds}
-        />
-      )}
+      {quote !== null && <ReceiveLine quote={quote} buyToken={buyToken} at={quoteReadAt} />}
+      {amount !== null && quoteState.status !== "idle" && quoteNeedsAttention && quoteBlock}
       <PreTradePanel
         quote={quote}
         quoteLoading={amount !== null && quoteState.status === "loading"}
@@ -159,27 +169,22 @@ export function SwapCard({
         wallet={address}
         quoteAssets={quoteAssets}
         reportScope={reportScope}
+        costLevels={costLevels}
+        action={{
+          busy,
+          expired,
+          disabled: expired ? busy : demoMode || !address || !quote || busy,
+          sticky: quote !== null,
+          note,
+          onClick: () => (expired ? refreshQuote() : void handleSwap()),
+        }}
+        quoteDetails={
+          <>
+            {amount !== null && quoteState.status !== "idle" && !quoteNeedsAttention && quoteBlock}
+            {slippage}
+          </>
+        }
       />
-
-      {/* On a phone the cost block is taller than the screen: with a quote shown, the button stays at the bottom edge. */}
-      <div
-        className={`flex flex-col gap-3 ${quote === null ? "" : "max-lg:sticky max-lg:bottom-0 max-lg:z-10 max-lg:-mx-4 max-lg:bg-app-card max-lg:px-4 max-lg:py-2"}`}
-      >
-        <Button
-          type="button"
-          variant="primary"
-          fullWidth
-          disabled={expired ? busy : demoMode || !address || !quote || busy}
-          onClick={() => (expired ? refreshQuote() : void handleSwap())}
-        >
-          {busy ? "Confirm in your wallet…" : expired ? "Refresh quote" : "Swap"}
-        </Button>
-        {note && (
-          <Notice size="caption" announce={false}>
-            {note}
-          </Notice>
-        )}
-      </div>
       <SwapResult state={submitState} />
     </Card>
   );

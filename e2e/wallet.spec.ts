@@ -90,7 +90,7 @@ async function openWithQuote(page: Page, wallet: MockWalletOptions, send: SendAn
   await page.goto(`/swap?token=${JUP_MINT}`);
   await connectWallet(page);
   await page.getByLabel("You pay").fill(PAY_AMOUNT);
-  await expect(page.getByText("You receive (estimate)")).toBeVisible();
+  await expect(page.getByText("You receive", { exact: true })).toBeVisible();
   return swapped;
 }
 

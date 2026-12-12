@@ -28,14 +28,25 @@ function unpricedText(count: number): string {
     : ` ${count} ${count === 1 ? "swap is" : "swaps are"} in the report but not priced: no market price, an unreliable one, or an invalid amount.`;
 }
 
-/** Every state says what it is, so the reader knows whether the report ran and what it found. */
+/** One line under the cost when the wallet has priced swaps of the token; nothing otherwise. */
+export function OwnCostLine({ own, buyToken }: OwnCostSectionProps) {
+  if (own.status !== "ready") return null;
+  const { swaps, costBps } = own.own;
+  return (
+    <p className="text-caption tabular-nums text-app-muted">
+      Your {swaps === 1 ? "swap" : `last ${swaps} swaps`} of {buyToken.symbol} cost {formatRate(costBps)} on average
+    </p>
+  );
+}
+
+/** The full account of the past cost, for Details: what the report read and where it came from. */
 export function OwnCostSection({ own, buyToken }: OwnCostSectionProps) {
   const { symbol } = buyToken;
   switch (own.status) {
     case "not_applicable":
       return null;
     case "no_wallet":
-      return <Message symbol={symbol}>{`Connect a wallet to see what its past swaps of ${symbol} cost.`}</Message>;
+      return null;
     case "demo_no_report":
       return (
         <Section title={`Your past cost on ${symbol}`}>
@@ -53,7 +64,7 @@ export function OwnCostSection({ own, buyToken }: OwnCostSectionProps) {
     case "error":
       return <Message symbol={symbol}>{`Your past cost is unavailable. ${own.message}`}</Message>;
     case "none":
-      return (
+      return own.unpriced === 0 ? null : (
         <Message symbol={symbol}>
           {`No priced swaps on ${symbol} in this wallet's report (${own.window.from.slice(0, 10)} to ${own.window.to.slice(0, 10)}).${unpricedText(own.unpriced)}`}
         </Message>

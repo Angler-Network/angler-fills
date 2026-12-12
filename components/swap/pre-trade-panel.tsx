@@ -1,14 +1,17 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { CoingeckoAttribution } from "@/components/ui/attribution";
 import { usePreTrade } from "@/hooks/use-pre-trade";
 import type { JupiterQuote } from "@/lib/jupiter/schema";
+import type { CostLevels } from "@/lib/pretrade/cost-level";
 import type { ReportScope } from "@/lib/pretrade/own-cost";
 import type { SwapToken } from "@/lib/solana/tokens";
+import { CostStrip, swapButtonText, type SwapButtonView } from "./cost-strip";
+import { SwapAction, type SwapActionProps } from "./swap-action";
 import { ExpectedCostSection } from "./expected-cost-section";
+import { GaugeSection, GaugeSummary } from "./gauge-section";
 import { GuardBadges } from "./guard-badges";
-import { GaugeSection } from "./gauge-section";
 import { LiquiditySection } from "./liquidity-section";
-import { OwnCostSection } from "./own-cost-section";
+import { OwnCostLine, OwnCostSection } from "./own-cost-section";
 import { PreTradeSkeleton } from "./pre-trade-skeleton";
 
 type PreTradePanelProps = {
@@ -23,9 +26,25 @@ type PreTradePanelProps = {
   /** Addresses of the quote assets, from the server: the report counts a swap under its other side. */
   quoteAssets: readonly string[];
   reportScope: ReportScope;
+  costLevels: CostLevels;
+  /** The swap button, drawn between the cost and the details; the panel gives it the text and the colour the cost asks for. */
+  action: Omit<SwapActionProps, "view">;
+  /** Quote and slippage: the first rows under Details. */
+  quoteDetails: ReactNode;
 };
 
-/** What the trade will cost, shown before the wallet signs. */
+const PLAIN_BUTTON: SwapButtonView = { text: "Swap", danger: false };
+
+function Details({ children }: { children: ReactNode }) {
+  return (
+    <details className="group rounded-inset border border-app-hairline p-2.5">
+      <summary className="cursor-pointer text-caption font-semibold text-app-ink">Details</summary>
+      <div className="mt-2 flex flex-col gap-3">{children}</div>
+    </details>
+  );
+}
+
+/** What the trade will cost, shown before the wallet signs: the cost strip and the button first, every row under Details. */
 export function PreTradePanel({
   quote,
   quoteLoading,
@@ -34,6 +53,9 @@ export function PreTradePanel({
   wallet,
   quoteAssets,
   reportScope,
+  costLevels,
+  action,
+  quoteDetails,
 }: PreTradePanelProps) {
   const [lastQuote, setLastQuote] = useState<JupiterQuote | null>(quote);
   if (quote !== null && quote !== lastQuote) setLastQuote(quote);
@@ -41,24 +63,52 @@ export function PreTradePanel({
   // A kept quote of another token pair would be priced with the new pair's prices.
   const shown = candidate?.inputMint === sellToken.mint && candidate.outputMint === buyToken.mint ? candidate : null;
   const preTrade = usePreTrade({ quote: shown, sellToken, buyToken, wallet, quoteAssets, reportScope });
-  if (shown === null) return quoteLoading ? <PreTradeSkeleton /> : null;
+  if (shown === null) {
+    return (
+      <>
+        {quoteLoading && <PreTradeSkeleton />}
+        <SwapAction view={PLAIN_BUTTON} {...action} />
+        {quoteDetails}
+      </>
+    );
+  }
+  const { cost, liquidity, gauge } = preTrade;
+  const priced = cost?.status === "priced";
   return (
-    <div
-      className={`flex flex-col gap-3 rounded-inset border border-app-hairline p-2.5 ${quote === null ? "opacity-60" : ""}`}
-      aria-busy={quote === null}
-    >
-      <GuardBadges cost={preTrade.cost} liquidity={preTrade.liquidity} />
-      <ExpectedCostSection
-        prices={preTrade.prices}
-        cost={preTrade.cost}
-        sellToken={sellToken}
-        buyToken={buyToken}
-        quoteAssets={quoteAssets}
-      />
-      <LiquiditySection pool={preTrade.pool} liquidity={preTrade.liquidity} buyToken={buyToken} />
-      <OwnCostSection own={preTrade.own} buyToken={buyToken} />
-      <GaugeSection gauge={preTrade.gauge} buyToken={buyToken} />
-      <CoingeckoAttribution subject="Prices, pool liquidity and minute candles" />
-    </div>
+    <>
+      <div className={`flex flex-col gap-3 ${quote === null ? "opacity-60" : ""}`} aria-busy={quote === null}>
+        {priced ? (
+          <CostStrip cost={cost} liquidity={liquidity} levels={costLevels} />
+        ) : (
+          <ExpectedCostSection
+            prices={preTrade.prices}
+            cost={cost}
+            sellToken={sellToken}
+            buyToken={buyToken}
+            quoteAssets={quoteAssets}
+          />
+        )}
+        <GaugeSummary gauge={gauge} buyToken={buyToken} />
+        <OwnCostLine own={preTrade.own} buyToken={buyToken} />
+      </div>
+      <SwapAction view={swapButtonText(cost, liquidity, costLevels)} {...action} />
+      <Details>
+        {quoteDetails}
+        <GuardBadges cost={cost} liquidity={liquidity} />
+        {priced && (
+          <ExpectedCostSection
+            prices={preTrade.prices}
+            cost={cost}
+            sellToken={sellToken}
+            buyToken={buyToken}
+            quoteAssets={quoteAssets}
+          />
+        )}
+        <LiquiditySection pool={preTrade.pool} liquidity={liquidity} buyToken={buyToken} />
+        <OwnCostSection own={preTrade.own} buyToken={buyToken} />
+        <GaugeSection gauge={gauge} buyToken={buyToken} />
+        <CoingeckoAttribution subject="Prices, pool liquidity and minute candles" />
+      </Details>
+    </>
   );
 }

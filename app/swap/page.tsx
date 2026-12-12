@@ -45,6 +45,7 @@ export default async function SpotPage({ searchParams }: SpotPageProps) {
       recordedTokens={demoMode ? await readRecordedTokens() : []}
       reportScope={demoMode ? { demo: true, wallet: await readDemoWallet(config) } : { demo: false }}
       quoteMaxAgeSeconds={config.swap.quoteMaxAgeSeconds}
+      costLevels={config.swap.costLevels}
       quoteAssets={config.quoteAssetAddresses}
     />
   );

@@ -10,6 +10,8 @@ const MAX_PERCENT = 100;
 
 export const swapEnvShape = {
   SWAP_QUOTE_MAX_AGE_SECONDS: positiveInt,
+  SWAP_COST_MEDIUM_BPS: positiveInt,
+  SWAP_COST_HIGH_BPS: positiveInt,
   SOLANA_COMMITMENT: z.enum(["confirmed", "finalized"]),
   SWAP_COMPUTE_MARGIN_PERCENT: nonNegativeInt,
   SWAP_COMPUTE_MARGIN_UNITS: nonNegativeInt,
@@ -45,6 +47,8 @@ export type SwapBudgetSettings = {
 export type SwapSettings = {
   /** A loaded quote cannot be signed after this age. */
   quoteMaxAgeSeconds: number;
+  /** The cost of a swap in bps is LOW below `mediumBps`, MEDIUM up to `highBps` and HIGH above it. */
+  costLevels: { mediumBps: number; highBps: number };
   /** The level a sent swap must reach to count as confirmed. The preflight and the simulation always run at `confirmed`. */
   commitment: "confirmed" | "finalized";
   budget: SwapBudgetSettings;
@@ -57,6 +61,7 @@ export type SwapSettings = {
 export function swapSettings(e: z.output<z.ZodObject<typeof swapEnvShape>>): SwapSettings {
   return {
     quoteMaxAgeSeconds: e.SWAP_QUOTE_MAX_AGE_SECONDS,
+    costLevels: { mediumBps: e.SWAP_COST_MEDIUM_BPS, highBps: e.SWAP_COST_HIGH_BPS },
     commitment: e.SOLANA_COMMITMENT,
     budget: {
       computeUnits: {

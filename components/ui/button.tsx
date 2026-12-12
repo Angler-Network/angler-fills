@@ -4,6 +4,8 @@ const BASE = "h-10 rounded-cta text-title disabled:cursor-not-allowed disabled:o
 const VARIANTS = {
   primary: "bg-app-brand text-app-on-brand",
   secondary: "bg-app-chip text-app-ink",
+  /** The action the guard warns about: the swap whose cost is HIGH. */
+  danger: "bg-app-down text-app-on-brand",
 };
 
 type ButtonProps = Omit<ComponentProps<"button">, "className"> & {

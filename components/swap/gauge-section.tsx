@@ -66,6 +66,40 @@ function ReadyGauge({ data }: { data: GaugeReady }) {
   );
 }
 
+/**
+ * What the gauge adds to the cost strip, in one grey line: how old the newest news is and how much of its move is
+ * usually done by then, or that there is no fresh news. The full block is under Details; the states that belong only
+ * there (loading, an error, a missing key) have no line.
+ */
+export function GaugeSummary({ gauge, buyToken }: GaugeSectionProps) {
+  if (gauge.status !== "ready") return null;
+  const { data } = gauge;
+  switch (data.status) {
+    case "ready":
+      return (
+        <p className="text-caption tabular-nums text-app-muted">
+          {`Newest news on ${data.symbol} is ${formatDuration(data.ageSeconds)} old${
+            data.medianShare === null
+              ? ""
+              : `: a median ${formatPercent(data.medianShare)} of such a move is done by then`
+          }.`}
+        </p>
+      );
+    case "past_horizon":
+      return (
+        <p className="text-caption text-app-muted">
+          {`No fresh news on ${data.symbol}, the newest is ${formatDuration(data.ageSeconds)} old.`}
+        </p>
+      );
+    case "no_news":
+      return data.reason === "no_listed_coin" ? null : (
+        <p className="text-caption text-app-muted">{`No news on ${buyToken.symbol} since ${data.windowFrom.slice(0, 10)}.`}</p>
+      );
+    default:
+      return null;
+  }
+}
+
 /** How much of a news move has usually happened by the age of the newest news on the token being bought. */
 export function GaugeSection({ gauge, buyToken }: GaugeSectionProps) {
   if (gauge.status === "idle") return null;

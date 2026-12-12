@@ -20,6 +20,7 @@ import { poolHasToken, selectPool, tokenSide, tokenSymbol } from "@/lib/spot/poo
 import type { SwapToken } from "@/lib/solana/tokens";
 import { ChartPanel } from "./chart-panel";
 import { PoolsPanel } from "./pools-panel";
+import type { CostLevels } from "@/lib/pretrade/cost-level";
 import { ScaledTokenNote } from "./scaled-token-note";
 import { SpotIntro } from "./spot-intro";
 import { TokenSearch } from "./token-search";
@@ -35,6 +36,7 @@ type SpotScreenProps = {
   recordedTokens: readonly RecordedToken[];
   reportScope: ReportScope;
   quoteMaxAgeSeconds: number;
+  costLevels: CostLevels;
   /** Addresses of the quote assets, for the swap card. */
   quoteAssets: readonly string[];
 };
@@ -59,6 +61,7 @@ export function SpotScreen({
   recordedTokens,
   reportScope,
   quoteMaxAgeSeconds,
+  costLevels,
   quoteAssets,
 }: SpotScreenProps) {
   const router = useRouter();
@@ -135,6 +138,7 @@ export function SpotScreen({
             quoteMaxAgeSeconds={quoteMaxAgeSeconds}
             quoteAssets={quoteAssets}
             reportScope={reportScope}
+            costLevels={costLevels}
           />
         </div>
         <div className="min-w-0 lg:col-start-1 lg:row-start-2">
