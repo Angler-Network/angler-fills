@@ -1,3 +1,4 @@
+import { retryOnTimeout } from "@/lib/api/retry-timeout";
 import type { NewsArgs, NewsItem, NewsPage } from "./news";
 
 /**
@@ -14,7 +15,11 @@ export type NewsWindow = {
   truncated: boolean;
 };
 
-/** Pages are newest first. Reads at most `maxPages` pages with `loadPage` and says which part of the window they cover. */
+/**
+ * Pages are newest first. Reads at most `maxPages` pages with `loadPage` and says which part of the window they cover. A
+ * page that times out is asked once more on its own: Angler's text search for a large company is sometimes slow on one
+ * page, and the pages before it need not be read again.
+ */
 export async function collectNews(
   args: Omit<NewsArgs, "cursor">,
   maxPages: number,
@@ -23,7 +28,7 @@ export async function collectNews(
   const items: NewsItem[] = [];
   let cursor: string | undefined;
   for (let read = 0; read < maxPages; read += 1) {
-    const page = await loadPage(cursor);
+    const page = await retryOnTimeout(() => loadPage(cursor));
     items.push(...page.items);
     if (page.nextCursor === null) return { items, coveredFrom: args.from.toISOString(), truncated: false };
     cursor = page.nextCursor;
