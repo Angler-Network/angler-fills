@@ -192,7 +192,9 @@ export type Totals = {
   costUsd: string;
   /** gross - cost, over taken trades only. */
   netPnlUsd: string;
-  /** Taken trades with a net return above zero, over taken trades. Null with no taken trade. */
+  /** Taken trades with a net return above zero. */
+  winners: number;
+  /** `winners` over taken trades. Null with no taken trade. */
   hitRate: string | null;
 };
 

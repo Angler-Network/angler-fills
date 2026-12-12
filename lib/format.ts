@@ -189,3 +189,12 @@ export function formatRelativeTime(seconds: number): string {
 export function formatCount(count: number, noun: string): string {
   return `${count} ${noun}${count === 1 ? "" : "s"}`;
 }
+
+const HIT_RATE_PLACES = 1;
+
+/** "2 of 36 (5.6%)": the count first, then the rate at one place, half up. */
+export function formatHitRate(winners: number, taken: number): string {
+  if (taken === 0) return "none";
+  const rate = new Money(winners).div(taken).times(PERCENT_SCALE).toFixed(HIT_RATE_PLACES, Money.ROUND_HALF_UP);
+  return `${winners.toLocaleString("en-US")} of ${taken.toLocaleString("en-US")} (${rate}%)`;
+}
