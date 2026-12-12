@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { SourceChip } from "@/components/ui/source-chip";
 import type { NewsPollState } from "@/lib/headline/arm/poll-state";
 import { PROVIDERS } from "@/lib/links";
+import { formatUsdSize } from "@/lib/format";
 import { formatUtcIso } from "@/lib/report/view/format-time";
 import { Notice } from "@/components/ui/notice";
 import type { Rule } from "@/lib/headline/types";
@@ -27,6 +28,10 @@ type ArmPanelProps = {
   onArm: () => void;
   onDisarm: () => void;
   onReplay: () => void;
+  /** A size the guard calls thin in this token's pool, as dollars. Null when the pool is not known. */
+  blockingSizeUsd: string | null;
+  /** Runs the backtest again with that size. */
+  onTryBlocked: () => void;
 };
 
 /** Arm the rule that was run, or in demo mode replay a recorded headline through the same guard. */
@@ -43,6 +48,8 @@ export function ArmPanel({
   onArm,
   onDisarm,
   onReplay,
+  blockingSizeUsd,
+  onTryBlocked,
 }: ArmPanelProps) {
   return (
     <Card titleId="arm-title">
@@ -85,6 +92,18 @@ export function ArmPanel({
         )}
         {armed && <span className="text-caption text-app-ink">Armed. The rule disarms after one trigger.</span>}
       </div>
+      {!armed && (
+        <div className="flex flex-col items-start gap-1">
+          <Button type="button" variant="secondary" disabled={blockingSizeUsd === null || busy} onClick={onTryBlocked}>
+            Try a size that blocks
+          </Button>
+          <p className="text-caption text-app-muted">
+            {blockingSizeUsd === null
+              ? "Needs the pool's liquidity, which is not known for this token."
+              : `Sets the size to ${formatUsdSize(blockingSizeUsd)}, the share of this pool the guard calls thin, and runs the backtest again. Then replay a headline to see the guard block it.`}
+          </p>
+        </div>
+      )}
       {!demoMode && !armed && (
         <Notice size="caption" announce={false}>
           Replay runs one headline of the backtest through the matcher, a real Jupiter quote and the guard. Nothing is

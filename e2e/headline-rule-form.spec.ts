@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { closeArmCard, openArmCard } from "./support/arm-card";
 import { USDC_MINT } from "./support/recorded";
 
 const RANGE_ABOVE_NOTHING = "Enter a whole number from 0 to 100";
@@ -60,8 +61,10 @@ test("a sell rule is tested and not armed, and a keyword no headline holds says 
   await page.getByRole("button", { name: "Run backtest" }).click();
   const result = page.getByRole("region", { name: "Backtest result" });
   await expect(result.locator("tbody tr").first()).toBeVisible();
+  await openArmCard(page);
   await expect(page.getByText(/^A sell rule is tested here, not armed/)).toBeVisible();
   await expect(page.getByRole("button", { name: "Replay a recorded headline" })).toBeDisabled();
+  await closeArmCard(page);
 
   await page.getByLabel("Headline contains (optional)").fill("zzzznoheadlineholdsthis");
   await page.getByRole("button", { name: "Run backtest" }).click();

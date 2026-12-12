@@ -5,6 +5,7 @@ import type { QueryState } from "@/hooks/use-api-query";
 import type { BacktestResponse } from "@/lib/headline/api";
 import type { RulePatch } from "@/lib/headline/types";
 import { BacktestContent } from "./backtest-content";
+import type { RowReplay } from "./row-replay";
 import { Notice } from "@/components/ui/notice";
 
 type BacktestPanelProps = {
@@ -12,10 +13,11 @@ type BacktestPanelProps = {
   /** 0 for the run the page starts with. After a run the user starts, focus and view move to the heading. */
   runId: number;
   onChangeRule: (patch: RulePatch) => void;
+  replay: RowReplay | null;
 };
 
 /** The backtest of the last run, under the rule form. */
-export function BacktestPanel({ state, runId, onChangeRule }: BacktestPanelProps) {
+export function BacktestPanel({ state, runId, onChangeRule, replay }: BacktestPanelProps) {
   const heading = useRef<HTMLHeadingElement>(null);
   const settled = state.status === "ready" || state.status === "error";
 
@@ -39,7 +41,9 @@ export function BacktestPanel({ state, runId, onChangeRule }: BacktestPanelProps
           {state.message}
         </Notice>
       )}
-      {state.status === "ready" && <BacktestContent response={state.data} onChangeRule={onChangeRule} />}
+      {state.status === "ready" && (
+        <BacktestContent response={state.data} onChangeRule={onChangeRule} replay={replay} />
+      )}
     </section>
   );
 }

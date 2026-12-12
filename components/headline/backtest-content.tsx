@@ -15,12 +15,14 @@ import { BacktestSources } from "./backtest-sources";
 import { BacktestTotals } from "./backtest-totals";
 import { EventStudyBlock } from "./event-study-block";
 import { FunnelBar } from "./funnel-bar";
+import type { RowReplay } from "./row-replay";
 import { TradeChart } from "./trade-chart";
 import { TradeTable } from "./trade-table";
 
 type BacktestContentProps = {
   response: BacktestResponse;
   onChangeRule: (patch: RulePatch) => void;
+  replay: RowReplay | null;
 };
 
 function chartsOf(response: BacktestResponse) {
@@ -44,7 +46,7 @@ function chartsOf(response: BacktestResponse) {
 }
 
 /** One backtest: what it ran on, the result, the move of the price after the headlines and every trade. With no trade the notices speak alone: zero tiles would read like a result. */
-export function BacktestContent({ response, onChangeRule }: BacktestContentProps) {
+export function BacktestContent({ response, onChangeRule, replay }: BacktestContentProps) {
   const [selected, setSelected] = useState<FunnelSegment["key"] | null>(null);
   const sources = rowSources(response);
   const funnel = funnelOf(response);
@@ -82,7 +84,7 @@ export function BacktestContent({ response, onChangeRule }: BacktestContentProps
           <BacktestTotals response={response} onChangeRule={onChangeRule} />
           <EventStudyBlock study={response.study} symbol={response.token.symbol} rule={response.result.rule} />
           <FunnelBar funnel={funnel} selected={selected} onSelect={setSelected} />
-          <TradeTable rows={rows} charts={chartsOf(response)} />
+          <TradeTable rows={rows} charts={chartsOf(response)} replay={replay} />
         </>
       )}
       <BacktestSources response={response} />

@@ -30,7 +30,7 @@ export type Rule = {
 };
 
 /** The parts of a rule the result offers to change in one click. */
-export type RulePatch = Partial<Pick<Rule, "minImportance" | "maxCostBps" | "holdingMinutes">>;
+export type RulePatch = Partial<Pick<Rule, "minImportance" | "maxCostBps" | "holdingMinutes" | "sizeUsd">>;
 
 /** What the engine needs of one news item. The news client's item is mapped onto it. */
 export type NewsInput = {

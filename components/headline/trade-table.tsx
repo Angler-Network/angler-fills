@@ -1,5 +1,6 @@
 import { ScrollTable } from "@/components/ui/scroll-table";
 import type { TradeRowView } from "@/lib/headline/view/trade-row";
+import type { RowReplay } from "./row-replay";
 import { TradeRow } from "./trade-row";
 import { TRADE_COLUMNS } from "./trade-columns";
 import { Card } from "@/components/ui/card";
@@ -9,10 +10,11 @@ type TradeTableProps = {
   rows: readonly TradeRowView[];
   /** The chart of a row, by news id, for the rows that have one. */
   charts: Readonly<Record<string, ReactNode>>;
+  replay: RowReplay | null;
 };
 
 /** Every news item that matched the rule, by ingest time, with the reason when it was not traded. Not drawn for no item. */
-export function TradeTable({ rows, charts }: TradeTableProps) {
+export function TradeTable({ rows, charts, replay }: TradeTableProps) {
   return (
     <Card gap="none" titleId="trades-title" title="Trades, by the time Angler read the news">
       <>
@@ -38,7 +40,7 @@ export function TradeTable({ rows, charts }: TradeTableProps) {
             </thead>
             <tbody role="rowgroup" className="max-md:block">
               {rows.map((row) => (
-                <TradeRow key={row.newsId} row={row} chart={charts[row.newsId]} />
+                <TradeRow key={row.newsId} row={row} chart={charts[row.newsId]} replay={replay} />
               ))}
             </tbody>
           </table>

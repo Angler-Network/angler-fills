@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
+import { openArmCard } from "./support/arm-card";
 import { expectChartDrawn } from "./support/chart";
 import { openDetails } from "./support/details";
 import { fakeQuotes } from "./support/jupiter";
@@ -71,6 +72,7 @@ const pages: PageUnderTest[] = [
     open: async (page) => {
       await fakeQuotes(page, COST_BPS);
       await page.goto("/headline");
+      await openArmCard(page);
       await page.getByRole("button", { name: "Replay a recorded headline" }).click();
       await expect(
         page

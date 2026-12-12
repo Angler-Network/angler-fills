@@ -24,6 +24,11 @@ async function fakeMarket(page: Page, impact: string): Promise<{ sent: string[] 
       json: url.pathname.endsWith("/guard") ? { ...answer, payPriceUsd: USDC_PRICE } : answer,
     });
   });
+  // The screen reads the pool's liquidity for the size that blocks: from the recorded server too.
+  await page.route(/\/api\/pretrade\/pool\?/, async (route) => {
+    const url = new URL(route.request().url());
+    await route.fulfill({ json: await (await route.fetch({ url: `${DEMO_URL}${url.pathname}${url.search}` })).json() });
+  });
   return { sent };
 }
 
