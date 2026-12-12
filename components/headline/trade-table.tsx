@@ -3,13 +3,16 @@ import type { TradeRowView } from "@/lib/headline/view/trade-row";
 import { TradeRow } from "./trade-row";
 import { TRADE_COLUMNS } from "./trade-columns";
 import { Card } from "@/components/ui/card";
+import type { ReactNode } from "react";
 
 type TradeTableProps = {
   rows: readonly TradeRowView[];
+  /** The chart of a row, by news id, for the rows that have one. */
+  charts: Readonly<Record<string, ReactNode>>;
 };
 
 /** Every news item that matched the rule, by ingest time, with the reason when it was not traded. Not drawn for no item. */
-export function TradeTable({ rows }: TradeTableProps) {
+export function TradeTable({ rows, charts }: TradeTableProps) {
   return (
     <Card gap="none" titleId="trades-title" title="Trades, by ingest time">
       <>
@@ -35,7 +38,7 @@ export function TradeTable({ rows }: TradeTableProps) {
             </thead>
             <tbody role="rowgroup" className="max-md:block">
               {rows.map((row) => (
-                <TradeRow key={row.newsId} row={row} />
+                <TradeRow key={row.newsId} row={row} chart={charts[row.newsId]} />
               ))}
             </tbody>
           </table>

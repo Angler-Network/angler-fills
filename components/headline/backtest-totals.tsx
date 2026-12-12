@@ -1,9 +1,10 @@
-import { formatPercent, formatUsd } from "@/lib/format";
+import { formatPercent, formatRate, formatUsd } from "@/lib/format";
 import { StatTile } from "@/components/report/stat-tile";
 import type { BacktestResponse } from "@/lib/headline/api";
 import type { RulePatch } from "@/lib/headline/types";
 import { highestBlockedCostBps } from "@/lib/headline/view/blocked-cost";
 import { newsCounts, tradeCounts } from "@/lib/headline/view/news-counts";
+import { averageRoundTripBps } from "@/lib/headline/view/tiles";
 import { toneOf } from "@/lib/headline/view/trade-row";
 import { toneClass } from "./tone";
 import { Card } from "@/components/ui/card";
@@ -19,6 +20,7 @@ type BacktestTotalsProps = {
 export function BacktestTotals({ response, onChangeRule }: BacktestTotalsProps) {
   const { totals, rule } = response.result;
   const n = `n = ${totals.taken}`;
+  const roundTrip = averageRoundTripBps(response.result.trades);
   return (
     <Card gap="none" titleId="totals-title" title="Totals">
       {totals.taken < response.minTrades ? (
@@ -31,27 +33,39 @@ export function BacktestTotals({ response, onChangeRule }: BacktestTotalsProps) 
           onChange={onChangeRule}
         />
       ) : (
-        <dl className="grid grid-cols-2 gap-3 md:grid-cols-4">
+        <dl className="grid grid-cols-1 gap-3 md:grid-cols-3">
           <StatTile
             label={`Net PnL (${n})`}
             value={formatUsd(totals.netPnlUsd)}
-            hint="Gross minus the estimated cost (entry at the rule size, exit at the exit size), taken trades only"
+            hint="Gross minus the estimated cost, taken trades only"
             valueClassName={toneClass(toneOf(totals.netPnlUsd))}
-          />
-          <StatTile label={`Gross PnL (${n})`} value={formatUsd(totals.grossPnlUsd)} hint="Before any cost" />
-          <StatTile
-            label={`Cost (${n})`}
-            value={formatUsd(totals.costUsd)}
-            hint="Estimated price impact and network fee of both swaps: entry at the rule size, exit at the exit size"
           />
           <StatTile
             label={`Hit rate (${n})`}
             value={totals.hitRate === null ? "none" : formatPercent(totals.hitRate)}
             hint="Taken trades with a net gain, over taken trades"
           />
+          <StatTile
+            label={`Average round trip (${n})`}
+            value={roundTrip === null ? "none" : formatRate(roundTrip)}
+            hint="Estimated price impact and network fee of both swaps, in bps of the size"
+          />
         </dl>
       )}
-      <CountList title="Where the news went" counts={[...newsCounts(response), ...tradeCounts(totals)]} />
+      <details className="mt-4">
+        <summary className="cursor-pointer text-caption text-app-muted">
+          Details: gross, cost and where the news went
+        </summary>
+        <dl className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-2">
+          <StatTile label={`Gross PnL (${n})`} value={formatUsd(totals.grossPnlUsd)} hint="Before any cost" />
+          <StatTile
+            label={`Cost (${n})`}
+            value={formatUsd(totals.costUsd)}
+            hint="Estimated price impact and network fee of both swaps: entry at the rule size, exit at the exit size"
+          />
+        </dl>
+        <CountList title="Where the news went" counts={[...newsCounts(response), ...tradeCounts(totals)]} />
+      </details>
     </Card>
   );
 }

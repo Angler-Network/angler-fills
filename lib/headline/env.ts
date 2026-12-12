@@ -1,7 +1,7 @@
 import { z } from "zod";
-import { positiveInt, positiveIntMax, wholeNumber } from "@/lib/env-parsers";
+import { positiveInt, positiveIntMax, wholeNumber, wholeNumberList } from "@/lib/env-parsers";
 import { ruleSchema } from "./rule";
-import { IMPORTANCE_MAX, IMPORTANCE_MIN } from "./types";
+import { HOLDING_MINUTES_MAX, IMPORTANCE_MAX, IMPORTANCE_MIN } from "./types";
 
 const MAX_HEADLINE_NEWS_DAYS = 365;
 /** Each page is one Angler call of up to 200 items. */
@@ -10,6 +10,7 @@ const MAX_HEADLINE_NEWS_PAGES = 30;
 const MAX_HEADLINE_COINGECKO_CALLS = 300;
 const MAX_HEADLINE_CANDLE_CONCURRENCY = 20;
 const MAX_HEADLINE_CHART_MARGIN_MINUTES = 120;
+const MAX_HEADLINE_TRADE_CHARTS = 200;
 /** Angler rate limits are not published: an armed tab never polls faster than every 10 seconds, whatever the env says. */
 const MIN_HEADLINE_POLL_SECONDS = 10;
 const MAX_HEADLINE_POLL_SECONDS = 3600;
@@ -24,6 +25,10 @@ export const headlineEnvShape = {
   HEADLINE_CHART_MARGIN_MINUTES: wholeNumber.min(0).max(MAX_HEADLINE_CHART_MARGIN_MINUTES),
   HEADLINE_MIN_TRADES: positiveInt,
   HEADLINE_RECORD_MAX_WINDOWS: positiveIntMax(MAX_HEADLINE_COINGECKO_CALLS),
+  HEADLINE_STUDY_HORIZONS_MINUTES: wholeNumberList(HOLDING_MINUTES_MAX),
+  HEADLINE_STUDY_IMPORTANCE_BUCKETS: wholeNumberList(IMPORTANCE_MAX),
+  HEADLINE_STUDY_PATH_STEP_MINUTES: positiveIntMax(HOLDING_MINUTES_MAX),
+  HEADLINE_MAX_TRADE_CHARTS: positiveIntMax(MAX_HEADLINE_TRADE_CHARTS),
   HEADLINE_DEFAULT_MIN_IMPORTANCE: wholeNumber.min(IMPORTANCE_MIN).max(IMPORTANCE_MAX),
   HEADLINE_DEFAULT_SIZE_USD: ruleSchema.shape.sizeUsd,
   HEADLINE_DEFAULT_HOLDING_MINUTES: positiveInt,
@@ -47,6 +52,14 @@ export type HeadlineSettings = {
   chartMarginMinutes: number;
   /** Candle windows the recorder reads for one token. A token with more headlines is recorded at a higher importance, so the recording stays small. */
   recordMaxWindows: number;
+  /** Minutes after the entry at which the event study measures the move, ascending. */
+  studyHorizonsMinutes: readonly number[];
+  /** Importance at which the event study starts a new bucket (the rule's minimum starts the first one). */
+  studyImportanceBuckets: readonly number[];
+  /** Minutes between the points of the average path. */
+  studyPathStepMinutes: number;
+  /** Trades whose candles are sent to the page for the chart of an open row, the newest first. */
+  maxTradeCharts: number;
   /** Under this many taken trades the page shows no PnL or hit rate: a figure on so few trades is an anecdote. */
   minTrades: number;
   /** What the rule form starts with. */
@@ -77,6 +90,10 @@ export function headlineSettings(e: z.output<z.ZodObject<typeof headlineEnvShape
     chartMarginMinutes: e.HEADLINE_CHART_MARGIN_MINUTES,
     minTrades: e.HEADLINE_MIN_TRADES,
     recordMaxWindows: e.HEADLINE_RECORD_MAX_WINDOWS,
+    studyHorizonsMinutes: e.HEADLINE_STUDY_HORIZONS_MINUTES,
+    studyImportanceBuckets: e.HEADLINE_STUDY_IMPORTANCE_BUCKETS,
+    studyPathStepMinutes: e.HEADLINE_STUDY_PATH_STEP_MINUTES,
+    maxTradeCharts: e.HEADLINE_MAX_TRADE_CHARTS,
     defaults: {
       minImportance: e.HEADLINE_DEFAULT_MIN_IMPORTANCE,
       sizeUsd: e.HEADLINE_DEFAULT_SIZE_USD,

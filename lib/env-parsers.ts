@@ -6,6 +6,18 @@ export const positiveInt = wholeNumber.positive();
 export const nonNegativeInt = wholeNumber.nonnegative();
 export const positiveIntMax = (max: number) => positiveInt.max(max);
 
+/** A comma list of whole numbers such as "5,15,60": each at least 1 and at most `max`, sorted, each once. */
+export const wholeNumberList = (max: number) =>
+  z
+    .string()
+    .transform((text) => text.split(",").map((part) => part.trim()))
+    .pipe(
+      z
+        .array(z.string().regex(/^\d+$/, "whole numbers only").transform(Number).pipe(z.number().min(1).max(max)))
+        .min(1),
+    )
+    .transform((numbers) => [...new Set(numbers)].sort((a, b) => a - b));
+
 /** A decimal text above zero, such as "1000" or "0.5". The text is kept: money math reads it as an exact decimal. */
 export const positiveDecimalText = z.string().regex(/^(?=.*[1-9])\d+(\.\d+)?$/, "a decimal above 0");
 

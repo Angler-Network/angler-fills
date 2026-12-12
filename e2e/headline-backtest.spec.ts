@@ -190,3 +190,24 @@ test("on a phone every number of a trade is on screen: the trade is a card, not 
     await expect(row.locator(`td[data-label="${title}"]`)).toBeVisible();
   }
 });
+
+test("the result shows the move of the price after a headline with its sample size, and a trade row opens to its candles", async ({
+  page,
+}) => {
+  await page.goto("/headline");
+  await page.getByRole("button", { name: "Run backtest" }).click();
+  const result = page.getByRole("region", { name: "Backtest result" });
+  await expect(result.getByText(/^Tested on \d+ headlines? from /)).toBeVisible();
+
+  const study = result.getByRole("region", { name: "How far the price moved after a headline" });
+  await expect(study.getByRole("img", { name: /^Median path of the price after \d+ headlines/ })).toBeVisible();
+  await expect(study.getByText(/Your round trip costs [\d.]+ bps at \$1,000\./)).toBeVisible();
+  await expect(study.getByText(/n = \d+/).first()).toBeVisible();
+
+  const row = result
+    .locator("tbody tr")
+    .filter({ has: page.getByText("Show the candles") })
+    .first();
+  await row.getByText("Show the candles").click();
+  await expect(row.getByRole("img", { name: /^Minute candles from \d\d:\d\d to \d\d:\d\d UTC/ })).toBeVisible();
+});
