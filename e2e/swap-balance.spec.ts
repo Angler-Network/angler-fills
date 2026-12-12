@@ -54,7 +54,7 @@ test("the flip sells the token for SOL: its balance, Max, a quote with its cost 
   page,
 }) => {
   await openWithWallet(page);
-  await page.getByRole("button", { name: /^Flip to sell / }).click();
+  await page.getByRole("button", { name: /^Sell .+ instead$/ }).click();
 
   const amount = page.getByLabel("You pay");
   await expect(page.getByText(/^Balance 12\.5 /)).toBeVisible();

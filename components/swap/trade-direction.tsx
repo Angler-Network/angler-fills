@@ -25,7 +25,6 @@ export function TradeDirection({
   onFlip,
   onCounterChange,
 }: TradeDirectionProps) {
-  const next = direction === "buy" ? "sell" : "buy";
   return (
     <>
       <div className="flex items-center justify-between gap-2">
@@ -55,10 +54,9 @@ export function TradeDirection({
           type="button"
           disabled={disabled}
           onClick={onFlip}
-          aria-label={`Flip to ${next} ${token.symbol}`}
           className="h-8 shrink-0 rounded-control bg-app-chip px-3 text-caption font-semibold text-app-ink disabled:cursor-not-allowed disabled:opacity-50"
         >
-          {direction === "buy" ? "Sell instead" : "Buy instead"}
+          {direction === "buy" ? `Sell ${token.symbol} instead` : `Buy ${token.symbol} instead`}
         </button>
       </div>
       <MintAddress mint={token.mint} />
