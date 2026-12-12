@@ -55,7 +55,12 @@ export const armAnswerSchema = z.object({
   truncated: z.boolean(),
   /** Items that match the rule, oldest ingest first. Never late, never below the importance. A poll reads back over the lookback, so an item can come again: the seen set stops a second trigger. */
   items: z.array(armNewsSchema),
+  /** The newest headlines of the token that were read, of any importance, so the page can say why each did not match. */
+  recent: z.array(armNewsSchema),
 });
+
+/** How many of the newest headlines a poll answers with: the armed panel lists them. */
+export const RECENT_HEADLINES = 5;
 
 export type ArmAnswer = z.infer<typeof armAnswerSchema>;
 

@@ -3,11 +3,12 @@
 import { useCallback, useRef, useState } from "react";
 import { type ArmNews, replayUrl } from "@/lib/headline/arm/api";
 import { type Evaluation, evaluateTrigger } from "@/lib/headline/arm/evaluate-trigger";
+import { announceMatch, askNotificationPermission } from "@/lib/headline/arm/match-alert";
 import { matchNews } from "@/lib/headline/arm/matcher";
 import { readArmAnswer } from "@/lib/headline/arm/read-arm-answer";
 import type { Rule } from "@/lib/headline/types";
 import type { NewsPollState } from "@/lib/headline/arm/poll-state";
-import { useNewsPoll } from "./use-news-poll";
+import { type Armed, useNewsPoll } from "./use-news-poll";
 import { useSolanaWallet } from "./use-solana-wallet";
 import { type SubmitState, useSwapSubmit } from "./use-swap-submit";
 import { MS_PER_SECOND } from "@/lib/time";
@@ -22,6 +23,8 @@ export type TriggerState =
 export type ArmOptions = {
   /** The rule of the last backtest. Null when none has been run. */
   rule: Rule | null;
+  /** The headlines of the last backtest, newest first: what a replay uses outside demo mode (`replayHeadlines`). */
+  headlines: readonly ArmNews[];
   demoMode: boolean;
   pollSeconds: number;
   quoteMaxAgeSeconds: number;
@@ -34,6 +37,10 @@ export type HeadlineArm = {
   poll: NewsPollState;
   trigger: TriggerState;
   sign: SubmitState;
+  /** The trigger on screen is a replay of a past headline: nothing was or will be sent. */
+  replayed: boolean;
+  /** A trigger is being checked or waits for the wallet: a replay or a new arming has to wait. */
+  busy: boolean;
   /** The matched item can be sent to the wallet again: its guard is run again on a new quote. */
   canRetry: boolean;
   arm: () => void;
@@ -54,16 +61,24 @@ const BUSY = "A headline matched while another check was running, so it was not 
  * says why and keeps it for a retry. Demo mode polls nothing: `replay` feeds one recorded news item through the same
  * guard, and nothing is signed.
  */
-export function useHeadlineArm({ rule, demoMode, pollSeconds, quoteMaxAgeSeconds }: ArmOptions): HeadlineArm {
+export function useHeadlineArm({
+  rule,
+  headlines,
+  demoMode,
+  pollSeconds,
+  quoteMaxAgeSeconds,
+}: ArmOptions): HeadlineArm {
   const { address } = useSolanaWallet();
   const { state: sign, submit, reset } = useSwapSubmit();
-  // A rule that is run again is a new object, so arming applies to the last rule run and no other.
-  const [armedRule, setArmedRule] = useState<Rule | null>(null);
+  // A rule that is run again is a new object, so arming applies to the last rule run and no other. Each arming has its own id, so its poll state is new.
+  const [armed, setArmed] = useState<Armed | null>(null);
+  const armCount = useRef(0);
   const [trigger, setTrigger] = useState<TriggerState>({ status: "idle" });
+  const [replayed, setReplayed] = useState(false);
   const checking = useRef(false);
 
   const run = useCallback(
-    async (ruleToRun: Rule, getItem: () => Promise<ArmNews>) => {
+    async (ruleToRun: Rule, getItem: () => Promise<ArmNews>, send: boolean) => {
       if (checking.current) {
         const dropped = await getItem().catch(() => null);
         setTrigger({ status: "error", item: dropped, message: BUSY });
@@ -79,9 +94,9 @@ export function useHeadlineArm({ rule, demoMode, pollSeconds, quoteMaxAgeSeconds
         setTrigger({ status: "checking", item: news });
         const evaluation = await evaluateTrigger(ruleToRun, demoMode, new AbortController().signal);
         const allowed = evaluation.guard.allowed && evaluation.quote !== null;
-        const unsent = allowed && !demoMode && address === null ? NOT_CONNECTED : null;
+        const unsent = allowed && send && !demoMode && address === null ? NOT_CONNECTED : null;
         setTrigger({ status: "decided", item: news, evaluation, unsent });
-        if (!allowed || demoMode || unsent !== null || evaluation.quote === null) return;
+        if (!allowed || !send || demoMode || unsent !== null || evaluation.quote === null) return;
         const validUntil = evaluation.quotedAt + quoteMaxAgeSeconds * MS_PER_SECOND;
         await submit(evaluation.quote, validUntil);
       } catch (error) {
@@ -94,22 +109,36 @@ export function useHeadlineArm({ rule, demoMode, pollSeconds, quoteMaxAgeSeconds
     [address, demoMode, quoteMaxAgeSeconds, reset, submit],
   );
 
-  const armed = rule !== null && armedRule === rule;
-  const poll = useNewsPoll(armed ? rule : null, pollSeconds * MS_PER_SECOND, (item) => {
-    setArmedRule(null);
-    if (rule !== null) void run(rule, () => Promise.resolve(item));
+  const isArmed = rule !== null && armed?.rule === rule;
+  const poll = useNewsPoll(isArmed ? armed : null, pollSeconds * MS_PER_SECOND, (item) => {
+    setArmed(null);
+    setReplayed(false);
+    if (rule !== null) void run(rule, () => Promise.resolve(item), true);
+    announceMatch(item.title);
   });
 
+  const busy = trigger.status === "checking" || sign.status === "signing";
+
   const replay = useCallback(() => {
-    if (rule === null) return;
+    // A replay must not take the place of a real trigger that is being checked or waits for the wallet.
+    if (rule === null || checking.current || sign.status === "signing") return;
     const fetchItem = async (): Promise<ArmNews> => {
-      const answer = await readArmAnswer(replayUrl(rule.token, rule.minImportance), new AbortController().signal);
-      const [first] = matchNews(answer.items, { minImportance: rule.minImportance, sinceMs: 0, seen: new Set() });
-      if (first === undefined) throw new Error("No recorded headline matches the rule.");
+      const found = demoMode
+        ? (await readArmAnswer(replayUrl(rule.token, rule.minImportance), new AbortController().signal)).items
+        : headlines;
+      const [first] = matchNews(found, { minImportance: rule.minImportance, sinceMs: 0, seen: new Set() }).reverse();
+      if (first === undefined) {
+        throw new Error(
+          demoMode
+            ? "No recorded headline matches the rule."
+            : "No headline of the backtest result matches the rule. Run a backtest that lists trades.",
+        );
+      }
       return first;
     };
-    void run(rule, fetchItem);
-  }, [rule, run]);
+    setReplayed(true);
+    void run(rule, fetchItem, false);
+  }, [demoMode, headlines, rule, run, sign.status]);
 
   const matched = trigger.status === "decided" || trigger.status === "error" ? trigger.item : null;
   const allowedUnsent =
@@ -117,7 +146,7 @@ export function useHeadlineArm({ rule, demoMode, pollSeconds, quoteMaxAgeSeconds
     trigger.evaluation.guard.allowed &&
     sign.status !== "sent" &&
     sign.status !== "signing";
-  const canRetry = !demoMode && matched !== null && (allowedUnsent || trigger.status === "error");
+  const canRetry = !demoMode && !replayed && matched !== null && (allowedUnsent || trigger.status === "error");
 
   const armBlock = demoMode
     ? "Demo mode does not poll live news."
@@ -128,23 +157,28 @@ export function useHeadlineArm({ rule, demoMode, pollSeconds, quoteMaxAgeSeconds
         : null;
 
   return {
-    armed,
+    armed: isArmed,
     armBlock,
     poll,
     trigger,
     sign,
+    replayed,
+    busy,
     canRetry,
     arm: () => {
       if (armBlock === null && rule !== null) {
         setTrigger({ status: "idle" });
+        setReplayed(false);
         reset();
-        setArmedRule(rule);
+        askNotificationPermission();
+        armCount.current += 1;
+        setArmed({ rule, id: armCount.current });
       }
     },
-    disarm: () => setArmedRule(null),
+    disarm: () => setArmed(null),
     replay,
     retry: () => {
-      if (rule !== null && matched !== null) void run(rule, () => Promise.resolve(matched));
+      if (rule !== null && matched !== null) void run(rule, () => Promise.resolve(matched), true);
     },
   };
 }

@@ -98,6 +98,7 @@ describe("GET /api/headline/arm", () => {
         cursor: NOW.toISOString(),
         truncated: false,
         items: [],
+        recent: [],
       });
       expect(calls.some((call) => call.url.hostname === HOSTS.angler)).toBe(false);
     });
@@ -121,6 +122,8 @@ describe("GET /api/headline/arm", () => {
       // The cursor moves to the newest ingest read, a late or unimportant item included, so the next poll starts there.
       expect(answer.cursor).toBe(minutesAgo(1));
       expect(answer.items[0]).toMatchObject({ title: "Jupiter item 1", ingestedAt: minutesAgo(2), late: false });
+      // The headlines that did not match come too, newest ingest first, so the page can say why each did not.
+      expect(answer.recent.map((entry) => entry.id)).toEqual([4, 2, 1, 3]);
     });
 
     it.each(failureNames())("answers a fixed text when Coingecko %s on the first poll", async (failure) => {

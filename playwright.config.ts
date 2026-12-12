@@ -15,7 +15,7 @@ import {
 // - a server with a fake Coingecko key, so the swap card is not in demo mode, for the wallet signing flows. The browser
 //   fakes every /api route those flows use (page.route); the preload answers the one RPC read the page makes.
 // A call the preload blocks is written to BLOCKED_HOSTS_FILE, and the global teardown fails the run when there is one.
-const SIGNING_SPEC = /(wallet|live-read)\.spec\.ts$/;
+const SIGNING_SPEC = /(wallet|live-read|live-replay)\.spec\.ts$/;
 
 // The same limits as production, raised: one test run asks for more in a minute than one client may.
 const RATE_LIMITS = Object.fromEntries(

@@ -1,7 +1,9 @@
 "use client";
 
+import { useMemo } from "react";
 import { useHeadlineArm } from "@/hooks/use-headline-arm";
 import { useHeadlineBacktest } from "@/hooks/use-headline-backtest";
+import { replayHeadlines } from "@/lib/headline/arm/replay-items";
 import type { RuleFormValues } from "@/lib/headline/view/rule-form";
 import { formatUtcClock } from "@/lib/report/view/format-time";
 import { ModeBadge } from "@/components/ui/mode-badge";
@@ -36,7 +38,9 @@ export function HeadlineScreen({
 }: HeadlineScreenProps) {
   const backtest = useHeadlineBacktest(initial);
   const { rule } = backtest;
-  const arm = useHeadlineArm({ rule, demoMode, pollSeconds, quoteMaxAgeSeconds });
+  const result = backtest.state.status === "ready" ? backtest.state.data : null;
+  const headlines = useMemo(() => (result === null ? [] : replayHeadlines(result)), [result]);
+  const arm = useHeadlineArm({ rule, headlines, demoMode, pollSeconds, quoteMaxAgeSeconds });
 
   return (
     <div className="flex flex-col gap-4">
@@ -48,39 +52,55 @@ export function HeadlineScreen({
         A Headline Order trades on news, not on a price. Write a rule, test it on the past news of a token below, then
         arm it further down: while this tab is open it watches for matching news and asks your wallet to sign.
       </PageIntro>
-      <RuleForm
-        values={backtest.values}
-        onChange={backtest.change}
-        tokens={tokens}
-        demoMode={demoMode}
-        quoteAssets={quoteAssets}
-        busy={backtest.state.status === "loading"}
-        lastRun={backtest.startedAt === null ? null : formatUtcClock(Math.floor(backtest.startedAt / MS_PER_SECOND))}
-        onRun={backtest.run}
-      />
-      <BacktestPanel state={backtest.state} runId={backtest.runId} onUseSuggestion={backtest.runWithMinImportance} />
-      <ArmPanel
-        demoMode={demoMode}
-        armed={arm.armed}
-        armBlock={arm.armBlock}
-        rule={rule}
-        busy={arm.trigger.status === "checking"}
-        pollSeconds={pollSeconds}
-        poll={arm.poll}
-        onArm={arm.arm}
-        onDisarm={arm.disarm}
-        onReplay={arm.replay}
-      />
-      {rule !== null && (
-        <TriggerResult
-          trigger={arm.trigger}
-          sign={arm.sign}
-          demoMode={demoMode}
-          sizeUsd={rule.sizeUsd}
-          canRetry={arm.canRetry}
-          onRetry={arm.retry}
-        />
-      )}
+      {/* From 1,280 px the arm card sits beside the rule and stays in view while the backtest scrolls. */}
+      <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+        <div className="flex min-w-0 flex-col gap-4">
+          <RuleForm
+            values={backtest.values}
+            onChange={backtest.change}
+            tokens={tokens}
+            demoMode={demoMode}
+            quoteAssets={quoteAssets}
+            busy={backtest.state.status === "loading"}
+            lastRun={
+              backtest.startedAt === null ? null : formatUtcClock(Math.floor(backtest.startedAt / MS_PER_SECOND))
+            }
+            onRun={backtest.run}
+          />
+          <BacktestPanel
+            state={backtest.state}
+            runId={backtest.runId}
+            onUseSuggestion={backtest.runWithMinImportance}
+          />
+        </div>
+        <div className="flex min-w-0 flex-col gap-4 xl:sticky xl:top-4 xl:max-h-[calc(100vh-2rem)] xl:overflow-y-auto">
+          <ArmPanel
+            demoMode={demoMode}
+            armed={arm.armed}
+            armBlock={arm.armBlock}
+            rule={rule}
+            busy={arm.busy}
+            canReplay={rule !== null && (demoMode || headlines.length > 0)}
+            symbol={result?.token.symbol ?? "the token"}
+            pollSeconds={pollSeconds}
+            poll={arm.poll}
+            onArm={arm.arm}
+            onDisarm={arm.disarm}
+            onReplay={arm.replay}
+          />
+          {rule !== null && (
+            <TriggerResult
+              trigger={arm.trigger}
+              sign={arm.sign}
+              demoMode={demoMode}
+              replayed={arm.replayed}
+              sizeUsd={rule.sizeUsd}
+              canRetry={arm.canRetry}
+              onRetry={arm.retry}
+            />
+          )}
+        </div>
+      </div>
     </div>
   );
 }

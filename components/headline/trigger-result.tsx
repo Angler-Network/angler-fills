@@ -1,7 +1,5 @@
-import { formatUsd, formatUsdSize } from "@/lib/format";
 import { useEffect, useRef } from "react";
 import { SwapResult } from "@/components/swap/swap-result";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { HeadlineTitle } from "@/components/ui/headline-title";
 import { SourceLine } from "@/components/ui/source-line";
@@ -10,8 +8,9 @@ import type { Evaluation } from "@/lib/headline/arm/evaluate-trigger";
 import type { TriggerState } from "@/hooks/use-headline-arm";
 import type { SubmitState } from "@/hooks/use-swap-submit";
 import type { ArmNews } from "@/lib/headline/arm/api";
-import { guardRows, reasonText } from "@/lib/headline/view/guard-view";
+import { guardRows, reasonText, verdictSentence } from "@/lib/headline/view/guard-view";
 import { fromBaseUnits } from "@/lib/base-units";
+import { formatUsd, formatUsdSize } from "@/lib/format";
 import { routeLabels } from "@/lib/jupiter/schema";
 import { formatUtcIso } from "@/lib/report/view/format-time";
 import { USDC } from "@/lib/solana/tokens";
@@ -22,6 +21,8 @@ type TriggerResultProps = {
   trigger: TriggerState;
   sign: SubmitState;
   demoMode: boolean;
+  /** The trigger is a replay of a past headline: nothing is sent. */
+  replayed: boolean;
   sizeUsd: string;
   canRetry: boolean;
   onRetry: () => void;
@@ -41,60 +42,68 @@ function Article({ item }: { item: ArmNews }) {
   );
 }
 
-type DecisionProps = { evaluation: Evaluation; demoMode: boolean; sign: SubmitState; unsent: string | null };
+type DecisionProps = {
+  evaluation: Evaluation;
+  demoMode: boolean;
+  replayed: boolean;
+  sign: SubmitState;
+  unsent: string | null;
+};
 
-function allowedText(demoMode: boolean, unsent: string | null): string {
+function allowedText(demoMode: boolean, replayed: boolean, unsent: string | null): string {
   if (demoMode) return "Demo mode: the wallet is not asked and nothing is signed.";
+  if (replayed) return "A real match would ask your wallet to sign. A replay asks nothing and sends nothing.";
   if (unsent !== null) return `Matched, not sent: ${unsent}.`;
   return "Your wallet is asked to sign; the app never signs by itself.";
 }
 
-function Decision({ evaluation, demoMode, sign, unsent }: DecisionProps) {
+function Decision({ evaluation, demoMode, replayed, sign, unsent }: DecisionProps) {
   const { guard, quote } = evaluation;
   const rows = guardRows(guard);
   return (
     <div className="flex flex-col gap-2">
       {guard.allowed ? (
         <div role="status" className="flex flex-col gap-1">
-          <div>
-            <Badge tone="good">Guard allows</Badge>
-          </div>
-          <p className="text-title text-app-ink">The guard allows this trade. {allowedText(demoMode, unsent)}</p>
+          <p className="text-title text-app-up">✓ {verdictSentence(guard)}</p>
+          <p className="text-body text-app-muted">{allowedText(demoMode, replayed, unsent)}</p>
         </div>
       ) : (
         <div role="alert" className="flex flex-col gap-1">
-          <div>
-            <Badge tone="bad">Guard blocks</Badge>
-          </div>
-          <p className="text-title text-app-down">Blocked by the guard. Nothing is signed.</p>
+          <p className="text-title text-app-down">{verdictSentence(guard)}</p>
+          <p className="text-body text-app-muted">Nothing is signed.</p>
+        </div>
+      )}
+      <details className="flex flex-col gap-2">
+        <summary className="cursor-pointer text-body text-app-muted">The inputs of the decision</summary>
+        {!guard.allowed && (
           <ul className="list-disc pl-5 text-body text-app-down">
             {guard.reasons.map((reason) => (
               <li key={reason.kind}>{reasonText(reason)}</li>
             ))}
           </ul>
-        </div>
-      )}
-      <dl className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 text-caption">
-        {quote !== null && (
-          <>
-            <dt className="text-app-muted">Quote: pay</dt>
-            <dd className="text-right tabular-nums text-app-ink">
-              {fromBaseUnits(quote.inAmount, USDC.decimals)} {USDC.symbol}{" "}
-              {evaluation.payPriceUsd === null
-                ? "(Coingecko gives no USDC price: counted at $1)"
-                : `at ${formatUsd(evaluation.payPriceUsd)}`}
-            </dd>
-            <dt className="text-app-muted">Quote route</dt>
-            <dd className="text-right text-app-ink">{routeLabels(quote).join(", ") || "not named"}</dd>
-          </>
         )}
-        {rows.map((row) => (
-          <div key={row.label} className="contents">
-            <dt className="text-app-muted">{row.label}</dt>
-            <dd className="text-right tabular-nums text-app-ink">{row.value}</dd>
-          </div>
-        ))}
-      </dl>
+        <dl className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 text-caption">
+          {quote !== null && (
+            <>
+              <dt className="text-app-muted">Quote: pay</dt>
+              <dd className="text-right tabular-nums text-app-ink">
+                {fromBaseUnits(quote.inAmount, USDC.decimals)} {USDC.symbol}{" "}
+                {evaluation.payPriceUsd === null
+                  ? "(Coingecko gives no USDC price: counted at $1)"
+                  : `at ${formatUsd(evaluation.payPriceUsd)}`}
+              </dd>
+              <dt className="text-app-muted">Quote route</dt>
+              <dd className="text-right text-app-ink">{routeLabels(quote).join(", ") || "not named"}</dd>
+            </>
+          )}
+          {rows.map((row) => (
+            <div key={row.label} className="contents">
+              <dt className="text-app-muted">{row.label}</dt>
+              <dd className="text-right tabular-nums text-app-ink">{row.value}</dd>
+            </div>
+          ))}
+        </dl>
+      </details>
       <div className="flex flex-col gap-0.5">
         <SourceLine
           subject="Guard inputs"
@@ -112,7 +121,7 @@ function Decision({ evaluation, demoMode, sign, unsent }: DecisionProps) {
 }
 
 /** What a trigger did: the article, the guard's decision with its numbers, and the wallet's part when it was allowed. */
-export function TriggerResult({ trigger, sign, demoMode, sizeUsd, canRetry, onRetry }: TriggerResultProps) {
+export function TriggerResult({ trigger, sign, demoMode, replayed, sizeUsd, canRetry, onRetry }: TriggerResultProps) {
   const box = useRef<HTMLDivElement>(null);
   const shown = trigger.status !== "idle";
   // The result opens under the arm panel, below the screen on a phone: bring it into view as the backtest does. Again
@@ -124,12 +133,19 @@ export function TriggerResult({ trigger, sign, demoMode, sizeUsd, canRetry, onRe
   if (!shown) return null;
   return (
     <div ref={box} className="scroll-mt-4">
-      <Card titleId="trigger-title" title={`Trigger: ${formatUsdSize(sizeUsd)} entry`}>
+      <Card titleId="trigger-title" title={`${replayed ? "Replay" : "Trigger"}: ${formatUsdSize(sizeUsd)} entry`}>
+        {replayed && <p className="text-body text-app-muted">Replay. Nothing is sent.</p>}
         {trigger.item !== null && <Article item={trigger.item} />}
         {trigger.status === "checking" && <Notice>Getting a quote and running the guard…</Notice>}
         {trigger.status === "error" && <Notice tone="error">{trigger.message} Nothing was signed.</Notice>}
         {trigger.status === "decided" && (
-          <Decision evaluation={trigger.evaluation} demoMode={demoMode} sign={sign} unsent={trigger.unsent} />
+          <Decision
+            evaluation={trigger.evaluation}
+            demoMode={demoMode}
+            replayed={replayed}
+            sign={sign}
+            unsent={trigger.unsent}
+          />
         )}
         {canRetry && (
           <div>

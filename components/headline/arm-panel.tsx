@@ -1,10 +1,10 @@
 import { Badge } from "@/components/ui/badge";
+import { ArmedStatus } from "./armed-status";
 import { Button } from "@/components/ui/button";
 import { SourceLine } from "@/components/ui/source-line";
 import type { NewsPollState } from "@/lib/headline/arm/poll-state";
 import { PROVIDERS } from "@/lib/links";
-import { formatUtcIso, formatUtcSecond } from "@/lib/report/view/format-time";
-import { MS_PER_SECOND } from "@/lib/time";
+import { formatUtcIso } from "@/lib/report/view/format-time";
 import { Notice } from "@/components/ui/notice";
 import type { Rule } from "@/lib/headline/types";
 import { ruleSummary } from "@/lib/headline/view/rule-summary";
@@ -18,6 +18,10 @@ type ArmPanelProps = {
   /** The rule that was run: the one that is armed, or replayed against a recorded headline. Null when none was. */
   rule: Rule | null;
   busy: boolean;
+  /** A headline of the backtest result can be replayed: outside demo mode this needs a result with trades. */
+  canReplay: boolean;
+  /** The symbol of the token the rule watches. */
+  symbol: string;
   pollSeconds: number;
   poll: NewsPollState;
   onArm: () => void;
@@ -32,6 +36,8 @@ export function ArmPanel({
   armBlock,
   rule,
   busy,
+  canReplay,
+  symbol,
   pollSeconds,
   poll,
   onArm,
@@ -68,34 +74,36 @@ export function ArmPanel({
             Disarm
           </Button>
         ) : (
-          <Button type="button" variant="primary" disabled={armBlock !== null || busy} onClick={onArm}>
-            Arm
-          </Button>
+          <>
+            <Button type="button" variant="primary" disabled={armBlock !== null || busy} onClick={onArm}>
+              Arm
+            </Button>
+            <Button type="button" variant="secondary" disabled={!canReplay || busy} onClick={onReplay}>
+              {busy ? "Checking…" : "Replay a past headline"}
+            </Button>
+          </>
         )}
         {armed && <span className="text-caption text-app-ink">Armed. The rule disarms after one trigger.</span>}
       </div>
+      {!demoMode && !armed && (
+        <Notice size="caption" announce={false}>
+          Replay runs one headline of the backtest through the matcher, a real Jupiter quote and the guard. Nothing is
+          sent, and no wallet is needed.
+        </Notice>
+      )}
       {!demoMode && !armed && armBlock !== null && (
         <Notice size="caption" announce={false}>
           {armBlock}
         </Notice>
       )}
       {armed && (
-        <div role="status" className="flex flex-col gap-0.5 text-caption text-app-muted">
-          {poll.lastPollAt === null ? (
-            <p>Waiting for the first poll…</p>
-          ) : (
-            <>
-              <p>
-                {poll.polls} {poll.polls === 1 ? "poll" : "polls"}, the last at{" "}
-                {formatUtcSecond(Math.floor(poll.lastPollAt / MS_PER_SECOND))}. No news has matched yet: the rule
-                disarms on the first match
-                {poll.after === null
-                  ? ""
-                  : `, and only news Angler ingests after ${formatUtcIso(poll.after)} can match`}
-                .
-              </p>
-              {poll.read !== null && <SourceLine subject="News" provider={PROVIDERS.angler} provenance={poll.read} />}
-            </>
+        <div role="status" className="flex flex-col gap-2">
+          <ArmedStatus poll={poll} pollSeconds={pollSeconds} minImportance={rule?.minImportance ?? 0} symbol={symbol} />
+          {poll.read !== null && <SourceLine subject="News" provider={PROVIDERS.angler} provenance={poll.read} />}
+          {poll.after !== null && (
+            <p className="text-caption text-app-muted">
+              Only news Angler ingests after {formatUtcIso(poll.after)} can match; the rule disarms on the first match.
+            </p>
           )}
         </div>
       )}

@@ -72,8 +72,8 @@ const pages: PageUnderTest[] = [
       await page.getByRole("button", { name: "Replay a recorded headline" }).click();
       await expect(
         page
-          .getByRole("region", { name: /^Trigger:/ })
-          .getByText(/guard/i)
+          .getByRole("region", { name: /^Replay:/ })
+          .getByText(/Allowed|Blocked/)
           .first(),
       ).toBeVisible();
     },

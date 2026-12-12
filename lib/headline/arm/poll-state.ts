@@ -1,5 +1,5 @@
 import type { Provenance } from "@/lib/provenance";
-import type { ArmAnswer } from "./api";
+import type { ArmAnswer, ArmNews } from "./api";
 
 export type NewsPollState = {
   /** Client time of the last answer. Null before the first. */
@@ -14,6 +14,10 @@ export type NewsPollState = {
   after: string | null;
   /** Where and when news was last read. Null until a poll has read news: the first poll reads none. */
   read: Provenance | null;
+  /** Client time the next poll starts. Null before the first answer. */
+  nextPollAt: number | null;
+  /** The newest headlines of the last poll, newest first, of any importance: the page says why each did not match. */
+  recent: ArmNews[];
 };
 
 export const NOT_POLLED: NewsPollState = {
@@ -23,12 +27,14 @@ export const NOT_POLLED: NewsPollState = {
   polls: 0,
   after: null,
   read: null,
+  nextPollAt: null,
+  recent: [],
 };
 
 /** The state after an answer. The first answer's cursor is the time of arming; a poll that read no news keeps the last source. */
 export function pollAnswered(
   previous: NewsPollState,
-  answer: Pick<ArmAnswer, "cursor" | "truncated" | "provenance">,
+  answer: Pick<ArmAnswer, "cursor" | "truncated" | "provenance" | "recent">,
   nowMs: number,
 ): NewsPollState {
   return {
@@ -38,6 +44,8 @@ export function pollAnswered(
     polls: previous.polls + 1,
     after: previous.after ?? answer.cursor,
     read: answer.provenance ?? previous.read,
+    nextPollAt: previous.nextPollAt,
+    recent: answer.provenance === null ? previous.recent : answer.recent,
   };
 }
 
