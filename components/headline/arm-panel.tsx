@@ -67,7 +67,7 @@ export function ArmPanel({
       </p>
       {rule !== null && (
         <p className="text-body text-app-ink">
-          {armed ? "Armed rule" : "Rule to arm"}: {ruleSummary(rule)}.
+          {armed ? "Armed rule" : "Rule to arm"}: {ruleSummary(rule, symbol)}.
         </p>
       )}
       <p className="text-body text-app-ink">Nothing runs when this tab is closed.</p>
