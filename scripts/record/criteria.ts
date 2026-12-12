@@ -39,6 +39,11 @@ export const MAJORS_MIN_SHARE = "0.8";
 /** A swing trader is seen in the sampled pools at least this often, and a wallet seen more than MAJORS_MAX_SAMPLED times is a bot in these pools. */
 export const MAJORS_MIN_SAMPLED = 2;
 export const MAJORS_MAX_SAMPLED = 12;
+/**
+ * An example card shows what the report can do only when most of its swaps have a market price: a wallet whose report
+ * prices less than this share of its swaps (0.9 for 90%) is left out, and the recorder says so.
+ */
+export const EXAMPLE_MIN_PRICED_SHARE = "0.9";
 /** The pages of a wallet read when looking for a high-frequency one: more than the report reads of it. */
 export const BOT_MAX_PAGES = 4;
 
