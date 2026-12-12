@@ -23,12 +23,16 @@ export function TokenChips({ candidates, recorded, selected, onPick }: TokenChip
           key={address}
           type="button"
           aria-pressed={address === selected}
-          aria-label={count === null ? symbol : `${symbol}, ${count} ${count === 1 ? "headline" : "headlines"}`}
           onClick={() => onPick(address)}
           className={`inline-flex items-center gap-1.5 rounded-control p-0.5 hover:bg-app-hover ${address === selected ? "outline-2 outline-app-hairline-strong" : ""}`}
         >
-          <TokenChip symbol={symbol} mint={address} />
-          {count !== null && <span className="pr-1.5 text-caption tabular-nums text-app-muted">{count}</span>}
+          <TokenChip symbol={symbol} mint={address} />{" "}
+          {count !== null && (
+            <span className="pr-1.5 text-caption tabular-nums text-app-muted">
+              {count}
+              <span className="sr-only"> {count === 1 ? "headline" : "headlines"}</span>
+            </span>
+          )}
         </button>
       ))}
     </div>

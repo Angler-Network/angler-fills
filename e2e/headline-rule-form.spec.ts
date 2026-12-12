@@ -16,7 +16,7 @@ test("the rule reads as a sentence with the token as a chip, and the chips of to
     /^JUP · .+ · [1-9A-HJ-NP-Za-km-z]{32,44}$/,
   );
   const offered = form.getByRole("group", { name: "Tokens with headlines" });
-  await expect(offered.getByRole("button", { name: /^SOL, \d+ headlines?$/ })).toBeVisible();
+  await expect(offered.getByRole("button", { name: /^SOL \d+ headlines?$/ })).toBeVisible();
   await expect(offered.getByRole("button", { name: /^USD[CT]/ })).toHaveCount(0);
   await expect(
     form.getByText(/^\d+ is the highest importance among \d+ headlines in the last \d+ days\./),
@@ -50,7 +50,7 @@ test("a token with no recorded news says so and offers the tokens that have some
   await expect(form.getByText(/^The demo has no recorded news for this token\./)).toBeVisible();
   const offered = form.getByRole("group", { name: "Tokens with headlines" });
   await expect(offered.getByRole("button").first()).toBeVisible();
-  await offered.getByRole("button", { name: /^JUP, \d+ headlines?$/ }).click();
+  await offered.getByRole("button", { name: /^JUP \d+ headlines?$/ }).click();
   await expect(form.getByText(/^The demo has no recorded news for this token\./)).toHaveCount(0);
 });
 
