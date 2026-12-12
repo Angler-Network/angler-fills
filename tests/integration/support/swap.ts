@@ -1,3 +1,4 @@
+import Decimal from "decimal.js";
 import quoteExample from "@/lib/jupiter/quote.example.json";
 import { sampleAddress } from "@/lib/test/solana-samples";
 import { LOOKUP_TABLES, jupiterTransaction } from "@/lib/test/swap-transaction";
@@ -83,6 +84,23 @@ export const RUNS = swapRpc();
 
 export function jupiter(quote: unknown = quoteExample): UpstreamHandler {
   return ({ url }) => (url.pathname.endsWith("/quote") ? jsonResponse(quote) : jsonResponse(SWAP_TRANSACTION));
+}
+
+/** A quote of whatever the app asks: its mints and amount in, and `outPerIn` times that amount out, rounded down. */
+export function quotingAt(outPerIn: string): UpstreamHandler {
+  return ({ url }) => {
+    const inAmount = url.searchParams.get("amount") ?? "";
+    const outAmount = new Decimal(inAmount).times(outPerIn).floor().toFixed();
+    return jsonResponse({
+      ...quoteExample,
+      inputMint: url.searchParams.get("inputMint"),
+      outputMint: url.searchParams.get("outputMint"),
+      inAmount,
+      outAmount,
+      otherAmountThreshold: outAmount,
+      routePlan: [{ swapInfo: { label: "Fake DEX" } }],
+    });
+  };
 }
 
 export function simulationsOf(calls: { url: URL; body?: string | undefined }[]) {

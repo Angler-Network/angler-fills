@@ -10,10 +10,11 @@ import { toneClass } from "./tone";
 import { Card } from "@/components/ui/card";
 import { EdgeVerdict } from "./edge-verdict";
 import { CountList } from "./count-list";
+import { QuoteCheckLine } from "./quote-check-line";
 import { TooFewTrades } from "./too-few-trades";
 
 type BacktestTotalsProps = {
-  response: Pick<BacktestResponse, "news" | "newsProvenance" | "result" | "minTrades">;
+  response: Pick<BacktestResponse, "news" | "newsProvenance" | "result" | "minTrades" | "quoteCheck" | "token">;
   onChangeRule: (patch: RulePatch) => void;
 };
 
@@ -54,6 +55,7 @@ export function BacktestTotals({ response, onChangeRule }: BacktestTotalsProps) 
           />
         </dl>
       )}
+      <QuoteCheckLine check={response.quoteCheck} symbol={response.token.symbol} />
       <details className="mt-4">
         <summary className="cursor-pointer text-caption text-app-muted">
           Details: gross, cost and where the news went

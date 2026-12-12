@@ -8,6 +8,7 @@ import { headlineRecordedAt, JUP } from "./support/addresses";
 import { sampleAddress } from "@/lib/test/solana-samples";
 import { COINGECKO_BASE_PATH, FAKE_ANGLER_KEY, HOSTS, useDemoEnv, useLiveEnv } from "./support/env";
 import { plainMintRpc } from "./support/fake-rpc";
+import { jupiter } from "./support/swap";
 import { type UpstreamHandler, coingeckoFromFixtures, installUpstreams, jsonResponse } from "./support/fake-upstream";
 import { recordedCandles } from "./support/recorded";
 import { answerOf, getRequest, loadRoute } from "./support/routes";
@@ -82,6 +83,7 @@ describe("a tokenized stock on the headline routes", () => {
     const install = (news: unknown[]) =>
       installUpstreams({
         [HOSTS.solanaRpc]: plainMintRpc,
+        [HOSTS.jupiter]: jupiter(),
         [HOSTS.coingecko]: coingecko(),
         [HOSTS.angler]: angler(news),
       });
