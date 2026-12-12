@@ -21,13 +21,21 @@ const SWAP_SIZE_SOL = "1";
 const KEEP_FAILURE_MS = 0;
 const KEPT_LANDINGS = 1;
 
+/** The last figure of each card that was read well: a read that fails shows it again, with its own read time, not a card with no number. */
+const lastGood: { finding?: Finding; swap?: PoolShare } = {};
+
 /** A card whose read failed or has nothing to show is `null`: the page still opens, with the card and no number. */
-async function orNull<T>(read: () => Promise<T | null>): Promise<T | null> {
+async function orNull<T>(
+  read: () => Promise<T | null>,
+  kept?: { get: () => T | undefined; set: (value: T) => void },
+): Promise<T | null> {
   try {
-    return await read();
+    const value = await read();
+    if (value !== null) kept?.set(value);
+    return value;
   } catch (error) {
     console.error("landing figure failed:", error instanceof Error ? error.name : "unknown");
-    return null;
+    return kept?.get() ?? null;
   }
 }
 
@@ -78,8 +86,8 @@ export async function readLanding(config: AppConfig = getConfig()): Promise<Land
   shared ??= new TtlCache<Landing>(config.coingecko.cacheSeconds * MS_PER_SECOND, KEEP_FAILURE_MS, KEPT_LANDINGS);
   return shared.get("landing", async () => {
     const [finding, swap, auditRead] = await Promise.all([
-      orNull(() => readFinding(config)),
-      orNull(() => readSwap(config)),
+      orNull(() => readFinding(config), { get: () => lastGood.finding, set: (value) => (lastGood.finding = value) }),
+      orNull(() => readSwap(config), { get: () => lastGood.swap, set: (value) => (lastGood.swap = value) }),
       orNull(() => readAudit(config)),
     ]);
     return { finding, swap, audit: auditRead?.audit ?? null, auditWallet: auditRead?.wallet ?? null };
