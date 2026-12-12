@@ -1,7 +1,8 @@
 import { Badge } from "@/components/ui/badge";
 import type { RuleLock } from "@/lib/headline/lock/schema";
 import { explorerTxUrl } from "@/lib/links";
-import { formatUtcIso } from "@/lib/report/view/format-time";
+import { formatUtcSecond } from "@/lib/report/view/format-time";
+import { MS_PER_SECOND } from "@/lib/time";
 
 type RuleLockLineProps = {
   lock: RuleLock;
@@ -27,7 +28,7 @@ export function RuleLockLine({ lock }: RuleLockLineProps) {
         {locked ? (
           <>
             <span>
-              Memo confirmed {formatUtcIso(lock.lockedAt)}
+              Memo confirmed {formatUtcSecond(Math.floor(Date.parse(lock.lockedAt) / MS_PER_SECOND))}
               {lock.reused && ", by an earlier run of the same rule"}
             </span>
             <span className="font-mono text-app-faint" title={lock.hash}>
