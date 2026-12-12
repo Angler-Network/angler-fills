@@ -73,13 +73,13 @@ export function HeadlineScreen({
             onUseSuggestion={backtest.runWithMinImportance}
           />
         </div>
-        <div className="flex min-w-0 flex-col gap-4 xl:sticky xl:top-4">
+        <div className="flex min-w-0 flex-col gap-4 xl:sticky xl:top-4 xl:max-h-[calc(100vh-2rem)] xl:overflow-y-auto">
           <ArmPanel
             demoMode={demoMode}
             armed={arm.armed}
             armBlock={arm.armBlock}
             rule={rule}
-            busy={arm.trigger.status === "checking"}
+            busy={arm.busy}
             canReplay={rule !== null && (demoMode || headlines.length > 0)}
             symbol={result?.token.symbol ?? "the token"}
             pollSeconds={pollSeconds}

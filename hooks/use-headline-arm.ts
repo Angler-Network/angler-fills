@@ -8,7 +8,7 @@ import { matchNews } from "@/lib/headline/arm/matcher";
 import { readArmAnswer } from "@/lib/headline/arm/read-arm-answer";
 import type { Rule } from "@/lib/headline/types";
 import type { NewsPollState } from "@/lib/headline/arm/poll-state";
-import { useNewsPoll } from "./use-news-poll";
+import { type Armed, useNewsPoll } from "./use-news-poll";
 import { useSolanaWallet } from "./use-solana-wallet";
 import { type SubmitState, useSwapSubmit } from "./use-swap-submit";
 import { MS_PER_SECOND } from "@/lib/time";
@@ -39,6 +39,8 @@ export type HeadlineArm = {
   sign: SubmitState;
   /** The trigger on screen is a replay of a past headline: nothing was or will be sent. */
   replayed: boolean;
+  /** A trigger is being checked or waits for the wallet: a replay or a new arming has to wait. */
+  busy: boolean;
   /** The matched item can be sent to the wallet again: its guard is run again on a new quote. */
   canRetry: boolean;
   arm: () => void;
@@ -68,8 +70,9 @@ export function useHeadlineArm({
 }: ArmOptions): HeadlineArm {
   const { address } = useSolanaWallet();
   const { state: sign, submit, reset } = useSwapSubmit();
-  // A rule that is run again is a new object, so arming applies to the last rule run and no other.
-  const [armedRule, setArmedRule] = useState<Rule | null>(null);
+  // A rule that is run again is a new object, so arming applies to the last rule run and no other. Each arming has its own id, so its poll state is new.
+  const [armed, setArmed] = useState<Armed | null>(null);
+  const armCount = useRef(0);
   const [trigger, setTrigger] = useState<TriggerState>({ status: "idle" });
   const [replayed, setReplayed] = useState(false);
   const checking = useRef(false);
@@ -106,16 +109,19 @@ export function useHeadlineArm({
     [address, demoMode, quoteMaxAgeSeconds, reset, submit],
   );
 
-  const armed = rule !== null && armedRule === rule;
-  const poll = useNewsPoll(armed ? rule : null, pollSeconds * MS_PER_SECOND, (item) => {
-    setArmedRule(null);
+  const isArmed = rule !== null && armed?.rule === rule;
+  const poll = useNewsPoll(isArmed ? armed : null, pollSeconds * MS_PER_SECOND, (item) => {
+    setArmed(null);
     setReplayed(false);
-    announceMatch(item.title);
     if (rule !== null) void run(rule, () => Promise.resolve(item), true);
+    announceMatch(item.title);
   });
 
+  const busy = trigger.status === "checking" || sign.status === "signing";
+
   const replay = useCallback(() => {
-    if (rule === null) return;
+    // A replay must not take the place of a real trigger that is being checked or waits for the wallet.
+    if (rule === null || checking.current || sign.status === "signing") return;
     const fetchItem = async (): Promise<ArmNews> => {
       const found = demoMode
         ? (await readArmAnswer(replayUrl(rule.token, rule.minImportance), new AbortController().signal)).items
@@ -132,7 +138,7 @@ export function useHeadlineArm({
     };
     setReplayed(true);
     void run(rule, fetchItem, false);
-  }, [demoMode, headlines, rule, run]);
+  }, [demoMode, headlines, rule, run, sign.status]);
 
   const matched = trigger.status === "decided" || trigger.status === "error" ? trigger.item : null;
   const allowedUnsent =
@@ -151,12 +157,13 @@ export function useHeadlineArm({
         : null;
 
   return {
-    armed,
+    armed: isArmed,
     armBlock,
     poll,
     trigger,
     sign,
     replayed,
+    busy,
     canRetry,
     arm: () => {
       if (armBlock === null && rule !== null) {
@@ -164,10 +171,11 @@ export function useHeadlineArm({
         setReplayed(false);
         reset();
         askNotificationPermission();
-        setArmedRule(rule);
+        armCount.current += 1;
+        setArmed({ rule, id: armCount.current });
       }
     },
-    disarm: () => setArmedRule(null),
+    disarm: () => setArmed(null),
     replay,
     retry: () => {
       if (rule !== null && matched !== null) void run(rule, () => Promise.resolve(matched), true);

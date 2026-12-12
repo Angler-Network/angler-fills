@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { runGuard } from "@/lib/headline/arm/guard";
+import { type GuardResult, runGuard } from "@/lib/headline/arm/guard";
 import { verdictSentence } from "./guard-view";
 
 const RULE = { token: "JUP", minImportance: 30, sizeUsd: "1000", holdingMinutes: 60, maxCostBps: "50" };
@@ -43,5 +43,36 @@ describe("verdictSentence", () => {
   it("says why when no liquidity is known", () => {
     const guard = runGuard({ ...base, pool: { address: "P", liquidityUsd: null } });
     expect(verdictSentence(guard)).toBe("Blocked: Coingecko gives no liquidity for this token's pool.");
+  });
+});
+
+describe("the boundary of the limit", () => {
+  const guardAt = (cost: string, allowed: boolean) =>
+    ({
+      allowed,
+      reasons: allowed ? [] : [{ kind: "cost_above_limit", estimatedCostBps: cost, limitBps: "50" }],
+      estimate: { estimatedCostBps: cost, limitBps: "50", poolLiquidityUsd: "1500000" },
+      thin: { flagged: false, tradeShare: null, threshold: "0.05" },
+      quoteImpactBps: null,
+    }) as unknown as GuardResult;
+
+  it.each([
+    [
+      "a cost a hair above the limit does not print the same number twice",
+      guardAt("50.04", false),
+      "Blocked: estimated cost 0.50% (50.04 bps) is above your 0.50% (50.00 bps) limit.",
+    ],
+    [
+      "a cost equal to the limit says so",
+      guardAt("50", true),
+      "Allowed: estimated cost 0.50% (50.00 bps) equals your limit.",
+    ],
+    [
+      "a cost well under the limit keeps the usual rounding",
+      guardAt("28.9", true),
+      "Allowed: estimated cost 0.29% (28.9 bps) is under your 0.50% (50 bps) limit.",
+    ],
+  ])("%s", (_name, guard, sentence) => {
+    expect(verdictSentence(guard)).toBe(sentence);
   });
 });

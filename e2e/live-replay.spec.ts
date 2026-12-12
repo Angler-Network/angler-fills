@@ -66,8 +66,12 @@ test("an armed rule shows when it looks next and why the newest headlines did no
     ingestedAt: new Date(now.getTime() - 50_000).toISOString(),
     late: false,
   };
-  await page.route(/\/api\/headline\/arm\?/, (route) =>
-    route.fulfill({
+  let armPolls = 0;
+  await page.route(/\/api\/headline\/arm\?/, async (route) => {
+    armPolls += 1;
+    // The poll of the second arming answers late: until it does, nothing of the first arming may show.
+    if (armPolls === 2) await new Promise((resolve) => setTimeout(resolve, 1_500));
+    await route.fulfill({
       json: {
         provenance: {
           source: "Angler news",
@@ -81,8 +85,8 @@ test("an armed rule shows when it looks next and why the newest headlines did no
         items: [],
         recent: [headline],
       },
-    }),
-  );
+    });
+  });
   await page.goto("/headline");
   await page.getByRole("button", { name: "Run backtest" }).click();
   await page.getByRole("button", { name: "Connect wallet" }).click();
@@ -95,4 +99,20 @@ test("an armed rule shows when it looks next and why the newest headlines did no
     "A quiet headline about Jupiter: importance 22 under 30",
   );
   await savePageScreenshot(page, "headline-armed");
+
+  await page.getByRole("button", { name: "Disarm" }).click();
+  await page.getByRole("button", { name: "Arm", exact: true }).click();
+  await expect(page.getByText("Waiting for the first check…")).toBeVisible();
+  await expect(page.getByRole("list", { name: "Newest headlines and why they did not match" })).toHaveCount(0);
+  await expect(page.getByText(/^Watching JUP news\.$/)).toBeVisible();
+});
+
+test("a replay cannot be started while a trigger is being checked", async ({ page }) => {
+  await installMockWallet(page, { features: [SIGN_TRANSACTION], cancelFirst: 0 });
+  await fakeMarket(page, SMALL_IMPACT);
+  await page.goto("/headline");
+  await page.getByRole("button", { name: "Run backtest" }).click();
+  await page.route(/\/api\/headline\/guard\?/, () => new Promise(() => undefined));
+  await page.getByRole("button", { name: "Replay a past headline" }).click();
+  await expect(page.getByRole("button", { name: "Checking…" })).toBeDisabled();
 });

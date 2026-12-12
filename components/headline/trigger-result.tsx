@@ -42,15 +42,22 @@ function Article({ item }: { item: ArmNews }) {
   );
 }
 
-type DecisionProps = { evaluation: Evaluation; demoMode: boolean; sign: SubmitState; unsent: string | null };
+type DecisionProps = {
+  evaluation: Evaluation;
+  demoMode: boolean;
+  replayed: boolean;
+  sign: SubmitState;
+  unsent: string | null;
+};
 
-function allowedText(demoMode: boolean, unsent: string | null): string {
+function allowedText(demoMode: boolean, replayed: boolean, unsent: string | null): string {
   if (demoMode) return "Demo mode: the wallet is not asked and nothing is signed.";
+  if (replayed) return "A real match would ask your wallet to sign. A replay asks nothing and sends nothing.";
   if (unsent !== null) return `Matched, not sent: ${unsent}.`;
   return "Your wallet is asked to sign; the app never signs by itself.";
 }
 
-function Decision({ evaluation, demoMode, sign, unsent }: DecisionProps) {
+function Decision({ evaluation, demoMode, replayed, sign, unsent }: DecisionProps) {
   const { guard, quote } = evaluation;
   const rows = guardRows(guard);
   return (
@@ -58,7 +65,7 @@ function Decision({ evaluation, demoMode, sign, unsent }: DecisionProps) {
       {guard.allowed ? (
         <div role="status" className="flex flex-col gap-1">
           <p className="text-title text-app-up">✓ {verdictSentence(guard)}</p>
-          <p className="text-body text-app-muted">{allowedText(demoMode, unsent)}</p>
+          <p className="text-body text-app-muted">{allowedText(demoMode, replayed, unsent)}</p>
         </div>
       ) : (
         <div role="alert" className="flex flex-col gap-1">
@@ -132,7 +139,13 @@ export function TriggerResult({ trigger, sign, demoMode, replayed, sizeUsd, canR
         {trigger.status === "checking" && <Notice>Getting a quote and running the guard…</Notice>}
         {trigger.status === "error" && <Notice tone="error">{trigger.message} Nothing was signed.</Notice>}
         {trigger.status === "decided" && (
-          <Decision evaluation={trigger.evaluation} demoMode={demoMode} sign={sign} unsent={trigger.unsent} />
+          <Decision
+            evaluation={trigger.evaluation}
+            demoMode={demoMode}
+            replayed={replayed}
+            sign={sign}
+            unsent={trigger.unsent}
+          />
         )}
         {canRetry && (
           <div>
