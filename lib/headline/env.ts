@@ -51,6 +51,7 @@ export const headlineEnvShape = {
   HEADLINE_WARM_AT_START: booleanFromEnv,
   HEADLINE_SUGGESTED_RETRY_SECONDS: positiveIntMax(MAX_HEADLINE_SLOW_CACHE_SECONDS),
   HEADLINE_CHIP_CONCURRENCY: positiveIntMax(MAX_HEADLINE_CANDLE_CONCURRENCY),
+  HEADLINE_STOCK_PROFILE_MIN_IMPORTANCE: wholeNumber.min(IMPORTANCE_MIN).max(IMPORTANCE_MAX),
 };
 
 export type HeadlineSettings = {
@@ -111,6 +112,8 @@ export type HeadlineSettings = {
   suggestedRetrySeconds: number;
   /** Chips whose counts are read at the same time. */
   chipConcurrency: number;
+  /** The lowest importance the news profile of a tokenized stock counts (live). */
+  stockProfileMinImportance: number;
 };
 
 export function headlineSettings(e: z.output<z.ZodObject<typeof headlineEnvShape>>): HeadlineSettings {
@@ -145,5 +148,6 @@ export function headlineSettings(e: z.output<z.ZodObject<typeof headlineEnvShape
     warmAtStart: e.HEADLINE_WARM_AT_START,
     suggestedRetrySeconds: e.HEADLINE_SUGGESTED_RETRY_SECONDS,
     chipConcurrency: e.HEADLINE_CHIP_CONCURRENCY,
+    stockProfileMinImportance: e.HEADLINE_STOCK_PROFILE_MIN_IMPORTANCE,
   };
 }

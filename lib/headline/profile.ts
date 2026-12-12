@@ -42,6 +42,8 @@ const tokenCount = z.object({
   count: z.number().int(),
   /** A tokenized stock (`TOKENIZED_STOCKS`): its news is the company's. */
   stock: z.boolean(),
+  /** The lowest importance the count starts at (the profile's `floor`). */
+  fromImportance: z.number().int(),
 });
 
 export const newsProfileSchema = z.object({

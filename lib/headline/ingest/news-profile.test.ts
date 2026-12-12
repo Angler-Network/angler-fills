@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { parseConfig } from "@/lib/config";
 import { reportEnv } from "@/lib/test/report-env";
 import { offeredTokens, readNewsProfile } from "./news-profile";
+import { profileRecording } from "./recording";
 
 const demo = parseConfig(reportEnv);
 const JUP = "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN";
@@ -45,5 +46,12 @@ describe("offeredTokens in live mode", () => {
 
   it("offers the configured crypto tokens and every tokenized stock, each once", async () => {
     expect(await offeredTokens(live)).toEqual([JUP, NVDAX]);
+  });
+
+  it.each([
+    ["a coin counts every importance", JUP, 0],
+    ["a tokenized stock counts from the stock floor", NVDAX, 20],
+  ])("%s", async (_name, token, floor) => {
+    expect((await profileRecording(token, live, new Date())).newsMinImportance).toBe(floor);
   });
 });
