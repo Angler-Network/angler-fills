@@ -16,6 +16,8 @@ import { BacktestPanel } from "./backtest-panel";
 import { RuleForm } from "./rule-form";
 import type { RecordedToken } from "@/lib/coingecko/manifest";
 import { PageIntro } from "@/components/ui/page-intro";
+import { Notice } from "@/components/ui/notice";
+import { invalidLinkText, rulePageUrl } from "@/lib/headline/view/rule-link";
 import { TriggerResult } from "./trigger-result";
 import { MS_PER_SECOND } from "@/lib/time";
 
@@ -29,6 +31,8 @@ type HeadlineScreenProps = {
   pollSeconds: number;
   /** A quote older than this cannot be signed. */
   quoteMaxAgeSeconds: number;
+  /** The fields of the page's link that were not a valid rule: the page then runs the defaults and says so. */
+  invalidLink: readonly (keyof RuleFormValues)[];
 };
 
 /** The Headline Orders backtest: the rule form and the backtest of the last rule run. */
@@ -39,6 +43,7 @@ export function HeadlineScreen({
   quoteAssets,
   pollSeconds,
   quoteMaxAgeSeconds,
+  invalidLink,
 }: HeadlineScreenProps) {
   const backtest = useHeadlineBacktest(initial);
   const profile = useNewsProfile(backtest.values.token);
@@ -68,12 +73,13 @@ export function HeadlineScreen({
         <ModeBadge demoMode={demoMode} />
       </div>
       <PageIntro>
-        A Headline Order trades on news, not on a price. Write a rule, test it on the past news of a token below, then
-        arm it further down: while this tab is open it watches for matching news and asks your wallet to sign.
+        A Headline Order trades on news, not on a price. Write a rule and test it on the past news of a token, then arm
+        it: while this tab is open it watches for matching news and asks your wallet to sign.
       </PageIntro>
-      {/* From 1,280 px the arm card sits beside the rule and stays in view while the backtest scrolls. */}
-      <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-        <div className="flex min-w-0 flex-col gap-4">
+      {invalidLinkText(invalidLink) !== null && <Notice tone="error">{invalidLinkText(invalidLink)}</Notice>}
+      {/* From 1,280 px the rule and the arm card share the top, the arm card in view while the rule is edited; the result spans the width under them. */}
+      <div className="grid items-start gap-4 xl:grid-cols-12">
+        <div className="min-w-0 xl:col-span-8">
           <RuleForm
             values={backtest.values}
             onChange={backtest.change}
@@ -86,19 +92,10 @@ export function HeadlineScreen({
               backtest.startedAt === null ? null : formatUtcClock(Math.floor(backtest.startedAt / MS_PER_SECOND))
             }
             onRun={backtest.run}
-          />
-          <BacktestPanel
-            state={backtest.state}
-            runId={backtest.runId}
-            onChangeRule={backtest.runWithChange}
-            replay={{
-              ids: replayableIds,
-              disabled: rule === null || rule.side === "sell" || arm.busy,
-              onReplay: arm.replayItem,
-            }}
+            shareUrl={rule === null ? null : rulePageUrl(rule)}
           />
         </div>
-        <div className="flex min-w-0 flex-col gap-4 xl:sticky xl:top-4 xl:max-h-[calc(100vh-2rem)] xl:overflow-y-auto">
+        <div className="flex min-w-0 flex-col gap-4 xl:sticky xl:top-4 xl:col-span-4 xl:max-h-[calc(100vh-2rem)] xl:overflow-y-auto">
           <ArmSheet
             open={sheetOpen}
             onOpen={() => setSheetOpen(true)}
@@ -141,6 +138,16 @@ export function HeadlineScreen({
           )}
         </div>
       </div>
+      <BacktestPanel
+        state={backtest.state}
+        runId={backtest.runId}
+        onChangeRule={backtest.runWithChange}
+        replay={{
+          ids: replayableIds,
+          disabled: rule === null || rule.side === "sell" || arm.busy,
+          onReplay: arm.replayItem,
+        }}
+      />
     </div>
   );
 }
