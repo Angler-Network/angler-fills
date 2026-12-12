@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { BacktestResponse } from "@/lib/headline/api";
 import type { WalletReport } from "@/lib/report/ingest/report-schema";
-import { auditOf, findingOf, poolShareOf } from "./figures";
+import { auditOf, findingOf, poolShareOf, signedMoveOf } from "./figures";
 
 const PROVENANCE = {
   source: "s",
@@ -92,5 +92,15 @@ describe("auditOf", () => {
 
   it("is null for a wallet with no priced swap", () => {
     expect(auditOf(report(0))).toBeNull();
+  });
+});
+
+describe("signedMoveOf", () => {
+  it.each([
+    ["1.9", { percent: "+0.02%", basis: "1.9 bps" }],
+    ["-14.25", { percent: "-0.14%", basis: "14.3 bps" }],
+    ["0", { percent: "0.00%", basis: "0 bps" }],
+  ])("splits %s bps into the percent and the bps with its unit", (bps, expected) => {
+    expect(signedMoveOf(bps)).toEqual(expected);
   });
 });

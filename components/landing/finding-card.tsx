@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { SourceChip } from "@/components/ui/source-chip";
-import { type Finding } from "@/lib/landing/figures";
+import { type Finding, signedMoveOf } from "@/lib/landing/figures";
 import { PROVIDERS } from "@/lib/links";
 import { formatRate, formatUsdSize } from "@/lib/format";
 import { parseDecimal } from "@/lib/money";
@@ -12,16 +12,9 @@ type FindingCardProps = {
 const dayText = (iso: string) =>
   new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
 
-/** The rate in two sizes: the percent, large, and the bps beside it, so the number stays on one line on a phone. */
-function signedParts(bps: string): { percent: string; basis: string } {
-  const value = parseDecimal(bps);
-  const [percent = "", basis = ""] = formatRate(value.abs()).split(" ");
-  return { percent: `${value.gt(0) ? "+" : value.lt(0) ? "-" : ""}${percent}`, basis };
-}
-
 /** The finding of the default rule over the news history: what the price did after a headline, and what getting in cost. */
 export function FindingCard({ finding }: FindingCardProps) {
-  const move = finding === null ? null : signedParts(finding.medianMoveBps);
+  const move = finding === null ? null : signedMoveOf(finding.medianMoveBps);
   const runLink = (
     <Link
       href="/headline"
@@ -45,7 +38,7 @@ export function FindingCard({ finding }: FindingCardProps) {
           <h2 className="text-caption text-app-muted">Median move after a {finding.symbol} headline</h2>
           <p className="text-metric-xl tabular-nums text-app-ink">
             {move?.percent}{" "}
-            <span className="text-body text-app-muted">
+            <span className="text-body tracking-normal text-app-muted">
               {move?.basis} in {finding.holdingMinutes} min
             </span>
           </p>
