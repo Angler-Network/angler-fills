@@ -6,12 +6,8 @@ import { priceScaledUiSchema } from "@/lib/solana/scaled-unit";
 import { backtestResultSchema } from "./result-schema";
 import { ruleSchema } from "./rule";
 import { studySchema, tradeChartsSchema } from "./study/schema";
-<<<<<<< HEAD
 import { timelineStepSchema, timelineSummarySchema } from "./timeline/schema";
-import type { Rule } from "./types";
-=======
 import { HOLDING_MINUTES_MAX, IMPORTANCE_MAX, IMPORTANCE_MIN, KEYWORD_MAX_LENGTH, type Rule } from "./types";
->>>>>>> origin/main
 
 // Query and answer of our own /api/headline/backtest route. The server builds the answer, the browser parses it with the same schema.
 
