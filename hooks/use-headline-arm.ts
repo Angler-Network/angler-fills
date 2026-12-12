@@ -46,6 +46,8 @@ export type HeadlineArm = {
   arm: () => void;
   disarm: () => void;
   replay: () => void;
+  /** Replays the headline of one trade row, by news id. */
+  replayItem: (newsId: string) => void;
   retry: () => void;
 };
 
@@ -140,6 +142,24 @@ export function useHeadlineArm({
     void run(rule, fetchItem, false);
   }, [demoMode, headlines, rule, run, sign.status]);
 
+  /** Replays one headline of the backtest result, the one of a trade row, through the matcher, a real quote and the guard. */
+  const replayItem = useCallback(
+    (newsId: string) => {
+      if (rule === null || rule.side === "sell" || checking.current || sign.status === "signing") return;
+      const fetchItem = async (): Promise<ArmNews> => {
+        const [first] = matchNews(
+          headlines.filter((item) => String(item.id) === newsId),
+          { minImportance: rule.minImportance, sinceMs: 0, seen: new Set() },
+        );
+        if (first === undefined) throw new Error("This headline does not match the rule.");
+        return first;
+      };
+      setReplayed(true);
+      void run(rule, fetchItem, false);
+    },
+    [headlines, rule, run, sign.status],
+  );
+
   const matched = trigger.status === "decided" || trigger.status === "error" ? trigger.item : null;
   const allowedUnsent =
     trigger.status === "decided" &&
@@ -180,6 +200,7 @@ export function useHeadlineArm({
     },
     disarm: () => setArmed(null),
     replay,
+    replayItem,
     retry: () => {
       if (rule !== null && matched !== null) void run(rule, () => Promise.resolve(matched), true);
     },

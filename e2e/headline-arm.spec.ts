@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { fakeQuotes, SMALL_IMPACT } from "./support/jupiter";
+import { openArmCard } from "./support/arm-card";
 import { openSourceChip } from "./support/source-chip";
 import { savePageScreenshot } from "./support/screenshot";
 
@@ -30,6 +31,7 @@ for (const { name, impact, verdict, note, ...rest } of replays) {
     await page.getByRole("button", { name: "Run backtest" }).click();
     // The backtest scrolls its result into view when it settles: replay after that, or the two scrolls race.
     await expect(page.getByText(/^Tested on \d+ headlines? from /)).toBeVisible();
+    await openArmCard(page);
     await page.getByRole("button", { name: "Replay a recorded headline" }).click();
 
     const trigger = page.getByRole("region", { name: /^Replay:/ });

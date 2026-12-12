@@ -4,12 +4,15 @@ import { HeadlineTitle } from "@/components/ui/headline-title";
 import { ExactValues } from "@/components/ui/exact-values";
 import type { ReactNode } from "react";
 import { toneClass } from "./tone";
+import type { RowReplay } from "./row-replay";
 import { CELL, CELL_TITLE, TRADE_COLUMNS } from "./trade-columns";
 
 type TradeRowProps = {
   row: TradeRowView;
   /** The candles round the trade, drawn under the article when the row has them. */
   chart?: ReactNode;
+  /** Set when the page can replay a headline: the row then offers it. */
+  replay?: RowReplay | null;
 };
 
 function Article({ row }: { row: TradeRowView }) {
@@ -56,7 +59,7 @@ function TradeCell({ column, className = "", children }: TradeCellProps) {
 }
 
 /** One news item of the backtest: what happened to it, and for a priced trade the figures with their inputs. */
-export function TradeRow({ row, chart }: TradeRowProps) {
+export function TradeRow({ row, chart, replay }: TradeRowProps) {
   const { money } = row;
   return (
     <tr role="row" className="border-t border-app-hairline align-top max-md:block max-md:py-3">
@@ -75,6 +78,16 @@ export function TradeRow({ row, chart }: TradeRowProps) {
       )}
       <TradeCell column="news" className="max-w-80">
         <Article row={row} />
+        {replay?.ids.has(row.newsId) === true && (
+          <button
+            type="button"
+            disabled={replay.disabled}
+            onClick={() => replay.onReplay(row.newsId)}
+            className="mt-2 h-7 rounded-control bg-app-chip px-2 text-caption font-semibold text-app-ink disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            Replay this headline now
+          </button>
+        )}
         {chart != null && (
           <details className="mt-2">
             <summary className="cursor-pointer text-caption text-app-muted">Show the candles</summary>

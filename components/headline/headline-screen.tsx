@@ -1,14 +1,17 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { useHeadlineArm } from "@/hooks/use-headline-arm";
 import { useHeadlineBacktest } from "@/hooks/use-headline-backtest";
+import { useMainPool } from "@/hooks/use-main-pool";
 import { useNewsProfile } from "@/hooks/use-news-profile";
 import { replayHeadlines } from "@/lib/headline/arm/replay-items";
+import { blockingSizeUsd } from "@/lib/headline/view/blocking-size";
 import type { RuleFormValues } from "@/lib/headline/view/rule-form";
 import { formatUtcClock } from "@/lib/report/view/format-time";
 import { ModeBadge } from "@/components/ui/mode-badge";
 import { ArmPanel } from "./arm-panel";
+import { ArmSheet } from "./arm-sheet";
 import { BacktestPanel } from "./backtest-panel";
 import { RuleForm } from "./rule-form";
 import type { RecordedToken } from "@/lib/coingecko/manifest";
@@ -43,9 +46,22 @@ export function HeadlineScreen({
   const result = backtest.state.status === "ready" ? backtest.state.data : null;
   const headlines = useMemo(() => (result === null ? [] : replayHeadlines(result)), [result]);
   const arm = useHeadlineArm({ rule, headlines, demoMode, pollSeconds, quoteMaxAgeSeconds });
+  const pool = useMainPool(rule?.token ?? backtest.values.token);
+  const blockingSize =
+    rule !== null && pool.status === "ready"
+      ? blockingSizeUsd(pool.data.pool?.reserveInUsd ?? null, pool.data.thinLiquidityTradeShare)
+      : null;
+  const replayableIds = useMemo(() => new Set(headlines.map((item) => String(item.id))), [headlines]);
+  // On a phone the arm card is a sheet. It closes when a trigger starts, so the result under it is what the reader sees.
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const [seenTrigger, setSeenTrigger] = useState(arm.trigger.status);
+  if (seenTrigger !== arm.trigger.status) {
+    setSeenTrigger(arm.trigger.status);
+    if (arm.trigger.status === "checking") setSheetOpen(false);
+  }
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-4 max-md:pb-20">
       <div className="flex items-center gap-2">
         <h1 className="text-title text-app-ink">Headline Orders</h1>
         <ModeBadge demoMode={demoMode} />
@@ -70,23 +86,46 @@ export function HeadlineScreen({
             }
             onRun={backtest.run}
           />
-          <BacktestPanel state={backtest.state} runId={backtest.runId} onChangeRule={backtest.runWithChange} />
+          <BacktestPanel
+            state={backtest.state}
+            runId={backtest.runId}
+            onChangeRule={backtest.runWithChange}
+            replay={{
+              ids: replayableIds,
+              disabled: rule === null || rule.side === "sell" || arm.busy,
+              onReplay: arm.replayItem,
+            }}
+          />
         </div>
         <div className="flex min-w-0 flex-col gap-4 xl:sticky xl:top-4 xl:max-h-[calc(100vh-2rem)] xl:overflow-y-auto">
-          <ArmPanel
-            demoMode={demoMode}
+          <ArmSheet
+            open={sheetOpen}
+            onOpen={() => setSheetOpen(true)}
+            onClose={() => setSheetOpen(false)}
+            label={demoMode ? "Replay a headline" : "Arm this rule"}
             armed={arm.armed}
-            armBlock={arm.armBlock}
-            rule={rule}
-            busy={arm.busy}
-            canReplay={rule !== null && rule.side === "buy" && (demoMode || headlines.length > 0)}
-            symbol={result?.token.symbol ?? "the token"}
-            pollSeconds={pollSeconds}
-            poll={arm.poll}
-            onArm={arm.arm}
-            onDisarm={arm.disarm}
-            onReplay={arm.replay}
-          />
+          >
+            <ArmPanel
+              demoMode={demoMode}
+              armed={arm.armed}
+              armBlock={arm.armBlock}
+              rule={rule}
+              busy={arm.busy}
+              canReplay={rule !== null && rule.side === "buy" && (demoMode || headlines.length > 0)}
+              symbol={result?.token.symbol ?? "the token"}
+              pollSeconds={pollSeconds}
+              poll={arm.poll}
+              onArm={arm.arm}
+              onDisarm={arm.disarm}
+              onReplay={arm.replay}
+              blockingSizeUsd={blockingSize}
+              onTryBlocked={() => {
+                if (blockingSize === null) return;
+                setSheetOpen(false);
+                backtest.runWithChange({ sizeUsd: blockingSize });
+              }}
+            />
+          </ArmSheet>
           {rule !== null && (
             <TriggerResult
               trigger={arm.trigger}
