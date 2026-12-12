@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { Badge } from "@/components/ui/badge";
 import type { TradeLineView } from "@/lib/headline/view/trade-line";
 import type { TradeRowView } from "@/lib/headline/view/trade-row";
-import { TRADE_COLUMNS } from "./trade-columns";
+import { TRADE_COLUMNS, WIDE } from "./trade-columns";
 import type { RowReplay } from "./row-replay";
 import { toneClass } from "./tone";
 import { TradeDetail } from "./trade-detail";
@@ -69,7 +69,7 @@ export function TradeRow({ row, line, expanded, onToggle, chart, replay }: Trade
           </button>
         </th>
         <td className={`${CELL} text-app-muted`}>{line.readText}</td>
-        <td className={`${CELL} w-full max-w-0`}>
+        <td className={`${CELL} w-full max-w-0 min-w-48`}>
           <span className="block truncate text-app-ink" title={title}>
             {title}
             {row.article?.language !== undefined && (
@@ -77,8 +77,8 @@ export function TradeRow({ row, line, expanded, onToggle, chart, replay }: Trade
             )}
           </span>
         </td>
-        <td className={`${CELL} text-right text-app-muted`}>{row.article?.importance ?? NONE}</td>
-        <td className={CELL}>{line.moveText ?? NONE}</td>
+        <td className={`${CELL} ${WIDE} text-right text-app-muted`}>{row.article?.importance ?? NONE}</td>
+        <td className={`${CELL} ${WIDE}`}>{line.moveText ?? NONE}</td>
         <td className={`${CELL} text-right ${row.money === null ? "" : toneClass(row.money.grossTone)}`}>
           {line.grossText ?? NONE}
         </td>

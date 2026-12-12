@@ -7,7 +7,7 @@ import type { TradeResult } from "@/lib/headline/types";
 import { sortTrades, type TradeOrder, tradeLineView } from "@/lib/headline/view/trade-line";
 import { type RowSources, tradeRowView } from "@/lib/headline/view/trade-row";
 import type { RowReplay } from "./row-replay";
-import { TRADE_COLUMNS } from "./trade-columns";
+import { TRADE_COLUMNS, WIDE } from "./trade-columns";
 import { TradeRow } from "./trade-row";
 
 type TradeTableProps = {
@@ -23,9 +23,6 @@ const ORDERS: readonly { order: TradeOrder; label: string }[] = [
   { order: "time", label: "Time" },
   { order: "net", label: "Net" },
 ];
-
-/** Right-aligned headings over the figures, so a column of numbers lines up under its title. */
-const NUMERIC = new Set<string>(["Importance", "Gross", "Cost", "Net (USD)"]);
 
 /** Every news item that matched the rule, one line each, by ingest time or by net. A line opens to the inputs of its figures. */
 export function TradeTable({ trades, articles, sources, charts, replay }: TradeTableProps) {
@@ -61,34 +58,36 @@ export function TradeTable({ trades, articles, sources, charts, replay }: TradeT
           </div>
         </div>
       </div>
-      <table aria-labelledby="trades-title" className="w-full text-left text-body max-md:block">
-        <thead className="max-md:hidden">
-          <tr className="text-caption text-app-muted">
-            {TRADE_COLUMNS.map((heading) => (
-              <th
-                key={heading}
-                scope="col"
-                className={`px-3 py-2 font-normal whitespace-nowrap ${NUMERIC.has(heading) ? "text-right" : ""}`}
-              >
-                {heading}
-              </th>
+      <div className="overflow-x-auto">
+        <table aria-labelledby="trades-title" className="w-full text-left text-body max-md:block">
+          <thead className="max-md:hidden">
+            <tr className="text-caption text-app-muted">
+              {TRADE_COLUMNS.map((column) => (
+                <th
+                  key={column.title}
+                  scope="col"
+                  className={`px-3 py-2 font-normal whitespace-nowrap ${"numeric" in column ? "text-right" : ""} ${"wide" in column ? WIDE : ""}`}
+                >
+                  {column.title}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody className="max-md:block">
+            {sortTrades(trades, order).map((trade) => (
+              <TradeRow
+                key={trade.newsId}
+                row={tradeRowView(trade, articles[trade.newsId], sources)}
+                line={tradeLineView(trade)}
+                expanded={open.has(trade.newsId)}
+                onToggle={() => toggle(trade.newsId)}
+                chart={charts[trade.newsId]}
+                replay={replay}
+              />
             ))}
-          </tr>
-        </thead>
-        <tbody className="max-md:block">
-          {sortTrades(trades, order).map((trade) => (
-            <TradeRow
-              key={trade.newsId}
-              row={tradeRowView(trade, articles[trade.newsId], sources)}
-              line={tradeLineView(trade)}
-              expanded={open.has(trade.newsId)}
-              onToggle={() => toggle(trade.newsId)}
-              chart={charts[trade.newsId]}
-              replay={replay}
-            />
-          ))}
-        </tbody>
-      </table>
+          </tbody>
+        </table>
+      </div>
     </Card>
   );
 }
