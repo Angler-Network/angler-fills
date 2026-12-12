@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { openArmCard } from "./support/arm-card";
+import { fakeEdge } from "./support/edge";
 import { fakeQuotes, SMALL_IMPACT } from "./support/jupiter";
 
 const COST_BPS = 10;
@@ -7,6 +8,7 @@ const COST_BPS = 10;
 test("one click sets a size the guard calls thin, and the replay of a headline is then blocked with its numbers", async ({
   page,
 }) => {
+  await fakeEdge(page);
   await fakeQuotes(page, COST_BPS, SMALL_IMPACT);
   await page.goto("/headline");
   await page.getByRole("button", { name: "Run backtest" }).click();
@@ -27,6 +29,7 @@ test("one click sets a size the guard calls thin, and the replay of a headline i
 });
 
 test("a trade row replays its own headline now, with no wallet and nothing sent", async ({ page }) => {
+  await fakeEdge(page);
   await fakeQuotes(page, COST_BPS, SMALL_IMPACT);
   await page.goto("/headline");
   await page.getByRole("button", { name: "Run backtest" }).click();
@@ -45,6 +48,7 @@ test("on a phone the arm card is a sheet behind a sticky button, and it closes w
   isMobile,
 }) => {
   test.skip(!isMobile, "The sheet is for a phone.");
+  await fakeEdge(page);
   await fakeQuotes(page, COST_BPS, SMALL_IMPACT);
   await page.goto("/headline");
   const replay = page.getByRole("button", { name: "Replay a recorded headline" });

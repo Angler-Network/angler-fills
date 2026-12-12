@@ -9,6 +9,7 @@ function response(parts: {
   newsItems?: number;
   trades?: unknown[];
   blockedByCost?: number;
+  blockedNoEdge?: number;
   minImportance?: number;
   keyword?: string;
   highestImportance?: number | null;
@@ -33,7 +34,12 @@ function response(parts: {
     result: {
       rule: { minImportance: parts.minImportance ?? 60, keyword: parts.keyword ?? "" },
       trades,
-      totals: { newsItems: parts.newsItems ?? 16, taken: 0, blockedByCost: parts.blockedByCost ?? 0 },
+      totals: {
+        newsItems: parts.newsItems ?? 16,
+        taken: 0,
+        blockedByCost: parts.blockedByCost ?? 0,
+        blockedNoEdge: parts.blockedNoEdge ?? 0,
+      },
     },
   } as unknown as BacktestResponse;
 }
@@ -113,6 +119,11 @@ describe("emptyNotices", () => {
       expected: [
         "Every matching item is blocked by the cost limit: the estimated cost is 0.63% (62.5 bps) and the limit is 0.50% (50 bps).",
       ],
+    },
+    {
+      name: "leaves the edge block to the totals, which give the numbers",
+      given: response({ trades: [blocked, blocked], blockedNoEdge: 2 }),
+      expected: [],
     },
   ];
 

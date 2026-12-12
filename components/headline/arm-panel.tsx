@@ -7,6 +7,8 @@ import { PROVIDERS } from "@/lib/links";
 import { formatUsdSize } from "@/lib/format";
 import { formatUtcIso } from "@/lib/report/view/format-time";
 import { Notice } from "@/components/ui/notice";
+import type { EdgeCheck } from "@/lib/headline/edge";
+import { edgeSentence } from "@/lib/headline/view/edge-text";
 import type { Rule } from "@/lib/headline/types";
 import { ruleSummary } from "@/lib/headline/view/rule-summary";
 import { Card } from "@/components/ui/card";
@@ -19,6 +21,8 @@ type ArmPanelProps = {
   /** The rule that was run: the one that is armed, or replayed against a recorded headline. Null when none was. */
   rule: Rule | null;
   busy: boolean;
+  /** The edge check of the backtest the rule was run on. Null until that backtest is read. */
+  edge: EdgeCheck | null;
   /** A headline of the backtest result can be replayed: outside demo mode this needs a result with trades. */
   canReplay: boolean;
   /** The symbol of the token the rule watches. */
@@ -41,6 +45,7 @@ export function ArmPanel({
   armBlock,
   rule,
   busy,
+  edge,
   canReplay,
   symbol,
   pollSeconds,
@@ -68,6 +73,12 @@ export function ArmPanel({
       {rule !== null && (
         <p className="text-body text-app-ink">
           {armed ? "Armed rule" : "Rule to arm"}: {ruleSummary(rule, symbol)}.
+        </p>
+      )}
+      {edge !== null && edge.verdict !== "edge" && (
+        <p className={`text-body ${edge.verdict === "no_edge" ? "text-app-warn" : "text-app-muted"}`}>
+          {edge.verdict === "no_edge" && "The guard will block every trigger of this rule. "}
+          {edgeSentence(edge)}
         </p>
       )}
       <p className="text-body text-app-ink">Nothing runs when this tab is closed.</p>

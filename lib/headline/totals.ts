@@ -20,6 +20,7 @@ export function summarize(counts: NewsCounts, trades: readonly TradeResult[]): T
     ...counts,
     taken: taken.length,
     blockedByCost: count(trades, "blocked_by_cost"),
+    blockedNoEdge: count(trades, "blocked_no_edge"),
     noPrice: count(trades, "no_price"),
     skippedLate: count(trades, "skipped_late"),
     skippedOverlap: count(trades, "skipped_overlap"),

@@ -145,9 +145,18 @@ describe("GET /api/headline/backtest", () => {
       expect(response.news.askedMinImportance).toBe(Number(EVERY_ITEM.minImportance));
       expect(response.candles.windows.read).toBe(response.candles.windows.planned);
       expect(response.minTrades).toBe(Number(EXAMPLE["HEADLINE_MIN_TRADES"]));
-      expect(totals.taken + totals.blockedByCost + totals.noPrice + totals.skippedLate + totals.skippedOverlap).toBe(
-        trades.length,
-      );
+      expect(
+        totals.taken +
+          totals.blockedByCost +
+          totals.blockedNoEdge +
+          totals.noPrice +
+          totals.skippedLate +
+          totals.skippedOverlap,
+      ).toBe(trades.length);
+      // The recorded news moves the price less than the round trip costs: the edge check blocks every priced trade.
+      expect(response.result.edge.verdict).toBe("no_edge");
+      expect(totals).toMatchObject({ taken: 0, blockedByCost: 0 });
+      expect(totals.blockedNoEdge).toBe(response.result.edge.n);
       const candles = recordedCandles();
       const recordedIds = new Set(recordedNews("JUP", "backtest").map((item) => String(item.id)));
       for (const trade of trades) {

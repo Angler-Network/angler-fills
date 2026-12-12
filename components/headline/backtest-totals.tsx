@@ -8,6 +8,7 @@ import { averageRoundTripBps } from "@/lib/headline/view/tiles";
 import { toneOf } from "@/lib/headline/view/trade-row";
 import { toneClass } from "./tone";
 import { Card } from "@/components/ui/card";
+import { EdgeVerdict } from "./edge-verdict";
 import { CountList } from "./count-list";
 import { TooFewTrades } from "./too-few-trades";
 
@@ -23,7 +24,8 @@ export function BacktestTotals({ response, onChangeRule }: BacktestTotalsProps) 
   const roundTrip = averageRoundTripBps(response.result.trades);
   return (
     <Card gap="none" titleId="totals-title" title="Totals">
-      {totals.taken < response.minTrades ? (
+      <EdgeVerdict edge={response.result.edge} trades={response.result.trades} />
+      {totals.blockedNoEdge > 0 ? null : totals.taken < response.minTrades ? (
         <TooFewTrades
           totals={totals}
           minTrades={response.minTrades}

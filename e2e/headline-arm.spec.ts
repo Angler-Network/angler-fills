@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { fakeEdge } from "./support/edge";
 import { fakeQuotes, SMALL_IMPACT } from "./support/jupiter";
 import { openArmCard } from "./support/arm-card";
 import { openSourceChip } from "./support/source-chip";
@@ -26,6 +27,7 @@ const replays = [
 
 for (const { name, impact, verdict, note, ...rest } of replays) {
   test(`replaying a recorded headline: ${name}`, async ({ page }) => {
+    await fakeEdge(page);
     await fakeQuotes(page, COST_BPS, impact);
     await page.goto("/headline");
     await page.getByRole("button", { name: "Run backtest" }).click();
@@ -51,3 +53,26 @@ for (const { name, impact, verdict, note, ...rest } of replays) {
     await savePageScreenshot(page, `headline-replay-${impact === SMALL_IMPACT ? "allowed" : "blocked"}`);
   });
 }
+
+test("the default rule has no edge: the totals and the replay say so, with the median move and the cost", async ({
+  page,
+}) => {
+  await fakeQuotes(page, COST_BPS, SMALL_IMPACT);
+  await page.goto("/headline");
+  await page.getByRole("button", { name: "Run backtest" }).click();
+  await expect(page.getByText(/^Tested on \d+ headlines? from /)).toBeVisible();
+  const totals = page.getByRole("region", { name: "Totals" });
+  await expect(totals.getByText(/^The guard blocks every trade of this rule\./)).toBeVisible();
+  await expect(totals.getByText(/^Without the check, the \d+ blocked trades would have netted /)).toBeVisible();
+
+  await openArmCard(page);
+  await expect(page.getByText(/^The guard will block every trigger of this rule\./)).toBeVisible();
+  await page.getByRole("button", { name: "Replay a recorded headline" }).click();
+  await expect(
+    page
+      .getByRole("region", { name: /^Replay:/ })
+      .getByText(
+        /^Blocked: no edge\. Cost [\d.]+ bps is above the median move of -?[\d.]+ bps after 60 min \(n = \d+\)\.$/,
+      ),
+  ).toBeVisible();
+});

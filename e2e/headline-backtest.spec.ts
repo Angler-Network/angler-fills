@@ -158,7 +158,7 @@ test("the headline screen says it shows a recording, and the result says where i
     trades
       .locator("tbody tr")
       .first()
-      .getByText(/^(Taken|Blocked by cost|Skipped, .+|No price)$/),
+      .getByText(/^(Taken|Blocked by cost|Blocked: no edge|Skipped, .+|No price)$/),
   ).toBeVisible();
 
   // A priced row names the inputs of its cost and where they were read, next to the figures.

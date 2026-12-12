@@ -1,6 +1,7 @@
-import { formatPercent, formatRate, formatUsd, formatUsdWhole } from "@/lib/format";
+import { formatPercent, formatRate, formatRateParts, formatUsd, formatUsdWhole } from "@/lib/format";
 import type { GuardReason, GuardResult } from "@/lib/headline/arm/guard";
 import { parseDecimal } from "@/lib/money";
+import { edgeSentence, noEdgeComparison } from "./edge-text";
 
 /** A rate with its bps to two places, for the boundary where the usual rounding prints one number for both sides. */
 function formatRateExact(bps: string): string {
@@ -28,6 +29,8 @@ export function reasonText(reason: GuardReason): string {
       const pair = compared(reason.estimatedCostBps, reason.limitBps);
       return `The estimated cost of the round trip is ${pair.value}, above the limit of ${pair.limit}.`;
     }
+    case "no_edge":
+      return `No edge. ${noEdgeComparison(reason)}`;
     case "thin_liquidity":
       return `The trade is ${formatPercent(reason.tradeShare)} of the pool's liquidity, at or above the thin-liquidity share of ${formatPercent(reason.threshold)}.`;
     case "quote_impact_above_limit": {
@@ -47,6 +50,8 @@ function shortReason(reason: GuardReason): string {
       const pair = compared(reason.estimatedCostBps, reason.limitBps);
       return `estimated cost ${pair.value} is above your ${pair.limit} limit`;
     }
+    case "no_edge":
+      return `no edge. ${noEdgeComparison(reason)}`;
     case "thin_liquidity":
       return `your trade is ${formatPercent(reason.tradeShare)} of the pool, at or above the ${formatPercent(reason.threshold)} thin-liquidity share`;
     case "quote_impact_above_limit": {
@@ -66,11 +71,13 @@ export function verdictSentence(guard: GuardResult): string {
   if (guard.allowed) {
     if (estimate === null) return "Allowed.";
     const pair = compared(estimate.estimatedCostBps, estimate.limitBps);
-    return pair.equal
+    const cost = pair.equal
       ? `Allowed: estimated cost ${pair.value} equals your limit.`
       : `Allowed: estimated cost ${pair.value} is under your ${pair.limit} limit.`;
+    return guard.edge?.verdict === "not_checked" ? `${cost} ${edgeSentence(guard.edge)}` : cost;
   }
   const first = reasons[0];
+  if (first?.kind === "no_edge") return `Blocked: ${shortReason(first)}`;
   const blocked = first === undefined ? "Blocked." : `Blocked: ${shortReason(first)}.`;
   if (estimate === null || thin.tradeShare === null || first?.kind === "thin_liquidity") return blocked;
   return `${blocked} Pool ${formatUsdWhole(estimate.poolLiquidityUsd)}; your trade is ${formatPercent(thin.tradeShare)} of it.`;
@@ -104,6 +111,12 @@ export function guardRows(guard: GuardResult): GuardRow[] {
         value: `${formatRate(estimate.estimatedCostBps)} / ${formatRate(estimate.limitBps)}`,
       },
     );
+  }
+  if (guard.edge !== null && guard.edge.medianMoveBps !== null) {
+    rows.push({
+      label: `Median move after ${guard.edge.holdingMinutes} min against the cost (backtest, n = ${guard.edge.n})`,
+      value: `${formatRateParts(guard.edge.medianMoveBps).basis} / ${formatRateParts(guard.edge.costBps).basis}`,
+    });
   }
   if (thin.tradeShare !== null) {
     rows.push({

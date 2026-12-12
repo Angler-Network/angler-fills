@@ -18,10 +18,11 @@ describe("newsCounts", () => {
 
 describe("tradeCounts", () => {
   it("gives each outcome its own total, so no count shows another's number", () => {
-    const totals = { taken: 1, blockedByCost: 2, noPrice: 3, skippedLate: 4, skippedOverlap: 5 };
+    const totals = { taken: 1, blockedByCost: 2, blockedNoEdge: 6, noPrice: 3, skippedLate: 4, skippedOverlap: 5 };
     expect(tradeCounts(totals as Parameters<typeof tradeCounts>[0])).toEqual([
       expect.objectContaining({ label: "Taken", value: 1 }),
       expect.objectContaining({ label: "Blocked by cost", value: 2 }),
+      expect.objectContaining({ label: "Blocked: no edge", value: 6 }),
       expect.objectContaining({ label: "No price", value: 3 }),
       expect.objectContaining({ label: "Skipped, late", value: 4 }),
       expect.objectContaining({ label: "Skipped, trade open", value: 5 }),

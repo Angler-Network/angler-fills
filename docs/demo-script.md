@@ -61,9 +61,9 @@ Speak at about 130 words per minute. If a step runs long, say less. Do not speed
 
 **5. The guard blocks a replayed headline (1:15 - 1:45).**
 
-- Do: in the Arm card, click **Try a size that blocks**. Wait for the backtest to run again (about five seconds). Click **Replay a past headline**. Wait about eight seconds.
-- Say: "Now the guard. I set a size that is too big for this pool and replay a past headline: a real Jupiter quote, the real matcher, nothing sent. The guard blocks it and says why. When the rule is armed, your wallet is only asked to sign if the guard allows it."
-- On screen: "Replay: $4,131 entry", "Replay. Nothing is sent.", the article, then in red "Blocked: estimated cost 3.93% (392.6 bps) is above your 1.00% (100 bps) limit. Pool $412,638; your trade is 1% of it.", and "Nothing is signed." Open **The inputs of the decision** if you have time.
+- Do: in the Arm card, read the line "The guard will block every trigger of this rule". Click **Replay a past headline**. Wait about eight seconds. Then click **Try a size that blocks**, wait for the backtest to run again (about five seconds) and replay again.
+- Say: "Now the guard. The backtest measured that the price moved less than the round trip costs, so the guard blocks this rule before it asks my wallet: no edge, no trade. This replay is a real Jupiter quote, the real matcher, nothing sent. A rule whose median move is above its cost passes the edge check; a size that is too big for the pool is blocked by cost."
+- On screen: "Replay: $1,000 entry", "Replay. Nothing is sent.", the article, then in red "Blocked: no edge. Cost 96.2 bps is above the median move of 1.9 bps after 60 min (n = 36).", and "Nothing is signed." After the larger size the cost limit decides first: "Blocked: estimated cost … is above your 1.00% (100 bps) limit. Pool …; your trade is 1% of it."
 
 ### The swap card (1:45 - 2:15)
 
@@ -93,5 +93,5 @@ Speak at about 130 words per minute. If a step runs long, say less. Do not speed
 - **The backtest says there is no recorded or no news data.** In live mode this means the news service did not answer. Wait ten seconds and press **Run backtest** again.
 - **No quote loads on the swap card.** Jupiter did not answer. Wait ten seconds and type the amount again.
 - **The price shows "Stale".** The CoinGecko read is too old. Reload the page.
-- **The replay says "Allowed".** The guard decided from the live quote. Press **Try a size that blocks** again, or read what the screen says. Do not read this page's sentence.
+- **The replay says "Allowed".** The rule has an edge in the data of the day, and the guard decided from the live quote. Press **Try a size that blocks**, or read what the screen says. Do not read this page's sentence.
 - **A figure on screen does not match its inputs.** Stop. The report must be right before it is shown.

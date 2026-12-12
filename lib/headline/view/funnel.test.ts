@@ -8,8 +8,9 @@ const response = {
   result: {
     rule: { keyword: "" },
     totals: {
-      taken: 19,
+      taken: 17,
       blockedByCost: 1,
+      blockedNoEdge: 2,
       noPrice: 10,
       skippedLate: 1,
       skippedOverlap: 1,
@@ -24,8 +25,9 @@ describe("funnelOf", () => {
     const { segments, lead } = funnelOf(response);
     expect(segments.reduce((sum, segment) => sum + segment.count, 0)).toBe(response.news.matched);
     expect(segments.map(({ key, count }) => [key, count])).toEqual([
-      ["taken", 19],
+      ["taken", 17],
       ["blocked", 1],
+      ["no_edge", 2],
       ["no_price", 10],
       ["skipped", 2],
       ["not_run", 3],

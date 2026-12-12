@@ -22,7 +22,11 @@ export function emptyNotices(response: BacktestResponse): string[] {
   }
   if (candles.count === 0 && candles.windows.planned > 0) {
     notices.push("Coingecko returned no minute candles for this pool, so no trade has a price.");
-  } else if (result.trades.length > 0 && totals.taken === 0) notices.push(noTradeTaken(response));
+  }
+  // When the edge check blocked the trades, the totals say so with the numbers: a second line would repeat it.
+  else if (result.trades.length > 0 && totals.taken === 0 && totals.blockedNoEdge === 0) {
+    notices.push(noTradeTaken(response));
+  }
   return notices;
 }
 
