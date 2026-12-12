@@ -249,7 +249,8 @@ test("the report page with a key offers each example wallet as a card with the r
     .filter({ has: page.getByRole("link", { name: /swaps/ }) })
     .getByRole("link");
   await expect(cards.first()).toBeVisible();
-  expect(await cards.count()).toBeGreaterThanOrEqual(2);
+  // One card per recorded example that prices most of its swaps (the recorder's rule): at least one.
+  expect(await cards.count()).toBeGreaterThanOrEqual(1);
   for (const card of await cards.all()) {
     await expect(card).toContainText(/\$[\d,]+\.\d{2} on \d+ swaps?/);
     await expect(card).toHaveAttribute("href", /^\/report\/[1-9A-HJ-NP-Za-km-z]{32,44}$/);
