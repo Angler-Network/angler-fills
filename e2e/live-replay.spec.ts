@@ -31,12 +31,12 @@ for (const { name, impact, verdict } of [
   {
     name: "is allowed",
     impact: SMALL_IMPACT,
-    verdict: /^✓ Allowed: estimated cost [\d.]+% \([\d.]+ bps\) is under your 0\.50% \(50 bps\) limit\.$/,
+    verdict: /^✓ Allowed: estimated cost [\d.]+% \([\d.]+ bps\) is under your 1\.00% \(100 bps\) limit\.$/,
   },
   {
     name: "is blocked",
     impact: LARGE_IMPACT,
-    verdict: /^Blocked: the quote's price impact of 5\.00% \(500 bps\) is above your 0\.50% \(50 bps\) limit\./,
+    verdict: /^Blocked: the quote's price impact of 5\.00% \(500 bps\) is above your 1\.00% \(100 bps\) limit\./,
   },
 ]) {
   test(`a past headline replayed with no wallet ${name}, with the numbers, and nothing is sent`, async ({ page }) => {

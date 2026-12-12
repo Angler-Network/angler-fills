@@ -4,10 +4,10 @@ import { type NewsItem, newsPageSchema } from "@/lib/angler/news";
 import { ohlcvSchema } from "@/lib/coingecko/ohlcv";
 import { envelopeSchema } from "@/lib/upstream/fixtures";
 import { fixtureBodies } from "./fake-upstream";
-import { JUP_POOL } from "./addresses";
+import { JUP_BACKTEST_POOL } from "./addresses";
 
 /** The pool's minute candles of the recording, oldest first: the data behind every demo-mode backtest. */
-export function recordedCandles(poolAddress = JUP_POOL): { time: number; open: string; close: string }[] {
+export function recordedCandles(poolAddress = JUP_BACKTEST_POOL): { time: number; open: string; close: string }[] {
   const byTime = new Map<number, { open: string; close: string }>();
   for (const body of fixtureBodies(`/onchain/networks/solana/pools/${poolAddress}/ohlcv/minute`)) {
     for (const { time, open, close } of ohlcvSchema.parse(body).candles) byTime.set(time, { open, close });

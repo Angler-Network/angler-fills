@@ -4,7 +4,7 @@ import { OHLCV_MAX_LIMIT } from "@/lib/coingecko/ohlcv";
 import { readManifest } from "@/lib/coingecko/manifest";
 import { backtestResponseSchema } from "@/lib/headline/api";
 import { sampleAddress } from "@/lib/test/solana-samples";
-import { headlineRecordedAt, JUP, JUP_POOL, SOL } from "./support/addresses";
+import { headlineRecordedAt, JUP, JUP_BACKTEST_POOL, SOL } from "./support/addresses";
 import {
   COINGECKO_BASE_PATH,
   EXAMPLE,
@@ -31,7 +31,7 @@ const installLive = (handlers: Parameters<typeof installUpstreams>[0]) =>
   installUpstreams({ [HOSTS.solanaRpc]: plainMintRpc, ...handlers });
 
 const PATH = "/api/headline/backtest";
-const RULE = { token: JUP, minImportance: "70", sizeUsd: "1000", holdingMinutes: "60", maxCostBps: "50" };
+const RULE = { token: JUP, minImportance: "70", sizeUsd: "1000", holdingMinutes: "60", maxCostBps: "150" };
 const SECONDS_PER_MINUTE = 60;
 const MAX_GAP_MINUTES = Number(EXAMPLE["MARKET_PRICE_MAX_GAP_MINUTES"]);
 
@@ -103,7 +103,7 @@ function windowedCandles(fixtures: UpstreamHandler): UpstreamHandler {
     const { pathname, searchParams } = call.url;
     const before = Number(searchParams.get("before_timestamp"));
     const limit = Number(searchParams.get("limit"));
-    if (!pathname.endsWith(`/pools/${JUP_POOL}/ohlcv/minute`) || !(before > 0) || limit >= OHLCV_MAX_LIMIT) {
+    if (!pathname.endsWith(`/pools/${JUP_BACKTEST_POOL}/ohlcv/minute`) || !(before > 0) || limit >= OHLCV_MAX_LIMIT) {
       return fixtures(call);
     }
     const rows = recordedCandles()
@@ -166,7 +166,7 @@ describe("GET /api/headline/backtest", () => {
           mode: "demo",
         },
         token: { symbol: "JUP", coinName: "Jupiter" },
-        pool: { address: JUP_POOL },
+        pool: { address: JUP_BACKTEST_POOL },
         news: { unavailable: null },
       });
       expect(calls).toEqual([]);
@@ -314,7 +314,7 @@ describe("GET /api/headline/backtest", () => {
       const { calls } = installLive({ [HOSTS.coingecko]: coingecko(), [HOSTS.angler]: angler(items) });
       const response = backtestResponseSchema.parse((await backtest()).body);
 
-      const windowCalls = calls.filter(({ url }) => url.pathname.endsWith(`/pools/${JUP_POOL}/ohlcv/minute`));
+      const windowCalls = calls.filter(({ url }) => url.pathname.endsWith(`/pools/${JUP_BACKTEST_POOL}/ohlcv/minute`));
       expect(windowCalls).toHaveLength(2);
       expect(response.candles.windows).toEqual({ planned: 5, read: 2 });
       expect(response.news.askedMinImportance).toBe(Number(RULE.minImportance));

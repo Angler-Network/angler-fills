@@ -63,6 +63,8 @@ export const backtestResponseSchema = z.object({
     dex: z.string().nullable(),
     /** Set when no pool had a listed coin on the other side and the first one was taken. */
     notice: z.string().nullable(),
+    /** Buys and sells in the last 24 hours: why this pool was taken, the most active listed one. Null when Coingecko sends none. */
+    transactionsH24: z.number().int().nullable(),
     /** Set for a scaled UI amount token: the unit of the prices shown and the multiplier behind it. */
     scaledUi: priceScaledUiSchema.optional(),
   }),

@@ -33,6 +33,7 @@ const poolItem = z.object({
     quote_token_price_usd: decimalString.nullable(),
     reserve_in_usd: decimalString.nullable(),
     volume_usd: z.object({ h24: decimalString.nullish() }),
+    transactions: z.object({ h24: z.object({ buys: z.number().int(), sells: z.number().int() }) }).optional(),
   }),
   relationships: z.object({ base_token: relation, quote_token: relation, dex: relation.optional() }),
 });
@@ -58,6 +59,8 @@ export type Pool = {
   /** Current liquidity. Coingecko gives no history, so it is not the liquidity at a past swap. */
   reserveInUsd: string | null;
   volumeH24Usd: string | null;
+  /** Buys and sells of the last 24 hours: how often the pool trades. Null when Coingecko sends none. */
+  transactionsH24: number | null;
   createdAt: string | null;
 };
 
@@ -99,6 +102,7 @@ function toPool(item: PoolItem, items: Included, ctx: z.RefinementCtx): Pool {
     quoteTokenPriceUsd: a.quote_token_price_usd,
     reserveInUsd: a.reserve_in_usd,
     volumeH24Usd: a.volume_usd.h24 ?? null,
+    transactionsH24: a.transactions === undefined ? null : a.transactions.h24.buys + a.transactions.h24.sells,
     createdAt: a.pool_created_at ?? null,
   };
 }

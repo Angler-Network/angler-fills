@@ -24,6 +24,7 @@ function pool(base: PoolToken, quote: PoolToken): Pool {
     quoteTokenPriceUsd: null,
     reserveInUsd: null,
     volumeH24Usd: null,
+    transactionsH24: null,
     createdAt: null,
   };
 }

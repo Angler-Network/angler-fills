@@ -28,6 +28,12 @@ export function BacktestSources({ response }: BacktestSourcesProps) {
         <div>
           <dt className="text-app-ink">Pool candles: {pool.name}</dt>
           <dd className="break-all font-mono text-caption text-app-faint">{pool.address}</dd>
+          {pool.transactionsH24 !== null && (
+            <dd className="text-caption text-app-muted">
+              The listed pool of this token with the most trades in the last 24 hours ({pool.transactionsH24}), not the
+              deepest: a pool that trades rarely leaves headlines with no price.
+            </dd>
+          )}
           <dd className="text-caption text-app-muted">{candleSpanText(candles)}</dd>
           {pool.notice !== null && <dd className="text-caption text-app-down">{pool.notice}</dd>}
           {pool.scaledUi && (
