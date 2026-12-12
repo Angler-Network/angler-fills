@@ -70,7 +70,9 @@ describe("the verdict figures of a report", () => {
 
   it("states the total, its rate over the sold worth, and how many swaps stand behind it", () => {
     expect(verdictHeadline(report.totals.overall)).toMatch(/^This wallet paid \$\d/);
-    expect(verdictBasis(report)).toMatch(/^\d+\.\d{2}% \(.* bps\) of \$[\d,.]+ traded in 29 days · 7 swaps, 5 priced$/);
+    expect(verdictBasis(report)).toMatch(
+      /^\d+\.\d{2}% \(.* bps\) of \$[\d,.]+ traded in 29 days · 7 swaps, 5 with a market price$/,
+    );
   });
 
   it("says a gain as a gain, and an unpriced wallet as unpriced", () => {

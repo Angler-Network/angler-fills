@@ -1,14 +1,18 @@
 # Angler Fills
 
-Trade the headline, not the candle. See what your Solana swaps really cost.
+**Trade the headline. Keep the move.**
 
-Live: <https://fills.angler.network>. Built for the [Long Tail hackathon](https://superteam.fun/earn/hackathon/long-tail) (Coingecko API x Superteam), Trading & Financial Markets track.
+News-triggered orders for Solana that refuse to fire when the cost eats the edge: tested on CoinGecko minute candles, guarded before you sign, audited after.
 
-- **Headline Orders.** An order whose trigger is a news event, not a price. Write a rule, test it on the past news of a token, then arm it. Your wallet signs. The app never signs by itself.
-- **Execution report.** Paste any Solana address. For each swap you see the fill price, the market price at that minute, and the cost of slippage and fees in US dollars.
-- **Spot screen with the pre-trade cost.** Find a token, read its pools and its chart, and swap it. Before you sign, the card shows what the trade is expected to cost and how big it is against the pool.
+[Live app](https://fills.angler.network) · [Three-minute click path](docs/demo-script.md) · Data by the [CoinGecko API](https://www.coingecko.com/en/api). Built for the [Long Tail hackathon](https://superteam.fun/earn/hackathon/long-tail) (Coingecko API x Superteam), Trading & Financial Markets track.
 
-![Headline Orders backtest with its trades](docs/screenshots/headline-backtest.png)
+**The finding on the live app (12 December 2026).** Over 180 days, 36 JUP headlines of importance 20 or more had a price. The median move 60 minutes after the news was +0.02% (1.9 bps). Getting in and out with $1,000 cost 0.96% (96 bps). The move is inside the cost, so the average trade loses. That is why the order has a cost guard. The numbers change with the data; the page shows its sample, its window and its sources.
+
+![The landing page: the finding of the default rule and the three ways in](docs/screenshots/landing.png)
+
+- **Headline Orders.** An order whose trigger is a news event, not a price. Write a rule in a sentence, test it on the past news of a token (each trade with its article, its candles and its cost), then arm it. The cost guard blocks the trigger when the expected cost is above your limit. Your wallet signs; the app never signs by itself.
+- **Swap.** Find a token, read its pools and chart, and swap it. Under the amount the card shows what the swap will cost, how big it is against the pool, and a level (low, medium, high). A thin pool turns the strip and the button red.
+- **My fills.** Paste any Solana address. The report says what the wallet paid in slippage and fees, with a verdict, the cost by pool, and every swap down to its inputs.
 
 ## Try it
 
@@ -30,7 +34,7 @@ pnpm install
 pnpm dev
 ```
 
-Open <http://localhost:3000>. This is demo mode: no key is needed.
+Open <http://localhost:3000> (use `localhost`, not `127.0.0.1`: the dev server only accepts the first). This is demo mode: no key is needed.
 
 Use `pnpm dev` to run the app from a clone. `pnpm build` and `pnpm start` also run, but `next start` warns that it does not support the standalone output, and that is not how the image runs. The `Dockerfile` runs the standalone server. See [docs/deployment.md](docs/deployment.md).
 
@@ -42,7 +46,7 @@ Demo mode is on when `COINGECKO_API_KEY` is empty. You can also force it with `D
 
 - **Spot screen.** It works on a small recorded set of tokens. Another token answers "no recording".
 - **Swap card.** The quote is live from Jupiter, which needs no key and has a low rate limit, so you need an internet connection. The Swap button is off. The expected cost and the gauge are recorded.
-- **Report.** `/report` opens the recorded demo wallet. The report holds 28 swaps.
+- **Report.** `/report` opens the recorded demo wallet.
 - **Headline Orders.** The backtest runs on recorded news and candles. "Arm" does not poll live news in demo mode. Use "Replay a recorded headline": it runs one recorded news item through the same matcher, a real Jupiter quote and the cost guard.
 
 ### Live mode (with keys)
@@ -52,7 +56,7 @@ Put the keys in `.env.local` and restart `pnpm dev`. The keys stay on the server
 | Key                 | What it does                                                                                                                               |
 | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
 | `COINGECKO_API_KEY` | Turns demo mode off. The wallet trades endpoint of the report needs the Analyst plan or above.                                             |
-| `ANGLER_API_KEY`    | Turns on the Angler news: the backtest, the armed rule, the gauge and the latency tax. Without it these read the recorded news.            |
+| `ANGLER_API_KEY`    | Turns on the Angler news: the backtest, the armed rule, the gauge and the news before your swaps. Without it these read the recorded news. |
 | `SOLANA_RPC_URL`    | Optional. The default is the public mainnet RPC, which is slow and rate limited. Use your own RPC. If its URL holds a key, it is a secret. |
 | `JUPITER_API_KEY`   | Optional. A higher Jupiter rate limit.                                                                                                     |
 
@@ -205,31 +209,32 @@ Built from 8 December 2026 for the hackathon:
 
 - The project setup: Next.js app, strict TypeScript, lint, tests, CI with a secret scan, typed configuration, demo mode on recorded fixtures.
 - The Coingecko server client in `lib/coingecko/` (one module and zod schema per endpoint, typed errors) and the fixture recorder `pnpm fixtures:record`, which picks its tokens, pools and demo wallet from live Coingecko data. Written from scratch.
-- The execution-quality report: the math in `lib/report/` and `lib/money.ts` (market price per swap, cost in USD with its inputs, thin liquidity, totals by token, venue and day), the ingest of a wallet's swaps (`lib/report/ingest/`), the page at `/report/[wallet]` and the latency tax.
+- The execution-quality report: the math in `lib/report/` and `lib/money.ts` (market price per swap, cost in USD with its inputs, thin liquidity, totals by token, venue and day), the ingest of a wallet's swaps (`lib/report/ingest/`), the page at `/report/[wallet]` and the news before the swaps.
 - The spot screen: token search, a token's pools, and pool candles in three timeframes, each behind a server route and a hook that checks every answer with zod.
 - The swap path: quote and swap through server routes (`app/api/swap/`, `lib/jupiter/`, `lib/swap/`), the check of the quote that the browser sends back, the simulation, limits, price and confirmation of the Phantom recipe, decimal base-unit math, and the fallback send for a wallet that only signs.
 - Pre-trade cost on the swap card (`lib/pretrade/`) and the "Am I late?" gauge (`lib/gauge/`).
 - Headline Orders: the backtest engine and page (`lib/headline/`, `/headline`), arming a rule with the cost guard (`lib/headline/arm/`), and the replay of a recorded headline in demo mode.
-- Source and time on every figure: one `Provenance` schema in the API answers, one `Badge`, one `ModeBadge` and one `SourceLine` component, the read time of a Coingecko answer through the server cache (`lib/coingecko/read-time.ts`), and the notices for fees and news that were not read.
+- The redesign of 11 and 12 December: the landing page with the finding of the default rule (`components/landing/`); the backtest on 180 days with a candle window per headline, the entry and exit at a candle close that traded after the news, the event study, the average path, the funnel and a chart per trade (`lib/headline/`); the cost strip with its level on the swap card, the wallet balance, Max and the sell direction; one main-pool rule for the chart, table, card and backtest (`lib/spot/main-pool.ts`); the report verdict, cost by pool, example wallet cards, the loading steps, and the Partial chip with the background read of missing fees; Headline Orders on tokenized stocks through the `equity` entity of the company (experimental).
+- Source and time on every figure: one `Provenance` schema in the API answers, one `Badge`, one `ModeBadge` and one `SourceChip` component, the read time of a Coingecko answer through the server cache (`lib/coingecko/read-time.ts`), and the notices for fees and news that were not read.
 - Tokenized stocks (Token-2022 scaled UI amount): the multiplier read from the mint, wallet units on the swap card, pools, chart, report and backtest, and the "unit not decided" bound (`lib/solana/scaled-ui.ts`, `lib/solana/scaled-unit.ts`).
 - Edge states and limits: the unreliable-market-price rule, the retry and notice for network fees, status codes `404` and `503` for the routes, and a rate limit per route group.
 - Deployment: a `Dockerfile` (Node 24, standalone output, non-root user, `/api/health`), `docs/deployment.md`, a per-IP rate limit, and the system checks of the image.
 
 ## Screenshots
 
-Spot screen and swap card, with the pre-trade cost and the "Am I late?" gauge, in live mode:
+All four are from the live build (<https://fills.angler.network>), 12 December 2026, with real CoinGecko reads. Each figure has its source chip and read time.
 
-![Spot screen and swap card with the expected cost of the trade and the Am I late gauge](docs/screenshots/spot-swap-card.png)
+Headline Orders backtest of the default rule on JUP: three totals with their sample, the move after a headline against the round-trip cost, and the Arm card with the guard:
 
-Execution-quality report of the demo wallet, top of the page: totals, cost by token, venue and day, and the first swaps:
+![Headline Orders backtest: totals, how far the price moved after a headline, and the Arm card](docs/screenshots/headline-backtest.png)
 
-![Execution-quality report of the demo wallet](docs/screenshots/report.png)
+Swap card with 2,000 SOL for JUP: the cost strip is red, the pool is thin, and the button says what the swap costs:
 
-Headline Orders backtest on the recorded news of JUP with a minimum importance of 5: the totals and each trade with its article, candles and cost:
+![Swap card with a high cost: red cost strip, thin pool, and the button that names the cost](docs/screenshots/swap-cost-strip.png)
 
-![Headline Orders backtest with its trades](docs/screenshots/headline-backtest.png)
+My fills, the example wallet "Memecoin seller": the verdict, the cost by pool and the benchmark:
 
-The spot screen is from the live build (`https://fills.angler.network`), 9 December 2026 at 06:40 UTC, commit 354c1c3: 1 SOL for Bonk, with a real Jupiter quote and Coingecko prices read at that time. The two other screenshots are from a production build of `main` in demo mode, so they show recorded data (badge "Demo: recorded"). Each one shows the source line and the time next to its figures.
+![My fills: the verdict and the cost by pool](docs/screenshots/report.png)
 
 ## License
 

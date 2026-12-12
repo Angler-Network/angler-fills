@@ -32,7 +32,7 @@ function windowDays(window: WalletReport["window"]): number {
 /** The rate, the amount it is a rate of, the window, and how many swaps the figures stand on. */
 export function verdictBasis(report: Pick<WalletReport, "totals" | "counts" | "window">): string {
   const { overall } = report.totals;
-  const counts = `${formatCount(report.counts.swaps, "swap")}, ${overall.swaps} priced`;
+  const counts = `${formatCount(report.counts.swaps, "swap")}, ${overall.swaps} with a market price`;
   if (overall.swaps === 0) return counts;
   return `${formatRate(overall.costBps)} of ${formatUsd(overall.valueIn)} traded in ${formatCount(windowDays(report.window), "day")} · ${counts}`;
 }

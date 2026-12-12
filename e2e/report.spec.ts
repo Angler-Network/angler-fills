@@ -93,7 +93,7 @@ test("the report opens with a verdict, and the rates in its sentence are those o
 
   const verdict = page.getByRole("region", { name: /^This wallet (paid|beat)/ });
   await expect(verdict.getByRole("heading")).toHaveText(/^This wallet paid -?\$[\d,]+(\.\d+)?$/);
-  await expect(verdict).toContainText(/\d+ swaps?, \d+ priced/);
+  await expect(verdict).toContainText(/\d+ swaps?, \d+ with a market price/);
   await expect(verdict).toContainText("Benchmark: arrival price");
   await expect(verdict.getByRole("link", { name: /^Swap .+ with the cost shown first$/ })).toHaveAttribute(
     "href",
