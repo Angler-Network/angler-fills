@@ -8,7 +8,9 @@ import { priceScaledUiSchema } from "@/lib/solana/scaled-unit";
 const decimal = z.string();
 
 export const pricesQuerySchema = z.object({ inputMint: solanaAddress, outputMint: solanaAddress });
-export const poolQuerySchema = z.object({ token: solanaAddress });
+export const poolQuerySchema = z.object({
+  token: solanaAddress.describe("Mint address of the Solana token whose main pool is read."),
+});
 
 /** The Coingecko pool a price was read from. */
 const pricePoolSchema = z.object({

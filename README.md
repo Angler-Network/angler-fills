@@ -22,6 +22,10 @@ You need no wallet and no key.
 - [/headline](https://fills.angler.network/headline) is Headline Orders. Press "Run backtest". Each trade shows its article, its candles and its cost.
 - [/report](https://fills.angler.network/report) is the execution report. Paste an address, or click the example wallet: [FapK...pBxS](https://fills.angler.network/report/FapKH9zrVMQzwA4zGkXEuj5z3BGpTCbfSfHXcbmFpBxS). The page shows the source and the read time of every figure.
 
+## For agents and developers
+
+The read routes answer JSON with no key and no account. [llms.txt](https://fills.angler.network/llms.txt) describes them for an agent: the parameters and their units, one example URL each, the rules of the numbers (entry and exit, cost model, the arrival-price benchmark), the error codes and the rate limits. [openapi.json](https://fills.angler.network/openapi.json) is the OpenAPI 3.1 document, built from the zod schemas the app itself parses with. Each backtest and each report on screen has a "JSON" link next to its source chips that returns the same figures. Every error is `{ "error": "<code>", "message": "...", "fields": { ... } }`. `robots.txt` sets `Content-Signal: search=yes, ai-input=yes, ai-train=no`, and `/sitemap.xml` lists the pages.
+
 ## Run it without keys
 
 You need Node 24 and pnpm 12.26.0. Run `corepack enable`: it installs the pnpm version from `package.json`. Node 25 and later do not ship corepack. Run `npm i -g corepack` first, then `corepack enable`.
