@@ -1,5 +1,5 @@
-/** Rows of each section of the cost block (cost, pool, own past cost, gauge), so the placeholder takes about the room of the block. */
-const SECTION_ROWS = [6, 3, 1, 4] as const;
+/** Rows of the cost strip (the cost, the worst case), so the placeholder takes about the room of the strip. */
+const SECTION_ROWS = [2] as const;
 
 /** What the cost block looks like before it is there: the card does not jump when the quote and the prices arrive. */
 export function PreTradeSkeleton() {

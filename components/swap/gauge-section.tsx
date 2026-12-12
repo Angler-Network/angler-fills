@@ -66,6 +66,31 @@ function ReadyGauge({ data }: { data: GaugeReady }) {
   );
 }
 
+/**
+ * What the gauge adds to the cost strip: the full block when there is news inside the window, one grey line when
+ * there is none, and nothing for the states that belong under Details (loading, an error, a missing key).
+ */
+export function GaugeSummary({ gauge, buyToken }: GaugeSectionProps) {
+  if (gauge.status !== "ready") return null;
+  const { data } = gauge;
+  switch (data.status) {
+    case "ready":
+      return <ReadyGauge data={data} />;
+    case "past_horizon":
+      return (
+        <p className="text-caption text-app-muted">
+          {`No fresh news on ${data.symbol}, the newest is ${formatDuration(data.ageSeconds)} old.`}
+        </p>
+      );
+    case "no_news":
+      return data.reason === "no_listed_coin" ? null : (
+        <p className="text-caption text-app-muted">{`No news on ${buyToken.symbol} since ${data.windowFrom.slice(0, 10)}.`}</p>
+      );
+    default:
+      return null;
+  }
+}
+
 /** How much of a news move has usually happened by the age of the newest news on the token being bought. */
 export function GaugeSection({ gauge, buyToken }: GaugeSectionProps) {
   if (gauge.status === "idle") return null;

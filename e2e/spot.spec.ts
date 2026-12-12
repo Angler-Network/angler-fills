@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { expectChartDrawn } from "./support/chart";
+import { openDetails } from "./support/details";
 import { fakeQuotes } from "./support/jupiter";
 import { USDC_MINT } from "./support/recorded";
 import { openSourceChip } from "./support/source-chip";
@@ -163,7 +164,8 @@ test("the pools stay under the chart when a quote makes the swap card taller tha
   const chart = await page.getByRole("region", { name: "Price chart", exact: true }).boundingBox();
 
   await page.getByLabel("You pay").fill("1");
-  await expect(page.getByText("Expected cost of this trade")).toBeVisible();
+  await expect(page.getByRole("region", { name: "Cost of this swap" })).toBeVisible();
+  await openDetails(page);
   const swap = await page.getByRole("region", { name: "Swap", exact: true }).boundingBox();
   const after = await pools.boundingBox();
   if (before === null || chart === null || swap === null || after === null) throw new Error("A card has no box.");
@@ -185,8 +187,9 @@ test("a phone shows 5 pools until Show all, and the Swap button stays in view on
   expect(await rows.filter({ visible: true }).count()).toBeGreaterThan(5);
 
   await page.getByLabel("You pay").fill("1");
-  await expect(page.getByText("Expected cost of this trade")).toBeVisible();
-  await page.getByText("Expected cost of this trade").scrollIntoViewIfNeeded();
+  const strip = page.getByRole("region", { name: "Cost of this swap" });
+  await expect(strip).toBeVisible();
+  await strip.scrollIntoViewIfNeeded();
   const swap = page.getByRole("button", { name: "Swap", exact: true });
   await expect(swap).toBeInViewport();
   await savePageScreenshot(page, "spot-phone-swap-sticky");

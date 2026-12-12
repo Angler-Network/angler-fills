@@ -1,0 +1,58 @@
+import { Badge } from "@/components/ui/badge";
+import type { PreTrade } from "@/hooks/use-pre-trade";
+import { formatPercent, formatRate, formatUsd } from "@/lib/format";
+import { costLevel, type CostLevel, type CostLevels } from "@/lib/pretrade/cost-level";
+
+type PricedCost = Extract<NonNullable<PreTrade["cost"]>, { status: "priced" }>;
+
+const LEVEL_VIEW: Record<CostLevel, { tone: "good" | "warn" | "bad"; text: string; border: string }> = {
+  low: { tone: "good", text: "Low cost", border: "border-app-hairline" },
+  medium: { tone: "warn", text: "Medium cost", border: "border-app-warn" },
+  high: { tone: "bad", text: "High cost", border: "border-app-down" },
+};
+
+type CostStripProps = {
+  cost: PricedCost;
+  liquidity: PreTrade["liquidity"];
+  levels: CostLevels;
+};
+
+/** The cost of the swap as the first thing after the amount: how much, how bad, and the worst case. The rows are under Details. */
+export function CostStrip({ cost, liquidity, levels }: CostStripProps) {
+  const thin = liquidity?.flagged === true;
+  const level = LEVEL_VIEW[costLevel(cost.expected.totalBps, thin, levels)];
+  return (
+    <section aria-label="Cost of this swap" className={`flex flex-col gap-1 rounded-inset border p-3 ${level.border}`}>
+      <div className="flex items-center justify-between gap-2">
+        <h3 className="text-caption text-app-muted">Cost of this swap</h3>
+        <Badge tone={level.tone}>{level.text}</Badge>
+      </div>
+      <p className="text-metric tabular-nums text-app-ink">
+        {formatUsd(cost.expected.totalUsd)}{" "}
+        <span className="text-body text-app-muted">{formatRate(cost.expected.totalBps)}</span>
+      </p>
+      <p className="text-caption tabular-nums text-app-muted">
+        Worst case {formatUsd(cost.worstCase.totalUsd)} if the price slips to your limit
+      </p>
+      {thin && liquidity.tradeShare !== null && (
+        <p role="alert" className="text-caption text-app-down">
+          Thin pool: this trade is {formatPercent(liquidity.tradeShare)} of it. Expect a worse fill, or trade a smaller
+          amount.
+        </p>
+      )}
+    </section>
+  );
+}
+
+export type SwapButtonView = { text: string; danger: boolean };
+
+/** The label of the swap button: at HIGH it says what the swap costs, and turns red. */
+export function swapButtonText(
+  cost: PreTrade["cost"],
+  liquidity: PreTrade["liquidity"],
+  levels: CostLevels,
+): SwapButtonView {
+  if (cost?.status !== "priced") return { text: "Swap", danger: false };
+  const danger = costLevel(cost.expected.totalBps, liquidity?.flagged === true, levels) === "high";
+  return { text: danger ? `Swap anyway: costs ${formatUsd(cost.expected.totalUsd)}` : "Swap", danger };
+}

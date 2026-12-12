@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { BPS, Dec, rateText, usdText } from "./support/decimal";
+import { openDetails } from "./support/details";
 import { fakeQuotes, quoteAtCost } from "./support/jupiter";
 import { openSourceChip } from "./support/source-chip";
 import { installMockWallet, MOCK_WALLET_NAME, SIGN_TRANSACTION } from "./support/mock-wallet";
@@ -8,6 +9,8 @@ import { savePageScreenshot } from "./support/screenshot";
 
 const COST_BPS = 80;
 const AMOUNT_SOL = "1";
+const THIN_POOL_AMOUNT_SOL = "5000";
+const LOW_COST_BPS = 10;
 const LAMPORTS_PER_SOL = 1_000_000_000;
 const JUP_UNITS = 1_000_000;
 const BASE_FEE_LAMPORTS = 5000;
@@ -34,6 +37,9 @@ test("the pre-trade panel shows the cost of the recorded pair, the trade's share
   const totalBps = total.div(pay).times(BPS);
   const poolShare = pay.div(firstPoolReserveUsd(JUP_MINT)).times(100);
 
+  const strip = page.getByRole("region", { name: "Cost of this swap" });
+  await expect(strip).toContainText(`${usdText(total)} ${rateText(totalBps)}`);
+  await openDetails(page);
   await expect(valueOf(page, "You pay (SOL at its pool price)")).toHaveText(usdText(pay));
   await expect(valueOf(page, "You receive (JUP at its pool price)")).toHaveText(usdText(receive));
   await expect(valueOf(page, "Price cost against the pool prices (pay minus receive)")).toHaveText(usdText(priceCost));
@@ -53,7 +59,7 @@ test("the swap button is disabled in demo mode and says why, even with a quote",
   await fakeQuotes(page, COST_BPS);
   await page.goto("/swap");
   await page.getByLabel("You pay").fill(AMOUNT_SOL);
-  await expect(page.getByText("You receive (estimate)")).toBeVisible();
+  await expect(page.getByRole("region", { name: "Cost of this swap" })).toBeVisible();
 
   await expect(page.getByRole("button", { name: "Swap", exact: true })).toBeDisabled();
   await expect(page.getByText(/^Swapping is disabled in demo mode\./)).toBeVisible();
@@ -65,6 +71,7 @@ test("the quote says it is Jupiter's, when it was read, how long it stays valid 
   await page.goto("/swap");
   await page.getByLabel("You pay").fill(AMOUNT_SOL);
 
+  await openDetails(page);
   const quote = page.getByRole("region", { name: "Jupiter quote" });
   await expect(quote.getByRole("heading", { name: "Jupiter quote" })).toBeVisible();
   await expect(quote.getByText(/^Fresh, \d+ seconds? left$/)).toBeVisible();
@@ -80,6 +87,7 @@ test("every section of the pre-trade panel says its source and the time it was r
   await page.goto("/swap");
   await page.getByLabel("You pay").fill(AMOUNT_SOL);
 
+  await openDetails(page);
   const panel = page.getByRole("region", { name: "Swap" });
   const recorded = `Recorded ${recordedAtText()}`;
   await expect(
@@ -98,12 +106,15 @@ test("every section of the pre-trade panel says its source and the time it was r
   await expect(checks.getByText(/^(Pool not thin|Thin pool)$/)).toBeVisible();
 });
 
-test("without a wallet the own-cost section says why it has no figure", async ({ page }) => {
+test("without a wallet the card shows no past-cost line and no filler for it", async ({ page }) => {
   await fakeQuotes(page, COST_BPS);
   await page.goto("/swap");
   await page.getByLabel("You pay").fill(AMOUNT_SOL);
 
-  await expect(page.getByText("Connect a wallet to see what its past swaps of JUP cost.")).toBeVisible();
+  await expect(page.getByRole("region", { name: "Cost of this swap" })).toBeVisible();
+  await openDetails(page);
+  await expect(page.getByText(/Your (last \d+ swaps|swap) of JUP cost/)).toHaveCount(0);
+  await expect(page.getByText(/Connect a wallet to see/)).toHaveCount(0);
 });
 
 test("a wallet with no report in demo mode is told so in words, and no report is requested", async ({ page }) => {
@@ -118,6 +129,7 @@ test("a wallet with no report in demo mode is told so in words, and no report is
   await page.getByRole("dialog").getByRole("button", { name: MOCK_WALLET_NAME }).click();
   await page.getByLabel("You pay").fill(AMOUNT_SOL);
 
+  await openDetails(page);
   await expect(page.getByText(/^Demo mode has no report for this wallet\./)).toBeVisible();
   await expect(page.getByRole("link", { name: "the demo wallet report" })).toHaveAttribute("href", "/report");
   await expect(page.getByText("no_demo_data")).toHaveCount(0);
@@ -143,11 +155,11 @@ test("while the quote loads the card shows a placeholder for the cost block, and
   const placeholder = page.getByRole("status", { name: "Reading the cost of this trade" });
   await expect(placeholder).toBeVisible();
   await expect(page.getByText("Getting a quote from Jupiter…")).toBeVisible();
-  await expect(page.getByText("Expected cost of this trade")).toHaveCount(0);
+  await expect(page.getByRole("region", { name: "Cost of this swap" })).toHaveCount(0);
   await savePageScreenshot(page, "swap-card-loading");
 
   release();
-  await expect(page.getByText("Expected cost of this trade")).toBeVisible();
+  await expect(page.getByRole("region", { name: "Cost of this swap" })).toBeVisible();
   await expect(placeholder).toHaveCount(0);
 });
 
@@ -158,6 +170,7 @@ test("a fill better than the pool price says the pool price is a recording, and 
   await page.goto("/swap");
   await page.getByLabel("You pay").fill(AMOUNT_SOL);
 
+  await openDetails(page);
   const notice = page.getByText(/above the pool price of JUP used here/);
   await expect(notice).toContainText("The pool price is a recording and the Jupiter quote is live");
   await expect(notice).not.toContainText("up to a minute");
@@ -166,4 +179,28 @@ test("a fill better than the pool price says the pool price is a recording, and 
       /JUP in JUP \/ SOL \(Meteora, newest 1m candle \d{4}-\d\d-\d\d \d\d:\d\d UTC, \d+ min before the read\)/,
     ),
   ).toBeVisible();
+});
+
+test("a trade that is a large share of a thin pool turns the cost strip and the button red and names the cost", async ({
+  page,
+}) => {
+  await fakeQuotes(page, COST_BPS);
+  await page.goto("/swap");
+  await page.getByLabel("You pay").fill(THIN_POOL_AMOUNT_SOL);
+
+  const strip = page.getByRole("region", { name: "Cost of this swap" });
+  await expect(strip).toContainText("High cost");
+  await expect(strip).toContainText(/Thin pool: this trade is [\d.]+% of it/);
+  await expect(strip).toHaveClass(/border-app-down/);
+  const button = page.getByRole("button", { name: /^Swap anyway: costs \$[\d,.]+$/ });
+  await expect(button).toHaveClass(/bg-app-down/);
+});
+
+test("a cheap trade in a deep pool shows a low-cost strip and the plain button", async ({ page }) => {
+  await fakeQuotes(page, LOW_COST_BPS);
+  await page.goto("/swap");
+  await page.getByLabel("You pay").fill(AMOUNT_SOL);
+
+  await expect(page.getByRole("region", { name: "Cost of this swap" })).toContainText("Low cost");
+  await expect(page.getByRole("button", { name: "Swap", exact: true })).toHaveClass(/bg-app-brand/);
 });

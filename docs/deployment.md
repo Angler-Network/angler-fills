@@ -61,6 +61,8 @@ To pin a release, use `sha-<short commit>` instead of `main`.
 | `ANGLER_API_KEY`                     | yes                       | no       | empty (news is read from fixtures)                                                        |
 | `APP_COMMIT`                         | no                        | no       | set by the image build to the git commit; `/api/health` reports it                        |
 | `SWAP_QUOTE_MAX_AGE_SECONDS`         | no                        | yes      | `30`                                                                                      |
+| `SWAP_COST_MEDIUM_BPS`               | no                        | yes      | `50`                                                                                      |
+| `SWAP_COST_HIGH_BPS`                 | no                        | yes      | `150`                                                                                     |
 | `SWAP_CONFIRM_TIMEOUT_SECONDS`       | no                        | yes      | `60` (at most 90)                                                                         |
 | `SWAP_CONFIRM_POLL_MS`               | no                        | yes      | `1000`                                                                                    |
 | `SWAP_CONFIRM_MAX_BLOCKS_AHEAD`      | no                        | yes      | `300` (how far past the block height a swap to confirm may claim to be valid)             |
