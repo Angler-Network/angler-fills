@@ -136,7 +136,7 @@ test("the headline screen says it shows a recording, and the result says where i
   expect(news).toContain("news /v1/news");
   expect(news).toContain(recorded);
 
-  const trades = result.getByRole("table");
+  const trades = result.getByRole("table", { name: "Trades, by ingest time" });
   for (const header of [
     "Gross (USD, % of size)",
     "Entry cost (gate, bps)",
@@ -201,7 +201,7 @@ test("the result shows the move of the price after a headline with its sample si
 
   const study = result.getByRole("region", { name: "How far the price moved after a headline" });
   await expect(study.getByRole("img", { name: /^Median path of the price after \d+ headlines/ })).toBeVisible();
-  await expect(study.getByText(/Your round trip costs [\d.]+ bps at \$1,000\./)).toBeVisible();
+  await expect(study.getByText(/Your round trip costs [\d.]+% \([\d.]+ bps\) at \$1,000\./)).toBeVisible();
   await expect(study.getByText(/n = \d+/).first()).toBeVisible();
 
   const row = result
