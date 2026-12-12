@@ -32,31 +32,34 @@ describe("pretradeResponse", () => {
       "a token Coingecko does not know",
       new CoingeckoError("http", "/x/SECRET-PATH", "not found", 404),
       404,
-      "No pool found for this token.",
+      { error: "no_pool", message: "No pool found for this token." },
     ],
     [
       "a missing fixture",
       new CoingeckoError("fixture", "/x", "no recorded fixture for SECRET-PATH"),
       404,
-      "Demo mode has no recording for this request.",
+      { error: "no_demo_data", message: "Demo mode has no recording for this request." },
     ],
     [
       "a Coingecko failure",
       new CoingeckoError("http", "/x/SECRET-PATH", "boom", 500),
       503,
-      "The market data service did not answer. Try again in a moment.",
+      { error: "upstream_failed", message: "The market data service did not answer. Try again in a moment." },
     ],
-  ])("answers %s with a status Cloudflare passes through and a fixed text", async (_name, error, status, text) => {
+  ])("answers %s with a status Cloudflare passes through and a fixed text", async (_name, error, status, body) => {
     vi.spyOn(console, "error").mockImplementation(() => undefined);
     const response = await pretradeResponse(url(valid), pricesQuerySchema, () => Promise.reject(error));
     expect(response.status).toBe(status);
-    expect(await response.json()).toEqual({ error: text });
+    expect(await response.json()).toEqual(body);
   });
 
   it("tells a rate limit from another failure", async () => {
     vi.spyOn(console, "error").mockImplementation(() => undefined);
     const limited = () => Promise.reject(new CoingeckoError("rate_limit", "/x", "slow down", 429));
     const response = await pretradeResponse(url(valid), pricesQuerySchema, limited);
-    expect(await response.json()).toEqual({ error: "Market data is busy. Try again in a moment." });
+    expect(await response.json()).toEqual({
+      error: "rate_limited",
+      message: "Market data is busy. Try again in a moment.",
+    });
   });
 });

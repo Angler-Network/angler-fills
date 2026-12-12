@@ -23,7 +23,7 @@ type Fake = {
 async function fakeLiveReads(page: Page, fake: Fake): Promise<{ poolReads: () => number }> {
   let poolReads = 0;
   await page.route(/\/api\/(swap|pretrade|gauge|report)[/?]/, (route) =>
-    route.fulfill({ status: 503, json: { error: "Not available here." } }),
+    route.fulfill({ status: 503, json: { error: "upstream_failed", message: "Not available here." } }),
   );
   await page.route(/\/api\/spot\/(pools|candles)\?/, async (route) => {
     const url = new URL(route.request().url());

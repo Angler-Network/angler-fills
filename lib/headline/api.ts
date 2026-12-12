@@ -15,7 +15,7 @@ const BACKTEST_PATH = "/api/headline/backtest";
 /** Digits only, checked before the number is made: `Number("")` is 0 and `Number("0x10")` is 16. */
 export const digits = z
   .string()
-  .regex(/^\d+$/, "whole digits only")
+  .regex(/^\d+$/, "must be whole digits only")
   .transform((text) => Number(text));
 
 /** The rule as the query string carries it: text. `ruleSchema` then checks the numbers and the limits. */

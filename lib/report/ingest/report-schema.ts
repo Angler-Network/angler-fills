@@ -198,16 +198,3 @@ export type WalletReport = z.infer<typeof walletReportSchema>;
 export type ReportRow = WalletReport["rows"][number];
 
 export const reportUrl = (wallet: string): string => `/api/report/${encodeURIComponent(wallet)}`;
-
-export const reportErrorSchema = z.object({
-  error: z.enum(["invalid_wallet", "no_demo_data", "rate_limited", "upstream_failed", "report_failed"]),
-  message: z.string(),
-});
-
-export type ReportError = z.infer<typeof reportErrorSchema>;
-
-/** The report route answers `{ error: <code>, message }`: the text a reader sees is the message, never the code. */
-export function reportErrorText(body: unknown): string | undefined {
-  const error = reportErrorSchema.safeParse(body);
-  return error.success ? error.data.message : undefined;
-}

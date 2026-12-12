@@ -7,7 +7,6 @@ export const dynamic = "force-dynamic";
 
 export function GET(request: Request): Promise<Response> {
   return queryRoute(request, poolsQuerySchema, {
-    invalid: "Invalid token address.",
     read: ({ token }) => readTokenPools(token),
     onError: errorResponse,
   });
