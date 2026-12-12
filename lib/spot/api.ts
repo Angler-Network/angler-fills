@@ -33,6 +33,8 @@ const tokenView = z.object({
   decimals: z.number().int().optional(),
   /** Set when Coingecko links the token to a listed coin. Look-alike tokens have none. */
   coingeckoCoinId: z.string().optional(),
+  /** An https link to the token's logo. Without it the page draws the token's initials. */
+  imageUrl: z.string().optional(),
 });
 
 /** What the pools and search routes send: the `Pool` of lib/coingecko/pool.ts as JSON (undefined fields are left out). */
@@ -46,6 +48,8 @@ const poolViewSchema = z.object({
   quoteTokenPriceUsd: z.string().nullable(),
   reserveInUsd: z.string().nullable(),
   volumeH24Usd: z.string().nullable(),
+  /** Percent change over 24 hours of the base token's price. */
+  priceChangeH24Percent: z.string().nullish(),
   createdAt: z.string().nullable(),
   /** Set by the pools route for a pool of a scaled token: what was decided about the unit of its price. */
   scaledUi: priceScaledUiSchema.optional(),

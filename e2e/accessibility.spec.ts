@@ -35,7 +35,7 @@ const pages: PageUnderTest[] = [
       await expect(
         page
           .getByRole("listbox")
-          .getByRole("option", { name: /liquidity today$/ })
+          .getByRole("option", { name: /liquidity today in \d+ pools?$/ })
           .first(),
       ).toBeVisible();
     },

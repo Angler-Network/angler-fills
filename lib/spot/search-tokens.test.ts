@@ -35,18 +35,40 @@ function pool(
 }
 
 describe("searchTokens", () => {
-  it("makes one entry per token, priced in its most liquid pool, most liquid first", () => {
+  it("makes one entry per token, priced in its most liquid pool, with the liquidity of all its pools, most liquid first", () => {
     const pools = [
       pool("p1", token(BONK, "Bonk"), token(SOL, "SOL"), "1000", "0.00002"),
       pool("p2", token(BONK, "Bonk"), token(USDC, "USDC"), "9000", "0.00003"),
       pool("p3", token(FAKE, "Bonk", false), token(SOL, "SOL"), "50", "7"),
     ];
     expect(searchTokens(pools, "bonk", QUOTES)).toMatchObject([
-      { address: BONK, symbol: "Bonk", priceUsd: "0.00003", liquidityUsd: "9000", listed: true, pools: 2 },
+      { address: BONK, symbol: "Bonk", priceUsd: "0.00003", liquidityUsd: "10000", listed: true, pools: 2 },
       { address: FAKE, symbol: "Bonk", priceUsd: "7", liquidityUsd: "50", listed: false, pools: 1 },
     ]);
     // Picking a token opens its most liquid pool.
     expect(searchTokens(pools, "bonk", QUOTES).map((found) => found.pool.address)).toEqual(["p2", "p3"]);
+  });
+
+  it("adds the reserves exactly, and has no liquidity when no pool has a reserve", () => {
+    const pools = [
+      pool("p1", token(BONK, "Bonk"), token(SOL, "SOL"), "0.1", "1"),
+      pool("p2", token(BONK, "Bonk"), token(USDC, "USDC"), "0.2", "1"),
+    ];
+    expect(searchTokens(pools, "bonk", QUOTES)[0]?.liquidityUsd).toBe("0.3");
+    const unknown = { ...pool("p3", token(FAKE, "Fake"), token(SOL, "SOL"), "1", "1"), reserveInUsd: null };
+    expect(searchTokens([unknown], "fake", QUOTES)[0]?.liquidityUsd).toBeNull();
+  });
+
+  it("carries the logo of the token it lists, and none for a token without one", () => {
+    const logo = "https://coin-images.example/bonk.png";
+    const pools = [
+      pool("p1", { ...token(BONK, "Bonk"), imageUrl: logo }, token(SOL, "SOL"), "1000", "1"),
+      pool("p2", token(FAKE, "Fake"), token(SOL, "SOL"), "10", "1"),
+    ];
+    expect(searchTokens(pools, "k", QUOTES).map((found) => [found.address, found.imageUrl])).toEqual([
+      [BONK, logo],
+      [FAKE, undefined],
+    ]);
   });
 
   it("takes the side that is no quote asset, whichever side it is on", () => {

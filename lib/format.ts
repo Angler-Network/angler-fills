@@ -138,6 +138,12 @@ export function formatPercent(share: string | Decimal): string {
   return `${significant(percent, SHARE_SIGNIFICANT_DIGITS, Money.ROUND_DOWN)}%`;
 }
 
+/** A change given in percent ("-4.25" is minus 4.25%), with its sign and two places: "+0.20%", "-4.25%", "0.00%". */
+export function formatSignedPercent(percent: string | Decimal): string {
+  const { sign, text } = fixedGrouped(toDecimal(percent), RATE_PERCENT_PLACES);
+  return `${sign === "" && !/^[0.,]*$/.test(text) ? "+" : sign}${text}%`;
+}
+
 /** A token amount or a price ratio: six significant digits and thousands separators, the symbol after. */
 export function formatTokenAmount(value: string | Decimal, symbol?: string): string {
   const rounded = toDecimal(value).toSignificantDigits(TOKEN_SIGNIFICANT_DIGITS, Money.ROUND_HALF_UP);
