@@ -36,6 +36,7 @@ export const BACKTEST_FIELDS: FieldDocs = {
     "The article behind each trade, by news id, with its ingest time (`ingestedAt`): the app could not have known the news before it.",
   result:
     "The rule as run, the pool liquidity used, every trade with its entry and exit candles and cost inputs, and the totals.",
+  lock: "The rule fixed on chain before the result was built: `document` (the exact JSON that was hashed), `hash` (its SHA-256, hex), and when `status` is `locked` the Solana memo `signature` and `lockedAt`; when `not_locked`, the `reason`.",
 };
 
 export const REPORT_FIELDS: FieldDocs = {
