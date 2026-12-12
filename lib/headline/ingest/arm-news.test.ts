@@ -32,6 +32,7 @@ function article(id: number, ingestedAt: string, overrides: Partial<NewsItem> = 
     importanceScore: 80,
     coins: ["JUP"],
     coinEntities: [{ name: "Jupiter", symbol: "JUP", canonicalId: "JUP", confidence: 1 }],
+    equityEntities: [],
     summary: undefined,
     publishedAt: "2026-12-08T11:00:00.000Z",
     ingestedAt,
@@ -66,6 +67,7 @@ describe("pollNews", () => {
         article(4, "2026-12-08T11:59:40.000Z", { late: true }),
         article(5, "2026-12-08T11:59:50.000Z", {
           coinEntities: [{ name: "Jupiter Wallet", symbol: "JUP", canonicalId: "JUP", confidence: 1 }],
+          equityEntities: [],
         }),
       ],
     });

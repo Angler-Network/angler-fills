@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { positiveInt, positiveIntMax, wholeNumber, wholeNumberList } from "@/lib/env-parsers";
 import { ruleSchema } from "./rule";
+import { type TokenizedStock, tokenizedStocksSchema } from "./stocks";
 import { HOLDING_MINUTES_MAX, IMPORTANCE_MAX, IMPORTANCE_MIN } from "./types";
 
 const MAX_HEADLINE_NEWS_DAYS = 365;
@@ -37,6 +38,8 @@ export const headlineEnvShape = {
   HEADLINE_POLL_LOOKBACK_MINUTES: positiveIntMax(MAX_HEADLINE_POLL_LOOKBACK_MINUTES),
   HEADLINE_CACHE_MAX_TOKENS: positiveIntMax(MAX_HEADLINE_CACHE_TOKENS),
   HEADLINE_MIN_COIN_CONFIDENCE: z.coerce.number().gt(0).max(1),
+  HEADLINE_MIN_EQUITY_CONFIDENCE: z.coerce.number().gt(0).max(1),
+  TOKENIZED_STOCKS: tokenizedStocksSchema,
 };
 
 export type HeadlineSettings = {
@@ -79,6 +82,10 @@ export type HeadlineSettings = {
    * Jupiter gets that. A number, not text: the page states it.
    */
   minCoinConfidence: number;
+  /** The same for the `equity` entity of a tokenized stock's company: an article counts for the stock at this score or more (0 to 1). */
+  minEquityConfidence: number;
+  /** The tokenized stocks whose news is read through the company's equity entity. */
+  tokenizedStocks: readonly TokenizedStock[];
 };
 
 export function headlineSettings(e: z.output<z.ZodObject<typeof headlineEnvShape>>): HeadlineSettings {
@@ -104,5 +111,7 @@ export function headlineSettings(e: z.output<z.ZodObject<typeof headlineEnvShape
     pollLookbackMinutes: e.HEADLINE_POLL_LOOKBACK_MINUTES,
     cacheMaxTokens: e.HEADLINE_CACHE_MAX_TOKENS,
     minCoinConfidence: e.HEADLINE_MIN_COIN_CONFIDENCE,
+    minEquityConfidence: e.HEADLINE_MIN_EQUITY_CONFIDENCE,
+    tokenizedStocks: e.TOKENIZED_STOCKS,
   };
 }

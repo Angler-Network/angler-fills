@@ -11,6 +11,7 @@ function item(overrides: Partial<NewsItem> = {}): NewsItem {
     importanceScore: 80,
     coins: ["JUP"],
     coinEntities: [],
+    equityEntities: [],
     summary: undefined,
     publishedAt: "2026-12-08T10:00:00Z",
     ingestedAt: "2026-12-08T10:00:07Z",

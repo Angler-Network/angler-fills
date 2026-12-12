@@ -1,6 +1,5 @@
 import Decimal from "decimal.js";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { OHLCV_MAX_LIMIT } from "@/lib/coingecko/ohlcv";
 import { backtestResponseSchema } from "@/lib/headline/api";
 import { sampleAddress } from "@/lib/test/solana-samples";
 import { headlineRecordedAt, JUP, JUP_BACKTEST_POOL } from "./support/addresses";
@@ -23,6 +22,7 @@ import {
 } from "./support/fake-upstream";
 import { plainMintRpc } from "./support/fake-rpc";
 import { recordedCandles, recordedNews } from "./support/recorded";
+import { windowedCandles } from "./support/windowed-candles";
 import { answerOf, getRequest, loadRoute } from "./support/routes";
 
 /** The live path also reads the mint of the token, as a scaled UI amount token would change its prices. */
@@ -81,37 +81,6 @@ function angler(items: unknown[]): UpstreamHandler {
     headers.get("authorization") === `Bearer ${FAKE_ANGLER_KEY}` && url.searchParams.get("coin") === "JUP"
       ? jsonResponse({ items })
       : jsonResponse({}, 401);
-}
-
-/** Row of Coingecko's `ohlcv_list`: the open and the close are the recorded ones, the tests read only those two. */
-const candleRow = ({ time, open, close }: { time: number; open: string; close: string }) => [
-  time,
-  Number(open),
-  Number(close),
-  Number(close),
-  Number(close),
-  0,
-];
-
-/**
- * The recorded pool answers any window as Coingecko does: the `limit` newest candles at or before `before_timestamp`,
- * newest first. A test places its news anywhere in the recorded candles, which no recorded window request would match.
- */
-function windowedCandles(fixtures: UpstreamHandler): UpstreamHandler {
-  return (call) => {
-    const { pathname, searchParams } = call.url;
-    const before = Number(searchParams.get("before_timestamp"));
-    const limit = Number(searchParams.get("limit"));
-    if (!pathname.endsWith(`/pools/${JUP_BACKTEST_POOL}/ohlcv/minute`) || !(before > 0) || limit >= OHLCV_MAX_LIMIT) {
-      return fixtures(call);
-    }
-    const rows = recordedCandles()
-      .filter((candle) => candle.time <= before)
-      .slice(-limit)
-      .reverse()
-      .map(candleRow);
-    return jsonResponse({ data: { attributes: { ohlcv_list: rows } } });
-  };
 }
 
 function newsItem(times: { ingestedAt: number; publishedAt: number }) {

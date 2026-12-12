@@ -1,10 +1,13 @@
 import type { BacktestResponse } from "@/lib/headline/api";
+import { newsSubject } from "./news-subject";
 
 type NewsCount = { label: string; value: number; hint: string };
 
 /** How many of the items Angler returned count for the token, and the rule that decides it, as the page states it. */
-export function linkRuleText(news: BacktestResponse["news"], symbol: string): string {
-  return `${news.fetched} items for the ticker ${symbol}, ${news.named} that name the coin, ${news.matched} linked to it: only items whose coin Angler scored at ${news.minCoinConfidence} or more count, which leaves out a namesake or a passing mention.`;
+export function linkRuleText(news: BacktestResponse["news"], token: BacktestResponse["token"]): string {
+  const subject = newsSubject(token);
+  const entity = token.stock ? "company" : "coin";
+  return `${news.fetched} items for ${subject.asked}, ${news.named} that ${subject.named}, ${news.matched} linked to it: only items whose ${entity} Angler scored at ${news.minCoinConfidence} or more count, which leaves out a namesake or a passing mention.`;
 }
 
 /**

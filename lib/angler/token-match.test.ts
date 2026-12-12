@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { NewsCoin, NewsItem } from "./news";
-import { newsForSymbol, newsForToken } from "./token-match";
+import type { NewsCoin, NewsEquity, NewsItem } from "./news";
+import { newsForEquity, newsForSymbol, newsForToken } from "./token-match";
 
 function item(id: number, ...coinEntities: NewsCoin[]): NewsItem {
   return {
@@ -11,6 +11,7 @@ function item(id: number, ...coinEntities: NewsCoin[]): NewsItem {
     importanceScore: 50,
     coins: coinEntities.map((entity) => entity.symbol),
     coinEntities,
+    equityEntities: [],
     summary: undefined,
     publishedAt: "2026-12-01T00:00:00Z",
     ingestedAt: "2026-12-01T00:00:03Z",
@@ -68,5 +69,34 @@ describe("newsForSymbol", () => {
   it("applies the minimum score too", () => {
     const items = [item(1, { ...coin("Solana", "SOL"), confidence: 0.9 })];
     expect(newsForSymbol(items, "SOL", 0.91)).toEqual([]);
+  });
+});
+
+describe("newsForEquity", () => {
+  const equity = (symbol: string | undefined, confidence = 0.95, canonicalId?: string): NewsEquity => ({
+    name: "NVIDIA",
+    symbol,
+    canonicalId,
+    confidence,
+  });
+  const tagged = (id: number, ...equityEntities: NewsEquity[]): NewsItem => ({ ...item(id), equityEntities });
+
+  it.each([
+    { name: "keeps an item tagged with the ticker, in any case", items: [tagged(1, equity("nvda"))], kept: [1] },
+    {
+      name: "keeps an item whose canonical id is the ticker",
+      items: [tagged(1, equity(undefined, 0.95, "NVDA"))],
+      kept: [1],
+    },
+    { name: "drops an item tagged with another company", items: [tagged(1, equity("AMD"))], kept: [] },
+    { name: "drops an item with no equity tag, whatever its text says", items: [item(1)], kept: [] },
+    { name: "drops a tag below the minimum score", items: [tagged(1, equity("NVDA", 0.5))], kept: [] },
+    {
+      name: "finds the company among the tags of the item",
+      items: [tagged(1, equity("AMD"), equity("NVDA"))],
+      kept: [1],
+    },
+  ])("$name", ({ items, kept }) => {
+    expect(newsForEquity(items, "NVDA", 0.8).map((entry) => entry.id)).toEqual(kept);
   });
 });

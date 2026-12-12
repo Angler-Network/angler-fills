@@ -1,5 +1,6 @@
 import type { BacktestResponse } from "@/lib/headline/api";
 import type { TradeResult } from "@/lib/headline/types";
+import { newsSubject } from "./news-subject";
 
 export type FunnelSegment = {
   key: "taken" | "blocked" | "no_price" | "skipped" | "not_run";
@@ -19,11 +20,11 @@ export type Funnel = {
 /** Headlines Angler returned for the rule, down to what each linked headline became. */
 export function funnelOf({ news, result, token }: Pick<BacktestResponse, "news" | "result" | "token">): Funnel {
   const { totals } = result;
-  const coin = token.coinName ?? token.symbol;
+  const subject = newsSubject(token);
   const { keyword } = result.rule;
   const withKeyword = keyword === "" ? "" : ` · ${news.matched} with "${keyword}" in the headline`;
   return {
-    lead: `${news.fetched} headlines from Angler at importance ${news.askedMinImportance} or more · ${news.named} name ${coin} · ${news.matched + news.keywordExcluded} linked to it${withKeyword}`,
+    lead: `${news.fetched} headlines from Angler at importance ${news.askedMinImportance} or more · ${news.named} ${subject.named} · ${news.matched + news.keywordExcluded} linked to it${withKeyword}`,
     segments: [
       { key: "taken", label: "Traded", count: totals.taken, statuses: ["taken"] },
       { key: "blocked", label: "Blocked by cost", count: totals.blockedByCost, statuses: ["blocked_by_cost"] },

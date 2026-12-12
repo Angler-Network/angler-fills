@@ -61,6 +61,8 @@ export const backtestResponseSchema = z.object({
     symbol: z.string(),
     /** The name of the listed coin the news is matched on. Null when Coingecko links the token to no coin. */
     coinName: z.string().nullable(),
+    /** Set for a tokenized stock: the company whose equity entity the news is matched on. The page marks the result Experimental. */
+    stock: z.object({ ticker: z.string(), company: z.string() }).nullable(),
   }),
   pool: z.object({
     address: z.string(),
@@ -80,9 +82,9 @@ export const backtestResponseSchema = z.object({
     /** The oldest time the news pages cover. */
     coveredFrom: z.string(),
     truncated: z.boolean(),
-    /** Items Angler returned for the token's symbol, before the name check. */
+    /** Items Angler returned for the token's symbol (a tokenized stock: its company's name), before the name check. */
     fetched: z.number().int(),
-    /** Items that name the token's coin (the name check), whatever Angler scored them. */
+    /** Items that name the token's coin (the name check), whatever Angler scored them. A tokenized stock: items tagged with its ticker as an equity. */
     named: z.number().int(),
     /** Linked items the rule's keyword left out of `matched`. */
     keywordExcluded: z.number().int(),
@@ -90,7 +92,7 @@ export const backtestResponseSchema = z.object({
     askedMinImportance: z.number().int(),
     /** Pages of 200 items the read was allowed (`HEADLINE_NEWS_MAX_PAGES`). */
     pageLimit: z.number().int(),
-    /** Angler's score of the coin (0 to 1) an item needs to count: `HEADLINE_MIN_COIN_CONFIDENCE`. */
+    /** Angler's score of the coin (0 to 1) an item needs to count: `HEADLINE_MIN_COIN_CONFIDENCE`, or for a tokenized stock the score of its equity entity: `HEADLINE_MIN_EQUITY_CONFIDENCE`. */
     minCoinConfidence: z.number(),
     /** Items linked to the coin: named, and scored at `minCoinConfidence` or more. The engine runs on these. */
     matched: z.number().int(),

@@ -38,6 +38,7 @@ describe("newsPageSchema", () => {
           importanceScore: 92,
           coins: ["SOL", "BTC"],
           coinEntities: [{ name: "Solana", symbol: "SOL", canonicalId: "SOL", confidence: 0.95 }],
+          equityEntities: [],
           summary: "The SEC approved a spot SOL ETF.",
           publishedAt: "2026-12-05T10:15:00Z",
           ingestedAt: "2026-12-05T10:15:07.5Z",
@@ -45,6 +46,16 @@ describe("newsPageSchema", () => {
         },
       ],
     });
+  });
+
+  it("keeps an equity entity of a listed company beside the coin entities", () => {
+    const entities = [
+      ...item.entities,
+      { type: "equity", name: "NVIDIA", symbol: "NVDA", canonical_id: "NVDA", confidence: 0.97 },
+    ];
+    const [read] = newsPageSchema.parse({ items: [{ ...item, entities }] }).items;
+    expect(read?.equityEntities).toEqual([{ name: "NVIDIA", symbol: "NVDA", canonicalId: "NVDA", confidence: 0.97 }]);
+    expect(read?.coinEntities).toHaveLength(1);
   });
 
   it("accepts the last page: no next_cursor, no coins, no summary, no link", () => {
@@ -120,6 +131,20 @@ describe("newsRequest", () => {
     for (const minImportance of [-1, 101, 30.5]) {
       expect(() => newsRequest({ coin: "JUP", from, to, minImportance })).toThrowError(AnglerError);
     }
+  });
+
+  it("searches a company by its name as q, with no coin, for the news of a tokenized stock", () => {
+    const { query } = newsRequest({ text: " Nvidia ", from, to, minImportance: 30 });
+    expect(query).toMatchObject({ q: "Nvidia", min_importance: 30, limit: NEWS_MAX_LIMIT });
+    expect(query).not.toHaveProperty("coin", expect.anything());
+  });
+
+  it.each([
+    ["neither a coin nor a text", {}],
+    ["both a coin and a text", { coin: "NVDA", text: "Nvidia" }],
+    ["a text under 3 characters, which Angler answers 400", { text: "AI" }],
+  ])("refuses %s", (_name, args) => {
+    expect(() => newsRequest({ from, to, ...args })).toThrowError(AnglerError);
   });
 
   it("adds the cursor of the previous page", () => {

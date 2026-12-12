@@ -26,6 +26,7 @@ function article(id: number, title: string, publishedAt: string, ingestedAt: str
     importanceScore: 80,
     coins: [],
     coinEntities: [],
+    equityEntities: [],
     summary: undefined,
     publishedAt,
     ingestedAt,
