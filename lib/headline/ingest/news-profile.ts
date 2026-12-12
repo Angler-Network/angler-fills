@@ -7,6 +7,7 @@ import { stockOfMint } from "@/lib/headline/stocks";
 import { shortAddress } from "@/lib/solana/tokens";
 import { MS_PER_SECOND } from "@/lib/time";
 import { TtlCache } from "@/lib/ttl-cache";
+import { mapLimit } from "@/lib/map-limit";
 import { armCaches, getUnlessLimited } from "./arm-cache";
 import { resolveToken } from "./arm-news";
 import { HeadlineDataError } from "./data-error";
@@ -60,14 +61,15 @@ function coreOf(address: string, config: AppConfig, now: Date): Promise<Core> {
 // On `globalThis`: the start-up warm-up (instrumentation.ts) runs in its own bundle, with its own copy of this module.
 const store = globalThis as { headlineChipCounts?: TtlCache<Core> };
 
-/** The profile of a chip, kept for `HEADLINE_SUGGESTED_CACHE_SECONDS`: a count over the whole window moves slowly, and every page load asks for all of them. */
+/**
+ * The profile of a chip, kept for `HEADLINE_SUGGESTED_CACHE_SECONDS`: a count over the whole window moves slowly, and
+ * every page load asks for all of them. A failed read (Angler rate limits a burst) waits `HEADLINE_SUGGESTED_RETRY_SECONDS`
+ * before it is tried again, so page loads do not repeat the burst.
+ */
 function chipOf(address: string, config: AppConfig, now: Date): Promise<Core> {
   const ttl = config.headline.suggestedCacheSeconds * MS_PER_SECOND;
-  store.headlineChipCounts ??= new TtlCache<Core>(
-    ttl,
-    config.coingecko.cacheSeconds * MS_PER_SECOND,
-    config.headline.cacheMaxTokens,
-  );
+  const retry = config.headline.suggestedRetrySeconds * MS_PER_SECOND;
+  store.headlineChipCounts ??= new TtlCache<Core>(ttl, retry, config.headline.cacheMaxTokens);
   return getUnlessLimited(store.headlineChipCounts, address, () => readCore(address, config, now));
 }
 
@@ -91,8 +93,18 @@ export async function readNewsProfile(
   config: AppConfig = getConfig(),
   now = new Date(),
 ): Promise<NewsProfile> {
-  const [selected, offered] = await Promise.all([coreOf(address, config, now), offeredTokens(config)]);
-  const settled = await Promise.allSettled(offered.map((token) => chipOf(token, config, now)));
+  const offered = await offeredTokens(config);
+  // A chip already read answers for the token on screen; a chip whose read failed does not keep its own profile out.
+  const selected = await (store.headlineChipCounts?.peek(address) ?? Promise.reject(new Error("not read"))).catch(() =>
+    coreOf(address, config, now),
+  );
+  // A few at a time: every chip is up to HEADLINE_NEWS_MAX_PAGES Angler calls, and Angler limits bursts.
+  const settled = await mapLimit(offered, config.headline.chipConcurrency, (token) =>
+    chipOf(token, config, now).then(
+      (value) => ({ status: "fulfilled" as const, value }),
+      () => ({ status: "rejected" as const }),
+    ),
+  );
   const candidates = settled
     .flatMap((read) => (read.status === "fulfilled" && read.value.total > 0 ? [read.value] : []))
     .map(({ token, total }) => ({

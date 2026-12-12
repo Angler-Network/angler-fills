@@ -112,6 +112,8 @@ To pin a release, use `sha-<short commit>` instead of `main`.
 | `HEADLINE_BACKTEST_CACHE_SECONDS`    | no                        | yes      | `1800` (seconds a backtest result is served again for the same rule)                      |
 | `HEADLINE_BACKTEST_CACHE_ENTRIES`    | no                        | yes      | `50` (backtest results kept in memory at most)                                            |
 | `HEADLINE_WARM_AT_START`             | no                        | yes      | `true` (live mode: build the default backtest of every chip at start)                     |
+| `HEADLINE_SUGGESTED_RETRY_SECONDS`   | no                        | yes      | `300` (a chip whose count failed waits this long before it is read again)                 |
+| `HEADLINE_CHIP_CONCURRENCY`          | no                        | yes      | `2` (chip counts read at the same time; Angler limits bursts)                             |
 | `RULE_LOCK_SIGNER_KEY`               | no (blank: no lock)       | yes      | secret key of the memo wallet, the JSON array of 64 bytes `solana-keygen` writes. Secret. |
 | `RULE_LOCK_MEMO_PROGRAM`             | no                        | yes      | `MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr`                                             |
 | `RULE_LOCK_MAX_PER_DAY`              | no                        | yes      | `200` (new memos a day; a rule locked before is reused)                                   |
