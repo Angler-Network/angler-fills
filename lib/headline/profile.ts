@@ -10,6 +10,21 @@ export const HISTOGRAM_BUCKETS = 10;
 
 export const profileQuerySchema = z.object({ token: solanaAddress });
 
+/** How many of the scores have each importance from 0 to 100. A score is rounded down to a whole importance. */
+export function importanceCounts(scores: readonly number[]): number[] {
+  const counts = Array.from({ length: IMPORTANCE_MAX + 1 }, () => 0);
+  for (const score of scores) {
+    const index = Math.min(IMPORTANCE_MAX, Math.max(0, Math.floor(score)));
+    counts[index] = (counts[index] ?? 0) + 1;
+  }
+  return counts;
+}
+
+/** Headlines at `minimum` or more, from `importanceCounts`. */
+export function countAtOrAbove(byImportance: readonly number[], minimum: number): number {
+  return byImportance.slice(Math.max(0, Math.ceil(minimum))).reduce((sum, count) => sum + count, 0);
+}
+
 /** How many of the scores fall in each bucket of the 0 to 100 scale, lowest first. */
 export function bucketCounts(scores: readonly number[]): number[] {
   const width = IMPORTANCE_MAX / HISTOGRAM_BUCKETS;
@@ -35,6 +50,8 @@ export const newsProfileSchema = z.object({
   highest: z.number().int().nullable(),
   /** `bucketCounts` of the linked headlines. */
   buckets: z.array(z.number().int()),
+  /** Headlines at each importance from 0 to 100 (index = importance): the page counts what a minimum keeps, exactly. */
+  byImportance: z.array(z.number().int()),
   /** Why there is no news to count, when there is none to read. */
   unavailable: z.string().nullable(),
   /** The tokens the page offers, with their headlines in the window, most first. The token on screen is among them when it is one. */
