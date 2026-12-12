@@ -164,7 +164,7 @@ describe("a tokenized stock on the headline routes", () => {
       const { calls } = installUpstreams({});
       const answer = await backtest({ ...RULE, token: mint });
       expect(answer.status).toBe(404);
-      expect(answer.body).toEqual({ error: expect.stringContaining("live mode only") });
+      expect(answer.body).toEqual({ error: "no_news", message: expect.stringContaining("live mode only") });
       expect(calls).toEqual([]);
     });
   });

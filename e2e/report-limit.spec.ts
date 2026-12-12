@@ -13,7 +13,7 @@ test("a report refused with a 429 counts down and asks again once, then shows th
     return route.fulfill({
       status: 429,
       headers: { "retry-after": String(WAIT_SECONDS) },
-      json: { error: "Too many requests. Try again in a moment." },
+      json: { error: "rate_limited", message: "Too many requests. Try again in a moment." },
     });
   });
   await page.goto(`/report/${wallet.address}`);

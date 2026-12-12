@@ -219,7 +219,7 @@ The form is the rule as a sentence with its values inline ("When JUP news scores
 - **Event study.** `eventStudy` (`lib/headline/study/event-study.ts`) measures, for every distinct headline the rule could trade (not late, at or above the minimum importance), the move from the entry price (the entry of a trade) to the close of the first candle at or after the entry candle plus each of `HEADLINE_STUDY_HORIZONS_MINUTES`, in bps. A point with no candle within the gap is left out of its own figure only; a headline with no entry price is not in the study. The answer holds the median and the first and third quartile (linear interpolation, `spreadOf`) with the count behind each, for all headlines and by importance (a bucket starts at the rule's minimum and at each `HEADLINE_STUDY_IMPORTANCE_BUCKETS` above it), the median path at every `HEADLINE_STUDY_PATH_STEP_MINUTES`, and the round-trip cost the cost gate reads. The page writes one sentence from it, at the horizon nearest the holding time, and says when the median is inside the cost; it claims no profit.
 - **Trade charts.** `tradeCharts` sends the candles from `HEADLINE_CHART_MARGIN_MINUTES` before the ingest time to that margin after the exit for the newest `HEADLINE_MAX_TRADE_CHARTS` trades that have an entry price. They are for a picture (JavaScript numbers); the exact decimals stay in the row.
 - **Funnel.** `funnelOf` splits the headlines linked to the coin by outcome (traded, blocked by cost, no price, skipped, not run); every linked headline is in exactly one segment, and a segment filters the trade rows.
-- **Failures.** `{ error }` with a fixed text, as the other routes: 400 for an invalid rule (the field issues), 404 for a missing pool, liquidity or demo fixture, 429 for a rate limit, 503 for any other upstream failure (see "Status codes of the API routes"). Upstream texts only reach the log.
+- **Failures.** The error envelope of the other routes: 400 `invalid_query` for an invalid rule (`fields` names each one), 404 for a missing pool, liquidity or demo fixture, 429 for a rate limit, 503 for any other upstream failure (see "Status codes of the API routes"). Upstream texts only reach the log.
 
 ## Arm and guard
 
@@ -305,20 +305,20 @@ What Fills does:
 
 ## Status codes of the API routes
 
-Every failure of an `app/api` route is `{ "error": text }` (the report and the backtest add a `kind`), with a fixed text. The status tells the page the cause:
+Every failure of an `app/api` route is one envelope, built by `lib/api/api-error.ts`: `{ "error": "<snake_case code>", "message": "<one sentence for a person>", "fields": { "<name>": "<problem>" } }`. `fields` is set only for a request that does not match its schema (`invalid_query`, `invalid_body`). A swap route adds `signature` when the swap has a transaction to look up. The codes and their statuses are one table, `API_ERRORS` in `lib/api/error-codes.ts`: a code has one status, and the table is the source of the error section of the OpenAPI document and of `llms.txt`. The message is a fixed text. The status tells the page the cause:
 
-| Cause                                                                                  | Status  | Text of the spot, pre-trade and gauge routes                     |
-| -------------------------------------------------------------------------------------- | ------- | ---------------------------------------------------------------- |
-| The query does not match the schema                                                    | 400     | "Invalid request."                                               |
-| Coingecko answers 404: no such token, pool or series                                   | 404     | "No pool found for this token."                                  |
-| Demo mode has no recording of the request                                              | 404     | "Demo mode has no recording for this request."                   |
-| Coingecko or Jupiter rate limits us                                                    | 429     | "Market data is busy. Try again in a moment."                    |
-| An upstream times out, answers 5xx, cannot be reached or answers a body we cannot read | **503** | "The market data service did not answer. Try again in a moment." |
-| A bug of the app                                                                       | 500     | a fixed text                                                     |
+| Cause                                                                                  | Status  | Code                         | Message of the spot, pre-trade and gauge routes                  |
+| -------------------------------------------------------------------------------------- | ------- | ---------------------------- | ---------------------------------------------------------------- |
+| The query does not match the schema                                                    | 400     | `invalid_query`              | "The request is not valid: token: required."                     |
+| Coingecko answers 404: no such token, pool or series                                   | 404     | `no_pool`, `no_candles`, ... | "No pool found for this token."                                  |
+| Demo mode has no recording of the request                                              | 404     | `no_demo_data`               | "Demo mode has no recording for this request."                   |
+| Coingecko or Jupiter rate limits us                                                    | 429     | `rate_limited`               | "Market data is busy. Try again in a moment."                    |
+| An upstream times out, answers 5xx, cannot be reached or answers a body we cannot read | **503** | `upstream_failed`            | "The market data service did not answer. Try again in a moment." |
+| A bug of the app                                                                       | 500     | `internal_error`             | a fixed text                                                     |
 
 The upstream failures are 503 and not 502 or 504 because the app runs behind a Cloudflare tunnel. Cloudflare replaces an origin 502 or 504 with its own error page, and the page then has no JSON text, only "error code: 502". Its Error Pages "do not apply to responses with an HTTP status code of `500`, `501`, `503`, or `505`" (https://developers.cloudflare.com/rules/custom-errors/, section "Error Pages"), so the JSON of those reaches the browser. Of the four, 503 is the one that means "try again later", and 500 stays for a bug of the app. The swap send route uses 503 as well for an outcome that is not known (the RPC failed, or the confirmation is not seen in time): its body carries the signature to check, and a replaced body would lose it. A Custom Error Rule of the zone that matches 503 would replace it again: the zone must have none for `/api/`.
 
-The pages show the text of the answer: the spot panels, the pool-liquidity and expected-cost sections and the gauge of the swap card, the report and the backtest. "Could not load market data." appears only when the answer has no JSON text (a network failure in the browser).
+The pages show the `message` of the answer: the spot panels, the pool-liquidity and expected-cost sections and the gauge of the swap card, the report and the backtest. "Could not load market data." appears only when the answer is not one of our envelopes (a network failure in the browser).
 
 ## Rules that apply to every module
 

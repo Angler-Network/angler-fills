@@ -7,7 +7,6 @@ export const dynamic = "force-dynamic";
 
 export function GET(request: Request): Promise<Response> {
   return queryRoute(request, searchQuerySchema, {
-    invalid: "Invalid search.",
     read: ({ q }) => readSearch(q),
     onError: errorResponse,
   });

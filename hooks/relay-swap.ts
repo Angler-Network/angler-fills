@@ -16,7 +16,7 @@ const UNKNOWN_OUTCOME =
   "The answer did not come back, so the swap may have been sent. Check the signature before you try again.";
 
 const sentSchema = z.object({ signature: solanaSignatureSchema });
-const failureSchema = z.object({ error: z.string() });
+const failureSchema = z.object({ message: z.string() });
 
 type SwapCall = {
   /** The signature of the transaction: every failure carries it, whatever the server said. */
@@ -48,7 +48,7 @@ async function callSwapRoute(path: string, body: Record<string, unknown>, call: 
   const sent = sentSchema.safeParse(answer);
   if (response.ok && sent.success) return sent.data.signature;
   const failure = failureSchema.safeParse(answer);
-  throw new SwapFailure(failure.success ? failure.data.error : UNKNOWN_OUTCOME, call.signature);
+  throw new SwapFailure(failure.success ? failure.data.message : UNKNOWN_OUTCOME, call.signature);
 }
 
 /** Gives the signed swap of a wallet that only signs to our server, which sends it with the preflight on and waits for the confirmation. */

@@ -185,7 +185,7 @@ The app limits requests per IP itself (see below) and has no TLS. Add TLS in fro
 
 ### Rate limit per IP
 
-The app counts requests per client IP in a Next.js proxy (`proxy.ts`) and answers `429` with a `Retry-After` header and the JSON body `{"error": "..."}` the routes already use. The window is fixed: the first request of a client starts it, and the count starts again when `RATE_LIMIT_WINDOW_SECONDS` have passed. The counters are in memory, one set per instance, capped at `RATE_LIMIT_MAX_CLIENTS` keys. A key is one route group plus one client, so one client that uses four groups takes four keys. When the cap is full, the expired windows are dropped first, then the oldest live one (that key starts a fresh window). Run one instance: a second instance counts on its own and would need a shared store. `/api/health` is not limited.
+The app counts requests per client IP in a Next.js proxy (`proxy.ts`) and answers `429` with a `Retry-After` header and the JSON error envelope the routes already use (`{"error": "rate_limited", "message": "..."}`). The window is fixed: the first request of a client starts it, and the count starts again when `RATE_LIMIT_WINDOW_SECONDS` have passed. The counters are in memory, one set per instance, capped at `RATE_LIMIT_MAX_CLIENTS` keys. A key is one route group plus one client, so one client that uses four groups takes four keys. When the cap is full, the expired windows are dropped first, then the oldest live one (that key starts a fresh window). Run one instance: a second instance counts on its own and would need a shared store. `/api/health` is not limited.
 
 Each route group has its own budget, in requests per client per window:
 

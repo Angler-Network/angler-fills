@@ -3,7 +3,6 @@ import { setTimeout as sleep } from "node:timers/promises";
 import { getBase64Encoder } from "@solana/kit";
 import { z } from "zod";
 import type { AppConfig } from "@/lib/config";
-import { HTTP_BAD_REQUEST, HTTP_SERVICE_UNAVAILABLE, HTTP_UNPROCESSABLE_ENTITY } from "@/lib/http-status";
 import { RpcError, rpcCall } from "@/lib/solana/rpc";
 import { signatureOfTransaction } from "@/lib/solana/signature";
 import { topLevelPrograms, unlistedPrograms } from "./programs";
@@ -13,11 +12,11 @@ import { MS_PER_SECOND } from "@/lib/time";
 
 type SendConfig = Pick<AppConfig, "solanaRpcUrl" | "upstreamTimeoutMs" | "swap">;
 
-/** A swap the server could not land. `status` is the HTTP status of the answer; `signature` is the one to look up, when the bytes had one. */
+/** A swap the server could not land. `code` is the error code of the answer; `signature` is the one to look up, when the bytes had one. */
 export class SwapSendError extends Error {
   constructor(
     message: string,
-    readonly status: number,
+    readonly code: "invalid_transaction" | "swap_failed" | "swap_unconfirmed",
     readonly signature?: string,
   ) {
     super(message);
@@ -68,10 +67,10 @@ function checkedSignature(signedBase64: string, config: SendConfig): string {
     signature = signatureOfTransaction(bytes);
     programs = topLevelPrograms(bytes);
   } catch {
-    throw new SwapSendError(UNREADABLE, HTTP_BAD_REQUEST);
+    throw new SwapSendError(UNREADABLE, "invalid_transaction");
   }
   if (programs === null || unlistedPrograms(programs, config.swap.allowedPrograms).length > 0) {
-    throw new SwapSendError(NOT_A_SWAP, HTTP_BAD_REQUEST);
+    throw new SwapSendError(NOT_A_SWAP, "invalid_transaction");
   }
   return signature;
 }
@@ -95,9 +94,9 @@ async function broadcast(signedBase64: string, signature: string, config: SendCo
         : undefined;
     if (preflight?.success) {
       const reason = describeTransactionError(preflight.data.err, preflight.data.logs ?? null);
-      throw new SwapSendError(`${reason} The transaction was not sent.`, HTTP_UNPROCESSABLE_ENTITY, signature);
+      throw new SwapSendError(`${reason} The transaction was not sent.`, "swap_failed", signature);
     }
-    throw new SwapSendError(UNCERTAIN, HTTP_SERVICE_UNAVAILABLE, signature);
+    throw new SwapSendError(UNCERTAIN, "swap_unconfirmed", signature);
   }
 }
 
@@ -124,7 +123,7 @@ async function chainPassed(lastValidBlockHeight: number, config: SendConfig): Pr
 function reached(status: Status | null | undefined, signature: string, config: SendConfig): boolean {
   if (status?.err) {
     const reason = describeTransactionError(status.err, null);
-    throw new SwapSendError(`${reason} The swap failed on the network.`, HTTP_UNPROCESSABLE_ENTITY, signature);
+    throw new SwapSendError(`${reason} The swap failed on the network.`, "swap_failed", signature);
   }
   return status?.confirmationStatus != null && RANK[status.confirmationStatus] >= RANK[config.swap.commitment];
 }
@@ -137,10 +136,10 @@ async function confirm(signature: string, lastValidBlockHeight: number, deadline
       // The last block the transaction could land in has passed. One more read closes the race with its landing.
       const last = await readStatus(signature, within(config, deadline));
       if (reached(last, signature, config)) return;
-      if (last === null) throw new SwapSendError(EXPIRED, HTTP_UNPROCESSABLE_ENTITY, signature);
+      if (last === null) throw new SwapSendError(EXPIRED, "swap_failed", signature);
     }
     const left = deadline - Date.now();
-    if (left <= 0) throw new SwapSendError(NOT_CONFIRMED, HTTP_SERVICE_UNAVAILABLE, signature);
+    if (left <= 0) throw new SwapSendError(NOT_CONFIRMED, "swap_unconfirmed", signature);
     await sleep(Math.min(config.swap.confirm.pollMs, left));
   }
 }
@@ -185,10 +184,10 @@ export async function confirmSentSwap(
       within(config, deadline),
     );
   } catch {
-    throw new SwapSendError(UNCERTAIN, HTTP_SERVICE_UNAVAILABLE, signature);
+    throw new SwapSendError(UNCERTAIN, "swap_unconfirmed", signature);
   }
   if (lastValidBlockHeight > height + config.swap.confirm.maxBlocksAhead) {
-    throw new SwapSendError(IMPLAUSIBLE_HEIGHT, HTTP_BAD_REQUEST, signature);
+    throw new SwapSendError(IMPLAUSIBLE_HEIGHT, "invalid_transaction", signature);
   }
   await confirm(signature, lastValidBlockHeight, deadline, config);
   return signature;

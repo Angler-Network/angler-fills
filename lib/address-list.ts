@@ -1,7 +1,7 @@
 import { isAddress } from "@solana/kit";
 import { z } from "zod";
 
-export const solanaAddress = z.string().refine((value): boolean => isAddress(value), "a Solana address");
+export const solanaAddress = z.string().refine((value): boolean => isAddress(value), "must be a Solana address");
 
 /** A comma separated list of Solana addresses, at least one. */
 export const addressList = z

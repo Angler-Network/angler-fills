@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { getApiJson, RateLimitedError } from "@/lib/api/read-json";
 import { MS_PER_SECOND } from "@/lib/time";
-import { reportErrorText, reportUrl, walletReportSchema, type WalletReport } from "@/lib/report/ingest/report-schema";
+import { reportUrl, walletReportSchema, type WalletReport } from "@/lib/report/ingest/report-schema";
 
 export type ReportState =
   | { status: "loading" }
@@ -23,7 +23,6 @@ function loadReport(wallet: string, signal: AbortSignal): Promise<WalletReport> 
   return getApiJson(reportUrl(wallet), walletReportSchema, signal, {
     failed: REPORT_FAILED,
     unreadable: REPORT_UNREADABLE,
-    readError: reportErrorText,
   });
 }
 
