@@ -2,7 +2,7 @@ import "server-only";
 import { anglerProvenance } from "@/lib/angler/provenance";
 import { readRecordedBacktestTokens } from "@/lib/coingecko/manifest";
 import { type AppConfig, getConfig } from "@/lib/config";
-import { bucketCounts, type NewsProfile } from "@/lib/headline/profile";
+import { bucketCounts, importanceCounts, type NewsProfile } from "@/lib/headline/profile";
 import { stockOfMint } from "@/lib/headline/stocks";
 import { shortAddress } from "@/lib/solana/tokens";
 import { MS_PER_SECOND } from "@/lib/time";
@@ -27,6 +27,7 @@ async function readCore(address: string, config: AppConfig, now: Date): Promise<
     total: 0,
     highest: null,
     buckets: bucketCounts([]),
+    byImportance: importanceCounts([]),
     unavailable: reason,
   });
   // A token the demo did not record is not looked up: its pool has no recording either.
@@ -49,6 +50,7 @@ async function readCore(address: string, config: AppConfig, now: Date): Promise<
     total: scores.length,
     highest: scores.length === 0 ? null : Math.max(...scores),
     buckets: bucketCounts(scores),
+    byImportance: importanceCounts(scores),
     unavailable: null,
   };
 }
