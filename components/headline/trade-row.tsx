@@ -6,12 +6,15 @@ import { TRADE_COLUMNS, WIDE } from "./trade-columns";
 import type { RowReplay } from "./row-replay";
 import { toneClass } from "./tone";
 import { TradeDetail } from "./trade-detail";
+import type { TimelineStep } from "@/lib/headline/timeline/timeline";
 
 type TradeRowProps = {
   row: TradeRowView;
   line: TradeLineView;
   expanded: boolean;
   onToggle: () => void;
+  /** The trade's timeline from the publisher's time to the entry. */
+  timeline?: { steps: readonly TimelineStep[]; priceSource: string } | null;
   /** The candles round the trade, drawn in the details when the row has them. */
   chart?: ReactNode;
   /** Set when the page can replay a headline: the details then offer it. */
@@ -46,7 +49,7 @@ function StatusBadge({ label }: { label: string }) {
  * One trade in one line, and its details under it on a click. The whole line opens it; the button in its first cell is
  * the keyboard's way in, and its click reaches the line, so one press toggles once. Under 768 px the line is a card of two lines.
  */
-export function TradeRow({ row, line, expanded, onToggle, chart, replay }: TradeRowProps) {
+export function TradeRow({ row, line, expanded, onToggle, timeline, chart, replay }: TradeRowProps) {
   const detailId = `trade-detail-${row.newsId}`;
   const title = row.article?.title ?? `News ${row.newsId}`;
   const net = row.money === null ? NONE : <span className={toneClass(row.money.netTone)}>{row.money.netText}</span>;
@@ -105,7 +108,7 @@ export function TradeRow({ row, line, expanded, onToggle, chart, replay }: Trade
       {expanded && (
         <tr id={detailId} className="max-md:block">
           <td colSpan={TRADE_COLUMNS.length} className="px-3 pb-4 max-md:block max-md:px-0">
-            <TradeDetail row={row} chart={chart} replay={replay} />
+            <TradeDetail row={row} timeline={timeline} chart={chart} replay={replay} />
           </td>
         </tr>
       )}

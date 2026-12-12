@@ -10,7 +10,8 @@ const RATE_LIMIT_GROUPS = [
   { name: "gauge", paths: ["/api/gauge"], countedIn: "proxy" },
   // The replay route is the demo-mode twin of the arm poll, so it shares the poll's budget.
   { name: "arm", paths: ["/api/headline/arm", "/api/headline/replay"], countedIn: "proxy" },
-  { name: "guard", paths: ["/api/headline/guard"], countedIn: "proxy" },
+  // The timeline of a trigger is read once per trigger, like its guard inputs.
+  { name: "guard", paths: ["/api/headline/guard", "/api/headline/timeline"], countedIn: "proxy" },
   { name: "spot", paths: ["/api/spot"], countedIn: "proxy" },
   { name: "pretrade", paths: ["/api/pretrade"], countedIn: "proxy" },
 ] as const;

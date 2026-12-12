@@ -132,6 +132,8 @@ export function HeadlineScreen({
               demoMode={demoMode}
               replayed={arm.replayed}
               sizeUsd={rule.sizeUsd}
+              token={rule.token}
+              side={rule.side}
               canRetry={arm.canRetry}
               onRetry={arm.retry}
             />

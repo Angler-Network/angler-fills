@@ -9,11 +9,15 @@ import { type RowSources, tradeRowView } from "@/lib/headline/view/trade-row";
 import type { RowReplay } from "./row-replay";
 import { TRADE_COLUMNS, WIDE } from "./trade-columns";
 import { TradeRow } from "./trade-row";
+import type { TimelineStep } from "@/lib/headline/timeline/timeline";
 
 type TradeTableProps = {
   trades: readonly TradeResult[];
   articles: Readonly<Record<string, Article>>;
   sources: RowSources;
+  /** The timeline of each priced trade, by news id, and what its prices are read from. */
+  timelines: Readonly<Record<string, readonly TimelineStep[]>>;
+  priceSource: string;
   /** The chart of a trade, by news id, for the trades that have one. */
   charts: Readonly<Record<string, ReactNode>>;
   replay: RowReplay | null;
@@ -25,7 +29,7 @@ const ORDERS: readonly { order: TradeOrder; label: string }[] = [
 ];
 
 /** Every news item that matched the rule, one line each, by ingest time or by net. A line opens to the inputs of its figures. */
-export function TradeTable({ trades, articles, sources, charts, replay }: TradeTableProps) {
+export function TradeTable({ trades, articles, sources, timelines, priceSource, charts, replay }: TradeTableProps) {
   const [order, setOrder] = useState<TradeOrder>("time");
   const [open, setOpen] = useState<ReadonlySet<string>>(new Set());
   const toggle = (newsId: string) => {
@@ -81,6 +85,9 @@ export function TradeTable({ trades, articles, sources, charts, replay }: TradeT
                 line={tradeLineView(trade)}
                 expanded={open.has(trade.newsId)}
                 onToggle={() => toggle(trade.newsId)}
+                timeline={
+                  timelines[trade.newsId] === undefined ? null : { steps: timelines[trade.newsId] ?? [], priceSource }
+                }
                 chart={charts[trade.newsId]}
                 replay={replay}
               />

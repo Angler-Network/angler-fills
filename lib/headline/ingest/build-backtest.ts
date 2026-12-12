@@ -22,6 +22,7 @@ import { readTokenCoin, type TokenRead } from "./read-market";
 import { backtestCandles } from "./scaled-candles";
 import { timedGet } from "./timed-get";
 import { studyViews } from "./study-views";
+import { backtestTimelines, timelineSummary } from "@/lib/headline/timeline/backtest-timelines";
 import { recording } from "./recording";
 import { backtestWindow, type HeadlineWindow } from "./window";
 
@@ -124,6 +125,13 @@ export async function buildBacktest(
       importanceScore,
     };
   }
+  const timelines = backtestTimelines({
+    trades: result.trades,
+    articles,
+    candles: scaled.candles,
+    side: rule.side,
+    maxGapMinutes: config.marketPriceMaxGapMinutes,
+  });
   return {
     provenance: await recordedAtAsOf(await coingeckoProvenance(config, BACKTEST_SOURCE, asOf, readTimes.oldest)),
     poolProvenance: await recordedAtAsOf(await coingeckoProvenance(config, POOL_SOURCE, asOf, readTimes.pools)),
@@ -175,6 +183,8 @@ export async function buildBacktest(
     suggestion,
     ...studyViews(engineInput, result, config),
     articles,
+    timelines,
+    timelineSummary: timelineSummary(timelines),
     result,
   };
 }

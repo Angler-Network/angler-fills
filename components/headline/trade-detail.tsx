@@ -4,9 +4,13 @@ import { HeadlineTitle } from "@/components/ui/headline-title";
 import type { TradeRowView } from "@/lib/headline/view/trade-row";
 import type { RowReplay } from "./row-replay";
 import { toneClass } from "./tone";
+import { OrderTimeline } from "./order-timeline";
+import type { TimelineStep } from "@/lib/headline/timeline/timeline";
 
 type TradeDetailProps = {
   row: TradeRowView;
+  /** The trade's moments from the publisher's time to the entry, with the price at each. */
+  timeline?: { steps: readonly TimelineStep[]; priceSource: string } | null;
   chart?: ReactNode;
   replay?: RowReplay | null;
 };
@@ -59,10 +63,15 @@ function Figures({ money }: { money: NonNullable<TradeRowView["money"]> }) {
 }
 
 /** What a trade row opens to: the article and its times, the two candles, every figure with its inputs, and the candles round the trade. */
-export function TradeDetail({ row, chart, replay }: TradeDetailProps) {
+export function TradeDetail({ row, timeline, chart, replay }: TradeDetailProps) {
   const { article } = row;
   return (
     <div className="grid gap-4 rounded-control bg-app-panel p-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+      {timeline != null && (
+        <div className="lg:col-span-2">
+          <OrderTimeline steps={timeline.steps} priceSource={timeline.priceSource} />
+        </div>
+      )}
       <div className="flex min-w-0 flex-col gap-3">
         <div className="flex flex-col gap-1 text-body">
           <p>

@@ -10,7 +10,8 @@ import { useSolanaWallet } from "./use-solana-wallet";
 export type SubmitState =
   | { status: "idle" }
   | { status: "signing" }
-  | { status: "sent"; signature: string }
+  /** `sentAtMs`: client time when the wallet handed the signed swap on, before it landed. Null when it was not seen. */
+  | { status: "sent"; signature: string; sentAtMs: number | null }
   | { status: "error"; message: string; signature?: string };
 
 const QUOTE_EXPIRED = "The quote expired before the wallet could be asked. Nothing was signed.";
@@ -60,13 +61,21 @@ export function useSwapSubmit() {
         const built = await requestTransaction(quote, address);
         if (validUntil !== undefined && Date.now() >= validUntil) throw new Error(QUOTE_EXPIRED);
         const call = { lastValidBlockHeight: built.lastValidBlockHeight, waitSeconds: built.sendTimeoutSeconds };
+        // The first of the two calls marks the moment the signed swap left the wallet: the relay when our server sends
+        // it, the confirmation when the wallet sent it itself.
+        let sentAtMs: number | null = null;
         const signature = await sendSwap(built.transaction, {
-          relay: (signedTransactionBase64, signed) =>
-            relaySwap({ ...call, signedTransactionBase64, signature: signed }),
-          confirm: (sent) => confirmSwap({ ...call, signature: sent }),
+          relay: (signedTransactionBase64, signed) => {
+            sentAtMs ??= Date.now();
+            return relaySwap({ ...call, signedTransactionBase64, signature: signed });
+          },
+          confirm: (sent) => {
+            sentAtMs ??= Date.now();
+            return confirmSwap({ ...call, signature: sent });
+          },
         });
         if (attempt.current !== mine) return false;
-        setState({ status: "sent", signature });
+        setState({ status: "sent", signature, sentAtMs });
         return true;
       } catch (error) {
         if (attempt.current === mine) {

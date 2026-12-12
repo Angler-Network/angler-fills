@@ -76,3 +76,20 @@ test("the default rule has no edge: the totals and the replay say so, with the m
       ),
   ).toBeVisible();
 });
+
+test("a replay shows its timeline from the publisher's time, and a moment that did not happen says it was not recorded", async ({
+  page,
+}) => {
+  await fakeQuotes(page, COST_BPS, SMALL_IMPACT);
+  await page.goto("/headline");
+  await page.getByRole("button", { name: "Run backtest" }).click();
+  await expect(page.getByText(/^Tested on \d+ headlines? from /)).toBeVisible();
+  await openArmCard(page);
+  await page.getByRole("button", { name: "Replay a recorded headline" }).click();
+  const timeline = page.getByRole("region", { name: "From the headline to the order" });
+  await expect(timeline.getByText(/^Matched .+ after Angler received the item/)).toBeVisible();
+  const steps = timeline.getByRole("list", { name: "From the headline to the order" }).getByRole("listitem");
+  await expect(steps).toHaveCount(5);
+  await expect(steps.nth(3)).toContainText("Sentnot recorded");
+  await expect(steps.nth(4)).toContainText("Landednot recorded");
+});
