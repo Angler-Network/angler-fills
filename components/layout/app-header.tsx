@@ -12,7 +12,8 @@ type AppHeaderProps = {
 export function AppHeader({ nav }: AppHeaderProps) {
   return (
     <header className="flex min-h-12 flex-wrap items-center gap-x-6 gap-y-1 border-b border-app-hairline bg-app-card px-4 py-1">
-      <Link href="/" className="order-1 whitespace-nowrap text-title text-app-ink">
+      {/* Not prefetched: the landing page reads the backtest, the pool and a report, and every page has this link. */}
+      <Link href="/" prefetch={false} className="order-1 whitespace-nowrap text-title text-app-ink">
         Angler Fills
       </Link>
       <nav className="order-3 flex w-full gap-4 sm:order-2 sm:w-auto">

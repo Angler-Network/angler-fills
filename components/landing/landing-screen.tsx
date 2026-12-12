@@ -1,5 +1,6 @@
 import { type Landing } from "@/lib/landing/read";
-import { formatUsd, formatBps } from "@/lib/money";
+import { formatPercent, formatUsd, formatUsdWhole } from "@/lib/format";
+import { BPS_SCALE, parseDecimal } from "@/lib/money";
 import { ActionCard } from "./action-card";
 import { FindingCard } from "./finding-card";
 
@@ -44,12 +45,14 @@ export function LandingScreen({ landing }: LandingScreenProps) {
           href="/swap"
           title="Swap with the cost shown first"
           figure={
-            swap === null ? null : `${swap.sizeSol} SOL is ${formatBps(swap.shareBps, 2)} of the ${swap.poolName} pool`
+            swap === null
+              ? null
+              : `${swap.sizeSol} SOL is ${formatPercent(parseDecimal(swap.shareBps).div(BPS_SCALE))} of the ${swap.poolName} pool`
           }
           caption={
             swap === null
               ? "The swap card shows the expected cost and the pool share before you sign."
-              : `Pool liquidity today: ${formatUsd(swap.poolLiquidityUsd, 0)}. The card shows the cost before you sign.`
+              : `Pool liquidity today: ${formatUsdWhole(swap.poolLiquidityUsd)}. The card shows the cost before you sign.`
           }
         />
         <ActionCard

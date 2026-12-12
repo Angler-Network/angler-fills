@@ -2,7 +2,8 @@ import Link from "next/link";
 import { SourceLine } from "@/components/ui/source-line";
 import { type Finding } from "@/lib/landing/figures";
 import { PROVIDERS } from "@/lib/links";
-import { formatBps, formatUsd, parseDecimal } from "@/lib/money";
+import { formatRate, formatUsdSize } from "@/lib/format";
+import { parseDecimal } from "@/lib/money";
 
 type FindingCardProps = {
   finding: Finding | null;
@@ -11,13 +12,16 @@ type FindingCardProps = {
 const dayText = (iso: string) =>
   new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
 
-function signed(bps: string): string {
+/** The rate in two sizes: the percent, large, and the bps beside it, so the number stays on one line on a phone. */
+function signedParts(bps: string): { percent: string; basis: string } {
   const value = parseDecimal(bps);
-  return `${value.gt(0) ? "+" : value.lt(0) ? "-" : ""}${formatBps(value.abs(), 0)}`;
+  const [percent = "", basis = ""] = formatRate(value.abs()).split(" ");
+  return { percent: `${value.gt(0) ? "+" : value.lt(0) ? "-" : ""}${percent}`, basis };
 }
 
 /** The finding of the default rule over the news history: what the price did after a headline, and what getting in cost. */
 export function FindingCard({ finding }: FindingCardProps) {
+  const move = finding === null ? null : signedParts(finding.medianMoveBps);
   return (
     <section aria-label="Finding" className="flex flex-col gap-3 rounded-card bg-app-card p-6">
       {finding === null ? (
@@ -31,11 +35,13 @@ export function FindingCard({ finding }: FindingCardProps) {
         <>
           <h2 className="text-caption text-app-muted">Median move after a {finding.symbol} headline</h2>
           <p className="text-metric-xl tabular-nums text-app-ink">
-            {signed(finding.medianMoveBps)}{" "}
-            <span className="text-body text-app-muted">in {finding.holdingMinutes} min</span>
+            {move?.percent}{" "}
+            <span className="text-body text-app-muted">
+              {move?.basis} in {finding.holdingMinutes} min
+            </span>
           </p>
           <p className="text-body tabular-nums text-app-ink">
-            Round trip at {formatUsd(finding.sizeUsd, 0)}: {formatBps(finding.medianCostBps, 0)}
+            Round trip at {formatUsdSize(finding.sizeUsd)}: {formatRate(finding.medianCostBps)}
           </p>
           {parseDecimal(finding.medianMoveBps).abs().lte(parseDecimal(finding.medianCostBps)) && (
             <p className="text-body text-app-warn">
