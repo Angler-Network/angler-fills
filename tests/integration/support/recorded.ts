@@ -7,12 +7,12 @@ import { fixtureBodies } from "./fake-upstream";
 import { JUP_POOL } from "./addresses";
 
 /** The pool's minute candles of the recording, oldest first: the data behind every demo-mode backtest. */
-export function recordedCandles(poolAddress = JUP_POOL): { time: number; open: string }[] {
-  const byTime = new Map<number, string>();
+export function recordedCandles(poolAddress = JUP_POOL): { time: number; open: string; close: string }[] {
+  const byTime = new Map<number, { open: string; close: string }>();
   for (const body of fixtureBodies(`/onchain/networks/solana/pools/${poolAddress}/ohlcv/minute`)) {
-    for (const { time, open } of ohlcvSchema.parse(body).candles) byTime.set(time, open);
+    for (const { time, open, close } of ohlcvSchema.parse(body).candles) byTime.set(time, { open, close });
   }
-  return [...byTime].map(([time, open]) => ({ time, open })).sort((a, b) => a.time - b.time);
+  return [...byTime].map(([time, prices]) => ({ time, ...prices })).sort((a, b) => a.time - b.time);
 }
 
 const ANGLER_DIR = path.join(process.cwd(), "fixtures", "angler");

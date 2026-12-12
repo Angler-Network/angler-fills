@@ -14,10 +14,9 @@ export function TradeTable({ rows }: TradeTableProps) {
     <Card gap="none" titleId="trades-title" title="Trades, by ingest time">
       <>
         <p className="mb-3 text-caption text-app-muted">
-          Entry candle (open): the series has a candle only for a minute with a trade, so in a quiet pool the first
-          candle that opens after the ingest can be minutes later. Coingecko opens a candle at the close of the previous
-          candle, so the open is the close of the last minute with a trade before the entry candle, which can be before
-          or after the news. Each row shows the wait: the entry price can be older than the news.
+          Entry: the close of the first minute candle that opens at or after the time Angler read the news. Exit: the
+          close of the first candle at or after the entry candle plus the holding time. Both prices traded after the
+          news. Each row shows the wait.
         </p>
         <ScrollTable label="Trade table, scrolls sideways">
           <table

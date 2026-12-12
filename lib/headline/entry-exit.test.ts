@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { candle } from "@/lib/report/test-helpers";
-import { firstCandleOpeningAtOrAfter, usableCandles } from "./entry-exit";
+import { firstCandleOpeningAtOrAfter, firstCloseOpeningAtOrAfter, usableCandles, usableCloses } from "./entry-exit";
 import { MINUTE, minuteCandles } from "./test-helpers";
 
 const sorted = usableCandles(minuteCandles(10, { 0: "1", 1: "2", 2: "3" }));
@@ -77,5 +77,22 @@ describe("usableCandles", () => {
       [MINUTE + 60, "2"],
       [MINUTE + 120, "3"],
     ]);
+  });
+});
+
+describe("usableCloses and firstCloseOpeningAtOrAfter", () => {
+  it("price a candle at its close, not at its open", () => {
+    const closes = usableCloses([candle(MINUTE, "1", "5"), candle(MINUTE + 60, "5", "7")]);
+    expect(firstCloseOpeningAtOrAfter(closes, MINUTE, 5)).toEqual({ candleTime: MINUTE, price: "5" });
+    expect(firstCloseOpeningAtOrAfter(closes, MINUTE + 1, 5)).toEqual({ candleTime: MINUTE + 60, price: "7" });
+  });
+
+  it("makes a candle whose close is not a decimal above zero missing, and a minute with two closes missing", () => {
+    for (const close of ["abc", "", "NaN", "-1", "0"]) {
+      expect(
+        usableCloses([candle(MINUTE, "1", close), candle(MINUTE + 60, "1", "2")]).map((item) => item.timestamp),
+      ).toEqual([MINUTE + 60]);
+    }
+    expect(usableCloses([candle(MINUTE, "1", "2"), candle(MINUTE, "1", "3")])).toEqual([]);
   });
 });

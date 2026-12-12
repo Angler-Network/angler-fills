@@ -84,13 +84,13 @@ function angler(items: unknown[]): UpstreamHandler {
       : jsonResponse({}, 401);
 }
 
-/** Row of Coingecko's `ohlcv_list`: the open stands for the whole candle, the tests read only the open. */
-const candleRow = ({ time, open }: { time: number; open: string }) => [
+/** Row of Coingecko's `ohlcv_list`: the open and the close are the recorded ones, the tests read only those two. */
+const candleRow = ({ time, open, close }: { time: number; open: string; close: string }) => [
   time,
   Number(open),
-  Number(open),
-  Number(open),
-  Number(open),
+  Number(close),
+  Number(close),
+  Number(close),
   0,
 ];
 
@@ -189,7 +189,7 @@ describe("GET /api/headline/backtest", () => {
         if (!("entry" in trade) || trade.entry === null) continue;
         const first = candles.find((candle) => candle.time >= trade.ingestedAt);
         expect(trade.entry.candleTime).toBe(first?.time);
-        expect(new Decimal(trade.entry.price).eq(first?.open ?? "NaN")).toBe(true);
+        expect(new Decimal(trade.entry.price).eq(first?.close ?? "NaN")).toBe(true);
       }
     });
 
@@ -247,11 +247,11 @@ describe("GET /api/headline/backtest", () => {
       expect(response.result.trades).toHaveLength(1);
       expect(trade).toMatchObject({ newsId: "4242", ingestedAt: times.ingestedAt });
       expect(trade.entry.candleTime).toBe(times.entry.time);
-      expect(new Decimal(trade.entry.price).eq(times.entry.open)).toBe(true);
+      expect(new Decimal(trade.entry.price).eq(times.entry.close)).toBe(true);
       expect(trade.exit.candleTime).toBe(times.exit.time);
-      expect(new Decimal(trade.exit.price).eq(times.exit.open)).toBe(true);
+      expect(new Decimal(trade.exit.price).eq(times.exit.close)).toBe(true);
 
-      const gross = new Decimal(times.exit.open).div(times.entry.open).minus(1);
+      const gross = new Decimal(times.exit.close).div(times.entry.close).minus(1);
       expect(closeTo(trade.grossReturn, gross)).toBe(true);
       expect(closeTo(trade.netUsd, new Decimal(trade.grossUsd).minus(trade.realisedCost.totalUsd))).toBe(true);
       expect(response.result.totals).toMatchObject({ taken: 1, blockedByCost: 0, netPnlUsd: trade.netUsd });

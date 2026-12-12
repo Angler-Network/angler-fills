@@ -57,10 +57,10 @@ export type TradeRowView = {
   /** The trade is in the totals. */
   counted: boolean;
   article: ArticleView | null;
-  /** The ingest time the engine used, rounded up to the second: the entry candle is the first that opens at or after it. */
+  /** The ingest time the engine used, rounded up to the second: the entry is the close of the first candle that opens at or after it. */
   ingestedText: string;
   entry: PointView | null;
-  /** How long after the ingest the entry candle opens. The price may be older than the news: the candle series is sparse. Null with no entry candle. */
+  /** How long after the ingest the entry candle opens. The price is its close, so it traded after the ingest. Null with no entry candle. */
   entryWaitText: string | null;
   exit: PointView | null;
   money: MoneyView | null;
@@ -105,8 +105,8 @@ function exactValues(trade: PricedTrade, sources: RowSources): ExactValue[] {
     { label: "Ingest time used, unix seconds, rounded up", value: String(trade.ingestedAt) },
     { label: "Size", value: estimate.sizeUsd },
     { label: "Pool liquidity, today's value, not at the time of the news", value: estimate.poolLiquidityUsd },
-    { label: "Entry price, open of the entry candle", value: trade.entry.price },
-    { label: "Exit price, open of the exit candle", value: trade.exit.price },
+    { label: "Entry price, close of the entry candle", value: trade.entry.price },
+    { label: "Exit price, close of the exit candle", value: trade.exit.price },
     { label: "Gross return", value: trade.grossReturn },
     { label: "Gross", value: trade.grossUsd },
     { label: "Network fee, lamports per swap", value: String(networkFee.lamports) },
