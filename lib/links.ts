@@ -5,6 +5,13 @@ export const PROVIDERS = {
   angler: { name: "Angler", url: "https://api.angler.network/docs" },
 } as const;
 
+/** Where a visitor with no Solana wallet installs one. Fixed public pages, not configuration. */
+export const WALLET_DOWNLOADS = [
+  { name: "Phantom", url: "https://phantom.com/download" },
+  { name: "Solflare", url: "https://solflare.com/download" },
+  { name: "Backpack", url: "https://backpack.app/downloads" },
+] as const;
+
 const SOLANA_EXPLORER_TX_BASE_URL = "https://solscan.io/tx";
 
 const POOL_PAGE_BASE_URL = "https://www.geckoterminal.com";
