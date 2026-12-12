@@ -19,10 +19,23 @@ test("the rule reads as a sentence with the token as a chip, and the chips of to
   const offered = form.getByRole("group", { name: "Tokens with headlines" });
   await expect(offered.getByRole("button", { name: /^JUP \d+ headlines?$/ })).toBeVisible();
   await expect(offered.getByRole("button", { name: /^USD[CT]/ })).toHaveCount(0);
-  await expect(
-    form.getByText(/^\d+ is the highest importance among \d+ headlines in the last \d+ days\./),
-  ).toBeVisible();
-  await expect(form.getByRole("img", { name: /^Headlines by importance\./ })).toBeVisible();
+  const bars = form.getByRole("group", { name: /^Headlines of JUP by importance, last \d+ days/ });
+  await expect(bars.getByRole("button")).toHaveCount(10);
+  await expect(bars.getByRole("button", { name: /^20 to 29: \d+ headlines?\. Set the minimum to 20$/ })).toBeVisible();
+});
+
+test("a bar of the histogram sets the minimum, and the line says how many headlines the rule keeps", async ({
+  page,
+}) => {
+  await page.goto("/headline");
+  const form = page.getByRole("form", { name: "Headline Order rule" });
+  const bars = form.getByRole("group", { name: /^Headlines of JUP by importance/ });
+  await bars.getByRole("button", { name: /Set the minimum to 30$/ }).click();
+  await expect(page.getByLabel("Minimum importance")).toHaveValue("30");
+  const kept = form.getByText(/^Your rule: \d+ headlines? at importance 30 or more, of \d+\./);
+  await expect(kept).toBeVisible();
+  await page.getByLabel("Importance slider").fill("20");
+  await expect(form.getByText(/^Your rule: \d+ headlines? at importance 20 or more, of \d+\./)).toBeVisible();
 });
 
 test("the importance slider and its field are one value", async ({ page }) => {

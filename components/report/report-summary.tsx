@@ -3,7 +3,7 @@ import type { WalletReport } from "@/lib/report/ingest/report-schema";
 import { SourceChip } from "@/components/ui/source-chip";
 import { PROVIDERS } from "@/lib/links";
 import { rpcLimitedText } from "@/lib/report/view/source-notes";
-import { costTextClass } from "./cost-tone";
+import { useCostTone } from "./cost-levels";
 import { LeftOutTiles, leftOutCounters } from "./left-out-tiles";
 import { StatTile } from "./stat-tile";
 import { Card } from "@/components/ui/card";
@@ -16,7 +16,7 @@ type ReportSummaryProps = {
 /** The overall figures and the counts of swaps that are not in them. */
 export function ReportSummary({ totals, provenance }: ReportSummaryProps) {
   const { overall } = totals;
-  const tone = costTextClass(overall.totalCost);
+  const tone = useCostTone().rate(overall.costBps);
   const leftOut = leftOutCounters(totals);
   return (
     <Card gap="none" titleId="summary-title" title="What your swaps cost">

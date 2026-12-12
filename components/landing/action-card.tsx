@@ -8,10 +8,12 @@ type ActionCardProps = {
   figure: string | null;
   /** What the card does, one line. */
   caption: string;
+  /** Where the figure comes from and when it was read, one short line. */
+  source?: string | null;
 };
 
 /** One of the three ways in: a link whose card carries one number that the server just read. */
-export function ActionCard({ href, title, figure, caption }: ActionCardProps) {
+export function ActionCard({ href, title, figure, caption, source = null }: ActionCardProps) {
   return (
     <Link
       href={href}
@@ -20,6 +22,7 @@ export function ActionCard({ href, title, figure, caption }: ActionCardProps) {
       <span className="text-title text-app-ink">{title}</span>
       {figure !== null && <span className="text-body tabular-nums text-app-ink">{figure}</span>}
       <span className="text-caption text-app-muted">{caption}</span>
+      {figure !== null && source !== null && <span className="text-caption text-app-faint">{source}</span>}
     </Link>
   );
 }

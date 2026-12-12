@@ -4,7 +4,7 @@ import type { WalletReport } from "@/lib/report/ingest/report-schema";
 import { SourceChip } from "@/components/ui/source-chip";
 import { PROVIDERS } from "@/lib/links";
 import { barPercents } from "@/lib/report/view/bar-shares";
-import { costTextClass } from "./cost-tone";
+import { useCostTone } from "./cost-levels";
 import { Notice } from "@/components/ui/notice";
 import { Card } from "@/components/ui/card";
 
@@ -23,13 +23,14 @@ type TotalsGroup = WalletReport["totals"]["byToken"][number];
 
 function TotalsBar({ group, label, percent }: { group: TotalsGroup; label: string; percent: string }) {
   const gain = parseDecimal(group.totalCost).lt(0);
+  const tone = useCostTone();
   return (
     <li className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3 gap-y-1.5 text-body">
       <span className="truncate font-mono text-app-muted" title={group.key}>
         {label}
       </span>
       <span className="flex flex-col items-end tabular-nums">
-        <span className={costTextClass(group.totalCost)}>{formatUsd(group.totalCost)}</span>
+        <span className={tone.rate(group.costBps)}>{formatUsd(group.totalCost)}</span>
         <span className="whitespace-nowrap text-caption text-app-faint">
           {formatRate(group.costBps)} · {group.swaps} {group.swaps === 1 ? "swap" : "swaps"}
         </span>

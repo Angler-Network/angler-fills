@@ -1,4 +1,4 @@
-import { formatPercent, formatRate, formatUsd } from "@/lib/format";
+import { formatHitRate, formatRate, formatUsd } from "@/lib/format";
 import { StatTile } from "@/components/report/stat-tile";
 import type { BacktestResponse } from "@/lib/headline/api";
 import type { RulePatch } from "@/lib/headline/types";
@@ -10,10 +10,11 @@ import { toneClass } from "./tone";
 import { Card } from "@/components/ui/card";
 import { EdgeVerdict } from "./edge-verdict";
 import { CountList } from "./count-list";
+import { QuoteCheckLine } from "./quote-check-line";
 import { TooFewTrades } from "./too-few-trades";
 
 type BacktestTotalsProps = {
-  response: Pick<BacktestResponse, "news" | "newsProvenance" | "result" | "minTrades">;
+  response: Pick<BacktestResponse, "news" | "newsProvenance" | "result" | "minTrades" | "quoteCheck" | "token">;
   onChangeRule: (patch: RulePatch) => void;
 };
 
@@ -44,7 +45,7 @@ export function BacktestTotals({ response, onChangeRule }: BacktestTotalsProps) 
           />
           <StatTile
             label={`Hit rate (${n})`}
-            value={totals.hitRate === null ? "none" : formatPercent(totals.hitRate)}
+            value={formatHitRate(totals.winners, totals.taken)}
             hint="Taken trades with a net gain, over taken trades"
           />
           <StatTile
@@ -54,6 +55,7 @@ export function BacktestTotals({ response, onChangeRule }: BacktestTotalsProps) 
           />
         </dl>
       )}
+      <QuoteCheckLine check={response.quoteCheck} symbol={response.token.symbol} />
       <details className="mt-4">
         <summary className="cursor-pointer text-caption text-app-muted">
           Details: gross, cost and where the news went

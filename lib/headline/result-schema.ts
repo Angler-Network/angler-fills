@@ -74,6 +74,7 @@ const totals = z.object({
   grossPnlUsd: decimal,
   costUsd: decimal,
   netPnlUsd: decimal,
+  winners: z.number().int(),
   hitRate: decimal.nullable(),
 });
 

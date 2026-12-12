@@ -1,0 +1,88 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { backtestResponseSchema } from "@/lib/headline/api";
+import { sizeToBaseUnits } from "@/lib/headline/arm/size";
+import { Money } from "@/lib/money";
+import { headlineRecordedAt, JUP, USDC } from "./support/addresses";
+import { COINGECKO_BASE_PATH, HOSTS, useDemoEnv, useLiveEnv } from "./support/env";
+import { plainMintRpc } from "./support/fake-rpc";
+import { coingeckoFromFixtures, installUpstreams, jsonResponse, type UpstreamHandler } from "./support/fake-upstream";
+import { answerOf, getRequest, loadRoute } from "./support/routes";
+import { JUPITER_FAILURES, quotingAt } from "./support/swap";
+import { windowedCandles } from "./support/windowed-candles";
+
+const RULE = { token: JUP, minImportance: "70", sizeUsd: "1000", holdingMinutes: "60", maxCostBps: "150" };
+
+async function backtest(rule: Record<string, string> = RULE) {
+  const route = await loadRoute("headline/backtest");
+  return answerOf(await route.GET(getRequest("/api/headline/backtest", rule)));
+}
+
+function installLive(jupiter: UpstreamHandler) {
+  return installUpstreams({
+    [HOSTS.coingecko]: windowedCandles(coingeckoFromFixtures(COINGECKO_BASE_PATH)),
+    [HOSTS.angler]: () => jsonResponse({ items: [] }),
+    [HOSTS.solanaRpc]: plainMintRpc,
+    [HOSTS.jupiter]: jupiter,
+  });
+}
+
+describe("the backtest's check against a live Jupiter quote", () => {
+  beforeEach(async () => {
+    useLiveEnv();
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(await headlineRecordedAt());
+  });
+
+  it.each([
+    { side: "buy", mints: [USDC, JUP] },
+    { side: "sell", mints: [JUP, USDC] },
+  ])(
+    "quotes one $side swap at the rule's size, priced in the backtest's pool, and holds it against the estimate of one swap",
+    async ({ side, mints }) => {
+      const { calls } = installLive(quotingAt("4.9"));
+      const { status, body } = await backtest({ ...RULE, side });
+      expect(status).toBe(200);
+      const response = backtestResponseSchema.parse(body);
+      const { quoteCheck } = response;
+      const { quote } = quoteCheck;
+      if (quote.status !== "read") throw new Error(`quote not read: ${quote.reason}`);
+
+      const asked = calls.filter(({ url }) => url.hostname === HOSTS.jupiter);
+      expect(asked).toHaveLength(1);
+      const params = asked[0]?.url.searchParams;
+      expect([params?.get("inputMint"), params?.get("outputMint")]).toEqual(mints);
+      expect(params?.get("amount")).toBe(sizeToBaseUnits(RULE.sizeUsd, quote.input.priceUsd, quote.input.decimals));
+
+      expect(quote.pricePool.address).toBe(response.pool.address);
+      expect(new Money(quoteCheck.estimatePerLegBps).times(2).eq(response.result.edge.costBps)).toBe(true);
+      expect(new Money(quote.differenceBps).eq(new Money(quoteCheck.estimatePerLegBps).minus(quote.costBps))).toBe(
+        true,
+      );
+      expect(quote.quoteProvenance).toMatchObject({ source: "swap API /quote", mode: "live", cacheSeconds: null });
+      expect(quote.pricesProvenance).toMatchObject({ mode: "live" });
+    },
+  );
+
+  it.each(JUPITER_FAILURES.map((failure) => [failure.name, failure] as const))(
+    "says the quote was not read and why when Jupiter %s, and still answers the backtest",
+    async (_name, failure) => {
+      installLive(failure.handler);
+      const { status, body } = await backtest();
+      expect(status).toBe(200);
+      expect(backtestResponseSchema.parse(body).quoteCheck.quote).toEqual({
+        status: "not_read",
+        reason: `Jupiter gave no quote: ${failure.message}`,
+      });
+    },
+  );
+
+  it("reads no quote in demo mode, where the prices are a recording, and says so", async () => {
+    useDemoEnv();
+    const { calls } = installUpstreams({});
+    const body = (await backtest({ ...RULE, minImportance: "0" })).body;
+    const { quote } = backtestResponseSchema.parse(body).quoteCheck;
+    expect(quote).toEqual({ status: "not_read", reason: expect.stringContaining("Demo mode reads no live quote") });
+    expect(calls).toEqual([]);
+  });
+});

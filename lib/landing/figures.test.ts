@@ -95,12 +95,20 @@ describe("auditOf", () => {
   const report = (swaps: number) =>
     ({
       window: { from: "2026-11-09T12:00", to: "2026-12-08T12:00" },
+      dataAsOf: "2026-12-08T13:06:00.000Z",
       provenance: { coingecko: PROVENANCE },
-      totals: { overall: { swaps, totalCost: "151.05" } },
+      totals: { overall: { swaps, totalCost: "151.05", costBps: "79.6" } },
     }) as unknown as WalletReport;
 
   it("is what the wallet paid over the days the window covers", () => {
-    expect(auditOf(report(30))).toMatchObject({ totalCostUsd: "151.05", swaps: 30, days: 29 });
+    expect(auditOf(report(30), "Memecoin seller")).toMatchObject({
+      name: "Memecoin seller",
+      totalCostUsd: "151.05",
+      costBps: "79.6",
+      swaps: 30,
+      days: 29,
+      readAt: "2026-12-08T13:06:00.000Z",
+    });
   });
 
   it("is null for a wallet with no priced swap", () => {

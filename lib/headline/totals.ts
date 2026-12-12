@@ -27,6 +27,7 @@ export function summarize(counts: NewsCounts, trades: readonly TradeResult[]): T
     grossPnlUsd: toDecimalString(sum((trade) => trade.grossUsd)),
     costUsd: toDecimalString(sum((trade) => trade.realisedCost.totalUsd)),
     netPnlUsd: toDecimalString(sum((trade) => trade.netUsd)),
+    winners,
     hitRate: taken.length === 0 ? null : toDecimalString(new Money(winners).div(taken.length)),
   };
 }

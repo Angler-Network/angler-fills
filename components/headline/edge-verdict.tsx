@@ -14,7 +14,7 @@ const TONES = { no_edge: "text-app-warn", edge: "text-app-up", not_checked: "tex
 export function EdgeVerdict({ edge, trades }: EdgeVerdictProps) {
   const blocked = edgeBlockedSummary(trades);
   return (
-    <div role="status" className="flex flex-col gap-1">
+    <div role="status" className="mb-3 flex flex-col gap-1">
       {edge.verdict === "no_edge" && (
         <p className="text-title text-app-warn">The guard blocks every trade of this rule.</p>
       )}
