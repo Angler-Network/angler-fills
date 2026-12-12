@@ -320,6 +320,12 @@ The upstream failures are 503 and not 502 or 504 because the app runs behind a C
 
 The pages show the `message` of the answer: the spot panels, the pool-liquidity and expected-cost sections and the gauge of the swap card, the report and the backtest. "Could not load market data." appears only when the answer is not one of our envelopes (a network failure in the browser).
 
+## Page head and link previews
+
+Every page sets its own title, description, canonical link and preview image through `pageMetadata(target)` (`lib/seo/page-metadata.ts`), called from the page's `generateMetadata`. `metadataBase` is `PUBLIC_APP_URL`, so the canonical link and the image URL are absolute. `readPageMeta` (`lib/seo/read-page-meta.ts`) reads the figures the head names from the same server caches the page reads: the landing finding, the main pool of the swap token, and the report of a wallet only when one is already cached (a head never starts a report build, and a build still running is not waited for). The texts are built by the pure functions of `lib/seo/page-meta.ts`.
+
+The preview image is `/og?page=<page>[&token=<mint>|&wallet=<address>]` (`app/og/route.tsx`, `next/og`, 1200 x 630, "Data by CoinGecko" on it). The query names a page and its subject and never the text: the route reads the same `PageMeta` as the head, so it cannot print what it is told to. The report cache lives on `globalThis` (`report-cache-key.ts`) because pages and route handlers are bundled apart, and a page's head must see the report a route built.
+
 ## Rules that apply to every module
 
 See `AGENTS.md`. In short: one module, one job; components do not fetch; `lib/config.ts` is the only reader of `process.env`; the only URLs outside it are fixed public links that never change per deployment (the Coingecko attribution link and explorer links), kept in `lib/links.ts`; every external response is parsed with zod; money math in decimals.
