@@ -8,14 +8,20 @@ type DataTableProps = {
   /** Names the scroll region for a screen reader. */
   scrollLabel: string;
   headings: readonly string[];
+  /** For a table of few columns: it scrolls sideways below a narrower width. */
+  compact?: boolean;
   children: ReactNode;
 } & ({ labelledBy: string; label?: never } | { label: string; labelledBy?: never });
 
 /** A wide table of rows with a heading row, in a box that scrolls sideways. The caller draws the body rows. */
-export function DataTable({ scrollLabel, headings, label, labelledBy, children }: DataTableProps) {
+export function DataTable({ scrollLabel, headings, compact = false, label, labelledBy, children }: DataTableProps) {
   return (
     <ScrollTable label={scrollLabel}>
-      <table aria-label={label} aria-labelledby={labelledBy} className="w-full min-w-[72rem] text-left text-body">
+      <table
+        aria-label={label}
+        aria-labelledby={labelledBy}
+        className={`w-full text-left text-body ${compact ? "min-w-[44rem]" : "min-w-[72rem]"}`}
+      >
         <thead>
           <tr className="text-caption text-app-muted">
             {headings.map((heading) => (

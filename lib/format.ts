@@ -172,3 +172,8 @@ export function formatDuration(seconds: number): string {
 export function formatRelativeTime(seconds: number): string {
   return `${formatDuration(seconds)} ago`;
 }
+
+/** A count with its noun, "1 swap", "30 swaps": the noun takes an "s" for any count but one. */
+export function formatCount(count: number, noun: string): string {
+  return `${count} ${noun}${count === 1 ? "" : "s"}`;
+}

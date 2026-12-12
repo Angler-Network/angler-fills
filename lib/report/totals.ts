@@ -21,11 +21,16 @@ type CostTotals = {
 
 type KeyedTotals = CostTotals & { key: string };
 
+/** One pool and the token the wallet traded in it. `poolLiquidityUsd` is the pool's current reserve (today's value), null when unknown. */
+type PoolTotals = KeyedTotals & { token: string; dex: string; poolLiquidityUsd: string | null };
+
 export type ReportTotals = {
   overall: CostTotals;
   byToken: KeyedTotals[];
   byVenue: KeyedTotals[];
   byDay: KeyedTotals[];
+  /** `key` is the pool address. Sorted by cost rate, the dearest pool first. */
+  byPool: PoolTotals[];
   swapsWithoutMarketPrice: number;
   swapsWithUnreliableMarketPrice: number;
   /**
@@ -122,6 +127,35 @@ function byCostDescending(a: KeyedTotals, b: KeyedTotals): number {
   return parseDecimal(b.totalCost).cmp(a.totalCost) || byKey(a, b);
 }
 
+function byRateDescending(a: PoolTotals, b: PoolTotals): number {
+  return parseDecimal(b.costBps).cmp(a.costBps) || byKey(a, b);
+}
+
+function poolTotals(rows: readonly PricedSwap[], quoteAssets: ReadonlySet<string>): PoolTotals[] {
+  const groups = new Map<string, [PricedSwap, ...PricedSwap[]]>();
+  for (const row of rows) {
+    const key = `${row.swap.poolAddress} ${tokenOf(row.swap, quoteAssets)}`;
+    const group = groups.get(key);
+    if (group === undefined) {
+      groups.set(key, [row]);
+    } else {
+      group.push(row);
+    }
+  }
+  return [...groups.values()]
+    .map((group) => {
+      const [first] = group;
+      return {
+        key: first.swap.poolAddress,
+        token: tokenOf(first.swap, quoteAssets),
+        dex: first.swap.dex,
+        poolLiquidityUsd: first.thinLiquidity.poolLiquidityUsd,
+        ...sumRows(group),
+      };
+    })
+    .sort(byRateDescending);
+}
+
 function unreliableFee(results: readonly SwapCost[]): string {
   let fee: Decimal = new Money(0);
   for (const result of results) {
@@ -148,6 +182,7 @@ export function computeTotals(results: readonly SwapCost[], options: TotalsOptio
     byToken: groupTotals(priced, (row) => tokenOf(row.swap, options.quoteAssets)).sort(byCostDescending),
     byVenue: groupTotals(priced, (row) => row.swap.dex).sort(byCostDescending),
     byDay: groupTotals(priced, (row) => utcDay(row.swap.timestamp)).sort(byKey),
+    byPool: poolTotals(priced, options.quoteAssets),
     swapsWithoutMarketPrice: results.filter((result) => result.status === "no_market_price").length,
     swapsWithUnreliableMarketPrice: results.filter((result) => result.status === "unreliable_market_price").length,
     unreliableNetworkFee: unreliableFee(results),
