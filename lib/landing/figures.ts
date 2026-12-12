@@ -2,6 +2,7 @@ import type Decimal from "decimal.js";
 import type { BacktestResponse } from "@/lib/headline/api";
 import type { EdgeVerdict } from "@/lib/headline/edge";
 import { isPricedTrade } from "@/lib/headline/priced-trade";
+import { formatRateParts } from "@/lib/format";
 import { BPS_SCALE, Money, parseDecimal, ratioToBps, toDecimalString } from "@/lib/money";
 import type { WalletReport } from "@/lib/report/ingest/report-schema";
 import type { Provenance } from "@/lib/provenance";
@@ -27,6 +28,14 @@ export type Finding = {
   provenance: Provenance;
   newsProvenance: Provenance;
 };
+
+/** The signed move in two sizes: the percent, large, and the bps beside it, so the number stays on one line on a phone. */
+export function signedMoveOf(bps: string): { percent: string; basis: string } {
+  const value = parseDecimal(bps);
+  const { percent, basis } = formatRateParts(value.abs());
+  const sign = value.gt(0) ? "+" : value.lt(0) ? "-" : "";
+  return { percent: `${sign}${percent}`, basis };
+}
 
 function median(values: readonly Decimal[]): Decimal {
   const sorted = [...values].sort((a, b) => a.comparedTo(b));
