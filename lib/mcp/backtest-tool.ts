@@ -6,7 +6,7 @@ import { retryOnTimeout } from "@/lib/api/retry-timeout";
 import { type AppConfig } from "@/lib/config";
 import type { BacktestResponse } from "@/lib/headline/api";
 import { toBacktestFailure } from "@/lib/headline/ingest/backtest-failure";
-import { buildBacktest } from "@/lib/headline/ingest/build-backtest";
+import { cachedBacktest } from "@/lib/headline/ingest/backtest-cache";
 import type { Rule } from "@/lib/headline/types";
 import { limitToolCall } from "./limits";
 import { resolveToken, isFailure } from "./resolve-token";
@@ -100,7 +100,7 @@ export async function backtestTool(
       holdingMinutes: input.holding_minutes,
       maxCostBps: input.max_cost_bps,
     };
-    return toolOk(backtestResult(await retryOnTimeout(() => buildBacktest(rule, config)), origin));
+    return toolOk(backtestResult(await retryOnTimeout(() => cachedBacktest(rule, config)), origin));
   } catch (error) {
     const failure = toBacktestFailure(error);
     console.error("mcp backtest failed:", failure.body.error, describeError(error));
