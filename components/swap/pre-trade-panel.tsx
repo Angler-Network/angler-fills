@@ -77,7 +77,6 @@ export function PreTradePanel({
   return (
     <>
       <div className={`flex flex-col gap-3 ${quote === null ? "opacity-60" : ""}`} aria-busy={quote === null}>
-        <GaugeSummary gauge={gauge} buyToken={buyToken} />
         {priced ? (
           <CostStrip cost={cost} liquidity={liquidity} levels={costLevels} />
         ) : (
@@ -89,6 +88,7 @@ export function PreTradePanel({
             quoteAssets={quoteAssets}
           />
         )}
+        <GaugeSummary gauge={gauge} buyToken={buyToken} />
         <OwnCostLine own={preTrade.own} buyToken={buyToken} />
       </div>
       <SwapAction view={swapButtonText(cost, liquidity, costLevels)} {...action} />

@@ -37,7 +37,7 @@ test("the pre-trade panel shows the cost of the recorded pair, the trade's share
   const totalBps = total.div(pay).times(BPS);
   const poolShare = pay.div(firstPoolReserveUsd(JUP_MINT)).times(100);
 
-  const strip = page.getByRole("region", { name: "Cost of this swap" });
+  const strip = page.getByRole("region", { name: "Cost estimate" });
   await expect(strip).toContainText(`${usdText(total)} ${rateText(totalBps)}`);
   await openDetails(page);
   await expect(valueOf(page, "You pay (SOL at its pool price)")).toHaveText(usdText(pay));
@@ -59,7 +59,7 @@ test("the swap button is disabled in demo mode and says why, even with a quote",
   await fakeQuotes(page, COST_BPS);
   await page.goto("/swap");
   await page.getByLabel("You pay").fill(AMOUNT_SOL);
-  await expect(page.getByRole("region", { name: "Cost of this swap" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Cost estimate" })).toBeVisible();
 
   await expect(page.getByRole("button", { name: "Swap", exact: true })).toBeDisabled();
   await expect(page.getByText(/^Swapping is disabled in demo mode\./)).toBeVisible();
@@ -111,7 +111,7 @@ test("without a wallet the card shows no past-cost line and no filler for it", a
   await page.goto("/swap");
   await page.getByLabel("You pay").fill(AMOUNT_SOL);
 
-  await expect(page.getByRole("region", { name: "Cost of this swap" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Cost estimate" })).toBeVisible();
   await openDetails(page);
   await expect(page.getByText(/Your (last \d+ swaps|swap) of JUP cost/)).toHaveCount(0);
   await expect(page.getByText(/Connect a wallet to see/)).toHaveCount(0);
@@ -155,11 +155,11 @@ test("while the quote loads the card shows a placeholder for the cost block, and
   const placeholder = page.getByRole("status", { name: "Reading the cost of this trade" });
   await expect(placeholder).toBeVisible();
   await expect(page.getByText("Getting a quote from Jupiter…")).toBeVisible();
-  await expect(page.getByRole("region", { name: "Cost of this swap" })).toHaveCount(0);
+  await expect(page.getByRole("region", { name: "Cost estimate" })).toHaveCount(0);
   await savePageScreenshot(page, "swap-card-loading");
 
   release();
-  await expect(page.getByRole("region", { name: "Cost of this swap" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Cost estimate" })).toBeVisible();
   await expect(placeholder).toHaveCount(0);
 });
 
@@ -188,7 +188,7 @@ test("a trade that is a large share of a thin pool turns the cost strip and the 
   await page.goto("/swap");
   await page.getByLabel("You pay").fill(THIN_POOL_AMOUNT_SOL);
 
-  const strip = page.getByRole("region", { name: "Cost of this swap" });
+  const strip = page.getByRole("region", { name: "Cost estimate" });
   await expect(strip).toContainText("High cost");
   await expect(strip).toContainText(/Thin pool: this trade is [\d.]+% of it/);
   await expect(strip).toHaveClass(/border-app-down/);
@@ -201,6 +201,6 @@ test("a cheap trade in a deep pool shows a low-cost strip and the plain button",
   await page.goto("/swap");
   await page.getByLabel("You pay").fill(AMOUNT_SOL);
 
-  await expect(page.getByRole("region", { name: "Cost of this swap" })).toContainText("Low cost");
+  await expect(page.getByRole("region", { name: "Cost estimate" })).toContainText("Low cost");
   await expect(page.getByRole("button", { name: "Swap", exact: true })).toHaveClass(/bg-app-brand/);
 });

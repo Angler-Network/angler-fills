@@ -164,8 +164,9 @@ test("the pools stay under the chart when a quote makes the swap card taller tha
   const chart = await page.getByRole("region", { name: "Price chart", exact: true }).boundingBox();
 
   await page.getByLabel("You pay").fill("1");
-  await expect(page.getByRole("region", { name: "Cost of this swap" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Cost estimate" })).toBeVisible();
   await openDetails(page);
+  await page.evaluate(() => window.scrollTo(0, 0));
   const swap = await page.getByRole("region", { name: "Swap", exact: true }).boundingBox();
   const after = await pools.boundingBox();
   if (before === null || chart === null || swap === null || after === null) throw new Error("A card has no box.");
@@ -187,7 +188,7 @@ test("a phone shows 5 pools until Show all, and the Swap button stays in view on
   expect(await rows.filter({ visible: true }).count()).toBeGreaterThan(5);
 
   await page.getByLabel("You pay").fill("1");
-  const strip = page.getByRole("region", { name: "Cost of this swap" });
+  const strip = page.getByRole("region", { name: "Cost estimate" });
   await expect(strip).toBeVisible();
   await strip.scrollIntoViewIfNeeded();
   const swap = page.getByRole("button", { name: "Swap", exact: true });

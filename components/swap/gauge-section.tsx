@@ -67,15 +67,24 @@ function ReadyGauge({ data }: { data: GaugeReady }) {
 }
 
 /**
- * What the gauge adds to the cost strip: the full block when there is news inside the window, one grey line when
- * there is none, and nothing for the states that belong under Details (loading, an error, a missing key).
+ * What the gauge adds to the cost strip, in one grey line: how old the newest news is and how much of its move is
+ * usually done by then, or that there is no fresh news. The full block is under Details; the states that belong only
+ * there (loading, an error, a missing key) have no line.
  */
 export function GaugeSummary({ gauge, buyToken }: GaugeSectionProps) {
   if (gauge.status !== "ready") return null;
   const { data } = gauge;
   switch (data.status) {
     case "ready":
-      return <ReadyGauge data={data} />;
+      return (
+        <p className="text-caption tabular-nums text-app-muted">
+          {`Newest news on ${data.symbol} is ${formatDuration(data.ageSeconds)} old${
+            data.medianShare === null
+              ? ""
+              : `: a median ${formatPercent(data.medianShare)} of such a move is done by then`
+          }.`}
+        </p>
+      );
     case "past_horizon":
       return (
         <p className="text-caption text-app-muted">

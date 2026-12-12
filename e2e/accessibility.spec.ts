@@ -46,8 +46,8 @@ const pages: PageUnderTest[] = [
       await fakeQuotes(page, COST_BPS);
       await page.goto("/swap");
       await page.getByLabel("You pay").fill("1");
-      await expect(page.getByText("Median share of the move already done at this age")).toBeVisible();
       await openDetails(page);
+      await expect(page.getByText("Median share of the move already done at this age")).toBeVisible();
     },
   },
   {

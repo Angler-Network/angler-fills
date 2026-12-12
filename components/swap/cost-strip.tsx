@@ -22,7 +22,7 @@ export function CostStrip({ cost, liquidity, levels }: CostStripProps) {
   const thin = liquidity?.flagged === true;
   const level = LEVEL_VIEW[costLevel(cost.expected.totalBps, thin, levels)];
   return (
-    <section aria-label="Cost of this swap" className={`flex flex-col gap-1 rounded-inset border p-3 ${level.border}`}>
+    <section aria-label="Cost estimate" className={`flex flex-col gap-1 rounded-inset border p-3 ${level.border}`}>
       <div className="flex items-center justify-between gap-2">
         <h3 className="text-caption text-app-muted">Cost of this swap</h3>
         <Badge tone={level.tone}>{level.text}</Badge>
