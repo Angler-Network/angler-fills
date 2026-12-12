@@ -6,7 +6,7 @@ import { formatUtcMinute } from "@/lib/report/view/format-time";
 import { groupState } from "@/lib/report/view/swap-state";
 import { groupFigures, type SwapGroup } from "@/lib/report/view/swap-groups";
 import { shortAddress } from "@/lib/solana/tokens";
-import { costTextClass } from "./cost-tone";
+import { useCostTone } from "./cost-levels";
 
 /** Columns of the line, counting the one that opens the detail. */
 export const LINE_COLUMNS = 7;
@@ -41,6 +41,7 @@ function Chevron({ expanded }: { expanded: boolean }) {
 
 /** One swap, or the swaps of one transaction, in one line. The first cell opens the inputs of its cost. */
 export function SwapLine({ group, symbols, expanded, detailId, highlighted, onToggle }: SwapLineProps) {
+  const tone = useCostTone();
   const [first] = group.legs;
   if (first === undefined) return null;
   const figures = groupFigures(group);
@@ -73,10 +74,12 @@ export function SwapLine({ group, symbols, expanded, detailId, highlighted, onTo
       </td>
       <td className="px-3 py-2 text-app-muted">{first.swap.dex}</td>
       <td className="px-3 py-2 text-right">{figures === null ? "n/a" : formatUsd(figures.valueIn)}</td>
-      <td className={`px-3 py-2 text-right ${figures === null ? "" : costTextClass(figures.totalCost)}`}>
+      <td className={`px-3 py-2 text-right ${figures === null ? "" : tone.rate(figures.costBps)}`}>
         {figures === null ? "n/a" : formatUsd(figures.totalCost)}
       </td>
-      <td className="px-3 py-2 text-right text-app-muted">{figures === null ? "n/a" : formatRate(figures.costBps)}</td>
+      <td className={`px-3 py-2 text-right ${figures === null ? "text-app-muted" : tone.rate(figures.costBps)}`}>
+        {figures === null ? "n/a" : formatRate(figures.costBps)}
+      </td>
       <td className="px-3 py-2">
         <Badge tone={state.tone} title={state.title}>
           {state.label}

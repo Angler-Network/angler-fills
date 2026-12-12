@@ -191,6 +191,7 @@ async function readReport(
       quoteAssets: new Set(config.quoteAssetAddresses),
       excludedAnomalous: read.excludedAnomalous,
     }),
+    costLevels: config.swap.costLevels,
     tokenSymbols: tokenSymbols(market),
     latency,
     sources: reportSources(config, usedSolPools(market)),

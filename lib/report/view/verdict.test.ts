@@ -14,6 +14,7 @@ function pool(key: string, token: string, dex: string, swaps: number, costBps: s
   return {
     key,
     token,
+    pairedWith: OTHER,
     dex,
     swaps,
     costBps,

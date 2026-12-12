@@ -5,7 +5,7 @@ import { assumedUnitText } from "@/lib/report/view/unit-bound-text";
 import { shortAddress } from "@/lib/solana/tokens";
 import type { CostRow } from "@/lib/report/view/row-types";
 import { BenchmarkLine } from "./benchmark-line";
-import { costTextClass } from "./cost-tone";
+import { useCostTone } from "./cost-levels";
 import { ThinLiquidityCell } from "./thin-liquidity-cell";
 import { ExactValues } from "@/components/ui/exact-values";
 
@@ -60,6 +60,7 @@ function NetworkFee({ fee, swapTimestamp }: { fee: CostRow["networkFee"]; swapTi
 export function PricedCells({ row, symbols }: PricedCellsProps) {
   const { swap } = row;
   const unitText = assumedUnitText(row);
+  const tone = useCostTone();
   return (
     <>
       <td className="px-3 py-2">
@@ -88,7 +89,7 @@ export function PricedCells({ row, symbols }: PricedCellsProps) {
         <NetworkFee fee={row.networkFee} swapTimestamp={swap.timestamp} />
       </td>
       <td className="px-3 py-2">
-        <div className={`text-title tabular-nums ${costTextClass(row.totalCost)}`} title={row.totalCost}>
+        <div className={`text-title tabular-nums ${tone.rate(row.costBps)}`} title={row.totalCost}>
           {formatUsd(row.totalCost)}
         </div>
         <div className="text-caption text-app-muted tabular-nums" title={row.costBps}>

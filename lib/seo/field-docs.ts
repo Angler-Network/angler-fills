@@ -56,6 +56,8 @@ export const REPORT_FIELDS: FieldDocs = {
   totals:
     "Sums of the priced swaps overall, by token, by pool, by venue and by UTC day, and the counts of the swaps that are left out of them and why.",
   tokenSymbols: "The symbol of each token of the swaps, by address, where CoinGecko names one.",
+  costLevels:
+    "The cost levels the page colours a cost rate by, in basis points: below `mediumBps` low, up to `highBps` medium, above it high. A negative cost (better than the market price) is a gain.",
   latency:
     "The news before each swap and what the delay cost. Unavailable when the news could not be read: the rest still holds.",
   sources: "Where each kind of price comes from, so a row can be redone from the same data.",
