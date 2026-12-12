@@ -7,7 +7,7 @@ import { ruleLockSchema } from "./lock/schema";
 import { backtestResultSchema } from "./result-schema";
 import { ruleSchema } from "./rule";
 import { studySchema, tradeChartsSchema } from "./study/schema";
-import type { Rule } from "./types";
+import { HOLDING_MINUTES_MAX, IMPORTANCE_MAX, IMPORTANCE_MIN, KEYWORD_MAX_LENGTH, type Rule } from "./types";
 
 // Query and answer of our own /api/headline/backtest route. The server builds the answer, the browser parses it with the same schema.
 
@@ -22,19 +22,33 @@ export const digits = z
 /** The rule as the query string carries it: text. `ruleSchema` then checks the numbers and the limits. */
 export const backtestQuerySchema = z
   .object({
-    token: solanaAddress,
-    side: z.enum(["buy", "sell"]).default("buy"),
-    minImportance: digits,
-    keyword: z.string().default(""),
-    sizeUsd: z.string(),
-    holdingMinutes: digits,
-    maxCostBps: z.string(),
+    token: solanaAddress.describe("Mint address of the Solana token to trade."),
+    side: z.enum(["buy", "sell"]).default("buy").describe("Direction of the order. Default buy."),
+    minImportance: digits.describe(
+      `Smallest Angler news importance that triggers the rule: a whole number from ${IMPORTANCE_MIN} to ${IMPORTANCE_MAX}.`,
+    ),
+    keyword: z
+      .string()
+      .default("")
+      .describe(
+        `Only headlines that contain this word trigger the rule. At most ${KEYWORD_MAX_LENGTH} characters. Empty: any headline.`,
+      ),
+    sizeUsd: z.string().describe("Size of one trade, USD, a decimal string above 0."),
+    holdingMinutes: digits.describe(
+      `Minutes between the entry and the exit: a whole number from 1 to ${HOLDING_MINUTES_MAX}.`,
+    ),
+    maxCostBps: z
+      .string()
+      .describe(
+        "A trade whose estimated round-trip cost is above this is blocked. Basis points, a decimal string at or above 0.",
+      ),
   })
   .pipe(ruleSchema);
 
-export function backtestUrl(rule: Rule): string {
+/** The rule as a query string, with the route's own names: the backtest route and the page's link read the same text. */
+export function ruleQuery(rule: Rule): URLSearchParams {
   const { token, side, minImportance, keyword, sizeUsd, holdingMinutes, maxCostBps } = rule;
-  const query = new URLSearchParams({
+  return new URLSearchParams({
     token,
     side,
     minImportance: String(minImportance),
@@ -43,7 +57,10 @@ export function backtestUrl(rule: Rule): string {
     holdingMinutes: String(holdingMinutes),
     maxCostBps,
   });
-  return `${BACKTEST_PATH}?${query}`;
+}
+
+export function backtestUrl(rule: Rule): string {
+  return `${BACKTEST_PATH}?${ruleQuery(rule)}`;
 }
 
 const article = newsArticleSchema.omit({ id: true }).extend({ importanceScore: z.number() });

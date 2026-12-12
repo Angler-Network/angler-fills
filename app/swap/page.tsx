@@ -6,6 +6,7 @@ import { resolveBuyToken } from "@/lib/solana/buy-token";
 import { isMintAddress } from "@/lib/solana/mint";
 import { readTokenParam } from "@/lib/solana/token-param";
 import { getSellTokens } from "@/lib/solana/tokens";
+import { pageMetadata } from "@/lib/seo/page-metadata";
 
 type SpotPageProps = {
   searchParams: Promise<{ token?: string | string[]; pool?: string | string[] }>;
@@ -15,6 +16,14 @@ const BUY_TOKEN_ERRORS = {
   "not-a-mint": "This address is not a token mint, so there is nothing to swap.",
   unavailable: "The token could not be read from Solana right now. Reload to try again.",
 } as const;
+
+/** The head names the token of the link, or the default token when the link has none. A link with a bad token names none. */
+export async function generateMetadata({ searchParams }: SpotPageProps) {
+  const tokenParam = readTokenParam((await searchParams).token);
+  const token =
+    tokenParam.kind === "mint" ? tokenParam.mint : tokenParam.kind === "default" ? getConfig().defaultTokenMint : null;
+  return pageMetadata({ page: "swap", token });
+}
 
 function addressParam(value: string | string[] | undefined): string | undefined {
   return typeof value === "string" && isMintAddress(value) ? value : undefined;
