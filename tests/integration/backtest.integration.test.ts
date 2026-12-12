@@ -21,13 +21,14 @@ import {
   jsonResponse,
 } from "./support/fake-upstream";
 import { plainMintRpc } from "./support/fake-rpc";
+import { jupiter } from "./support/swap";
 import { recordedCandles, recordedNews } from "./support/recorded";
 import { windowedCandles } from "./support/windowed-candles";
 import { answerOf, getRequest, loadRoute } from "./support/routes";
 
-/** The live path also reads the mint of the token, as a scaled UI amount token would change its prices. */
+/** The live path also reads the mint of the token, as a scaled UI amount token would change its prices, and quotes one swap of the rule. */
 const installLive = (handlers: Parameters<typeof installUpstreams>[0]) =>
-  installUpstreams({ [HOSTS.solanaRpc]: plainMintRpc, ...handlers });
+  installUpstreams({ [HOSTS.solanaRpc]: plainMintRpc, [HOSTS.jupiter]: jupiter(), ...handlers });
 
 const PATH = "/api/headline/backtest";
 const RULE = { token: JUP, minImportance: "70", sizeUsd: "1000", holdingMinutes: "60", maxCostBps: "150" };
@@ -331,6 +332,7 @@ describe("GET /api/headline/backtest", () => {
         [HOSTS.coingecko]: other === "coingecko" ? coingecko() : failing,
         [HOSTS.angler]: other === "angler" ? angler([]) : failing,
         [HOSTS.solanaRpc]: plainMintRpc,
+        [HOSTS.jupiter]: jupiter(),
       });
 
       it.each(failureNames())("answers a fixed text when it %s, without its key", async (failure) => {

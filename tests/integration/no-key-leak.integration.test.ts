@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { JUP, recordedAt } from "./support/addresses";
 import { COINGECKO_BASE_PATH, FAKE_ANGLER_KEY, FAKE_COINGECKO_KEY, HOSTS, useLiveEnv } from "./support/env";
 import { plainMintRpc } from "./support/fake-rpc";
+import { jupiter } from "./support/swap";
 import { coingeckoFromFixtures, installUpstreams, jsonResponse, type UpstreamHandler } from "./support/fake-upstream";
 import { answerOf, getRequest, loadRoute } from "./support/routes";
 
@@ -50,6 +51,7 @@ describe("a key an upstream echoes back", () => {
       [HOSTS.coingecko]: coingeckoFromFixtures(COINGECKO_BASE_PATH),
       [HOSTS.angler]: echoingKey(news, "title", FAKE_ANGLER_KEY),
       [HOSTS.solanaRpc]: plainMintRpc,
+      [HOSTS.jupiter]: jupiter(),
     });
     const rule = { token: JUP, minImportance: "70", sizeUsd: "1000", holdingMinutes: "60", maxCostBps: "50" };
     const answer = await answerOf(

@@ -10,6 +10,7 @@ import { readScaledPricing } from "@/lib/spot/scaled-pricing";
 import { MS_PER_SECOND } from "@/lib/time";
 import type { BacktestResponse } from "@/lib/headline/api";
 import { runBacktest } from "@/lib/headline/backtest";
+import { estimateTradeCost } from "@/lib/headline/cost";
 import { highestImportance, suggestMinImportance } from "@/lib/headline/suggest";
 import type { BacktestInput, Rule } from "@/lib/headline/types";
 import { HeadlineDataError } from "./data-error";
@@ -23,6 +24,7 @@ import { backtestCandles } from "./scaled-candles";
 import { timedGet } from "./timed-get";
 import { studyViews } from "./study-views";
 import { recording } from "./recording";
+import { quoteCheckOf, readQuoteLeg } from "./read-quote-check";
 import { backtestWindow, type HeadlineWindow } from "./window";
 
 const POOL_SOURCE = {
@@ -76,6 +78,16 @@ export async function buildBacktest(
       "Coingecko gives no liquidity for this token's pool, so the cost cannot be estimated.",
     );
   }
+  // Runs beside the news and candle reads; it never rejects.
+  const quoteLeg = readQuoteLeg({
+    rule,
+    pool,
+    token,
+    pricing: pricingRead,
+    poolsReadAt: read.times().pools,
+    config,
+    now,
+  });
   // The backtest is recorded on its own (`--headline-only`), later than the rest of the fixtures, so demo mode reports its time.
   const recordedAtAsOf = (provenance: Provenance): Provenance =>
     config.demoMode ? { ...provenance, readAt: asOf.toISOString() } : provenance;
@@ -176,5 +188,11 @@ export async function buildBacktest(
     ...studyViews(engineInput, result, config),
     articles,
     result,
+    quoteCheck: quoteCheckOf(
+      result.rule,
+      await quoteLeg,
+      estimateTradeCost(result.rule, engineInput.pool, engineInput.cost),
+      engineInput.cost,
+    ),
   };
 }

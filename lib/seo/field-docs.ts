@@ -36,6 +36,8 @@ export const BACKTEST_FIELDS: FieldDocs = {
     "The article behind each trade, by news id, with its ingest time (`ingestedAt`): the app could not have known the news before it.",
   result:
     "The rule as run, the pool liquidity used, every trade with its entry and exit candles and cost inputs, and the totals.",
+  quoteCheck:
+    "Today's Jupiter quote for one swap of the rule at its size, costed against CoinGecko's pool prices (`quote.costBps`, one way, network fee included), next to the backtest's estimate of one swap (`estimatePerLegBps`) and their difference. `quote.status` is `not_read` with a `reason` when no quote was read (always in demo mode). Past trades keep the estimate.",
 };
 
 export const REPORT_FIELDS: FieldDocs = {

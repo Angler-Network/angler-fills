@@ -3,6 +3,7 @@ import { solanaAddress } from "@/lib/address-list";
 import { newsArticleSchema } from "@/lib/angler/article";
 import { provenanceSchema } from "@/lib/provenance";
 import { priceScaledUiSchema } from "@/lib/solana/scaled-unit";
+import { quoteCheckSchema } from "./quote-check-schema";
 import { backtestResultSchema } from "./result-schema";
 import { ruleSchema } from "./rule";
 import { studySchema, tradeChartsSchema } from "./study/schema";
@@ -144,6 +145,8 @@ export const backtestResponseSchema = z.object({
   /** The article of each trade, by news id. */
   articles: z.record(z.string(), article),
   result: backtestResultSchema,
+  /** Today's Jupiter quote for one swap of the rule, next to the estimate of one swap. Past trades keep the estimate. */
+  quoteCheck: quoteCheckSchema,
 });
 
 export type BacktestResponse = z.infer<typeof backtestResponseSchema>;
