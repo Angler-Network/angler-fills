@@ -90,6 +90,6 @@ test("a replay shows its timeline from the publisher's time, and a moment that d
   await expect(timeline.getByText(/^Matched .+ after Angler received the item/)).toBeVisible();
   const steps = timeline.getByRole("list", { name: "From the headline to the order" }).getByRole("listitem");
   await expect(steps).toHaveCount(5);
-  await expect(steps.nth(3)).toContainText("Sentnot recorded");
-  await expect(steps.nth(4)).toContainText("Landednot recorded");
+  await expect(steps.nth(3)).toContainText(/Sent\s*not recorded/);
+  await expect(steps.nth(4)).toContainText(/Landed\s*not recorded/);
 });
