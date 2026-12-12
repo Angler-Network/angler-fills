@@ -9,10 +9,10 @@ import { Notice } from "@/components/ui/notice";
 type LiquiditySectionProps = {
   pool: PreTrade["pool"];
   liquidity: PreTrade["liquidity"];
-  buyToken: SwapToken;
+  token: SwapToken;
 };
 
-export function LiquiditySection({ pool, liquidity, buyToken }: LiquiditySectionProps) {
+export function LiquiditySection({ pool, liquidity, token }: LiquiditySectionProps) {
   if (pool.status === "loading" || pool.status === "idle") {
     return (
       <Notice size="caption" announce={false}>
@@ -31,7 +31,7 @@ export function LiquiditySection({ pool, liquidity, buyToken }: LiquiditySection
   if (main === null) {
     return (
       <Notice size="caption" announce={false}>
-        Coingecko lists no pool for {buyToken.symbol}.
+        Coingecko lists no pool for {token.symbol}.
       </Notice>
     );
   }

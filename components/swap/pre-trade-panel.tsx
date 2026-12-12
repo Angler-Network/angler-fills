@@ -21,6 +21,8 @@ type PreTradePanelProps = {
   quoteLoading: boolean;
   sellToken: SwapToken;
   buyToken: SwapToken;
+  /** The token the card is about, on whichever side of the trade: its pool, news and past cost are shown. */
+  token: SwapToken;
   /** The connected wallet's address, or null. */
   wallet: string | null;
   /** Addresses of the quote assets, from the server: the report counts a swap under its other side. */
@@ -50,6 +52,7 @@ export function PreTradePanel({
   quoteLoading,
   sellToken,
   buyToken,
+  token,
   wallet,
   quoteAssets,
   reportScope,
@@ -62,7 +65,7 @@ export function PreTradePanel({
   const candidate = quote ?? (quoteLoading ? lastQuote : null);
   // A kept quote of another token pair would be priced with the new pair's prices.
   const shown = candidate?.inputMint === sellToken.mint && candidate.outputMint === buyToken.mint ? candidate : null;
-  const preTrade = usePreTrade({ quote: shown, sellToken, buyToken, wallet, quoteAssets, reportScope });
+  const preTrade = usePreTrade({ quote: shown, sellToken, buyToken, token, wallet, quoteAssets, reportScope });
   if (shown === null) {
     return (
       <>
@@ -88,8 +91,8 @@ export function PreTradePanel({
             quoteAssets={quoteAssets}
           />
         )}
-        <GaugeSummary gauge={gauge} buyToken={buyToken} />
-        <OwnCostLine own={preTrade.own} buyToken={buyToken} />
+        <GaugeSummary gauge={gauge} token={token} />
+        <OwnCostLine own={preTrade.own} token={token} />
       </div>
       <SwapAction view={swapButtonText(cost, liquidity, costLevels)} {...action} />
       <Details>
@@ -104,9 +107,9 @@ export function PreTradePanel({
             quoteAssets={quoteAssets}
           />
         )}
-        <LiquiditySection pool={preTrade.pool} liquidity={liquidity} buyToken={buyToken} />
-        <OwnCostSection own={preTrade.own} buyToken={buyToken} />
-        <GaugeSection gauge={gauge} buyToken={buyToken} />
+        <LiquiditySection pool={preTrade.pool} liquidity={liquidity} token={token} />
+        <OwnCostSection own={preTrade.own} token={token} />
+        <GaugeSection gauge={gauge} token={token} />
         <CoingeckoAttribution subject="Prices, pool liquidity and minute candles" />
       </Details>
     </>

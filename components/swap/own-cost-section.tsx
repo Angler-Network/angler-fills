@@ -9,7 +9,7 @@ import { Notice } from "@/components/ui/notice";
 
 type OwnCostSectionProps = {
   own: OwnCostState;
-  buyToken: SwapToken;
+  token: SwapToken;
 };
 
 function Message({ symbol, children }: { symbol: string; children: string }) {
@@ -29,19 +29,19 @@ function unpricedText(count: number): string {
 }
 
 /** One line under the cost when the wallet has priced swaps of the token; nothing otherwise. */
-export function OwnCostLine({ own, buyToken }: OwnCostSectionProps) {
+export function OwnCostLine({ own, token }: OwnCostSectionProps) {
   if (own.status !== "ready") return null;
   const { swaps, costBps } = own.own;
   return (
     <p className="text-caption tabular-nums text-app-muted">
-      Your {swaps === 1 ? "swap" : `last ${swaps} swaps`} of {buyToken.symbol} cost {formatRate(costBps)} on average
+      Your {swaps === 1 ? "swap" : `last ${swaps} swaps`} of {token.symbol} cost {formatRate(costBps)} on average
     </p>
   );
 }
 
 /** The full account of the past cost, for Details: what the report read and where it came from. */
-export function OwnCostSection({ own, buyToken }: OwnCostSectionProps) {
-  const { symbol } = buyToken;
+export function OwnCostSection({ own, token }: OwnCostSectionProps) {
+  const { symbol } = token;
   switch (own.status) {
     case "not_applicable":
       return null;
