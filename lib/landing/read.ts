@@ -60,7 +60,7 @@ async function readSwap(config: AppConfig): Promise<PoolShare | null> {
 
 /** Demo mode audits the recorded wallet. Live mode only reads a report that is already in the cache: a build is 100 or more Coingecko calls. */
 async function readAudit(config: AppConfig): Promise<{ audit: Audit | null; wallet: string | null }> {
-  const wallet = config.demoMode ? await readDemoWallet(config) : (config.report.exampleWallets[0] ?? null);
+  const wallet = config.demoMode ? await readDemoWallet(config) : (config.report.exampleWallets[0]?.address ?? null);
   if (wallet === null) return { audit: null, wallet: null };
   if (!config.demoMode && !hasCachedReport(wallet)) return { audit: null, wallet };
   return { audit: auditOf(await cachedWalletReport(wallet, config)), wallet };

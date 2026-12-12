@@ -1,6 +1,13 @@
 import { WALLET_WINDOW_DAYS } from "@/lib/coingecko/report-requests";
 import {
   LONG_TAIL_POOL_LIQUIDITY_USD,
+  MAJORS_MAX_SAMPLED,
+  MAJORS_MAX_SWAPS,
+  MAJORS_MIN_DAYS,
+  MAJORS_MIN_SAMPLED,
+  MAJORS_MIN_SHARE,
+  MAJORS_MIN_SWAPS,
+  MAJORS_POOL_LIQUIDITY_USD,
   MAX_SWAPS,
   MIN_DEXES,
   MIN_LONG_TAIL_POOL_LIQUIDITY_USD,
@@ -38,3 +45,19 @@ export function poolPickedBy(rank: number): string {
 export const SPOT_TOKEN_PICKED_BY =
   "Base token of a top pool that Coingecko links to a listed coin (coingecko_coin_id), used for the spot screen.";
 export const SPOT_DEFAULT_TOKEN_PICKED_BY = "The token the spot screen opens with (DEFAULT_TOKEN_MINT).";
+
+export function majorsPickedBy(candidatesChecked: number): string {
+  return (
+    `Traded in the ${POOL_TRADES_PERIOD} trades of the ${TOP_POOL_COUNT} top or ${TRENDING_POOL_COUNT} trending pools; ` +
+    `${candidatesChecked} candidate wallets checked, those seen ${MAJORS_MIN_SAMPLED} to ${MAJORS_MAX_SAMPLED} times in the sample first, most seen first. Picked with ${MAJORS_MIN_SWAPS} to ${MAJORS_MAX_SWAPS} swaps ` +
+    `on at least ${MAJORS_MIN_DAYS} days in the last ${WALLET_WINDOW_DAYS} days, at least ${Number(MAJORS_MIN_SHARE) * 100}% of them in a pool of at least ${MAJORS_POOL_LIQUIDITY_USD} USD of liquidity.`
+  );
+}
+
+export function highFrequencyPickedBy(candidatesChecked: number, swaps: number, reportMaxTrades: number): string {
+  return (
+    `Traded in the ${POOL_TRADES_PERIOD} trades of the ${TOP_POOL_COUNT} top or ${TRENDING_POOL_COUNT} trending pools; ` +
+    `${candidatesChecked} candidate wallets checked, busiest sampled wallet first. Picked with ${swaps} swaps in the last ` +
+    `${WALLET_WINDOW_DAYS} days, at least the ${reportMaxTrades} a report reads.`
+  );
+}

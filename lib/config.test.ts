@@ -111,8 +111,12 @@ describe("parseConfig", () => {
     const [a, b, c, d] = [1, 2, 3, 4].map(sampleAddress) as [string, string, string, string];
     const examples = (value: string) => parseConfig({ ...base, REPORT_EXAMPLE_WALLETS: value }).report.exampleWallets;
     expect(examples("")).toEqual([]);
-    expect(examples(` ${a} , ${b} `)).toEqual([a, b]);
+    expect(examples(` ${a} , Majors swing trader:${b} `)).toEqual([
+      { label: null, address: a },
+      { label: "Majors swing trader", address: b },
+    ]);
     expect(() => examples(`${a},not-an-address`)).toThrowError(/REPORT_EXAMPLE_WALLETS/);
+    expect(() => examples(`Bot:not-an-address`)).toThrowError(/REPORT_EXAMPLE_WALLETS/);
     expect(() => examples([a, b, c, d].join(","))).toThrowError(/REPORT_EXAMPLE_WALLETS/);
   });
 

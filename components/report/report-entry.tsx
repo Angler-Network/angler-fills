@@ -6,14 +6,60 @@ import { useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
 import { useSolanaWallet } from "@/hooks/use-solana-wallet";
+import { PROVIDERS } from "@/lib/links";
+import { type ExampleCard, exampleBasisText, exampleResultText } from "@/lib/report/view/example-cards";
+import { formatUtcMinute } from "@/lib/report/view/format-time";
 import { shortAddress } from "@/lib/solana/tokens";
+import { MS_PER_SECOND } from "@/lib/time";
 
 type ReportEntryProps = {
-  /** Wallets with swaps, from the settings. */
-  examples: readonly string[];
+  /** Wallets with swaps, from the settings, each with the result the recorder read for it. */
+  examples: readonly ExampleCard[];
   /** What the address field got when it was not an address: the field keeps it and says so. */
   invalidText: string | null;
 };
+
+function ExampleCards({ cards }: { cards: readonly ExampleCard[] }) {
+  return (
+    <div className="flex flex-col gap-2">
+      <h2 className="text-title">Example wallets</h2>
+      <ul className="grid gap-3 md:grid-cols-3">
+        {cards.map(({ address, name, result }) => (
+          <li key={address}>
+            <Link
+              href={`/report/${address}`}
+              className="flex h-full flex-col gap-1 rounded-inset bg-app-chip p-3 text-app-ink"
+            >
+              <span className="text-body text-app-muted">{name}</span>
+              <span className="text-metric tabular-nums">
+                {result === null ? "Open the report" : exampleResultText(result)}
+              </span>
+              {result !== null && <span className="text-caption text-app-muted">{exampleBasisText(result)}</span>}
+              <span className="font-mono text-caption text-app-faint" title={address}>
+                {shortAddress(address)}
+                {result !== null && (
+                  <span className="font-sans">
+                    {" "}
+                    · read {formatUtcMinute(Date.parse(result.recordedAt) / MS_PER_SECOND)}
+                  </span>
+                )}
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+      {cards.some(({ result }) => result !== null) && (
+        <p className="text-caption text-app-faint">
+          Results are computed by this app from{" "}
+          <a href={PROVIDERS.coingecko.url} className="underline underline-offset-2">
+            CoinGecko
+          </a>{" "}
+          wallet trades and pool prices at the time shown. A click builds the report again with today&apos;s data.
+        </p>
+      )}
+    </div>
+  );
+}
 
 /**
  * The report of a wallet: a pasted address opens it (the form is a plain GET, so it works before the page has loaded),
@@ -63,23 +109,7 @@ export function ReportEntry({ examples, invalidText }: ReportEntryProps) {
           </Notice>
         </div>
       )}
-      {examples.length > 0 && (
-        <div className="text-body text-app-muted">
-          Example wallets:{" "}
-          {examples.map((example, index) => (
-            <span key={example}>
-              {index > 0 && ", "}
-              <Link
-                href={`/report/${example}`}
-                title={example}
-                className="font-mono text-app-ink underline underline-offset-2"
-              >
-                {shortAddress(example)}
-              </Link>
-            </span>
-          ))}
-        </div>
-      )}
+      {examples.length > 0 && <ExampleCards cards={examples} />}
     </section>
   );
 }

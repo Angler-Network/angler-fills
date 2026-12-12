@@ -109,7 +109,7 @@ test("the report page opens the report of a pasted address, says so when it is n
   await expect(page.getByRole("alert").filter({ hasText: "not a Solana address" })).toBeVisible();
   await expect(field).toHaveValue("not-an-address");
 
-  const [example] = await page.getByRole("link", { name: /^\w{4}…\w{4}$/ }).all();
+  const [example] = await page.getByRole("link", { name: / on \d+ swaps?/ }).all();
   expect(example).toBeDefined();
   await field.fill(`  ${MOCK_WALLET_ADDRESS}  `);
   await show.click();

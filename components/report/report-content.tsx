@@ -1,3 +1,4 @@
+import type { ComponentProps } from "react";
 import type { WalletReport } from "@/lib/report/ingest/report-schema";
 import { emptyReportText } from "@/lib/report/view/empty-report";
 import { mostExpensiveRow, sortRows } from "@/lib/report/view/sort-rows";
@@ -13,9 +14,10 @@ import { PoolTable } from "./pool-table";
 
 type ReportContentProps = {
   report: WalletReport;
+  newsExample: ComponentProps<typeof LatencySection>["newsExample"];
 };
 
-export function ReportContent({ report }: ReportContentProps) {
+export function ReportContent({ report, newsExample }: ReportContentProps) {
   const rows = sortRows(report.rows);
   const mostExpensive = mostExpensiveRow(rows);
   const empty = emptyReportText(report);
@@ -49,7 +51,12 @@ export function ReportContent({ report }: ReportContentProps) {
         transactionsRpcLimited={report.totals.transactionsNetworkFeeRpcLimited}
       />
       <ReportDetails report={report} />
-      <LatencySection latency={report.latency} network={report.network} provenance={report.provenance} />
+      <LatencySection
+        latency={report.latency}
+        network={report.network}
+        provenance={report.provenance}
+        newsExample={newsExample}
+      />
       <ReportSources sources={report.sources} />
     </div>
   );

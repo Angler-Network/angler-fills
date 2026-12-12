@@ -1,6 +1,7 @@
 import { expect, type Page, test } from "@playwright/test";
 import { BPS, Dec } from "./support/decimal";
 import { recordedAtText, recordedWallet } from "./support/recorded";
+import { SIGNING_URL } from "./support/servers";
 import { openSourceChip } from "./support/source-chip";
 import { savePageScreenshot } from "./support/screenshot";
 
@@ -27,12 +28,12 @@ async function openDetails(page: Page) {
 const swapLines = (page: Page) =>
   page.getByRole("table", { name: "Swaps", exact: true }).locator("tbody > tr:has(th button[aria-expanded])");
 
-test("the report opens the demo wallet with its swaps, its totals and its latency tax", async ({ page }) => {
+test("the report opens the demo wallet with its swaps, its totals and its news", async ({ page }) => {
   const wallet = recordedWallet();
   const { rows, tokenSymbols, latency } = (await (await page.request.get(`/api/report/${wallet.address}`)).json()) as {
     rows: { swap: { txSignature: string } }[];
     tokenSymbols: Record<string, string>;
-    latency: { swaps: { status: string }[] };
+    latency: { status: string; totals: { swapsWithNews: number } };
   };
   await page.goto("/report");
 
@@ -79,19 +80,17 @@ test("the report opens the demo wallet with its swaps, its totals and its latenc
   expect(detailText).toMatch(/\S+ per \S+/);
   expect(detailText).not.toMatch(/ per [A-Za-z0-9]{4}…[A-Za-z0-9]{4}/);
 
-  const latencyRows = page.getByRole("table", { name: "Latency tax by swap" }).locator("tbody tr");
-  const latencyShowAll = page.getByRole("region", { name: "Latency tax" }).getByRole("button", { name: "Show all" });
-  if (await latencyShowAll.isVisible()) {
-    expect(await latencyRows.count()).toBeLessThan(wallet.swaps);
-    await latencyShowAll.click();
-  }
-  // A swap of two quote assets has no token to compare: one counted line stands for them, not a row each.
-  const quoteSwaps = latency.swaps.filter((entry) => entry.status === "quote_swap").length;
-  await expect(latencyRows).toHaveCount(wallet.swaps - quoteSwaps);
-  if (quoteSwaps > 0) {
-    await expect(page.getByRole("region", { name: "Latency tax" })).toContainText(
-      new RegExp(`${quoteSwaps} of the ${wallet.swaps} swaps trade no token`),
-    );
+  // The news section is one line when no swap came within the window of a headline; otherwise it lists those swaps.
+  const news = page.getByRole("region", { name: "News before your swaps" });
+  const withNews = latency.status === "ready" ? latency.totals.swapsWithNews : 0;
+  if (withNews === 0) {
+    await expect(news).toContainText(/No swap of this wallet came within \d+ min of a headline\./);
+    await expect(news.getByRole("table")).toHaveCount(0);
+  } else {
+    const newsRows = news.getByRole("table", { name: "Latency tax by swap" }).locator("tbody tr");
+    const newsShowAll = news.getByRole("button", { name: "Show all" });
+    if (await newsShowAll.isVisible()) await newsShowAll.click();
+    await expect(newsRows).toHaveCount(withNews);
   }
   await lines.first().getByRole("button").click();
   await savePageScreenshot(page, "report");
@@ -206,7 +205,7 @@ test("each group of figures of the report names its source and when it was read,
     first.getByRole("link", { name: /open its candles and liquidity at GeckoTerminal/ }).first(),
   ).toHaveAttribute("href", /^https:\/\/www\.geckoterminal\.com\/solana\/pools\/\w+$/);
 
-  const latency = page.getByRole("region", { name: "Latency tax" });
+  const latency = page.getByRole("region", { name: "News before your swaps" });
   await expect(latency.getByRole("link", { name: "News by Angler" })).toBeVisible();
   const news = await openSourceChip(latency, "News");
   expect(news).toContain("news /v1/news");
@@ -234,7 +233,7 @@ test("a report with fees the RPC did not serve and news that was not read says s
   expect(summaryFees).toContain("2 transactions not read (RPC limited)");
   const tableFee = await openSourceChip(page.getByRole("region", { name: "Swaps", exact: true }), "Network fee");
   expect(tableFee).toContain("2 transactions not read (RPC limited)");
-  const news = await openSourceChip(page.getByRole("region", { name: "Latency tax" }), "News");
+  const news = await openSourceChip(page.getByRole("region", { name: "News before your swaps" }), "News");
   expect(news).toContain("news of 1 coin not read: JUP");
 });
 
@@ -270,4 +269,24 @@ test("an open source chip stays inside a 390 px screen, and Tab closes it", asyn
 
   await chip.getByRole("button").press("Tab");
   await expect(panel).toHaveCount(0);
+});
+
+test("the report page with a key offers each example wallet as a card with the result recorded for it", async ({
+  page,
+}) => {
+  await page.goto(`${SIGNING_URL}/report`);
+
+  const cards = page
+    .getByRole("list")
+    .filter({ has: page.getByRole("link", { name: /swaps/ }) })
+    .getByRole("link");
+  await expect(cards.first()).toBeVisible();
+  expect(await cards.count()).toBeGreaterThanOrEqual(2);
+  for (const card of await cards.all()) {
+    await expect(card).toContainText(/\$[\d,]+\.\d{2} on \d+ swaps?/);
+    await expect(card).toHaveAttribute("href", /^\/report\/[1-9A-HJ-NP-Za-km-z]{32,44}$/);
+  }
+  await expect(
+    page.getByText(/^Results are computed by this app from/).getByRole("link", { name: "CoinGecko" }),
+  ).toBeVisible();
 });

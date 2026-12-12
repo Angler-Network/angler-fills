@@ -7,6 +7,7 @@ import type { WalletTrade } from "@/lib/coingecko/wallet-trades";
 import { type AppConfig, getConfig } from "@/lib/config";
 import { FIXTURES_DIR } from "@/lib/fixtures-dir";
 import { recordHeadlineBacktests } from "./record/headline";
+import { recordExamples } from "./record/examples";
 import { recordGauge } from "./record/gauge";
 import { latencySymbols, recordPublicationCandles } from "./record/latency";
 import { recordNews } from "./record/news";
@@ -39,12 +40,14 @@ const PICK_ONLY = process.argv.includes("--pick-only");
 const GAUGE_ONLY = process.argv.includes("--gauge-only");
 const NEWS_ONLY = process.argv.includes("--news-only");
 const HEADLINE_ONLY = process.argv.includes("--headline-only");
+const EXAMPLES_ONLY = process.argv.includes("--examples-only");
 
 async function main(): Promise<void> {
   const config = getConfig();
   const fixturesDir = outputDir();
   if (GAUGE_ONLY) return addGauge(config, fixturesDir);
   if (HEADLINE_ONLY) return addHeadline(config, fixturesDir);
+  if (EXAMPLES_ONLY) return addExamples(config, fixturesDir);
   const staging = stagingDir(fixturesDir);
   await rm(staging, { recursive: true, force: true });
   await mkdir(staging, { recursive: true });
@@ -75,6 +78,30 @@ async function addGauge(config: AppConfig, fixturesDir: string): Promise<void> {
   if (gauge === null) throw new Error("--gauge-only needs ANGLER_API_KEY.");
   await writeManifestField(fixturesDir, { gauge });
   console.log(`Done: ${recorder.requestCount()} requests, gauge added to the manifest.`);
+}
+
+/**
+ * Reads the report of each example wallet of the report page and sets the manifest's `examples`: the memecoin seller is
+ * the demo wallet, the other two are picked from pool trades. It records no fixture: the reports are read live and only
+ * their totals are kept. It needs COINGECKO_API_KEY; with ANGLER_API_KEY the news section of each is read too.
+ */
+async function addExamples(config: AppConfig, fixturesDir: string): Promise<void> {
+  const staging = stagingDir(fixturesDir);
+  await rm(staging, { recursive: true, force: true });
+  await mkdir(staging, { recursive: true });
+  try {
+    const recorder = createRecorder(config, staging);
+    if (recorder.source !== "coingecko-pro") throw new Error("--examples-only needs COINGECKO_API_KEY.");
+    const manifest = await readManifest(fixturesDir);
+    const pools = [...(await pickTrendingPools(recorder, config)), ...(await pickPools(recorder, config))];
+    const examples = await recordExamples(recorder, config, pools, manifest.wallet, new Date());
+    await writeManifestField(fixturesDir, { examples });
+    console.log(
+      `Done: ${recorder.requestCount()} Coingecko requests to pick, ${examples.length} examples in the manifest.`,
+    );
+  } finally {
+    await rm(staging, { recursive: true, force: true });
+  }
 }
 
 /** Records the headline backtest of each demo token that has none in the recording already in the target directory, then sets the manifest field. */
@@ -228,6 +255,7 @@ async function record(config: AppConfig, fixturesDir: string): Promise<void> {
     })),
     swapTxHashes: report?.swapTxHashes ?? [],
     news: news?.manifest ?? null,
+    examples: [],
     headline,
     gauge,
   };

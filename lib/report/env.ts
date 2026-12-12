@@ -1,6 +1,6 @@
 import { NEWS_MAX_PAGES } from "@/lib/angler/news-window";
 import { z } from "zod";
-import { addressList } from "@/lib/address-list";
+import { type LabelledAddress, labelledAddressList } from "@/lib/address-list";
 import { nonNegativeInt, optionalText, positiveDecimalText, positiveInt, positiveIntMax } from "@/lib/env-parsers";
 
 /** Upper bounds: a typo in the env must not turn one report into thousands of Coingecko calls. */
@@ -25,7 +25,7 @@ export const reportEnvShape = {
   REPORT_MAX_PRICE_DEVIATION_BPS: positiveIntMax(MAX_PRICE_DEVIATION_BPS),
   REPORT_LIMITED_CACHE_SECONDS: nonNegativeInt.max(MAX_LIMITED_CACHE_SECONDS),
   // Blank means no examples on the report page.
-  REPORT_EXAMPLE_WALLETS: optionalText.pipe(addressList.pipe(z.array(z.string()).max(MAX_EXAMPLE_WALLETS)).optional()),
+  REPORT_EXAMPLE_WALLETS: optionalText.pipe(labelledAddressList(MAX_EXAMPLE_WALLETS).optional()),
   LATENCY_NEWS_CONCURRENCY: positiveIntMax(MAX_LATENCY_NEWS_CONCURRENCY),
   // A coin reads up to NEWS_MAX_PAGES pages, so a smaller budget could not always read even one coin.
   LATENCY_NEWS_MAX_CALLS: positiveInt.min(NEWS_MAX_PAGES).max(MAX_LATENCY_NEWS_CALLS),
@@ -48,8 +48,8 @@ export type ReportSettings = {
   maxPriceDeviationBps: number;
   /** How long a report that lacks fees the Solana RPC limited stays in the cache (at most `COINGECKO_CACHE_SECONDS`). 0 keeps none. A reload after it reads only the missing fees. */
   limitedCacheSeconds: number;
-  /** Wallets with swaps that the report page offers as examples, next to the address field. Empty shows none. */
-  exampleWallets: string[];
+  /** Wallets with swaps that the report page offers as examples, as cards above the address field, each with a label. Empty shows none. */
+  exampleWallets: LabelledAddress[];
   /** Coins whose news is read from Angler at the same time for the latency section. */
   latencyNewsConcurrency: number;
   /** Angler calls (one per page) one report may spend on the news of its coins. A coin that meets an empty budget is skipped and listed. */
