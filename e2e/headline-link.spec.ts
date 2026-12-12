@@ -17,7 +17,7 @@ test("the address bar holds the rule that ran, and the link opens the same rule 
   await other.goto(link);
   await expect(other.getByLabel("Holding time (minutes)")).toHaveValue("15");
   await expect(other.getByText(TESTED)).toBeVisible();
-  await expect(other.getByRole("region", { name: "Totals" })).toHaveText(totals);
+  await expect.poll(() => other.getByRole("region", { name: "Totals" }).innerText()).toBe(totals);
 });
 
 test("a link with an invalid rule runs the default rule and names the field", async ({ page }) => {
