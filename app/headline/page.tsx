@@ -2,9 +2,12 @@ import { HeadlineScreen } from "@/components/headline/headline-screen";
 import { readRecordedBacktestTokens } from "@/lib/coingecko/manifest";
 import { getConfig } from "@/lib/config";
 import { isMintAddress } from "@/lib/solana/mint";
+import { pageMetadata } from "@/lib/seo/page-metadata";
 
 // The mode comes from the environment of the running server, never from the build.
 export const dynamic = "force-dynamic";
+
+export const generateMetadata = () => pageMetadata({ page: "headline" });
 
 type HeadlinePageProps = {
   searchParams: Promise<{ token?: string | string[] }>;
