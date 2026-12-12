@@ -110,6 +110,7 @@ To pin a release, use `sha-<short commit>` instead of `main`.
 | `HEADLINE_SUGGESTED_CACHE_SECONDS`   | no                        | yes      | `3600` (seconds the headline counts of the chips are kept)                                |
 | `HEADLINE_BACKTEST_CACHE_SECONDS`    | no                        | yes      | `1800` (seconds a backtest result is served again for the same rule)                      |
 | `HEADLINE_BACKTEST_CACHE_ENTRIES`    | no                        | yes      | `50` (backtest results kept in memory at most)                                            |
+| `HEADLINE_WARM_AT_START`             | no                        | yes      | `true` (live mode: build the default backtest of every chip at start)                     |
 | `COINGECKO_PUBLIC_API_BASE_URL`      | no                        | yes      | `https://api.coingecko.com/api/v3` (recorder only)                                        |
 | `LATENCY_NEWS_CONCURRENCY`           | no                        | yes      | `2` (at most 10; coins whose news is read from Angler at the same time)                   |
 | `LATENCY_NEWS_MAX_CALLS`             | no                        | yes      | `120` (3 to 1000; Angler calls one report may spend on the news of its coins)             |

@@ -8,9 +8,10 @@ import { offeredTokens, readNewsProfile } from "./news-profile";
 /**
  * Live mode, once at start: reads the headline counts of the chips and the default rule's backtest of each chip, one
  * token at a time, so the first visitor's click answers from memory. Demo mode has nothing to warm: it reads files.
+ * `HEADLINE_WARM_AT_START=false` turns it off, for a server that must make no outside call (the e2e servers).
  */
 export async function warmHeadlineCaches(config: AppConfig = getConfig()): Promise<void> {
-  if (config.demoMode) return;
+  if (config.demoMode || !config.headline.warmAtStart) return;
   const { defaults } = config.headline;
   const tokens = await offeredTokens(config);
   const [first] = tokens;

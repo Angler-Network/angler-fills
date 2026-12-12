@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { addressList } from "@/lib/address-list";
-import { positiveInt, positiveIntMax, wholeNumber, wholeNumberList } from "@/lib/env-parsers";
+import { booleanFromEnv, positiveInt, positiveIntMax, wholeNumber, wholeNumberList } from "@/lib/env-parsers";
 import { ruleSchema } from "./rule";
 import { type TokenizedStock, tokenizedStocksSchema } from "./stocks";
 import { HOLDING_MINUTES_MAX, IMPORTANCE_MAX, IMPORTANCE_MIN } from "./types";
@@ -48,6 +48,7 @@ export const headlineEnvShape = {
   HEADLINE_SUGGESTED_CACHE_SECONDS: positiveIntMax(MAX_HEADLINE_SLOW_CACHE_SECONDS),
   HEADLINE_BACKTEST_CACHE_SECONDS: positiveIntMax(MAX_HEADLINE_SLOW_CACHE_SECONDS),
   HEADLINE_BACKTEST_CACHE_ENTRIES: positiveIntMax(MAX_HEADLINE_BACKTEST_CACHE_ENTRIES),
+  HEADLINE_WARM_AT_START: booleanFromEnv,
 };
 
 export type HeadlineSettings = {
@@ -102,6 +103,8 @@ export type HeadlineSettings = {
   backtestCacheSeconds: number;
   /** Backtest results kept at most; the oldest goes first. */
   backtestCacheEntries: number;
+  /** Live mode: build the default backtest of every chip when the server starts. */
+  warmAtStart: boolean;
 };
 
 export function headlineSettings(e: z.output<z.ZodObject<typeof headlineEnvShape>>): HeadlineSettings {
@@ -133,5 +136,6 @@ export function headlineSettings(e: z.output<z.ZodObject<typeof headlineEnvShape
     suggestedCacheSeconds: e.HEADLINE_SUGGESTED_CACHE_SECONDS,
     backtestCacheSeconds: e.HEADLINE_BACKTEST_CACHE_SECONDS,
     backtestCacheEntries: e.HEADLINE_BACKTEST_CACHE_ENTRIES,
+    warmAtStart: e.HEADLINE_WARM_AT_START,
   };
 }

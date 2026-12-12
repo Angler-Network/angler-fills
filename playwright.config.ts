@@ -34,6 +34,8 @@ const serverEnv = (port: number) => ({
   NODE_OPTIONS: `--import=${OFFLINE_PRELOAD}`,
   E2E_BLOCKED_HOSTS_FILE: BLOCKED_HOSTS_FILE,
   NEXT_TELEMETRY_DISABLED: "1",
+  // The live warm-up at start reads the providers, which this run blocks.
+  HEADLINE_WARM_AT_START: "false",
   ...RATE_LIMITS,
 });
 
