@@ -7,17 +7,19 @@ import { parseDecimal } from "@/lib/money";
 
 type FindingCardProps = {
   finding: Finding | null;
+  /** The backtest page's link to the rule of the finding. */
+  ruleHref: string;
 };
 
 const dayText = (iso: string) =>
   new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
 
 /** The finding of the default rule over the news history: what the price did after a headline, and what getting in cost. */
-export function FindingCard({ finding }: FindingCardProps) {
+export function FindingCard({ finding, ruleHref }: FindingCardProps) {
   const move = finding === null ? null : signedMoveOf(finding.medianMoveBps);
   const runLink = (
     <Link
-      href="/headline"
+      href={ruleHref}
       className="accent-focus inline-flex h-10 w-fit items-center rounded-cta bg-app-brand px-4 text-title text-app-on-brand"
     >
       Run this backtest

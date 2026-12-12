@@ -1,3 +1,4 @@
+import { REPORT_CACHE_KEY } from "@/lib/report/ingest/report-cache-key";
 import { NextRequest } from "next/server";
 import { vi } from "vitest";
 
@@ -23,14 +24,13 @@ export const ROUTE_LOADERS = {
 
 export type RouteName = keyof typeof ROUTE_LOADERS;
 
-/** Caches kept on `globalThis` so the start-up warm-up shares them: a fresh module does not reset them. */
-const GLOBAL_CACHES = ["headlineBacktestCache", "headlineChipCounts"] as const;
+/** Caches kept on `globalThis` so the start-up warm-up and the page heads share them: a fresh module does not reset them. */
+const GLOBAL_CACHES = ["headlineBacktestCache", "headlineChipCounts", REPORT_CACHE_KEY] as const;
 
 /** A fresh copy of the route and everything it imports: `getConfig()` and the report and gauge caches live at module level. */
 export async function loadRoute<K extends RouteName>(name: K): Promise<Awaited<ReturnType<(typeof ROUTE_LOADERS)[K]>>> {
   vi.resetModules();
-  const store = globalThis as Record<string, unknown>;
-  for (const cache of GLOBAL_CACHES) delete store[cache];
+  for (const cache of GLOBAL_CACHES) Reflect.deleteProperty(globalThis, cache);
   return (await ROUTE_LOADERS[name]()) as Awaited<ReturnType<(typeof ROUTE_LOADERS)[K]>>;
 }
 

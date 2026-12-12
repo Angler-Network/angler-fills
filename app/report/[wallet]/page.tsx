@@ -1,9 +1,11 @@
 import { isAddress } from "@solana/kit";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ReportView } from "@/components/report/report-view";
 import { readExampleResults } from "@/lib/coingecko/manifest";
 import { getConfig } from "@/lib/config";
 import { exampleCards, newsExample } from "@/lib/report/view/example-cards";
+import { pageMetadata } from "@/lib/seo/page-metadata";
 
 // The mode comes from the environment of the running server, never from the build.
 export const dynamic = "force-dynamic";
@@ -11,6 +13,11 @@ export const dynamic = "force-dynamic";
 type WalletReportPageProps = {
   params: Promise<{ wallet: string }>;
 };
+
+export async function generateMetadata({ params }: WalletReportPageProps): Promise<Metadata> {
+  const { wallet } = await params;
+  return isAddress(wallet) ? pageMetadata({ page: "report", wallet }) : { title: "Not a Solana address" };
+}
 
 export default async function WalletReportPage({ params }: WalletReportPageProps) {
   const { wallet } = await params;

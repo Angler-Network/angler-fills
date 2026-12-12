@@ -6,6 +6,7 @@ import type { NewsProfileRead } from "@/hooks/use-news-profile";
 import type { RecordedToken } from "@/lib/coingecko/manifest";
 import { readRuleForm, type RuleFormValues, tokenHint } from "@/lib/headline/view/rule-form";
 import { shortAddress } from "@/lib/solana/tokens";
+import { CopyLinkButton } from "./copy-link-button";
 import { ImportanceHistogram } from "./importance-histogram";
 import { RuleSentence } from "./rule-sentence";
 import { TokenChips } from "./token-chips";
@@ -24,6 +25,8 @@ type RuleFormProps = {
   /** When the last run started, as text. Null before the first run the user starts. */
   lastRun: string | null;
   onRun: () => void;
+  /** The page's link to the rule that was run. Null before a rule ran. */
+  shareUrl: string | null;
 };
 
 function symbolOf({ state, candidates }: NewsProfileRead, tokens: readonly RecordedToken[], mint: string): string {
@@ -52,6 +55,7 @@ export function RuleForm({
   busy,
   lastRun,
   onRun,
+  shareUrl,
 }: RuleFormProps) {
   const checked = readRuleForm(values);
   const symbol = symbolOf(profile, tokens, values.token);
@@ -108,6 +112,7 @@ export function RuleForm({
         <Button type="submit" variant="primary" disabled={busy || checked.rule === null}>
           {busy ? "Running…" : "Run backtest"}
         </Button>
+        <CopyLinkButton path={shareUrl} />
         {lastRun !== null && <span className="text-caption text-app-muted">Last run {lastRun}</span>}
       </div>
     </form>

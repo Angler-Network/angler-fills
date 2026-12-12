@@ -1,9 +1,12 @@
 import { redirect } from "next/navigation";
 import { LandingScreen } from "@/components/landing/landing-screen";
 import { readLanding } from "@/lib/landing/read";
+import { pageMetadata } from "@/lib/seo/page-metadata";
 
 // The figures come from the running server's mode and caches, never from the build.
 export const dynamic = "force-dynamic";
+
+export const generateMetadata = () => pageMetadata({ page: "landing" });
 
 type LandingPageProps = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;

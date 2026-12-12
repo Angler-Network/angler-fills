@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { parseConfig } from "@/lib/config";
 import { reportEnv } from "@/lib/test/report-env";
+import { REPORT_CACHE_KEY } from "./report-cache-key";
 import type { WalletReport } from "./report-schema";
 
 const ready = (unreadCoins: unknown[]) => ({ status: "ready", news: { unreadCoins } });
@@ -28,6 +29,7 @@ const configWith = (cacheSeconds: number, limitedSeconds = 15, fillRounds = 0) =
 
 async function load() {
   vi.resetModules();
+  Reflect.deleteProperty(globalThis, REPORT_CACHE_KEY);
   const { cachedWalletReport } = await import("./report-cache");
   const { isFillingFees } = await import("./fee-fill");
   const { buildWalletReport } = await import("./build-report");
