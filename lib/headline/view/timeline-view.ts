@@ -66,7 +66,12 @@ export function timelineItems(steps: readonly TimelineStep[]): TimelineItem[] {
       step.price === null ? (step.at === null ? "–" : "no candle near it") : formatTokenPrice(step.price.price),
     priceSource:
       step.price === null ? null : `${RULES[step.price.rule]}, candle ${formatUtcSecond(step.price.candleTimestamp)}`,
-    moveText: step.key === "published" && step.price !== null ? "the start" : step.moveBps === null ? "–" : formatMoveBps(step.moveBps),
+    moveText:
+      step.key === "published" && step.price !== null
+        ? "the start"
+        : step.moveBps === null
+          ? "–"
+          : formatMoveBps(step.moveBps),
     moveTone:
       step.moveBps === null || parseDecimal(step.moveBps).isZero()
         ? "flat"

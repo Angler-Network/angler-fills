@@ -25,7 +25,7 @@ async function fakeMarket(page: Page, impact: string): Promise<{ sent: string[] 
     sent.push(route.request().url());
     return route.fulfill({ status: 503, json: { error: "upstream_failed", message: "Nothing is sent by a replay." } });
   });
-  await page.route(/\/api\/headline\/(backtest|guard|news-profile)\?/, async (route) => {
+  await page.route(/\/api\/headline\/(backtest|guard|news-profile|timeline)\?/, async (route) => {
     const url = new URL(route.request().url());
     const answer = await (await route.fetch({ url: `${DEMO_URL}${url.pathname}${url.search}` })).json();
     await route.fulfill({ json: patched(url.pathname, answer) });
