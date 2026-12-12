@@ -10,7 +10,7 @@ News-triggered orders for Solana that refuse to fire when the cost eats the edge
 
 ![The landing page: the finding of the default rule and the three ways in](docs/screenshots/landing.png)
 
-- **Headline Orders.** An order whose trigger is a news event, not a price. Write a rule in a sentence, test it on the past news of a token (each trade with its article, its candles and its cost), then arm it. The guard blocks the trigger when the expected cost is above your limit, or above the median move that the rule's own backtest measured. Your wallet signs; the app never signs by itself.
+- **Headline Orders.** An order whose trigger is a news event, not a price. Write a rule in a sentence, pick a crypto token or a tokenized stock from the chips (each with its headline count), test it on the past news of the token (each trade with its article, its candles and its cost), then arm it. The guard blocks the trigger when the expected cost is above your limit, or above the median move that the rule's own backtest measured. Your wallet signs; the app never signs by itself.
 - **Swap.** Find a token, read its pools and chart, and swap it. Under the amount the card shows what the swap will cost, how big it is against the pool, and a level (low, medium, high). A thin pool turns the strip and the button red.
 - **My fills.** Paste any Solana address. The report says what the wallet paid in slippage and fees, with a verdict, the cost by pool, and every swap down to its inputs.
 
@@ -21,6 +21,10 @@ You need no wallet and no key.
 - [/](https://fills.angler.network) is the landing page: the finding of the default rule and the three ways in. [/swap](https://fills.angler.network/swap) is the swap screen. Type an amount in "You pay". The card shows the expected cost.
 - [/headline](https://fills.angler.network/headline) is Headline Orders. Press "Run backtest". Each trade shows its article, its candles and its cost.
 - [/report](https://fills.angler.network/report) is the execution report. Paste an address, or click the example wallet: [FapK...pBxS](https://fills.angler.network/report/FapKH9zrVMQzwA4zGkXEuj5z3BGpTCbfSfHXcbmFpBxS). The page shows the source and the read time of every figure.
+
+## For agents and developers
+
+The read routes answer JSON with no key and no account. [llms.txt](https://fills.angler.network/llms.txt) describes them for an agent: the parameters and their units, one example URL each, the rules of the numbers (entry and exit, cost model, the arrival-price benchmark), the error codes and the rate limits. [openapi.json](https://fills.angler.network/openapi.json) is the OpenAPI 3.1 document, built from the zod schemas the app itself parses with. Each backtest and each report on screen has a "JSON" link next to its source chips that returns the same figures. Every error is `{ "error": "<code>", "message": "...", "fields": { ... } }`. `robots.txt` sets `Content-Signal: search=yes, ai-input=yes, ai-train=no`, and `/sitemap.xml` lists the pages.
 
 ## Run it without keys
 
@@ -139,6 +143,14 @@ Coingecko data is the core of the product. The server calls the onchain API of t
   4. The wallet signs and sends it (`solana:signAndSendTransaction`). A wallet that cannot send signs, and our server sends the signed bytes with the preflight on. The server then reads the signature on the RPC until the swap is confirmed, failed or expired. The page always shows the signature.
      The details and the evidence are in [docs/architecture.md](docs/architecture.md#swap-transaction-and-phantom).
 - **Network fee.** For each swap in the report, the server calls `getTransaction` and reads `meta.fee` in lamports. A transaction with several swaps pays its fee once, and the report counts it once. The server retries a read that the RPC limits (`SOLANA_RPC_RETRIES`, with a growing pause) and stops all reads of the report when a time budget ends. A fee that was read is kept in memory (`SOLANA_FEE_CACHE_SECONDS`), because it never changes. If a fee cannot be read, the row shows "No fee" and says why, the total cost leaves that fee out, and a "Partial" chip under the total says how many fees were read and how many swaps are not priced. The server then reads the missing fees again in the background (`REPORT_FEE_FILL_ROUNDS` rounds, each paced and backed off like the first read) and the page fills in the total on its own, with no reload. A dedicated `SOLANA_RPC_URL` avoids this.
+- **Rule lock.** Before a live backtest builds its result, the server writes the SHA-256 of the rule to the Memo program (`lib/headline/lock/`): every parameter of the rule, the length of the news window and the code commit, as one line of JSON with a fixed key order. The memo is paid by a server wallet that holds only the fees (`RULE_LOCK_SIGNER_KEY`, about 0.000005 SOL a memo, at most `RULE_LOCK_MAX_PER_DAY` new memos a day); it sends no funds and signs nothing else. The result page shows "Rule locked before the result" with the time, the hash and a link to the memo. Open "Check the hash yourself" for the exact text that was hashed, and check it in a shell:
+
+  ```sh
+  printf '%s' '<the text the page shows>' | sha256sum
+  ```
+
+  The memo reads `angler-fills rule-lock v1 sha256:<hash>`. The same rule run again reuses its lock: the older memo still proves the rule came first. A failed or missing memo still shows the result, marked "Rule not locked" with the reason. Demo mode writes nothing on chain.
+
 - **Token decimals.** When you open `/swap?token=<mint>`, the server calls `getAccountInfo` on the mint to read its decimals.
 - **RPC advice.** The public RPC is enough for the demo. For the report of a wallet with many swaps, and for swaps, use a paid RPC in `SOLANA_RPC_URL`: the report reads one transaction per swap.
 

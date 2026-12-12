@@ -1,5 +1,7 @@
+import { JsonLink } from "@/components/ui/json-link";
 import { ModeBadge } from "@/components/ui/mode-badge";
 import type { WalletReport } from "@/lib/report/ingest/report-schema";
+import { reportUrl } from "@/lib/report/ingest/report-schema";
 import { formatUtcIso } from "@/lib/report/view/format-time";
 
 type ReportHeaderProps = {
@@ -18,7 +20,10 @@ export function ReportHeader({ report }: ReportHeaderProps) {
         How each swap of this wallet went: the fill price against the market price at that minute, and what slippage and
         fees cost in dollars.
       </p>
-      <p className="break-all font-mono text-body text-app-muted">{report.wallet}</p>
+      <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-body text-app-muted">
+        <span className="break-all font-mono">{report.wallet}</span>
+        <JsonLink href={reportUrl(report.wallet)} subject="report" />
+      </p>
       <dl className="flex flex-wrap gap-x-6 gap-y-1 text-body">
         <div className="flex gap-2">
           <dt className="text-app-muted">Window</dt>

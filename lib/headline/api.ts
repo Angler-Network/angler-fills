@@ -3,10 +3,11 @@ import { solanaAddress } from "@/lib/address-list";
 import { newsArticleSchema } from "@/lib/angler/article";
 import { provenanceSchema } from "@/lib/provenance";
 import { priceScaledUiSchema } from "@/lib/solana/scaled-unit";
+import { ruleLockSchema } from "./lock/schema";
 import { backtestResultSchema } from "./result-schema";
 import { ruleSchema } from "./rule";
 import { studySchema, tradeChartsSchema } from "./study/schema";
-import type { Rule } from "./types";
+import { HOLDING_MINUTES_MAX, IMPORTANCE_MAX, IMPORTANCE_MIN, KEYWORD_MAX_LENGTH, type Rule } from "./types";
 
 // Query and answer of our own /api/headline/backtest route. The server builds the answer, the browser parses it with the same schema.
 
@@ -21,13 +22,26 @@ export const digits = z
 /** The rule as the query string carries it: text. `ruleSchema` then checks the numbers and the limits. */
 export const backtestQuerySchema = z
   .object({
-    token: solanaAddress,
-    side: z.enum(["buy", "sell"]).default("buy"),
-    minImportance: digits,
-    keyword: z.string().default(""),
-    sizeUsd: z.string(),
-    holdingMinutes: digits,
-    maxCostBps: z.string(),
+    token: solanaAddress.describe("Mint address of the Solana token to trade."),
+    side: z.enum(["buy", "sell"]).default("buy").describe("Direction of the order. Default buy."),
+    minImportance: digits.describe(
+      `Smallest Angler news importance that triggers the rule: a whole number from ${IMPORTANCE_MIN} to ${IMPORTANCE_MAX}.`,
+    ),
+    keyword: z
+      .string()
+      .default("")
+      .describe(
+        `Only headlines that contain this word trigger the rule. At most ${KEYWORD_MAX_LENGTH} characters. Empty: any headline.`,
+      ),
+    sizeUsd: z.string().describe("Size of one trade, USD, a decimal string above 0."),
+    holdingMinutes: digits.describe(
+      `Minutes between the entry and the exit: a whole number from 1 to ${HOLDING_MINUTES_MAX}.`,
+    ),
+    maxCostBps: z
+      .string()
+      .describe(
+        "A trade whose estimated round-trip cost is above this is blocked. Basis points, a decimal string at or above 0.",
+      ),
   })
   .pipe(ruleSchema);
 
@@ -131,6 +145,11 @@ export const backtestResponseSchema = z.object({
   /** The article of each trade, by news id. */
   articles: z.record(z.string(), article),
   result: backtestResultSchema,
+  /** The rule, hashed and written to a Solana memo before the result was built; or why it was not. */
+  lock: ruleLockSchema,
 });
 
 export type BacktestResponse = z.infer<typeof backtestResponseSchema>;
+
+/** A backtest as the engine builds it, before the route adds the lock of its rule. */
+export type BuiltBacktest = Omit<BacktestResponse, "lock">;
