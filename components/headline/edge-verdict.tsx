@@ -15,12 +15,10 @@ export function EdgeVerdict({ edge, trades }: EdgeVerdictProps) {
   const blocked = edgeBlockedSummary(trades);
   return (
     <div role="status" className="flex flex-col gap-1">
-      <p className={`text-body ${TONES[edge.verdict]}`}>
-        {edge.verdict === "no_edge" && (
-          <strong className="text-title">The guard blocks every trade of this rule. </strong>
-        )}
-        {edgeSentence(edge)}
-      </p>
+      {edge.verdict === "no_edge" && (
+        <p className="text-title text-app-warn">The guard blocks every trade of this rule.</p>
+      )}
+      <p className={`text-body ${TONES[edge.verdict]}`}>{edgeSentence(edge)}</p>
       {blocked !== null && (
         <p className="text-body tabular-nums text-app-ink">
           Without the check, the {blocked.count} blocked trades would have netted {blocked.netText} ({blocked.winners}{" "}

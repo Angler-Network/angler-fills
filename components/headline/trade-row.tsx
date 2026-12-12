@@ -64,7 +64,7 @@ export function TradeRow({ row, chart, replay }: TradeRowProps) {
   return (
     <tr role="row" className="border-t border-app-hairline align-top max-md:block max-md:py-3">
       <TradeCell column="status">
-        <Badge tone={row.statusLabel === "Blocked by cost" ? "warn" : "neutral"}>{row.statusLabel}</Badge>
+        <Badge tone={row.statusLabel.startsWith("Blocked") ? "warn" : "neutral"}>{row.statusLabel}</Badge>
         {row.reason !== null && <span className="block max-w-56 text-caption text-app-muted">{row.reason}</span>}
       </TradeCell>
       {money === null ? (
