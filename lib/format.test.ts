@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   formatExact,
   formatDuration,
+  formatHitRate,
   formatPercent,
   formatSignedPercent,
   formatRate,
@@ -159,5 +160,18 @@ describe("formatSignedPercent", () => {
     ["1234.5", "+1,234.50%"],
   ])("prints %s as %s", (value, expected) => {
     expect(formatSignedPercent(value)).toBe(expected);
+  });
+});
+
+describe("formatHitRate", () => {
+  it.each([
+    [2, 36, "2 of 36 (5.6%)"],
+    [1, 8, "1 of 8 (12.5%)"],
+    [0, 12, "0 of 12 (0.0%)"],
+    [12, 12, "12 of 12 (100.0%)"],
+    [513, 1026, "513 of 1,026 (50.0%)"],
+    [0, 0, "none"],
+  ])("prints %i winners of %i taken as %s", (winners, taken, expected) => {
+    expect(formatHitRate(winners, taken)).toBe(expected);
   });
 });

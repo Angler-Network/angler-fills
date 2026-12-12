@@ -1,4 +1,4 @@
-import { formatPercent, formatRate, formatUsd } from "@/lib/format";
+import { formatHitRate, formatRate, formatUsd } from "@/lib/format";
 import { StatTile } from "@/components/report/stat-tile";
 import type { BacktestResponse } from "@/lib/headline/api";
 import type { RulePatch } from "@/lib/headline/types";
@@ -45,7 +45,7 @@ export function BacktestTotals({ response, onChangeRule }: BacktestTotalsProps) 
           />
           <StatTile
             label={`Hit rate (${n})`}
-            value={totals.hitRate === null ? "none" : formatPercent(totals.hitRate)}
+            value={formatHitRate(totals.winners, totals.taken)}
             hint="Taken trades with a net gain, over taken trades"
           />
           <StatTile
