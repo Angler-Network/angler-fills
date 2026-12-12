@@ -1,129 +1,114 @@
-import type { TradeRowView } from "@/lib/headline/view/trade-row";
-import { Badge } from "@/components/ui/badge";
-import { HeadlineTitle } from "@/components/ui/headline-title";
-import { ExactValues } from "@/components/ui/exact-values";
 import type { ReactNode } from "react";
-import { toneClass } from "./tone";
+import { Badge } from "@/components/ui/badge";
+import type { TradeLineView } from "@/lib/headline/view/trade-line";
+import type { TradeRowView } from "@/lib/headline/view/trade-row";
+import { TRADE_COLUMNS } from "./trade-columns";
 import type { RowReplay } from "./row-replay";
-import { CELL, CELL_TITLE, TRADE_COLUMNS } from "./trade-columns";
+import { toneClass } from "./tone";
+import { TradeDetail } from "./trade-detail";
 
 type TradeRowProps = {
   row: TradeRowView;
-  /** The candles round the trade, drawn under the article when the row has them. */
+  line: TradeLineView;
+  expanded: boolean;
+  onToggle: () => void;
+  /** The candles round the trade, drawn in the details when the row has them. */
   chart?: ReactNode;
-  /** Set when the page can replay a headline: the row then offers it. */
+  /** Set when the page can replay a headline: the details then offer it. */
   replay?: RowReplay | null;
 };
 
-function Article({ row }: { row: TradeRowView }) {
-  const { article } = row;
-  if (article === null) return <span className="text-app-muted">News {row.newsId}</span>;
+const CELL = "px-3 py-2.5 max-md:hidden";
+const NONE = <span className="text-app-faint">–</span>;
+
+function Chevron({ expanded }: { expanded: boolean }) {
+  return (
+    <svg
+      aria-hidden
+      viewBox="0 0 12 12"
+      className={`size-3 shrink-0 text-app-muted transition-transform ${expanded ? "rotate-90" : ""}`}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M4.5 2.5 8 6l-3.5 3.5" />
+    </svg>
+  );
+}
+
+function StatusBadge({ label }: { label: string }) {
+  return <Badge tone={label.startsWith("Blocked") ? "warn" : "neutral"}>{label}</Badge>;
+}
+
+/**
+ * One trade in one line, and its details under it on a click. The whole line opens it; the button in its first cell is
+ * the keyboard's way in, and its click reaches the line, so one press toggles once. Under 768 px the line is a card of two lines.
+ */
+export function TradeRow({ row, line, expanded, onToggle, chart, replay }: TradeRowProps) {
+  const detailId = `trade-detail-${row.newsId}`;
+  const title = row.article?.title ?? `News ${row.newsId}`;
+  const net = row.money === null ? NONE : <span className={toneClass(row.money.netTone)}>{row.money.netText}</span>;
   return (
     <>
-      <HeadlineTitle {...article} />
-      <span className="block text-caption text-app-muted">
-        Angler read it {row.ingestedText} (rounded up to the second)
-      </span>
-      <span className="block text-caption text-app-faint">
-        Published {article.publishedText}, importance {article.importance}
-      </span>
-    </>
-  );
-}
-
-function Candle({ point, wait }: { point: TradeRowView["entry"]; wait?: string | null }) {
-  if (point === null) return <span className="text-app-faint">none</span>;
-  return (
-    <>
-      <span className="block tabular-nums text-app-ink">{point.priceText}</span>
-      <span className="block text-caption text-app-muted">{point.timeText}</span>
-      {wait != null && <span className="block text-caption text-app-muted">{wait} after Angler read it</span>}
-    </>
-  );
-}
-
-type TradeCellProps = {
-  column: keyof typeof TRADE_COLUMNS;
-  className?: string;
-  children: ReactNode;
-};
-
-/** A cell with its column title inside it: on a phone the headings are gone and the title names the value. */
-function TradeCell({ column, className = "", children }: TradeCellProps) {
-  return (
-    <td role="cell" data-label={TRADE_COLUMNS[column]} className={`${CELL} ${className}`}>
-      <span className={CELL_TITLE}>{TRADE_COLUMNS[column]}</span>
-      {children}
-    </td>
-  );
-}
-
-/** One news item of the backtest: what happened to it, and for a priced trade the figures with their inputs. */
-export function TradeRow({ row, chart, replay }: TradeRowProps) {
-  const { money } = row;
-  return (
-    <tr role="row" className="border-t border-app-hairline align-top max-md:block max-md:py-3">
-      <TradeCell column="status">
-        <Badge tone={row.statusLabel.startsWith("Blocked") ? "warn" : "neutral"}>{row.statusLabel}</Badge>
-        {row.reason !== null && <span className="block max-w-56 text-caption text-app-muted">{row.reason}</span>}
-      </TradeCell>
-      {money === null ? (
-        <TradeCell column="net">
-          <span className="text-app-faint">none</span>
-        </TradeCell>
-      ) : (
-        <TradeCell column="net" className={`tabular-nums ${toneClass(money.netTone)}`}>
-          {money.netText}
-        </TradeCell>
-      )}
-      <TradeCell column="news" className="max-w-80">
-        <Article row={row} />
-        {replay?.ids.has(row.newsId) === true && (
+      <tr
+        onClick={onToggle}
+        className={`cursor-pointer border-t border-app-hairline whitespace-nowrap tabular-nums hover:bg-app-hover max-md:block ${expanded ? "bg-app-selected" : ""}`}
+      >
+        <th scope="row" className="px-3 py-2.5 text-left font-normal max-md:hidden">
           <button
             type="button"
-            disabled={replay.disabled}
-            onClick={() => replay.onReplay(row.newsId)}
-            className="mt-2 h-7 rounded-control bg-app-chip px-2 text-caption font-semibold text-app-ink disabled:cursor-not-allowed disabled:opacity-50"
+            aria-expanded={expanded}
+            aria-controls={detailId}
+            aria-label={`${row.statusLabel}: ${title}. Show the details`}
+            className="accent-focus flex items-center gap-1.5 rounded-control"
           >
-            Replay this headline now
+            <Chevron expanded={expanded} />
+            <StatusBadge label={row.statusLabel} />
           </button>
-        )}
-        {chart != null && (
-          <details className="mt-2">
-            <summary className="cursor-pointer text-caption text-app-muted">Show the candles</summary>
-            <div className="mt-2 min-w-72">{chart}</div>
-          </details>
-        )}
-      </TradeCell>
-      <TradeCell column="entry">
-        <Candle point={row.entry} wait={row.entryWaitText} />
-      </TradeCell>
-      <TradeCell column="exit">
-        <Candle point={row.exit} />
-      </TradeCell>
-      {money === null ? (
-        <td role="cell" colSpan={3} className={`${CELL} text-app-faint`}>
-          No figures: the trade has no prices.
+        </th>
+        <td className={`${CELL} text-app-muted`}>{line.readText}</td>
+        <td className={`${CELL} w-full max-w-0`}>
+          <span className="block truncate text-app-ink" title={title}>
+            {title}
+            {row.article?.language !== undefined && (
+              <span className="ml-1.5 text-caption text-app-faint">{row.article.language}</span>
+            )}
+          </span>
         </td>
-      ) : (
-        <>
-          <TradeCell column="gross" className={`tabular-nums ${toneClass(money.grossTone)}`}>
-            {money.grossText}
-            <span className="block text-caption text-app-muted">{money.grossReturnText}</span>
-          </TradeCell>
-          <TradeCell column="estimate" className="tabular-nums">
-            {money.estimatedBpsText}
-            <span className="block text-caption text-app-muted">Limit {money.limitBpsText}</span>
-            <span className="block max-w-56 text-caption text-app-faint">{money.estimatedInputsText}</span>
-          </TradeCell>
-          <TradeCell column="cost" className="tabular-nums">
-            {money.realisedUsdText}
-            <span className="block text-caption text-app-muted">{money.realisedBpsText}</span>
-            <span className="block max-w-56 text-caption text-app-faint">{money.realisedInputsText}</span>
-            <ExactValues entries={money.exact} />
-          </TradeCell>
-        </>
+        <td className={`${CELL} text-right text-app-muted`}>{row.article?.importance ?? NONE}</td>
+        <td className={CELL}>{line.moveText ?? NONE}</td>
+        <td className={`${CELL} text-right ${row.money === null ? "" : toneClass(row.money.grossTone)}`}>
+          {line.grossText ?? NONE}
+        </td>
+        <td className={`${CELL} text-right text-app-muted`}>{line.costText ?? NONE}</td>
+        <td className={`${CELL} text-right`}>{net}</td>
+        <td className="block px-1 py-3 whitespace-normal md:hidden">
+          <button
+            type="button"
+            aria-expanded={expanded}
+            aria-controls={detailId}
+            className="accent-focus flex w-full items-start gap-2 rounded-control text-left"
+          >
+            <Chevron expanded={expanded} />
+            <span className="line-clamp-2 text-body text-app-ink">{title}</span>
+          </button>
+          <span className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 pl-5 text-caption text-app-muted">
+            <StatusBadge label={row.statusLabel} />
+            <span>{line.readText}</span>
+            {line.costText !== null && <span>Cost {line.costText}</span>}
+            <span className="ml-auto text-body">{net}</span>
+          </span>
+        </td>
+      </tr>
+      {expanded && (
+        <tr id={detailId} className="max-md:block">
+          <td colSpan={TRADE_COLUMNS.length} className="px-3 pb-4 max-md:block max-md:px-0">
+            <TradeDetail row={row} chart={chart} replay={replay} />
+          </td>
+        </tr>
       )}
-    </tr>
+    </>
   );
 }

@@ -68,12 +68,12 @@ export function HeadlineScreen({
         <ModeBadge demoMode={demoMode} />
       </div>
       <PageIntro>
-        A Headline Order trades on news, not on a price. Write a rule, test it on the past news of a token below, then
-        arm it further down: while this tab is open it watches for matching news and asks your wallet to sign.
+        A Headline Order trades on news, not on a price. Write a rule and test it on the past news of a token, then arm
+        it: while this tab is open it watches for matching news and asks your wallet to sign.
       </PageIntro>
-      {/* From 1,280 px the arm card sits beside the rule and stays in view while the backtest scrolls. */}
-      <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-        <div className="flex min-w-0 flex-col gap-4">
+      {/* From 1,280 px the rule and the arm card share the top, the arm card in view while the rule is edited; the result spans the width under them. */}
+      <div className="grid items-start gap-4 xl:grid-cols-12">
+        <div className="min-w-0 xl:col-span-8">
           <RuleForm
             values={backtest.values}
             onChange={backtest.change}
@@ -87,18 +87,8 @@ export function HeadlineScreen({
             }
             onRun={backtest.run}
           />
-          <BacktestPanel
-            state={backtest.state}
-            runId={backtest.runId}
-            onChangeRule={backtest.runWithChange}
-            replay={{
-              ids: replayableIds,
-              disabled: rule === null || rule.side === "sell" || arm.busy,
-              onReplay: arm.replayItem,
-            }}
-          />
         </div>
-        <div className="flex min-w-0 flex-col gap-4 xl:sticky xl:top-4 xl:max-h-[calc(100vh-2rem)] xl:overflow-y-auto">
+        <div className="flex min-w-0 flex-col gap-4 xl:sticky xl:top-4 xl:col-span-4 xl:max-h-[calc(100vh-2rem)] xl:overflow-y-auto">
           <ArmSheet
             open={sheetOpen}
             onOpen={() => setSheetOpen(true)}
@@ -141,6 +131,16 @@ export function HeadlineScreen({
           )}
         </div>
       </div>
+      <BacktestPanel
+        state={backtest.state}
+        runId={backtest.runId}
+        onChangeRule={backtest.runWithChange}
+        replay={{
+          ids: replayableIds,
+          disabled: rule === null || rule.side === "sell" || arm.busy,
+          onReplay: arm.replayItem,
+        }}
+      />
     </div>
   );
 }
