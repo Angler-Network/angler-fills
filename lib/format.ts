@@ -126,10 +126,16 @@ export function formatUsdCompact(value: string | null): string {
  * they are not whole, so a cost of 150.4 bps never reads as the limit of 150 ("1.50% (150.4 bps)").
  */
 export function formatRate(bps: string | Decimal): string {
+  const { percent, basis } = formatRateParts(bps);
+  return `${percent} (${basis})`;
+}
+
+/** The two halves of formatRate, for a layout that sets the percent large and the bps beside it: "0.02%" and "1.9 bps". */
+export function formatRateParts(bps: string | Decimal): { percent: string; basis: string } {
   const decimal = toDecimal(bps);
   const percent = decimal.div(BPS_SCALE / PERCENT_SCALE).toFixed(RATE_PERCENT_PLACES, Money.ROUND_HALF_UP);
   const basis = decimal.toFixed(BPS_PLACES, Money.ROUND_HALF_UP).replace(/[.]0$/, "");
-  return `${percent === "-0.00" ? "0.00" : percent}% (${basis === "-0" ? "0" : basis} bps)`;
+  return { percent: `${percent === "-0.00" ? "0.00" : percent}%`, basis: `${basis === "-0" ? "0" : basis} bps` };
 }
 
 /** A share (0.02 is 2%) as a percent, rounded down: a share just under a threshold must not read as equal to it. */
