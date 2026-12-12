@@ -7,7 +7,7 @@ import type { GuardInputs } from "@/lib/headline/arm/api";
 import { readMainPool } from "@/lib/pretrade/market";
 import type { Provenance } from "@/lib/provenance";
 import { USDC } from "@/lib/solana/tokens";
-import { armCaches } from "./arm-cache";
+import { armCaches, getUnlessLimited } from "./arm-cache";
 
 /**
  * The pool and the prices are two reads, and the prices may not have been read (demo mode has no recording of them, or
@@ -28,21 +28,22 @@ function guardProvenance(pool: Provenance, pricesRead: boolean, pricesReadAt: Da
  * The token's default pool (the swap card's, the backtest's), the share that makes a trade thin, and the prices of USDC
  * and SOL. The prices are optional: when Coingecko does not answer (in demo mode no recording holds this pair), the
  * guard counts USDC at par and leaves the network fee out in demo mode, and blocks the trade otherwise. The pool is not
- * optional. Kept per token for `COINGECKO_CACHE_SECONDS`.
+ * optional. Kept per token for `COINGECKO_CACHE_SECONDS`, except a refusal by the site-wide limit.
  */
 export function readGuardInputs(
   token: string,
   config: AppConfig = getConfig(),
   now = new Date(),
 ): Promise<GuardInputs> {
-  return armCaches(config).guards.get(token, () => readUncached(token, config, now));
+  return getUnlessLimited(armCaches(config).guards, token, () => readUncached(token, config, now));
 }
 
 async function readUncached(token: string, config: AppConfig, now: Date): Promise<GuardInputs> {
   const main = await readMainPool(token, config, now);
   const { value: prices, upstreamReadAt } = await collectReadTime((): Promise<Record<string, string>> =>
     getTokenPrices([USDC.mint, config.solMint], config).catch((error: unknown) => {
-      if (error instanceof CoingeckoError) return {};
+      // A rate limit says nothing about the prices: the guard would block a good match as a cost problem.
+      if (error instanceof CoingeckoError && error.kind !== "rate_limit") return {};
       throw error;
     }),
   );

@@ -9,6 +9,7 @@ import type { AppConfig } from "@/lib/config";
 import { firstCandleOpeningAtOrAfter, usableCandles } from "@/lib/headline/entry-exit";
 import type { PricePoint } from "@/lib/headline/types";
 import { CoingeckoError } from "@/lib/coingecko/errors";
+import { SiteLimitError } from "@/lib/coingecko/site-limit";
 import {
   isListed,
   type ListedToken,
@@ -105,7 +106,8 @@ async function readPublication(
     const candles = toMinuteCandles(await getOrNull(cachedGet(cache, request, ohlcvSchema, config)));
     return firstCandleOpeningAtOrAfter(usableCandles(candles), publication.publishedAt, gap);
   } catch (error) {
-    if (error instanceof CoingeckoError) return "read_failed";
+    // The site-wide limit is the app's, not the row's: the report fails with a 429 and is not kept with rows missing.
+    if (error instanceof CoingeckoError && !(error instanceof SiteLimitError)) return "read_failed";
     throw error;
   }
 }
