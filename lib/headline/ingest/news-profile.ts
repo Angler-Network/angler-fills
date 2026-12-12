@@ -1,9 +1,12 @@
 import "server-only";
 import { anglerProvenance } from "@/lib/angler/provenance";
-import { readRecordedBacktestTokens, readRecordedTokens } from "@/lib/coingecko/manifest";
+import { readRecordedBacktestTokens } from "@/lib/coingecko/manifest";
 import { type AppConfig, getConfig } from "@/lib/config";
 import { bucketCounts, type NewsProfile } from "@/lib/headline/profile";
+import { stockOfMint } from "@/lib/headline/stocks";
 import { shortAddress } from "@/lib/solana/tokens";
+import { MS_PER_SECOND } from "@/lib/time";
+import { TtlCache } from "@/lib/ttl-cache";
 import { armCaches, getUnlessLimited } from "./arm-cache";
 import { resolveToken } from "./arm-news";
 import { HeadlineDataError } from "./data-error";
@@ -54,14 +57,28 @@ function coreOf(address: string, config: AppConfig, now: Date): Promise<Core> {
   return getUnlessLimited(armCaches(config).profiles, address, () => readCore(address, config, now));
 }
 
+// On `globalThis`: the start-up warm-up (instrumentation.ts) runs in its own bundle, with its own copy of this module.
+const store = globalThis as { headlineChipCounts?: TtlCache<Core> };
+
+/** The profile of a chip, kept for `HEADLINE_SUGGESTED_CACHE_SECONDS`: a count over the whole window moves slowly, and every page load asks for all of them. */
+function chipOf(address: string, config: AppConfig, now: Date): Promise<Core> {
+  const ttl = config.headline.suggestedCacheSeconds * MS_PER_SECOND;
+  store.headlineChipCounts ??= new TtlCache<Core>(
+    ttl,
+    config.coingecko.cacheSeconds * MS_PER_SECOND,
+    config.headline.cacheMaxTokens,
+  );
+  return getUnlessLimited(store.headlineChipCounts, address, () => readCore(address, config, now));
+}
+
 /**
- * The tokens the page offers as chips: in demo mode the ones with a recorded backtest, in live mode every recorded token
- * (a live read works for any of them). A stablecoin is left out (news on it is no trade), SOL kept.
+ * The tokens the page offers as chips. Live: `HEADLINE_SUGGESTED_TOKENS` and the tokenized stocks of
+ * `TOKENIZED_STOCKS`. Demo: the tokens with a recorded backtest, as no other token has recorded news.
  */
-async function offeredTokens(config: AppConfig): Promise<string[]> {
-  const stablecoins = new Set(config.quoteAssetAddresses.filter((address) => address !== config.solMint));
-  const tokens = config.demoMode ? await readRecordedBacktestTokens() : await readRecordedTokens();
-  return tokens.map(({ address }) => address).filter((address) => !stablecoins.has(address));
+export async function offeredTokens(config: AppConfig): Promise<string[]> {
+  if (config.demoMode) return (await readRecordedBacktestTokens()).map(({ address }) => address);
+  const stocks = config.headline.tokenizedStocks.map(({ mint }) => mint);
+  return [...new Set([...config.headline.suggestedTokens, ...stocks])];
 }
 
 /**
@@ -75,10 +92,15 @@ export async function readNewsProfile(
   now = new Date(),
 ): Promise<NewsProfile> {
   const [selected, offered] = await Promise.all([coreOf(address, config, now), offeredTokens(config)]);
-  const settled = await Promise.allSettled(offered.map((token) => coreOf(token, config, now)));
+  const settled = await Promise.allSettled(offered.map((token) => chipOf(token, config, now)));
   const candidates = settled
     .flatMap((read) => (read.status === "fulfilled" && read.value.total > 0 ? [read.value] : []))
-    .map(({ token, total }) => ({ address: token.address, symbol: token.symbol, count: total }))
+    .map(({ token, total }) => ({
+      address: token.address,
+      symbol: token.symbol,
+      count: total,
+      stock: stockOfMint(config.headline.tokenizedStocks, token.address) !== undefined,
+    }))
     .sort((a, b) => b.count - a.count || a.symbol.localeCompare(b.symbol));
   return { ...selected, candidates };
 }

@@ -4,7 +4,7 @@ import { retryOnTimeout } from "@/lib/api/retry-timeout";
 import { queryParams } from "@/lib/api/query-route";
 import { backtestQuerySchema } from "@/lib/headline/api";
 import { invalidRule, toBacktestFailure } from "@/lib/headline/ingest/backtest-failure";
-import { buildBacktest } from "@/lib/headline/ingest/build-backtest";
+import { cachedBacktest } from "@/lib/headline/ingest/backtest-cache";
 
 export const dynamic = "force-dynamic";
 
@@ -15,7 +15,7 @@ export async function GET(request: Request): Promise<Response> {
     return json(failure.body, failure.status);
   }
   try {
-    return json(await retryOnTimeout(() => buildBacktest(rule.data)));
+    return json(await retryOnTimeout(() => cachedBacktest(rule.data)));
   } catch (error) {
     const failure = toBacktestFailure(error);
     console.error("backtest failed:", failure.kind, describeError(error));
