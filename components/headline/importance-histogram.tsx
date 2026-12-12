@@ -43,7 +43,12 @@ export function ImportanceHistogram({ profile, value, onChange }: ImportanceHist
   const { data } = profile;
   const tallest = Math.max(1, ...data.buckets);
   const kept = countAtOrAbove(data.byImportance, minimum);
-  const floor = data.floor > 0 ? ` The demo recorded importance ${data.floor} and above.` : "";
+  const floor =
+    data.floor === 0
+      ? ""
+      : data.provenance.mode === "demo"
+        ? ` The demo recorded importance ${data.floor} and above.`
+        : ` Counted from importance ${data.floor}: the news of a company is read from there.`;
   return (
     <div className="flex flex-col gap-1.5">
       <p id="histogram-title" className="text-caption text-app-muted">

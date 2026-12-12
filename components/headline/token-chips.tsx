@@ -24,7 +24,7 @@ function ChipRow({ label, tokens, selected, onPick }: ChipRowProps) {
   return (
     <div role="group" aria-label={label} className="flex flex-wrap items-center gap-2">
       <span className="w-28 shrink-0 text-caption text-app-muted">{label}</span>
-      {tokens.map(({ address, symbol, count, stock }) => (
+      {tokens.map(({ address, symbol, count, stock, fromImportance }) => (
         <button
           key={address}
           type="button"
@@ -37,7 +37,11 @@ function ChipRow({ label, tokens, selected, onPick }: ChipRowProps) {
           {count !== null && (
             <span className="pr-1.5 text-caption tabular-nums text-app-muted">
               {formatInteger(count)}
-              <span className="sr-only"> {count === 1 ? "headline" : "headlines"}</span>
+              <span className="sr-only">
+                {" "}
+                {count === 1 ? "headline" : "headlines"}
+                {fromImportance > 0 && ` at importance ${fromImportance} or more`}
+              </span>
             </span>
           )}
         </button>
@@ -51,7 +55,9 @@ function ChipRow({ label, tokens, selected, onPick }: ChipRowProps) {
  * with none is not offered as a trade.
  */
 export function TokenChips({ candidates, recorded, selected, onPick }: TokenChipsProps) {
-  const offered = candidates ?? recorded.map(({ address, symbol }) => ({ address, symbol, count: null, stock: false }));
+  const offered =
+    candidates ??
+    recorded.map(({ address, symbol }) => ({ address, symbol, count: null, stock: false, fromImportance: 0 }));
   const crypto = offered.filter((token) => !token.stock);
   const stocks = offered.filter((token) => token.stock);
   if (offered.length === 0) return null;
@@ -59,7 +65,14 @@ export function TokenChips({ candidates, recorded, selected, onPick }: TokenChip
     <div role="group" aria-label="Tokens with headlines" className="flex flex-col gap-1.5">
       <p className="text-caption text-app-muted">Pick a token. The number is its headlines in the backtest window.</p>
       <ChipRow label="Crypto" tokens={crypto} selected={selected} onPick={onPick} />
-      <ChipRow label="Tokenized stocks" tokens={stocks} selected={selected} onPick={onPick} />
+      <ChipRow
+        label={
+          stocks[0]?.fromImportance ? `Tokenized stocks, importance ${stocks[0].fromImportance}+` : "Tokenized stocks"
+        }
+        tokens={stocks}
+        selected={selected}
+        onPick={onPick}
+      />
     </div>
   );
 }

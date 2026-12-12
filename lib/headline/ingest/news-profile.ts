@@ -109,10 +109,11 @@ export async function readNewsProfile(
   );
   const candidates = settled
     .flatMap((read) => (read.status === "fulfilled" && read.value.total > 0 ? [read.value] : []))
-    .map(({ token, total }) => ({
+    .map(({ token, total, floor }) => ({
       address: token.address,
       symbol: token.symbol,
       count: total,
+      fromImportance: floor,
       stock: stockOfMint(config.headline.tokenizedStocks, token.address) !== undefined,
     }))
     .sort((a, b) => b.count - a.count || a.symbol.localeCompare(b.symbol));
