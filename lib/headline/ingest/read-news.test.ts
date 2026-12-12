@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { AnglerError } from "@/lib/angler/errors";
-import type { NewsCoin, NewsItem, NewsPage } from "@/lib/angler/news";
+import type { NewsArgs, NewsCoin, NewsEquity, NewsItem, NewsPage } from "@/lib/angler/news";
 import { parseConfig } from "@/lib/config";
 import { reportEnv, REPORT_SOL } from "@/lib/test/report-env";
 import { sampleAddress } from "@/lib/test/solana-samples";
@@ -20,6 +20,7 @@ function item(id: number, coin: NewsCoin): NewsItem {
     importanceScore: 80,
     coins: [coin.symbol],
     coinEntities: [coin],
+    equityEntities: [],
     summary: undefined,
     publishedAt: "2026-12-08T10:00:00Z",
     ingestedAt: "2026-12-08T10:00:05Z",
@@ -29,7 +30,8 @@ function item(id: number, coin: NewsCoin): NewsItem {
 
 const entity = (name: string, symbol: string): NewsCoin => ({ name, symbol, canonicalId: symbol, confidence: 1 });
 
-const pageOf = (items: NewsItem[]) => vi.fn(async (): Promise<NewsPage> => ({ items, nextCursor: null }));
+const pageOf = (items: NewsItem[]) =>
+  vi.fn(async (_args: NewsArgs): Promise<NewsPage> => ({ items, nextCursor: null }));
 const failing = (error: AnglerError) =>
   vi.fn(async (): Promise<NewsPage> => {
     throw error;
@@ -74,5 +76,50 @@ describe("readHeadlineNews", () => {
       (error: unknown) => error,
     );
     expect(outcome).toBeInstanceOf(AnglerError);
+  });
+
+  describe("a tokenized stock", () => {
+    const STOCK = {
+      address: sampleAddress(2),
+      symbol: "NVDAx",
+      coinId: "nvidia-xstock",
+      stock: { mint: sampleAddress(2), ticker: "NVDA", company: "Nvidia" },
+    };
+    const tag = (symbol: string, confidence = 0.95): NewsEquity => ({
+      name: "NVIDIA",
+      symbol,
+      canonicalId: symbol,
+      confidence,
+    });
+    const tagged = (id: number, ...equityEntities: NewsEquity[]): NewsItem => ({
+      ...item(id, entity("Bitcoin", "BTC")),
+      coinEntities: [],
+      equityEntities,
+    });
+
+    it("asks Angler for the company's name, not a coin, and keeps the items tagged with its ticker, with no coin read", async () => {
+      const load = pageOf([tagged(1, tag("NVDA")), tagged(2, tag("AMD")), tagged(3, tag("NVDA", 0.5)), tagged(4)]);
+      const news = await readHeadlineNews(STOCK, null, window, config, load);
+      expect(load.mock.calls[0]?.[0]).toMatchObject({ text: "Nvidia" });
+      expect(load.mock.calls[0]?.[0]).not.toHaveProperty("coin", expect.anything());
+      expect(news.items.map((entry) => entry.id)).toEqual([1]);
+      expect({ fetched: news.fetched, named: news.named, unavailable: news.unavailable }).toEqual({
+        fetched: 4,
+        named: 2,
+        unavailable: null,
+      });
+    });
+
+    it("says so when the company has headlines and not one equity tag, as a plan that hides equities gives", async () => {
+      const news = await readHeadlineNews(STOCK, null, window, config, pageOf([tagged(1), tagged(2)]));
+      expect(news.unavailable).toContain("2 headlines that mention Nvidia");
+      expect(news.unavailable).toContain("hide equity entities");
+      expect(news.items).toEqual([]);
+    });
+
+    it("finds no news, without a reason, when Angler has none about the company", async () => {
+      const news = await readHeadlineNews(STOCK, null, window, config, pageOf([]));
+      expect({ items: news.items, unavailable: news.unavailable }).toEqual({ items: [], unavailable: null });
+    });
   });
 });

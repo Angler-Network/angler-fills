@@ -11,7 +11,8 @@ import { type ArmAnswer, type ArmNews, type ArmQuery, RECENT_HEADLINES } from "@
 import { advanceCursor, matchNews } from "@/lib/headline/arm/matcher";
 import { armCaches, getUnlessLimited } from "./arm-cache";
 import { HeadlineDataError } from "./data-error";
-import { missingCoin, newsOfToken, readHeadlineNews } from "./read-news";
+import { missingCoin, newsFilter, newsOfToken, readHeadlineNews } from "./read-news";
+import { demoStockUnrecorded } from "./stock-demo";
 import { readTokenCoin, type TokenRead } from "./read-market";
 import { headlineWindow } from "./window";
 import { MS_PER_MINUTE } from "@/lib/time";
@@ -37,7 +38,7 @@ export async function resolveToken(tokenAddress: string, config: AppConfig): Pro
     readTokenCoin(tokenAddress, config, (request, schema) => coingeckoGet(request, schema, config)),
   );
   if (found === null) throw new HeadlineDataError("no_pool", "Coingecko lists no pool for this token.");
-  if (found.coin === null && tokenAddress !== config.solMint) {
+  if (found.coin === null && tokenAddress !== config.solMint && found.token.stock === undefined) {
     throw new HeadlineDataError("no_coin", missingCoin(found.token.coinId));
   }
   return found;
@@ -63,7 +64,7 @@ export async function pollNews(query: ArmQuery, config: AppConfig = getConfig(),
   const oldest = now.getTime() - lookbackMs;
   const sinceMs = Math.max(Date.parse(query.since), oldest);
   const afterMs = Math.max(Date.parse(query.after ?? query.since), oldest);
-  const args = { coin: token.symbol, from: new Date(sinceMs - lookbackMs), to: now };
+  const args = { ...newsFilter(token), from: new Date(sinceMs - lookbackMs), to: now };
   const news = await collectNews(args, NEWS_MAX_PAGES, (cursor) => getNews({ ...args, cursor }, config));
   const items = newsWithKeyword(newsOfToken(news.items, token, coin, config), query.keyword);
   const matches = matchNews(items, { minImportance: query.minImportance, sinceMs: afterMs, seen: NO_SEEN });
@@ -88,6 +89,7 @@ function noMatchText(symbol: string, query: ArmQuery, items: readonly NewsItem[]
  * backtest does, from the fixtures of the window the recording was made for. Demo mode only.
  */
 export async function replayNews(query: ArmQuery, config: AppConfig = getConfig()): Promise<ArmAnswer> {
+  await demoStockUnrecorded(query.token, config);
   const resolved = await resolveToken(query.token, config);
   const recordedAt = new Date((await readRecordedManifest()).recordedAt);
   const news = await readHeadlineNews(resolved.token, resolved.coin, headlineWindow(recordedAt), config, undefined, {

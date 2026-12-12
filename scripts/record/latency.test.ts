@@ -41,6 +41,7 @@ function article(id: number, ingestedAt: string, publishedAt: string): NewsItem 
     importanceScore: 80,
     coins: [SYMBOL],
     coinEntities: [{ name: SYMBOL, symbol: SYMBOL.toUpperCase(), canonicalId: undefined, confidence: 0.9 }],
+    equityEntities: [],
     summary: undefined,
     publishedAt,
     ingestedAt,

@@ -23,6 +23,7 @@ function config(overrides: Record<string, string> = {}): AppConfig {
 function newsOf(coin: PoolToken, id: number, overrides: Partial<NewsItem> = {}): NewsItem {
   return news(id, {
     coinEntities: [{ name: coin.name, symbol: coin.symbol, canonicalId: coin.symbol, confidence: 1 }],
+    equityEntities: [],
     ...overrides,
   });
 }

@@ -18,10 +18,10 @@ export function BacktestSources({ response }: BacktestSourcesProps) {
     <Card titleId="sources-title" title="What the backtest ran on">
       <dl className="flex flex-col gap-3 text-body">
         <div>
-          <dt className="text-app-ink">News of {token.coinName ?? token.symbol}</dt>
+          <dt className="text-app-ink">News of {token.stock?.company ?? token.coinName ?? token.symbol}</dt>
           <dd className="text-caption text-app-muted">{newsSpanText(news)}</dd>
           <dd className="text-caption text-app-faint">
-            {linkRuleText(news, token.symbol)} A trade is entered from the time Angler read the news, never from its
+            {linkRuleText(news, token)} A trade is entered from the time Angler read the news, never from its
             publication time.
           </dd>
         </div>

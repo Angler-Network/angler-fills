@@ -13,10 +13,11 @@ function response(parts: {
   keyword?: string;
   highestImportance?: number | null;
   suggestion?: BacktestResponse["suggestion"];
+  stock?: BacktestResponse["token"]["stock"];
 }): BacktestResponse {
   const trades = parts.trades ?? [];
   return {
-    token: { symbol: "JUP", coinName: "Jupiter" },
+    token: { symbol: "JUP", coinName: "Jupiter", stock: parts.stock ?? null },
     news: {
       unavailable: null,
       fetched: 16,
@@ -75,6 +76,26 @@ describe("emptyNotices", () => {
       expected: [
         "Angler returned 16 items for the ticker JUP, and 9 name Jupiter, but Angler scored its coin below 0.91 in all of them: they are namesakes or passing mentions, so they are left out.",
       ],
+    },
+    {
+      name: "says a tokenized stock's headlines carry no tag of its ticker, and names the company, not the coin",
+      given: response({
+        news: { fetched: 12, named: 0, matched: 0 },
+        newsItems: 0,
+        stock: { ticker: "NVDA", company: "Nvidia" },
+      }),
+      expected: [
+        "Angler returned 12 items for the text Nvidia, and none is tagged with the equity NVDA: they mention the word, not the company, so they are left out.",
+      ],
+    },
+    {
+      name: "says a tokenized stock has no news at the importance asked for",
+      given: response({
+        news: { fetched: 0, named: 0, matched: 0, askedMinImportance: 90 },
+        newsItems: 0,
+        stock: { ticker: "NVDA", company: "Nvidia" },
+      }),
+      expected: ["Angler has no news about Nvidia at importance 90 or more in the window."],
     },
     {
       name: "says the keyword left out every linked headline",

@@ -14,6 +14,7 @@ function item(id: number, publishedAt: string): NewsItem {
     importanceScore: 50,
     coins: [],
     coinEntities: [],
+    equityEntities: [],
     summary: undefined,
     publishedAt,
     ingestedAt: publishedAt,

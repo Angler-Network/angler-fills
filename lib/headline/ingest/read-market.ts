@@ -10,6 +10,7 @@ import { getOrNull } from "@/lib/coingecko/get-or-null";
 import { rankSolFeePools } from "@/lib/report/ingest/sol-fee-pool";
 import { parseDecimal } from "@/lib/money";
 import { mainPool } from "@/lib/spot/main-pool";
+import { stockOfMint, type TokenizedStock } from "@/lib/headline/stocks";
 import { tokenSide } from "@/lib/spot/pools";
 import { candlePageRequest } from "./requests";
 
@@ -54,10 +55,10 @@ export type TokenRead = {
   pool: Pool;
   /** Set when no pool had a listed coin on the other side and the first pool was taken. */
   poolNotice: string | undefined;
-  token: { address: string; symbol: string; coinId: string | undefined };
+  token: { address: string; symbol: string; coinId: string | undefined; stock: TokenizedStock | undefined };
   /**
    * The listed coin, whose name the news is matched on. Null when Coingecko links the token to no coin, knows none, or the
-   * token is the native mint, which is matched on its symbol and needs no coin.
+   * token is the native mint (matched on its symbol) or a tokenized stock (matched on its company), which need no coin.
    */
   coin: Coin | null;
 };
@@ -72,7 +73,8 @@ export async function readTokenCoin(tokenAddress: string, config: AppConfig, get
   if (pool === undefined) return null;
   const token = tokenSide(pool, tokenAddress) === "quote" ? pool.quoteToken : pool.baseToken;
   const coinId = token.coingeckoCoinId;
-  const needsCoin = coinId !== undefined && tokenAddress !== config.solMint;
+  const stock = stockOfMint(config.headline.tokenizedStocks, token.address);
+  const needsCoin = coinId !== undefined && tokenAddress !== config.solMint && stock === undefined;
   const coin = !needsCoin ? null : await getOrNull(get(coinRequest(coinId), coinSchema));
-  return { pool, poolNotice, token: { address: token.address, symbol: token.symbol, coinId }, coin };
+  return { pool, poolNotice, token: { address: token.address, symbol: token.symbol, coinId, stock }, coin };
 }

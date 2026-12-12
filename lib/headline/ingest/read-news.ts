@@ -3,9 +3,10 @@ import { AnglerError } from "@/lib/angler/errors";
 import { newsWithKeyword } from "@/lib/angler/keyword";
 import { getNews, type NewsArgs, type NewsItem, type NewsPage } from "@/lib/angler/news";
 import { collectNews, NEWS_MAX_PAGES } from "@/lib/angler/news-window";
-import { newsForSymbol, newsForToken } from "@/lib/angler/token-match";
+import { newsForEquity, newsForSymbol, newsForToken } from "@/lib/angler/token-match";
 import type { Coin } from "@/lib/coingecko/coin";
 import type { AppConfig } from "@/lib/config";
+import type { TokenizedStock } from "@/lib/headline/stocks";
 import type { HeadlineWindow } from "./window";
 
 export type HeadlineNews = {
@@ -28,7 +29,14 @@ export type NewsToken = {
   symbol: string;
   /** The `coingecko_coin_id` of the token, when it has one. */
   coinId: string | undefined;
+  /** Set for a tokenized stock: its news is read through the equity entity of the company, not through a coin. */
+  stock?: TokenizedStock | undefined;
 };
+
+/** What Angler is asked for: the token's symbol, or for a tokenized stock the name of its company. */
+export function newsFilter(token: NewsToken): Pick<NewsArgs, "coin" | "text"> {
+  return token.stock === undefined ? { coin: token.symbol } : { text: token.stock.company };
+}
 
 /** No news, for a reason the page states: the backtest then runs on none. */
 export function unavailableNews(window: HeadlineWindow, unavailable: string): HeadlineNews {
@@ -49,6 +57,17 @@ export function missingCoin(coinId: string | undefined): string {
     : `Coingecko has no coin with the id ${coinId} that it links to this token, so its news cannot be matched to it.`;
 }
 
+/**
+ * Angler hides entity types by plan, and an empty `entities` then looks like an item about no company. A read that finds
+ * headlines about the company and not one equity tag says so, so a plan or a ticker that does not fit is not taken for
+ * a quiet week.
+ */
+function untaggedStockNews(token: NewsToken, items: NewsItem[]): string | null {
+  const { stock } = token;
+  if (stock === undefined || items.length === 0 || items.some((item) => item.equityEntities.length > 0)) return null;
+  return `Angler found ${items.length} headlines that mention ${stock.company}, and none carries an equity tag, so none can be linked to ${stock.ticker}. Angler's plan for this key may hide equity entities.`;
+}
+
 function unreadable(error: AnglerError): string | null {
   if (error.kind === "fixture") return `Demo mode cannot read the recorded news: ${error.detail}`;
   if (error.kind === "config") return `The news cannot be read: ${error.detail}.`;
@@ -56,17 +75,19 @@ function unreadable(error: AnglerError): string | null {
 }
 
 /**
- * Kept only when an item names the token's listed coin (`newsForToken`: the symbol alone also matches another coin with
- * the same ticker) and Angler scored that coin at `minConfidence` or more. The network's native mint is the one exception
- * and matches on the symbol (`newsForSymbol`), because its coin is "Wrapped SOL" at Coingecko and "Solana" at Angler.
+ * A tokenized stock keeps the items tagged with the equity of its ticker (`newsForEquity`). Any other token is kept only
+ * when an item names the token's listed coin (`newsForToken`: the symbol alone also matches another coin with the same
+ * ticker) and Angler scored that coin at `minConfidence` or more. The network's native mint is the one exception and
+ * matches on the symbol (`newsForSymbol`), because its coin is "Wrapped SOL" at Coingecko and "Solana" at Angler.
  */
 export function newsOfToken(
   items: NewsItem[],
   token: NewsToken,
   coin: Coin | null,
   config: AppConfig,
-  minConfidence = config.headline.minCoinConfidence,
+  minConfidence = token.stock === undefined ? config.headline.minCoinConfidence : config.headline.minEquityConfidence,
 ): NewsItem[] {
+  if (token.stock !== undefined) return newsForEquity(items, token.stock.ticker, minConfidence);
   return token.address === config.solMint || coin === null
     ? newsForSymbol(items, token.symbol, minConfidence)
     : newsForToken(items, { symbol: token.symbol, name: coin.name }, minConfidence);
@@ -91,10 +112,14 @@ export async function readHeadlineNews(
   { minImportance, maxPages = NEWS_MAX_PAGES, keyword = "" }: NewsReadOptions = {},
 ): Promise<HeadlineNews> {
   const native = token.address === config.solMint;
-  if (!native && coin === null) return unavailableNews(window, missingCoin(token.coinId));
-  const args = { coin: token.symbol, from: window.from, to: window.to, minImportance };
+  if (!native && coin === null && token.stock === undefined) {
+    return unavailableNews(window, missingCoin(token.coinId));
+  }
+  const args = { ...newsFilter(token), from: window.from, to: window.to, minImportance };
   try {
     const news = await collectNews(args, maxPages, (cursor) => loadPage({ ...args, cursor }, config));
+    const untagged = untaggedStockNews(token, news.items);
+    if (untagged !== null) return { ...unavailableNews(window, untagged), fetched: news.items.length };
     const linked = newsOfToken(news.items, token, coin, config);
     const items = newsWithKeyword(linked, keyword);
     return {

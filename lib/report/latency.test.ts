@@ -25,6 +25,7 @@ function news(id: number, ingestedOffset: number, overrides: Partial<NewsItem> =
     importanceScore: 70,
     coins: ["AAA"],
     coinEntities: [{ name: "Token AAA", symbol: "AAA", canonicalId: "AAA", confidence: 0.9 }],
+    equityEntities: [],
     summary: undefined,
     publishedAt: iso(ingestedOffset - 5),
     ingestedAt: iso(ingestedOffset),
@@ -73,6 +74,7 @@ describe("newsBeforeSwap", () => {
   it("keeps only the news of the token: the same ticker under another name is another coin", () => {
     const lookAlike = news(2, -30, {
       coinEntities: [{ name: "Another AAA", symbol: "AAA", canonicalId: "AAA", confidence: 0.9 }],
+      equityEntities: [],
     });
     const items = [news(1, -600), lookAlike];
     expect(newsBeforeSwap(items, { symbol: "AAA", name: "Token AAA" }, SWAP_TIMESTAMP)?.id).toBe(1);

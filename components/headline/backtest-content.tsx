@@ -7,6 +7,7 @@ import type { RulePatch } from "@/lib/headline/types";
 import { SECONDS_PER_MINUTE } from "@/lib/time";
 import { emptyNotices } from "@/lib/headline/view/empty-state";
 import { type FunnelSegment, funnelOf } from "@/lib/headline/view/funnel";
+import { stockNotice } from "@/lib/headline/view/stock-notice";
 import { rowSources } from "@/lib/headline/view/row-sources";
 import { testedLine } from "@/lib/headline/view/spans";
 import { tradeRowView } from "@/lib/headline/view/trade-row";
@@ -16,6 +17,7 @@ import { BacktestTotals } from "./backtest-totals";
 import { EventStudyBlock } from "./event-study-block";
 import { FunnelBar } from "./funnel-bar";
 import type { RowReplay } from "./row-replay";
+import { StockNotice } from "./stock-notice";
 import { TradeChart } from "./trade-chart";
 import { TradeTable } from "./trade-table";
 
@@ -57,8 +59,10 @@ export function BacktestContent({ response, onChangeRule, replay }: BacktestCont
   const notices = emptyNotices(response);
   const { suggestion } = response;
   const hasTrades = response.result.trades.length > 0;
+  const stock = stockNotice(response);
   return (
     <div className="flex flex-col gap-4">
+      {stock !== null && <StockNotice notice={stock} />}
       {notices.length > 0 && (
         <div className="flex flex-col items-start gap-3 rounded-card bg-app-card p-4 text-body text-app-muted">
           <ul role="status" className="flex flex-col gap-1">

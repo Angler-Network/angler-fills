@@ -43,6 +43,7 @@ export function news(id: number, overrides: Partial<NewsItem> = {}): NewsItem {
     importanceScore: 50,
     coins: ["AAA"],
     coinEntities: [{ name: "Aaa Coin", symbol: "AAA", canonicalId: "AAA", confidence: 1 }],
+    equityEntities: [],
     summary: undefined,
     publishedAt: new Date(at(0) * 1000).toISOString(),
     ingestedAt: new Date(at(1) * 1000).toISOString(),

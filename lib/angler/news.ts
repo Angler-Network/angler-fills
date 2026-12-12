@@ -9,9 +9,14 @@ const NEWS_ENDPOINT = "/v1/news";
 /** Documented range 1 to 200, default 50: https://api.angler.network/docs */
 export const NEWS_MAX_LIMIT = 200;
 
+const MIN_TEXT_CHARS = 3;
+
+/** One of `coin` and `text` names what the news is about. */
 export type NewsArgs = {
   /** A coin symbol such as `BONK`, in any case: Angler documents symbols in uppercase, so the request holds it uppercase. One coin per call. */
-  coin: string;
+  coin?: string | undefined;
+  /** Angler's text search over titles and bodies (`q`), for news that has no coin: a company name. At least 3 characters. */
+  text?: string | undefined;
   /** Inclusive lower bound on `published_at`. */
   from: Date;
   to: Date;
@@ -28,8 +33,15 @@ export function normalizeSymbol(symbol: string): string {
 
 /** `from`, `to` and `limit` are always sent, so the recorder and a demo-mode read build the same request. */
 export function newsRequest(args: NewsArgs): AnglerRequest {
-  const coin = normalizeSymbol(args.coin);
+  const coin = args.coin === undefined ? undefined : normalizeSymbol(args.coin);
+  const text = args.text?.trim();
+  if ((coin === undefined) === (text === undefined)) {
+    throw new AnglerError("input", NEWS_ENDPOINT, "exactly one of a coin and a text is needed");
+  }
   if (coin === "") throw new AnglerError("input", NEWS_ENDPOINT, "a coin is empty");
+  if (text !== undefined && text.length < MIN_TEXT_CHARS) {
+    throw new AnglerError("input", NEWS_ENDPOINT, `a text is under ${MIN_TEXT_CHARS} characters`);
+  }
   if (Number.isNaN(args.from.getTime()) || Number.isNaN(args.to.getTime())) {
     throw new AnglerError("input", NEWS_ENDPOINT, "a time is not a valid date");
   }
@@ -45,6 +57,7 @@ export function newsRequest(args: NewsArgs): AnglerRequest {
     path: NEWS_ENDPOINT,
     query: {
       coin,
+      q: text,
       from: args.from.toISOString(),
       to: args.to.toISOString(),
       limit,
@@ -57,6 +70,14 @@ export function newsRequest(args: NewsArgs): AnglerRequest {
 const timestamp = z.iso.datetime({ offset: true });
 
 export type NewsCoin = { name: string; symbol: string; canonicalId: string | undefined; confidence: number };
+
+/** An `equity` entity: a listed company. Its `symbol` is the exchange ticker. */
+export type NewsEquity = {
+  name: string;
+  symbol: string | undefined;
+  canonicalId: string | undefined;
+  confidence: number;
+};
 
 export type NewsItem = {
   id: number;
@@ -75,6 +96,8 @@ export type NewsItem = {
   coins: string[];
   /** The coin entities of the item: name and symbol as Angler read them. Used by `newsForToken`. */
   coinEntities: NewsCoin[];
+  /** The equity entities of the item. Empty when Angler tags none, and when the API key's plan hides equity entities. */
+  equityEntities: NewsEquity[];
   summary: string | undefined;
   publishedAt: string;
   /** When Angler read the item. Later than `publishedAt` by seconds, and by hours for a `late` item. */
@@ -83,7 +106,7 @@ export type NewsItem = {
   late: boolean;
 };
 
-const coinEntityWireSchema = z.object({
+const entityWireSchema = z.object({
   type: z.string(),
   name: z.string(),
   symbol: z.string().optional(),
@@ -137,11 +160,13 @@ const newsItemWireSchema = z.object({
     .catch(undefined),
   importance_score: z.number().int().min(0).max(100),
   coins: z.array(z.string()).optional(),
-  // Only the coin entities are kept: the other types (persons, countries) are not read.
+  // Only the coin and equity entities are kept: the other types (persons, countries) are not read.
   entities: z
-    .array(coinEntityWireSchema)
+    .array(entityWireSchema)
     .optional()
-    .transform((list) => list?.filter((entity) => entity.type === "coin" && entity.symbol !== undefined)),
+    .transform((list) =>
+      list?.filter((entity) => (entity.type === "coin" && entity.symbol !== undefined) || entity.type === "equity"),
+    ),
   summary_short: z.string().optional(),
   published_at: timestamp,
   ingested_at: timestamp,
@@ -171,12 +196,22 @@ export const newsPageSchema = newsPageWireSchema.transform((page): NewsPage => (
     url: item.url,
     importanceScore: item.importance_score,
     coins: item.coins ?? [],
-    coinEntities: (item.entities ?? []).map((entity): NewsCoin => ({
-      name: entity.name,
-      symbol: normalizeSymbol(entity.symbol ?? ""),
-      canonicalId: entity.canonical_id,
-      confidence: entity.confidence,
-    })),
+    coinEntities: (item.entities ?? [])
+      .filter((entity) => entity.type === "coin")
+      .map((entity): NewsCoin => ({
+        name: entity.name,
+        symbol: normalizeSymbol(entity.symbol ?? ""),
+        canonicalId: entity.canonical_id,
+        confidence: entity.confidence,
+      })),
+    equityEntities: (item.entities ?? [])
+      .filter((entity) => entity.type === "equity")
+      .map((entity): NewsEquity => ({
+        name: entity.name,
+        symbol: entity.symbol,
+        canonicalId: entity.canonical_id,
+        confidence: entity.confidence,
+      })),
     summary: item.summary_short,
     publishedAt: item.published_at,
     ingestedAt: item.ingested_at,

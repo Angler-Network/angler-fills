@@ -11,6 +11,7 @@ function item(id: number, ingestedAt: string, title = `Headline ${id}`): NewsIte
     importanceScore: 80,
     coins: [],
     coinEntities: [],
+    equityEntities: [],
     summary: undefined,
     publishedAt: ingestedAt,
     ingestedAt,

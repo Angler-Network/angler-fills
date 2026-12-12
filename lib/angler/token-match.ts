@@ -1,4 +1,4 @@
-import { type NewsCoin, type NewsItem, normalizeSymbol } from "./news";
+import { type NewsCoin, type NewsEquity, type NewsItem, normalizeSymbol } from "./news";
 
 export type TokenRef = { symbol: string; name: string };
 
@@ -38,5 +38,25 @@ export function newsForSymbol(items: NewsItem[], symbol: string, minConfidence =
   const wanted = normalizeSymbol(symbol);
   return items.filter((item) =>
     item.coinEntities.some((entity) => entity.symbol === wanted && scored(entity, minConfidence)),
+  );
+}
+
+function scoredEquity(entity: NewsEquity, minConfidence: number): boolean {
+  return entity.confidence >= minConfidence;
+}
+
+function isTicker(entity: NewsEquity, ticker: string): boolean {
+  return [entity.symbol, entity.canonicalId].some((id) => id !== undefined && normalizeSymbol(id) === ticker);
+}
+
+/**
+ * The items tagged with the equity of a listed company, for a tokenized stock: an `equity` entity whose symbol (or
+ * canonical id) is the ticker, scored at `minConfidence` or more. A mention that Angler did not resolve to the company
+ * has no such entity, and a text hit alone never counts: a missed headline is safer than a wrong one for a backtest.
+ */
+export function newsForEquity(items: NewsItem[], ticker: string, minConfidence = 0): NewsItem[] {
+  const wanted = normalizeSymbol(ticker);
+  return items.filter((item) =>
+    item.equityEntities.some((entity) => isTicker(entity, wanted) && scoredEquity(entity, minConfidence)),
   );
 }

@@ -17,6 +17,7 @@ import { toNewsInput } from "./news-input";
 import { articlesById, splitByCandleSpan } from "./news-span";
 import { readBacktest } from "./read-backtest";
 import { highestImportanceAvailable } from "./read-news";
+import { demoStockUnrecorded } from "./stock-demo";
 import { readTokenCoin, type TokenRead } from "./read-market";
 import { backtestCandles } from "./scaled-candles";
 import { timedGet } from "./timed-get";
@@ -58,6 +59,7 @@ export async function buildBacktest(
   now = new Date(),
 ): Promise<BacktestResponse> {
   const { asOf, newsMinImportance, unavailable } = await recording(rule, config, now);
+  await demoStockUnrecorded(rule.token, config);
   const window = backtestWindow(asOf, config.headline.newsDays);
   // The mint read does not wait for the Coingecko reads; it never rejects.
   const pricingRead = readScaledPricing(rule.token, config);
@@ -125,7 +127,12 @@ export async function buildBacktest(
     provenance: await recordedAtAsOf(await coingeckoProvenance(config, BACKTEST_SOURCE, asOf, readTimes.oldest)),
     poolProvenance: await recordedAtAsOf(await coingeckoProvenance(config, POOL_SOURCE, asOf, readTimes.pools)),
     newsProvenance: anglerProvenance(config, asOf),
-    token: { address: token.address, symbol: token.symbol, coinName: coin?.name ?? null },
+    token: {
+      address: token.address,
+      symbol: token.symbol,
+      coinName: coin?.name ?? null,
+      stock: token.stock ? { ticker: token.stock.ticker, company: token.stock.company } : null,
+    },
     pool: {
       address: pool.address,
       name: pool.name,
@@ -142,7 +149,7 @@ export async function buildBacktest(
       fetched: news.fetched,
       named: news.named,
       keywordExcluded: news.keywordExcluded,
-      minCoinConfidence: config.headline.minCoinConfidence,
+      minCoinConfidence: token.stock ? config.headline.minEquityConfidence : config.headline.minCoinConfidence,
       askedMinImportance: newsMinImportance,
       pageLimit: config.headline.newsMaxPages,
       matched: news.items.length,

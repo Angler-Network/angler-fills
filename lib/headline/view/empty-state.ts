@@ -1,5 +1,6 @@
 import { formatRate } from "@/lib/format";
 import type { BacktestResponse } from "@/lib/headline/api";
+import { newsSubject } from "./news-subject";
 
 /**
  * Why a backtest has little or nothing to show, one sentence each. Empty means the table and the totals speak for
@@ -26,18 +27,20 @@ export function emptyNotices(response: BacktestResponse): string[] {
 }
 
 function noMatchedNews({ news, token, suggestion, result }: BacktestResponse): string {
-  const coin = token.coinName ?? "the coin";
+  const subject = newsSubject(token);
   if (news.keywordExcluded > 0) {
-    return `Angler has ${plural(news.keywordExcluded, "headline")} linked to ${token.symbol} in the window, and none holds "${result.rule.keyword}" in its headline.`;
+    return `Angler has ${plural(news.keywordExcluded, "headline")} linked to ${subject.about} in the window, and none holds "${result.rule.keyword}" in its headline.`;
   }
   if (news.fetched === 0) {
-    const none = `Angler has no news about ${token.symbol} at importance ${news.askedMinImportance} or more in the window.`;
+    const none = `Angler has no news about ${subject.about} at importance ${news.askedMinImportance} or more in the window.`;
     return suggestion === null ? none : `${none} The highest among its newest items is ${suggestion.minImportance}.`;
   }
   if (news.named === 0) {
-    return `Angler returned ${news.fetched} items for the ticker ${token.symbol}, and none names ${coin}: they are about another coin with the same ticker, so they are left out.`;
+    return token.stock
+      ? `Angler returned ${news.fetched} items for ${subject.asked}, and none is tagged with the equity ${token.stock.ticker}: they mention the word, not the company, so they are left out.`
+      : `Angler returned ${news.fetched} items for ${subject.asked}, and none names ${token.coinName ?? "the coin"}: they are about another coin with the same ticker, so they are left out.`;
   }
-  return `Angler returned ${news.fetched} items for the ticker ${token.symbol}, and ${news.named} name ${coin}, but Angler scored its coin below ${news.minCoinConfidence} in all of them: they are namesakes or passing mentions, so they are left out.`;
+  return `Angler returned ${news.fetched} items for ${subject.asked}, and ${news.named} ${subject.named}, but Angler scored its ${token.stock ? "company" : "coin"} below ${news.minCoinConfidence} in all of them: they are namesakes or passing mentions, so they are left out.`;
 }
 
 function plural(count: number, noun: string): string {
