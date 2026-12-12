@@ -1,5 +1,6 @@
 import { z } from "zod";
-import { positiveInt, positiveIntMax, wholeNumber, wholeNumberList } from "@/lib/env-parsers";
+import { addressList } from "@/lib/address-list";
+import { booleanFromEnv, positiveInt, positiveIntMax, wholeNumber, wholeNumberList } from "@/lib/env-parsers";
 import { ruleSchema } from "./rule";
 import { type TokenizedStock, tokenizedStocksSchema } from "./stocks";
 import { HOLDING_MINUTES_MAX, IMPORTANCE_MAX, IMPORTANCE_MIN } from "./types";
@@ -17,6 +18,9 @@ const MIN_HEADLINE_POLL_SECONDS = 10;
 const MAX_HEADLINE_POLL_SECONDS = 3600;
 const MAX_HEADLINE_POLL_LOOKBACK_MINUTES = 24 * 60;
 const MAX_HEADLINE_CACHE_TOKENS = 2000;
+const MAX_HEADLINE_SUGGESTED_TOKENS = 20;
+const MAX_HEADLINE_SLOW_CACHE_SECONDS = 24 * 3600;
+const MAX_HEADLINE_BACKTEST_CACHE_ENTRIES = 500;
 
 export const headlineEnvShape = {
   HEADLINE_NEWS_DAYS: positiveIntMax(MAX_HEADLINE_NEWS_DAYS),
@@ -40,6 +44,11 @@ export const headlineEnvShape = {
   HEADLINE_MIN_COIN_CONFIDENCE: z.coerce.number().gt(0).max(1),
   HEADLINE_MIN_EQUITY_CONFIDENCE: z.coerce.number().gt(0).max(1),
   TOKENIZED_STOCKS: tokenizedStocksSchema,
+  HEADLINE_SUGGESTED_TOKENS: addressList.pipe(z.array(z.string()).max(MAX_HEADLINE_SUGGESTED_TOKENS)),
+  HEADLINE_SUGGESTED_CACHE_SECONDS: positiveIntMax(MAX_HEADLINE_SLOW_CACHE_SECONDS),
+  HEADLINE_BACKTEST_CACHE_SECONDS: positiveIntMax(MAX_HEADLINE_SLOW_CACHE_SECONDS),
+  HEADLINE_BACKTEST_CACHE_ENTRIES: positiveIntMax(MAX_HEADLINE_BACKTEST_CACHE_ENTRIES),
+  HEADLINE_WARM_AT_START: booleanFromEnv,
 };
 
 export type HeadlineSettings = {
@@ -86,6 +95,16 @@ export type HeadlineSettings = {
   minEquityConfidence: number;
   /** The tokenized stocks whose news is read through the company's equity entity. */
   tokenizedStocks: readonly TokenizedStock[];
+  /** The crypto tokens the rule form offers as chips in live mode, with the tokenized stocks. */
+  suggestedTokens: readonly string[];
+  /** Seconds the headline counts of the chips are kept: they cover the whole window and move slowly. */
+  suggestedCacheSeconds: number;
+  /** Seconds a backtest result is kept and served again for the same rule, with its own read times. */
+  backtestCacheSeconds: number;
+  /** Backtest results kept at most; the oldest goes first. */
+  backtestCacheEntries: number;
+  /** Live mode: build the default backtest of every chip when the server starts. */
+  warmAtStart: boolean;
 };
 
 export function headlineSettings(e: z.output<z.ZodObject<typeof headlineEnvShape>>): HeadlineSettings {
@@ -113,5 +132,10 @@ export function headlineSettings(e: z.output<z.ZodObject<typeof headlineEnvShape
     minCoinConfidence: e.HEADLINE_MIN_COIN_CONFIDENCE,
     minEquityConfidence: e.HEADLINE_MIN_EQUITY_CONFIDENCE,
     tokenizedStocks: e.TOKENIZED_STOCKS,
+    suggestedTokens: e.HEADLINE_SUGGESTED_TOKENS,
+    suggestedCacheSeconds: e.HEADLINE_SUGGESTED_CACHE_SECONDS,
+    backtestCacheSeconds: e.HEADLINE_BACKTEST_CACHE_SECONDS,
+    backtestCacheEntries: e.HEADLINE_BACKTEST_CACHE_ENTRIES,
+    warmAtStart: e.HEADLINE_WARM_AT_START,
   };
 }
