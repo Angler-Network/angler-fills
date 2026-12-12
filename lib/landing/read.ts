@@ -35,7 +35,9 @@ async function readFinding(config: AppConfig): Promise<Finding | null> {
   const { defaults } = config.headline;
   const rule = {
     token: config.defaultTokenMint,
+    side: "buy" as const,
     minImportance: defaults.minImportance,
+    keyword: "",
     sizeUsd: defaults.sizeUsd,
     holdingMinutes: defaults.holdingMinutes,
     maxCostBps: defaults.maxCostBps,

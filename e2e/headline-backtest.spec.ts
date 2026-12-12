@@ -107,13 +107,14 @@ test("a trade row links its article and shows the ingest time, an entry candle a
 
 test("a recorded token is one click away: nobody has to paste a mint", async ({ page }) => {
   await page.goto("/headline");
-  const recorded = page.getByRole("group", { name: "Recorded tokens" });
-  const buttons = recorded.getByRole("button");
+  const offered = page.getByRole("group", { name: "Tokens with headlines" });
+  const buttons = offered.getByRole("button");
   await expect(buttons.first()).toBeVisible();
   const last = buttons.last();
-  const mint = await last.getAttribute("title");
+  const title = await last.locator("[title]").first().getAttribute("title");
   await last.click();
-  await expect(page.getByLabel("Token (mint address)")).toHaveValue(mint ?? "");
+  await expect(last).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByLabel("Token (mint address)")).toHaveValue(title?.split(" · ").at(-1) ?? "");
 });
 
 // The same page on a phone and on a desktop.

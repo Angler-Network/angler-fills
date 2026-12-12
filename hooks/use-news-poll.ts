@@ -38,7 +38,7 @@ export function useNewsPoll(armed: Armed | null, intervalMs: number, onMatch: (i
       let wait = intervalMs;
       try {
         const sent = cursor;
-        const answer = await readArmAnswer(armPollUrl(rule.token, rule.minImportance, sent), controller.signal);
+        const answer = await readArmAnswer(armPollUrl(rule, sent), controller.signal);
         cursor = { since: answer.cursor, after: sent?.after ?? answer.cursor };
         setSettled((previous) => ({
           armed: current,

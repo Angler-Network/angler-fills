@@ -5,7 +5,7 @@ import { savePageScreenshot } from "./support/screenshot";
 import { DEMO_URL } from "./support/servers";
 
 // Runs against the server of the "signing" project, which is not in demo mode: there is no wallet here, and the replay
-// has to work without one. The backtest and the guard inputs come from the recorded demo server.
+// has to work without one. The backtest, the guard inputs and the news profile come from the recorded demo server.
 const COST_BPS = 10;
 const LARGE_IMPACT = "0.05";
 const USDC_PRICE = "1";
@@ -17,7 +17,7 @@ async function fakeMarket(page: Page, impact: string): Promise<{ sent: string[] 
     sent.push(route.request().url());
     return route.fulfill({ status: 503, json: { error: "Nothing is sent by a replay." } });
   });
-  await page.route(/\/api\/headline\/(backtest|guard)\?/, async (route) => {
+  await page.route(/\/api\/headline\/(backtest|guard|news-profile)\?/, async (route) => {
     const url = new URL(route.request().url());
     const answer = await (await route.fetch({ url: `${DEMO_URL}${url.pathname}${url.search}` })).json();
     await route.fulfill({

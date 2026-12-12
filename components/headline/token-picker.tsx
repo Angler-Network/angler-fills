@@ -1,8 +1,6 @@
 "use client";
 
 import { Badge } from "@/components/ui/badge";
-import { RecordedTokens } from "@/components/ui/recorded-tokens";
-import type { RecordedToken } from "@/lib/coingecko/manifest";
 import { SourceChip } from "@/components/ui/source-chip";
 import { Notice } from "@/components/ui/notice";
 import { PROVIDERS } from "@/lib/links";
@@ -13,8 +11,6 @@ import { formatTokenPrice, formatUsdCompact } from "@/lib/format";
 import { searchTokens } from "@/lib/spot/search-tokens";
 
 type TokenPickerProps = {
-  /** The tokens the demo has data for. */
-  recorded: readonly RecordedToken[];
   /** Addresses of the quote assets: a search result is the other side of the pool. */
   quoteAssets: readonly string[];
   /** Live mode searches Coingecko; the demo has no recording of a search. */
@@ -22,13 +18,13 @@ type TokenPickerProps = {
   onPick: (address: string) => void;
 };
 
-/** Recorded tokens as buttons, and in live mode a search by name or symbol: nobody has to know a mint to test a token. */
-export function TokenPicker({ recorded, quoteAssets, canSearch, onPick }: TokenPickerProps) {
+/** In live mode a search by name or symbol: nobody has to know a mint to test a token. */
+export function TokenPicker({ quoteAssets, canSearch, onPick }: TokenPickerProps) {
   const search = useTokenSearch();
   const searching = canSearch && search.text.trim().length >= SEARCH_MIN_LENGTH;
+  if (!canSearch) return null;
   return (
     <div className="flex flex-col gap-2">
-      <RecordedTokens tokens={recorded} onPick={onPick} />
       {canSearch && (
         <div className="flex flex-col gap-1">
           <label htmlFor="rule-token-search" className="text-caption text-app-muted">

@@ -3,22 +3,31 @@ import { TtlCache } from "@/lib/ttl-cache";
 import type { AppConfig } from "@/lib/config";
 import { SiteLimitError } from "@/lib/coingecko/site-limit";
 import type { GuardInputs } from "@/lib/headline/arm/api";
+import type { NewsProfile } from "@/lib/headline/profile";
 import type { TokenRead } from "./read-market";
 import { MS_PER_SECOND } from "@/lib/time";
 
-type ArmCaches = { tokens: TtlCache<TokenRead | null>; guards: TtlCache<GuardInputs> };
+type ArmCaches = {
+  tokens: TtlCache<TokenRead | null>;
+  guards: TtlCache<GuardInputs>;
+  profiles: TtlCache<Omit<NewsProfile, "candidates">>;
+};
 
 let shared: ArmCaches | undefined;
 
 /**
- * The reads an armed tab repeats on every poll: the token's pool and coin, and the guard's inputs. Each is kept per token
+ * The reads an armed tab repeats on every poll: the token's pool and coin, and the guard's inputs; and the news profile the rule form shows. Each is kept per token
  * for `COINGECKO_CACHE_SECONDS`, a failed read too, so a rate limit is not answered by a new burst. The token comes from
  * the caller, so the number of entries is bounded.
  */
 export function armCaches(config: AppConfig): ArmCaches {
   const ttl = config.coingecko.cacheSeconds * MS_PER_SECOND;
   const { cacheMaxTokens } = config.headline;
-  shared ??= { tokens: new TtlCache(ttl, ttl, cacheMaxTokens), guards: new TtlCache(ttl, ttl, cacheMaxTokens) };
+  shared ??= {
+    tokens: new TtlCache(ttl, ttl, cacheMaxTokens),
+    guards: new TtlCache(ttl, ttl, cacheMaxTokens),
+    profiles: new TtlCache(ttl, ttl, cacheMaxTokens),
+  };
   return shared;
 }
 

@@ -4,8 +4,9 @@ import { funnelOf } from "./funnel";
 
 const response = {
   token: { symbol: "JUP", coinName: "Jupiter" },
-  news: { fetched: 196, named: 169, matched: 35, askedMinImportance: 20, beforeCandles: 2 },
+  news: { fetched: 196, named: 169, keywordExcluded: 0, matched: 35, askedMinImportance: 20, beforeCandles: 2 },
   result: {
+    rule: { keyword: "" },
     totals: {
       taken: 19,
       blockedByCost: 1,

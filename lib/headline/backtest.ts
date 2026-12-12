@@ -64,9 +64,11 @@ function tradeFor(item: NewsInput, { rule, candles, maxGapMinutes, estimate }: C
   if (exit === null) return { status: "no_price", ...base, missing: "exit", entry };
 
   const size = parsePositiveDecimal(rule.sizeUsd);
-  const grossReturn = parseDecimal(exit.price).div(parseDecimal(entry.price)).minus(1);
+  const priceMove = parseDecimal(exit.price).div(parseDecimal(entry.price)).minus(1);
+  // A sell gives the token up at the entry and takes the same amount back at the exit: what the exit swaps is worth size x (1 + move) either way.
+  const grossReturn = rule.side === "buy" ? priceMove : priceMove.neg();
   const grossUsd = size.times(grossReturn);
-  const realised = realisedCost(estimate, size.plus(grossUsd));
+  const realised = realisedCost(estimate, size.times(priceMove.plus(1)));
   const netUsd = grossUsd.minus(parseDecimal(realised.totalUsd));
   return {
     status: isAboveLimit(estimate) ? "blocked_by_cost" : "taken",

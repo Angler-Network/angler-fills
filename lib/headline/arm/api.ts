@@ -3,6 +3,7 @@ import { solanaAddress } from "@/lib/address-list";
 import { newsArticleSchema } from "@/lib/angler/article";
 import { digits } from "@/lib/headline/api";
 import { ruleSchema } from "@/lib/headline/rule";
+import type { Rule } from "@/lib/headline/types";
 import { provenanceSchema } from "@/lib/provenance";
 import { mainPoolSchema } from "@/lib/pretrade/api";
 
@@ -15,7 +16,11 @@ const GUARD_PATH = "/api/headline/guard";
 /** What the news of an armed rule depends on. The size, the holding time and the cost limit are the guard's, on the client. */
 export const armQuerySchema = z.object({
   token: solanaAddress,
+  /** The rule's side. It decides what a match trades, on the client, and not which news matches. */
+  side: ruleSchema.shape.side.default("buy"),
   minImportance: digits.pipe(ruleSchema.shape.minImportance),
+  /** Only the news whose headline holds this text matches. */
+  keyword: ruleSchema.shape.keyword.default(""),
   /** The `cursor` of the last answer: where the read starts, less the lookback. Absent on the first poll, which only sets the cursor. */
   since: z.iso.datetime({ offset: true }).optional(),
   /** The cursor of the first answer: the time of arming. Only an item ingested at or after it can match. Defaults to `since`. */
@@ -26,8 +31,15 @@ export type ArmQuery = z.infer<typeof armQuerySchema>;
 
 export type PollCursor = { since: string; after: string };
 
-export function armPollUrl(token: string, minImportance: number, cursor: PollCursor | null): string {
-  const query = new URLSearchParams({ token, minImportance: String(minImportance) });
+/** The parts of a rule that decide which news matches. */
+type ArmRule = Pick<Rule, "token" | "side" | "minImportance" | "keyword">;
+
+function ruleQuery({ token, side, minImportance, keyword }: ArmRule): URLSearchParams {
+  return new URLSearchParams({ token, side, minImportance: String(minImportance), keyword });
+}
+
+export function armPollUrl(rule: ArmRule, cursor: PollCursor | null): string {
+  const query = ruleQuery(rule);
   if (cursor !== null) {
     query.set("since", cursor.since);
     query.set("after", cursor.after);
@@ -35,8 +47,8 @@ export function armPollUrl(token: string, minImportance: number, cursor: PollCur
   return `${ARM_PATH}?${query}`;
 }
 
-export function replayUrl(token: string, minImportance: number): string {
-  return `${REPLAY_PATH}?${new URLSearchParams({ token, minImportance: String(minImportance) })}`;
+export function replayUrl(rule: ArmRule): string {
+  return `${REPLAY_PATH}?${ruleQuery(rule)}`;
 }
 
 const armNewsSchema = newsArticleSchema.extend({ importanceScore: z.number(), late: z.boolean() });

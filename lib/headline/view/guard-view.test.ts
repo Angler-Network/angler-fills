@@ -1,8 +1,17 @@
 import { describe, expect, it } from "vitest";
 import { type GuardResult, runGuard } from "@/lib/headline/arm/guard";
+import type { Rule } from "@/lib/headline/types";
 import { verdictSentence } from "./guard-view";
 
-const RULE = { token: "JUP", minImportance: 30, sizeUsd: "1000", holdingMinutes: 60, maxCostBps: "50" };
+const RULE: Rule = {
+  token: "JUP",
+  side: "buy",
+  minImportance: 30,
+  keyword: "",
+  sizeUsd: "1000",
+  holdingMinutes: 60,
+  maxCostBps: "50",
+};
 const base = {
   rule: RULE,
   networkFeeLamports: 5000,

@@ -1,6 +1,7 @@
 import { headlineFields } from "@/lib/angler/article";
 import "server-only";
 import { anglerProvenance } from "@/lib/angler/provenance";
+import { newsWithKeyword } from "@/lib/angler/keyword";
 import { getNews, type NewsItem } from "@/lib/angler/news";
 import { collectNews, NEWS_MAX_PAGES } from "@/lib/angler/news-window";
 import { coingeckoGet } from "@/lib/coingecko/client";
@@ -31,7 +32,7 @@ function recentOf(items: readonly NewsItem[], symbol: string): ArmNews[] {
 }
 
 /** The token's default pool and listed coin, which are the ones the backtest matches its news on. Throws `HeadlineDataError` without them. */
-async function resolveToken(tokenAddress: string, config: AppConfig): Promise<TokenRead> {
+export async function resolveToken(tokenAddress: string, config: AppConfig): Promise<TokenRead> {
   const found = await getUnlessLimited(armCaches(config).tokens, tokenAddress, () =>
     readTokenCoin(tokenAddress, config, (request, schema) => coingeckoGet(request, schema, config)),
   );
@@ -64,7 +65,7 @@ export async function pollNews(query: ArmQuery, config: AppConfig = getConfig(),
   const afterMs = Math.max(Date.parse(query.after ?? query.since), oldest);
   const args = { coin: token.symbol, from: new Date(sinceMs - lookbackMs), to: now };
   const news = await collectNews(args, NEWS_MAX_PAGES, (cursor) => getNews({ ...args, cursor }, config));
-  const items = newsOfToken(news.items, token, coin, config);
+  const items = newsWithKeyword(newsOfToken(news.items, token, coin, config), query.keyword);
   const matches = matchNews(items, { minImportance: query.minImportance, sinceMs: afterMs, seen: NO_SEEN });
   return {
     provenance,
@@ -78,7 +79,8 @@ export async function pollNews(query: ArmQuery, config: AppConfig = getConfig(),
 function noMatchText(symbol: string, query: ArmQuery, items: readonly NewsItem[]): string {
   const best = items.filter((item) => !item.late).reduce((top, item) => Math.max(top, item.importanceScore), -1);
   const recorded = best < 0 ? "holds no headline" : `reaches an importance of ${best}`;
-  return `No recorded headline about ${symbol} has an importance of ${query.minImportance} or more: the recording ${recorded}. Lower the minimum importance.`;
+  const keyword = query.keyword === "" ? "" : ` with "${query.keyword}" in its headline`;
+  return `No recorded headline about ${symbol}${keyword} has an importance of ${query.minImportance} or more: the recording ${recorded}. Lower the minimum importance.`;
 }
 
 /**
@@ -88,7 +90,9 @@ function noMatchText(symbol: string, query: ArmQuery, items: readonly NewsItem[]
 export async function replayNews(query: ArmQuery, config: AppConfig = getConfig()): Promise<ArmAnswer> {
   const resolved = await resolveToken(query.token, config);
   const recordedAt = new Date((await readRecordedManifest()).recordedAt);
-  const news = await readHeadlineNews(resolved.token, resolved.coin, headlineWindow(recordedAt), config);
+  const news = await readHeadlineNews(resolved.token, resolved.coin, headlineWindow(recordedAt), config, undefined, {
+    keyword: query.keyword,
+  });
   if (news.unavailable !== null) throw new HeadlineDataError("no_news", news.unavailable);
   const newest = matchNews(news.items, { minImportance: query.minImportance, sinceMs: 0, seen: NO_SEEN }).at(-1);
   if (newest === undefined)

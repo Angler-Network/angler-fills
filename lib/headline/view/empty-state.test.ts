@@ -10,6 +10,7 @@ function response(parts: {
   trades?: unknown[];
   blockedByCost?: number;
   minImportance?: number;
+  keyword?: string;
   highestImportance?: number | null;
   suggestion?: BacktestResponse["suggestion"];
 }): BacktestResponse {
@@ -29,7 +30,7 @@ function response(parts: {
     candles: { count: parts.candles ?? 100 },
     suggestion: parts.suggestion ?? null,
     result: {
-      rule: { minImportance: parts.minImportance ?? 60 },
+      rule: { minImportance: parts.minImportance ?? 60, keyword: parts.keyword ?? "" },
       trades,
       totals: { newsItems: parts.newsItems ?? 16, taken: 0, blockedByCost: parts.blockedByCost ?? 0 },
     },
@@ -74,6 +75,11 @@ describe("emptyNotices", () => {
       expected: [
         "Angler returned 16 items for the ticker JUP, and 9 name Jupiter, but Angler scored its coin below 0.91 in all of them: they are namesakes or passing mentions, so they are left out.",
       ],
+    },
+    {
+      name: "says the keyword left out every linked headline",
+      given: response({ news: { matched: 0, keywordExcluded: 3 }, newsItems: 0, keyword: "airdrop" }),
+      expected: ['Angler has 3 headlines linked to JUP in the window, and none holds "airdrop" in its headline.'],
     },
     {
       name: "says all news came before the candles",

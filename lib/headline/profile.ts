@@ -1,0 +1,48 @@
+import { z } from "zod";
+import { solanaAddress } from "@/lib/address-list";
+import { provenanceSchema } from "@/lib/provenance";
+import { IMPORTANCE_MAX } from "./types";
+
+// Query and answer of our own /api/headline/news-profile route. The server builds the answer, the browser parses it with the same schema.
+
+/** Bars of the importance histogram: 10 bars of 10 points each, the last one including 100. */
+export const HISTOGRAM_BUCKETS = 10;
+
+export const profileQuerySchema = z.object({ token: solanaAddress });
+
+/** How many of the scores fall in each bucket of the 0 to 100 scale, lowest first. */
+export function bucketCounts(scores: readonly number[]): number[] {
+  const width = IMPORTANCE_MAX / HISTOGRAM_BUCKETS;
+  const counts = Array.from({ length: HISTOGRAM_BUCKETS }, () => 0);
+  for (const score of scores) {
+    const index = Math.min(Math.floor(score / width), HISTOGRAM_BUCKETS - 1);
+    counts[index] = (counts[index] ?? 0) + 1;
+  }
+  return counts;
+}
+
+const tokenCount = z.object({ address: z.string(), symbol: z.string(), count: z.number().int() });
+
+export const newsProfileSchema = z.object({
+  /** Angler: the news the counts are of. In demo mode: when the fixtures were recorded. */
+  provenance: provenanceSchema,
+  token: z.object({ address: z.string(), symbol: z.string() }),
+  window: z.object({ from: z.string(), to: z.string() }),
+  /** The lowest importance in the counts: 0 live, the importance the demo recorded for in demo mode. */
+  floor: z.number().int(),
+  /** Headlines linked to the token (its coin, scored at the confidence limit) in the window. */
+  total: z.number().int(),
+  highest: z.number().int().nullable(),
+  /** `bucketCounts` of the linked headlines. */
+  buckets: z.array(z.number().int()),
+  /** Why there is no news to count, when there is none to read. */
+  unavailable: z.string().nullable(),
+  /** The tokens the page offers, with their headlines in the window, most first. The token on screen is among them when it is one. */
+  candidates: z.array(tokenCount),
+});
+
+export type NewsProfile = z.infer<typeof newsProfileSchema>;
+
+export function profileUrl(token: string): string {
+  return `/api/headline/news-profile?${new URLSearchParams({ token })}`;
+}

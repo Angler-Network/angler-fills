@@ -79,7 +79,9 @@ const totals = z.object({
 export const backtestResultSchema = z.object({
   rule: z.object({
     token: z.string(),
+    side: z.enum(["buy", "sell"]),
     minImportance: z.number(),
+    keyword: z.string(),
     sizeUsd: decimal,
     holdingMinutes: z.number().int(),
     maxCostBps: decimal,

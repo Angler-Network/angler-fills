@@ -22,7 +22,9 @@ export const digits = z
 export const backtestQuerySchema = z
   .object({
     token: solanaAddress,
+    side: z.enum(["buy", "sell"]).default("buy"),
     minImportance: digits,
+    keyword: z.string().default(""),
     sizeUsd: z.string(),
     holdingMinutes: digits,
     maxCostBps: z.string(),
@@ -30,10 +32,12 @@ export const backtestQuerySchema = z
   .pipe(ruleSchema);
 
 export function backtestUrl(rule: Rule): string {
-  const { token, minImportance, sizeUsd, holdingMinutes, maxCostBps } = rule;
+  const { token, side, minImportance, keyword, sizeUsd, holdingMinutes, maxCostBps } = rule;
   const query = new URLSearchParams({
     token,
+    side,
     minImportance: String(minImportance),
+    keyword,
     sizeUsd,
     holdingMinutes: String(holdingMinutes),
     maxCostBps,
@@ -80,6 +84,8 @@ export const backtestResponseSchema = z.object({
     fetched: z.number().int(),
     /** Items that name the token's coin (the name check), whatever Angler scored them. */
     named: z.number().int(),
+    /** Linked items the rule's keyword left out of `matched`. */
+    keywordExcluded: z.number().int(),
     /** The importance Angler was asked for: the rule's minimum live, the recording's in demo mode. */
     askedMinImportance: z.number().int(),
     /** Pages of 200 items the read was allowed (`HEADLINE_NEWS_MAX_PAGES`). */

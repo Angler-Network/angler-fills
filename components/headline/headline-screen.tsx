@@ -3,6 +3,7 @@
 import { useMemo } from "react";
 import { useHeadlineArm } from "@/hooks/use-headline-arm";
 import { useHeadlineBacktest } from "@/hooks/use-headline-backtest";
+import { useNewsProfile } from "@/hooks/use-news-profile";
 import { replayHeadlines } from "@/lib/headline/arm/replay-items";
 import type { RuleFormValues } from "@/lib/headline/view/rule-form";
 import { formatUtcClock } from "@/lib/report/view/format-time";
@@ -37,6 +38,7 @@ export function HeadlineScreen({
   quoteMaxAgeSeconds,
 }: HeadlineScreenProps) {
   const backtest = useHeadlineBacktest(initial);
+  const profile = useNewsProfile(backtest.values.token);
   const { rule } = backtest;
   const result = backtest.state.status === "ready" ? backtest.state.data : null;
   const headlines = useMemo(() => (result === null ? [] : replayHeadlines(result)), [result]);
@@ -59,6 +61,7 @@ export function HeadlineScreen({
             values={backtest.values}
             onChange={backtest.change}
             tokens={tokens}
+            profile={profile}
             demoMode={demoMode}
             quoteAssets={quoteAssets}
             busy={backtest.state.status === "loading"}
@@ -76,7 +79,7 @@ export function HeadlineScreen({
             armBlock={arm.armBlock}
             rule={rule}
             busy={arm.busy}
-            canReplay={rule !== null && (demoMode || headlines.length > 0)}
+            canReplay={rule !== null && rule.side === "buy" && (demoMode || headlines.length > 0)}
             symbol={result?.token.symbol ?? "the token"}
             pollSeconds={pollSeconds}
             poll={arm.poll}
