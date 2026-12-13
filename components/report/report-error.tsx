@@ -1,6 +1,8 @@
 "use client";
 
+import { TriangleAlert } from "lucide-react";
 import Link from "next/link";
+import { StateFrame } from "@/components/ui/state-frame";
 import { useNow } from "@/hooks/use-now";
 import { MS_PER_SECOND } from "@/lib/time";
 import { Button } from "@/components/ui/button";
@@ -41,19 +43,25 @@ export function ReportError({ wallet, demoMode, message, retryAt, onRetry }: Rep
         <ModeBadge demoMode={demoMode} />
       </div>
       <p className="break-all font-mono text-control text-app-muted">{wallet}</p>
-      <div role="alert" className="flex flex-col gap-1">
-        <p className="text-setting-title text-app-danger">The report could not be loaded</p>
-        <p className="text-control text-app-muted">{message}</p>
-      </div>
+      <StateFrame
+        icon={TriangleAlert}
+        tone="danger"
+        role="alert"
+        title="The report could not be loaded"
+        action={
+          <div className="flex flex-wrap items-center justify-center gap-4">
+            <Button type="button" variant="secondary" onClick={onRetry}>
+              Try again
+            </Button>
+            <Link href="/report" className="text-control text-app-muted underline underline-offset-2">
+              Back to the report page
+            </Link>
+          </div>
+        }
+      >
+        {message}
+      </StateFrame>
       {retryAt !== undefined && <RetryCountdown retryAt={retryAt} />}
-      <div className="flex flex-wrap items-center gap-4">
-        <Button type="button" variant="secondary" onClick={onRetry}>
-          Try again
-        </Button>
-        <Link href="/report" className="text-control text-app-muted underline underline-offset-2">
-          Back to the report page
-        </Link>
-      </div>
     </Card>
   );
 }
