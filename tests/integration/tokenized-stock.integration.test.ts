@@ -136,6 +136,7 @@ describe("a tokenized stock on the headline routes", () => {
       const inputs = guardInputsSchema.parse(guard.body);
       const verdict = runGuard({
         rule: response.result.rule,
+        quotedImpactFloor: null,
         pool: inputs.pool && { address: inputs.pool.address, liquidityUsd: inputs.pool.reserveInUsd },
         networkFeeLamports: inputs.networkFeeLamports,
         solPriceUsd: inputs.solPriceUsd,

@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import { parseDecimal } from "@/lib/money";
 import { deepestPool, mainPool, type RankablePool } from "@/lib/spot/main-pool";
 import { estimateTradeCost, realisedCost } from "./cost";
-import { estimatePerLegBps, quotedImpactOf } from "./quote-check";
+import { estimatePerLegBps, quotedImpactOf, roundTripOf } from "./quote-check";
+import type { JupiterQuote } from "@/lib/jupiter/schema";
 import { RULE } from "./test-helpers";
 
 const JUP = "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN";
@@ -100,5 +101,29 @@ describe("the cost of a JUP trade", () => {
 
   it("counts no price cost for a quote that fills better than the price", () => {
     expect(quotedImpactOf({ valueInUsd: "1000", priceCostUsd: "-0.5" })).toBe("0");
+  });
+});
+
+describe("the round trip of a quote", () => {
+  const quote = (inAmount: string, outAmount: string) =>
+    ({ inAmount, outAmount, routePlan: [{ swapInfo: { label: "Meteora DLMM" } }] }) as unknown as JupiterQuote;
+
+  it.each([
+    // 1,000 USDC buys 4,900 JUP, which sell back for 998 USDC: the round trip loses 0.2%, 10 bps a swap.
+    ["a loss, half on each swap", "1000000000", "998000000", "0.002", "10"],
+    // A round trip that gains (a price move between the two quotes) costs nothing, not a negative amount.
+    ["a gain, counted as no cost", "1000000000", "1000500000", "-0.0005", "0"],
+  ])("%s", (_name, sent, back, lossShare, perSwapBps) => {
+    const trip = roundTripOf(quote(sent, "4900000000"), quote("4900000000", back));
+    expect(trip).toMatchObject({ lossShare, perSwapBps, backInAmount: "4900000000", backOutAmount: back });
+    expect(quotedImpactOf({ priceCostUsd: "-3.37", valueInUsd: "1000", roundTrip: trip })).toBe(
+      parseDecimal(perSwapBps).div(10000).toString(),
+    );
+  });
+
+  it("needs no reference price: a quote that beats a stale pool price still pays its round trip", () => {
+    // The live JUP quote of 13 December filled 33.7 bps better than the small pool's price, so one way it cost nothing.
+    const trip = roundTripOf(quote("1000000000", "4815000000"), quote("4815000000", "997900000"));
+    expect(quotedImpactOf({ priceCostUsd: "-3.36617", valueInUsd: "1000", roundTrip: trip })).toBe("0.00105");
   });
 });

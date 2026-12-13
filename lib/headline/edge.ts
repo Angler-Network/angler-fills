@@ -13,6 +13,12 @@ export type EdgeEvidence = {
   holdingMinutes: number;
 };
 
+/**
+ * What an armed rule takes from its backtest to the guard: the edge evidence, and the share of the size one swap loses
+ * in the backtest's live round-trip quote. Null without a quote: the guard then has the trigger's own quote only.
+ */
+export type GuardEvidence = EdgeEvidence & { quotedImpact: string | null };
+
 export type EdgeVerdict = "edge" | "no_edge" | "not_checked";
 
 /** The evidence and the round-trip cost it is held against. */

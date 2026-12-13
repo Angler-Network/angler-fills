@@ -17,6 +17,12 @@ export type GuardInput = {
   quotePriceImpact: string | null;
   /** Coingecko's USD price of the paying token. Null: unknown. */
   payPriceUsd: string | null;
+  /**
+   * The backtest's round-trip quote: the share one swap loses (`GuardEvidence.quotedImpact`). The estimate takes the
+   * larger of it and the trigger quote's own impact, so a route whose impact figure understates its cost still meets the
+   * cost the backtest measured. Null: the trigger quote's impact alone.
+   */
+  quotedImpactFloor: string | null;
   /** The median move of the rule's headlines at its holding time, from the backtest of the rule. Null: no backtest figure, the edge is not checked. */
   edge: EdgeEvidence | null;
   /** Demo mode only: a missing price does not block, the size counts USDC at par and the fee is left out, and the page says so. */
@@ -57,6 +63,13 @@ export type GuardResult = {
  * No liquidity figure blocks too: the risk cannot be checked. So does a missing USD price of USDC or SOL outside demo
  * mode: with it the size and the network fee would be guesses, and a guess can let a trade above the limit through. Throws `HeadlineInputError` for input the engine refuses.
  */
+function quotedImpactOf(input: Pick<GuardInput, "quotePriceImpact" | "quotedImpactFloor">): string | null {
+  if (input.quotePriceImpact === null) return null;
+  const own = parseDecimal(input.quotePriceImpact).abs();
+  const floor = input.quotedImpactFloor === null ? own : parseDecimal(input.quotedImpactFloor);
+  return toDecimalString(own.gt(floor) ? own : floor);
+}
+
 export function runGuard(input: GuardInput): GuardResult {
   const { rule, thinShare } = input;
   const liquidityUsd = input.pool?.liquidityUsd ?? null;
@@ -78,8 +91,7 @@ export function runGuard(input: GuardInput): GuardResult {
       {
         networkFeeLamports: input.networkFeeLamports,
         solPriceUsd: input.solPriceUsd,
-        quotedImpact:
-          input.quotePriceImpact === null ? null : toDecimalString(parseDecimal(input.quotePriceImpact).abs()),
+        quotedImpact: quotedImpactOf(input),
       },
     );
     if (input.edge !== null) edge = edgeCheck(input.edge, estimate.estimatedCostBps);

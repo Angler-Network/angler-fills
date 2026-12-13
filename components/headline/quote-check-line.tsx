@@ -1,8 +1,14 @@
 import { SourceChip } from "@/components/ui/source-chip";
 import { formatRateParts, formatUsdWhole } from "@/lib/format";
 import type { BacktestResponse } from "@/lib/headline/api";
+import { BPS_SCALE, parseDecimal } from "@/lib/money";
 import type { QuoteCheck } from "@/lib/headline/quote-check-schema";
-import { quoteDetailText, quotedSwapText, quoteVerdict } from "@/lib/headline/view/quote-check-text";
+import {
+  modelVerdict,
+  quoteDetailText,
+  quotedSwapText,
+  tradeCostPerSwapBps,
+} from "@/lib/headline/view/quote-check-text";
 import { PROVIDERS } from "@/lib/links";
 
 type QuoteCheckLineProps = {
@@ -10,6 +16,9 @@ type QuoteCheckLineProps = {
   costPool: BacktestResponse["costPool"];
   symbol: string;
 };
+
+/** A share of the size (0.002) in bps (20). */
+const roundTripBps = (share: string) => parseDecimal(share).times(BPS_SCALE).toString();
 
 const TONES = { ink: "text-app-ink", warn: "text-app-warn", muted: "text-app-muted" } as const;
 
@@ -51,11 +60,28 @@ export function QuoteCheckLine({ check, costPool, symbol }: QuoteCheckLineProps)
       ) : (
         <>
           <p className="text-body text-app-muted">
-            {quotedSwapText(check, symbol)} through Jupiter now costs <Rate bps={quote.costBps} /> one way, fees
-            included. Every trade pays this on its entry and its exit, and the cost limit is checked against it.
+            {quote.roundTrip === null ? (
+              <>
+                {quotedSwapText(check, symbol)} through Jupiter now costs <Rate bps={quote.costBps} /> one way, fees
+                included.
+              </>
+            ) : (
+              <>
+                {quotedSwapText(check, symbol)} through Jupiter and selling it straight back loses{" "}
+                <Rate bps={roundTripBps(quote.roundTrip.lossShare)} />: <Rate bps={tradeCostPerSwapBps(quote)} /> a swap
+                with the network fee.
+              </>
+            )}{" "}
+            Every trade pays this on its entry and its exit, and the cost limit is checked against it.
           </p>
+          {quote.roundTrip !== null && (
+            <p className="text-body text-app-muted">
+              Against Coingecko&apos;s price in {quote.pricePool.name}, the first swap alone costs{" "}
+              <Rate bps={quote.costBps} />.
+            </p>
+          )}
           <p className="text-body text-app-muted">Without a quote, the pool model would count {model}</p>
-          <p className={`text-body ${TONES[quoteVerdict(quote).tone]}`}>{quoteVerdict(quote).text}</p>
+          <p className={`text-body ${TONES[modelVerdict(check, quote).tone]}`}>{modelVerdict(check, quote).text}</p>
           <p className="text-caption text-app-muted">{quoteDetailText(quote, check.side, symbol)}</p>
           <div className="flex flex-wrap items-center gap-1.5">
             <SourceChip subject="Jupiter quote" provider={{ name: "Jupiter" }} provenance={quote.quoteProvenance} />

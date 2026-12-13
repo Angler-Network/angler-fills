@@ -43,6 +43,20 @@ const quoteReadSchema = z.object({
   betterThanPriceBps: decimal.nullable(),
   /** estimatePerLegBps - costBps: positive when the pool model counts more cost per swap than the quote. */
   differenceBps: decimal,
+  /**
+   * The output sold straight back for the input, at once. `lossShare` = (inAmount - backOutAmount) / inAmount, in the
+   * input's units: the cost of both swaps with no reference price. Every trade pays half of it a swap (`perSwapBps`, the
+   * loss floored at 0), plus the network fee. Null when Jupiter gave no quote back: the one-way cost is used.
+   */
+  roundTrip: z
+    .object({
+      backInAmount: decimal,
+      backOutAmount: decimal,
+      route: z.array(z.string()),
+      lossShare: decimal,
+      perSwapBps: decimal,
+    })
+    .nullable(),
   quoteProvenance: provenanceSchema,
   /** The two Coingecko reads the prices come from: the token's pools and USDC's pools. */
   pricesProvenance: provenanceSchema,

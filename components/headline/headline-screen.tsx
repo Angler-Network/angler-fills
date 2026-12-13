@@ -1,5 +1,6 @@
 "use client";
 
+import { guardEvidenceOf } from "@/lib/headline/view/guard-evidence";
 import { useMemo, useState } from "react";
 import { useHeadlineArm } from "@/hooks/use-headline-arm";
 import { useHeadlineBacktest } from "@/hooks/use-headline-backtest";
@@ -50,7 +51,7 @@ export function HeadlineScreen({
   const { rule } = backtest;
   const result = backtest.state.status === "ready" ? backtest.state.data : null;
   const headlines = useMemo(() => (result === null ? [] : replayHeadlines(result)), [result]);
-  const edge = result?.result.edge ?? null;
+  const edge = useMemo(() => (result === null ? null : guardEvidenceOf(result)), [result]);
   const arm = useHeadlineArm({ rule, edge, headlines, demoMode, pollSeconds, quoteMaxAgeSeconds });
   const pool = useMainPool(rule?.token ?? backtest.values.token);
   const blockingSize =
@@ -114,7 +115,7 @@ export function HeadlineScreen({
               rule={rule}
               busy={arm.busy}
               canReplay={rule !== null && edge !== null && rule.side === "buy" && (demoMode || headlines.length > 0)}
-              edge={edge}
+              edge={result?.result.edge ?? null}
               symbol={result?.token.symbol ?? "the token"}
               pollSeconds={pollSeconds}
               poll={arm.poll}

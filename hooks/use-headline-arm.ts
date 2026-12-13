@@ -6,7 +6,7 @@ import { type Evaluation, evaluateTrigger } from "@/lib/headline/arm/evaluate-tr
 import { announceMatch, askNotificationPermission } from "@/lib/headline/arm/match-alert";
 import { matchNews } from "@/lib/headline/arm/matcher";
 import { readArmAnswer } from "@/lib/headline/arm/read-arm-answer";
-import type { EdgeEvidence } from "@/lib/headline/edge";
+import type { GuardEvidence } from "@/lib/headline/edge";
 import type { Rule } from "@/lib/headline/types";
 import type { NewsPollState } from "@/lib/headline/arm/poll-state";
 import { type Armed, useNewsPoll } from "./use-news-poll";
@@ -28,7 +28,7 @@ export type ArmOptions = {
   /** The rule of the last backtest. Null when none has been run. */
   rule: Rule | null;
   /** The median move of the last backtest's headlines, for the guard. Null until that backtest is read: nothing is armed or replayed without it. */
-  edge: EdgeEvidence | null;
+  edge: GuardEvidence | null;
   /** The headlines of the last backtest, newest first: what a replay uses outside demo mode (`replayHeadlines`). */
   headlines: readonly ArmNews[];
   demoMode: boolean;
@@ -89,7 +89,7 @@ export function useHeadlineArm({
   const checking = useRef(false);
 
   const run = useCallback(
-    async (ruleToRun: Rule, edgeToRun: EdgeEvidence, getItem: () => Promise<ArmNews>, send: boolean) => {
+    async (ruleToRun: Rule, edgeToRun: GuardEvidence, getItem: () => Promise<ArmNews>, send: boolean) => {
       if (checking.current) {
         const dropped = await getItem().catch(() => null);
         setTrigger({ status: "error", item: dropped, message: BUSY });
