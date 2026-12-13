@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /* The light theme: the dark one is the default, so this is the one variant a component needs. */
-@custom-variant light-scheme (@media (prefers-color-scheme: light));
+@custom-variant light-scheme (&:where([data-theme="angler-navy"], [data-theme="angler-navy"] *));
 
 /* Sora (SIL OFL 1.1, public/fonts/OFL.txt), self-hosted. Ported from Angler Terminal with its design tokens. */
 @font-face {
@@ -131,14 +131,16 @@
   --app-field-border: 42 54 70;
   --app-ink: 238 242 248;
   --app-muted: 154 166 182;
-  --app-faint: 118 128 142;
+  /* 4.5:1 on every dark surface, the selected row included. */
+  --app-faint: 133 143 158;
   --app-accent: 182 207 241;
   --app-on-accent: 7 11 17;
   --app-brand: 110 168 255;
   --app-on-brand: 11 19 32;
   /* Direction as text. The fills of bars and candles use the same hue in dark. */
   --app-up: 38 166 154;
-  --app-down: 239 83 80;
+  /* Red text reads 4.5:1 on a selected row; bars and candles keep the raw red. */
+  --app-down: 242 107 104;
   --app-up-fill: 38 166 154;
   --app-down-fill: 239 83 80;
   --app-danger: 240 129 120;
@@ -154,42 +156,41 @@
   color-scheme: dark;
 }
 
-@media (prefers-color-scheme: light) {
-  :root {
-    --app-panel: 233 238 247;
-    --app-card: 255 255 255;
-    --app-dialog: 221 232 247;
-    --app-chip: 238 242 248;
-    /* Lighter than the navy-light selection, so a coloured figure in a selected row still reads 4.5:1. */
-    --app-selected: 214 228 245;
-    --app-hairline: 226 232 241;
-    --app-hairline-strong: 210 218 231;
-    --app-field: 238 242 248;
-    --app-field-hover: 226 232 241;
-    --app-field-border: 210 218 231;
-    --app-ink: 19 35 58;
-    --app-muted: 76 90 111;
-    --app-faint: 85 100 122;
-    --app-accent: 11 19 32;
-    --app-on-accent: 255 255 255;
-    --app-brand: 110 168 255;
-    --app-on-brand: 11 19 32;
-    /* On white the raw hues read 3:1; text takes a darker pair (4.5:1 on every light surface), fills keep the raw hue. */
-    --app-up: 8 102 93;
-    --app-down: 176 34 34;
-    --app-up-fill: 8 153 129;
-    --app-down-fill: 229 72 77;
-    --app-danger: 168 50 42;
-    --app-warn: 127 72 0;
-    --app-line: 226 232 241;
-    --app-toggle-off: 210 218 231;
-    --app-ring: 210 218 231;
-    --app-focus: 210 218 231;
-    --app-shell-top: 233 238 247;
-    --app-shell-bottom: 233 238 247;
-    --app-shadow-card: inset 0 1px 0 rgb(255 255 255 / 0.6), 0 14px 32px -22px rgb(3 12 21 / 0.25);
-    color-scheme: light;
-  }
+/* Dark (midnight) is the default, as on Angler Trade; this light set is kept for a page that asks for it. */
+[data-theme="angler-navy"] {
+  --app-panel: 233 238 247;
+  --app-card: 255 255 255;
+  --app-dialog: 221 232 247;
+  --app-chip: 238 242 248;
+  /* Lighter than the navy-light selection, so a coloured figure in a selected row still reads 4.5:1. */
+  --app-selected: 214 228 245;
+  --app-hairline: 226 232 241;
+  --app-hairline-strong: 210 218 231;
+  --app-field: 238 242 248;
+  --app-field-hover: 226 232 241;
+  --app-field-border: 210 218 231;
+  --app-ink: 19 35 58;
+  --app-muted: 76 90 111;
+  --app-faint: 85 100 122;
+  --app-accent: 11 19 32;
+  --app-on-accent: 255 255 255;
+  --app-brand: 110 168 255;
+  --app-on-brand: 11 19 32;
+  /* On white the raw hues read 3:1; text takes a darker pair (4.5:1 on every light surface), fills keep the raw hue. */
+  --app-up: 8 102 93;
+  --app-down: 176 34 34;
+  --app-up-fill: 8 153 129;
+  --app-down-fill: 229 72 77;
+  --app-danger: 168 50 42;
+  --app-warn: 127 72 0;
+  --app-line: 226 232 241;
+  --app-toggle-off: 210 218 231;
+  --app-ring: 210 218 231;
+  --app-focus: 210 218 231;
+  --app-shell-top: 233 238 247;
+  --app-shell-bottom: 233 238 247;
+  --app-shadow-card: inset 0 1px 0 rgb(255 255 255 / 0.6), 0 14px 32px -22px rgb(3 12 21 / 0.25);
+  color-scheme: light;
 }
 
 /* The Angler terminal's type scale: the same names and sizes as Angler Trade and Angler News. */
@@ -263,6 +264,27 @@
   background-color: rgb(var(--app-chip) / 0.4);
   box-shadow: inset 0 1px 0 rgb(var(--app-ink) / 0.03);
 }
+/* The price tape: two copies of the pills scroll one copy's width, so the loop has no seam. */
+@keyframes ticker-tape-scroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+.ticker-tape-track {
+  animation: ticker-tape-scroll 60s linear infinite;
+}
+.ticker-tape:hover .ticker-tape-track {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ticker-tape-track {
+    animation: none;
+  }
+}
+
 @utility surface-chrome {
   background: rgb(var(--app-card) / 0.3);
 }

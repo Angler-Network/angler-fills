@@ -1,12 +1,17 @@
 "use client";
 
+import { Wallet } from "lucide-react";
 import { useState } from "react";
 import { useSolanaWallet } from "@/hooks/use-solana-wallet";
 import { shortAddress } from "@/lib/solana/tokens";
 import { WalletPicker } from "./wallet-picker";
 
-const buttonClass =
-  "h-8 rounded-control border border-app-hairline-strong bg-app-chip px-3 text-control text-app-ink hover:border-app-ring";
+/** Angler Trade's Connect button: the accent fill and a wallet icon. */
+const connectClass =
+  "accent-focus inline-flex h-8 items-center gap-2 rounded-lg bg-app-accent px-3.5 text-[13px] font-medium text-app-on-accent transition-colors hover:bg-app-accent/85";
+/** Once connected: the address on the card tone with a live dot, and Disconnect beside it. */
+const quietClass =
+  "accent-focus inline-flex h-8 items-center gap-2 rounded-lg border border-app-hairline-strong bg-app-card/60 px-3 text-[12px] font-medium text-app-ink hover:bg-app-card";
 
 /** The header's wallet control: Connect opens the picker; once connected it shows the address and Disconnect. */
 export function WalletButton() {
@@ -18,10 +23,11 @@ export function WalletButton() {
   if (address) {
     return (
       <div className="flex items-center gap-2">
-        <span className="font-mono text-control text-app-ink" title={address}>
-          {shortAddress(address)}
+        <span className={quietClass} title={address}>
+          <span aria-hidden className="size-1.5 rounded-full bg-app-up" />
+          <span className="font-mono tabular-nums">{shortAddress(address)}</span>
         </span>
-        <button type="button" onClick={() => void disconnect()} className={buttonClass}>
+        <button type="button" onClick={() => void disconnect()} className={quietClass}>
           Disconnect
         </button>
       </div>
@@ -45,7 +51,8 @@ export function WalletButton() {
 
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} className={buttonClass}>
+      <button type="button" onClick={() => setOpen(true)} className={connectClass}>
+        <Wallet className="size-4" aria-hidden />
         Connect wallet
       </button>
       {open && (

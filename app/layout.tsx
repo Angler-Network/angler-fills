@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { AppHeader } from "@/components/layout/app-header";
-import { AppSidebar } from "@/components/layout/app-sidebar";
 import { MobileNav } from "@/components/layout/mobile-nav";
 import { NavIconSprite } from "@/components/layout/nav-icon-sprite";
+import { TickerTape } from "@/components/layout/ticker-tape";
+import { Suspense } from "react";
 import { SolanaWalletProvider } from "@/hooks/use-solana-wallet";
 import "./globals.css";
 
@@ -23,12 +24,13 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body className="min-h-screen font-sans antialiased max-lg:pb-[calc(3.5rem+env(safe-area-inset-bottom))]">
         <NavIconSprite />
         <SolanaWalletProvider>
-          <div className="flex min-h-screen">
-            <AppSidebar />
-            <div className="flex min-w-0 flex-1 flex-col">
-              <AppHeader />
-              <main className="mx-auto w-full max-w-[100rem] p-4">{children}</main>
-            </div>
+          <div className="flex min-h-screen flex-col">
+            <AppHeader />
+            <main className="mx-auto w-full max-w-[100rem] flex-1 p-4">{children}</main>
+            {/* The tape reads its prices on its own, so a page never waits for it. */}
+            <Suspense fallback={null}>
+              <TickerTape />
+            </Suspense>
           </div>
           <MobileNav />
         </SolanaWalletProvider>
