@@ -4,7 +4,7 @@ import { HOURS_PER_DAY, MINUTES_PER_HOUR, SECONDS_PER_MINUTE } from "./time";
 
 /**
  * Every figure the pages print goes through this module, so one kind of number has one format. Display only: the
- * API keeps the exact decimal strings, and the math never reads a rounded text.
+ * math never reads a rounded text, and an API answer keeps twelve significant digits (`roundDecimals`).
  */
 
 const NOT_AVAILABLE = "—";
@@ -14,7 +14,7 @@ const USD_PLACES = 2;
 const SMALL_USD_SIGNIFICANT_DIGITS = 4;
 const TOKEN_SIGNIFICANT_DIGITS = 6;
 const PRICE_SIGNIFICANT_DIGITS = 6;
-const EXACT_SIGNIFICANT_DIGITS = 12;
+export const EXACT_SIGNIFICANT_DIGITS = 12;
 const RATE_PERCENT_PLACES = 2;
 const BPS_PLACES = 1;
 const SHARE_SIGNIFICANT_DIGITS = 3;

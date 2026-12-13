@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
-/** The values of `.env.example`, so a test uses what a judge copies into `.env.local`. */
+/** The values of `.env.example`, so a test uses what a reader copies into `.env.local`. */
 export function readEnvExample(): Record<string, string> {
   const text = readFileSync(fileURLToPath(new URL("../../.env.example", import.meta.url)), "utf8");
   const lines = text.split("\n").filter((line) => line.trim() !== "" && !line.startsWith("#"));

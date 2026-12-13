@@ -7,6 +7,10 @@ import type { RowSources } from "./trade-row";
 export function rowSources(response: BacktestResponse): RowSources {
   return {
     liquidityRead: readStampText(response.poolProvenance),
+    costPoolName:
+      response.costPool.dex === null ? response.costPool.name : `${response.costPool.name}, ${response.costPool.dex}`,
+    quoteRead:
+      response.quoteCheck.quote.status === "read" ? readStampText(response.quoteCheck.quote.quoteProvenance) : null,
     solCandleText: response.sol === null ? null : formatUtcSecond(response.sol.candleTime),
     edge: response.result.edge,
   };

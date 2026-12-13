@@ -6,7 +6,7 @@ import { priceForCost } from "@/lib/pretrade/scaled-price";
 import type { PoolPricing } from "@/lib/solana/scaled-unit";
 import { sizeToBaseUnits } from "./arm/size";
 import type { QuoteRead, QuotedToken } from "./quote-check-schema";
-import type { CostEstimate, CostParams, Side } from "./types";
+import type { CostEstimate, FeeParams, Side } from "./types";
 
 /** The rule's token as the backtest read it: decimals and price in its main pool as Coingecko gives them, and its mint's scaled UI pricing. */
 export type TokenAsRead = {
@@ -95,7 +95,7 @@ export function quoteFigures(
   side: Side,
   quote: JupiterQuote,
   plan: { input: QuotedToken; output: QuotedToken },
-  cost: CostParams,
+  cost: FeeParams,
   perLegBps: string,
 ): QuoteFigures | null {
   const { input, output } = plan;
@@ -125,4 +125,13 @@ export function quoteFigures(
     betterThanPriceBps: gap?.kind === "better" ? gap.bps : null,
     differenceBps: toDecimalString(parseDecimal(perLegBps).minus(parseDecimal(expected.totalBps))),
   };
+}
+
+/**
+ * The share of the size the quoted swap loses to price: max(priceCost, 0) / valueIn. The network fee is not in it: the
+ * estimate adds its own fee per swap. A quote that fills better than the price loses nothing.
+ */
+export function quotedImpactOf(read: Pick<QuoteFigures, "priceCostUsd" | "valueInUsd">): string {
+  const cost = Money.max(parseDecimal(read.priceCostUsd), new Money(0));
+  return toDecimalString(cost.div(parseDecimal(read.valueInUsd)));
 }

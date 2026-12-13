@@ -25,7 +25,9 @@ test("one click sets a size the guard calls thin, and the replay of a headline i
   await openArmCard(page);
   await page.getByRole("button", { name: "Replay a recorded headline" }).click();
   const trigger = page.getByRole("region", { name: /^Replay:/ });
-  await expect(trigger.getByText(/^Blocked: estimated cost [\d.]+% \([\d.]+ bps\) is above your /)).toBeVisible();
+  await expect(
+    trigger.getByText(/^Blocked: your trade is [\d.]+% of the pool, at or above the [\d.]+% thin-liquidity share/),
+  ).toBeVisible();
   await expect(trigger.getByText("Nothing is signed.")).toBeVisible();
 });
 

@@ -44,9 +44,10 @@ export async function evaluateTrigger(
     failed: READ_FAILED,
     unreadable: UNREADABLE,
   });
+  const costPool = inputs.costPool ?? inputs.pool;
   const guardInput = {
     rule,
-    pool: inputs.pool && { address: inputs.pool.address, liquidityUsd: inputs.pool.reserveInUsd },
+    pool: costPool && { address: costPool.address, liquidityUsd: costPool.reserveInUsd },
     networkFeeLamports: inputs.networkFeeLamports,
     solPriceUsd: inputs.solPriceUsd,
     payPriceUsd: inputs.payPriceUsd,

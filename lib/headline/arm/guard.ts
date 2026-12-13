@@ -75,7 +75,12 @@ export function runGuard(input: GuardInput): GuardResult {
     estimate = estimateTradeCost(
       rule,
       { address: input.pool.address, liquidityUsd },
-      { networkFeeLamports: input.networkFeeLamports, solPriceUsd: input.solPriceUsd },
+      {
+        networkFeeLamports: input.networkFeeLamports,
+        solPriceUsd: input.solPriceUsd,
+        quotedImpact:
+          input.quotePriceImpact === null ? null : toDecimalString(parseDecimal(input.quotePriceImpact).abs()),
+      },
     );
     if (input.edge !== null) edge = edgeCheck(input.edge, estimate.estimatedCostBps);
     if (isAboveLimit(estimate)) {

@@ -40,7 +40,7 @@ export function input(overrides: Partial<BacktestInput> = {}): BacktestInput {
     news: [],
     pool: POOL,
     candles: minuteCandles(120),
-    cost: { networkFeeLamports: 5000, solPriceUsd: "200" },
+    cost: { networkFeeLamports: 5000, solPriceUsd: "200", quotedImpact: null },
     maxGapMinutes: 5,
     edgeMinSample: 10,
     ...overrides,

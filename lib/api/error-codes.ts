@@ -27,6 +27,7 @@ export const API_ERRORS = {
     status: HTTP_BAD_REQUEST,
     meaning: "The swap service rejected the request. The message says why, for example that no route exists.",
   },
+  not_found: { status: HTTP_NOT_FOUND, meaning: "No /api route has this path." },
   no_pool: { status: HTTP_NOT_FOUND, meaning: "CoinGecko has no pool for the token." },
   no_liquidity: { status: HTTP_NOT_FOUND, meaning: "The token's pool has no liquidity figure to price a trade on." },
   no_coin: {

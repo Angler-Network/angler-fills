@@ -1,11 +1,13 @@
 import { SourceChip } from "@/components/ui/source-chip";
-import { formatRateParts } from "@/lib/format";
+import { formatRateParts, formatUsdWhole } from "@/lib/format";
+import type { BacktestResponse } from "@/lib/headline/api";
 import type { QuoteCheck } from "@/lib/headline/quote-check-schema";
 import { quoteDetailText, quotedSwapText, quoteVerdict } from "@/lib/headline/view/quote-check-text";
 import { PROVIDERS } from "@/lib/links";
 
 type QuoteCheckLineProps = {
   check: QuoteCheck;
+  costPool: BacktestResponse["costPool"];
   symbol: string;
 };
 
@@ -22,31 +24,37 @@ function Rate({ bps }: { bps: string }) {
 }
 
 /**
- * Today's Jupiter quote for one swap of the rule, next to the backtest's estimate of one swap from today's reserve. Both
- * are today's figures, so the line checks the estimate's method, not a past trade.
+ * The cost every trade pays per swap: today's Jupiter quote for one swap of the rule when it was read, else the pool
+ * model on the reserve of the token's deepest credible pool. The other figure stands beside it, so a reader sees both.
  */
-export function QuoteCheckLine({ check, symbol }: QuoteCheckLineProps) {
+export function QuoteCheckLine({ check, costPool, symbol }: QuoteCheckLineProps) {
   const { quote } = check;
-  const estimate = (
+  const pool = `${costPool.name}${costPool.dex === null ? "" : ` (${costPool.dex})`}`;
+  const deepest =
+    costPool.chosenAs === "deepest" ? `, the deepest credible pool of ${symbol}` : `, the main pool of ${symbol}`;
+  const model = (
     <>
-      This backtest estimates <Rate bps={check.estimatePerLegBps} /> per swap from the pool&apos;s reserve today.
+      <Rate bps={check.estimatePerLegBps} /> a swap on the reserve of {pool}, {formatUsdWhole(costPool.reserveInUsd)}{" "}
+      today{deepest}.
     </>
   );
   return (
     <section aria-labelledby="quote-check-title" className="mt-4 flex flex-col gap-2 border-t border-app-hairline pt-4">
       <h3 id="quote-check-title" className="text-caption font-medium text-app-muted">
-        Cost check against a live Jupiter quote
+        Cost of each swap: live Jupiter quote
       </h3>
       {quote.status === "not_read" ? (
         <p className="text-body text-app-muted">
-          <span className="text-app-warn">Quote not read.</span> {quote.reason} {estimate}
+          <span className="text-app-warn">Quote not read.</span> {quote.reason} Every trade pays the pool model instead:{" "}
+          {model}
         </p>
       ) : (
         <>
           <p className="text-body text-app-muted">
             {quotedSwapText(check, symbol)} through Jupiter now costs <Rate bps={quote.costBps} /> one way, fees
-            included. {estimate}
+            included. Every trade pays this on its entry and its exit, and the cost limit is checked against it.
           </p>
+          <p className="text-body text-app-muted">Without a quote, the pool model would count {model}</p>
           <p className={`text-body ${TONES[quoteVerdict(quote).tone]}`}>{quoteVerdict(quote).text}</p>
           <p className="text-caption text-app-muted">{quoteDetailText(quote, check.side, symbol)}</p>
           <div className="flex flex-wrap items-center gap-1.5">
@@ -61,7 +69,7 @@ export function QuoteCheckLine({ check, symbol }: QuoteCheckLineProps) {
         </>
       )}
       <p className="text-caption text-app-faint">
-        The trades keep the estimate: a quote of today says nothing about the pool at the time of a past headline.
+        Both figures are today&apos;s: no source gives the cost a swap met at the time of a past headline.
       </p>
     </section>
   );

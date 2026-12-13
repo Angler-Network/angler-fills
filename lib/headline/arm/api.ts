@@ -80,6 +80,13 @@ export type ArmAnswer = z.infer<typeof armAnswerSchema>;
 export const guardInputsSchema = mainPoolSchema.extend({
   /** `NETWORK_FEE_ESTIMATE_LAMPORTS`, from configuration. */
   networkFeeLamports: z.number().int().nonnegative(),
+  /**
+   * The pool the cost and the thin-liquidity check are measured on: the deepest credible pool of the token, as in the
+   * backtest (`deepestPool`). Null when no pool qualifies: the main pool is then used.
+   */
+  costPool: z
+    .object({ address: z.string(), name: z.string(), dex: z.string().nullable(), reserveInUsd: z.string().nullable() })
+    .nullable(),
   /** Coingecko USD price of USDC, the token an armed rule pays with. */
   payPriceUsd: z.string().nullable(),
   solPriceUsd: z.string().nullable(),

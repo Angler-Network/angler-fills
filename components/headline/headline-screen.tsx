@@ -55,7 +55,11 @@ export function HeadlineScreen({
   const pool = useMainPool(rule?.token ?? backtest.values.token);
   const blockingSize =
     rule !== null && pool.status === "ready"
-      ? blockingSizeUsd(pool.data.pool?.reserveInUsd ?? null, pool.data.thinLiquidityTradeShare)
+      ? blockingSizeUsd(
+          // The guard measures the share on the cost pool, the one the backtest named.
+          result?.costPool.reserveInUsd ?? pool.data.pool?.reserveInUsd ?? null,
+          pool.data.thinLiquidityTradeShare,
+        )
       : null;
   const replayableIds = useMemo(() => new Set(headlines.map((item) => String(item.id))), [headlines]);
   // On a phone the arm card is a sheet. It closes when a trigger starts, so the result under it is what the reader sees.

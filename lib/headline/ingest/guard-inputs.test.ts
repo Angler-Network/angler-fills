@@ -5,8 +5,9 @@ import { parseConfig } from "@/lib/config";
 import { reportEnv } from "@/lib/test/report-env";
 import { sampleAddress } from "@/lib/test/solana-samples";
 
-const mocks = vi.hoisted(() => ({ prices: vi.fn(), pool: vi.fn() }));
+const mocks = vi.hoisted(() => ({ prices: vi.fn(), pool: vi.fn(), pools: vi.fn() }));
 vi.mock("@/lib/coingecko/token-price", () => ({ getTokenPrices: mocks.prices }));
+vi.mock("@/lib/coingecko/token-pools", () => ({ tokenPools: mocks.pools }));
 vi.mock("@/lib/pretrade/market", () => ({ readMainPool: mocks.pool }));
 
 import { readGuardInputs } from "./guard-inputs";
@@ -25,6 +26,7 @@ const MAIN = {
 beforeEach(() => {
   mocks.prices.mockReset();
   mocks.pool.mockReset().mockResolvedValue(MAIN);
+  mocks.pools.mockReset().mockResolvedValue([]);
 });
 
 describe("readGuardInputs", () => {

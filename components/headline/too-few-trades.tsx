@@ -29,7 +29,7 @@ export function TooFewTrades({
   return (
     <div role="status" className="flex flex-col items-start gap-3">
       <p className="text-body text-app-ink">
-        Too few trades to judge (n = {totals.taken}). The result needs at least {minTrades}.
+        Too few trades to tell (n = {totals.taken}). The result needs at least {minTrades}.
       </p>
       {plan.reasons.map((reason) => (
         <p key={reason} className="text-caption text-app-muted">

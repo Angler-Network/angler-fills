@@ -18,21 +18,24 @@ import { ATTRIBUTION } from "./schemas";
 import { sourceOf, swapPageUrl } from "./sources";
 import { toolFailure, toolOk } from "./tool-result";
 
-type Priced = GuardInputs & { pool: NonNullable<GuardInputs["pool"]> & { reserveInUsd: string } };
+type PricedPool = NonNullable<GuardInputs["pool"]> & { reserveInUsd: string };
 
-function hasLiquidity(inputs: GuardInputs): inputs is Priced {
-  return inputs.pool?.reserveInUsd != null && parseDecimal(inputs.pool.reserveInUsd).gt(0);
+/** The pool a swap is priced on, as the guard and the backtest price it: the deepest credible pool, else the main pool. Null without a liquidity figure. */
+function pricedPool(inputs: GuardInputs): PricedPool | null {
+  const pool = inputs.costPool ?? inputs.pool;
+  if (pool?.reserveInUsd == null || !parseDecimal(pool.reserveInUsd).gt(0)) return null;
+  return { ...pool, reserveInUsd: pool.reserveInUsd };
 }
 
 /** One swap now: the engine's impact of the size on the pool's liquidity plus the network fee, as the guard and the backtest price a leg. */
 export function swapCostResult(
   input: z.infer<typeof swapCostInput>,
   token: { mint: string; symbol: string | null },
-  inputs: Priced,
+  inputs: GuardInputs,
+  pool: PricedPool,
   config: AppConfig,
   origin: string,
 ): z.infer<typeof swapCostOutput> {
-  const { pool } = inputs;
   const estimate = estimateSwapCost(input.size_usd, pool.reserveInUsd, {
     networkFeeLamports: inputs.networkFeeLamports,
     solPriceUsd: inputs.solPriceUsd,
@@ -70,15 +73,16 @@ export async function swapCostTool(
     const token = await resolveToken(input.token, config);
     if (isFailure(token)) return toolFailure(token);
     const inputs = await readGuardInputs(token.mint, config);
-    if (!hasLiquidity(inputs)) {
+    const pool = pricedPool(inputs);
+    if (pool === null) {
       return toolFailure(
         apiFailure(
           inputs.pool === null ? "no_pool" : "no_liquidity",
-          "The token's main pool has no liquidity figure to price a swap on.",
+          "The token's pool has no liquidity figure to price a swap on.",
         ),
       );
     }
-    return toolOk(swapCostResult(input, token, inputs, config, origin));
+    return toolOk(swapCostResult(input, token, inputs, pool, config, origin));
   } catch (error) {
     console.error("mcp swap cost failed:", describeError(error));
     return toolFailure(toCoingeckoFailure(error));

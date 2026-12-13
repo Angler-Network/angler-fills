@@ -1,4 +1,5 @@
 import Decimal from "decimal.js";
+import { roundDecimals } from "@/lib/api/round-decimals";
 import { describe, expect, it } from "vitest";
 import { backtestResponseSchema } from "@/lib/headline/api";
 import { JUP } from "./support/addresses";
@@ -35,7 +36,7 @@ describe("the timeline of a backtest trade", () => {
       for (const step of steps) {
         if (step.price?.rule !== "prev_close" || step.at === null) continue;
         const minute = Math.floor(Date.parse(step.at) / 1000 / MINUTE) * MINUTE;
-        expect(step.price.price).toBe(closes.get(minute - MINUTE));
+        expect(step.price.price).toBe(roundDecimals(closes.get(minute - MINUTE)));
       }
       if (published?.price == null) continue;
       for (const step of steps) {

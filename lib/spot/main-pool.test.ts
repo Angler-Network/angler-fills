@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isQuoteSide, liquidityNotCredible, mainPool, rankPools, type RankablePool } from "./main-pool";
+import { deepestPool, isQuoteSide, liquidityNotCredible, mainPool, rankPools, type RankablePool } from "./main-pool";
 
 const MINT = "MINT";
 const LIMIT = "100";
@@ -34,7 +34,7 @@ describe("liquidityNotCredible", () => {
     expect(liquidityNotCredible({ reserveInUsd, volumeH24Usd }, LIMIT)).toBe(expected);
   });
 
-  it("does not judge a pool with no liquidity figure", () => {
+  it("does not rate a pool with no liquidity figure", () => {
     expect(liquidityNotCredible({ reserveInUsd: null, volumeH24Usd: "1" }, LIMIT)).toBe(false);
   });
 });
@@ -122,5 +122,50 @@ describe("isQuoteSide", () => {
     const quote = pool({ name: "quote", baseToken: { address: "OTHER" }, quoteToken: { address: MINT } });
     const both = pool({ name: "both", baseToken: { address: MINT }, quoteToken: { address: MINT } });
     expect([isQuoteSide(base, MINT), isQuoteSide(quote, MINT), isQuoteSide(both, MINT)]).toEqual([false, true, false]);
+  });
+});
+
+describe("deepestPool", () => {
+  it.each([
+    [
+      "the deepest pool, not the busiest",
+      [
+        pool({ name: "busy", reserveInUsd: "38750", transactionsH24: 10454 }),
+        pool({ name: "deep", reserveInUsd: "1384175" }),
+      ],
+      "deep",
+    ],
+    [
+      "a pool where the token is the base side",
+      [
+        pool({
+          name: "quote side",
+          baseToken: { address: "OTHER", coingeckoCoinId: "o" },
+          quoteToken: { address: MINT },
+          reserveInUsd: "9000000",
+        }),
+        pool({ name: "base side", reserveInUsd: "100000" }),
+      ],
+      "base side",
+    ],
+    [
+      "a pool with credible liquidity",
+      [
+        pool({ name: "not credible", reserveInUsd: "9000000", volumeH24Usd: "100" }),
+        pool({ name: "credible", reserveInUsd: "100000" }),
+      ],
+      "credible",
+    ],
+    [
+      "a pool with a listed coin on the other side",
+      [
+        pool({ name: "look-alike", quoteToken: { address: "FAKE" }, reserveInUsd: "9000000" }),
+        pool({ name: "listed", reserveInUsd: "100000" }),
+      ],
+      "listed",
+    ],
+    ["none when no pool has a liquidity figure", [pool({ name: "unknown", reserveInUsd: null })], undefined],
+  ])("takes %s", (_name, pools, expected) => {
+    expect(deepestPool(pools, MINT, LIMIT)?.name).toBe(expected);
   });
 });

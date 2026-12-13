@@ -19,7 +19,8 @@ const replays = [
   {
     name: "a quote with a large price impact is blocked, with the two numbers compared",
     impact: LARGE_IMPACT,
-    verdict: /^Blocked: the quote's price impact of 5\.00% \(500 bps\) is above your 1\.00% \(100 bps\) limit\./,
+    // The quote's impact is also the estimate's, so the cost of both swaps is the first reason.
+    verdict: /^Blocked: estimated cost 10\.0\d% \(100\d(\.\d)? bps\) is above your 1\.00% \(100 bps\) limit\./,
     note: "Nothing is signed.",
     reason: /The quote's own price impact for the entry is 5\.00% \(500 bps\), above the limit of 1\.00% \(100 bps\)\./,
   },

@@ -1,6 +1,7 @@
 import "server-only";
 import { z } from "zod";
 import { type AppConfig, getConfig } from "@/lib/config";
+import { plainSymbol } from "@/lib/token-symbol";
 import { anglerGet } from "./client";
 import { AnglerError } from "./errors";
 import type { AnglerRequest } from "./request";
@@ -28,7 +29,7 @@ export type NewsArgs = {
 };
 
 export function normalizeSymbol(symbol: string): string {
-  return symbol.trim().toUpperCase();
+  return plainSymbol(symbol).toUpperCase();
 }
 
 /** `from`, `to` and `limit` are always sent, so the recorder and a demo-mode read build the same request. */
