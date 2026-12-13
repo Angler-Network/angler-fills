@@ -141,7 +141,7 @@ test("the headline screen says it shows a recording, and the result says where i
     // On a phone a trade is a card of two lines: the headline, then its status, time, cost and net.
     await expect(line.getByText(/^Cost [\d.]+ bps$/)).toBeVisible();
   } else {
-    for (const header of ["Read (UTC)", "Headline", "Entry → exit (USD)", "Gross", "Cost", "Net (USD)"]) {
+    for (const header of ["Read (UTC)", "Headline", "Entry to exit (USD)", "Gross", "Cost", "Net (USD)"]) {
       await expect(trades.getByRole("columnheader", { name: header, exact: true })).toBeVisible();
     }
   }

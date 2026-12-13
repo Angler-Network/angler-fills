@@ -22,7 +22,7 @@ describe("tradeLineView", () => {
   it("puts the prices, the gross and the cost of a priced trade on one line", () => {
     expect(tradeLineView(priced("a", 1782475320, "-0.0095"))).toEqual({
       readText: "26 Jun 12:02",
-      moveText: "$0.21488 → $0.21533",
+      moveText: "$0.21488 to $0.21533",
       grossText: "+0.21%",
       costText: "97.1 bps",
     });

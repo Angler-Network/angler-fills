@@ -30,7 +30,7 @@ export function QuoteDetails({ quote, buyToken, auto, at }: QuoteDetailsProps) {
       <Row label="Price impact">{formatPercent(quote.priceImpactPct)}</Row>
       <Row label="Max slippage">{`${bpsToPercent(quote.slippageBps)}${auto ? " (auto)" : ""}`}</Row>
       <Row label="Platform fee">None</Row>
-      {route.length > 0 && <Row label="Route">{route.join(" → ")}</Row>}
+      {route.length > 0 && <Row label="Route">{route.join(", then ")}</Row>}
       {buyToken.scaledUi && (
         <p className="text-caption text-app-muted">
           {buyToken.symbol} is a scaled token: your wallet shows its raw amount times a multiplier. The multiplier is

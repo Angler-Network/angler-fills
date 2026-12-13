@@ -10,7 +10,7 @@ const PERCENT_SCALE = 100;
 export type TradeLineView = {
   /** "26 Jun 12:02": the minute Angler read the news, UTC. */
   readText: string;
-  /** "$0.21488 → $0.21533". */
+  /** "$0.21488 to $0.21533". */
   moveText: string | null;
   /** The gross return of the rule's side, signed: "+0.21%". */
   grossText: string | null;
@@ -37,7 +37,7 @@ export function tradeLineView(trade: TradeResult): TradeLineView {
   if (!isPricedTrade(trade)) return { readText, moveText: null, grossText: null, costText: null };
   return {
     readText,
-    moveText: `${formatTokenPrice(trade.entry.price)} → ${formatTokenPrice(trade.exit.price)}`,
+    moveText: `${formatTokenPrice(trade.entry.price)} to ${formatTokenPrice(trade.exit.price)}`,
     grossText: formatSignedPercent(parseDecimal(trade.grossReturn).times(PERCENT_SCALE)),
     costText: formatRateParts(trade.realisedCost.totalBps).basis,
   };

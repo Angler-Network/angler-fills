@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Geist_Mono } from "next/font/google";
 import type { ReactNode } from "react";
 import { AppHeader } from "@/components/layout/app-header";
 import { MobileNav } from "@/components/layout/mobile-nav";
@@ -7,6 +8,9 @@ import { TickerTape } from "@/components/layout/ticker-tape";
 import { Suspense } from "react";
 import { SolanaWalletProvider } from "@/hooks/use-solana-wallet";
 import "./globals.css";
+
+/** Addresses, mints and transaction ids: the mono face of Angler's apps. Sora stays the face of every figure. */
+const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-mono-code", display: "swap" });
 
 const TITLE = "Angler Fills";
 const DESCRIPTION = "Trade the headline. Keep the move. News-triggered orders for Solana with a cost guard.";
@@ -20,7 +24,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" className={mono.variable}>
       <body className="min-h-screen font-sans antialiased max-lg:pb-[calc(3.5rem+env(safe-area-inset-bottom))]">
         <NavIconSprite />
         <SolanaWalletProvider>
