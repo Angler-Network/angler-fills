@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Audit } from "@/lib/landing/figures";
 import { type Landing } from "@/lib/landing/read";
 import { PROVIDERS } from "@/lib/links";
@@ -29,70 +30,84 @@ const NO_KEY_LINE = "Every figure names its source and read time. No wallet or k
 export function LandingScreen({ landing }: LandingScreenProps) {
   const { finding, swap, audit, auditWallet } = landing;
   return (
-    <div className="flex flex-col gap-8 py-4">
-      <div className="grid items-center gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
-        <div className="flex flex-col gap-4">
-          <p className="text-control font-medium text-app-muted">Headline orders on Solana</p>
-          <h1 className="text-display text-app-ink">
-            Trade the headline.
-            <br />
-            Keep the move.
-          </h1>
-          <p className="max-w-xl text-setting-title font-normal text-app-muted">
-            Write a rule on news.
-            {finding !== null && ` Test it on ${headlines(finding.n)} and CoinGecko minute candles.`}
-            {finding === null && " Test it on real headlines and CoinGecko minute candles."} Arm it, and a cost guard
-            decides before your wallet signs.
-          </p>
+    <div className="flex flex-col gap-8 pb-4">
+      <section className="hero-beams -mx-4 px-4 pt-16 pb-6 text-center md:pt-24">
+        <p className="text-control font-medium text-app-muted">Headline orders on Solana</p>
+        <h1 className="hero-title mt-4 text-app-ink">
+          Trade the <span className="hero-accent">headline</span>.
+          <br />
+          Keep the move.
+        </h1>
+        <p className="mx-auto mt-7 max-w-[52ch] text-[17px] leading-[1.55] text-pretty text-app-muted md:text-[19px]">
+          Write a rule on news.
+          {finding !== null && ` Test it on ${headlines(finding.n)} and CoinGecko minute candles.`}
+          {finding === null && " Test it on real headlines and CoinGecko minute candles."} Arm it, and a cost guard
+          decides before your wallet signs.
+        </p>
+        <div className="mt-9 flex flex-wrap justify-center gap-3">
+          <Link
+            href="/swap"
+            className="hero-button accent-focus border border-app-hairline-strong text-app-ink hover:bg-app-chip"
+          >
+            Open Swap
+          </Link>
+          <Link
+            href={landing.ruleHref}
+            className="hero-button accent-focus bg-app-ink text-app-panel hover:scale-[1.02]"
+          >
+            Run the backtest
+          </Link>
         </div>
+      </section>
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
         <FindingCard finding={finding} ruleHref={landing.ruleHref} />
-      </div>
-      <div className="grid gap-4 md:grid-cols-3">
-        <ActionCard
-          href="/headline"
-          title="Backtest a news rule"
-          figure={finding === null ? null : `${headlines(finding.n)} of ${finding.symbol} tested`}
-          caption="Write the rule, see every trade with its article and candles."
-          source={
-            finding === null
-              ? null
-              : sourceLine(
-                  `${PROVIDERS.coingecko.name} and ${PROVIDERS.angler.name}`,
-                  finding.provenance.readAt,
-                  finding.provenance.mode === "demo",
-                )
-          }
-        />
-        <ActionCard
-          href="/swap"
-          title="Swap with the cost shown first"
-          figure={
-            swap === null
-              ? null
-              : `${swap.sizeSol} SOL is ${formatPercent(parseDecimal(swap.shareBps).div(BPS_SCALE))} of the ${swap.poolName} pool`
-          }
-          caption={
-            swap === null
-              ? "The swap card shows the expected cost and the pool share before you sign."
-              : `Pool liquidity today: ${formatUsdWhole(swap.poolLiquidityUsd)}. The card shows the cost before you sign.`
-          }
-          source={
-            swap === null
-              ? null
-              : sourceLine(PROVIDERS.coingecko.name, swap.provenance.readAt, swap.provenance.mode === "demo")
-          }
-        />
-        <ActionCard
-          href={auditWallet === null ? "/report" : `/report/${auditWallet}`}
-          title="Audit a wallet"
-          figure={audit === null ? null : auditFigure(audit)}
-          caption="Fill price against the market price at that minute, for every swap."
-          source={
-            audit === null
-              ? null
-              : `${PROVIDERS.coingecko.name} data, ${audit.recorded ? "recorded" : "read"} ${formatUtcIso(audit.readAt)}`
-          }
-        />
+        <div className="grid gap-4">
+          <ActionCard
+            href="/headline"
+            title="Backtest a news rule"
+            figure={finding === null ? null : `${headlines(finding.n)} of ${finding.symbol} tested`}
+            caption="Write the rule, see every trade with its article and candles."
+            source={
+              finding === null
+                ? null
+                : sourceLine(
+                    `${PROVIDERS.coingecko.name} and ${PROVIDERS.angler.name}`,
+                    finding.provenance.readAt,
+                    finding.provenance.mode === "demo",
+                  )
+            }
+          />
+          <ActionCard
+            href="/swap"
+            title="Swap with the cost shown first"
+            figure={
+              swap === null
+                ? null
+                : `${swap.sizeSol} SOL is ${formatPercent(parseDecimal(swap.shareBps).div(BPS_SCALE))} of the ${swap.poolName} pool`
+            }
+            caption={
+              swap === null
+                ? "The swap card shows the expected cost and the pool share before you sign."
+                : `Pool liquidity today: ${formatUsdWhole(swap.poolLiquidityUsd)}. The card shows the cost before you sign.`
+            }
+            source={
+              swap === null
+                ? null
+                : sourceLine(PROVIDERS.coingecko.name, swap.provenance.readAt, swap.provenance.mode === "demo")
+            }
+          />
+          <ActionCard
+            href={auditWallet === null ? "/report" : `/report/${auditWallet}`}
+            title="Audit a wallet"
+            figure={audit === null ? null : auditFigure(audit)}
+            caption="Fill price against the market price at that minute, for every swap."
+            source={
+              audit === null
+                ? null
+                : `${PROVIDERS.coingecko.name} data, ${audit.recorded ? "recorded" : "read"} ${formatUtcIso(audit.readAt)}`
+            }
+          />
+        </div>
       </div>
       <p className="text-caption text-app-muted">{NO_KEY_LINE}</p>
     </div>
