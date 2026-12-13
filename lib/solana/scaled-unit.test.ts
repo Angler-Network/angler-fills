@@ -80,7 +80,7 @@ describe("the line under a trade's cost", () => {
 
   it("states the bound of a cost whose unit is not decided because the multiplier is near 1", () => {
     expect(tradePriceUnitText({ mint: "M", unit: "ambiguous", config: mint("1.0261") }, "SNDKx")).toBe(
-      "SNDKx: unit not decided; the cost can be off by up to 2.6%.",
+      "SNDKx: the unit of its price is unclear, so the cost can be off by up to 2.6%.",
     );
   });
 });
