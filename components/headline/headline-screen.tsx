@@ -116,6 +116,8 @@ export function HeadlineScreen({
               busy={arm.busy}
               canReplay={rule !== null && edge !== null && rule.side === "buy" && (demoMode || headlines.length > 0)}
               edge={result?.result.edge ?? null}
+              edgeConfirmed={arm.edgeConfirmed}
+              onConfirmEdge={arm.confirmEdge}
               symbol={result?.token.symbol ?? "the token"}
               pollSeconds={pollSeconds}
               poll={arm.poll}
