@@ -16,11 +16,17 @@ test("one click sets a size the guard calls thin, and the replay of a headline i
   await expect(tradeLines(page).first()).toBeVisible();
 
   await openArmCard(page);
+  await page.getByRole("button", { name: "Replay a recorded headline" }).click();
+  await expect(page.getByRole("region", { name: /^Replay:/ }).getByText(/^(✓ Allowed|Blocked):/)).toBeVisible();
+
+  await openArmCard(page);
   const size = page.getByLabel("Size (USD)");
   const before = await size.inputValue();
   await page.getByRole("button", { name: "Try a size that blocks" }).click();
   await expect(size).not.toHaveValue(before);
   await expect(tradeLines(page).first()).toBeVisible();
+  // The replay was checked at the old size: it goes, and never shows the new size over the old cost.
+  await expect(page.getByRole("region", { name: /^Replay:/ })).toBeHidden();
 
   await openArmCard(page);
   await page.getByRole("button", { name: "Replay a recorded headline" }).click();

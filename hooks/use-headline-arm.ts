@@ -6,6 +6,7 @@ import { type Evaluation, evaluateTrigger } from "@/lib/headline/arm/evaluate-tr
 import { announceMatch, askNotificationPermission } from "@/lib/headline/arm/match-alert";
 import { matchNews } from "@/lib/headline/arm/matcher";
 import { readArmAnswer } from "@/lib/headline/arm/read-arm-answer";
+import { shownTrigger } from "@/lib/headline/arm/shown-trigger";
 import type { GuardEvidence } from "@/lib/headline/edge";
 import type { Rule } from "@/lib/headline/types";
 import type { NewsPollState } from "@/lib/headline/arm/poll-state";
@@ -84,7 +85,9 @@ export function useHeadlineArm({
   // A rule that is run again is a new object, so arming applies to the last rule run and no other. Each arming has its own id, so its poll state is new.
   const [armed, setArmed] = useState<Armed | null>(null);
   const armCount = useRef(0);
-  const [trigger, setTrigger] = useState<TriggerState>({ status: "idle" });
+  const [lastTrigger, setTrigger] = useState<TriggerState>({ status: "idle" });
+  // The rule the last trigger was checked for: its decision is shown only while that rule is the page's.
+  const [checkedFor, setCheckedFor] = useState<Rule | null>(null);
   const [replayed, setReplayed] = useState(false);
   const checking = useRef(false);
 
@@ -92,11 +95,13 @@ export function useHeadlineArm({
     async (ruleToRun: Rule, edgeToRun: GuardEvidence, getItem: () => Promise<ArmNews>, send: boolean) => {
       if (checking.current) {
         const dropped = await getItem().catch(() => null);
+        setCheckedFor(ruleToRun);
         setTrigger({ status: "error", item: dropped, message: BUSY });
         return;
       }
       checking.current = true;
       reset();
+      setCheckedFor(ruleToRun);
       setTrigger({ status: "checking", item: null });
       let item: ArmNews | null = null;
       try {
@@ -129,7 +134,8 @@ export function useHeadlineArm({
     announceMatch(item.title);
   });
 
-  const busy = trigger.status === "checking" || sign.status === "signing";
+  const busy = lastTrigger.status === "checking" || sign.status === "signing";
+  const trigger: TriggerState = shownTrigger(lastTrigger, checkedFor, rule, sign.status === "signing");
 
   const replay = useCallback(() => {
     // A replay must not take the place of a real trigger that is being checked or waits for the wallet.
