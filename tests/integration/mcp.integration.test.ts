@@ -4,7 +4,7 @@ import { backtestResponseSchema } from "@/lib/headline/api";
 import { backtestResult } from "@/lib/mcp/backtest-tool";
 import { roundFigures } from "@/lib/mcp/round-figures";
 import { reportResult } from "@/lib/mcp/report-tool";
-import { mainPoolSchema } from "@/lib/pretrade/api";
+import { guardInputsSchema } from "@/lib/headline/arm/api";
 import { walletReportSchema } from "@/lib/report/ingest/report-schema";
 import { sampleAddress } from "@/lib/test/solana-samples";
 import { JUP } from "./support/addresses";
@@ -114,12 +114,15 @@ describe("the MCP endpoint", () => {
     expect((answer.structuredContent?.["most_expensive_swaps"] as unknown[]).length).toBeLessThanOrEqual(5);
   });
 
-  it("estimates the cost of a swap against the main pool the pre-trade route names", async () => {
+  it("estimates the cost of a swap against the cost pool the guard route names, the deepest credible pool", async () => {
     installUpstreams({});
-    const { pool } = mainPoolSchema.parse(
-      (await answerOf(await (await loadRoute("pretrade/pool")).GET(getRequest("/api/pretrade/pool", { token: JUP }))))
+    const guard = guardInputsSchema.parse(
+      (await answerOf(await (await loadRoute("headline/guard")).GET(getRequest("/api/headline/guard", { token: JUP }))))
         .body,
     );
+    const pool = guard.costPool;
+    expect(pool).not.toBeNull();
+    expect(Number(pool?.reserveInUsd)).toBeGreaterThanOrEqual(Number(guard.pool?.reserveInUsd));
     const answer = await (await connect()).tool("swap_cost_estimate", { token: JUP, side: "buy", size_usd: "1000" });
     expect(answer.structuredContent).toMatchObject({
       pool: { address: pool?.address, liquidity_usd: pool?.reserveInUsd },

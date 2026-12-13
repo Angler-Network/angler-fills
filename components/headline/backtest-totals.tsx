@@ -14,7 +14,10 @@ import { QuoteCheckLine } from "./quote-check-line";
 import { TooFewTrades } from "./too-few-trades";
 
 type BacktestTotalsProps = {
-  response: Pick<BacktestResponse, "news" | "newsProvenance" | "result" | "minTrades" | "quoteCheck" | "token">;
+  response: Pick<
+    BacktestResponse,
+    "news" | "newsProvenance" | "result" | "minTrades" | "quoteCheck" | "token" | "costPool"
+  >;
   onChangeRule: (patch: RulePatch) => void;
 };
 
@@ -55,7 +58,7 @@ export function BacktestTotals({ response, onChangeRule }: BacktestTotalsProps) 
           />
         </dl>
       )}
-      <QuoteCheckLine check={response.quoteCheck} symbol={response.token.symbol} />
+      <QuoteCheckLine check={response.quoteCheck} costPool={response.costPool} symbol={response.token.symbol} />
       <details className="mt-4">
         <summary className="cursor-pointer text-caption text-app-muted">
           Details: gross, cost and where the news went

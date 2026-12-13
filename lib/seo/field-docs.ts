@@ -37,7 +37,9 @@ export const BACKTEST_FIELDS: FieldDocs = {
   result:
     "The rule as run, the pool liquidity used, every trade with its entry and exit candles and cost inputs, and the totals.",
   quoteCheck:
-    "Today's Jupiter quote for one swap of the rule at its size, costed against CoinGecko's pool prices (`quote.costBps`, one way, network fee included), next to the backtest's estimate of one swap (`estimatePerLegBps`) and their difference. `quote.status` is `not_read` with a `reason` when no quote was read (always in demo mode). Past trades keep the estimate.",
+    "Today's Jupiter quote for one swap of the rule at its size, costed against CoinGecko's pool prices (`quote.costBps`, one way, network fee included), next to the pool model's estimate of one swap (`estimatePerLegBps`) and their difference. When the quote is read, every trade and the cost limit use its cost per swap (`estimate.impactSource` is `quote`); `quote.status` is `not_read` with a `reason` when no quote was read (always in demo mode), and the trades then use the pool model.",
+  costPool:
+    "The pool whose reserve the pool model prices a swap on: the deepest credible pool where the token is the base side (`chosenAs` `deepest`), not the busiest pool that gives the candles; `method` says how it was chosen.",
   lock: "The rule fixed on chain before the result was built: `document` (the exact JSON that was hashed), `hash` (its SHA-256, hex), and when `status` is `locked` the Solana memo `signature` and `lockedAt`; when `not_locked`, the `reason`.",
   timelines:
     "Each priced trade's moments by news id: the publisher's time, when Angler received the item and the entry (the close of the entry candle), each with the seconds since the step before, the pool's price then (the close of the last full minute before it) and the move since the publisher's time in bps, in the rule's direction.",

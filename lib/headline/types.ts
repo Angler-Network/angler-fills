@@ -54,7 +54,18 @@ export type CostParams = {
   networkFeeLamports: number;
   /** Coingecko USD price of SOL. Null when unknown: the network fee is then left out and the trade says so. */
   solPriceUsd: string | null;
+  /**
+   * The share of the size one swap loses to price in today's live quote for the rule's size, 0 when the quote fills at
+   * or better than the price. Null when there is no quote: the impact is then the constant-product model on the pool.
+   */
+  quotedImpact: string | null;
 };
+
+/** The inputs of the network fee alone. */
+export type FeeParams = Omit<CostParams, "quotedImpact">;
+
+/** Where the impact of a swap comes from: today's live quote for the rule's size, or the constant-product model on the pool's reserve. */
+export type ImpactSource = "quote" | "pool_model";
 
 export type BacktestInput = {
   rule: Rule;
@@ -76,10 +87,10 @@ export type NetworkFee = {
   solPriceUsd: string | null;
 };
 
-/** One swap of the round trip: the impact of `sizeUsd` in the pool. */
+/** One swap of the round trip: the impact of `sizeUsd`. */
 export type LegCost = {
   sizeUsd: string;
-  /** 2 x size / (liquidity + 2 x size). */
+  /** The quote's share (`CostParams.quotedImpact`), else the pool model's 2 x size / (liquidity + 2 x size). */
   impactFraction: string;
   impactUsd: string;
 };
@@ -93,6 +104,8 @@ export type CostEstimate = {
   /** Today's pool liquidity, not the liquidity at the time of the news. */
   poolLiquidityUsd: string;
   liquidityAsOf: "today";
+  /** Which figure the impact of both swaps is: the quote's (the exit at the entry's share) or the pool model's. */
+  impactSource: ImpactSource;
   networkFee: NetworkFee;
   entry: LegCost;
   exit: LegCost;

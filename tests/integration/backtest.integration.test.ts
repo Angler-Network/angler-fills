@@ -21,14 +21,15 @@ import {
   jsonResponse,
 } from "./support/fake-upstream";
 import { plainMintRpc } from "./support/fake-rpc";
-import { jupiter } from "./support/swap";
+import { jupiter, quotingAt } from "./support/swap";
 import { recordedCandles, recordedNews } from "./support/recorded";
 import { windowedCandles } from "./support/windowed-candles";
 import { answerOf, getRequest, loadRoute } from "./support/routes";
 
 /** The live path also reads the mint of the token, as a scaled UI amount token would change its prices, and quotes one swap of the rule. */
+// A buy of JUP quoted about 2 bps under its recorded price of $0.19505, so the trades pay a cost like a fill's.
 const installLive = (handlers: Parameters<typeof installUpstreams>[0]) =>
-  installUpstreams({ [HOSTS.solanaRpc]: plainMintRpc, [HOSTS.jupiter]: jupiter(), ...handlers });
+  installUpstreams({ [HOSTS.solanaRpc]: plainMintRpc, [HOSTS.jupiter]: quotingAt("5.126"), ...handlers });
 
 const PATH = "/api/headline/backtest";
 const RULE = { token: JUP, minImportance: "70", sizeUsd: "1000", holdingMinutes: "60", maxCostBps: "150" };
@@ -212,6 +213,10 @@ describe("GET /api/headline/backtest", () => {
       const response = backtestResponseSchema.parse(body);
       const [trade] = response.result.trades;
       if (trade?.status !== "taken") throw new Error(`expected a taken trade, got ${trade?.status}`);
+      // The quote's cost on both swaps; the pool model's pool is the deepest, not the busiest that gives the candles.
+      expect(trade.estimate.impactSource).toBe("quote");
+      expect(response.costPool).toMatchObject({ chosenAs: "deepest", reserveInUsd: trade.estimate.poolLiquidityUsd });
+      expect(response.costPool.address).not.toBe(response.pool.address);
       expect(response.result.trades).toHaveLength(1);
       expect(trade).toMatchObject({ newsId: "4242", ingestedAt: times.ingestedAt });
       expect(trade.entry.candleTime).toBe(times.entry.time);

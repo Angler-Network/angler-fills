@@ -55,7 +55,10 @@ describe("the backtest's check against a live Jupiter quote", () => {
       expect(params?.get("amount")).toBe(sizeToBaseUnits(RULE.sizeUsd, quote.input.priceUsd, quote.input.decimals));
 
       expect(quote.pricePool.address).toBe(response.pool.address);
-      expect(new Money(quoteCheck.estimatePerLegBps).times(2).eq(response.result.edge.costBps)).toBe(true);
+      // The edge and the study pay the quote's cost on both swaps, not the pool model's.
+      const roundTrip = new Money(quote.costBps).times(2);
+      expect(new Money(response.result.edge.costBps).minus(roundTrip).abs().lt("0.01")).toBe(true);
+      expect(response.study.roundTripBps).toBe(response.result.edge.costBps);
       expect(new Money(quote.differenceBps).eq(new Money(quoteCheck.estimatePerLegBps).minus(quote.costBps))).toBe(
         true,
       );

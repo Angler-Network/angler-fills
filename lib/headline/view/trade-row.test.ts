@@ -22,6 +22,7 @@ const trade: PricedTrade = {
     sizeUsd: "1000",
     poolLiquidityUsd: "1998000",
     liquidityAsOf: "today",
+    impactSource: "pool_model",
     networkFee: { lamports: 5000, usdPerLeg: "0.001", solPriceUsd: "200" },
     entry: leg("1000", "0.001", "1"),
     exit: leg("1000", "0.001", "1"),
@@ -55,7 +56,13 @@ const EDGE = {
   costBps: "96.2",
   verdict: "edge",
 } as const;
-const SOURCES = { liquidityRead: "read 2026-12-08 10:00:30 UTC", solCandleText: "2026-12-08 10:00:00 UTC", edge: EDGE };
+const SOURCES = {
+  liquidityRead: "read 2026-12-08 10:00:30 UTC",
+  costPoolName: "JUP / SOL, Meteora",
+  quoteRead: null,
+  solCandleText: "2026-12-08 10:00:00 UTC",
+  edge: EDGE,
+};
 
 describe("tradeRowView", () => {
   it("shows a taken trade with its article, both candles, the gate and the realised cost", () => {
@@ -99,7 +106,7 @@ describe("tradeRowView", () => {
     );
     expect(exact["Ingest time used, unix seconds, rounded up"]).toBe(String(trade.ingestedAt));
     expect(exact["Size"]).toBe("1000");
-    expect(exact["Pool liquidity, today's value, not at the time of the news"]).toBe("1998000");
+    expect(exact["Liquidity of JUP / SOL, Meteora, today's value, not at the time of the news"]).toBe("1998000");
     expect(exact["SOL price"]).toBe("200");
     expect(exact["Network fee, lamports per swap"]).toBe("5000");
     expect(exact[`${COST_NAME}: exit size`]).toBe("1100");
@@ -166,7 +173,14 @@ describe("the inputs of a priced row", () => {
   it("names where the pool liquidity and the SOL price were read, next to the cost they gave", () => {
     const row = tradeRowView(trade, article, SOURCES);
     expect(row.money?.estimatedInputsText).toBe(
-      "Pool $1,998,000 today (read 2026-12-08 10:00:30 UTC) · size $1,000.00 · impact 0.1% in, 0.1% out",
+      "Pool JUP / SOL, Meteora, $1,998,000 today (read 2026-12-08 10:00:30 UTC) · size $1,000.00 · impact 0.1% in, 0.1% out",
+    );
+    const quoted = { ...trade, estimate: { ...trade.estimate, impactSource: "quote" as const } };
+    expect(
+      tradeRowView(quoted, article, { ...SOURCES, quoteRead: "read 2026-12-13 05:00:00 UTC" }).money
+        ?.estimatedInputsText,
+    ).toBe(
+      "Live Jupiter quote at $1,000.00 (read 2026-12-13 05:00:00 UTC) · impact 0.1% a swap, counted on the entry and the exit",
     );
     expect(row.money?.realisedInputsText).toBe(
       "Exit $1,100.00, impact 0.11% · fee 5000 lamports x 2 at SOL $200, close so far of the candle opening 2026-12-08 10:00:00 UTC (that minute may still be forming)",

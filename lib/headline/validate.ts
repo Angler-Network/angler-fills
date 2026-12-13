@@ -33,6 +33,14 @@ export function validateInput(rule: unknown, pool: Pool, params: CostParams, max
     ...(params.solPriceUsd === null
       ? []
       : decimalIssue("cost.solPriceUsd", params.solPriceUsd, (value) => value.gt(0), "null or a decimal above 0")),
+    ...(params.quotedImpact === null
+      ? []
+      : decimalIssue(
+          "cost.quotedImpact",
+          params.quotedImpact,
+          (value) => value.gte(0) && value.lt(1),
+          "null or a decimal from 0 up to 1",
+        )),
     ...(maxGapMinutes === undefined ? [] : nonNegativeInteger("maxGapMinutes", maxGapMinutes)),
   ];
   if (!parsed.success || issues.length > 0) throw new HeadlineInputError(issues);

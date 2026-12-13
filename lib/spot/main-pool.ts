@@ -77,6 +77,29 @@ export function rankPools<P extends RankablePool>(pools: readonly P[], mint: str
     .map(({ pool }) => pool);
 }
 
+/**
+ * The pool a trade's cost is estimated on: the one with the most `reserve_in_usd` among the pools where the token is the
+ * base side, the liquidity is credible and the other side is a listed coin. Not the main pool: that one is ranked by
+ * trades, for its candles, and the busiest pool can be a small one. A router reaches the deepest pool at least, so its
+ * reserve does not overstate the impact of a swap the way a small busy pool does. Undefined when no pool qualifies.
+ */
+export function deepestPool<P extends RankablePool>(
+  pools: readonly P[],
+  mint: string,
+  maxRatio: string,
+): P | undefined {
+  let deepest: P | undefined;
+  for (const pool of pools) {
+    if (pool.baseToken.address !== mint || pool.reserveInUsd === null) continue;
+    if (liquidityNotCredible(pool, maxRatio) || !counterpartListed(pool, mint)) continue;
+    if (!parseDecimal(pool.reserveInUsd).gt(0)) continue;
+    if (deepest === undefined || parseDecimal(pool.reserveInUsd).gt(parseDecimal(deepest.reserveInUsd ?? "0"))) {
+      deepest = pool;
+    }
+  }
+  return deepest;
+}
+
 /** The main pool of a token: the first of `rankPools`, with a notice when no pool of the token has a listed coin on the other side. */
 export function mainPool<P extends RankablePool>(
   pools: readonly P[],

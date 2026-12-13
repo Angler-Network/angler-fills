@@ -19,10 +19,11 @@ const inputs = (liquidity: string, solPriceUsd: string | null) =>
     provenance: PROVENANCE,
     thinLiquidityTradeShare: "0.01",
     pool: { address: "pool-1", name: "JUP / SOL", dex: "Orca", reserveInUsd: liquidity },
+    costPool: null,
     networkFeeLamports: 5000,
     payPriceUsd: "1",
     solPriceUsd,
-  }) as GuardInputs & { pool: { reserveInUsd: string } };
+  }) satisfies GuardInputs;
 
 describe("swapCostResult", () => {
   it.each([
@@ -54,6 +55,7 @@ describe("swapCostResult", () => {
       { token: REPORT_USDC, side: "buy", size_usd: size },
       { mint: REPORT_USDC, symbol: "USDC" },
       inputs(liquidity, solPrice),
+      inputs(liquidity, solPrice).pool,
       config,
       "https://app.example.test",
     );

@@ -26,6 +26,8 @@ import { studyViews } from "./study-views";
 import { backtestTimelines, timelineSummary } from "@/lib/headline/timeline/backtest-timelines";
 import { recording } from "./recording";
 import { quoteCheckOf, readQuoteLeg } from "./read-quote-check";
+import { quotedImpactOf } from "@/lib/headline/quote-check";
+import { validateInput } from "@/lib/headline/validate";
 import { backtestWindow, type HeadlineWindow } from "./window";
 
 const POOL_SOURCE = {
@@ -37,6 +39,13 @@ const BACKTEST_SOURCE = {
   source: "token pools + pool OHLCV",
   endpoint: "/onchain/networks/{network}/tokens/{token}/pools, /pools/{pool}/ohlcv/minute",
 };
+
+/** How the pool the cost is estimated on was chosen, in words, for the answer and the page. */
+function costPoolMethod(chosenAs: "deepest" | "main", symbol: string, maxRatio: string): string {
+  return chosenAs === "deepest"
+    ? `The pool with the most reserve_in_usd among the pools where ${symbol} is the base side, the liquidity is at most ${maxRatio} times the 24 hour volume and the other side is a listed coin. A router reaches this pool at least; the busiest pool, which gives the candles, can be a small one.`
+    : `No pool of ${symbol} is the base side with credible liquidity and a listed coin on the other side, so the main pool is used.`;
+}
 
 /** Live only: the demo's news is recorded for one importance. Asks Angler once when the rule's minimum found nothing. */
 async function offerLowerMinimum(
@@ -72,8 +81,8 @@ export async function buildBacktest(
   );
   const found = await readTokenCoin(rule.token, config, read.get);
   if (found === null) throw new HeadlineDataError("no_pool", "Coingecko lists no pool for this token.");
-  const { pool, poolNotice, token, coin } = found;
-  if (pool.reserveInUsd === null) {
+  const { pool, poolNotice, token, coin, costPool, costPoolIs } = found;
+  if (costPool.reserveInUsd === null) {
     throw new HeadlineDataError(
       "no_liquidity",
       "Coingecko gives no liquidity for this token's pool, so the cost cannot be estimated.",
@@ -110,12 +119,22 @@ export async function buildBacktest(
     Math.floor(asOf.getTime() / MS_PER_SECOND),
   );
 
+  const costInput = { address: costPool.address, liquidityUsd: costPool.reserveInUsd };
+  const fee = { networkFeeLamports: config.networkFeeEstimateLamports, solPriceUsd: sol?.priceUsd ?? null };
+  // The pool model's estimate is what the quote is checked against; the trades pay the quote's cost when there is one.
+  const modelEstimate = estimateTradeCost(rule, costInput, { ...fee, quotedImpact: null });
+  const quoteCheck = quoteCheckOf(
+    validateInput(rule, costInput, { ...fee, quotedImpact: null }),
+    await quoteLeg,
+    modelEstimate,
+    fee,
+  );
   const engineInput: BacktestInput = {
     rule,
     news: inside.map(toNewsInput),
-    pool: { address: pool.address, liquidityUsd: pool.reserveInUsd },
+    pool: costInput,
     candles: scaled.candles,
-    cost: { networkFeeLamports: config.networkFeeEstimateLamports, solPriceUsd: sol?.priceUsd ?? null },
+    cost: { ...fee, quotedImpact: quoteCheck.quote.status === "read" ? quotedImpactOf(quoteCheck.quote) : null },
     maxGapMinutes: config.marketPriceMaxGapMinutes,
     edgeMinSample: config.headline.minTrades,
   };
@@ -162,6 +181,14 @@ export async function buildBacktest(
       transactionsH24: pool.transactionsH24,
       ...(scaled.scaledUi && { scaledUi: scaled.scaledUi }),
     },
+    costPool: {
+      address: costPool.address,
+      name: costPool.name,
+      dex: costPool.dex?.name ?? null,
+      reserveInUsd: costInput.liquidityUsd,
+      chosenAs: costPoolIs,
+      method: costPoolMethod(costPoolIs, token.symbol, config.spot.maxLiquidityToVolume),
+    },
     news: {
       from: window.from.toISOString(),
       to: window.to.toISOString(),
@@ -198,11 +225,6 @@ export async function buildBacktest(
     timelines,
     timelineSummary: timelineSummary(timelines),
     result,
-    quoteCheck: quoteCheckOf(
-      result.rule,
-      await quoteLeg,
-      estimateTradeCost(result.rule, engineInput.pool, engineInput.cost),
-      engineInput.cost,
-    ),
+    quoteCheck,
   };
 }
