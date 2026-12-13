@@ -1,3 +1,4 @@
+import { SEGMENT_TRACK, segmentClass } from "@/components/ui/segmented";
 import { formatRate } from "@/lib/format";
 import type { FieldIssues, RuleFormValues } from "@/lib/headline/view/rule-form";
 import { TokenChip } from "./token-chip";
@@ -53,7 +54,7 @@ function Inline({ name, label, value, issue, onChange, widthClass, inputMode, pl
 
 function Sides({ value, onChange }: { value: string; onChange: ChangeHandler }) {
   return (
-    <span role="radiogroup" aria-label="Side" className="inline-flex overflow-hidden rounded-control bg-app-chip">
+    <span role="radiogroup" aria-label="Side" className={SEGMENT_TRACK}>
       {(["buy", "sell"] as const).map((side) => (
         <button
           key={side}
@@ -61,7 +62,7 @@ function Sides({ value, onChange }: { value: string; onChange: ChangeHandler }) 
           role="radio"
           aria-checked={value === side}
           onClick={() => onChange("side", side)}
-          className={`h-9 px-3 text-control font-semibold capitalize ${value === side ? "bg-app-selected text-app-ink shadow-[inset_0_-2px_0_rgb(var(--app-brand))]" : "text-app-muted hover:text-app-ink"}`}
+          className={`${segmentClass(value === side)} capitalize`}
         >
           {side}
         </button>

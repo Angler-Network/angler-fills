@@ -21,8 +21,8 @@ type TradeRowProps = {
   replay?: RowReplay | null;
 };
 
-const CELL = "px-3 py-2.5 max-md:hidden";
-const NONE = <span className="text-app-faint">–</span>;
+const CELL = "px-3 py-1.5 max-md:hidden";
+const NONE = <span className="text-app-faint">—</span>;
 
 function Chevron({ expanded }: { expanded: boolean }) {
   return (
@@ -41,8 +41,9 @@ function Chevron({ expanded }: { expanded: boolean }) {
   );
 }
 
+/** A taken trade stands out; the others are muted, so a table of blocked rows is not a wall of warnings (the verdict above says why once). */
 function StatusBadge({ label }: { label: string }) {
-  return <Badge tone={label.startsWith("Blocked") ? "warn" : "neutral"}>{label}</Badge>;
+  return <Badge tone={label === "Taken" ? "good" : "neutral"}>{label}</Badge>;
 }
 
 /**
@@ -57,9 +58,9 @@ export function TradeRow({ row, line, expanded, onToggle, timeline, chart, repla
     <>
       <tr
         onClick={onToggle}
-        className={`cursor-pointer border-t border-app-hairline whitespace-nowrap tabular-nums hover:bg-app-hover max-md:block ${expanded ? "bg-app-selected" : ""}`}
+        className={`h-12 cursor-pointer border-t border-app-hairline whitespace-nowrap tabular-nums transition-colors hover:bg-app-chip/40 max-md:block max-md:h-auto ${expanded ? "bg-app-selected" : ""}`}
       >
-        <th scope="row" className="px-3 py-2.5 text-left font-normal max-md:hidden">
+        <th scope="row" className="px-3 py-1.5 text-left font-normal max-md:hidden">
           <button
             type="button"
             aria-expanded={expanded}

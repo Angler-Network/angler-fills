@@ -1,3 +1,4 @@
+import { SEGMENT_TRACK, segmentClass } from "@/components/ui/segmented";
 import type { OhlcvTimeframe } from "@/lib/coingecko/ohlcv";
 import type { SpotInterval } from "@/lib/spot/intervals";
 
@@ -9,16 +10,14 @@ type IntervalButtonsProps = {
 
 export function IntervalButtons({ intervals, value, onChange }: IntervalButtonsProps) {
   return (
-    <div role="group" aria-label="Candle interval" className="flex gap-1">
+    <div role="group" aria-label="Candle interval" className={SEGMENT_TRACK}>
       {intervals.map(({ timeframe, label }) => (
         <button
           key={timeframe}
           type="button"
           aria-pressed={timeframe === value}
           onClick={() => onChange(timeframe)}
-          className={`h-7 rounded-control px-2.5 text-control ${
-            timeframe === value ? "bg-app-chip text-app-ink" : "text-app-muted hover:text-app-ink"
-          }`}
+          className={segmentClass(timeframe === value)}
         >
           {label}
         </button>

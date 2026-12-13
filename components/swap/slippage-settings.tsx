@@ -1,5 +1,6 @@
 "use client";
 
+import { chipClass } from "@/components/ui/segmented";
 import { useState } from "react";
 import { SLIPPAGE_PRESETS_BPS, bpsToPercent, percentToBps, slippageWarning } from "@/lib/swap/slippage";
 
@@ -10,12 +11,6 @@ type SlippageSettingsProps = {
   /** True while a swap is being signed: the tolerance must not change under it. */
   disabled: boolean;
 };
-
-function chipClass(active: boolean): string {
-  return `h-7 shrink-0 rounded-control px-2 text-caption font-semibold ${
-    active ? "bg-app-selected text-app-ink" : "bg-app-chip text-app-muted hover:text-app-ink"
-  } disabled:cursor-not-allowed disabled:opacity-50`;
-}
 
 export function SlippageSettings({ value, onChange, disabled }: SlippageSettingsProps) {
   const [custom, setCustom] = useState("");

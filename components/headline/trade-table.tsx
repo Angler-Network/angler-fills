@@ -1,5 +1,6 @@
 "use client";
 
+import { chipClass } from "@/components/ui/segmented";
 import { type ReactNode, useState } from "react";
 import { Card } from "@/components/ui/card";
 import type { Article } from "@/lib/headline/api";
@@ -54,7 +55,7 @@ export function TradeTable({ trades, articles, sources, timelines, priceSource, 
                 type="button"
                 aria-pressed={order === item.order}
                 onClick={() => setOrder(item.order)}
-                className={`accent-focus rounded-control px-2 py-0.5 ${order === item.order ? "bg-app-selected text-app-ink" : "bg-app-chip"}`}
+                className={chipClass(order === item.order)}
               >
                 {item.label}
               </button>
@@ -63,9 +64,9 @@ export function TradeTable({ trades, articles, sources, timelines, priceSource, 
         </div>
       </div>
       <div className="overflow-x-auto">
-        <table aria-labelledby="trades-title" className="w-full text-left text-control max-md:block">
+        <table aria-labelledby="trades-title" className="w-full text-left text-[12px] tabular-nums max-md:block">
           <thead className="max-md:hidden">
-            <tr className="text-caption text-app-muted">
+            <tr className="text-[11px] font-medium text-app-faint">
               {TRADE_COLUMNS.map((column) => (
                 <th
                   key={column.title}
