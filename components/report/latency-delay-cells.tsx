@@ -8,7 +8,10 @@ type Matched = Extract<LatencyEntry, { status: "matched" }>;
 
 export function DelayCell({ seconds, label }: { seconds: string; label?: string }) {
   return (
-    <td className="px-3 py-2 tabular-nums" title={`${seconds} seconds from the time Angler read it to the swap`}>
+    <td
+      className="px-3 py-2 text-right tabular-nums"
+      title={`${seconds} seconds from the time Angler read it to the swap`}
+    >
       {formatDelay(seconds)}
       {label !== undefined && <div className="text-caption text-app-faint">{label}</div>}
     </td>
@@ -20,7 +23,7 @@ export function DelayCostCells({ entry }: { entry: Matched }) {
   const tone = useCostTone().share(entry.delayCostShare);
   return (
     <>
-      <td className="px-3 py-2">
+      <td className="px-3 py-2 text-right">
         <div className="tabular-nums" title={entry.publication.price}>
           {formatTokenPrice(entry.publication.price)}
         </div>
@@ -28,13 +31,13 @@ export function DelayCostCells({ entry }: { entry: Matched }) {
           Candle opens {formatUtcMinute(entry.publication.candleTimestamp)}
         </div>
       </td>
-      <td className="px-3 py-2">
+      <td className="px-3 py-2 text-right">
         <div className="tabular-nums" title={entry.fillPriceUsd}>
           {formatTokenPrice(entry.fillPriceUsd)}
         </div>
         <div className="text-caption text-app-faint">USD per token, from the swap&apos;s amounts</div>
       </td>
-      <td className="px-3 py-2">
+      <td className="px-3 py-2 text-right">
         <div className={`tabular-nums ${tone}`} title={entry.delayCostUsd}>
           {formatUsd(entry.delayCostUsd)}
         </div>

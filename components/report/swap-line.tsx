@@ -12,6 +12,25 @@ import { useCostTone } from "./cost-levels";
 export const LINE_COLUMNS = 7;
 
 export const LINE_HEADINGS = ["Time (UTC)", "Pair", "Venue", "Size (USD)", "Cost (USD)", "Cost rate", "State"] as const;
+/** The headings of the number columns, right-aligned like their cells. */
+export const LINE_NUMERIC = new Set<string>(["Size (USD)", "Cost (USD)", "Cost rate"]);
+
+/** Below `md` a line is a card: the time across, then the pair and the size, the cost and its rate, and the state. */
+const PHONE_CARD =
+  "max-md:grid max-md:grid-cols-[minmax(0,1fr)_auto] max-md:gap-x-3 max-md:gap-y-1 max-md:px-1 max-md:py-3 max-md:whitespace-normal";
+/** A figure's name before it on a phone, where the heading row is hidden. */
+const PHONE_LABEL =
+  "max-md:p-0 max-md:before:mr-1 max-md:before:text-app-faint max-md:before:content-[attr(data-label)]";
+
+/** A figure the report could not price: a faint dash, with the reason for a screen reader. */
+function NoFigure() {
+  return (
+    <span className="text-app-faint">
+      <span aria-hidden>—</span>
+      <span className="sr-only">not priced</span>
+    </span>
+  );
+}
 
 type SwapLineProps = {
   group: SwapGroup;
@@ -48,8 +67,8 @@ export function SwapLine({ group, symbols, expanded, detailId, highlighted, onTo
   const state = groupState(group);
   const symbol = (address: string) => symbols[address] ?? shortAddress(address);
   return (
-    <tr className={`${DATA_ROW} ${highlighted ? "bg-app-selected" : ""} whitespace-nowrap tabular-nums`}>
-      <th scope="row" className="px-3 py-2 text-left font-normal">
+    <tr className={`${DATA_ROW} ${highlighted ? "bg-app-selected" : ""} ${PHONE_CARD} whitespace-nowrap tabular-nums`}>
+      <th scope="row" className="px-3 py-2 text-left font-normal max-md:col-span-2 max-md:p-0">
         <button
           type="button"
           aria-expanded={expanded}
@@ -61,7 +80,7 @@ export function SwapLine({ group, symbols, expanded, detailId, highlighted, onTo
           {formatUtcMinute(first.swap.timestamp)}
         </button>
       </th>
-      <td className="px-3 py-2">
+      <td className="px-3 py-2 max-md:p-0">
         {symbol(first.swap.sold.address)} → {symbol(first.swap.bought.address)}
         {group.legs.length > 1 && (
           <>
@@ -72,15 +91,22 @@ export function SwapLine({ group, symbols, expanded, detailId, highlighted, onTo
           </>
         )}
       </td>
-      <td className="px-3 py-2 text-app-muted">{first.swap.dex}</td>
-      <td className="px-3 py-2 text-right">{figures === null ? "n/a" : formatUsd(figures.valueIn)}</td>
-      <td className={`px-3 py-2 text-right ${figures === null ? "" : tone.rate(figures.costBps)}`}>
-        {figures === null ? "n/a" : formatUsd(figures.totalCost)}
+      <td className="px-3 py-2 text-app-muted max-md:hidden">{first.swap.dex}</td>
+      <td data-label="Size" className={`px-3 py-2 text-right ${PHONE_LABEL}`}>
+        {figures === null ? <NoFigure /> : formatUsd(figures.valueIn)}
       </td>
-      <td className={`px-3 py-2 text-right ${figures === null ? "text-app-muted" : tone.rate(figures.costBps)}`}>
-        {figures === null ? "n/a" : formatRate(figures.costBps)}
+      <td
+        data-label="Cost"
+        className={`px-3 py-2 text-right max-md:text-left ${PHONE_LABEL} ${figures === null ? "" : tone.rate(figures.costBps)}`}
+      >
+        {figures === null ? <NoFigure /> : formatUsd(figures.totalCost)}
       </td>
-      <td className="px-3 py-2">
+      <td
+        className={`px-3 py-2 text-right max-md:p-0 ${figures === null ? "text-app-muted" : tone.rate(figures.costBps)}`}
+      >
+        {figures === null ? <NoFigure /> : formatRate(figures.costBps)}
+      </td>
+      <td className="px-3 py-2 max-md:col-span-2 max-md:p-0">
         <Badge tone={state.tone} title={state.title}>
           {state.label}
         </Badge>

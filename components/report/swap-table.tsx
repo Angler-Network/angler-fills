@@ -9,7 +9,7 @@ import type { ReportRow, WalletReport } from "@/lib/report/ingest/report-schema"
 import { pageSwapRows, SWAP_LINES_PAGE_SIZE } from "@/lib/report/view/paging";
 import { rpcLimitedText } from "@/lib/report/view/source-notes";
 import { groupLegs, sortGroups, type SwapOrder } from "@/lib/report/view/swap-groups";
-import { LINE_COLUMNS, LINE_HEADINGS, SwapLine } from "./swap-line";
+import { LINE_COLUMNS, LINE_HEADINGS, LINE_NUMERIC, SwapLine } from "./swap-line";
 import { SwapDetail } from "./swap-detail";
 
 type SwapTableProps = {
@@ -108,7 +108,14 @@ export function SwapTable({
           detail={rpcLimitedText(transactionsRpcLimited)}
         />
       </div>
-      <DataTable scrollLabel="Swap list, scrolls sideways" labelledBy="swaps-title" headings={LINE_HEADINGS} compact>
+      <DataTable
+        scrollLabel="Swap list, scrolls sideways"
+        labelledBy="swaps-title"
+        headings={LINE_HEADINGS}
+        numeric={LINE_NUMERIC}
+        compact
+        cardsOnPhone
+      >
         {page.visible.map((group, index) => (
           <Fragment key={group.signature}>
             {index === page.unpricedFrom && page.unpricedCount > 0 && (
@@ -132,8 +139,8 @@ export function SwapTable({
               onToggle={() => toggle(group.signature)}
             />
             {open.has(group.signature) && (
-              <tr id={`swap-detail-${group.signature}`}>
-                <td colSpan={LINE_COLUMNS} className="px-3 pb-3">
+              <tr id={`swap-detail-${group.signature}`} className="max-md:block">
+                <td colSpan={LINE_COLUMNS} className="px-3 pb-3 max-md:block max-md:overflow-x-auto max-md:px-0">
                   <SwapDetail
                     legs={group.legs}
                     mostExpensive={mostExpensive}

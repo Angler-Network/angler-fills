@@ -15,14 +15,29 @@ type PoolTableProps = {
   provenance: WalletReport["provenance"]["coingecko"];
 };
 
-const HEADINGS = ["Token", "Pool", "Venue", "Swaps", "Sold worth", "Cost rate", "Pool liquidity today"] as const;
+const HEADINGS = [
+  "Token",
+  "Pool",
+  "Venue",
+  "Swaps",
+  "Sold worth (USD)",
+  "Cost rate",
+  "Pool liquidity today (USD)",
+] as const;
+const NUMERIC = new Set<string>(["Swaps", "Sold worth (USD)", "Cost rate", "Pool liquidity today (USD)"]);
 
 /** Where the cost came from: each pool the wallet traded in, the dearest rate first, so the same token can be compared across pools. */
 export function PoolTable({ pools, symbols, network, provenance }: PoolTableProps) {
   const tone = useCostTone();
   return (
     <Card gap="none" titleId="pools-title" title="Cost by pool">
-      <DataTable scrollLabel="Cost by pool, scrolls sideways" labelledBy="pools-title" headings={HEADINGS} compact>
+      <DataTable
+        scrollLabel="Cost by pool, scrolls sideways"
+        labelledBy="pools-title"
+        headings={HEADINGS}
+        numeric={NUMERIC}
+        compact
+      >
         {pools.map((pool) => (
           <tr key={`${pool.key}-${pool.token}`} className={`${DATA_ROW} whitespace-nowrap tabular-nums`}>
             <th scope="row" className="px-3 py-2 text-left font-normal" title={pool.token}>
