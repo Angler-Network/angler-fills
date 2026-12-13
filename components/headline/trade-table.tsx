@@ -61,7 +61,9 @@ export function TradeTable({
         <p className="max-w-3xl text-caption text-app-muted">
           Entry: the close of the first minute candle that opens at or after the time Angler read the news. Exit: the
           close of the first candle at or after the entry candle plus the holding time. Both prices traded after the
-          news. Open a line for its article, its candles and the inputs of every figure.
+          news. Cost: the round trip in bps of the size; the exit sells at the exit price, so a row&apos;s cost moves a
+          little around the cost at the rule&apos;s size. Open a line for its article, its candles and the inputs of
+          every figure.
         </p>
         <div className="flex items-center gap-1.5 text-caption text-app-muted">
           <span id="trade-order-label">Sort by</span>

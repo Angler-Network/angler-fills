@@ -13,6 +13,11 @@ import { MS_PER_SECOND } from "@/lib/time";
 /** The name of the cost column and of its lines in the exact values: only the exit leg grows with the gross, the entry stays at the rule's size. */
 export const COST_NAME = "Cost, entry at the rule size and exit at the exit size (estimate)";
 
+/** The cost checked against the limit: both swaps at the rule's size. It is the same for every trade of a run. */
+export const COST_AT_SIZE_LABEL = "Cost at the rule's size, round trip (bps)";
+/** The cost the trade pays: the exit sells what the trade holds at the exit price, so it moves with the price. */
+export const COST_OF_TRADE_LABEL = "Cost of this trade, round trip (est., USD, bps)";
+
 export type Tone = "up" | "down" | "flat";
 
 type ArticleView = {
@@ -36,6 +41,8 @@ type MoneyView = {
   limitBpsText: string;
   realisedUsdText: string;
   realisedBpsText: string;
+  /** Why this trade's cost differs from the cost at the rule's size, when the two read differently. Null when they agree. */
+  costNoteText: string | null;
   netText: string;
   netTone: Tone;
   /** The inputs of the estimate and of the realised cost, in one line each, with where they were read. */
@@ -167,6 +174,18 @@ function realisedInputs(trade: PricedTrade, sources: RowSources): string {
   return `Exit ${usd(trade.realisedCost.exit.sizeUsd)}, impact ${formatPercent(trade.realisedCost.exit.impactFraction)} · fee ${networkFee.lamports} lamports x 2 at ${sol}`;
 }
 
+/**
+ * One line for a trade whose cost reads differently from the cost at the rule's size: the exit sells the size times the
+ * exit price over the entry price, and its share of the pool applies to that amount.
+ */
+function costNote(trade: PricedTrade): string | null {
+  const { estimate, realisedCost } = trade;
+  const atSize = formatRate(estimate.estimatedCostBps);
+  const paid = formatRate(realisedCost.totalBps);
+  if (atSize === paid) return null;
+  return `The exit sells ${usd(realisedCost.exit.sizeUsd)} at the exit price, not ${usd(estimate.sizeUsd)}, so this trade's cost is ${paid} of the size against ${atSize} at the rule's size.`;
+}
+
 function moneyView(trade: PricedTrade, sources: RowSources): MoneyView {
   const { estimate, realisedCost } = trade;
   return {
@@ -177,6 +196,7 @@ function moneyView(trade: PricedTrade, sources: RowSources): MoneyView {
     limitBpsText: formatRate(estimate.limitBps),
     realisedUsdText: usd(realisedCost.totalUsd),
     realisedBpsText: formatRate(realisedCost.totalBps),
+    costNoteText: costNote(trade),
     netText: usd(trade.netUsd),
     netTone: toneOf(trade.netUsd),
     estimatedInputsText: estimatedInputs(trade, sources),
