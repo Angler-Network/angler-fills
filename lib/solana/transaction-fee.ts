@@ -7,6 +7,7 @@ import { MS_PER_SECOND } from "@/lib/time";
 import { TtlCache } from "@/lib/ttl-cache";
 import type { NetworkFeeRead, TokenChange } from "./network-fee-read";
 import { RpcGate } from "./rpc-gate";
+import { type TransactionFacts, transactionFacts } from "./transaction-facts";
 import { readTransactionFixture } from "./transaction-fixtures";
 import { MAX_SUPPORTED_TRANSACTION_VERSION } from "./transaction-version";
 
@@ -59,7 +60,13 @@ function tokenChangesOf(
 
 /** What one call to the RPC gave. Only `missing` says the RPC has no such transaction. */
 type Attempt =
-  | { kind: "fee"; lamports: string; tokenChanges: TokenChange[]; signatureCount: number | null }
+  | {
+      kind: "fee";
+      lamports: string;
+      tokenChanges: TokenChange[];
+      signatureCount: number | null;
+      facts?: TransactionFacts;
+    }
   | { kind: "missing" }
   /** The RPC limited the call, failed, or did not answer in time: the same call may work a moment later. */
   | { kind: "retry" }
@@ -80,8 +87,11 @@ function attemptFrom(body: unknown): Attempt {
     : [];
   const signatures = signaturesSchema.safeParse(body);
   const signatureCount = signatures.success ? (signatures.data.result.transaction.signatures?.length ?? null) : null;
-  return { kind: "fee", lamports: String(fee), tokenChanges, signatureCount };
+  const facts = transactionFacts(body);
+  return { kind: "fee", lamports: String(fee), tokenChanges, signatureCount, ...(facts !== null && { facts }) };
 }
+
+const withoutKind = ({ kind: _kind, ...read }: Extract<Attempt, { kind: "fee" }>) => read;
 
 /** The RPC url can carry a provider key, so nothing from the failure leaves this function. */
 async function attempt(signature: string, config: AppConfig, timeoutMs: number): Promise<Attempt> {
@@ -161,8 +171,7 @@ async function readFromRpc(signature: string, config: AppConfig, budget: FeeRead
     calls.served();
     noteRpcRead(config, budget, true);
     if (result.kind === "missing") return { status: "not_read" };
-    const { lamports, tokenChanges, signatureCount } = result;
-    return { status: "read", lamports, tokenChanges, signatureCount, readAt: Date.now() };
+    return { status: "read", ...withoutKind(result), readAt: Date.now() };
   }
   noteRpcRead(config, budget, false);
   return { status: "rpc_limited" };
@@ -202,14 +211,7 @@ export async function readNetworkFee(
   if (config.demoMode) {
     try {
       const attempted = attemptFrom(await readTransactionFixture(signature, fixturesDir));
-      return attempted.kind === "fee"
-        ? {
-            status: "read",
-            lamports: attempted.lamports,
-            tokenChanges: attempted.tokenChanges,
-            signatureCount: attempted.signatureCount,
-          }
-        : { status: "not_read" };
+      return attempted.kind === "fee" ? { status: "read", ...withoutKind(attempted) } : { status: "not_read" };
     } catch {
       return { status: "not_read" };
     }

@@ -22,12 +22,17 @@ export const API_ERRORS = {
   },
   invalid_body: { status: HTTP_BAD_REQUEST, meaning: "The JSON body of a POST is missing or malformed." },
   invalid_wallet: { status: HTTP_BAD_REQUEST, meaning: "The wallet is not a base58 Solana address." },
+  invalid_signature: {
+    status: HTTP_BAD_REQUEST,
+    meaning: "The signature is not a base58 Solana transaction signature.",
+  },
   invalid_transaction: { status: HTTP_BAD_REQUEST, meaning: "The signed transaction cannot be read or is not a swap." },
   swap_rejected: {
     status: HTTP_BAD_REQUEST,
     meaning: "The swap service rejected the request. The message says why, for example that no route exists.",
   },
   not_found: { status: HTTP_NOT_FOUND, meaning: "No /api route has this path." },
+  no_transaction: { status: HTTP_NOT_FOUND, meaning: "The Solana RPC has no transaction with this signature." },
   no_pool: { status: HTTP_NOT_FOUND, meaning: "CoinGecko has no pool for the token." },
   no_liquidity: { status: HTTP_NOT_FOUND, meaning: "The token's pool has no liquidity figure to price a trade on." },
   no_coin: {

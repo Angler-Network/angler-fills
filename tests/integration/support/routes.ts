@@ -14,6 +14,7 @@ export const ROUTE_LOADERS = {
   "pretrade/pool": () => import("@/app/api/pretrade/pool/route"),
   "pretrade/prices": () => import("@/app/api/pretrade/prices/route"),
   "report/[wallet]": () => import("@/app/api/report/[wallet]/route"),
+  "report/tx/[signature]": () => import("@/app/api/report/tx/[signature]/route"),
   "spot/candles": () => import("@/app/api/spot/candles/route"),
   "spot/pools": () => import("@/app/api/spot/pools/route"),
   "spot/search": () => import("@/app/api/spot/search/route"),

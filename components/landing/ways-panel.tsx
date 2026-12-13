@@ -44,7 +44,7 @@ function WayRow({ way }: { way: WayIn }) {
   );
 }
 
-/** The three ways in, as compact rows of one panel: each carries one number the server just read. */
+/** The ways in, as compact rows of one panel: each carries one number the server just read, where it has one. */
 export function WaysPanel({ ways }: { ways: readonly WayIn[] }) {
   return (
     <section
@@ -52,7 +52,7 @@ export function WaysPanel({ ways }: { ways: readonly WayIn[] }) {
       className="flex flex-col rounded-card border border-app-hairline bg-app-card shadow-card"
     >
       <header className="px-4 pt-3 pb-2">
-        <h2 className="text-[13px] font-medium text-app-ink">Three ways in</h2>
+        <h2 className="text-[13px] font-medium text-app-ink">Ways in</h2>
       </header>
       {/* The rows share the panel's height, which the featured card beside it sets, so no empty strip is left below them. */}
       <ul className="flex flex-1 flex-col border-t border-app-hairline">

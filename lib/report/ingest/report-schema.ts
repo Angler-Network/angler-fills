@@ -99,7 +99,8 @@ const costFields = z.object({
   deviation: z.object({ bps: decimal, maxBps: z.number().int(), flagged: z.boolean() }),
 });
 
-const row = z.discriminatedUnion("status", [
+/** One swap of the report: priced, or why it is not. The check of one transaction answers the same row. */
+export const reportRowSchema = z.discriminatedUnion("status", [
   costFields.extend({ status: z.literal("priced") }),
   costFields.extend({ status: z.literal("unreliable_market_price"), reasons: z.array(unreliableReason).readonly() }),
   z.object({
@@ -158,7 +159,7 @@ const totals = z.object({
   excludedAnomalous: z.number().int(),
 });
 
-const source = z.object({
+export const reportSourceSchema = z.object({
   provider: z.enum(["coingecko", "solana", "angler"]),
   endpoint: z.string(),
   note: z.string(),
@@ -186,7 +187,7 @@ export const walletReportSchema = z.object({
   }),
   /** True while the server reads, in the background, the fees the Solana RPC limited: the page asks for the report again. Set by the route when it answers. */
   feesFilling: z.boolean(),
-  rows: z.array(row),
+  rows: z.array(reportRowSchema),
   totals,
   /** The cost levels the page colours a cost rate by, in bps: below `mediumBps` low, up to `highBps` medium, above it high (the swap card's levels). */
   costLevels: z.object({ mediumBps: z.number(), highBps: z.number() }),
@@ -196,13 +197,13 @@ export const walletReportSchema = z.object({
   latency: latencySchema,
   /** Where each kind of price comes from, so a row can be redone. */
   sources: z.object({
-    marketPrice: source,
-    solPrice: source,
-    networkFee: source,
-    poolLiquidity: source,
-    executedPrice: source,
-    publicationPrice: source,
-    news: source,
+    marketPrice: reportSourceSchema,
+    solPrice: reportSourceSchema,
+    networkFee: reportSourceSchema,
+    poolLiquidity: reportSourceSchema,
+    executedPrice: reportSourceSchema,
+    publicationPrice: reportSourceSchema,
+    news: reportSourceSchema,
   }),
 });
 
