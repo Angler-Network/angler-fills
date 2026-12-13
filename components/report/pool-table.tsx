@@ -1,5 +1,5 @@
 import { Card } from "@/components/ui/card";
-import { DATA_ROW, DataTable } from "@/components/ui/data-table";
+import { DATA_ROW, DataTable, PHONE_CARD, PHONE_LABEL } from "@/components/ui/data-table";
 import { SourceChip } from "@/components/ui/source-chip";
 import { formatRate, formatUsd, formatUsdCompact } from "@/lib/format";
 import { PROVIDERS, poolPageUrl } from "@/lib/links";
@@ -37,13 +37,14 @@ export function PoolTable({ pools, symbols, network, provenance }: PoolTableProp
         headings={HEADINGS}
         numeric={NUMERIC}
         compact
+        cardsOnPhone
       >
         {pools.map((pool) => (
-          <tr key={`${pool.key}-${pool.token}`} className={`${DATA_ROW} whitespace-nowrap tabular-nums`}>
-            <th scope="row" className="px-3 py-2 text-left font-normal" title={pool.token}>
+          <tr key={`${pool.key}-${pool.token}`} className={`${DATA_ROW} ${PHONE_CARD} whitespace-nowrap tabular-nums`}>
+            <th scope="row" className="px-3 py-2 text-left font-normal max-md:hidden" title={pool.token}>
               {symbols[pool.token] ?? shortAddress(pool.token)}
             </th>
-            <td className="px-3 py-2">
+            <td className="px-3 py-2 max-md:col-start-1 max-md:row-start-1 max-md:p-0">
               <span className="block text-app-ink">
                 {symbols[pool.token] ?? shortAddress(pool.token)} /{" "}
                 {symbols[pool.pairedWith] ?? shortAddress(pool.pairedWith)}
@@ -59,16 +60,31 @@ export function PoolTable({ pools, symbols, network, provenance }: PoolTableProp
                 {shortAddress(pool.key)}
               </a>
             </td>
-            <td className="px-3 py-2 text-app-muted">{pool.dex}</td>
-            <td className="px-3 py-2 text-right">{pool.swaps}</td>
-            <td className="px-3 py-2 text-right">{formatUsd(pool.valueIn)}</td>
+            <td className="px-3 py-2 text-app-muted max-md:col-start-1 max-md:row-start-2 max-md:p-0">{pool.dex}</td>
             <td
-              className={`px-3 py-2 text-right ${tone.rate(pool.costBps)}`}
+              data-label="Swaps"
+              className={`px-3 py-2 text-right max-md:col-span-2 max-md:row-start-3 max-md:text-left ${PHONE_LABEL}`}
+            >
+              {pool.swaps}
+            </td>
+            <td
+              data-label="Sold worth"
+              className={`px-3 py-2 text-right max-md:col-span-2 max-md:row-start-4 max-md:text-left ${PHONE_LABEL}`}
+            >
+              {formatUsd(pool.valueIn)}
+            </td>
+            <td
+              className={`px-3 py-2 text-right max-md:col-start-2 max-md:row-start-1 max-md:p-0 ${tone.rate(pool.costBps)}`}
               title={`${formatUsd(pool.totalCost)} of cost`}
             >
               {formatRate(pool.costBps)}
             </td>
-            <td className="px-3 py-2 text-right">{formatUsdCompact(pool.poolLiquidityUsd)}</td>
+            <td
+              data-label="Liquidity today"
+              className={`px-3 py-2 text-right max-md:col-span-2 max-md:row-start-5 max-md:text-left ${PHONE_LABEL}`}
+            >
+              {formatUsdCompact(pool.poolLiquidityUsd)}
+            </td>
           </tr>
         ))}
       </DataTable>

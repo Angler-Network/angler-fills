@@ -1,5 +1,5 @@
 import { Badge } from "@/components/ui/badge";
-import { DATA_ROW } from "@/components/ui/data-table";
+import { DATA_ROW, PHONE_CARD, PHONE_LABEL } from "@/components/ui/data-table";
 import { formatRate, formatUsd } from "@/lib/format";
 import type { WalletReport } from "@/lib/report/ingest/report-schema";
 import { formatUtcMinute } from "@/lib/report/view/format-time";
@@ -14,13 +14,6 @@ export const LINE_COLUMNS = 7;
 export const LINE_HEADINGS = ["Time (UTC)", "Pair", "Venue", "Size (USD)", "Cost (USD)", "Cost rate", "State"] as const;
 /** The headings of the number columns, right-aligned like their cells. */
 export const LINE_NUMERIC = new Set<string>(["Size (USD)", "Cost (USD)", "Cost rate"]);
-
-/** Below `md` a line is a card of three lines: the time and the state, the pair and the size, the cost and its rate. */
-const PHONE_CARD =
-  "max-md:grid max-md:h-auto max-md:grid-cols-[minmax(0,1fr)_auto] max-md:gap-x-3 max-md:gap-y-1 max-md:px-1 max-md:py-3 max-md:whitespace-normal";
-/** A figure's name before it on a phone, where the heading row is hidden. */
-const PHONE_LABEL =
-  "max-md:p-0 max-md:before:mr-1 max-md:before:text-app-faint max-md:before:content-[attr(data-label)]";
 
 /** A figure the report could not price: a faint dash, with the reason for a screen reader. */
 function NoFigure() {
