@@ -1,6 +1,7 @@
 import { connection } from "next/server";
 import { formatInteger } from "@/lib/format";
 import { readRepoStars } from "@/lib/github/stars";
+import { shownStars } from "@/lib/github/shown-stars";
 import { REPOSITORY_URL } from "@/lib/links";
 
 /** The GitHub mark (Octicons `mark-github`, MIT). */
@@ -13,10 +14,11 @@ function GithubMark() {
 }
 
 /**
- * The repository button of the top bar: the GitHub mark and, when GitHub answered, the star count. Without a count it
- * is the mark and "GitHub" alone: a failed read never shows a 0.
+ * The repository button of the top bar: the GitHub mark and the star count once there is one. Without a count (a failed
+ * read, or no star yet) it is the mark and "GitHub" alone: it never shows a 0.
  */
-export function GithubButton({ stars }: { stars: number | null }) {
+export function GithubButton({ stars: count }: { stars: number | null }) {
+  const stars = shownStars(count);
   const label = stars === null ? "Source on GitHub" : `Source on GitHub, ${formatInteger(stars)} stars`;
   return (
     <a
