@@ -57,6 +57,7 @@ describe("the other pages", () => {
         to: "2026-12-11T00:00:00.000Z",
         provenance: PROVENANCE,
         newsProvenance: PROVENANCE,
+        costQuotedAt: null,
       }),
       "Angler Fills: Trade the headline. Keep the move.",
       ["−0.13%", "0.31% round-trip cost", "40 headlines", "news to 2026-12-11"],

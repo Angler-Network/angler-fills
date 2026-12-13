@@ -12,9 +12,6 @@ function rowState(row: ReportRow): SwapState {
       if (row.thinLiquidity.flagged === true) {
         return { tone: "bad", label: "Thin pool", title: "The trade is a large share of the pool's liquidity today" };
       }
-      if (row.networkFee.status === "unavailable") {
-        return { tone: "warn", label: "No fee", title: "The network fee could not be read; it is not in the cost" };
-      }
       return { tone: "neutral", label: "Priced", title: "In the totals" };
     case "unreliable_market_price":
       return { tone: "warn", label: "Unreliable price", title: "Not in the totals: the market price is unreliable" };
@@ -37,4 +34,17 @@ function rowState(row: ReportRow): SwapState {
 export function groupState(group: SwapGroup): SwapState {
   const states = group.legs.map(rowState);
   return states.find((state) => state.label !== "Priced") ?? states[0] ?? { tone: "neutral", label: "", title: "" };
+}
+
+export const FEE_NOT_READ_LABEL = "Fee not read";
+
+/**
+ * What the line says when the transaction's network fee was not read (its lamports are null), so a reader sees which
+ * transactions the "fees read" count leaves out. Null when the fee was read.
+ */
+export function groupFeeNote(group: SwapGroup): string | null {
+  if (!group.legs.some((leg) => leg.swap.networkFeeLamports === null)) return null;
+  return group.priced.length > 0
+    ? "The network fee of this swap could not be read, so its cost leaves the fee out"
+    : "The network fee of this swap could not be read";
 }

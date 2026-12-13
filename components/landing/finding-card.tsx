@@ -1,12 +1,12 @@
 import Link from "next/link";
 import { SourceChip } from "@/components/ui/source-chip";
 import type { Featured } from "@/lib/landing/featured-rule";
-import type { Finding } from "@/lib/landing/figures";
+import { type Finding, signedMoveOf } from "@/lib/landing/figures";
 import type { Feature } from "@/lib/landing/read";
 import { PROVIDERS } from "@/lib/links";
-import { formatUtcDayMonth } from "@/lib/report/view/format-time";
-import { formatCount, formatPercent, formatUsd, formatUsdSize } from "@/lib/format";
-import { FindingMedians } from "./finding-medians";
+import { formatUtcClock, formatUtcDayMonth } from "@/lib/report/view/format-time";
+import { MS_PER_SECOND } from "@/lib/time";
+import { formatCount, formatPercent, formatRate, formatUsd, formatUsdSize } from "@/lib/format";
 import { PathSparkline } from "./path-sparkline";
 
 type FindingCardProps = {
@@ -24,35 +24,63 @@ function ruleLine({ rule }: Featured, symbol: string): string {
   return `${symbol} headlines of importance ${rule.minImportance} or more · hold ${rule.holdingMinutes} min · ${formatUsdSize(rule.sizeUsd)} a trade`;
 }
 
-/** The main figure: what the rule made after cost, or what its guard kept the reader out of. */
-function Lead({ featured }: { featured: Featured }) {
+/** "13:47 UTC": when the quotes behind today's cost were read. */
+function clockOf(iso: string): string {
+  return `${formatUtcClock(Math.floor(Date.parse(iso) / MS_PER_SECOND)).slice(0, 5)} UTC`;
+}
+
+/** The facts first: how many headlines, the median move over the horizon, and today's round trip with its read time. */
+function Facts({ finding }: { finding: Finding }) {
+  const move = signedMoveOf(finding.medianMoveBps);
+  const quoted = finding.costQuotedAt === null ? "pool model estimate" : `quoted ${clockOf(finding.costQuotedAt)}`;
+  return (
+    <div className="flex flex-col gap-1">
+      <p className="text-metric tabular-nums text-app-ink">
+        {formatCount(finding.n, "headline")} · median move {move.percent}{" "}
+        <span className="text-app-muted">
+          ({move.basis}) in {finding.holdingMinutes} min
+        </span>
+      </p>
+      <p className="text-control tabular-nums text-app-ink">
+        Round trip at {formatUsdSize(finding.sizeUsd)} today: {formatRate(finding.medianCostBps)}, {quoted}.{" "}
+        <span className="text-app-muted">Hypothetical, in-sample, at today&apos;s route.</span>
+      </p>
+    </div>
+  );
+}
+
+/** What the rule would have made after cost, or what its guard kept the reader out of: a backtest, not a result. */
+function Outcome({ featured }: { featured: Featured }) {
   if (featured.kind === "edge") {
     return (
-      <>
-        <p className="text-metric-xl tabular-nums text-app-up">+{formatUsd(featured.netPnlUsd)}</p>
-        <p className="text-control tabular-nums text-app-ink">
-          Net after cost on {formatCount(featured.taken, "trade")}
-          {featured.hitRate !== null && `, ${formatPercent(featured.hitRate)} of them won`}.
-        </p>
-      </>
+      <p className="text-control tabular-nums text-app-ink">
+        Taken in the backtest, {formatCount(featured.taken, "trade")} would have netted{" "}
+        <span className="text-app-up">+{formatUsd(featured.netPnlUsd)}</span> after cost
+        {featured.hitRate !== null && `, ${formatPercent(featured.hitRate)} of them gaining`}.
+      </p>
     );
   }
   if (featured.kind === "guard") {
     return (
-      <>
-        <p className="text-metric-xl tabular-nums text-app-ink">
-          {formatUsd(featured.avoidedLossUsd)}{" "}
-          <span className="text-control tracking-normal text-app-muted">of net loss not taken</span>
-        </p>
-        <p className="text-control text-app-ink">
-          Without the guard, the {formatCount(featured.blocked, "blocked trade")} on {featured.symbol} headlines would
-          have netted {formatUsd(`-${featured.avoidedLossUsd}`)} after fees ({featured.gained} of {featured.blocked}{" "}
-          gained).
-        </p>
-      </>
+      <p className="text-control text-app-ink">
+        The guard blocks every trade: the median move is inside the cost. Without it, the{" "}
+        {formatCount(featured.blocked, "blocked trade")} on {featured.symbol} headlines would have netted{" "}
+        {formatUsd(`-${featured.avoidedLossUsd}`)} after fees ({featured.gained} of {featured.blocked} gained).
+      </p>
     );
   }
   return null;
+}
+
+/** Why the card shows this rule: the best of the landing's test grid after cost, else the page's default rule. */
+function WhyThisRule({ featured, symbol }: { featured: Featured; symbol: string }) {
+  return (
+    <p className="text-caption text-app-muted">
+      {featured.kind === "edge"
+        ? "Why this rule: the best net after cost of the rules the server tests for this page, each offered token at a few importance levels and holding times."
+        : `Why ${symbol}: no rule the server tests for this page (each offered token at a few importance levels and holding times) beat its cost, so the card shows the default rule of Headline orders.`}
+    </p>
+  );
 }
 
 function Sources({ finding }: { finding: Finding }) {
@@ -75,8 +103,9 @@ function Sources({ finding }: { finding: Finding }) {
 }
 
 /**
- * The featured rule over the news history: what it made after cost when it has an edge, else what its guard kept the
- * reader out of, and the median move and cost of its trades. Every figure comes from the backtest its link opens.
+ * The featured rule over the news history: its sample, median move and today's cost first, then what it would have made
+ * after cost or what its guard kept the reader out of, and why it is the one shown. Every figure comes from the backtest
+ * its link opens.
  */
 export function FindingCard({ feature, ruleHref, replayHref, reading }: FindingCardProps) {
   const runLink = (
@@ -133,8 +162,9 @@ export function FindingCard({ feature, ruleHref, replayHref, reading }: FindingC
           {replayLink}
         </div>
       </div>
-      <Lead featured={featured} />
-      <FindingMedians finding={finding} showVerdict={featured.kind === "plain"} />
+      <Facts finding={finding} />
+      <Outcome featured={featured} />
+      <WhyThisRule featured={featured} symbol={finding.symbol} />
       <p className="text-caption tabular-nums text-app-muted">
         n = {formatCount(finding.n, "headline")} with a price · {formatUtcDayMonth(finding.from)} to{" "}
         {formatUtcDayMonth(finding.to)}

@@ -28,6 +28,8 @@ export type Finding = {
   to: string;
   provenance: Provenance;
   newsProvenance: Provenance;
+  /** When the Jupiter quotes the cost comes from were read, ISO; null when no quote was read (the pool model). */
+  costQuotedAt: string | null;
 };
 
 /**
@@ -66,7 +68,13 @@ export function findingOf(response: BuiltBacktest, rule: { holdingMinutes: numbe
     to: response.news.to,
     provenance: response.provenance,
     newsProvenance: response.newsProvenance,
+    costQuotedAt: costQuotedAt(response),
   };
+}
+
+function costQuotedAt(response: BuiltBacktest): string | null {
+  const { quote } = response.quoteCheck;
+  return quote.status === "read" ? quote.quoteProvenance.readAt : null;
 }
 
 /** How much of a pool a trade is: the share the swap card's thin-liquidity check uses. */
