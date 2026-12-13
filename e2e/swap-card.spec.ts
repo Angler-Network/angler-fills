@@ -15,6 +15,7 @@ const LOW_COST_IMPACT = "0.001";
 const BETTER_IMPACT = "-0.007";
 const AMOUNT_SOL = "1";
 const THIN_POOL_AMOUNT_SOL = "5000";
+const GROUPED_AMOUNT_SOL = "10";
 const LAMPORTS_PER_SOL = 1_000_000_000;
 const BASE_FEE_LAMPORTS = 5000;
 
@@ -72,6 +73,16 @@ test("the swap button is disabled in demo mode and says why, even with a quote",
 
   await expect(page.getByRole("button", { name: "Swap", exact: true })).toBeDisabled();
   await expect(page.getByText(/^Swapping is disabled in demo mode\./)).toBeVisible();
+});
+
+test("the amount out reads at a glance, grouped by thousands, with the least it can pay", async ({ page }) => {
+  await fakeQuotes(page, COST_BPS);
+  await page.goto("/swap");
+  // About 2,900 JUP: past a thousand, so the grouping shows.
+  await page.getByLabel("You pay").fill(GROUPED_AMOUNT_SOL);
+  const receive = page.getByText("You receive", { exact: true }).locator("xpath=following-sibling::p");
+  await expect(receive.first()).toHaveText(/^\d{1,3}(,\d{3})+(\.\d+)? JUP$/);
+  await expect(receive.nth(1)).toHaveText(/^at least \d{1,3}(,\d{3})+(\.\d+)? JUP at /);
 });
 
 // The same card on a phone and on a desktop.
