@@ -131,14 +131,16 @@
   --app-field-border: 42 54 70;
   --app-ink: 238 242 248;
   --app-muted: 154 166 182;
-  --app-faint: 118 128 142;
+  /* 4.5:1 on every dark surface, the selected row included. */
+  --app-faint: 133 143 158;
   --app-accent: 182 207 241;
   --app-on-accent: 7 11 17;
   --app-brand: 110 168 255;
   --app-on-brand: 11 19 32;
   /* Direction as text. The fills of bars and candles use the same hue in dark. */
   --app-up: 38 166 154;
-  --app-down: 239 83 80;
+  /* Red text reads 4.5:1 on a selected row; bars and candles keep the raw red. */
+  --app-down: 242 107 104;
   --app-up-fill: 38 166 154;
   --app-down-fill: 239 83 80;
   --app-danger: 240 129 120;

@@ -43,7 +43,7 @@ async function tapeItem(mint: string, config: AppConfig): Promise<TapeItem | nul
  * answers the screens already read, from the server's cache, kept for `COINGECKO_CACHE_SECONDS`. A token that cannot
  * be read is left out; the tape never blocks a page.
  */
-export function readTape(config: AppConfig = getConfig()): Promise<TapeItem[]> {
+export async function readTape(config: AppConfig = getConfig()): Promise<TapeItem[]> {
   kept ??= new TtlCache<TapeItem[]>(config.coingecko.cacheSeconds * MS_PER_SECOND, 0, KEPT_TAPES);
   return kept.get("tape", async () => {
     const mints = [...new Set([config.solMint, ...(await offeredTokens(config))])];

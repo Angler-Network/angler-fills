@@ -1,4 +1,5 @@
 import { ArrowDownRight, ArrowUpRight } from "lucide-react";
+import { connection } from "next/server";
 import { formatSignedPercent, formatTokenPrice } from "@/lib/format";
 import { readTape, type TapeItem } from "@/lib/layout/tape";
 import { parseDecimal } from "@/lib/money";
@@ -37,6 +38,8 @@ function Pill({ item }: { item: TapeItem }) {
  * their main pools. It scrolls slowly, stops under the pointer and stands still with reduced motion.
  */
 export async function TickerTape() {
+  // Prices of now: read at request time, never baked into a page at build.
+  await connection();
   const items = await readTape().catch(() => []);
   if (items.length === 0) return null;
   const duration = (items.length * PILL_WIDTH_PX) / TAPE_PIXELS_PER_SECOND;
