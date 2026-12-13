@@ -37,7 +37,7 @@ function NetworkFee({ fee, swapTimestamp }: { fee: CostRow["networkFee"]; swapTi
       <>
         <Badge tone="neutral">Fee on another swap</Badge>
         <div className="text-caption text-app-faint tabular-nums">
-          This transaction paid {fee.lamports} lamports once; its first swap carries the fee
+          This transaction paid {fee.lamports} lamports once, counted on another swap of it
         </div>
       </>
     );
