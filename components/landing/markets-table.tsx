@@ -96,8 +96,9 @@ export function MarketsTable({ markets, rule }: MarketsTableProps) {
               <th scope="col" className={HEAD} title="Headlines Angler linked to the token in the backtest window">
                 Headlines
               </th>
+              {/* The rule's headlines: the swap card's news age counts every importance, so it can be newer. */}
               <th scope="col" className={`${HEAD} text-left!`}>
-                Latest headline (Angler)
+                Latest headline at importance {rule.minImportance} or more (Angler)
               </th>
             </tr>
           </thead>
