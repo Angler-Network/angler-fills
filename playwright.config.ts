@@ -66,6 +66,8 @@ export default defineConfig({
     baseURL: DEMO_URL,
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
+    // The checks were written against the dark default; a browser's own default scheme would switch them to light.
+    colorScheme: "dark",
     launchOptions: { args: GPU_ARGS },
   },
   projects: [

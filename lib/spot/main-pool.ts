@@ -42,16 +42,24 @@ function counterpartListed(pool: RankablePool, mint: string): boolean {
 
 /**
  * How a token's pools are ranked. `activeTradeShare`: a pool is active when its 24 hour trades are at least this share of
- * the busiest pool's. `anySide`: the token may be either side of its main pool (a quote asset such as USDC, whose deep
- * pools list it second).
+ * the busiest pool's. `quoteAssets`: the token is itself a quote asset (USDC, SOL); it may be either side of its main
+ * pool, and a pool against another quote asset (SOL / USDC) comes first, so a deep pool of an unknown token cannot set
+ * the price of USDC.
  */
-export type PoolRule = { maxLiquidityToVolume: string; activeTradeShare: string; anySide?: boolean };
+export type PoolRule = { maxLiquidityToVolume: string; activeTradeShare: string; quoteAssets?: readonly string[] };
 
-type Tier = [quoteSide: number, notCredible: number, unlisted: number];
+type Tier = [notAgainstQuoteAsset: number, quoteSide: number, notCredible: number, unlisted: number];
+
+function againstQuoteAsset(pool: RankablePool, mint: string, quoteAssets: readonly string[]): boolean {
+  const other = pool.baseToken.address === mint ? pool.quoteToken.address : pool.baseToken.address;
+  return other !== mint && quoteAssets.includes(other);
+}
 
 function tierOf(pool: RankablePool, mint: string, rule: PoolRule): Tier {
+  const { quoteAssets } = rule;
   return [
-    rule.anySide === true ? 0 : Number(isQuoteSide(pool, mint)),
+    quoteAssets === undefined ? 0 : Number(!againstQuoteAsset(pool, mint, quoteAssets)),
+    quoteAssets === undefined ? Number(isQuoteSide(pool, mint)) : 0,
     Number(liquidityNotCredible(pool, rule.maxLiquidityToVolume)),
     Number(!counterpartListed(pool, mint)),
   ];
@@ -71,8 +79,9 @@ const reserveOf = (pool: RankablePool) =>
 /**
  * The pools of a token in the order the page lists them, the first being its main pool. One rule, used by the chart, the
  * swap card, the cost check, the headline backtest and the search row, so the page never names two main pools:
+ *  0. for a quote asset (`rule.quoteAssets`), pools against another quote asset first;
  *  1. pools where the token is the base side, before those where it is the quote side (a launchpad pool "X / Bonk" is
- *     a pool of X), unless `rule.anySide`;
+ *     a pool of X), except for a quote asset;
  *  2. pools whose liquidity is credible (at most `maxLiquidityToVolume` times the 24 hour volume), before those that are not;
  *  3. pools with a listed coin on the other side, before a look-alike's;
  *  4. active pools before quiet ones: a pool trades at least `activeTradeShare` of the busiest first-tier pool's trades

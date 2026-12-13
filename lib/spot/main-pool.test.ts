@@ -148,7 +148,7 @@ describe("rankPools by depth among active pools", () => {
       transactionsH24: 90000,
     });
     expect(names(rankPools([thinBase, deepQuote], MINT, RULE))).toEqual(["thin base", "deep quote"]);
-    expect(names(rankPools([thinBase, deepQuote], MINT, { ...RULE, anySide: true }))).toEqual([
+    expect(names(rankPools([thinBase, deepQuote], MINT, { ...RULE, quoteAssets: [] }))).toEqual([
       "deep quote",
       "thin base",
     ]);
@@ -171,6 +171,35 @@ describe("mainPool", () => {
 
   it("has no pool and no notice for an empty list", () => {
     expect(mainPool([], MINT, RULE)).toEqual({ pool: undefined, notice: undefined });
+  });
+});
+
+describe("rankPools for a quote asset", () => {
+  const USDC = "USDC";
+  const QUOTE_ASSETS = [USDC, "SOL", "USDT"];
+  const usdcPool = (name: string, other: string, reserveInUsd: string) =>
+    pool({
+      name,
+      baseToken: { address: other, coingeckoCoinId: "coin" },
+      quoteToken: { address: USDC, coingeckoCoinId: "usd-coin" },
+      reserveInUsd,
+      volumeH24Usd: reserveInUsd,
+    });
+
+  it.each([
+    [
+      "SOL / USDC, not a deeper pool of another token (NBR / USDC priced USDC at 1.0024)",
+      [usdcPool("NBR / USDC", "NBR", "9000000"), usdcPool("SOL / USDC", "SOL", "4000000")],
+      "SOL / USDC",
+    ],
+    [
+      "the deepest pool against a quote asset",
+      [usdcPool("USDT / USDC", "USDT", "1000"), usdcPool("SOL / USDC", "SOL", "4000000")],
+      "SOL / USDC",
+    ],
+    ["any pool when none is against a quote asset", [usdcPool("NBR / USDC", "NBR", "9000000")], "NBR / USDC"],
+  ])("takes %s", (_name, pools, expected) => {
+    expect(names(rankPools(pools, USDC, { ...RULE, quoteAssets: QUOTE_ASSETS }))[0]).toBe(expected);
   });
 });
 

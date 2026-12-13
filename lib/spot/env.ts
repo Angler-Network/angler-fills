@@ -19,9 +19,10 @@ export type SpotSettings = {
   activeTradeShare: string;
 };
 
-/** The rule that ranks a token's pools. `anySide` for a quote asset (USDC, SOL), whose deep pools list it second. */
-export function poolRuleOf(spot: SpotSettings, anySide = false): PoolRule {
-  return { maxLiquidityToVolume: spot.maxLiquidityToVolume, activeTradeShare: spot.activeTradeShare, anySide };
+/** The rule that ranks a token's pools. `quoteAssets` when the token is itself one (USDC, SOL): see `PoolRule`. */
+export function poolRuleOf(spot: SpotSettings, quoteAssets?: readonly string[]): PoolRule {
+  const rule = { maxLiquidityToVolume: spot.maxLiquidityToVolume, activeTradeShare: spot.activeTradeShare };
+  return quoteAssets === undefined ? rule : { ...rule, quoteAssets };
 }
 
 export function spotSettings(e: {
