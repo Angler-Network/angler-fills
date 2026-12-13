@@ -132,16 +132,16 @@
   --app-field-border: 42 54 70;
   --app-ink: 238 242 248;
   --app-muted: 154 166 182;
-  /* 4.5:1 on every dark surface, the selected row included. */
-  --app-faint: 133 143 158;
+  /* The brief's value, 4.6:1 on a card. The selected-row surface lightens it below. */
+  --app-faint: 118 128 142;
   --app-accent: 182 207 241;
   --app-on-accent: 7 11 17;
   --app-brand: 110 168 255;
   --app-on-brand: 11 19 32;
   /* Direction as text. The fills of bars and candles use the same hue in dark. */
   --app-up: 38 166 154;
-  /* Red text reads 4.5:1 on a selected row; bars and candles keep the raw red. */
-  --app-down: 242 107 104;
+  /* The brief's red. The selected-row surface lightens it below. */
+  --app-down: 239 83 80;
   --app-up-fill: 38 166 154;
   --app-down-fill: 239 83 80;
   --app-danger: 240 129 120;
@@ -158,6 +158,18 @@
 }
 
 /* Dark (midnight) is the default, as on Angler Trade; this light set is kept for a page that asks for it. */
+/*
+ * The brief's faint and red text pass 4.5:1 on the page and on cards. On the raised dark surfaces, a chip or field and a
+ * hovered, selected or highlighted row, they fall under it, so there, and only there, they read a step lighter. The
+ * resolved colours are set too: Tailwind resolves them once at the root.
+ */
+:root:not([data-theme="angler-navy"]) :is(.bg-app-selected, .bg-app-chip, .bg-app-field) {
+  --app-faint: 133 143 158;
+  --app-down: 242 107 104;
+  --color-app-faint: rgb(133 143 158);
+  --color-app-down: rgb(242 107 104);
+}
+
 [data-theme="angler-navy"] {
   --app-panel: 233 238 247;
   --app-card: 255 255 255;

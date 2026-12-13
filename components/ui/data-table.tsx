@@ -5,6 +5,13 @@ import { ScrollTable } from "./scroll-table";
 /** The classes of a body row: Angler Trade's 48 px rows with a hairline between them and a chip-tone hover. */
 export const DATA_ROW = "h-12 border-t border-app-hairline align-middle transition-colors hover:bg-app-chip/40";
 
+/** Below `md`, with `cardsOnPhone`, a row is a card: a grid of a main column and a figure on the right. */
+export const PHONE_CARD =
+  "max-md:grid max-md:h-auto max-md:grid-cols-[minmax(0,1fr)_auto] max-md:gap-x-3 max-md:gap-y-1 max-md:px-1 max-md:py-3 max-md:whitespace-normal";
+/** A figure's name before it on a phone, where the heading row is hidden: set the name in `data-label`. */
+export const PHONE_LABEL =
+  "max-md:p-0 max-md:before:mr-1 max-md:before:text-app-faint max-md:before:content-[attr(data-label)]";
+
 type DataTableProps = {
   /** Names the scroll region for a screen reader. */
   scrollLabel: string;
