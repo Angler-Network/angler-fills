@@ -28,6 +28,8 @@ export type Landing = {
   markets: Markets;
   /** The wallet the audit card opens, when there is one: the recorded demo wallet, or the first example wallet. */
   auditWallet: string | null;
+  /** True until the server's first build after a start: the cards are still being read, not empty. */
+  reading: boolean;
 };
 
 /** The size the swap card is shown for on the landing page: one SOL. */
@@ -110,6 +112,7 @@ function emptyLanding(config: AppConfig): Landing {
     ruleHref: rulePageUrl(defaultRule(config)),
     markets: { rows: [], provenance: null },
     auditWallet: null,
+    reading: true,
   };
 }
 
@@ -145,6 +148,7 @@ export function buildLanding(config: AppConfig = getConfig()): Promise<Landing> 
       markets: markets ?? { rows: [], provenance: null },
       audit: auditRead?.audit ?? null,
       auditWallet: auditRead?.wallet ?? null,
+      reading: false,
     };
     return lastLanding;
   });

@@ -53,7 +53,10 @@ describe("readLanding", () => {
     const cold = await readLanding(config);
     expect(cold.feature).toBeNull();
     expect(cold.markets.rows).toEqual([]);
+    // It says the figures are being read, not that there are none.
+    expect(cold.reading).toBe(true);
     await vi.waitFor(async () => expect(labelOf(await readLanding(config))).toBe("first"));
+    expect((await readLanding(config)).reading).toBe(false);
 
     vi.advanceTimersByTime(CACHE_MS + 1);
     // The second build is still running: the visitor gets the first landing, not a wait.
