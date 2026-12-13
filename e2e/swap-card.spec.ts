@@ -77,7 +77,7 @@ test("the quote says it is Jupiter's, when it was read, how long it stays valid 
   await expect(quote.getByText(/^Fresh, \d+ seconds? left$/)).toBeVisible();
   await expect(quote.getByText("You receive (estimate)")).toBeVisible();
   const source = await openSourceChip(quote, "Quote");
-  expect(source).toMatch(/Jupiter · swap API \/quote[\s\S]*read \d\d:\d\d:\d\d UTC \(\d+ s ago\)[\s\S]*valid for 30 s/);
+  expect(source).toMatch(/Jupiter · swap API \/quote[\s\S]*read \d\d:\d\d:\d\d UTC \(\d+s ago\)[\s\S]*valid for 30 s/);
 });
 
 test("every section of the pre-trade panel says its source and the time it was read, and the checks are badged", async ({
@@ -98,7 +98,7 @@ test("every section of the pre-trade panel says its source and the time it was r
   await expect(panel.getByText(/^Source: Coingecko pool /)).toContainText(recorded);
   // The gauge's time is the end of the news window it was recorded for, not the time of the recording.
   await expect(panel.getByText(/^Source: Angler news and Coingecko minute candles/)).toContainText(
-    /Recorded \d{4}-\d\d-\d\d \d\d:\d\d:\d\d UTC\.$/,
+    /Recorded \d{1,2} [A-Z][a-z]{2} \d{4}, \d\d:\d\d:\d\d UTC\.$/,
   );
 
   const checks = panel.getByLabel("Pre-trade checks");
@@ -176,7 +176,7 @@ test("a fill better than the pool price says the pool price is a recording, and 
   await expect(notice).not.toContainText("up to a minute");
   await expect(
     page.getByText(
-      /JUP in JUP \/ SOL \([A-Za-z0-9 .()-]+, newest 1m candle \d{4}-\d\d-\d\d \d\d:\d\d UTC, \d+ min before the read\)/,
+      /JUP in JUP \/ SOL \([A-Za-z0-9 .()-]+, newest 1m candle \d{1,2} [A-Z][a-z]{2} \d{4}, \d\d:\d\d UTC, \d+ min before the read\)/,
     ),
   ).toBeVisible();
 });

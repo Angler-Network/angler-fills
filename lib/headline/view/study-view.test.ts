@@ -33,7 +33,7 @@ describe("studySentence", () => {
       "larger than the cost",
       "12",
       "-80",
-      "a median of -0.80% (-80 bps) in 60 minutes (n = 28)",
+      "a median of −0.80% (−80 bps) in 60 minutes (n = 28)",
       "The median move is larger than the cost",
     ],
   ])(

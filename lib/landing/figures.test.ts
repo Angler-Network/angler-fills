@@ -119,7 +119,7 @@ describe("auditOf", () => {
 describe("signedMoveOf", () => {
   it.each([
     ["1.9", { percent: "+0.02%", basis: "1.9 bps" }],
-    ["-14.25", { percent: "-0.14%", basis: "14.3 bps" }],
+    ["-14.25", { percent: "−0.14%", basis: "14.3 bps" }],
     ["0", { percent: "0.00%", basis: "0 bps" }],
   ])("splits %s bps into the percent and the bps with its unit", (bps, expected) => {
     expect(signedMoveOf(bps)).toEqual(expected);

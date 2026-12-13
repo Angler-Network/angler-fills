@@ -57,15 +57,15 @@ test("Run backtest shows its result in view, says why a rule is empty, and the s
   await expect(heading).toBeFocused();
 });
 
-const UTC_SECOND = /(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d) UTC/;
+const UTC_SECOND = /(\d{1,2} [A-Z][a-z]{2} \d{4}), (\d\d:\d\d:\d\d) UTC/;
 const MS_PER_SECOND = 1000;
 const SECONDS_PER_MINUTE = 60;
 const MAX_GAP_SECONDS = 15 * SECONDS_PER_MINUTE;
 
 function unixSeconds(text: string | null): number {
   const match = UTC_SECOND.exec(text ?? "");
-  if (match?.[1] === undefined) throw new Error(`No UTC time in "${text}".`);
-  return Date.parse(`${match[1].replace(" ", "T")}Z`) / MS_PER_SECOND;
+  if (match?.[1] === undefined || match[2] === undefined) throw new Error(`No UTC time in "${text}".`);
+  return Date.parse(`${match[1]} ${match[2]} UTC`) / MS_PER_SECOND;
 }
 
 test("a trade row links its article and shows the ingest time, an entry candle after it and an exit candle after the holding time", async ({
@@ -154,7 +154,7 @@ test("the headline screen says it shows a recording, and the result says where i
   const detail = await openTrade(page);
   await expect(detail).toContainText(`today (${recorded})`);
   await expect(detail).toContainText(
-    /close so far of the candle opening \d{4}-\d\d-\d\d \d\d:\d\d:\d\d UTC \(that minute may still be forming\)/,
+    /close so far of the candle opening \d{1,2} [A-Z][a-z]{2} \d{4}, \d\d:\d\d:\d\d UTC \(that minute may still be forming\)/,
   );
 });
 

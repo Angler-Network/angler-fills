@@ -21,12 +21,12 @@ describe("formatUsd", () => {
     ["8978.6054", "$8,978.61"],
     ["1000", "$1,000.00"],
     ["1", "$1.00"],
-    ["-12.4946", "-$12.49"],
+    ["-12.4946", "−$12.49"],
     ["0.17674", "$0.1767"],
     ["0.000018594", "$0.00001859"],
     ["0.5", "$0.50"],
     ["0.99996", "$1.00"],
-    ["-0.000001", "-$0.000001"],
+    ["-0.000001", "−$0.000001"],
     ["0", "$0.00"],
     ["-0", "$0.00"],
   ])("prints %s as %s", (value, expected) => {
@@ -56,14 +56,14 @@ describe("formatUsdCompact", () => {
     ["999994", "$999.99K"],
     ["999999.99", "$1.00M"],
     ["999999999.99", "$1.00B"],
-    ["-999999.99", "-$1.00M"],
+    ["-999999.99", "−$1.00M"],
     ["0", "$0.00"],
   ])("prints %s as %s", (value, expected) => {
     expect(formatUsdCompact(value)).toBe(expected);
   });
 
-  it("says n/a when the provider sent no value", () => {
-    expect(formatUsdCompact(null)).toBe("n/a");
+  it("says a dash when the provider sent no value", () => {
+    expect(formatUsdCompact(null)).toBe("—");
   });
 });
 
@@ -76,7 +76,7 @@ describe("formatTokenPrice", () => {
     ["0.000018594321", "$0.0000185943"],
     ["64321.55", "$64,321.6"],
     ["2", "$2"],
-    [null, "n/a"],
+    [null, "—"],
   ])("prints %s as %s", (value, expected) => {
     expect(formatTokenPrice(value)).toBe(expected);
   });
@@ -92,7 +92,7 @@ describe("formatRate", () => {
     ["151.05", "1.51% (151.1 bps)"],
     ["1000.4", "10.00% (1000.4 bps)"],
     ["0", "0.00% (0 bps)"],
-    ["-0.3", "0.00% (-0.3 bps)"],
+    ["-0.3", "0.00% (−0.3 bps)"],
   ])("prints %s bps as %s", (bps, expected) => {
     expect(formatRate(bps)).toBe(expected);
   });
@@ -104,7 +104,7 @@ describe("formatTokenAmount", () => {
     ["293.43812", "JUP", "293.438 JUP"],
     ["0.0000123456789", undefined, "0.0000123457"],
     ["1234.5", undefined, "1,234.5"],
-    ["-0.5", undefined, "-0.5"],
+    ["-0.5", undefined, "−0.5"],
     ["0", "SOL", "0 SOL"],
   ])("prints %s as %s", (value, symbol, expected) => {
     expect(formatTokenAmount(value, symbol)).toBe(expected);
@@ -130,22 +130,22 @@ describe("formatPercent", () => {
 
 describe("formatDuration", () => {
   it("keeps the two largest units", () => {
-    expect(formatDuration(42)).toBe("42 s");
-    expect(formatDuration(14 * 60 + 30)).toBe("14 min");
-    expect(formatDuration(3 * 3600)).toBe("3 h");
+    expect(formatDuration(42)).toBe("42s");
+    expect(formatDuration(14 * 60 + 30)).toBe("14m");
+    expect(formatDuration(3 * 3600)).toBe("3h");
   });
 });
 
 describe("formatRelativeTime", () => {
   it.each([
-    [-5, "0 s ago"],
-    [59, "59 s ago"],
-    [60, "1 min ago"],
-    [3599, "59 min ago"],
-    [3600, "1 h ago"],
-    [86400, "1 d ago"],
-    [11100, "3 h 5 min ago"],
-    [187200, "2 d 4 h ago"],
+    [-5, "0s ago"],
+    [59, "59s ago"],
+    [60, "1m ago"],
+    [3599, "59m ago"],
+    [3600, "1h ago"],
+    [86400, "1d ago"],
+    [11100, "3h 5m ago"],
+    [187200, "2d 4h ago"],
   ])("says %i seconds as %s", (seconds, text) => {
     expect(formatRelativeTime(seconds)).toBe(text);
   });
@@ -154,7 +154,7 @@ describe("formatRelativeTime", () => {
 describe("formatSignedPercent", () => {
   it.each([
     ["0.2", "+0.20%"],
-    ["-4.25", "-4.25%"],
+    ["-4.25", "−4.25%"],
     ["0", "0.00%"],
     ["-0.001", "0.00%"],
     ["1234.5", "+1,234.50%"],

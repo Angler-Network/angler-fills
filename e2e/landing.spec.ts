@@ -17,7 +17,7 @@ test("the landing page says what the product is, with the finding number and its
     const card = page.getByRole("link", { name: new RegExp(action) });
     await expect(card).toBeVisible();
     // Each card carries one figure and where and when it was read.
-    await expect(card).toContainText(/data, (read|recorded) \d{4}-\d\d-\d\d \d\d:\d\d UTC/);
+    await expect(card).toContainText(/data, (read|recorded) \d{1,2} [A-Z][a-z]{2} \d{4}, \d\d:\d\d UTC/);
   }
   await expect(page.getByRole("link", { name: /Audit a wallet/ })).toContainText(
     /paid \$[\d,.]+ on \d+ swaps?, [\d.]+% \([\d.]+ bps\) in \d+ days/,
