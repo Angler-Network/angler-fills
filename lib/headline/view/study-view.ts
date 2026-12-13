@@ -3,7 +3,7 @@ import { parseDecimal } from "@/lib/money";
 import type { Rule } from "@/lib/headline/types";
 import type { Study } from "@/lib/headline/study/schema";
 
-function signedRate(value: string): string {
+export function signedRate(value: string): string {
   const text = formatRate(value);
   return parseDecimal(value).gt(0) ? `+${text}` : text;
 }
