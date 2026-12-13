@@ -23,7 +23,7 @@ export function SpotIntro({
         Angler Fills shows what a Solana swap really costs. Search a token, see its price and pools, and swap it with
         the expected cost in front of you.{" "}
         <Link href="/headline" className="underline underline-offset-2">
-          Headline Orders
+          Headline orders
         </Link>{" "}
         trade on news, and the{" "}
         <Link href="/report" className="underline underline-offset-2">

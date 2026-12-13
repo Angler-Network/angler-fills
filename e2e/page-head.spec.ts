@@ -11,9 +11,9 @@ const PAGES = [
     canonical: "/",
   },
   {
-    name: "Headline Orders",
+    name: "Headline orders",
     path: "/headline",
-    title: /^Headline Orders: backtest a news rule on Solana$/,
+    title: /^Headline orders: backtest a news rule on Solana$/,
     canonical: "/headline",
   },
   { name: "the swap page", path: "/swap", title: /^Swap \S+ with the cost shown first$/, canonical: /^\/swap\?token=/ },

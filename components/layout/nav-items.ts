@@ -4,7 +4,7 @@ export type NavItem = { href: string; label: string; icon: NavIcon };
 
 /** The three screens of the app, in the rail from a laptop up and in the tab bar below it. */
 export const NAV: readonly NavItem[] = [
-  { href: "/headline", label: "Headline Orders", icon: NewsIcon },
+  { href: "/headline", label: "Headline orders", icon: NewsIcon },
   { href: "/swap", label: "Swap", icon: SwapIcon },
   { href: "/report", label: "My fills", icon: PortfolioIcon },
 ];

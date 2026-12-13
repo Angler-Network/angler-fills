@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
+  compactPriceParts,
+  compactPriceText,
   formatExact,
   formatDuration,
   formatHitRate,
@@ -173,5 +175,18 @@ describe("formatHitRate", () => {
     [0, 0, "none"],
   ])("prints %i winners of %i taken as %s", (winners, taken, expected) => {
     expect(formatHitRate(winners, taken)).toBe(expected);
+  });
+});
+
+describe("compactPriceParts", () => {
+  it.each([
+    ["1474.25", { lead: "$1,474.25", zeros: null, digits: "" }, "$1,474.25"],
+    ["0.20368612", { lead: "$0.2037", zeros: null, digits: "" }, "$0.2037"],
+    ["0.000190256", { lead: "$0.0001903", zeros: null, digits: "" }, "$0.0001903"],
+    ["0.00000190256", { lead: "$0.0", zeros: 5, digits: "1903" }, "$0.000001903"],
+    ["0.0000000123", { lead: "$0.0", zeros: 7, digits: "123" }, "$0.0000000123"],
+  ])("draws %s with four significant digits", (value, parts, text) => {
+    expect(compactPriceParts(value)).toEqual(parts);
+    expect(compactPriceText(value)).toBe(text);
   });
 });

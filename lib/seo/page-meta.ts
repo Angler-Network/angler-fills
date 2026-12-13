@@ -45,7 +45,7 @@ export function landingMeta(finding: Finding | null): PageMeta {
 
 export function headlineMeta(newsDays: number): PageMeta {
   return meta(
-    "Headline Orders: backtest a news rule on Solana",
+    "Headline orders: backtest a news rule on Solana",
     `Write a rule on news importance, test it on the last ${newsDays} days of Angler headlines and CoinGecko minute candles, then arm it behind a cost guard.`,
     `${newsDays} days of headlines`,
   );

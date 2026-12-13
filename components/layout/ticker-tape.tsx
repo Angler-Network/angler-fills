@@ -1,6 +1,7 @@
 import { ArrowDownRight, ArrowUpRight } from "lucide-react";
 import { connection } from "next/server";
-import { formatSignedPercent, formatTokenPrice } from "@/lib/format";
+import { CompactPrice } from "@/components/ui/compact-price";
+import { formatSignedPercent } from "@/lib/format";
 import { readTape, type TapeItem } from "@/lib/layout/tape";
 import { parseDecimal } from "@/lib/money";
 
@@ -20,7 +21,9 @@ function Pill({ item }: { item: TapeItem }) {
         <img src={item.imageUrl} alt="" width={16} height={16} className="size-4 rounded-full" />
       )}
       <span className="text-[13px] font-semibold text-app-ink">{item.symbol}</span>
-      <span className="text-[13px] tabular-nums text-app-ink">{formatTokenPrice(item.priceUsd)}</span>
+      <span className="text-[13px] text-app-ink">
+        <CompactPrice value={item.priceUsd} />
+      </span>
       {change !== null && item.changePercent !== null && (
         <span
           className={`inline-flex items-center gap-0.5 text-[13px] font-medium tabular-nums ${up ? "text-app-up" : "text-app-down"}`}
