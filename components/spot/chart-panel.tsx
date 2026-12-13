@@ -159,7 +159,7 @@ export function ChartPanel({
         )}
         {loading && (
           <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-            <div className="rounded-card bg-app-card/90 px-3 py-2">
+            <div className="rounded-inset bg-app-card/90 px-3 py-2">
               <Notice>Loading candles…</Notice>
             </div>
           </div>

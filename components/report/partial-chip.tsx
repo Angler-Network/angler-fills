@@ -17,7 +17,7 @@ export function PartialChip({ summary, filling }: PartialChipProps) {
         </Badge>
         {filling && <span className="text-caption text-app-muted">Reading the rest in the background</span>}
       </summary>
-      <div className="mt-2 flex flex-col gap-2 rounded-card bg-app-field p-3 text-caption text-app-muted">
+      <div className="mt-2 flex flex-col gap-2 rounded-inset bg-app-field p-3 text-caption text-app-muted">
         {summary.reasons.map((reason) => (
           <p key={reason}>{reason}</p>
         ))}

@@ -21,7 +21,7 @@ export function ReportSummary({ totals, provenance }: ReportSummaryProps) {
   return (
     <Card gap="none" titleId="summary-title" title="What your swaps cost">
       {overall.assumedUnitSwaps > 0 && (
-        <p role="status" className="mb-3 rounded-card bg-app-field p-3 text-caption text-app-muted">
+        <p role="status" className="mb-3 rounded-inset bg-app-field p-3 text-caption text-app-muted">
           {overall.assumedUnitSwaps} {overall.assumedUnitSwaps === 1 ? "swap" : "swaps"} in the totals{" "}
           {overall.assumedUnitSwaps === 1 ? "has" : "have"} a tokenized stock whose unit the transaction could not
           settle (a route that returns to the same token nets to zero). The amounts are taken as raw. If they were the
@@ -29,7 +29,7 @@ export function ReportSummary({ totals, provenance }: ReportSummaryProps) {
         </p>
       )}
       {totals.swapsWithUnreliableMarketPrice > 0 && (
-        <p role="status" className="mb-3 rounded-card bg-app-field p-3 text-caption text-app-muted">
+        <p role="status" className="mb-3 rounded-inset bg-app-field p-3 text-caption text-app-muted">
           {totals.swapsWithUnreliableMarketPrice} {totals.swapsWithUnreliableMarketPrice === 1 ? "swap" : "swaps"} with
           an unreliable market price, {formatUsd(totals.unreliableTotalCost)}, not in the total. Each is listed below
           with its inputs and the reason.

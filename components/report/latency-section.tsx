@@ -21,7 +21,7 @@ type LatencySectionProps = {
 function UnreadCoins({ latency }: { latency: Extract<Latency, { status: "ready" }> }) {
   if (latency.news.unreadCoins.length === 0) return null;
   return (
-    <div role="status" className="rounded-card bg-app-field p-3 text-caption text-app-muted">
+    <div role="status" className="rounded-inset bg-app-field p-3 text-caption text-app-muted">
       <p>
         The news of {latency.news.unreadCoins.length} of {latency.news.coins.length + latency.news.unreadCoins.length}{" "}
         coins was not read. Their swaps are listed as &quot;not checked&quot; and are not counted as swaps without news.
