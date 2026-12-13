@@ -15,9 +15,17 @@ const store = globalThis as { headlineBacktestCache?: TtlCache<BacktestResponse>
  * built, so the page says how old it is. A failure is not kept.
  */
 export function cachedBacktest(rule: Rule, config: AppConfig = getConfig()): Promise<BacktestResponse> {
+  return keptBacktests(config).get(backtestUrl(rule), () => lockedBacktest(rule, config));
+}
+
+/** Builds the rule's backtest again while the kept one is still served, and keeps the new one in its place. */
+export function refreshBacktest(rule: Rule, config: AppConfig = getConfig()): Promise<BacktestResponse> {
+  return keptBacktests(config).refresh(backtestUrl(rule), () => lockedBacktest(rule, config));
+}
+
+function keptBacktests(config: AppConfig): TtlCache<BacktestResponse> {
   const { backtestCacheSeconds, backtestCacheEntries } = config.headline;
-  store.headlineBacktestCache ??= new TtlCache(backtestCacheSeconds * MS_PER_SECOND, 0, backtestCacheEntries);
-  return store.headlineBacktestCache.get(backtestUrl(rule), () => lockedBacktest(rule, config));
+  return (store.headlineBacktestCache ??= new TtlCache(backtestCacheSeconds * MS_PER_SECOND, 0, backtestCacheEntries));
 }
 
 /** The kept backtest of a rule, without reading one: a page that must not spend upstream calls shows only what is kept. */

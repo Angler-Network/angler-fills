@@ -1,9 +1,10 @@
 import { z } from "zod";
 import { addressList } from "@/lib/address-list";
 import { booleanFromEnv, positiveInt, positiveIntMax, wholeNumber, wholeNumberList } from "@/lib/env-parsers";
+import { ruleQueryList, type UtcHours, utcHoursSchema } from "./keep-warm-env";
 import { ruleSchema } from "./rule";
 import { type TokenizedStock, tokenizedStocksSchema } from "./stocks";
-import { HOLDING_MINUTES_MAX, IMPORTANCE_MAX, IMPORTANCE_MIN } from "./types";
+import { HOLDING_MINUTES_MAX, IMPORTANCE_MAX, IMPORTANCE_MIN, type Rule } from "./types";
 
 const MAX_HEADLINE_NEWS_DAYS = 365;
 /** Each page is one Angler call of up to 200 items. */
@@ -55,6 +56,8 @@ export const headlineEnvShape = {
   HEADLINE_WARM_AT_START: booleanFromEnv,
   HEADLINE_WARM_CONCURRENCY: positiveIntMax(MAX_WARM_CONCURRENCY),
   HEADLINE_WARM_DELAY_SECONDS: wholeNumber.max(MAX_WARM_DELAY_SECONDS),
+  HEADLINE_KEEP_WARM_RULES: ruleQueryList,
+  HEADLINE_KEEP_WARM_UTC_HOURS: utcHoursSchema,
   HEADLINE_SUGGESTED_RETRY_SECONDS: positiveIntMax(MAX_HEADLINE_SLOW_CACHE_SECONDS),
   HEADLINE_CHIP_CONCURRENCY: positiveIntMax(MAX_HEADLINE_CANDLE_CONCURRENCY),
   HEADLINE_STOCK_PROFILE_MIN_IMPORTANCE: wholeNumber.min(IMPORTANCE_MIN).max(IMPORTANCE_MAX),
@@ -120,6 +123,10 @@ export type HeadlineSettings = {
   warmConcurrency: number;
   /** Seconds after the start before the warm-up begins, so the first visits have the server to themselves. */
   warmDelaySeconds: number;
+  /** Live mode: rules whose backtest, and the guard inputs of whose token, are read again before they expire, within `keepWarmUtcHours`. */
+  keepWarmRules: readonly Rule[];
+  /** The UTC hours in which `keepWarmRules` are kept warm. Outside them nothing is read for them. */
+  keepWarmUtcHours: UtcHours;
   /** Seconds a chip whose count could not be read waits before it is read again. */
   suggestedRetrySeconds: number;
   /** Chips whose counts are read at the same time. */
@@ -161,6 +168,8 @@ export function headlineSettings(e: z.output<z.ZodObject<typeof headlineEnvShape
     warmAtStart: e.HEADLINE_WARM_AT_START,
     warmConcurrency: e.HEADLINE_WARM_CONCURRENCY,
     warmDelaySeconds: e.HEADLINE_WARM_DELAY_SECONDS,
+    keepWarmRules: e.HEADLINE_KEEP_WARM_RULES,
+    keepWarmUtcHours: e.HEADLINE_KEEP_WARM_UTC_HOURS,
     suggestedRetrySeconds: e.HEADLINE_SUGGESTED_RETRY_SECONDS,
     chipConcurrency: e.HEADLINE_CHIP_CONCURRENCY,
     stockProfileMinImportance: e.HEADLINE_STOCK_PROFILE_MIN_IMPORTANCE,

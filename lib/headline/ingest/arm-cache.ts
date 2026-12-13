@@ -36,9 +36,18 @@ export function armCaches(config: AppConfig): ArmCaches {
  * poll must try again. Every other failure stays for the cache's failure time, so a provider's rate limit is not met by a burst.
  */
 export function getUnlessLimited<T>(cache: TtlCache<T>, key: string, build: () => Promise<T>): Promise<T> {
-  const read = cache.get(key, build);
+  return dropWhenLimited(cache, key, cache.get(key, build));
+}
+
+/** `cache.refresh`, with the same rule: a refusal by the site-wide limit is not kept, and a failed refresh leaves the kept answer. */
+export function refreshUnlessLimited<T>(cache: TtlCache<T>, key: string, build: () => Promise<T>): Promise<T> {
+  return dropWhenLimited(cache, key, cache.refresh(key, build));
+}
+
+function dropWhenLimited<T>(cache: TtlCache<T>, key: string, read: Promise<T>): Promise<T> {
   read.catch((error: unknown) => {
-    if (error instanceof SiteLimitError) cache.shorten(key, 0);
+    // Only when the refusal itself is what the cache keeps, never an answer a refresh did not replace.
+    if (error instanceof SiteLimitError && cache.peek(key) === read) cache.shorten(key, 0);
   });
   return read;
 }

@@ -35,6 +35,18 @@ export class TtlCache<T> {
     this.entries.set(key, { expiresAt: this.now() + this.ttlMs, value: Promise.resolve(value) });
   }
 
+  /**
+   * Reads `key` again while the kept answer is still served, and keeps the new one for a whole life in its place; a failed
+   * read leaves the kept answer. With nothing kept it is `get`, so a request meanwhile shares the read.
+   */
+  refresh(key: string, build: () => Promise<T>): Promise<T> {
+    if (this.peek(key) === undefined) return this.get(key, build);
+    return build().then((fresh) => {
+      this.replace(key, fresh);
+      return fresh;
+    });
+  }
+
   get(key: string, build: () => Promise<T>): Promise<T> {
     const found = this.entries.get(key);
     if (found !== undefined && found.expiresAt > this.now()) return found.value;

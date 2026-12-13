@@ -6,12 +6,16 @@ export async function register(): Promise<void> {
   const { MS_PER_SECOND } = await import("@/lib/time");
   const { keepLandingWarm } = await import("@/lib/landing/keep-warm");
   const { warmHeadlineCaches } = await import("@/lib/headline/ingest/warm");
+  const { keepRulesWarm } = await import("@/lib/headline/ingest/keep-rules-warm");
   const config = getConfig();
   const start = () => {
     // The landing page and the default rule first: they are what a visitor opens first.
     keepLandingWarm(config);
     warmHeadlineCaches(config).catch((error: unknown) => {
       console.error("warm-up failed:", error instanceof Error ? error.message : "unknown");
+    });
+    keepRulesWarm(config).catch((error: unknown) => {
+      console.error("keeping the rules warm failed:", error instanceof Error ? error.message : "unknown");
     });
   };
   setTimeout(start, config.headline.warmDelaySeconds * MS_PER_SECOND).unref();
