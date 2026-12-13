@@ -23,19 +23,37 @@ export function AveragePathChart({ study, priced }: AveragePathChartProps) {
         role="img"
         aria-label={caption}
         viewBox={`${-PAD} ${-PAD} ${WIDTH + 2 * PAD} ${HEIGHT + 2 * PAD}`}
-        className="h-auto w-full max-w-2xl"
+        preserveAspectRatio="none"
+        className="h-48 w-full rounded-inset bg-app-chip/30 md:h-56"
       >
-        <polygon points={geometry.band} className="fill-app-brand/15" />
-        <line x1={0} x2={WIDTH} y1={geometry.zeroY} y2={geometry.zeroY} className="stroke-app-hairline-strong" />
+        {/* The chart spans the card at a fixed height; the lines keep their width whatever the scale. */}
+        <polygon points={geometry.band} className="fill-app-accent/15" />
+        <line
+          x1={0}
+          x2={WIDTH}
+          y1={geometry.zeroY}
+          y2={geometry.zeroY}
+          vectorEffect="non-scaling-stroke"
+          className="stroke-app-hairline-strong"
+        />
         <line
           x1={0}
           x2={WIDTH}
           y1={geometry.costY}
           y2={geometry.costY}
           strokeDasharray="4 4"
+          vectorEffect="non-scaling-stroke"
           className="stroke-app-muted"
         />
-        <polyline points={geometry.median} fill="none" strokeWidth={2} className="stroke-app-brand" />
+        <polyline
+          points={geometry.median}
+          fill="none"
+          strokeWidth={2}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          vectorEffect="non-scaling-stroke"
+          className="stroke-app-accent"
+        />
       </svg>
       <figcaption className="text-caption text-app-muted">{caption}</figcaption>
     </figure>

@@ -1,10 +1,11 @@
 import type { Study } from "@/lib/headline/study/schema";
 import type { Rule } from "@/lib/headline/types";
 import { bucketLabel, studySentence } from "@/lib/headline/view/study-view";
-import { formatCount, formatRate } from "@/lib/format";
+import { formatCount, formatRate, MINUS } from "@/lib/format";
 import { parseDecimal } from "@/lib/money";
 import { Card } from "@/components/ui/card";
 import { AveragePathChart } from "./average-path-chart";
+import { signedRate } from "@/lib/headline/view/study-view";
 
 type EventStudyBlockProps = {
   study: Study;
@@ -12,7 +13,8 @@ type EventStudyBlockProps = {
   rule: Rule;
 };
 
-const plainBps = (value: string) => parseDecimal(value).toFixed(0);
+/** A quartile in whole bps with its true minus: "−12". */
+const plainBps = (value: string) => parseDecimal(value).toFixed(0).replace(/^-/, MINUS);
 
 type Row = { label: string; priced: number; byHorizon: Study["all"]["byHorizon"] };
 
@@ -23,7 +25,7 @@ function Cell({ point, cost }: { point: Study["all"]["byHorizon"][number]; cost:
   const inside = parseDecimal(point.median).abs().lte(parseDecimal(cost));
   return (
     <td className="px-3 py-2 tabular-nums">
-      <span className={inside ? "text-app-muted" : "text-app-ink"}>{formatRate(point.median)}</span>
+      <span className={inside ? "text-app-muted" : "text-app-ink"}>{signedRate(point.median)}</span>
       <span className="block text-caption text-app-faint">
         {plainBps(point.q1)} to {plainBps(point.q3)} bps · n = {point.n}
       </span>
