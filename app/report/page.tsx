@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { ReportEntry } from "@/components/report/report-entry";
 import { readDemoWallet } from "@/lib/coingecko/manifest";
 import { getConfig } from "@/lib/config";
+import { txSampleOf } from "@/lib/report/env";
 import { Notice } from "@/components/ui/notice";
 import { readExampleCards } from "@/lib/report/ingest/read-example-cards";
 import { readAddressInput } from "@/lib/report/view/address-input";
@@ -38,7 +39,7 @@ export default async function ReportPage({ searchParams }: ReportPageProps) {
       <ReportEntry
         examples={await readExampleCards(config.report.exampleWallets)}
         invalidText={typed.kind === "invalid" ? typed.text : null}
-        txSample={config.report.txSampleSignature}
+        txSample={txSampleOf(config.report, config.demoMode)}
       />
     );
   }

@@ -6,7 +6,7 @@ import { savePageScreenshot } from "./support/screenshot";
 
 const ENV_EXAMPLE = readFileSync(path.join(process.cwd(), ".env.example"), "utf8");
 /** The sample "Check one transaction" offers: a recorded swap of the demo wallet. */
-const SAMPLE = /^REPORT_TX_SAMPLE_SIGNATURE=(.+)$/m.exec(ENV_EXAMPLE)?.[1] ?? "";
+const SAMPLE = /^REPORT_TX_DEMO_SAMPLE_SIGNATURE=(.+)$/m.exec(ENV_EXAMPLE)?.[1] ?? "";
 const LAMPORTS_PER_SOL = 1_000_000_000;
 const RELATIVE_TOLERANCE = new Dec("1e-10");
 
