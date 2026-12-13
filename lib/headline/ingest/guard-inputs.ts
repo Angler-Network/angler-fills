@@ -70,6 +70,7 @@ async function readUncached(token: string, config: AppConfig, now: Date): Promis
             reserveInUsd: deepest.reserveInUsd,
           },
     networkFeeLamports: config.networkFeeEstimateLamports,
+    quoteReferenceUsd: config.quoteReferenceUsd,
     payPriceUsd,
     solPriceUsd,
   };

@@ -15,7 +15,8 @@ import { USDC } from "@/lib/solana/tokens";
 import { mainPool } from "@/lib/spot/main-pool";
 import { tokenPriceUsd, tokenSide } from "@/lib/spot/pools";
 import { MS_PER_SECOND } from "@/lib/time";
-import { estimatePerLegBps, planQuote, quoteFigures, roundTripOf } from "@/lib/headline/quote-check";
+import { estimatePerLegBps, planQuote, quoteFigures, sizedSwapOf } from "@/lib/headline/quote-check";
+import { referenceAmount } from "@/lib/jupiter/quoted-cost";
 import type { QuoteCheck, QuotedToken } from "@/lib/headline/quote-check-schema";
 import type { CostEstimate, FeeParams, Rule } from "@/lib/headline/types";
 
@@ -36,8 +37,16 @@ export type QuoteLeg =
       input: QuotedToken;
       output: QuotedToken;
       quote: JupiterQuote;
-      /** The swap back: the output of `quote` sold straight back for the input. Null when Jupiter gave none. */
-      back: JupiterQuote | null;
+      /**
+       * The quotes the cost of each swap is measured with: the entry's reference quote, and the exit (selling what the
+       * entry bought) at size and at its reference. Null when Jupiter did not answer all three.
+       */
+      sized: {
+        referenceUsd: string;
+        entryReference: JupiterQuote;
+        exitSize: JupiterQuote;
+        exitReference: JupiterQuote;
+      } | null;
       pricePool: { address: string; name: string };
       quoteProvenance: Provenance;
       pricesProvenance: Provenance;
@@ -103,12 +112,7 @@ export async function readQuoteLeg(args: QuoteLegArgs): Promise<QuoteLeg> {
   } catch (error) {
     return notRead(`Jupiter gave no quote: ${toJupiterFailure(error).body.message}`);
   }
-  // The round trip needs no reference price: what comes back for what was bought is the cost of both swaps.
-  const back = await fetchQuote({
-    inputMint: plan.output.mint,
-    outputMint: plan.input.mint,
-    amount: quote.outAmount,
-  }).catch(() => null);
+  const sized = await readSizedQuotes(plan, quote, rule.sizeUsd, config.quoteReferenceUsd);
   const readAt = new Date();
   const read = times([args.poolsReadAt, usdc.readAt]);
   return {
@@ -116,7 +120,7 @@ export async function readQuoteLeg(args: QuoteLegArgs): Promise<QuoteLeg> {
     input: plan.input,
     output: plan.output,
     quote,
-    back,
+    sized,
     pricePool: { address: pool.address, name: pool.name },
     quoteProvenance: quoteProvenance(readAt),
     pricesProvenance: await coingeckoProvenance(
@@ -127,6 +131,34 @@ export async function readQuoteLeg(args: QuoteLegArgs): Promise<QuoteLeg> {
       read.length === 0 ? null : new Date(Math.max(...read)),
     ),
   };
+}
+
+/**
+ * The three quotes beside the entry's that measure each swap's cost from Jupiter alone: the entry pair at a reference
+ * size, and the exit pair (selling what the entry bought) at size and at a reference size. Null when one fails: the
+ * one-way cost against Coingecko's prices is used then.
+ */
+async function readSizedQuotes(
+  plan: { input: QuotedToken; output: QuotedToken; amount: string },
+  quote: JupiterQuote,
+  sizeUsd: string,
+  referenceUsd: string,
+): Promise<NonNullable<Extract<QuoteLeg, { status: "read" }>["sized"]> | null> {
+  const back = { inputMint: plan.output.mint, outputMint: plan.input.mint };
+  try {
+    const [entryReference, exitSize, exitReference] = await Promise.all([
+      fetchQuote({
+        inputMint: plan.input.mint,
+        outputMint: plan.output.mint,
+        amount: referenceAmount(plan.amount, sizeUsd, referenceUsd),
+      }),
+      fetchQuote({ ...back, amount: quote.outAmount }),
+      fetchQuote({ ...back, amount: referenceAmount(quote.outAmount, sizeUsd, referenceUsd) }),
+    ]);
+    return { referenceUsd, entryReference, exitSize, exitReference };
+  } catch {
+    return null;
+  }
 }
 
 /** The check of the answer: the quote's figures held against the estimate, with the backtest's network fee. */
@@ -145,7 +177,14 @@ export function quoteCheckOf(rule: Rule, leg: QuoteLeg, estimate: CostEstimate, 
       output,
       pricePool,
       ...figures,
-      roundTrip: leg.back === null ? null : roundTripOf(leg.quote, leg.back),
+      sized:
+        leg.sized === null
+          ? null
+          : {
+              referenceUsd: leg.sized.referenceUsd,
+              entry: sizedSwapOf(leg.quote, leg.sized.entryReference),
+              exit: sizedSwapOf(leg.sized.exitSize, leg.sized.exitReference),
+            },
       quoteProvenance: quoteRead,
       pricesProvenance,
     },

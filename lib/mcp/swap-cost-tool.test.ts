@@ -20,6 +20,7 @@ const inputs = (liquidity: string, solPriceUsd: string | null) =>
     thinLiquidityTradeShare: "0.01",
     pool: { address: "pool-1", name: "JUP / SOL", dex: "Orca", reserveInUsd: liquidity },
     costPool: null,
+    quoteReferenceUsd: "1",
     networkFeeLamports: 5000,
     payPriceUsd: "1",
     solPriceUsd,

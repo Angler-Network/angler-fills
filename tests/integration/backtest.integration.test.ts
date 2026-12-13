@@ -23,17 +23,17 @@ import {
   jsonResponse,
 } from "./support/fake-upstream";
 import { plainMintRpc } from "./support/fake-rpc";
-import { jupiter, roundTripQuoting } from "./support/swap";
+import { jupiter, sizedQuoting } from "./support/swap";
 import { recordedCandles, recordedNews } from "./support/recorded";
 import { windowedCandles } from "./support/windowed-candles";
 import { answerOf, getRequest, loadRoute } from "./support/routes";
 
 /** The live path also reads the mint of the token, as a scaled UI amount token would change its prices, and quotes one swap of the rule. */
-// JUP bought near its recorded price of $0.19505 and sold back for 0.2% less: 10 bps a swap, like a fill's.
+// JUP bought near its recorded price of $0.19505; a $1,000 swap either way gets a rate 0.1% worse than a $1 one: 10 bps a swap.
 const installLive = (handlers: Parameters<typeof installUpstreams>[0]) =>
   installUpstreams({
     [HOSTS.solanaRpc]: plainMintRpc,
-    [HOSTS.jupiter]: roundTripQuoting("5.126", "0.002", USDC.mint),
+    [HOSTS.jupiter]: sizedQuoting("5.126", "0.001", "100000000", USDC.mint),
     ...handlers,
   });
 

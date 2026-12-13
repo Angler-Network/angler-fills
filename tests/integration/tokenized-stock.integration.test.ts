@@ -1,3 +1,4 @@
+import { USDC } from "@/lib/solana/tokens";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { backtestResponseSchema } from "@/lib/headline/api";
 import { guardInputsSchema } from "@/lib/headline/arm/api";
@@ -8,7 +9,7 @@ import { headlineRecordedAt, JUP } from "./support/addresses";
 import { sampleAddress } from "@/lib/test/solana-samples";
 import { COINGECKO_BASE_PATH, FAKE_ANGLER_KEY, HOSTS, useDemoEnv, useLiveEnv } from "./support/env";
 import { plainMintRpc } from "./support/fake-rpc";
-import { jupiter } from "./support/swap";
+import { sizedQuoting } from "./support/swap";
 import { type UpstreamHandler, coingeckoFromFixtures, installUpstreams, jsonResponse } from "./support/fake-upstream";
 import { recordedCandles } from "./support/recorded";
 import { answerOf, getRequest, loadRoute } from "./support/routes";
@@ -83,7 +84,8 @@ describe("a tokenized stock on the headline routes", () => {
     const install = (news: unknown[]) =>
       installUpstreams({
         [HOSTS.solanaRpc]: plainMintRpc,
-        [HOSTS.jupiter]: jupiter(),
+        // A thin stock route: $1,000 either way gets a rate 2% worse than $1.
+        [HOSTS.jupiter]: sizedQuoting("100", "0.02", "100000000", USDC.mint),
         [HOSTS.coingecko]: coingecko(),
         [HOSTS.angler]: angler(news),
       });
@@ -136,7 +138,7 @@ describe("a tokenized stock on the headline routes", () => {
       const inputs = guardInputsSchema.parse(guard.body);
       const verdict = runGuard({
         rule: response.result.rule,
-        quotedImpactFloor: null,
+        measured: null,
         pool: inputs.pool && { address: inputs.pool.address, liquidityUsd: inputs.pool.reserveInUsd },
         networkFeeLamports: inputs.networkFeeLamports,
         solPriceUsd: inputs.solPriceUsd,

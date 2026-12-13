@@ -10,7 +10,7 @@ const BASE: GuardInput = {
   solPriceUsd: "200",
   thinShare: "0.01",
   quotePriceImpact: "0.0010",
-  quotedImpactFloor: null,
+  measured: null,
   payPriceUsd: "1",
   edge: null,
   allowMissingPrices: false,
@@ -40,13 +40,16 @@ describe("runGuard", () => {
     expect(kinds({ pool: small, quotePriceImpact: null, thinShare: "1" })).toEqual(["cost_above_limit"]);
   });
 
-  it("takes the backtest's round-trip cost as a floor under the trigger quote's own impact", () => {
-    // A stock route whose impact figure says 0.04% while the backtest's round trip lost 0.354% a swap.
-    const floored = runGuard({ ...BASE, quotePriceImpact: "0.0004", quotedImpactFloor: "0.00354" });
-    expect(floored.estimate?.entry.impactFraction).toBe("0.00354");
-    expect(floored.reasons.map((reason) => reason.kind)).toEqual(["cost_above_limit"]);
-    const own = runGuard({ ...BASE, quotePriceImpact: "0.0050", quotedImpactFloor: "0.00354" });
+  it("prices each swap at the cost measured by its own quotes, not the quote's impact figure", () => {
+    // A stock route whose impact figure says 0.04% while its quotes at size cost 0.354% in and 0.64% out.
+    const measured = runGuard({ ...BASE, quotePriceImpact: "0.0004", measured: { entry: "0.00354", exit: "0.0064" } });
+    expect(measured.estimate?.entry.impactFraction).toBe("0.00354");
+    expect(measured.estimate?.exit.impactFraction).toBe("0.0064");
+    expect(measured.reasons.map((reason) => reason.kind)).toEqual(["cost_above_limit"]);
+    // Without the measured quotes, the quote's own figure prices both swaps.
+    const own = runGuard({ ...BASE, quotePriceImpact: "0.0050", measured: null });
     expect(own.estimate?.entry.impactFraction).toBe("0.005");
+    expect(own.estimate?.exit.impactFraction).toBe("0.005");
   });
 
   it("blocks when the estimate is above the limit, and an estimate equal to it passes, as in the backtest", () => {

@@ -8,6 +8,7 @@ import type { JupiterQuote } from "@/lib/jupiter/schema";
 import type { Provenance } from "@/lib/provenance";
 import { USDC } from "@/lib/solana/tokens";
 import { loadQuote } from "@/lib/swap/load-quote";
+import { referenceAmount, sizeCostShare } from "@/lib/jupiter/quoted-cost";
 
 export type Evaluation = {
   guard: GuardResult;
@@ -24,6 +25,31 @@ export type Evaluation = {
   /** Where and when the quote was read. Null when no quote was asked for. */
   quoteProvenance: Provenance | null;
 };
+
+/**
+ * The share each swap of the trade costs, from Jupiter alone: the entry pair at a reference size, and the exit pair
+ * (selling what the entry buys) at size and at a reference size, beside the entry quote already read. Null when one of
+ * them fails: the guard then prices with the entry quote's own impact.
+ */
+async function measureShares(
+  rule: Rule,
+  quote: JupiterQuote,
+  referenceUsd: string,
+  signal: AbortSignal,
+): Promise<{ entry: string; exit: string } | null> {
+  const ask = (inputMint: string, outputMint: string, amount: string) =>
+    loadQuote({ inputMint, outputMint, amount, slippageBps: null }, signal).then((answer) => answer.quote);
+  try {
+    const [entryReference, exitSize, exitReference] = await Promise.all([
+      ask(quote.inputMint, quote.outputMint, referenceAmount(quote.inAmount, rule.sizeUsd, referenceUsd)),
+      ask(quote.outputMint, quote.inputMint, quote.outAmount),
+      ask(quote.outputMint, quote.inputMint, referenceAmount(quote.outAmount, rule.sizeUsd, referenceUsd)),
+    ]);
+    return { entry: sizeCostShare(quote, entryReference), exit: sizeCostShare(exitSize, exitReference) };
+  } catch {
+    return null;
+  }
+}
 
 const READ_FAILED = "Could not read the market data for the guard.";
 const UNREADABLE = "The market data for the guard came back in a format this app does not understand.";
@@ -52,7 +78,6 @@ export async function evaluateTrigger(
     solPriceUsd: inputs.solPriceUsd,
     payPriceUsd: inputs.payPriceUsd,
     edge,
-    quotedImpactFloor: edge.quotedImpact,
     allowMissingPrices: demoMode,
     thinShare: inputs.thinLiquidityTradeShare,
   };
@@ -65,7 +90,7 @@ export async function evaluateTrigger(
   if (inputs.payPriceUsd === null && !demoMode) {
     return {
       ...common,
-      guard: runGuard({ ...guardInput, quotePriceImpact: null }),
+      guard: runGuard({ ...guardInput, quotePriceImpact: null, measured: null }),
       quote: null,
       quoteProvenance: null,
       quotedAt: Date.now(),
@@ -79,9 +104,10 @@ export async function evaluateTrigger(
     { inputMint: USDC.mint, outputMint: rule.token, amount, slippageBps: null },
     signal,
   );
+  const measured = await measureShares(rule, quote, inputs.quoteReferenceUsd, signal);
   return {
     ...common,
-    guard: runGuard({ ...guardInput, quotePriceImpact: quote.priceImpactPct }),
+    guard: runGuard({ ...guardInput, quotePriceImpact: quote.priceImpactPct, measured }),
     quote,
     quoteProvenance: provenance,
     quotedAt,

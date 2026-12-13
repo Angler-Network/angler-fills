@@ -8,8 +8,8 @@ import { COINGECKO_BASE_PATH, HOSTS, useDemoEnv, useLiveEnv } from "./support/en
 import { plainMintRpc } from "./support/fake-rpc";
 import { coingeckoFromFixtures, installUpstreams, jsonResponse, type UpstreamHandler } from "./support/fake-upstream";
 import { answerOf, getRequest, loadRoute } from "./support/routes";
-import { JUPITER_FAILURES, roundTripQuoting } from "./support/swap";
-import { tradeCostPerSwapBps } from "@/lib/headline/view/quote-check-text";
+import { JUPITER_FAILURES, sizedQuoting } from "./support/swap";
+import { exitCostBps, tradeCostPerSwapBps } from "@/lib/headline/view/quote-check-text";
 import { windowedCandles } from "./support/windowed-candles";
 
 /** Each figure of an answer keeps 12 significant digits, so a difference of two is redone up to far below a bps. */
@@ -44,8 +44,8 @@ describe("the backtest's check against a live Jupiter quote", () => {
   ])(
     "quotes one $side swap at the rule's size, priced in the backtest's pool, and holds it against the estimate of one swap",
     async ({ side, mints }) => {
-      // Bought near the recorded price and sold back for 0.2% less.
-      const { calls } = installLive(roundTripQuoting("5.126", "0.002", USDC));
+      // A $1,000 swap either way gets a rate 0.1% worse than a $1 one.
+      const { calls } = installLive(sizedQuoting("5.126", "0.001", "100000000", USDC));
       const { status, body } = await backtest({ ...RULE, side });
       expect(status).toBe(200);
       const response = backtestResponseSchema.parse(body);
@@ -54,20 +54,21 @@ describe("the backtest's check against a live Jupiter quote", () => {
       if (quote.status !== "read") throw new Error(`quote not read: ${quote.reason}`);
 
       const asked = calls.filter(({ url }) => url.hostname === HOSTS.jupiter);
-      // The swap, then what it bought sold straight back.
-      expect(asked).toHaveLength(2);
+      // The entry at size, then its reference, the exit at size (selling what the entry bought) and the exit's reference.
+      expect(asked).toHaveLength(4);
       const params = asked[0]?.url.searchParams;
       expect([params?.get("inputMint"), params?.get("outputMint")]).toEqual(mints);
       expect(params?.get("amount")).toBe(sizeToBaseUnits(RULE.sizeUsd, quote.input.priceUsd, quote.input.decimals));
-      const back = asked[1]?.url.searchParams;
-      expect([back?.get("inputMint"), back?.get("outputMint")]).toEqual([...mints].reverse());
-      expect(back?.get("amount")).toBe(quote.outAmount);
-      const loss = new Money(quote.roundTrip?.lossShare ?? "0");
-      expect(loss.minus("0.002").abs().lt("0.0001")).toBe(true);
+      const exits = asked.slice(1).filter(({ url }) => url.searchParams.get("inputMint") === mints[1]);
+      expect(exits.map(({ url }) => url.searchParams.get("amount"))).toContain(quote.outAmount);
+      const sized = quote.sized;
+      if (sized === null) throw new Error("the sized quotes were not read");
+      expect(new Money(sized.entry.costBps).minus(10).abs().lt("0.05")).toBe(true);
+      expect(new Money(sized.exit.costBps).minus(10).abs().lt("0.05")).toBe(true);
 
       expect(quote.pricePool.address).toBe(response.pool.address);
-      // The edge and the study pay half the round trip's loss a swap with the fee, not the pool model's cost.
-      const roundTrip = new Money(tradeCostPerSwapBps(quote)).times(2);
+      // The edge and the study pay each swap's measured cost with the fee, not the pool model's cost.
+      const roundTrip = new Money(tradeCostPerSwapBps(quote)).plus(exitCostBps(quote));
       expect(new Money(response.result.edge.costBps).minus(roundTrip).abs().lt("0.01")).toBe(true);
       expect(response.study.roundTripBps).toBe(response.result.edge.costBps);
       const difference = new Money(quoteCheck.estimatePerLegBps).minus(quote.costBps);

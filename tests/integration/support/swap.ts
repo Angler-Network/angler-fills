@@ -104,15 +104,24 @@ export function quotingAt(outPerIn: string): UpstreamHandler {
 }
 
 /**
- * A quote that knows its direction: USDC in buys `outPerUsdcUnit` base units of the token per base unit of USDC, and the
- * token in sells back at the inverse rate less `lossShare`. A buy then a sell back loses `lossShare` of the USDC.
+ * A quote that knows its direction and its size: USDC in buys `outPerUsdcUnit` base units of the token per base unit,
+ * the token in sells back at the inverse rate, and an amount above `sizeFromUsdcUnits` (in USDC base units, or the
+ * token amount it buys) loses `sizeImpact` of its output. A $1 reference stays under it, so a trade's size costs
+ * exactly `sizeImpact` on each swap.
  */
-export function roundTripQuoting(outPerUsdcUnit: string, lossShare: string, usdcMint: string): UpstreamHandler {
+export function sizedQuoting(
+  outPerUsdcUnit: string,
+  sizeImpact: string,
+  sizeFromUsdcUnits: string,
+  usdcMint: string,
+): UpstreamHandler {
   return ({ url }) => {
     const inAmount = url.searchParams.get("amount") ?? "";
     const buying = url.searchParams.get("inputMint") === usdcMint;
-    const rate = buying ? new Decimal(outPerUsdcUnit) : new Decimal(1).minus(lossShare).div(outPerUsdcUnit);
-    const outAmount = new Decimal(inAmount).times(rate).floor().toFixed();
+    const rate = buying ? new Decimal(outPerUsdcUnit) : new Decimal(1).div(outPerUsdcUnit);
+    const from = buying ? new Decimal(sizeFromUsdcUnits) : new Decimal(sizeFromUsdcUnits).times(outPerUsdcUnit);
+    const impact = new Decimal(inAmount).gte(from) ? new Decimal(1).minus(sizeImpact) : new Decimal(1);
+    const outAmount = new Decimal(inAmount).times(rate).times(impact).floor().toFixed();
     return jsonResponse({
       ...quoteExample,
       inputMint: url.searchParams.get("inputMint"),

@@ -18,7 +18,7 @@ const base = {
   solPriceUsd: "60",
   thinShare: "0.05",
   quotePriceImpact: "0.0001",
-  quotedImpactFloor: null,
+  measured: null,
   payPriceUsd: "1",
   edge: null,
   allowMissingPrices: false,

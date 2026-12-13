@@ -1,9 +1,11 @@
 import { SourceChip } from "@/components/ui/source-chip";
 import { formatRateParts, formatUsdWhole } from "@/lib/format";
 import type { BacktestResponse } from "@/lib/headline/api";
-import { BPS_SCALE, parseDecimal } from "@/lib/money";
+import { formatUtcClock } from "@/lib/report/view/format-time";
+import { MS_PER_SECOND } from "@/lib/time";
 import type { QuoteCheck } from "@/lib/headline/quote-check-schema";
 import {
+  exitCostBps,
   modelVerdict,
   quoteDetailText,
   quotedSwapText,
@@ -17,8 +19,11 @@ type QuoteCheckLineProps = {
   symbol: string;
 };
 
-/** A share of the size (0.002) in bps (20). */
-const roundTripBps = (share: string) => parseDecimal(share).times(BPS_SCALE).toString();
+/** When the quotes were read, to the minute: "07:31 UTC". */
+function quoteTimeText(iso: string): string {
+  const clock = formatUtcClock(Math.floor(Date.parse(iso) / MS_PER_SECOND));
+  return `${clock.slice(0, 5)} UTC`;
+}
 
 const TONES = { ink: "text-app-ink", warn: "text-app-warn", muted: "text-app-muted" } as const;
 
@@ -60,26 +65,21 @@ export function QuoteCheckLine({ check, costPool, symbol }: QuoteCheckLineProps)
       ) : (
         <>
           <p className="text-control text-app-muted">
-            {quote.roundTrip === null ? (
+            {quote.sized === null ? (
               <>
-                {quotedSwapText(check, symbol)} through Jupiter now costs <Rate bps={quote.costBps} /> one way, fees
-                included.
+                {quotedSwapText(check, symbol)} through Jupiter now costs <Rate bps={quote.costBps} /> one way against
+                Coingecko&apos;s price, fees included.
               </>
             ) : (
               <>
-                {quotedSwapText(check, symbol)} through Jupiter and selling it straight back loses{" "}
-                <Rate bps={roundTripBps(quote.roundTrip.lossShare)} />: <Rate bps={tradeCostPerSwapBps(quote)} /> a swap
-                with the network fee.
+                Cost at today&apos;s route, quoted {quoteTimeText(quote.quoteProvenance.readAt)}:{" "}
+                {quotedSwapText(check, symbol)} costs <Rate bps={tradeCostPerSwapBps(quote)} /> and selling it back{" "}
+                <Rate bps={exitCostBps(quote)} />, against a {quote.sized.referenceUsd} USD quote of the same pair, with
+                the network fee.
               </>
             )}{" "}
             Every trade pays this on its entry and its exit, and the cost limit is checked against it.
           </p>
-          {quote.roundTrip !== null && (
-            <p className="text-control text-app-muted">
-              Against Coingecko&apos;s price in {quote.pricePool.name}, the first swap alone costs{" "}
-              <Rate bps={quote.costBps} />.
-            </p>
-          )}
           <p className="text-control text-app-muted">Without a quote, the pool model would count {model}</p>
           <p className={`text-control ${TONES[modelVerdict(check, quote).tone]}`}>{modelVerdict(check, quote).text}</p>
           <p className="text-caption text-app-muted">{quoteDetailText(quote, check.side, symbol)}</p>

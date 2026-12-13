@@ -5,7 +5,8 @@ import { priceGap } from "@/lib/pretrade/price-gap";
 import { priceForCost } from "@/lib/pretrade/scaled-price";
 import type { PoolPricing } from "@/lib/solana/scaled-unit";
 import { sizeToBaseUnits } from "./arm/size";
-import type { QuoteRead, QuotedToken } from "./quote-check-schema";
+import type { QuoteRead, QuotedToken, SizedSwap } from "./quote-check-schema";
+import { sizeCostBps, sizeImpact } from "@/lib/jupiter/quoted-cost";
 import type { CostEstimate, FeeParams, Side } from "./types";
 
 /** The rule's token as the backtest read it: decimals and price in its main pool as Coingecko gives them, and its mint's scaled UI pricing. */
@@ -127,28 +128,33 @@ export function quoteFigures(
   };
 }
 
-/** The quote and the quote back, as the answer holds them. */
-export function roundTripOf(quote: JupiterQuote, back: JupiterQuote): NonNullable<QuoteRead["roundTrip"]> {
-  const sent = parseDecimal(quote.inAmount);
-  const loss = sent.minus(parseDecimal(back.outAmount)).div(sent);
+/** One swap measured by its quote at size and its reference quote. */
+export function sizedSwapOf(size: JupiterQuote, reference: JupiterQuote): SizedSwap {
+  const impact = sizeImpact(size, reference).times(BPS_SCALE);
   return {
-    backInAmount: back.inAmount,
-    backOutAmount: back.outAmount,
-    route: routeLabels(back),
-    lossShare: toDecimalString(loss),
-    perSwapBps: toDecimalString(Money.max(loss, new Money(0)).div(2).times(BPS_SCALE)),
+    inAmount: size.inAmount,
+    outAmount: size.outAmount,
+    referenceInAmount: reference.inAmount,
+    referenceOutAmount: reference.outAmount,
+    route: routeLabels(size),
+    impactBps: toDecimalString(impact),
+    costBps: sizeCostBps(size, reference),
   };
 }
 
 /**
- * The share of the size one swap loses to price. With a quote back: half the round trip's loss, which needs no price.
- * Without: max(priceCost, 0) / valueIn against Coingecko's prices; a quote that fills better than the price loses nothing.
- * The network fee is not in it: the estimate adds its own fee per swap.
+ * The share of the size the entry and the exit swaps cost. With the sized quotes: each swap's own measure, which needs
+ * no price. Without: the entry quote against Coingecko's prices, max(priceCost, 0) / valueIn, for both swaps. The
+ * network fee is not in it: the estimate adds its own fee per swap.
  */
-export function quotedImpactOf(
-  read: Pick<QuoteFigures, "priceCostUsd" | "valueInUsd"> & { roundTrip?: QuoteRead["roundTrip"] },
-): string {
-  if (read.roundTrip != null) return toDecimalString(parseDecimal(read.roundTrip.perSwapBps).div(BPS_SCALE));
+export function quotedSharesOf(
+  read: Pick<QuoteFigures, "priceCostUsd" | "valueInUsd"> & { sized?: QuoteRead["sized"] },
+): { entry: string; exit: string } {
+  if (read.sized != null) {
+    const share = (bps: string) => toDecimalString(parseDecimal(bps).div(BPS_SCALE));
+    return { entry: share(read.sized.entry.costBps), exit: share(read.sized.exit.costBps) };
+  }
   const cost = Money.max(parseDecimal(read.priceCostUsd), new Money(0));
-  return toDecimalString(cost.div(parseDecimal(read.valueInUsd)));
+  const share = toDecimalString(cost.div(parseDecimal(read.valueInUsd)));
+  return { entry: share, exit: share };
 }
