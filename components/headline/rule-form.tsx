@@ -100,7 +100,7 @@ export function RuleForm({
             onChange={(event) => onChange("token", event.target.value)}
             className="h-10 w-full rounded-inset border border-app-field-border bg-app-field px-3 font-mono text-body text-app-ink accent-focus"
           />
-          {checked.issues.token !== undefined && <span className="text-app-down">{checked.issues.token}</span>}
+          {checked.issues.token !== undefined && <span className="text-app-danger">{checked.issues.token}</span>}
           <span>{tokenHint(demoMode, tokens.length)}</span>
         </div>
       </details>

@@ -43,7 +43,7 @@ function Inline({ name, label, value, issue, onChange, widthClass, inputMode, pl
         className={`${INPUT} ${widthClass} ${issue === undefined ? "" : "border-app-down"}`}
       />
       {issue !== undefined && (
-        <span id={`rule-${name}-issue`} className="max-w-44 text-caption text-app-down">
+        <span id={`rule-${name}-issue`} className="max-w-44 text-caption text-app-danger">
           {issue}
         </span>
       )}

@@ -12,7 +12,7 @@ type ReportLoadingProps = {
 };
 
 const MARKS: Record<ProgressStep["state"], string> = {
-  done: "text-app-up",
+  done: "text-app-ink",
   active: "text-app-ink",
   pending: "text-app-faint",
 };

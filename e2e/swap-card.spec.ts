@@ -191,9 +191,9 @@ test("a trade that is a large share of a thin pool turns the cost strip and the 
   const strip = page.getByRole("region", { name: "Cost estimate" });
   await expect(strip).toContainText("High cost");
   await expect(strip).toContainText(/Thin pool: this trade is [\d.]+% of it/);
-  await expect(strip).toHaveClass(/border-app-down/);
+  await expect(strip).toHaveClass(/border-app-danger/);
   const button = page.getByRole("button", { name: /^Swap anyway: costs \$[\d,.]+$/ });
-  await expect(button).toHaveClass(/bg-app-down/);
+  await expect(button).toHaveClass(/border-app-danger/);
 });
 
 test("a cheap trade in a deep pool shows a low-cost strip and the plain button", async ({ page }) => {
@@ -202,5 +202,5 @@ test("a cheap trade in a deep pool shows a low-cost strip and the plain button",
   await page.getByLabel("You pay").fill(AMOUNT_SOL);
 
   await expect(page.getByRole("region", { name: "Cost estimate" })).toContainText("Low cost");
-  await expect(page.getByRole("button", { name: "Swap", exact: true })).toHaveClass(/bg-app-brand/);
+  await expect(page.getByRole("button", { name: "Swap", exact: true })).toHaveClass(/bg-app-accent/);
 });

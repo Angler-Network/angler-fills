@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 const TONES = {
   muted: "text-app-muted",
-  error: "text-app-down",
+  error: "text-app-danger",
 } as const;
 
 const SIZES = {

@@ -38,7 +38,7 @@ export function AppHeader({ nav }: AppHeaderProps) {
       >
         <AnglerMark />
         <span>
-          Angler <span className="text-app-ink/60">Fills</span>
+          Angler <span className="text-app-muted">Fills</span>
         </span>
       </Link>
       <nav className="order-3 flex w-full gap-4 sm:order-2 sm:w-auto">
