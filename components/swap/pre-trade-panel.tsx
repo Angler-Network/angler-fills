@@ -5,6 +5,7 @@ import type { JupiterQuote } from "@/lib/jupiter/schema";
 import type { CostLevels } from "@/lib/pretrade/cost-level";
 import type { ReportScope } from "@/lib/pretrade/own-cost";
 import type { SwapToken } from "@/lib/solana/tokens";
+import { RoundTripCheck } from "./round-trip-check";
 import { CostStrip, swapButtonText, type SwapButtonView } from "./cost-strip";
 import { SwapAction, type SwapActionProps } from "./swap-action";
 import { ExpectedCostSection } from "./expected-cost-section";
@@ -93,7 +94,23 @@ export function PreTradePanel({
     <>
       <div className={`flex flex-col gap-3 ${quote === null ? "opacity-60" : ""}`} aria-busy={quote === null}>
         {priced ? (
-          <CostStrip cost={cost} liquidity={liquidity} levels={costLevels} />
+          <>
+            <CostStrip cost={cost} liquidity={liquidity} levels={costLevels} />
+            {cost.valueInUsd !== null && (
+              <RoundTripCheck
+                key={`${cost.size.inAmount}>${cost.size.outAmount}`}
+                swap={{
+                  inputMint: shown.inputMint,
+                  outputMint: shown.outputMint,
+                  size: cost.size,
+                  reference: cost.reference,
+                  valueInUsd: cost.valueInUsd,
+                  networkFeeUsd: cost.networkFee.usd,
+                  referenceUsd: quoteReferenceUsd,
+                }}
+              />
+            )}
+          </>
         ) : (
           <ExpectedCostSection prices={preTrade.prices} cost={cost} sellToken={sellToken} buyToken={buyToken} />
         )}
