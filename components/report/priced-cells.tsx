@@ -1,6 +1,7 @@
 import { formatRate, formatTokenAmount, formatTokenPrice, formatUsd } from "@/lib/format";
 import { Badge } from "@/components/ui/badge";
 import { exactValues, marketRatio } from "@/lib/report/view/exact-values";
+import { FEE_NOT_READ_LABEL } from "@/lib/report/view/swap-state";
 import { assumedUnitText } from "@/lib/report/view/unit-bound-text";
 import { shortAddress } from "@/lib/solana/tokens";
 import type { CostRow } from "@/lib/report/view/row-types";
@@ -23,7 +24,7 @@ function NetworkFee({ fee, swapTimestamp }: { fee: CostRow["networkFee"]; swapTi
   if (fee.status === "unavailable") {
     return (
       <>
-        <Badge tone="warn">No fee</Badge>
+        <Badge tone="warn">{FEE_NOT_READ_LABEL}</Badge>
         <div className="text-caption text-app-faint">
           {fee.reason === "rpc_limited"
             ? "The Solana RPC limited the read; not in the cost. Reload the report to retry"
