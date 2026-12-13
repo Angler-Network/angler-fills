@@ -1,11 +1,14 @@
 import { MINUS } from "@/lib/format";
 
-/** A figure that starts with a hyphen standing for a minus: "-0.11%", "-1.2". */
-const HYPHEN_FIGURE = /^-(?=\d)/;
+/**
+ * A hyphen standing for a minus: at the start of the text or after a space or "(", right before a digit ("-0.11%",
+ * "Last: 0.2035 (-0.41%)"). A hyphen between digits, as in a date ("2026-12-13"), is not one.
+ */
+const HYPHEN_FIGURE = /(^|[\s(])-(?=\d)/g;
 
-/** The text of one node with a leading hyphen-minus of a figure written as a true minus (U+2212); other text unchanged. */
+/** The text with each hyphen-minus of a figure written as a true minus (U+2212); other text unchanged. */
 export function trueMinus(text: string): string {
-  return text.replace(HYPHEN_FIGURE, MINUS);
+  return text.replace(HYPHEN_FIGURE, `$1${MINUS}`);
 }
 
 /**
