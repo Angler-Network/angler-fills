@@ -2,6 +2,7 @@ import { connection } from "next/server";
 import { getConfig } from "@/lib/config";
 import { formatInteger } from "@/lib/format";
 import { readRepoStars } from "@/lib/github/stars";
+import { shownStars } from "@/lib/github/shown-stars";
 import { ANGLER_LINKS, PROVIDERS, REPOSITORY_URL } from "@/lib/links";
 import { BrandMark } from "./brand-mark";
 
@@ -15,7 +16,7 @@ export async function SiteFooter() {
   // The demo link follows the running server's settings, not the build's.
   await connection();
   const { demoVideoUrl } = getConfig();
-  const stars = await readRepoStars();
+  const stars = shownStars(await readRepoStars());
   return (
     <footer
       aria-label="Site"
