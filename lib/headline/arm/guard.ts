@@ -18,8 +18,8 @@ export type GuardInput = {
   /** Coingecko's USD price of the paying token. Null: unknown. */
   payPriceUsd: string | null;
   /**
-   * The share each swap costs, measured at the trigger from Jupiter alone (`sizeCostShare`): the entry pair at size
-   * against a reference quote, and the exit pair the same way. The estimate prices both swaps with them. Null when
+   * The share each swap costs, measured at the trigger from Jupiter alone: its share of the direct round trip
+   * (`roundTripShares`), its own impact against a reference quote plus half the route's fees. The estimate prices both swaps with them. Null when
    * those quotes could not be read: the trigger quote's own `priceImpactPct` prices both then.
    */
   measured: { entry: string; exit: string } | null;
