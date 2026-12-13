@@ -1,6 +1,6 @@
 import { Card } from "@/components/ui/card";
 import { SourceChip } from "@/components/ui/source-chip";
-import { formatRate, formatUsd } from "@/lib/format";
+import { formatInteger, formatRate, formatUsd } from "@/lib/format";
 import { PROVIDERS, poolPageUrl } from "@/lib/links";
 import type { TxReport, TxSwapOutcome } from "@/lib/report/tx/tx-report-schema";
 import type { CostRow } from "@/lib/report/view/row-types";
@@ -14,13 +14,17 @@ type TxCostProps = {
   row: CostRow;
 };
 
+/** "4,157,373 lamports: base 10,000, priority 4,147,373, at SOL $71.54": grouped integers and a page-format price. */
 function feeHint({ networkFee }: TxReport, row: CostRow): string {
-  const total = `${networkFee.lamports} lamports`;
+  const lamports = (text: string) => formatInteger(Number(text));
+  const total = `${lamports(networkFee.lamports)} lamports`;
   const parts =
     networkFee.baseLamports === null || networkFee.priorityLamports === null
       ? total
-      : `${total}: base ${networkFee.baseLamports}, priority ${networkFee.priorityLamports}`;
-  return row.networkFee.status === "priced" ? `${parts}, at SOL ${row.networkFee.solBenchmark.price}` : parts;
+      : `${total}: base ${lamports(networkFee.baseLamports)}, priority ${lamports(networkFee.priorityLamports)}`;
+  return row.networkFee.status === "priced"
+    ? `${parts}, at SOL ${formatUsd(row.networkFee.solBenchmark.price)}`
+    : parts;
 }
 
 function PoolLink({ network, pool, side }: { network: string; pool: TxSwapOutcome["pools"]["sold"]; side: string }) {
