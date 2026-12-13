@@ -13,6 +13,8 @@ type FindingCardProps = {
   feature: Feature | null;
   /** The backtest page's link to exactly the rule on the card. */
   ruleHref: string;
+  /** The server is still reading the figures after a start: the card says so instead of "no headline". */
+  reading: boolean;
 };
 
 /** "JUP headlines of importance 20 or more · hold 60 min · $1,000 a trade": the rule the card is about. */
@@ -74,7 +76,7 @@ function Sources({ finding }: { finding: Finding }) {
  * The featured rule over the news history: what it made after cost when it has an edge, else what its guard kept the
  * reader out of, and the median move and cost of its trades. Every figure comes from the backtest its link opens.
  */
-export function FindingCard({ feature, ruleHref }: FindingCardProps) {
+export function FindingCard({ feature, ruleHref, reading }: FindingCardProps) {
   const runLink = (
     <Link
       href={ruleHref}
@@ -90,8 +92,10 @@ export function FindingCard({ feature, ruleHref }: FindingCardProps) {
         className="flex flex-col gap-3 rounded-2xl border border-app-hairline bg-app-card p-6"
       >
         <h2 className="text-setting-title text-app-ink">Test a news rule on real headlines</h2>
-        <p className="text-control text-app-muted">
-          No headline of the featured token has a price in the window yet. Open the backtest to pick another token.
+        <p role="status" className="text-control text-app-muted">
+          {reading
+            ? "The server is reading today's headlines and quotes for the featured rule; its figures show here in a moment. The backtest runs now from the button."
+            : "No headline of the featured token has a price in the window yet. Open the backtest to pick another token."}
         </p>
         {runLink}
       </section>
