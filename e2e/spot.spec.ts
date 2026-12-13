@@ -84,6 +84,7 @@ const poolsAnswer = (pools: unknown[]) => ({
   provenance: PROVENANCE,
   thinPoolLiquidityUsd: "1000",
   maxLiquidityToVolume: "100",
+  activeTradeShare: "0.25",
   pools,
 });
 
