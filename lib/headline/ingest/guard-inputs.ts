@@ -9,7 +9,7 @@ import { readMainPool } from "@/lib/pretrade/market";
 import { deepestPool } from "@/lib/spot/main-pool";
 import type { Provenance } from "@/lib/provenance";
 import { USDC } from "@/lib/solana/tokens";
-import { armCaches, getUnlessLimited } from "./arm-cache";
+import { armCaches, getUnlessLimited, refreshUnlessLimited } from "./arm-cache";
 
 /**
  * The pool and the prices are two reads, and the prices may not have been read (demo mode has no recording of them, or
@@ -38,6 +38,11 @@ export function readGuardInputs(
   now = new Date(),
 ): Promise<GuardInputs> {
   return getUnlessLimited(armCaches(config).guards, token, () => readUncached(token, config, now));
+}
+
+/** Reads the token's guard inputs again while the kept ones are still served, so a replay of a kept-warm rule does not wait on them. */
+export function refreshGuardInputs(token: string, config: AppConfig = getConfig()): Promise<GuardInputs> {
+  return refreshUnlessLimited(armCaches(config).guards, token, () => readUncached(token, config, new Date()));
 }
 
 async function readUncached(token: string, config: AppConfig, now: Date): Promise<GuardInputs> {

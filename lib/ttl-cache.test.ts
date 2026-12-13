@@ -43,3 +43,21 @@ it("drops the oldest entry when full", async () => {
   await cache.get("a", () => build("a"));
   expect(build.mock.calls.map(([key]) => key)).toEqual(["a", "b", "c", "a"]);
 });
+
+it("serves the kept answer while a refresh reads, then the new one for a whole life; a failed refresh keeps the old", async () => {
+  let time = 0;
+  const cache = new TtlCache<string>(60_000, 0, 10, () => time);
+  await cache.refresh("a", async () => "first");
+  time = 30_000;
+  let finish: (value: string) => void = () => undefined;
+  const refreshing = cache.refresh("a", () => new Promise<string>((resolve) => (finish = resolve)));
+  const cold = vi.fn(async () => "cold");
+  await expect(cache.get("a", cold)).resolves.toBe("first");
+  finish("second");
+  await refreshing;
+  time = 89_000;
+  await expect(cache.get("a", cold)).resolves.toBe("second");
+  await expect(cache.refresh("a", () => Promise.reject(new Error("down")))).rejects.toThrow("down");
+  await expect(cache.get("a", cold)).resolves.toBe("second");
+  expect(cold).not.toHaveBeenCalled();
+});

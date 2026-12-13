@@ -2,15 +2,12 @@ import "server-only";
 import { describeError } from "@/lib/api/describe-error";
 import { type AppConfig, getConfig } from "@/lib/config";
 import { cachedBacktest } from "@/lib/headline/ingest/backtest-cache";
-import { MS_PER_SECOND } from "@/lib/time";
+import { refreshEveryMs } from "@/lib/headline/ingest/keep-warm-schedule";
 import { defaultRule } from "./default-rule";
 import { refreshFeatured } from "./featured";
 import { readNewsProfile } from "@/lib/headline/ingest/news-profile";
 import { inBackground } from "@/lib/warm-queue";
 import { buildLanding } from "./read";
-
-/** Twice in each life of a kept backtest, so the default rule's answer is renewed before it expires. */
-const RENEWALS_PER_LIFE = 2;
 
 async function renew(config: AppConfig): Promise<void> {
   const limit = config.headline.warmConcurrency;
@@ -34,6 +31,5 @@ async function renew(config: AppConfig): Promise<void> {
 export function keepLandingWarm(config: AppConfig = getConfig()): void {
   if (config.demoMode || !config.headline.warmAtStart) return;
   void renew(config);
-  const everyMs = (config.headline.backtestCacheSeconds * MS_PER_SECOND) / RENEWALS_PER_LIFE;
-  setInterval(() => void renew(config), everyMs).unref();
+  setInterval(() => void renew(config), refreshEveryMs(config.headline.backtestCacheSeconds)).unref();
 }

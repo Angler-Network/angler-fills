@@ -8,7 +8,7 @@ import { shortAddress } from "@/lib/solana/tokens";
 import { MS_PER_SECOND } from "@/lib/time";
 import { TtlCache } from "@/lib/ttl-cache";
 import { mapLimit } from "@/lib/map-limit";
-import { armCaches, getUnlessLimited } from "./arm-cache";
+import { armCaches, getUnlessLimited, refreshUnlessLimited } from "./arm-cache";
 import { resolveToken } from "./arm-news";
 import { HeadlineDataError } from "./data-error";
 import { readHeadlineNews } from "./read-news";
@@ -69,10 +69,18 @@ const store = globalThis as { headlineChipCounts?: TtlCache<Core> };
  * before it is tried again, so page loads do not repeat the burst.
  */
 function chipOf(address: string, config: AppConfig, now: Date): Promise<Core> {
+  return getUnlessLimited(keptChips(config), address, () => readCore(address, config, now));
+}
+
+/** Reads the headline counts of a token again while the kept ones are still served, and keeps the new ones in their place. */
+export function refreshChip(address: string, config: AppConfig = getConfig()): Promise<Core> {
+  return refreshUnlessLimited(keptChips(config), address, () => readCore(address, config, new Date()));
+}
+
+function keptChips(config: AppConfig): TtlCache<Core> {
   const ttl = config.headline.suggestedCacheSeconds * MS_PER_SECOND;
   const retry = config.headline.suggestedRetrySeconds * MS_PER_SECOND;
-  store.headlineChipCounts ??= new TtlCache<Core>(ttl, retry, config.headline.cacheMaxTokens);
-  return getUnlessLimited(store.headlineChipCounts, address, () => readCore(address, config, now));
+  return (store.headlineChipCounts ??= new TtlCache<Core>(ttl, retry, config.headline.cacheMaxTokens));
 }
 
 /** The headline count of each chip already read, by mint, without reading any: what the chips show now. */
