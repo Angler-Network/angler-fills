@@ -7,6 +7,12 @@ export const PROVIDERS = {
 
 /** The source of this app, linked from the documents an agent reads. */
 export const REPOSITORY_URL = "https://github.com/Angler-Network/angler-fills";
+/** The repository as GitHub's API names it: its star count is read from `${GITHUB_API_BASE_URL}/repos/${REPOSITORY_SLUG}`. */
+export const REPOSITORY_SLUG = "Angler-Network/angler-fills";
+export const GITHUB_API_BASE_URL = "https://api.github.com";
+
+/** The Angler site, linked from the footer. */
+export const ANGLER_LINKS = { site: "https://www.angler.network" } as const;
 
 /** Where a visitor with no Solana wallet installs one. Fixed public pages, not configuration. */
 export const WALLET_DOWNLOADS = [

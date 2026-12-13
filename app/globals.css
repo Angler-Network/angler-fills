@@ -286,8 +286,9 @@
   }
 }
 
+/* A tint over the bar's own background colour: the `background` shorthand would reset that colour to see-through. */
 @utility surface-chrome {
-  background: rgb(var(--app-card) / 0.3);
+  background-image: linear-gradient(rgb(var(--app-card) / 0.3), rgb(var(--app-card) / 0.3));
 }
 /* A table row: the surface tone and a 2px brand left edge under the pointer or keyboard focus. */
 @utility accent-row {
@@ -383,6 +384,16 @@
 }
 
 @layer base {
+  /* What scrolls into view stops clear of the sticky top bar and, below lg, of the tab bar at the foot. */
+  html {
+    scroll-padding-top: 3.5rem;
+    scroll-padding-bottom: calc(3.5rem + env(safe-area-inset-bottom));
+  }
+  @media (min-width: 64rem) {
+    html {
+      scroll-padding-bottom: 2.5rem;
+    }
+  }
   :focus-visible {
     outline: none;
     box-shadow: 0 0 0 4px rgb(var(--app-accent) / 0.6);

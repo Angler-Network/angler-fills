@@ -47,7 +47,7 @@ export async function TickerTape() {
   if (items.length === 0) return null;
   const duration = (items.length * PILL_WIDTH_PX) / TAPE_PIXELS_PER_SECOND;
   return (
-    <footer
+    <aside
       aria-label="Prices, 24 hour change, Coingecko"
       className="ticker-tape surface-chrome sticky bottom-0 z-20 hidden h-10 items-center overflow-hidden border-t border-app-hairline bg-app-panel/90 backdrop-blur lg:flex"
     >
@@ -63,6 +63,6 @@ export async function TickerTape() {
           </li>
         ))}
       </ul>
-    </footer>
+    </aside>
   );
 }

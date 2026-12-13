@@ -63,6 +63,8 @@ To pin a release, use `sha-<short commit>` instead of `main`.
 | `ANGLER_API_KEY`                        | yes                       | no       | empty (news is read from fixtures)                                                                              |
 | `PUBLIC_APP_URL`                        | no                        | yes      | `https://fills.angler.network` (the public address: canonical links, link previews)                             |
 | `APP_COMMIT`                            | no                        | no       | set by the image build to the git commit; `/api/health` reports it                                              |
+| `DEMO_VIDEO_URL`                        | no                        | yes      | blank (the footer's "Watch the demo" link appears when it is set)                                               |
+| `GITHUB_STARS_CACHE_SECONDS`            | no                        | yes      | `3600` (the header's star count is read from GitHub at most once per period)                                    |
 | `SWAP_QUOTE_MAX_AGE_SECONDS`            | no                        | yes      | `30`                                                                                                            |
 | `SWAP_COST_MEDIUM_BPS`                  | no                        | yes      | `50`                                                                                                            |
 | `SWAP_COST_HIGH_BPS`                    | no                        | yes      | `150`                                                                                                           |

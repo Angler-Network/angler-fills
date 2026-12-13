@@ -92,7 +92,13 @@ export default defineConfig({
       url: `${SIGNING_URL}/api/health`,
       reuseExistingServer: false,
       timeout: 60_000,
-      env: { ...serverEnv(SIGNING_PORT), DEMO_MODE: "false", COINGECKO_API_KEY: "fake" },
+      // Live mode, so the star count read is turned off: the e2e layer calls nothing outside.
+      env: {
+        ...serverEnv(SIGNING_PORT),
+        DEMO_MODE: "false",
+        COINGECKO_API_KEY: "fake",
+        GITHUB_STARS_CACHE_SECONDS: "0",
+      },
     },
   ],
 });
