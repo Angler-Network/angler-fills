@@ -18,6 +18,8 @@ import { isThinPool, tokenPriceUsd } from "@/lib/spot/pools";
 import { staleCandleMinutes } from "@/lib/spot/stale-candle";
 import { IntervalButtons } from "./interval-buttons";
 import { Notice } from "@/components/ui/notice";
+import { StateFrame } from "@/components/ui/state-frame";
+import { ChartCandlestick } from "lucide-react";
 import { RetryNotice } from "@/components/ui/retry-notice";
 import { Card } from "@/components/ui/card";
 
@@ -41,7 +43,13 @@ const NO_CANDLES: readonly ChartCandle[] = [];
 
 function NoPoolNote({ pools }: { pools: QueryState<PoolsAnswer> }) {
   if (pools.status === "error") return <RetryNotice message={pools.message} onRetry={pools.retry} />;
-  if (pools.status === "ready") return <Notice>Coingecko lists no pool for this token, so there is no chart.</Notice>;
+  if (pools.status === "ready") {
+    return (
+      <StateFrame compact icon={ChartCandlestick} heading="h3" title="No chart">
+        Coingecko lists no pool for this token, so there is no chart.
+      </StateFrame>
+    );
+  }
   return <Notice>Loading the pool of this token, then its candles…</Notice>;
 }
 
@@ -54,7 +62,13 @@ function blockingNote(
 ) {
   if (!pool) return <NoPoolNote pools={pools} />;
   if (candles.status === "error") return <RetryNotice message={candles.message} onRetry={candles.retry} />;
-  if (candles.status === "ready" && candleCount === 0) return <Notice>This pool has no candles yet.</Notice>;
+  if (candles.status === "ready" && candleCount === 0) {
+    return (
+      <StateFrame compact icon={ChartCandlestick} heading="h3" title="No candles yet">
+        This pool has no candles yet.
+      </StateFrame>
+    );
+  }
   return null;
 }
 

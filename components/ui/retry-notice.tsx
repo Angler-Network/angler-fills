@@ -1,5 +1,6 @@
+import { TriangleAlert } from "lucide-react";
 import { Button } from "./button";
-import { Notice } from "./notice";
+import { StateFrame } from "./state-frame";
 
 type RetryNoticeProps = {
   message: string;
@@ -7,16 +8,25 @@ type RetryNoticeProps = {
   onRetry: (() => void) | undefined;
 };
 
-/** A failed read with the way to ask again: the message ends with what to do, and the button does it. */
+/** A failed read with the way to ask again, in the state frame: the message ends with what to do, and the button does it. */
 export function RetryNotice({ message, onRetry }: RetryNoticeProps) {
   return (
-    <div className="flex flex-col items-center gap-2">
-      <Notice tone="error">{message}</Notice>
-      {onRetry && (
-        <Button variant="secondary" type="button" onClick={onRetry}>
-          Try again
-        </Button>
-      )}
-    </div>
+    <StateFrame
+      compact
+      icon={TriangleAlert}
+      tone="danger"
+      role="alert"
+      heading="h3"
+      title="This read failed"
+      action={
+        onRetry && (
+          <Button variant="secondary" type="button" onClick={onRetry}>
+            Try again
+          </Button>
+        )
+      }
+    >
+      {message}
+    </StateFrame>
   );
 }

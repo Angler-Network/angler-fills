@@ -19,7 +19,9 @@ type StateFrameProps = {
   /** `alert` for an error, `status` for an empty answer. */
   role?: "alert" | "status";
   /** The heading level of the title in the page. */
-  heading?: "h1" | "h2";
+  heading?: "h1" | "h2" | "h3";
+  /** Inside a panel or a list (a chart, a dropdown): no card of its own, less space. */
+  compact?: boolean;
 };
 
 /**
@@ -34,18 +36,26 @@ export function StateFrame({
   action,
   role = "status",
   heading: Heading = "h2",
+  compact = false,
 }: StateFrameProps) {
   return (
     <section
       role={role}
-      className="relative flex flex-col items-center gap-4 overflow-hidden rounded-card border border-app-hairline bg-app-card px-6 py-10 text-center shadow-card"
+      className={`relative flex flex-col items-center overflow-hidden text-center ${
+        compact ? "gap-2 px-4 py-5" : "gap-4 rounded-card border border-app-hairline bg-app-card px-6 py-10 shadow-card"
+      }`}
     >
-      <div
+      {!compact && (
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_50%_at_50%_30%,rgb(var(--app-accent)/0.10),transparent_70%)]"
+        />
+      )}
+      <span
         aria-hidden
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_50%_at_50%_30%,rgb(var(--app-accent)/0.10),transparent_70%)]"
-      />
-      <span aria-hidden className={`relative grid size-11 place-items-center rounded-inset ${TONES[tone]}`}>
-        <Icon className="size-5" />
+        className={`relative grid place-items-center rounded-inset ${compact ? "size-9" : "size-11"} ${TONES[tone]}`}
+      >
+        <Icon className={compact ? "size-4" : "size-5"} />
       </span>
       <div className="relative flex max-w-sm flex-col gap-1">
         <Heading className="text-setting-title text-app-ink">{title}</Heading>
