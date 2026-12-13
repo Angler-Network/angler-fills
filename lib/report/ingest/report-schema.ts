@@ -19,6 +19,8 @@ const swap = z.object({
   executedSoldPriceUsd: decimal.nullable(),
   executedBoughtPriceUsd: decimal.nullable(),
   networkFeeLamports: z.string().nullable(),
+  /** The fee as its base (5000 lamports per signature) and priority parts. Absent in answers made before the split. */
+  networkFeeParts: z.object({ baseLamports: z.string(), priorityLamports: z.string() }).nullish(),
   /** Set for a swap of a scaled token (Token-2022 scaled UI amount): the multiplier, its source, and what was done with the amounts. */
   scaledUi: z
     .array(
@@ -51,6 +53,10 @@ const networkFee = z.discriminatedUnion("status", [
     /** The pool whose candles gave the SOL price. */
     solPool: z.object({ address: z.string(), name: z.string() }),
     usd: decimal,
+    /** The base and priority parts in lamports and in USD at `solBenchmark`. Null when the signatures were not read. */
+    parts: z
+      .object({ baseLamports: z.string(), priorityLamports: z.string(), baseUsd: decimal, priorityUsd: decimal })
+      .nullish(),
   }),
   z.object({ status: z.literal("counted_on_another_swap"), lamports: z.string() }),
   z.object({ status: z.literal("unavailable"), reason: z.enum(["unknown_lamports", "rpc_limited"]) }),
@@ -135,6 +141,8 @@ const totals = z.object({
   swapsWithoutMarketPrice: z.number().int(),
   swapsWithUnreliableMarketPrice: z.number().int(),
   unreliableNetworkFee: decimal,
+  /** `overall.networkFee` as base and priority fee, in USD; `unsplit` is the fee of the swaps whose signatures were not read. */
+  networkFeeParts: z.object({ base: decimal, priority: decimal, unsplit: decimal }).optional(),
   /** Sum of the total cost of the unreliable swaps: what is not in `overall`. */
   unreliableTotalCost: decimal,
   swapsWithInvalidAmount: z.number().int(),

@@ -1,4 +1,5 @@
 import { formatRate, formatUsd } from "@/lib/format";
+import { parseDecimal } from "@/lib/money";
 import type { WalletReport } from "@/lib/report/ingest/report-schema";
 import { SourceChip } from "@/components/ui/source-chip";
 import { PROVIDERS } from "@/lib/links";
@@ -12,6 +13,13 @@ type ReportSummaryProps = {
   totals: WalletReport["totals"];
   provenance: WalletReport["provenance"];
 };
+
+/** "Base $X, priority $Y", and the part of the fee that could not be split (signatures not read), if any. */
+function feePartsText(parts: WalletReport["totals"]["networkFeeParts"]): string {
+  if (parts === undefined) return "Base and priority not split";
+  const split = `Base ${formatUsd(parts.base)}, priority ${formatUsd(parts.priority)}`;
+  return parseDecimal(parts.unsplit).isZero() ? split : `${split}, ${formatUsd(parts.unsplit)} not split`;
+}
 
 /** The overall figures and the counts of swaps that are not in them. */
 export function ReportSummary({ totals, provenance }: ReportSummaryProps) {
@@ -47,6 +55,11 @@ export function ReportSummary({ totals, provenance }: ReportSummaryProps) {
           value={formatRate(overall.costBps)}
           hint={`Of ${formatUsd(overall.valueIn)} sold at the market price`}
           valueClassName={tone}
+        />
+        <StatTile
+          label="Network fee"
+          value={formatUsd(overall.networkFee)}
+          hint={feePartsText(totals.networkFeeParts)}
         />
         <StatTile label="Swaps counted" value={String(overall.swaps)} hint="In the totals below" />
         <LeftOutTiles counters={leftOut} />

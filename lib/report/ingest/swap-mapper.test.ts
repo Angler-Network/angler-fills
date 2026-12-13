@@ -6,7 +6,7 @@ import { SWAP_TIMESTAMP, walletTrade } from "./test-fixtures";
 describe("toSwap", () => {
   it("sells the from token and buys the to token, with the amounts as Coingecko sent them", () => {
     const trade = walletTrade({ fromTokenAmount: "100.250", toTokenAmount: "0.000049" });
-    expect(toSwap(trade, { status: "read", lamports: "5000", tokenChanges: [] })).toEqual({
+    expect(toSwap(trade, { status: "read", lamports: "5000", tokenChanges: [], signatureCount: 1 })).toEqual({
       txSignature: sampleSignature(1),
       poolAddress: sampleAddress(10),
       dex: "orca",
@@ -16,6 +16,7 @@ describe("toSwap", () => {
       executedSoldPriceUsd: "1.0001",
       executedBoughtPriceUsd: "2.04",
       networkFeeLamports: "5000",
+      networkFeeParts: { baseLamports: "5000", priorityLamports: "0" },
       networkFeeRpcLimited: false,
       networkFeeCountedOnAnotherSwap: false,
     });
@@ -28,9 +29,21 @@ describe("toSwap", () => {
   });
 
   it.each([
+    { signatureCount: 2, parts: { baseLamports: "10000", priorityLamports: "4452" } },
+    { signatureCount: null, parts: null },
+  ])("splits the fee by $signatureCount signatures into base and priority", ({ signatureCount, parts }) => {
+    const swap = toSwap(walletTrade(), { status: "read", lamports: "14452", tokenChanges: [], signatureCount });
+    expect(swap.networkFeeParts).toEqual(parts);
+  });
+
+  it.each([
     { read: { status: "not_read" } as const, limited: false },
     { read: { status: "rpc_limited" } as const, limited: true },
   ])("has no lamports and limited=$limited for a fee that is $read.status", ({ read, limited }) => {
-    expect(toSwap(walletTrade(), read)).toMatchObject({ networkFeeLamports: null, networkFeeRpcLimited: limited });
+    expect(toSwap(walletTrade(), read)).toMatchObject({
+      networkFeeLamports: null,
+      networkFeeParts: null,
+      networkFeeRpcLimited: limited,
+    });
   });
 });

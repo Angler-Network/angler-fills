@@ -70,6 +70,15 @@ describe("GET /api/report/[wallet]", () => {
     expect(parsed).toMatchObject({ wallet: wallet?.address, mode: "demo", counts: { swaps: wallet?.swaps } });
     expect(parsed.rows.length).toBeGreaterThan(0);
     expect(parsed.totals.overall.swaps).toBeGreaterThan(0);
+    // The recorded transactions carry their signatures: every priced fee is its base plus its priority fee.
+    const fees = parsed.rows.flatMap((row) =>
+      "networkFee" in row && row.networkFee.status === "priced" ? [row.networkFee] : [],
+    );
+    expect(fees.length).toBeGreaterThan(0);
+    for (const { lamports, parts } of fees) {
+      expect(BigInt(parts?.baseLamports ?? "-1") + BigInt(parts?.priorityLamports ?? "-1")).toBe(BigInt(lamports));
+    }
+    expect(parsed.totals.networkFeeParts?.unsplit).toBe("0");
     for (const provenance of Object.values(parsed.provenance)) {
       expect(provenance).toMatchObject({ mode: "demo", readAt: (await readManifest()).recordedAt, cacheSeconds: null });
     }

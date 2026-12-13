@@ -143,6 +143,11 @@ test("a row's exact values add up: the total is the price cost plus the network 
     ),
   ).toBe(true);
   expect(agree(value("Total cost"), value("Price cost").plus(networkFee), value("Price cost"), networkFee)).toBe(true);
+  // The recorded transactions carry their signatures, so a priced fee is split into its base and priority parts.
+  if (exact.has("Network fee")) {
+    const [base, priority] = [value("Base fee"), value("Priority fee")];
+    expect(agree(networkFee, base.plus(priority), base, priority)).toBe(true);
+  }
   const bps = value("Cost in bps");
   expect(agree(bps, value("Total cost").div(value("Sold worth")).times(BPS), bps)).toBe(true);
   expect(value("Fill price, sold per bought").gt(0)).toBe(true);

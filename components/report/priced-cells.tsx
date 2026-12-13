@@ -20,6 +20,21 @@ type PricedCellsProps = {
   symbols: Readonly<Record<string, string>>;
 };
 
+type PricedFee = Extract<CostRow["networkFee"], { status: "priced" }>;
+
+/** The base fee (per signature) and the priority fee of a priced fee, at the same SOL price as the whole fee. */
+function FeeParts({ parts }: { parts: PricedFee["parts"] }) {
+  if (parts === null || parts === undefined) {
+    return <div className="text-caption text-app-faint">Base and priority not split: signatures not read</div>;
+  }
+  return (
+    <div className="text-caption text-app-muted tabular-nums">
+      Base <span title={parts.baseUsd}>{formatUsd(parts.baseUsd)}</span>, priority{" "}
+      <span title={parts.priorityUsd}>{formatUsd(parts.priorityUsd)}</span>
+    </div>
+  );
+}
+
 function NetworkFee({ fee, swapTimestamp }: { fee: CostRow["networkFee"]; swapTimestamp: number }) {
   if (fee.status === "unavailable") {
     return (
@@ -49,6 +64,7 @@ function NetworkFee({ fee, swapTimestamp }: { fee: CostRow["networkFee"]; swapTi
         {formatUsd(fee.usd)}
       </div>
       <div className="text-caption text-app-muted tabular-nums">{fee.lamports} lamports</div>
+      <FeeParts parts={fee.parts} />
       <BenchmarkLine label="SOL" benchmark={fee.solBenchmark} swapTimestamp={swapTimestamp} />
       <div className="text-caption text-app-faint" title={fee.solPool.address}>
         SOL pool {fee.solPool.name}

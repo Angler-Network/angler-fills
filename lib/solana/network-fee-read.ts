@@ -11,6 +11,8 @@ export type NetworkFeeRead =
       status: "read";
       lamports: string;
       tokenChanges: TokenChange[];
+      /** Signatures of the transaction (`transaction.signatures`), for the base fee. Null when the answer has none. */
+      signatureCount: number | null;
       /** Epoch ms the RPC answered. Kept with a fee that is served from the fee cache, so it can be older than the report. Absent for a fixture. */
       readAt?: number;
     }

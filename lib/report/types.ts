@@ -22,6 +22,11 @@ export type Swap = {
   executedBoughtPriceUsd: string | null;
   /** Integer lamports from the transaction (`meta.fee`), or null when the transaction could not be read. */
   networkFeeLamports: string | null;
+  /**
+   * `networkFeeLamports` as the base fee (5000 lamports per signature) and the priority fee (the rest), integer
+   * lamports. Null when the fee or the transaction's signatures could not be read: the split is not guessed.
+   */
+  networkFeeParts: NetworkFeeParts | null;
   /** The lamports are null because the RPC rate limited the reads, not because the transaction is missing. */
   networkFeeRpcLimited: boolean;
   /**
@@ -32,6 +37,8 @@ export type Swap = {
   /** One entry for each side that is a token whose wallets show the raw amount times a multiplier (Token-2022 scaled UI amount). */
   scaledUi?: SwapScaledUi[];
 };
+
+export type NetworkFeeParts = { baseLamports: string; priorityLamports: string };
 
 /** How the amounts and prices of one scaled token of a swap relate to what the wallet showed. */
 export type SwapScaledUi = { mint: string } & (
