@@ -6,7 +6,7 @@ import type { ArmNews } from "./api";
  * trade is never late (a late item is skipped), so the replay's `late` is false. Replaying one runs the matcher, a real
  * quote and the guard on it, as if Angler had just read it.
  */
-export function replayHeadlines(response: BacktestResponse): ArmNews[] {
+export function replayHeadlines(response: Pick<BacktestResponse, "result" | "articles">): ArmNews[] {
   return response.result.trades
     .filter((trade) => trade.status !== "skipped_late" && trade.status !== "skipped_overlap")
     .flatMap((trade) => {

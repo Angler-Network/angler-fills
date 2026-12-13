@@ -10,15 +10,26 @@ const COST_BPS = 10;
 const LARGE_IMPACT = "0.05";
 const USDC_PRICE = "1";
 
-/** The guard inputs get a USDC price; the backtest gets an edge, which the recorded JUP news does not have at this size (see `fakeEdge`). */
-function patched(path: string, answer: Record<string, unknown>): Record<string, unknown> {
+/** An edge, which the recorded JUP news does not have at this size (see `fakeEdge`). */
+const HAS_EDGE = { verdict: "edge", medianMoveBps: "500" };
+
+/** The guard inputs get a USDC price; the backtest gets the edge of the test. */
+function patched(
+  path: string,
+  answer: Record<string, unknown>,
+  edge: Record<string, unknown>,
+): Record<string, unknown> {
   if (path.endsWith("/guard")) return { ...answer, payPriceUsd: USDC_PRICE };
   if (!path.endsWith("/backtest")) return answer;
   const result = answer["result"] as { edge: Record<string, unknown> };
-  return { ...answer, result: { ...result, edge: { ...result.edge, verdict: "edge", medianMoveBps: "500" } } };
+  return { ...answer, result: { ...result, edge: { ...result.edge, ...edge } } };
 }
 
-async function fakeMarket(page: Page, impact: string): Promise<{ sent: string[] }> {
+async function fakeMarket(
+  page: Page,
+  impact: string,
+  edge: Record<string, unknown> = HAS_EDGE,
+): Promise<{ sent: string[] }> {
   const sent: string[] = [];
   await fakeQuotes(page, COST_BPS, impact);
   await page.route(/\/api\/swap\/(transaction|send|confirm)/, (route) => {
@@ -28,7 +39,7 @@ async function fakeMarket(page: Page, impact: string): Promise<{ sent: string[] 
   await page.route(/\/api\/headline\/(backtest|guard|news-profile|timeline)\?/, async (route) => {
     const url = new URL(route.request().url());
     const answer = await (await route.fetch({ url: `${DEMO_URL}${url.pathname}${url.search}` })).json();
-    await route.fulfill({ json: patched(url.pathname, answer) });
+    await route.fulfill({ json: patched(url.pathname, answer, edge) });
   });
   // The screen reads the pool's liquidity for the size that blocks: from the recorded server too.
   await page.route(/\/api\/pretrade\/pool\?/, async (route) => {
@@ -66,6 +77,23 @@ for (const { name, impact, verdict } of [
   });
 }
 
+/** An answer of the arm route at `now` with no matching item. */
+function armAnswer(now: Date, recent: readonly Record<string, unknown>[]): Record<string, unknown> {
+  return {
+    provenance: {
+      source: "Angler news",
+      endpoint: "/v1/news",
+      readAt: now.toISOString(),
+      mode: "live",
+      cacheSeconds: null,
+    },
+    cursor: now.toISOString(),
+    truncated: false,
+    items: [],
+    recent,
+  };
+}
+
 /** Under any minimum importance the rule form starts with, so the armed card has a reason to give. */
 const UNDER_THE_MINIMUM = 5;
 
@@ -87,21 +115,7 @@ test("an armed rule shows when it looks next and why the newest headlines did no
     armPolls += 1;
     // The poll of the second arming answers late: until it does, nothing of the first arming may show.
     if (armPolls === 2) await new Promise((resolve) => setTimeout(resolve, 1_500));
-    await route.fulfill({
-      json: {
-        provenance: {
-          source: "Angler news",
-          endpoint: "/v1/news",
-          readAt: now.toISOString(),
-          mode: "live",
-          cacheSeconds: null,
-        },
-        cursor: now.toISOString(),
-        truncated: false,
-        items: [],
-        recent: [headline],
-      },
-    });
+    await route.fulfill({ json: armAnswer(now, [headline]) });
   });
   await page.goto("/headline");
   await page.getByRole("button", { name: "Run backtest" }).click();
@@ -133,4 +147,28 @@ test("a replay cannot be started while a trigger is being checked", async ({ pag
   await page.route(/\/api\/headline\/guard\?/, () => new Promise(() => undefined));
   await page.getByRole("button", { name: "Replay a past headline" }).click();
   await expect(page.getByRole("button", { name: "Checking…" })).toBeDisabled();
+});
+
+test("a rule whose edge is not checked arms only once the cost-check-only box is ticked", async ({ page }) => {
+  await installMockWallet(page, { features: [SIGN_TRANSACTION], cancelFirst: 0 });
+  await fakeMarket(page, SMALL_IMPACT, { verdict: "not_checked", n: 3 });
+  await page.route(/\/api\/headline\/arm\?/, (route) => route.fulfill({ json: armAnswer(new Date(), []) }));
+  await page.goto("/headline");
+  await page.getByRole("button", { name: "Run backtest" }).click();
+  await page.getByRole("button", { name: "Connect wallet" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: MOCK_WALLET_NAME }).click();
+
+  await expect(
+    page.getByText(/^Edge not checked: fewer than \d+ headlines with a price \(n = 3\)\.$/).first(),
+  ).toBeVisible();
+  const arm = page.getByRole("button", { name: "Arm", exact: true });
+  await expect(arm).toBeDisabled();
+  await expect(page.getByText("Tick the box to arm with the cost check only.").first()).toBeVisible();
+  const confirm = page.getByRole("checkbox", {
+    name: /^Arm with the cost check only: the edge is not checked \(n = 3, needs \d+\)\.$/,
+  });
+  await expect(confirm).not.toBeChecked();
+  await confirm.check();
+  await arm.click();
+  await expect(page.getByRole("button", { name: "Disarm" })).toBeVisible();
 });
