@@ -15,7 +15,7 @@ import {
 } from "@solana/kit";
 import { z } from "zod";
 import type { AppConfig } from "@/lib/config";
-import { rpcCall } from "@/lib/solana/rpc";
+import { RpcError, rpcCall } from "@/lib/solana/rpc";
 import { MS_PER_SECOND } from "@/lib/time";
 
 type MemoConfig = Pick<AppConfig, "solanaRpcUrl" | "upstreamTimeoutMs" | "swap"> & {
@@ -58,19 +58,39 @@ export async function writeMemo(text: string, config: MemoConfig): Promise<strin
   );
   const signed = await signTransactionMessageWithSigners(message);
   const signature = getSignatureFromTransaction(signed);
-  await rpcCall(
-    "sendTransaction",
-    [getBase64EncodedWireTransaction(signed), { encoding: "base64", preflightCommitment: "confirmed" }],
-    z.string(),
-    config,
-  );
+  const send = () =>
+    rpcCall(
+      "sendTransaction",
+      [getBase64EncodedWireTransaction(signed), { encoding: "base64", preflightCommitment: "confirmed" }],
+      z.string(),
+      config,
+    );
+  // The same signed transaction sent again cannot land twice: a refusal of a busy public RPC gets one more try.
+  await send().catch(async (error: unknown) => {
+    if (!(error instanceof RpcError)) throw error;
+    await sleep(config.swap.confirm.pollMs);
+    return send();
+  });
+  return confirmMemo(signature, config);
+}
+
+/**
+ * Asks for the memo's status until it is confirmed, the network refused it, or `confirmSeconds` passed. A status read
+ * that fails (a public RPC answers HTTP 429 to a burst of reads) is asked again at the next poll, not taken as a refusal.
+ */
+export async function confirmMemo(signature: string, config: MemoConfig): Promise<string> {
   const deadline = Date.now() + config.lock.confirmSeconds * MS_PER_SECOND;
+  let lastFailure: unknown = null;
   while (Date.now() < deadline) {
     await sleep(config.swap.confirm.pollMs);
-    const { value } = await rpcCall("getSignatureStatuses", [[signature]], statusSchema, config);
-    const [status] = value;
+    const read = await rpcCall("getSignatureStatuses", [[signature]], statusSchema, config).catch((error: unknown) => {
+      lastFailure = error;
+      return null;
+    });
+    const status = read?.value[0];
     if (status?.err != null) throw new MemoWriteError("The network refused the memo transaction.");
     if (status?.confirmationStatus != null && CONFIRMED.has(status.confirmationStatus)) return signature;
   }
-  throw new MemoWriteError("The memo was not confirmed in time.");
+  const why = lastFailure instanceof RpcError ? ` The last status read failed: ${lastFailure.message}` : "";
+  throw new MemoWriteError(`The memo was not confirmed in time.${why}`);
 }
