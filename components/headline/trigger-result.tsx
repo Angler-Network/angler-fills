@@ -8,16 +8,14 @@ import type { Evaluation } from "@/lib/headline/arm/evaluate-trigger";
 import type { TriggerState } from "@/hooks/use-headline-arm";
 import type { SubmitState } from "@/hooks/use-swap-submit";
 import type { ArmNews } from "@/lib/headline/arm/api";
-import { guardRows, reasonText, verdictSentence } from "@/lib/headline/view/guard-view";
-import { fromBaseUnits } from "@/lib/base-units";
-import { formatUsd, formatUsdSize } from "@/lib/format";
-import { routeLabels } from "@/lib/jupiter/schema";
+import { reasonText, verdictSentence } from "@/lib/headline/view/guard-view";
+import { formatUsdSize } from "@/lib/format";
 import { formatUtcIso } from "@/lib/report/view/format-time";
-import { USDC } from "@/lib/solana/tokens";
 import { Notice } from "@/components/ui/notice";
 import { Card } from "@/components/ui/card";
 import type { Side } from "@/lib/headline/types";
 import { TriggerTimeline } from "./trigger-timeline";
+import { GuardRows, QuoteRows } from "./decision-inputs";
 
 type TriggerResultProps = {
   trigger: TriggerState;
@@ -60,8 +58,7 @@ function allowedText(demoMode: boolean, replayed: boolean, unsent: string | null
 }
 
 function Decision({ evaluation, demoMode, replayed, sign, unsent }: DecisionProps) {
-  const { guard, quote } = evaluation;
-  const rows = guardRows(guard, evaluation.costPoolName);
+  const { guard } = evaluation;
   return (
     <div className="flex flex-col gap-2">
       {guard.allowed ? (
@@ -85,25 +82,8 @@ function Decision({ evaluation, demoMode, replayed, sign, unsent }: DecisionProp
           </ul>
         )}
         <dl className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 text-caption">
-          {quote !== null && (
-            <>
-              <dt className="text-app-muted">Quote: pay</dt>
-              <dd className="text-right tabular-nums text-app-ink">
-                {fromBaseUnits(quote.inAmount, USDC.decimals)} {USDC.symbol}{" "}
-                {evaluation.payPriceUsd === null
-                  ? "(Coingecko gives no USDC price: counted at $1)"
-                  : `at ${formatUsd(evaluation.payPriceUsd)}`}
-              </dd>
-              <dt className="text-app-muted">Quote route</dt>
-              <dd className="text-right text-app-ink">{routeLabels(quote).join(", ") || "not named"}</dd>
-            </>
-          )}
-          {rows.map((row) => (
-            <div key={row.label} className="contents">
-              <dt className="text-app-muted">{row.label}</dt>
-              <dd className="text-right tabular-nums text-app-ink">{row.value}</dd>
-            </div>
-          ))}
+          <QuoteRows evaluation={evaluation} />
+          <GuardRows evaluation={evaluation} />
         </dl>
       </details>
       <div className="flex flex-wrap items-center gap-1.5">

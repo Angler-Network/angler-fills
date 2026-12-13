@@ -9,9 +9,11 @@ import { Notice } from "@/components/ui/notice";
 import type { EdgeCheck } from "@/lib/headline/edge";
 import { edgeSentence } from "@/lib/headline/view/edge-text";
 import type { Rule } from "@/lib/headline/types";
+import type { Provenance } from "@/lib/provenance";
 import { ruleSummary } from "@/lib/headline/view/rule-summary";
 import { type BlockingSize, blockingSizeText } from "@/lib/headline/view/blocking-size";
 import { Card } from "@/components/ui/card";
+import { EdgeConfirm } from "./edge-confirm";
 
 type ArmPanelProps = {
   demoMode: boolean;
@@ -23,6 +25,9 @@ type ArmPanelProps = {
   busy: boolean;
   /** The edge check of the backtest the rule was run on. Null until that backtest is read. */
   edge: EdgeCheck | null;
+  /** The user accepted to arm with the cost check only, as the edge is not checked. */
+  edgeConfirmed: boolean;
+  onConfirmEdge: (confirmed: boolean) => void;
   /** A headline of the backtest result can be replayed: outside demo mode this needs a result with trades. */
   canReplay: boolean;
   /** The symbol of the token the rule watches. */
@@ -34,6 +39,8 @@ type ArmPanelProps = {
   onReplay: () => void;
   /** A size the guard calls thin in the pool it measures on, with that pool. Null when the pool is not known. */
   blockingSize: BlockingSize | null;
+  /** Where the liquidity of that pool comes from: the backtest's Coingecko pools read. Null until the backtest is read. */
+  liquidityProvenance: Provenance | null;
   /** Runs the backtest again with that size. */
   onTryBlocked: () => void;
 };
@@ -46,6 +53,8 @@ export function ArmPanel({
   rule,
   busy,
   edge,
+  edgeConfirmed,
+  onConfirmEdge,
   canReplay,
   symbol,
   pollSeconds,
@@ -54,6 +63,7 @@ export function ArmPanel({
   onDisarm,
   onReplay,
   blockingSize,
+  liquidityProvenance,
   onTryBlocked,
 }: ArmPanelProps) {
   return (
@@ -81,7 +91,14 @@ export function ArmPanel({
           {edgeSentence(edge)}
         </p>
       )}
-      <p className="text-control text-app-ink">Nothing runs when this tab is closed.</p>
+      <p className="text-control text-app-ink">
+        A live arm buys once and then disarms, runs only while this tab is open, and never sells. The backtest exits
+        after {rule === null ? "the rule's holding time" : `${rule.holdingMinutes} min`}; a live position stays open
+        until you sell it.
+      </p>
+      {!demoMode && !armed && rule?.side === "buy" && edge?.verdict === "not_checked" && (
+        <EdgeConfirm n={edge.n} minSample={edge.minSample} checked={edgeConfirmed} onChange={onConfirmEdge} />
+      )}
       <div className="flex flex-wrap items-center gap-3">
         {demoMode ? (
           <Button type="button" variant="primary" disabled={!canReplay || busy} onClick={onReplay}>
@@ -109,6 +126,14 @@ export function ArmPanel({
             Try a size that blocks
           </Button>
           <p className="text-caption text-app-muted">{blockingSizeText(blockingSize)}</p>
+          {blockingSize !== null && liquidityProvenance !== null && (
+            <SourceChip
+              subject="Pool liquidity"
+              provider={PROVIDERS.coingecko}
+              provenance={liquidityProvenance}
+              detail="liquidity is today's value"
+            />
+          )}
         </div>
       )}
       {!demoMode && !armed && (

@@ -18,7 +18,7 @@ import { readTape } from "./tape";
 const config = parseConfig({ ...reportEnv, COINGECKO_API_KEY: "fake-coingecko" });
 const CACHE_MS = Number(reportEnv.COINGECKO_CACHE_SECONDS) * 1000;
 const pool = (price: string) => [{ price, baseToken: { symbol: "SOL" }, priceChangeH24Percent: null }];
-const priceOf = (items: Awaited<ReturnType<typeof readTape>>) => items[0]?.priceUsd;
+const priceOf = (tape: Awaited<ReturnType<typeof readTape>>) => tape.items[0]?.priceUsd;
 
 beforeEach(() => vi.useFakeTimers());
 afterEach(() => vi.useRealTimers());
@@ -30,7 +30,7 @@ describe("readTape", () => {
       .mockResolvedValueOnce(pool("150"))
       .mockImplementationOnce(() => new Promise((resolve) => (finish = resolve)));
 
-    expect(await readTape(config)).toEqual([]);
+    expect(await readTape(config)).toEqual({ items: [], provenance: null });
     await vi.waitFor(async () => expect(priceOf(await readTape(config))).toBe("150"));
 
     vi.advanceTimersByTime(CACHE_MS + 1);

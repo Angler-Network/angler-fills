@@ -44,6 +44,10 @@ export function CostStrip({ cost, liquidity, levels }: CostStripProps) {
       <p className="text-caption tabular-nums text-app-muted">
         Worst case {amountText(cost.worstCase) ?? formatRate(cost.worstCase.totalBps)} if the price slips to your limit
       </p>
+      <p className="text-caption text-app-muted">
+        The price impact of this size against a $1 quote, plus the network fee. The route&apos;s pool fees, which a swap
+        of any size pays, are not in it.
+      </p>
       {thin && liquidity.tradeShare !== null && (
         <p role="alert" className="text-caption text-app-danger">
           Thin pool: this trade is {formatPercent(liquidity.tradeShare)} of it. Expect a worse fill, or trade a smaller

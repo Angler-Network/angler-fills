@@ -26,7 +26,7 @@ describe("the headline page and the swap card, given the same quotes", () => {
     ["BONK", "1000000000", "529800000000000", "1000000", "530120000"],
     ["WIF", "1000000000", "8780000000", "1000000", "8798000"],
     ["RAY", "1000000000", "891200000", "1000000", "891460"],
-  ])("show the same cost of the entry for %s", (_token, sizeIn, sizeOut, refIn, refOut) => {
+  ])("show the same size impact of the entry for %s", (_token, sizeIn, sizeOut, refIn, refOut) => {
     const size = quote(sizeIn, sizeOut);
     const reference = quote(refIn, refOut);
     const valueInUsd = "1000";
@@ -43,6 +43,8 @@ describe("the headline page and the swap card, given the same quotes", () => {
       solPriceUsd: SOL_PRICE,
       networkFeeLamports: FEE_LAMPORTS,
     });
-    expect(parseDecimal(card.expected.totalBps).minus(page.entryBps).abs().toNumber()).toBeLessThan(1e-9);
+    // The card prices one swap: its size impact against the $1 quote plus the network fee, the page's entry impact.
+    const pageEntry = parseDecimal(page.entryImpactBps ?? "NaN").plus(page.networkFeeBps);
+    expect(parseDecimal(card.expected.totalBps).minus(pageEntry).abs().toNumber()).toBeLessThan(1e-9);
   });
 });

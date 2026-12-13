@@ -20,7 +20,8 @@ const replays = [
     name: "a quote with a large price impact is blocked, with the two numbers compared",
     impact: LARGE_IMPACT,
     // The quote's impact is also the estimate's, so the cost of both swaps is the first reason.
-    verdict: /^Blocked: estimated cost 10\.0\d% \(100\d(\.\d)? bps\) is above your 1\.00% \(100 bps\) limit\./,
+    // Both swaps at 5% impact and 10 bps of fees: the direct round trip keeps 0.95² x 0.999² of the size, 9.94%.
+    verdict: /^Blocked: estimated cost 9\.9\d% \(99\d(\.\d)? bps\) is above your 1\.00% \(100 bps\) limit\./,
     note: "Nothing is signed.",
     reason: /The quote's own price impact for the entry is 5\.00% \(500 bps\), above the limit of 1\.00% \(100 bps\)\./,
   },

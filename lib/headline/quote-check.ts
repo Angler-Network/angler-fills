@@ -6,7 +6,7 @@ import { priceForCost } from "@/lib/pretrade/scaled-price";
 import type { PoolPricing } from "@/lib/solana/scaled-unit";
 import { sizeToBaseUnits } from "./arm/size";
 import type { OneWay, QuoteRead, QuotedToken, SizedSwap, TradeCost } from "./quote-check-schema";
-import { sizeCostBps, sizeImpact } from "@/lib/jupiter/quoted-cost";
+import { type RoundTrip, roundTripShares, sizeCostBps, sizeImpact } from "@/lib/jupiter/quoted-cost";
 import type { CostEstimate, FeeParams, Side } from "./types";
 
 /** The rule's token as the backtest read it: decimals and price in its main pool as Coingecko gives them, and its mint's scaled UI pricing. */
@@ -118,8 +118,9 @@ export function quoteFigures(
 }
 
 /**
- * The one cost of the trade. With the sized quotes: each swap's measured cost plus one network fee. Without: the
- * entry's one-way cost against Coingecko's prices (fee included) for both swaps.
+ * The one cost of the trade. With the sized quotes: the direct round trip (buy at size, sell straight back,
+ * `roundTripShares`), split into each swap's impact and half the route's fees, plus one network fee per swap.
+ * Without: the entry's one-way cost against Coingecko's prices (fee included) for both swaps.
  */
 export function tradeCostOf(
   figures: Pick<QuoteFigures, "valueInUsd" | "networkFeeUsd" | "oneWay">,
@@ -130,26 +131,44 @@ export function tradeCostOf(
     figures.networkFeeUsd === null
       ? new Money(0)
       : ratioToBps(parseDecimal(figures.networkFeeUsd), parseDecimal(figures.valueInUsd));
-  const [method, entry, exit] =
-    sized === null
-      ? ([
-          "one_way_against_coingecko",
-          parseDecimal(figures.oneWay.costBps),
-          parseDecimal(figures.oneWay.costBps),
-        ] as const)
-      : ([
-          "sized_quotes",
-          parseDecimal(sized.entry.costBps).plus(fee),
-          parseDecimal(sized.exit.costBps).plus(fee),
-        ] as const);
+  if (sized === null) {
+    const oneWay = figures.oneWay.costBps;
+    return {
+      method: "one_way_against_coingecko",
+      entryBps: oneWay,
+      exitBps: oneWay,
+      entryImpactBps: null,
+      exitImpactBps: null,
+      routeBps: null,
+      networkFeeBps: toDecimalString(fee),
+      roundTripBps: toDecimalString(parseDecimal(oneWay).times(2)),
+      repeatBps,
+    };
+  }
+  const trip = roundTripOf(sized);
+  const bps = (share: string) => parseDecimal(share).times(BPS_SCALE);
+  const entry = bps(trip.entry).plus(fee);
+  const exit = bps(trip.exit).plus(fee);
   return {
-    method,
+    method: "sized_quotes",
     entryBps: toDecimalString(entry),
     exitBps: toDecimalString(exit),
+    entryImpactBps: toDecimalString(bps(trip.entryImpact)),
+    exitImpactBps: toDecimalString(bps(trip.exitImpact)),
+    routeBps: toDecimalString(bps(trip.route)),
     networkFeeBps: toDecimalString(fee),
     roundTripBps: toDecimalString(entry.plus(exit)),
     repeatBps,
   };
+}
+
+/** The round trip of the sized quotes the answer carries. */
+function roundTripOf(sized: NonNullable<QuoteRead["sized"]>): RoundTrip {
+  const pair = (swap: SizedSwap) => ({
+    size: { inAmount: swap.inAmount, outAmount: swap.outAmount },
+    reference: { inAmount: swap.referenceInAmount, outAmount: swap.referenceOutAmount },
+  });
+  return roundTripShares(pair(sized.entry), pair(sized.exit));
 }
 
 /** One swap measured by its quote at size and its reference quote. */
@@ -167,8 +186,8 @@ export function sizedSwapOf(size: JupiterQuote, reference: JupiterQuote): SizedS
 }
 
 /**
- * The share of the size the entry and the exit swaps cost. With the sized quotes: each swap's own measure, which needs
- * no price. Without: the entry quote against Coingecko's prices, max(priceCost, 0) / valueIn, for both swaps. The
+ * The share of the size the entry and the exit swaps cost. With the sized quotes: each swap's share of the direct round
+ * trip (`roundTripShares`), which needs no price. Without: the entry quote against Coingecko's prices, max(priceCost, 0) / valueIn, for both swaps. The
  * network fee is not in it: the estimate adds its own fee per swap.
  */
 export function quotedSharesOf(read: Pick<QuoteRead, "sized" | "oneWay" | "valueInUsd">): {
@@ -176,8 +195,8 @@ export function quotedSharesOf(read: Pick<QuoteRead, "sized" | "oneWay" | "value
   exit: string;
 } {
   if (read.sized !== null) {
-    const share = (bps: string) => toDecimalString(parseDecimal(bps).div(BPS_SCALE));
-    return { entry: share(read.sized.entry.costBps), exit: share(read.sized.exit.costBps) };
+    const { entry, exit } = roundTripOf(read.sized);
+    return { entry, exit };
   }
   if (read.oneWay === null) return { entry: "0", exit: "0" };
   const cost = Money.max(parseDecimal(read.oneWay.priceCostUsd), new Money(0));

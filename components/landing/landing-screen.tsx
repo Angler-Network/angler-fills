@@ -97,7 +97,12 @@ export function LandingScreen({ landing, tokenRule }: LandingScreenProps) {
         </div>
       </section>
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
-        <FindingCard feature={landing.feature} ruleHref={landing.ruleHref} reading={landing.reading} />
+        <FindingCard
+          feature={landing.feature}
+          ruleHref={landing.ruleHref}
+          replayHref={landing.replayHref}
+          reading={landing.reading}
+        />
         <WaysPanel ways={waysOf(landing)} />
       </div>
       <MarketsTable markets={landing.markets} rule={tokenRule} />
