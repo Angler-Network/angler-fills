@@ -59,29 +59,29 @@ export function ArmPanel({
   return (
     <Card titleId="arm-title">
       <div className="flex items-center gap-2">
-        <h2 id="arm-title" className="text-title">
+        <h2 id="arm-title" className="text-setting-title">
           Arm this rule
         </h2>
         {!demoMode && (armed ? <Badge tone="live">Armed</Badge> : <Badge tone="neutral">Disarmed</Badge>)}
         {demoMode && <Badge tone="neutral">Replay only</Badge>}
       </div>
-      <p className="text-body text-app-muted">
+      <p className="text-control text-app-muted">
         {demoMode
           ? "Demo mode does not poll live news. Replay a recorded headline to see the trigger and the cost guard."
           : `While this page is open, the rule asks for new news every ${pollSeconds} seconds. A match gets a real Jupiter quote and the cost guard; if the guard allows it, your wallet is asked to sign. The app never signs by itself.`}
       </p>
       {rule !== null && (
-        <p className="text-body text-app-ink">
+        <p className="text-control text-app-ink">
           {armed ? "Armed rule" : "Rule to arm"}: {ruleSummary(rule, symbol)}.
         </p>
       )}
       {edge !== null && edge.verdict !== "edge" && (
-        <p className={`text-body ${edge.verdict === "no_edge" ? "text-app-warn" : "text-app-muted"}`}>
+        <p className={`text-control ${edge.verdict === "no_edge" ? "text-app-warn" : "text-app-muted"}`}>
           {edge.verdict === "no_edge" && "The guard will block every trigger of this rule. "}
           {edgeSentence(edge)}
         </p>
       )}
-      <p className="text-body text-app-ink">Nothing runs when this tab is closed.</p>
+      <p className="text-control text-app-ink">Nothing runs when this tab is closed.</p>
       <div className="flex flex-wrap items-center gap-3">
         {demoMode ? (
           <Button type="button" variant="primary" disabled={!canReplay || busy} onClick={onReplay}>

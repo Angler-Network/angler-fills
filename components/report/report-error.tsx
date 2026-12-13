@@ -24,7 +24,7 @@ function RetryCountdown({ retryAt }: { retryAt: number }) {
   const now = useNow(TICK_MS);
   const seconds = Math.ceil((retryAt - now) / MS_PER_SECOND);
   return (
-    <p className="text-body tabular-nums text-app-muted">
+    <p className="text-control tabular-nums text-app-muted">
       {seconds > 0 ? `The page tries again in ${seconds} s.` : "Trying again…"}
     </p>
   );
@@ -35,22 +35,22 @@ export function ReportError({ wallet, demoMode, message, retryAt, onRetry }: Rep
   return (
     <Card gap="three" titleId="report-error-title">
       <div className="flex items-center gap-2">
-        <h1 id="report-error-title" className="text-title">
+        <h1 id="report-error-title" className="text-setting-title">
           Execution report
         </h1>
         <ModeBadge demoMode={demoMode} />
       </div>
-      <p className="break-all font-mono text-body text-app-muted">{wallet}</p>
+      <p className="break-all font-mono text-control text-app-muted">{wallet}</p>
       <div role="alert" className="flex flex-col gap-1">
-        <p className="text-title text-app-danger">The report could not be loaded</p>
-        <p className="text-body text-app-muted">{message}</p>
+        <p className="text-setting-title text-app-danger">The report could not be loaded</p>
+        <p className="text-control text-app-muted">{message}</p>
       </div>
       {retryAt !== undefined && <RetryCountdown retryAt={retryAt} />}
       <div className="flex flex-wrap items-center gap-4">
         <Button type="button" variant="secondary" onClick={onRetry}>
           Try again
         </Button>
-        <Link href="/report" className="text-body text-app-muted underline underline-offset-2">
+        <Link href="/report" className="text-control text-app-muted underline underline-offset-2">
           Back to the report page
         </Link>
       </div>

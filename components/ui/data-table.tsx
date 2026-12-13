@@ -20,7 +20,7 @@ export function DataTable({ scrollLabel, headings, compact = false, label, label
       <table
         aria-label={label}
         aria-labelledby={labelledBy}
-        className={`w-full text-left text-body ${compact ? "min-w-[44rem]" : "min-w-[72rem]"}`}
+        className={`w-full text-left text-control ${compact ? "min-w-[44rem]" : "min-w-[72rem]"}`}
       >
         <thead>
           <tr className="text-caption text-app-muted">

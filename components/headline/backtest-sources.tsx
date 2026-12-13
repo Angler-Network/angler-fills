@@ -16,7 +16,7 @@ export function BacktestSources({ response }: BacktestSourcesProps) {
   const { token, pool, news, candles, sol, result } = response;
   return (
     <Card titleId="sources-title" title="What the backtest ran on">
-      <dl className="flex flex-col gap-3 text-body">
+      <dl className="flex flex-col gap-3 text-control">
         <div>
           <dt className="text-app-ink">News of {token.stock?.company ?? token.coinName ?? token.symbol}</dt>
           <dd className="text-caption text-app-muted">{newsSpanText(news)}</dd>

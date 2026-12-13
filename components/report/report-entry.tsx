@@ -22,7 +22,7 @@ type ReportEntryProps = {
 function ExampleCards({ cards }: { cards: readonly ExampleCard[] }) {
   return (
     <div className="flex flex-col gap-2">
-      <h2 className="text-title">Example wallets</h2>
+      <h2 className="text-setting-title">Example wallets</h2>
       <ul className="grid gap-3 md:grid-cols-3">
         {cards.map(({ address, name, result }) => (
           <li key={address}>
@@ -30,8 +30,8 @@ function ExampleCards({ cards }: { cards: readonly ExampleCard[] }) {
               href={`/report/${address}`}
               className="flex h-full flex-col gap-1 rounded-inset bg-app-chip p-3 text-app-ink"
             >
-              <span className="text-body text-app-muted">{name}</span>
-              <span className="text-metric tabular-nums">
+              <span className="text-control text-app-muted">{name}</span>
+              <span className="text-metric-lg tabular-nums">
                 {result === null ? "Open the report" : exampleResultText(result)}
               </span>
               {result !== null && <span className="text-caption text-app-muted">{exampleBasisText(result)}</span>}
@@ -75,8 +75,8 @@ export function ReportEntry({ examples, invalidText }: ReportEntryProps) {
 
   return (
     <section className="flex flex-col gap-3 rounded-card border border-app-hairline bg-app-card shadow-card p-4">
-      <h1 className="text-title">Execution report</h1>
-      <p className="text-body text-app-muted">
+      <h1 className="text-setting-title">Execution report</h1>
+      <p className="text-control text-app-muted">
         {address
           ? "Opening your report."
           : "Connect a wallet, or paste any Solana address, to see what its swaps cost."}
@@ -96,7 +96,7 @@ export function ReportEntry({ examples, invalidText }: ReportEntryProps) {
           defaultValue={invalidText ?? ""}
           aria-invalid={invalidText !== null}
           aria-describedby={invalidText === null ? undefined : "report-address-error"}
-          className="h-10 min-w-0 flex-1 rounded-inset border border-app-field-border bg-app-field px-3 font-mono text-body text-app-ink accent-focus placeholder:font-sans placeholder:text-app-faint"
+          className="h-10 min-w-0 flex-1 rounded-inset border border-app-field-border bg-app-field px-3 font-mono text-control text-app-ink accent-focus placeholder:font-sans placeholder:text-app-faint"
         />
         <Button type="submit" variant="primary">
           Show report

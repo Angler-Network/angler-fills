@@ -17,7 +17,7 @@ export function OrderTimeline({ steps, priceSource }: OrderTimelineProps) {
   const acted = actedText(steps);
   return (
     <figure className="@container flex flex-col gap-2">
-      {acted !== null && <figcaption className="text-body text-app-ink">{acted}</figcaption>}
+      {acted !== null && <figcaption className="text-control text-app-ink">{acted}</figcaption>}
       <ol className="grid gap-3 @2xl:auto-cols-fr @2xl:grid-flow-col" aria-label="From the headline to the order">
         {items.map((item) => (
           <li
@@ -30,7 +30,7 @@ export function OrderTimeline({ steps, priceSource }: OrderTimelineProps) {
             />
             <span className="text-caption text-app-muted">{item.label}</span>
             {item.gapText !== null && (
-              <span className="text-body font-semibold tabular-nums text-app-ink">{item.gapText}</span>
+              <span className="text-control font-semibold tabular-nums text-app-ink">{item.gapText}</span>
             )}
             <span
               className={`text-caption tabular-nums ${item.timeText === NOT_RECORDED ? "text-app-faint" : "text-app-muted"}`}

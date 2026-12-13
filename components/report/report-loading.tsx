@@ -43,16 +43,16 @@ export function ReportLoading({ wallet, demoMode, progress }: ReportLoadingProps
     <div className="flex flex-col gap-4">
       <Card gap="three" titleId="report-loading-title">
         <div className="flex items-center gap-2">
-          <h1 id="report-loading-title" className="text-title">
+          <h1 id="report-loading-title" className="text-setting-title">
             Execution report
           </h1>
           <ModeBadge demoMode={demoMode} />
         </div>
-        <p className="break-all font-mono text-body text-app-muted">{wallet}</p>
-        <p role="status" className="text-body">
+        <p className="break-all font-mono text-control text-app-muted">{wallet}</p>
+        <p role="status" className="text-control">
           {progressLine(steps)}
         </p>
-        <ol aria-label="Steps of the report" className="flex flex-col gap-1.5 text-body">
+        <ol aria-label="Steps of the report" className="flex flex-col gap-1.5 text-control">
           {steps.map((step) => (
             <li key={step.id} className="flex items-start gap-2">
               <StepMark state={step.state} />

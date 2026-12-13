@@ -34,17 +34,17 @@ export function VerdictBlock({ report, mostExpensive }: VerdictBlockProps) {
       >
         {verdictHeadline(totals.overall)}
       </h2>
-      <p className="text-body text-app-muted tabular-nums">{verdictBasis(report)}</p>
+      <p className="text-control text-app-muted tabular-nums">{verdictBasis(report)}</p>
       {partial !== null && <PartialChip summary={partial} filling={report.feesFilling} />}
       {notPriced > 0 && (
-        <p className="text-body text-app-muted">
+        <p className="text-control text-app-muted">
           {notPriced} {notPriced === 1 ? "swap is" : "swaps are"} not in this total. The list says why, and Details
           counts them.
         </p>
       )}
-      <p className="text-body">{poolSentence(totals.byPool, tokenSymbols)}</p>
+      <p className="text-control">{poolSentence(totals.byPool, tokenSymbols)}</p>
       {worst !== null && mostExpensive !== null && (
-        <p className="text-body">
+        <p className="text-control">
           {worst}{" "}
           <a
             href={explorerTxUrl(mostExpensive.swap.txSignature)}

@@ -32,13 +32,13 @@ export function LandingScreen({ landing }: LandingScreenProps) {
     <div className="flex flex-col gap-8 py-4">
       <div className="grid items-center gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
         <div className="flex flex-col gap-4">
-          <p className="text-body font-medium text-app-muted">Headline orders on Solana</p>
+          <p className="text-control font-medium text-app-muted">Headline orders on Solana</p>
           <h1 className="text-display text-app-ink">
             Trade the headline.
             <br />
             Keep the move.
           </h1>
-          <p className="max-w-xl text-title font-normal text-app-muted">
+          <p className="max-w-xl text-setting-title font-normal text-app-muted">
             Write a rule on news.
             {finding !== null && ` Test it on ${headlines(finding.n)} and CoinGecko minute candles.`}
             {finding === null && " Test it on real headlines and CoinGecko minute candles."} Arm it, and a cost guard

@@ -22,7 +22,7 @@ export function Card({ gap = "three", className, title, titleId, label, children
   return (
     <section aria-labelledby={titleId} aria-label={label} className={classes}>
       {title !== undefined && (
-        <h2 id={titleId} className={gap === "none" ? "mb-3 text-title" : "text-title"}>
+        <h2 id={titleId} className={gap === "none" ? "mb-3 text-setting-title" : "text-setting-title"}>
           {title}
         </h2>
       )}

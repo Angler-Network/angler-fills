@@ -37,7 +37,7 @@ export function SwapResult({ state }: SwapResultProps) {
   }
   if (state.status !== "sent") return null;
   return (
-    <p className="text-body text-app-muted">
+    <p className="text-control text-app-muted">
       Swap sent. Signature{" "}
       <span className="text-app-ink">
         <SignatureLink signature={state.signature} />

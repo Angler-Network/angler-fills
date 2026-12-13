@@ -47,7 +47,7 @@ function RankedTables({ pools, tokenAddress, selectedAddress, onSelect }: Ranked
       {table(shown)}
       {more.length > 0 && (
         <details open={more.some((pool) => pool.address === selectedAddress)} className="mt-2">
-          <summary className="cursor-pointer text-body text-app-muted">
+          <summary className="cursor-pointer text-control text-app-muted">
             More pools ({more.length}): the token is the quote side
           </summary>
           {table(more)}

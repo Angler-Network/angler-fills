@@ -30,7 +30,7 @@ export function BacktestPanel({ state, runId, onChangeRule, replay }: BacktestPa
   if (state.status === "idle") return null;
   return (
     <section aria-labelledby="backtest-title" className="flex flex-col gap-4">
-      <h2 id="backtest-title" ref={heading} tabIndex={-1} className="scroll-mt-4 text-title outline-hidden">
+      <h2 id="backtest-title" ref={heading} tabIndex={-1} className="scroll-mt-4 text-setting-title outline-hidden">
         Backtest result
       </h2>
       {state.status === "loading" && (

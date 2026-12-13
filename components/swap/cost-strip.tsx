@@ -27,9 +27,9 @@ export function CostStrip({ cost, liquidity, levels }: CostStripProps) {
         <h3 className="text-caption text-app-muted">Cost of this swap</h3>
         <Badge tone={level.tone}>{level.text}</Badge>
       </div>
-      <p className="text-metric tabular-nums text-app-ink">
+      <p className="text-metric-lg tabular-nums text-app-ink">
         {formatUsd(cost.expected.totalUsd)}{" "}
-        <span className="text-body text-app-muted">{formatRate(cost.expected.totalBps)}</span>
+        <span className="text-control text-app-muted">{formatRate(cost.expected.totalBps)}</span>
       </p>
       <p className="text-caption tabular-nums text-app-muted">
         Worst case {formatUsd(cost.worstCase.totalUsd)} if the price slips to your limit

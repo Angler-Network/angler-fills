@@ -22,7 +22,7 @@ export function FunnelBar({ funnel, selected, onSelect }: FunnelBarProps) {
   if (total === 0) return null;
   return (
     <div className="flex flex-col gap-2">
-      <p className="text-body text-app-ink">{funnel.lead}</p>
+      <p className="text-control text-app-ink">{funnel.lead}</p>
       <div className="flex h-2 w-full overflow-hidden rounded-chip bg-app-chip" aria-hidden="true">
         {funnel.segments.map((segment) => (
           <span

@@ -28,7 +28,7 @@ export function TooFewTrades({
   const plan = tooFewTradesPlan({ totals, rule, lowestMinImportance, costToClear });
   return (
     <div role="status" className="flex flex-col items-start gap-3">
-      <p className="text-body text-app-ink">
+      <p className="text-control text-app-ink">
         Too few trades to tell (n = {totals.taken}). The result needs at least {minTrades}.
       </p>
       {plan.reasons.map((reason) => (
@@ -44,7 +44,7 @@ export function TooFewTrades({
         ))}
         <a
           href={TOKEN_FIELD}
-          className="inline-flex items-center rounded-control bg-app-chip px-3 py-2 text-body text-app-ink"
+          className="inline-flex items-center rounded-control bg-app-chip px-3 py-2 text-control text-app-ink"
         >
           Pick a token with more news
         </a>

@@ -41,10 +41,10 @@ export function EventStudyBlock({ study, symbol, rule }: EventStudyBlockProps) {
   ];
   return (
     <Card titleId="study-title" title="How far the price moved after a headline">
-      {sentence !== null && <p className="text-body text-app-ink">{sentence}</p>}
+      {sentence !== null && <p className="text-control text-app-ink">{sentence}</p>}
       <AveragePathChart study={study} priced={study.all.priced} />
       <div role="region" aria-label="Move by importance, scrolls sideways" tabIndex={0} className="overflow-x-auto">
-        <table className="w-full text-left text-body">
+        <table className="w-full text-left text-control">
           <caption className="pb-2 text-left text-caption text-app-muted">
             Median move from the entry price, with the first to the third quartile. Grey: inside the round-trip cost of{" "}
             {formatRate(study.roundTripBps)}.

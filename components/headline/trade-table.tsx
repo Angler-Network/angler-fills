@@ -63,7 +63,7 @@ export function TradeTable({ trades, articles, sources, timelines, priceSource, 
         </div>
       </div>
       <div className="overflow-x-auto">
-        <table aria-labelledby="trades-title" className="w-full text-left text-body max-md:block">
+        <table aria-labelledby="trades-title" className="w-full text-left text-control max-md:block">
           <thead className="max-md:hidden">
             <tr className="text-caption text-app-muted">
               {TRADE_COLUMNS.map((column) => (
