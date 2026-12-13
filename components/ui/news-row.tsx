@@ -110,7 +110,9 @@ export function NewsRow({
               {" "}
               <Badge
                 tone="neutral"
-                title={originalTitle === undefined ? `Original language: ${language}` : `Original title: ${originalTitle}`}
+                title={
+                  originalTitle === undefined ? `Original language: ${language}` : `Original title: ${originalTitle}`
+                }
               >
                 {language ?? "translated"}
               </Badge>
