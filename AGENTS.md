@@ -27,7 +27,7 @@ Built for the Long Tail hackathon (Coingecko API x Superteam), Trading & Financi
 - The track's lens: are the numbers right, and is the risk handled. Every figure in the report must be reproducible from the data shown next to it: the swap transaction, the market price source and its timestamp.
 - Coingecko data is attributed wherever it is shown (https://brand.coingecko.com/resources/attribution-guide).
 - The README has: setup steps, `.env.example`, "How Coingecko API is used", "How Solana is used", 2 to 4 screenshots or GIFs, and what was built from 1 December onwards.
-- A judge must be able to run it from the README. A demo wallet with recorded fixtures works without keys.
+- A reader must be able to run it from the README. A demo wallet with recorded fixtures works without keys.
 - No API key reaches the browser. Coingecko and Angler calls go through server routes.
 - Every backtest trade is reproducible from what is shown next to it: the article and its ingest time, the entry and exit candles, and the cost inputs.
 

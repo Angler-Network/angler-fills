@@ -40,7 +40,7 @@ jobs:
       MAX_REDIRECTS: 3
       # The summary and the public issue show the commit, so the site may send only a git hash.
       COMMIT_PATTERN: ^[0-9a-f]{7,40}$
-      # The lead redeploys by hand after an Image build, so the first failure after one is retried once.
+      # The app is redeployed by hand after an Image build, so the first failure after one is retried once.
       RETRY_DELAY_SECONDS: 600
       EVENT_NAME: ${{ github.event_name }}
       GH_TOKEN: ${{ github.token }}
