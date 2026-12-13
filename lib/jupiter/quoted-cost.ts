@@ -33,10 +33,17 @@ export function sizeCostBps(size: QuoteAmounts, reference: QuoteAmounts): string
 }
 
 /**
- * The input amount of the reference quote: the trade's input scaled down to `referenceUsd` of its `sizeUsd`, at least
- * one base unit. No price is needed: the scale is the same in any unit.
+ * Two significant digits: the reference moves with every price read, and rounded it stays the same request while the
+ * price moves a little. The headline page and the swap card then ask for the same reference quote.
+ */
+const REFERENCE_SIGNIFICANT_DIGITS = 2;
+
+/**
+ * The input amount of the reference quote: the trade's input scaled down to about `referenceUsd` of its `sizeUsd`,
+ * rounded down to two significant digits, at least one base unit. No price is needed: the scale is the same in any unit.
  */
 export function referenceAmount(amount: string, sizeUsd: string, referenceUsd: string): string {
-  const scaled = parseDecimal(amount).times(parseDecimal(referenceUsd)).div(parseDecimal(sizeUsd)).floor();
-  return toDecimalString(Money.max(scaled, new Money(1)));
+  const scaled = parseDecimal(amount).times(parseDecimal(referenceUsd)).div(parseDecimal(sizeUsd));
+  const rounded = scaled.toSignificantDigits(REFERENCE_SIGNIFICANT_DIGITS, Money.ROUND_DOWN);
+  return toDecimalString(Money.max(rounded.floor(), new Money(1)));
 }

@@ -29,6 +29,8 @@ const MAX_COINGECKO_CALLS_PER_MINUTE = 500;
 
 /** A day: the star count is a glance figure, never worth more than one read an hour. */
 const MAX_GITHUB_STARS_CACHE_SECONDS = 86_400;
+/** A quote older than a minute is no longer one a swap should go out on. */
+const MAX_QUOTE_SHARE_SECONDS = 60;
 const httpsUrl = z.url({ protocol: /^https$/ });
 const webUrl = z.url({ protocol: /^https?$/ });
 
@@ -51,6 +53,7 @@ export const envSchema = z
     JUPITER_API_KEY: optionalText,
     QUOTE_REFERENCE_USD: positiveDecimalText,
     QUOTE_REPEAT_BPS: positiveDecimalText,
+    QUOTE_SHARE_SECONDS: nonNegativeInt.max(MAX_QUOTE_SHARE_SECONDS),
     ANGLER_API_BASE_URL: httpsUrl,
     ANGLER_API_KEY: optionalText,
     APP_COMMIT: optionalText,
@@ -123,6 +126,8 @@ export type AppConfig = {
   quoteReferenceUsd: string;
   /** How far two Jupiter quotes of the same pair a few seconds apart differ, in bps: shown next to a quoted cost. */
   quoteRepeatBps: string;
+  /** How long one Jupiter answer serves every identical quote request: the backtest, the swap card and an armed rule. 0 shares none. */
+  quoteShareSeconds: number;
   /** Confirming and sending a swap, and the limits and priority fee of the transaction we build. */
   swap: SwapSettings;
   /** The git commit the image was built from (set by the image build), shown by /api/health. */
@@ -190,6 +195,7 @@ export function parseConfig(env: Record<string, string | undefined>): AppConfig 
     jupiterApiKey: e.JUPITER_API_KEY,
     quoteReferenceUsd: e.QUOTE_REFERENCE_USD,
     quoteRepeatBps: e.QUOTE_REPEAT_BPS,
+    quoteShareSeconds: e.QUOTE_SHARE_SECONDS,
     swap: swapSettings(e),
     appCommit: e.APP_COMMIT,
     demoVideoUrl: e.DEMO_VIDEO_URL,

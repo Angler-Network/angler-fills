@@ -1,13 +1,7 @@
 import type Decimal from "decimal.js";
-import { type QuoteAmounts, referenceAmount, sizeCostShare } from "@/lib/jupiter/quoted-cost";
+import { type QuoteAmounts, sizeCostShare } from "@/lib/jupiter/quoted-cost";
 import { BPS_SCALE, Money, parseDecimal, ratioToBps, toDecimalString } from "@/lib/money";
 import { LAMPORTS_PER_SOL } from "@/lib/report/swap-cost";
-
-/**
- * The reference amount moves with every price read; two significant digits keep it the same request while the price
- * moves a little, so the card does not read a new reference quote on each refresh. The share needs only a small size.
- */
-const REFERENCE_SIGNIFICANT_DIGITS = 2;
 
 /** A positive decimal price, or null. */
 function positive(price: string | null): Decimal | null {
@@ -22,13 +16,6 @@ export function inputValueUsd(inAmount: string, decimals: number, priceUsd: stri
   if (price === null) return null;
   const value = new Money(inAmount).div(new Money(10).pow(decimals)).times(price);
   return value.gt(0) ? toDecimalString(value) : null;
-}
-
-/** The input amount of the reference quote: about `referenceUsd` of the trade's input, rounded so it stays stable. */
-export function referenceInAmount(inAmount: string, valueUsd: string, referenceUsd: string): string {
-  const scaled = parseDecimal(referenceAmount(inAmount, valueUsd, referenceUsd));
-  const rounded = scaled.toSignificantDigits(REFERENCE_SIGNIFICANT_DIGITS, Money.ROUND_DOWN);
-  return toDecimalString(Money.max(rounded, new Money(1)));
 }
 
 type CostFigure = {
