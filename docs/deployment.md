@@ -208,18 +208,18 @@ The app counts requests per client IP in a Next.js proxy (`proxy.ts`) and answer
 
 Each route group has its own budget, in requests per client per window:
 
-| Env key                           | Default | Paths                                          |
-| --------------------------------- | ------- | ---------------------------------------------- |
-| `RATE_LIMIT_REPORT`               | 6       | `/api/report/*`, reports that are built        |
-| `RATE_LIMIT_REPORT_CACHED`        | 60      | `/api/report/*`, reports served from the cache |
-| `RATE_LIMIT_REPORT_BUILDS_GLOBAL` | 3       | reports that are built, all clients together   |
-| `RATE_LIMIT_SWAP`                 | 30      | `/api/swap/*`                                  |
-| `RATE_LIMIT_BACKTEST`             | 6       | `/api/headline/backtest`                       |
-| `RATE_LIMIT_GAUGE`                | 10      | `/api/gauge`                                   |
-| `RATE_LIMIT_ARM`                  | 12      | `/api/headline/arm`, `/api/headline/replay`    |
-| `RATE_LIMIT_GUARD`                | 6       | `/api/headline/guard`                          |
-| `RATE_LIMIT_SPOT`                 | 60      | `/api/spot/*` (search is typed, so it bursts)  |
-| `RATE_LIMIT_PRETRADE`             | 30      | `/api/pretrade/*`                              |
+| Env key                           | Default | Paths                                                       |
+| --------------------------------- | ------- | ----------------------------------------------------------- |
+| `RATE_LIMIT_REPORT`               | 6       | `/api/report/*`, reports that are built                     |
+| `RATE_LIMIT_REPORT_CACHED`        | 60      | `/api/report/*`, reports served from the cache              |
+| `RATE_LIMIT_REPORT_BUILDS_GLOBAL` | 3       | reports that are built, all clients together                |
+| `RATE_LIMIT_SWAP`                 | 30      | `/api/swap/*`                                               |
+| `RATE_LIMIT_BACKTEST`             | 20      | `/api/headline/backtest` (most answers come from the cache) |
+| `RATE_LIMIT_GAUGE`                | 10      | `/api/gauge`                                                |
+| `RATE_LIMIT_ARM`                  | 12      | `/api/headline/arm`, `/api/headline/replay`                 |
+| `RATE_LIMIT_GUARD`                | 6       | `/api/headline/guard`                                       |
+| `RATE_LIMIT_SPOT`                 | 60      | `/api/spot/*` (search is typed, so it bursts)               |
+| `RATE_LIMIT_PRETRADE`             | 30      | `/api/pretrade/*`                                           |
 
 The first six defaults are the start values below. The spot and pretrade defaults are not from this document: each of their calls reads one pool list, one candle series or one price from Coingecko, kept in the server cache. Change all of them after you see real traffic.
 
@@ -233,7 +233,7 @@ The paths below spend upstream calls, so they are limited. This is what one call
 - `/api/swap/*`. Each call goes to Jupiter and the Solana RPC on the server.
 - **Start-up warm-up (live mode).** When a server starts (`instrumentation.ts`), it reads the headline counts of the chips and runs the default rule's backtest for each chip, one token at a time, so the first click on a chip answers from memory. At the defaults that is 8 backtests: up to 8 x 105 Coingecko calls and 8 x `HEADLINE_NEWS_MAX_PAGES` Angler calls per start, under the site-wide limit below. A backtest is then kept for `HEADLINE_BACKTEST_CACHE_SECONDS` with the read times of when it was built, and the page shows them.
 - `/api/headline/backtest`. One backtest that is not in the server cache makes up to `HEADLINE_MAX_COINGECKO_CALLS` candle-window reads (one per headline, headlines that are close share one), a token pools read, a coin read, a SOL pools read, up to `SOL_FEE_POOL_FALLBACKS` SOL candle reads and a USDC pools read (the price the quote check holds the Jupiter quote against) on the Pro key (at most about 106 calls; 32 for the default JUP rule), up to `HEADLINE_NEWS_MAX_PAGES` Angler calls (2 for JUP), and one Jupiter quote. The end of the window is cut to the minute, so repeated reads of one token within a minute hit the cache, and a caller who changes the token or the minute skips it.
-- **Site-wide limit.** The per-IP limits above do not add up to a bound: one client can start `RATE_LIMIT_BACKTEST` backtests a minute, each of up to `HEADLINE_MAX_COINGECKO_CALLS` + 5 live calls (630 a minute at the defaults), more than the 500 a minute the Pro plan gives the whole key. `COINGECKO_MAX_CALLS_PER_MINUTE` (default 400) counts every live call with the key, all routes together, over the last minute. An answer the server's own cache gives is not a call and is not counted. When it is used up the next call is refused before it is made, the route answers `429` with `retry-after` and a plain text, and no result is built from part of its reads. The worst case of one request, cold: a backtest `HEADLINE_MAX_COINGECKO_CALLS` + 5 (105), a report its call budget (120, with `REPORT_MAX_COINGECKO_CALLS`), the arm and guard routes 2 per token, a spot search or chart 1 to 3.
+- **Site-wide limit.** The per-IP limits above do not add up to a bound: one client can start `RATE_LIMIT_BACKTEST` backtests a minute, each of up to `HEADLINE_MAX_COINGECKO_CALLS` + 5 live calls (2,100 a minute at the defaults, when none is cached), more than the 500 a minute the Pro plan gives the whole key. `COINGECKO_MAX_CALLS_PER_MINUTE` (default 400) counts every live call with the key, all routes together, over the last minute. An answer the server's own cache gives is not a call and is not counted. When it is used up the next call is refused before it is made, the route answers `429` with `retry-after` and a plain text, and no result is built from part of its reads. The worst case of one request, cold: a backtest `HEADLINE_MAX_COINGECKO_CALLS` + 5 (105), a report its call budget (120, with `REPORT_MAX_COINGECKO_CALLS`), the arm and guard routes 2 per token, a spot search or chart 1 to 3.
 - `/api/gauge`. One computation that is not in the server cache makes 1 token pools read and 1 Angler news read, and, when the newest news is under `GAUGE_HORIZON_MINUTES` old, 2 pool list reads, up to `GAUGE_MAX_TOKENS - 1` Angler reads and up to `GAUGE_MAX_CANDLE_CALLS` minute-candle reads on the Pro key (at most about 63 Coingecko calls). The cache holds both for `GAUGE_CACHE_MINUTES`, and a caller who changes the token skips it.
 - `/api/headline/arm`. An armed tab calls it every `HEADLINE_POLL_SECONDS` (2 calls a minute at the default). One call reads the news of the token from Angler: up to `NEWS_MAX_PAGES` (3) calls, and one in the usual case. It also reads the token's pools and its coin on the Pro key (2 calls), kept per token for `COINGECKO_CACHE_SECONDS`, so about 2 Coingecko calls per token per minute however many tabs poll. `since` and `after` are held to the last `HEADLINE_POLL_LOOKBACK_MINUTES` on the server, so a caller cannot widen the read.
 - `/api/headline/guard`. One trigger makes 1 token pools read and 1 token price read on the Pro key (2 calls), kept per token for `COINGECKO_CACHE_SECONDS`; a caller who changes the token skips the cache.
