@@ -11,11 +11,16 @@ const SPOTS: readonly Spot[] = ["top", "middle", "bottom"];
 /** Points inside the box, in from each corner past the rounding of a sheet's corners, that must belong to the overlay. */
 const INSET_PX = 12;
 
-async function scrollTo(page: Page, spot: Spot): Promise<void> {
-  await page.evaluate((where) => {
+/** Scrolls once the pools have drawn (the page is at its full height), and fails if a middle or bottom spot did not move. */
+async function scrollTo(page: Page, spot: Spot): Promise<number> {
+  await expect(page.getByRole("region", { name: "Pools" }).locator("tbody tr").first()).toBeVisible();
+  const scrolled = await page.evaluate((where) => {
     const end = document.documentElement.scrollHeight - window.innerHeight;
     window.scrollTo(0, where === "top" ? 0 : where === "middle" ? end / 2 : end);
+    return window.scrollY;
   }, spot);
+  if (spot !== "top") expect(scrolled, `the page scrolled to its ${spot}`).toBeGreaterThan(0);
+  return scrolled;
 }
 
 /** The overlay is inside the window and nothing is drawn over it: the topmost element at its corners and centre is its own. */
@@ -56,12 +61,13 @@ async function shoot(page: Page, name: string): Promise<void> {
 for (const spot of SPOTS) {
   test(`the wallet dialog opens on top of everything, ${spot} of the page`, async ({ page }) => {
     await page.goto("/swap");
-    await scrollTo(page, spot);
+    const scrolled = await scrollTo(page, spot);
     await page.getByRole("button", { name: "Connect wallet" }).click();
     const dialog = page.getByRole("dialog", { name: "Connect a Solana wallet" });
     await expectOnTop(page, dialog);
     await expect(dialog).toContainText("No Solana wallet found");
-    // The page behind does not scroll while it is open: one scrollbar.
+    // The page behind stays where it was and does not scroll while it is open: one scrollbar.
+    expect(await page.evaluate(() => window.scrollY)).toBe(scrolled);
     expect(await page.evaluate(() => getComputedStyle(document.body).overflow)).toBe("hidden");
     await shoot(page, `wallet-${spot}`);
 
