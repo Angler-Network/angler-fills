@@ -78,4 +78,18 @@ describe("marketPrice", () => {
     const candles = [candle(MINUTE - 60, "0", "0"), candle(MINUTE, "12", "13")];
     expect(marketPrice(candles, SWAP_AT, MAX_GAP)?.rule).toBe("own_open");
   });
+
+  it("prices thousands of moments on a long candle history in well under a second", () => {
+    // A stock backtest: about 30,000 minute candles and six moments for each of 1,000 trades. Building the candle map
+    // on every call made this minutes of CPU, and the server stopped answering while it ran.
+    const CANDLES = 30_000;
+    const LOOKUPS = 6_000;
+    const BUDGET_MS = 1_000;
+    const candles = Array.from({ length: CANDLES }, (_, index) => candle(MINUTE + index * 60, "10", "11"));
+    const started = performance.now();
+    for (let index = 0; index < LOOKUPS; index += 1) {
+      marketPrice(candles, MINUTE + ((index * 5) % CANDLES) * 60 + 30, MAX_GAP);
+    }
+    expect(performance.now() - started).toBeLessThan(BUDGET_MS);
+  });
 });
