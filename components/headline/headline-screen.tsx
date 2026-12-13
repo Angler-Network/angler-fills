@@ -6,8 +6,10 @@ import { useHeadlineArm } from "@/hooks/use-headline-arm";
 import { useHeadlineBacktest } from "@/hooks/use-headline-backtest";
 import { useMainPool } from "@/hooks/use-main-pool";
 import { useNewsProfile } from "@/hooks/use-news-profile";
+import { useReplayOnLoad } from "@/hooks/use-replay-on-load";
 import { replayHeadlines } from "@/lib/headline/arm/replay-items";
 import { blockingSizeOn } from "@/lib/headline/view/blocking-size";
+import { stepReplay } from "@/lib/headline/view/replay-chain";
 import type { RuleFormValues } from "@/lib/headline/view/rule-form";
 import { formatUtcClock } from "@/lib/report/view/format-time";
 import { ModeBadge } from "@/components/ui/mode-badge";
@@ -19,6 +21,7 @@ import type { RecordedToken } from "@/lib/coingecko/manifest";
 import { PageIntro } from "@/components/ui/page-intro";
 import { Notice } from "@/components/ui/notice";
 import { invalidLinkText, rulePageUrl } from "@/lib/headline/view/rule-link";
+import { ReplayChain } from "./replay-chain";
 import { TriggerResult } from "./trigger-result";
 import { MS_PER_SECOND } from "@/lib/time";
 
@@ -36,6 +39,8 @@ type HeadlineScreenProps = {
   quoteMaxAgeSeconds: number;
   /** The fields of the page's link that were not a valid rule: the page then runs the defaults and says so. */
   invalidLink: readonly (keyof RuleFormValues)[];
+  /** The link asked to replay the newest priced headline of its rule's backtest, step by step, once it is read. */
+  replayOnLoad: boolean;
 };
 
 /** The Headline Orders backtest: the rule form and the backtest of the last rule run. */
@@ -48,6 +53,7 @@ export function HeadlineScreen({
   tableMaxRows,
   quoteMaxAgeSeconds,
   invalidLink,
+  replayOnLoad,
 }: HeadlineScreenProps) {
   const backtest = useHeadlineBacktest(initial);
   const profile = useNewsProfile(backtest.values.token);
@@ -62,6 +68,11 @@ export function HeadlineScreen({
     rule !== null && pool.status === "ready" && result !== null
       ? blockingSizeOn(result.costPool, pool.data.thinLiquidityTradeShare)
       : null;
+  // The step-by-step replay is for the rule the link opened: it ends when the reader runs another one or arms this one.
+  const step = useMemo(() => stepReplay(backtest.state, rule?.side ?? null), [backtest.state, rule]);
+  const stepMode = replayOnLoad && backtest.runId === 0;
+  useReplayOnLoad(stepMode && step.kind === "ready" ? step.newsId : null, arm.replayItem);
+  const chainShown = stepMode && !arm.armed && (arm.replayed || arm.trigger.status === "idle");
   const replayableIds = useMemo(() => new Set(headlines.map((item) => String(item.id))), [headlines]);
   // On a phone the arm card is a sheet. It closes when a trigger starts, so the result under it is what the reader sees.
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -82,6 +93,15 @@ export function HeadlineScreen({
         it: while this tab is open it watches for matching news and asks your wallet to sign.
       </PageIntro>
       {invalidLinkText(invalidLink) !== null && <Notice tone="error">{invalidLinkText(invalidLink)}</Notice>}
+      {chainShown && (
+        <ReplayChain
+          step={step}
+          response={result}
+          trigger={arm.trigger}
+          busy={arm.busy}
+          onReplay={() => step.kind === "ready" && arm.replayItem(step.newsId)}
+        />
+      )}
       {/* From 1,280 px the rule and the arm card share the top, the arm card in view while the rule is edited; the result spans the width under them. */}
       <div className="grid items-start gap-4 xl:grid-cols-12">
         <div className="min-w-0 xl:col-span-8">
@@ -130,7 +150,7 @@ export function HeadlineScreen({
               }}
             />
           </ArmSheet>
-          {rule !== null && (
+          {rule !== null && !chainShown && (
             <TriggerResult
               trigger={arm.trigger}
               sign={arm.sign}

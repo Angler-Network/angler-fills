@@ -22,6 +22,7 @@ You need no wallet and no key.
 
 - [/](https://fills.angler.network) is the landing page: the finding of the default rule and the three ways in. [/swap](https://fills.angler.network/swap) is the swap screen. Type an amount in "You pay". The card shows the expected cost.
 - [/headline](https://fills.angler.network/headline) is Headline Orders. Press "Run backtest". Each trade shows its article, its candles and its cost.
+- [Replay a headline step by step](https://fills.angler.network/headline?token=JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN&side=buy&minImportance=20&keyword=&sizeUsd=1000&holdingMinutes=60&maxCostBps=100&replay=newest) (also on the landing page, next to the featured rule) opens the default rule, runs its backtest and replays its newest headline that has both candles, with no further click. One card shows the chain with the source and time of each step: the article and when Angler read it, why it counts for the token (its coin tags and the confidence the backtest requires), the entry and exit minute candles from CoinGecko, the Jupiter quote read for the replay, the guard's decision and its reason, and the JSON answers. Nothing is sent. It works in demo mode too, on the recorded data.
 - [/report](https://fills.angler.network/report) is the execution report. Paste an address, or click the example wallet: [FapK...pBxS](https://fills.angler.network/report/FapKH9zrVMQzwA4zGkXEuj5z3BGpTCbfSfHXcbmFpBxS). The page shows the source and the read time of every figure.
 
 ## For agents and developers

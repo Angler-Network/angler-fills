@@ -13,6 +13,8 @@ type FindingCardProps = {
   feature: Feature | null;
   /** The backtest page's link to exactly the rule on the card. */
   ruleHref: string;
+  /** The same rule's link that also replays one of its headlines step by step. */
+  replayHref: string;
   /** The server is still reading the figures after a start: the card says so instead of "no headline". */
   reading: boolean;
 };
@@ -76,13 +78,21 @@ function Sources({ finding }: { finding: Finding }) {
  * The featured rule over the news history: what it made after cost when it has an edge, else what its guard kept the
  * reader out of, and the median move and cost of its trades. Every figure comes from the backtest its link opens.
  */
-export function FindingCard({ feature, ruleHref, reading }: FindingCardProps) {
+export function FindingCard({ feature, ruleHref, replayHref, reading }: FindingCardProps) {
   const runLink = (
     <Link
       href={ruleHref}
       className="accent-focus inline-flex h-10 w-fit shrink-0 items-center rounded-control bg-app-accent px-4 text-control font-semibold text-app-on-accent transition-colors duration-150 hover:bg-app-accent/85 active:translate-y-px"
     >
       Run this backtest
+    </Link>
+  );
+  const replayLink = (
+    <Link
+      href={replayHref}
+      className="accent-focus w-fit text-control font-medium text-app-ink underline underline-offset-2 hover:text-app-accent"
+    >
+      Replay a headline step by step
     </Link>
   );
   if (feature === null) {
@@ -97,7 +107,10 @@ export function FindingCard({ feature, ruleHref, reading }: FindingCardProps) {
             ? "The server is reading today's headlines and quotes for the featured rule; its figures show here in a moment. The backtest runs now from the button."
             : "No headline of the featured token has a price in the window yet. Open the backtest to pick another token."}
         </p>
-        {runLink}
+        <div className="flex flex-wrap items-center gap-3">
+          {runLink}
+          {replayLink}
+        </div>
       </section>
     );
   }
@@ -115,7 +128,10 @@ export function FindingCard({ feature, ruleHref, reading }: FindingCardProps) {
           </h2>
           <p className="text-[13px] tabular-nums text-app-ink">{ruleLine(featured, finding.symbol)}</p>
         </div>
-        {runLink}
+        <div className="flex flex-col items-end gap-2">
+          {runLink}
+          {replayLink}
+        </div>
       </div>
       <Lead featured={featured} />
       <FindingMedians finding={finding} showVerdict={featured.kind === "plain"} />
