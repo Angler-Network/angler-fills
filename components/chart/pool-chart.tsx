@@ -1,6 +1,7 @@
 "use client";
 
 import type { Bar, ChartWidget } from "@angler-network/charts";
+import { keepTrueMinus } from "./true-minus";
 import { useEffect, useRef, useState } from "react";
 import { type ChartCandle, pricePrecision } from "@/lib/spot/chart-data";
 import { anglerTheme } from "./angler-theme";
@@ -33,10 +34,12 @@ export function PoolChart({ candles, intervalLabel, loading }: PoolChartProps) {
     const container = containerRef.current;
     if (!container) return;
     let made: ChartWidget | null = null;
+    let stopMinus: (() => void) | null = null;
     let cancelled = false;
     void import("@angler-network/charts").then(({ createChartWidget }) => {
       if (cancelled) return;
       made = createChartWidget(container, { toolbar: false, theme: anglerTheme(), fontUrl: SORA_FONT_URL });
+      stopMinus = keepTrueMinus(container);
       // It fails to start when the browser has neither WebGPU nor WebGL2 (hardware acceleration off, a blocked GPU).
       made.ready.then(
         () => !cancelled && setState("ready"),
@@ -50,6 +53,7 @@ export function PoolChart({ candles, intervalLabel, loading }: PoolChartProps) {
     return () => {
       cancelled = true;
       setWidget(null);
+      stopMinus?.();
       made?.destroy();
     };
   }, []);

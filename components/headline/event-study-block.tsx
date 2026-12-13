@@ -52,7 +52,7 @@ export function EventStudyBlock({ study, symbol, rule }: EventStudyBlockProps) {
             {formatRate(study.roundTripBps)}.
           </caption>
           <thead>
-            <tr className="text-caption text-app-muted">
+            <tr className="text-[11px] font-medium text-app-faint">
               <th scope="col" className="px-3 py-2 font-normal">
                 Importance
               </th>
