@@ -1,4 +1,4 @@
-import { formatRate, formatTokenAmount, formatTokenPrice, formatUsd } from "@/lib/format";
+import { formatRate, formatTokenAmount, formatTokenPrice, formatUsd, formatInteger } from "@/lib/format";
 import { Badge } from "@/components/ui/badge";
 import { exactValues, marketRatio } from "@/lib/report/view/exact-values";
 import { FEE_NOT_READ_LABEL } from "@/lib/report/view/swap-state";
@@ -53,7 +53,7 @@ function NetworkFee({ fee, swapTimestamp }: { fee: CostRow["networkFee"]; swapTi
       <>
         <Badge tone="neutral">Fee on another swap</Badge>
         <div className="text-caption text-app-faint tabular-nums">
-          This transaction paid {fee.lamports} lamports once, counted on another swap of it
+          This transaction paid {formatInteger(Number(fee.lamports))} lamports once, counted on another swap of it
         </div>
       </>
     );
@@ -63,7 +63,7 @@ function NetworkFee({ fee, swapTimestamp }: { fee: CostRow["networkFee"]; swapTi
       <div className="tabular-nums" title={fee.usd}>
         {formatUsd(fee.usd)}
       </div>
-      <div className="text-caption text-app-muted tabular-nums">{fee.lamports} lamports</div>
+      <div className="text-caption text-app-muted tabular-nums">{formatInteger(Number(fee.lamports))} lamports</div>
       <FeeParts parts={fee.parts} />
       <BenchmarkLine label="SOL" benchmark={fee.solBenchmark} swapTimestamp={swapTimestamp} />
       <div className="text-caption text-app-faint" title={fee.solPool.address}>

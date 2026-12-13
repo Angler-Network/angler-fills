@@ -1,4 +1,4 @@
-import { formatPercent, formatRate, formatTokenAmount, formatUsd } from "@/lib/format";
+import { formatPercent, formatRate, formatTokenAmount, formatUsd, formatInteger } from "@/lib/format";
 import type { PreTrade } from "@/hooks/use-pre-trade";
 import type { QuoteAmounts } from "@/lib/jupiter/quoted-cost";
 import { Money } from "@/lib/money";
@@ -98,9 +98,9 @@ export function ExpectedCostSection({ prices, cost, sellToken, buyToken }: Expec
       <SourceNote read={prices.data.provenance}>
         both rates from Jupiter quotes of the same pair, so no pool price enters the cost: size cost = 1 − rate at your
         size ÷ rate at about $1, never below 0. The {sellToken.symbol} price from Coingecko turns it into dollars and
-        sizes the reference quote. The network fee is the base fee of {networkFee.lamports} lamports only: a priority
-        fee is not included. Jupiter&apos;s price impact is already inside the amount you receive, so it is shown for
-        information and not added.
+        sizes the reference quote. The network fee is the base fee of {formatInteger(Number(networkFee.lamports))}{" "}
+        lamports only: a priority fee is not included. Jupiter&apos;s price impact is already inside the amount you
+        receive, so it is shown for information and not added.
       </SourceNote>
     </Section>
   );
