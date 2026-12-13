@@ -157,10 +157,12 @@ test("a rule whose edge is not checked arms only once the cost-check-only box is
   await page.getByRole("button", { name: "Connect wallet" }).click();
   await page.getByRole("dialog").getByRole("button", { name: MOCK_WALLET_NAME }).click();
 
-  await expect(page.getByText(/^Edge not checked: fewer than \d+ headlines with a price \(n = 3\)\.$/)).toBeVisible();
+  await expect(
+    page.getByText(/^Edge not checked: fewer than \d+ headlines with a price \(n = 3\)\.$/).filter({ visible: true }),
+  ).toBeVisible();
   const arm = page.getByRole("button", { name: "Arm", exact: true });
   await expect(arm).toBeDisabled();
-  await expect(page.getByText("Tick the box to arm with the cost check only.")).toBeVisible();
+  await expect(page.getByText("Tick the box to arm with the cost check only.").filter({ visible: true })).toBeVisible();
   const confirm = page.getByRole("checkbox", {
     name: /^Arm with the cost check only: the edge is not checked \(n = 3, needs \d+\)\.$/,
   });
