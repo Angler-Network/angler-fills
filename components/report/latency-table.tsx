@@ -24,6 +24,12 @@ const HEADINGS = [
   "Fill price (USD)",
   "Delay cost (USD)",
 ];
+const NUMERIC = new Set<string>([
+  "Delay (read to swap)",
+  "Price at publication (USD)",
+  "Fill price (USD)",
+  "Delay cost (USD)",
+]);
 const COLUMNS = HEADINGS.length;
 const TRANSACTION_COLUMNS = 1;
 /** Token, news and delay cells. */
@@ -55,7 +61,12 @@ export function LatencyTable({ entries, network }: LatencyTableProps) {
   const hidden = Math.max(0, entries.length - shown);
   return (
     <>
-      <DataTable scrollLabel="Latency table, scrolls sideways" label="Latency tax by swap" headings={HEADINGS}>
+      <DataTable
+        scrollLabel="Latency table, scrolls sideways"
+        label="Latency tax by swap"
+        headings={HEADINGS}
+        numeric={NUMERIC}
+      >
         {entries.slice(0, shown).map((entry, index) => (
           <tr key={`${entry.swap.txSignature}-${index}`} className={DATA_ROW}>
             <TransactionCell swap={entry.swap} network={network} />
