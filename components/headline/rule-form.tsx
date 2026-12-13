@@ -2,6 +2,8 @@
 
 import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
+import { SourceChip } from "@/components/ui/source-chip";
+import { PROVIDERS } from "@/lib/links";
 import type { NewsProfileRead } from "@/hooks/use-news-profile";
 import type { RecordedToken } from "@/lib/coingecko/manifest";
 import { readRuleForm, type RuleFormValues, tokenHint } from "@/lib/headline/view/rule-form";
@@ -86,6 +88,16 @@ export function RuleForm({
         selected={values.token}
         onPick={(address) => onChange("token", address)}
       />
+      {profile.state.status === "ready" && (
+        <div>
+          <SourceChip
+            subject="Headline counts"
+            provider={PROVIDERS.angler}
+            provenance={profile.state.data.provenance}
+            detail="the histogram and the counts on the token chips"
+          />
+        </div>
+      )}
       <TokenPicker quoteAssets={quoteAssets} canSearch={!demoMode} onPick={(address) => onChange("token", address)} />
       <details className="text-caption text-app-muted">
         <summary className="cursor-pointer">Paste a mint address</summary>

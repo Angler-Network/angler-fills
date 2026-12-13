@@ -108,6 +108,8 @@ test("a recorded token is one click away: nobody has to paste a mint", async ({ 
   const offered = page.getByRole("group", { name: "Tokens with headlines" });
   const buttons = offered.getByRole("button");
   await expect(buttons.first()).toBeVisible();
+  // The counts on the chips and the histogram name their source and when they were read.
+  await expect(page.getByRole("group", { name: "Source: Headline counts" })).toBeVisible();
   const last = buttons.last();
   const title = await last.locator("[title]").first().getAttribute("title");
   await last.click();
