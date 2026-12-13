@@ -276,7 +276,7 @@ test("while the candles load the chart says so, and a screen reader is not told 
   await page.goto("/swap");
 
   await expect(page.getByText("Loading candles…")).toBeVisible();
-  // The widget's own summary reads "1h, candles: no data." until the candles arrive: the chart is hidden from a screen reader until then.
+  // The chart summary reads "1h candles: no data." until the candles arrive: the chart is hidden from a screen reader until then.
   const chart = page.getByRole("group", { name: "Pool price candles" });
   await expect(chart).toHaveCount(0);
   await savePageScreenshot(page, "spot-loading-candles");
