@@ -32,6 +32,7 @@ export default async function HeadlinePage({ searchParams }: HeadlinePageProps) 
       demoMode={config.demoMode}
       quoteAssets={config.quoteAssetAddresses}
       pollSeconds={config.headline.pollSeconds}
+      tableMaxRows={config.headline.tableMaxRows}
       quoteMaxAgeSeconds={config.swap.quoteMaxAgeSeconds}
       initial={link.values}
       invalidLink={link.invalid}

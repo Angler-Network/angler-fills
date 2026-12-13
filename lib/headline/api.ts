@@ -159,7 +159,7 @@ export const backtestResponseSchema = z.object({
   tradeCharts: tradeChartsSchema,
   /** The article of each trade, by news id. */
   articles: z.record(z.string(), article),
-  /** Each priced trade's timeline, by news id: the publisher's time, when Angler received the item, and the entry, each priced from the pool's candles. */
+  /** The timeline of each priced trade that has a chart (`HEADLINE_MAX_TRADE_CHARTS`, newest first), by news id: the publisher's time, when Angler received the item, and the entry, each priced from the pool's candles. */
   timelines: z.record(z.string(), z.array(timelineStepSchema)),
   /** The medians of those timelines: how long each step took and how much of the move was already in the price. */
   timelineSummary: timelineSummarySchema,
