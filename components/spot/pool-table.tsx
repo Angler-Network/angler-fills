@@ -31,7 +31,7 @@ const UNIT_MARK = {
   changes_in_span: "price as listed",
 } as const;
 
-const head = "px-1.5 py-1.5 sm:px-2 text-left text-caption font-medium text-app-faint";
+const head = "px-1.5 py-1.5 sm:px-2 text-left text-[11px] font-medium text-app-faint";
 const cell = "px-1.5 py-2 sm:px-2 text-control tabular-nums text-app-ink";
 
 /** Rows a phone shows before "Show all": the list can be 20 rows long, and the swap card sits next to it. */
