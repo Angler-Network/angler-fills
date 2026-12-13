@@ -1,10 +1,11 @@
 "use client";
 
+import { GlancePrice } from "@/components/ui/compact-price";
 import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { ScrollTable } from "@/components/ui/scroll-table";
 import type { PoolView } from "@/lib/spot/api";
-import { formatTokenPrice, formatUsdCompact } from "@/lib/format";
+import { formatUsdCompact } from "@/lib/format";
 import { liquidityNotCredible } from "@/lib/spot/main-pool";
 import { isThinPool, tokenPriceUsd } from "@/lib/spot/pools";
 
@@ -94,7 +95,7 @@ export function PoolTable({
                 </td>
                 <td className={`${cell} hidden text-app-muted sm:table-cell`}>{pool.dex?.name ?? "Unknown"}</td>
                 <td className={`${cell} text-right`}>
-                  {formatTokenPrice(tokenPriceUsd(pool, tokenAddress))}
+                  <GlancePrice value={tokenPriceUsd(pool, tokenAddress)} />
                   {pool.scaledUi && (
                     <span className="block text-caption text-app-warn">{UNIT_MARK[pool.scaledUi.unit]}</span>
                   )}

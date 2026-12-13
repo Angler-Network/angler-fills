@@ -7,7 +7,6 @@ import type { PricedRow } from "@/lib/report/view/row-types";
 import { partialSummary } from "@/lib/report/view/partial";
 import { poolSentence, verdictBasis, verdictHeadline, worstSwapSentence } from "@/lib/report/view/verdict";
 import { shortAddress } from "@/lib/solana/tokens";
-import { useCostTone } from "./cost-levels";
 import { PartialChip } from "./partial-chip";
 
 type VerdictBlockProps = {
@@ -22,16 +21,12 @@ export function VerdictBlock({ report, mostExpensive }: VerdictBlockProps) {
   const worst = worstSwapSentence(mostExpensive);
   const notPriced = report.counts.swaps - totals.overall.swaps;
   const partial = partialSummary(report);
-  const tone = useCostTone();
   return (
     <section
       aria-labelledby="verdict-title"
       className="flex flex-col gap-3 rounded-card border border-app-hairline bg-app-card shadow-card p-4"
     >
-      <h2
-        id="verdict-title"
-        className={`text-metric-xl md:text-display tabular-nums ${tone.rate(totals.overall.costBps)}`}
-      >
+      <h2 id="verdict-title" className="text-metric-lg tabular-nums text-app-ink md:text-metric-xl">
         {verdictHeadline(totals.overall)}
       </h2>
       <p className="text-control text-app-muted tabular-nums">{verdictBasis(report)}</p>

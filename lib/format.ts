@@ -7,7 +7,7 @@ import { HOURS_PER_DAY, MINUTES_PER_HOUR, SECONDS_PER_MINUTE } from "./time";
  * math never reads a rounded text, and an API answer keeps twelve significant digits (`roundDecimals`).
  */
 
-const NOT_AVAILABLE = "—";
+export const NOT_AVAILABLE = "—";
 /** The minus of a negative figure: U+2212, as wide as the plus, not the hyphen. */
 export const MINUS = "\u2212";
 const USD_PLACES = 2;
