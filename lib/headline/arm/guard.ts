@@ -54,7 +54,8 @@ export type GuardResult = {
  * Decides whether an armed rule may ask the wallet to sign. Four checks, and any one blocks:
  *  1. the engine's `estimateTradeCost` on the pool's current liquidity, against the rule's limit: the one estimate the
  *     backtest gates on, so a trade the backtest would block is blocked here;
- *  2. the thin-liquidity flag of the report and the swap card: the size against the pool's liquidity;
+ *  2. the thin-liquidity flag, at the report's and the swap card's share: the size against the liquidity of `pool`, the
+ *     backtest's cost pool, the one pool whose liquidity the page shows beside the decision;
  *  3. the quote's own price impact for the entry swap against the same limit: the engine's figure is a model of the pool,
  *     the quote is what the route would really pay, and an entry alone above the whole round trip's limit cannot pass.
  *  4. the edge: the round-trip cost of check 1 against the median move that the rule's backtest measured at its holding

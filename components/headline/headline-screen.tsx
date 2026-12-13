@@ -7,7 +7,7 @@ import { useHeadlineBacktest } from "@/hooks/use-headline-backtest";
 import { useMainPool } from "@/hooks/use-main-pool";
 import { useNewsProfile } from "@/hooks/use-news-profile";
 import { replayHeadlines } from "@/lib/headline/arm/replay-items";
-import { blockingSizeUsd } from "@/lib/headline/view/blocking-size";
+import { blockingSizeOn } from "@/lib/headline/view/blocking-size";
 import type { RuleFormValues } from "@/lib/headline/view/rule-form";
 import { formatUtcClock } from "@/lib/report/view/format-time";
 import { ModeBadge } from "@/components/ui/mode-badge";
@@ -57,13 +57,10 @@ export function HeadlineScreen({
   const edge = useMemo(() => (result === null ? null : guardEvidenceOf(result)), [result]);
   const arm = useHeadlineArm({ rule, edge, headlines, demoMode, pollSeconds, quoteMaxAgeSeconds });
   const pool = useMainPool(rule?.token ?? backtest.values.token);
+  // The guard measures the share on the backtest's cost pool, so the size is a share of that pool and of no other.
   const blockingSize =
-    rule !== null && pool.status === "ready"
-      ? blockingSizeUsd(
-          // The guard measures the share on the cost pool, the one the backtest named.
-          result?.costPool.reserveInUsd ?? pool.data.pool?.reserveInUsd ?? null,
-          pool.data.thinLiquidityTradeShare,
-        )
+    rule !== null && pool.status === "ready" && result !== null
+      ? blockingSizeOn(result.costPool, pool.data.thinLiquidityTradeShare)
       : null;
   const replayableIds = useMemo(() => new Set(headlines.map((item) => String(item.id))), [headlines]);
   // On a phone the arm card is a sheet. It closes when a trigger starts, so the result under it is what the reader sees.
@@ -125,11 +122,11 @@ export function HeadlineScreen({
               onArm={arm.arm}
               onDisarm={arm.disarm}
               onReplay={arm.replay}
-              blockingSizeUsd={blockingSize}
+              blockingSize={blockingSize}
               onTryBlocked={() => {
                 if (blockingSize === null) return;
                 setSheetOpen(false);
-                backtest.runWithChange({ sizeUsd: blockingSize });
+                backtest.runWithChange({ sizeUsd: blockingSize.sizeUsd });
               }}
             />
           </ArmSheet>

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { type GuardResult, runGuard } from "@/lib/headline/arm/guard";
 import type { Rule } from "@/lib/headline/types";
-import { verdictSentence } from "./guard-view";
+import { guardRows, reasonText, verdictSentence } from "./guard-view";
 
 const RULE: Rule = {
   token: "JUP",
@@ -28,7 +28,7 @@ describe("verdictSentence", () => {
   it("names the cost and the limit when the guard allows", () => {
     const guard = runGuard({ ...base, pool: { address: "P", liquidityUsd: "1500000" } });
     expect(guard.allowed).toBe(true);
-    expect(verdictSentence(guard)).toMatch(
+    expect(verdictSentence(guard, null)).toMatch(
       /^Allowed: estimated cost [\d.]+% \([\d.]+ bps\) is under your 0\.50% \(50 bps\) limit\.$/,
     );
   });
@@ -37,7 +37,7 @@ describe("verdictSentence", () => {
     // 1000 USD in a 1.5M pool: the round trip costs about 13 bps, the median move of the headlines 1.9 bps.
     const edge = { n: 36, minSample: 10, medianMoveBps: "1.9", holdingMinutes: 60 };
     const guard = runGuard({ ...base, edge, pool: { address: "P", liquidityUsd: "1500000" } });
-    expect(verdictSentence(guard)).toMatch(
+    expect(verdictSentence(guard, null)).toMatch(
       /^Blocked: no edge\. Cost [\d.]+ bps is above the median move of 1\.9 bps after 60 min \(n = 36\)\.$/,
     );
   });
@@ -45,13 +45,15 @@ describe("verdictSentence", () => {
   it("allows, and says the edge was not checked, with fewer headlines than the minimum", () => {
     const edge = { n: 4, minSample: 10, medianMoveBps: "1.9", holdingMinutes: 60 };
     const guard = runGuard({ ...base, edge, pool: { address: "P", liquidityUsd: "1500000" } });
-    expect(verdictSentence(guard)).toMatch(/ Edge not checked: fewer than 10 headlines with a price \(n = 4\)\.$/);
+    expect(verdictSentence(guard, null)).toMatch(
+      / Edge not checked: fewer than 10 headlines with a price \(n = 4\)\.$/,
+    );
   });
 
   it("names the cost, the limit, the pool and the share of the pool when the cost blocks", () => {
     const guard = runGuard({ ...base, quotePriceImpact: null, pool: { address: "P", liquidityUsd: "26113" } });
-    expect(verdictSentence(guard)).toBe(
-      "Blocked: estimated cost 14.23% (1422.8 bps) is above your 0.50% (50 bps) limit. Pool $26,113; your trade is 3.82% of it.",
+    expect(verdictSentence(guard, "JUP / SOL on Meteora")).toBe(
+      "Blocked: estimated cost 14.23% (1422.8 bps) is above your 0.50% (50 bps) limit. Pool JUP / SOL on Meteora, $26,113; your trade is 3.82% of it.",
     );
   });
 
@@ -62,14 +64,41 @@ describe("verdictSentence", () => {
       quotePriceImpact: null,
       pool: { address: "P", liquidityUsd: "1500000" },
     });
-    expect(verdictSentence(guard)).toMatch(
+    expect(verdictSentence(guard, null)).toMatch(
       /^Blocked: estimated cost [\d.]+% \([\d.]+ bps\) is above your 0\.05% \(5 bps\) limit\. Pool \$1,500,000; your trade is 0\.0666% of it\.$/,
     );
   });
 
   it("says why when no liquidity is known", () => {
     const guard = runGuard({ ...base, pool: { address: "P", liquidityUsd: null } });
-    expect(verdictSentence(guard)).toBe("Blocked: Coingecko gives no liquidity for this token's pool.");
+    expect(verdictSentence(guard, null)).toBe("Blocked: Coingecko gives no liquidity for this token's pool.");
+  });
+});
+
+describe("the pool of the liquidity and of the thin share", () => {
+  // $13,923 in a $1,391,161 pool: 1% of it, the thin share. The liquidity shown and the share are of the same pool.
+  const guard = runGuard({
+    ...base,
+    rule: { ...RULE, sizeUsd: "13923", maxCostBps: "100" },
+    thinShare: "0.01",
+    pool: { address: "P", liquidityUsd: "1391161" },
+  });
+  const pool = "JUP / SOL on Meteora";
+
+  it("names the pool in the liquidity row and the share row", () => {
+    const labels = guardRows(guard, pool).map((row) => row.label);
+    expect(labels).toContain("Liquidity of JUP / SOL on Meteora (CoinGecko token pools, today's value)");
+    expect(labels).toContain("Share of JUP / SOL on Meteora against the thin share");
+    expect(guardRows(guard, pool).find((row) => row.label.startsWith("Liquidity of"))?.value).toBe("$1,391,161");
+  });
+
+  it("names the same pool in the thin-liquidity reason", () => {
+    const thin = guard.reasons.find((reason) => reason.kind === "thin_liquidity");
+    expect(thin).toBeDefined();
+    if (thin === undefined) return;
+    expect(reasonText(thin, pool)).toBe(
+      "The trade is 1% of the liquidity of JUP / SOL on Meteora, at or above the thin-liquidity share of 1%.",
+    );
   });
 });
 
@@ -100,6 +129,6 @@ describe("the boundary of the limit", () => {
       "Allowed: estimated cost 0.29% (28.9 bps) is under your 0.50% (50 bps) limit.",
     ],
   ])("%s", (_name, guard, sentence) => {
-    expect(verdictSentence(guard)).toBe(sentence);
+    expect(verdictSentence(guard, null)).toBe(sentence);
   });
 });
