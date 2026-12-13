@@ -137,7 +137,13 @@ describe("newsForEquity", () => {
     { title: "Strategy Is Worth $4 Billion Less Than Its Bitcoin", kept: false },
     { title: "Nebius Stock Slides 7%", kept: false },
     { title: "NVDAx volume doubles on Solana", kept: false },
-    { title: "Chip stocks slide", summary: "Nvidia led the losses of the day.", kept: true },
+    // A market story that names the company only in its summary is not a headline about it (13 December: "Nasdaq sinks
+    // about 4% as AI rout…" was counted for NVDAx).
+    {
+      title: "Nasdaq sinks about 4% as AI rout spooks Wall St",
+      summary: "Nvidia led the losses of the day.",
+      kept: false,
+    },
     { title: "Les puces reculent", originalTitle: "Nvidia recule de 3 %", kept: true },
   ])(
     "keeps a tagged item only when its headline names the company or the ticker: $title",
