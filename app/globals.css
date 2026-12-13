@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* The light theme: the dark one is the default, so this is the one variant a component needs. */
+@custom-variant light-scheme (@media (prefers-color-scheme: light));
+
 /* Sora (SIL OFL 1.1, public/fonts/OFL.txt), self-hosted. Ported from Angler Terminal with its design tokens. */
 @font-face {
   font-family: "Sora";
@@ -60,17 +63,16 @@
   --color-app-shell-top: rgb(var(--app-shell-top));
   --color-app-toggle-off: rgb(var(--app-toggle-off));
   --color-app-up: rgb(var(--app-up));
+  --color-app-up-fill: rgb(var(--app-up-fill));
+  --color-app-down-fill: rgb(var(--app-down-fill));
   --color-app-warn: rgb(var(--app-warn));
   /* A row under the pointer (ledger lists): the chip tone, see-through. */
   --color-app-hover: rgb(var(--app-chip) / 0.55);
   /*
-    The accent (--app-brand, the same on every theme; --app-accent stays the user's appearance pick): the interaction
-    colour, and only that. #6ea8ff with navy text reads 7.72:1 (WCAG AA). Use it for exactly:
-      - the selected state of tabs and segmented controls: a 2px accent underline, the label in --app-ink (accent-tab);
-      - the primary call to action (bg-app-brand + text-app-on-brand);
-      - a live-data dot;
-      - focus rings, and a 2px accent left edge on a hovered or focused table row (accent-row, accent-focus).
-    Never for decoration, numbers or icons. Green and red (--app-up / --app-down) mean a gain or a passed check and a loss or a block; amber (--app-warn) a warning.
+    Two blues. --app-accent (Angler navy) fills the one primary button of a view and draws the focus ring and a single
+    chart line. --app-brand (#6ea8ff) is the interaction blue: the 2px underline of a selected tab or segment and a
+    live-data dot, nothing else. Green and red (--app-up / --app-down) mean price direction, gain and loss, buy and sell
+    only; amber (--app-warn) a warning; --app-danger an error.
   */
   --color-app-brand: rgb(var(--app-brand));
   --color-app-on-brand: rgb(var(--app-on-brand));
@@ -79,8 +81,11 @@
   --radius-card: 1rem;
   --radius-inset: 0.75rem;
   --radius-control: 0.5rem;
-  /* Solid call-to-action buttons. */
-  --radius-cta: 6px;
+  /* Call-to-action buttons take the control radius; chips and badges, tags. */
+  --radius-cta: 0.5rem;
+  --radius-chip: 6px;
+  --radius-tag: 4px;
+  --shadow-card: var(--app-shadow-card);
 
   /*
     Type scale (Sora). Metrics (prices, points, volume) are tabular with a slight negative tracking.
@@ -119,56 +124,116 @@
   }
 }
 
-/* Angler Terminal's "deepnavy" theme, the only theme here. */
+/*
+  Angler's two themes. Dark is "midnight", the default; light is "angler-navy", taken when the system asks for light.
+  Triplets, so the alpha utilities work. Green and red mean price direction, gain and loss, buy and sell; amber a warning.
+*/
 :root {
-  --app-shell-top: 3 12 21;
-  --app-shell-bottom: 3 12 21;
-  --app-panel: 3 12 21;
-  --app-card: 10 22 35;
-  --app-chip: 17 33 49;
-  --app-hairline: 23 42 61;
-  --app-hairline-strong: 34 56 79;
-  --app-ink: 243 247 253;
-  --app-muted: 159 176 198;
-  --app-faint: 133 151 173;
-  --app-dialog: 10 22 35;
-  --app-line: 23 42 61;
-  --app-selected: 23 42 61;
-  --app-field: 17 33 49;
-  --app-field-hover: 23 42 61;
-  --app-field-border: 34 56 79;
-  --app-toggle-off: 34 56 79;
-  --app-ring: 34 56 79;
-  --app-focus: 34 56 79;
-  --app-danger: 240 129 120;
-  --app-up: 38 166 154;
-  --app-down: 246 98 95;
-  /* Amber: a warning that is not a block (cost level medium, stale, unreliable price). Reads 9.7:1 on the card, 8.7:1 on a chip. */
-  --app-warn: 245 176 65;
-  --app-accent: 11 19 32;
-  --app-on-accent: 255 255 255;
+  --app-panel: 7 11 17;
+  --app-card: 14 20 28;
+  --app-dialog: 14 20 28;
+  --app-chip: 21 29 40;
+  --app-selected: 28 38 51;
+  --app-hairline: 28 38 51;
+  --app-hairline-strong: 42 54 70;
+  --app-field: 21 29 40;
+  --app-field-hover: 28 38 51;
+  --app-field-border: 42 54 70;
+  --app-ink: 238 242 248;
+  --app-muted: 154 166 182;
+  --app-faint: 118 128 142;
+  --app-accent: 182 207 241;
+  --app-on-accent: 7 11 17;
   --app-brand: 110 168 255;
   --app-on-brand: 11 19 32;
+  /* Direction as text. The fills of bars and candles use the same hue in dark. */
+  --app-up: 38 166 154;
+  --app-down: 239 83 80;
+  --app-up-fill: 38 166 154;
+  --app-down-fill: 239 83 80;
+  --app-danger: 240 129 120;
+  --app-warn: 245 165 36;
+  /* Kept names: a line inside a chart, an unset toggle, the shell of the page. */
+  --app-line: 28 38 51;
+  --app-toggle-off: 42 54 70;
+  --app-ring: 42 54 70;
+  --app-focus: 42 54 70;
+  --app-shell-top: 7 11 17;
+  --app-shell-bottom: 7 11 17;
+  --app-shadow-card: inset 0 1px 0 rgb(245 245 245 / 0.05), 0 14px 32px -22px rgb(0 0 0 / 0.6);
   color-scheme: dark;
 }
 
-/* The accent focus ring, as in Angler Terminal. A field's own border (--app-field-border) is the colour of its focus token, so the ring is the mark. */
+@media (prefers-color-scheme: light) {
+  :root {
+    --app-panel: 233 238 247;
+    --app-card: 255 255 255;
+    --app-dialog: 221 232 247;
+    --app-chip: 238 242 248;
+    --app-selected: 198 218 243;
+    --app-hairline: 226 232 241;
+    --app-hairline-strong: 210 218 231;
+    --app-field: 238 242 248;
+    --app-field-hover: 226 232 241;
+    --app-field-border: 210 218 231;
+    --app-ink: 19 35 58;
+    --app-muted: 76 90 111;
+    --app-faint: 92 107 127;
+    --app-accent: 11 19 32;
+    --app-on-accent: 255 255 255;
+    --app-brand: 110 168 255;
+    --app-on-brand: 11 19 32;
+    /* On white the raw hues read 3:1; text takes the darker pair, fills keep the raw hue. */
+    --app-up: 10 118 108;
+    --app-down: 196 40 40;
+    --app-up-fill: 8 153 129;
+    --app-down-fill: 229 72 77;
+    --app-danger: 180 55 47;
+    --app-warn: 146 84 0;
+    --app-line: 226 232 241;
+    --app-toggle-off: 210 218 231;
+    --app-ring: 210 218 231;
+    --app-focus: 210 218 231;
+    --app-shell-top: 233 238 247;
+    --app-shell-bottom: 233 238 247;
+    --app-shadow-card: inset 0 1px 0 rgb(255 255 255 / 0.6), 0 14px 32px -22px rgb(3 12 21 / 0.25);
+    color-scheme: light;
+  }
+}
+
+/* The focus ring: 4px of the accent at 60%, on both themes. */
 @utility accent-focus {
   &:focus-visible {
-    outline: 2px solid rgb(var(--app-brand));
-    outline-offset: 2px;
+    outline: none;
+    box-shadow: 0 0 0 4px rgb(var(--app-accent) / 0.6);
   }
 }
 
 /* A box that draws a field's border around a bare input: the ring goes on the box, not on the input inside. */
 @utility accent-focus-box {
   &:has(input:focus-visible) {
-    outline: 2px solid rgb(var(--app-brand));
-    outline-offset: 2px;
+    box-shadow: 0 0 0 4px rgb(var(--app-accent) / 0.6);
+  }
+}
+
+@layer base {
+  :focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 4px rgb(var(--app-accent) / 0.6);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
   }
 }
 
 body {
   background: rgb(var(--app-panel));
   color: rgb(var(--app-ink));
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
 }

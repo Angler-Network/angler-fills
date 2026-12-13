@@ -64,7 +64,7 @@ export function RuleForm({
   return (
     <form
       aria-labelledby="rule-title"
-      className="flex flex-col gap-3 rounded-card bg-app-card p-4"
+      className="flex flex-col gap-3 rounded-card border border-app-hairline bg-app-card shadow-card p-4"
       onSubmit={(event) => {
         event.preventDefault();
         if (checked.rule !== null) onRun();

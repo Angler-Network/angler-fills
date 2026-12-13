@@ -14,7 +14,7 @@ type BacktestProvenanceProps = {
  */
 export function BacktestProvenance({ response }: BacktestProvenanceProps) {
   return (
-    <div className="flex flex-wrap items-center gap-1.5 rounded-card bg-app-card p-4">
+    <div className="flex flex-wrap items-center gap-1.5 rounded-card border border-app-hairline bg-app-card shadow-card p-4">
       <SourceChip
         subject="Prices, pool and liquidity"
         provider={PROVIDERS.coingecko}
