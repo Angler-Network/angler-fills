@@ -28,6 +28,8 @@ function readQuote(estimatePerLegBps: string) {
     costBps: QUOTE_COST_BPS,
     betterThanPriceBps: null,
     differenceBps: new Dec(estimatePerLegBps).minus(QUOTE_COST_BPS).toFixed(),
+    // No quote back: the one-way cost is what the trades pay.
+    roundTrip: null,
     quoteProvenance: {
       source: "swap API /quote",
       endpoint: "/swap/v1/quote",
