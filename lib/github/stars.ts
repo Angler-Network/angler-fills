@@ -29,8 +29,8 @@ async function fetchStars(config: Pick<AppConfig, "upstreamTimeoutMs">): Promise
  * number, never a 0.
  */
 export async function readRepoStars(config: AppConfig = getConfig()): Promise<number | null> {
-  // Demo mode calls no outside service: the button shows the mark alone.
-  if (config.demoMode) return null;
+  // Demo mode calls no outside service, and 0 seconds turns the read off: the button shows the mark alone.
+  if (config.demoMode || config.githubStarsCacheSeconds === 0) return null;
   kept ??= new TtlCache<number>(config.githubStarsCacheSeconds * MS_PER_SECOND, FAILURE_RETRY_MS, KEPT_COUNTS);
   try {
     return await kept.get("stars", () => fetchStars(config));

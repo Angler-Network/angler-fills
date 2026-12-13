@@ -55,7 +55,7 @@ export const envSchema = z
     ANGLER_API_KEY: optionalText,
     APP_COMMIT: optionalText,
     DEMO_VIDEO_URL: optionalText.pipe(httpsUrl.optional()),
-    GITHUB_STARS_CACHE_SECONDS: positiveIntMax(MAX_GITHUB_STARS_CACHE_SECONDS),
+    GITHUB_STARS_CACHE_SECONDS: nonNegativeInt.max(MAX_GITHUB_STARS_CACHE_SECONDS),
     PUBLIC_APP_URL: webUrl,
     UPSTREAM_TIMEOUT_MS: positiveInt,
     NETWORK_FEE_ESTIMATE_LAMPORTS: nonNegativeInt,
@@ -129,7 +129,7 @@ export type AppConfig = {
   appCommit: string | undefined;
   /** The published demo video: the footer links it only when set. */
   demoVideoUrl: string | undefined;
-  /** Seconds the repository's star count is kept between reads of GitHub's API. */
+  /** Seconds the repository's star count is kept between reads of GitHub's API; 0 reads none. */
   githubStarsCacheSeconds: number;
   /** The public address of this deployment: the base of canonical links, link previews, the sitemap and llms.txt. */
   publicAppUrl: string;

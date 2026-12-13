@@ -46,4 +46,10 @@ describe("readRepoStars", () => {
     expect(await readRepoStars(parseConfig(reportEnv))).toBeNull();
     expect(fetchMock).not.toHaveBeenCalled();
   });
+
+  it("reads nothing when the setting is 0", async () => {
+    const { readRepoStars, fetchMock } = await read(() => Promise.resolve(answer(200, { stargazers_count: 42 })));
+    expect(await readRepoStars({ ...config, githubStarsCacheSeconds: 0 })).toBeNull();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
 });
