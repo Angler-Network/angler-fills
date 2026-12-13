@@ -10,7 +10,7 @@ export const quoteAnswerSchema = z.object({ quote: quoteSchema, provenance: prov
 
 export type QuoteAnswer = z.infer<typeof quoteAnswerSchema>;
 
-/** Where and when a quote was read: `readAt` is taken when the answer arrives. Quotes are never cached. */
+/** Where and when a quote was read: `readAt` is taken when the answer arrives; an identical request within `QUOTE_SHARE_SECONDS` shares Jupiter's answer. */
 export function quoteProvenance(readAt: Date): Provenance {
   return {
     source: "swap API /quote",
