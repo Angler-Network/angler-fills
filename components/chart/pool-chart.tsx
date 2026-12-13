@@ -4,6 +4,7 @@ import type { Bar, ChartWidget } from "@angler-network/charts";
 import { keepTrueMinus } from "./true-minus";
 import { useEffect, useRef, useState } from "react";
 import { type ChartCandle, pricePrecision } from "@/lib/spot/chart-data";
+import { chartSummary } from "@/lib/spot/chart-summary";
 import { anglerTheme } from "./angler-theme";
 import { SORA_FONT_URL } from "./sora-font";
 
@@ -19,6 +20,8 @@ type PoolChartProps = {
 type ChartState = "loading" | "ready" | "error";
 
 const MS_PER_SECOND = 1000;
+/** The library refreshes its own summary at most once a second; this one follows a pan or a zoom about as fast. */
+const SUMMARY_REFRESH_MS = 2000;
 
 function toBars(candles: readonly ChartCandle[]): Bar[] {
   return candles.map((candle) => ({ ...candle, time: candle.time * MS_PER_SECOND }));
@@ -29,6 +32,7 @@ export function PoolChart({ candles, intervalLabel, loading }: PoolChartProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [widget, setWidget] = useState<ChartWidget | null>(null);
   const [state, setState] = useState<ChartState>("loading");
+  const [summary, setSummary] = useState("");
 
   useEffect(() => {
     const container = containerRef.current;
@@ -38,7 +42,13 @@ export function PoolChart({ candles, intervalLabel, loading }: PoolChartProps) {
     let cancelled = false;
     void import("@angler-network/charts").then(({ createChartWidget }) => {
       if (cancelled) return;
-      made = createChartWidget(container, { toolbar: false, theme: anglerTheme(), fontUrl: SORA_FONT_URL });
+      made = createChartWidget(container, {
+        toolbar: false,
+        theme: anglerTheme(),
+        fontUrl: SORA_FONT_URL,
+        // The page writes the summary itself, in its own date format (below).
+        accessibleSummary: false,
+      });
       stopMinus = keepTrueMinus(container);
       // It fails to start when the browser has neither WebGPU nor WebGL2 (hardware acceleration off, a blocked GPU).
       made.ready.then(
@@ -68,6 +78,21 @@ export function PoolChart({ candles, intervalLabel, loading }: PoolChartProps) {
     widget.setData(toBars(candles));
   }, [widget, candles]);
 
+  useEffect(() => {
+    if (!widget) return;
+    let stopped = false;
+    const read = () =>
+      void widget.describe().then((facts) => {
+        if (!stopped) setSummary(chartSummary(facts, `${intervalLabel} candles`));
+      });
+    read();
+    const timer = window.setInterval(read, SUMMARY_REFRESH_MS);
+    return () => {
+      stopped = true;
+      window.clearInterval(timer);
+    };
+  }, [widget, intervalLabel, candles]);
+
   return (
     <div
       className="relative h-full w-full"
@@ -77,6 +102,7 @@ export function PoolChart({ candles, intervalLabel, loading }: PoolChartProps) {
       data-candles={candles.length}
     >
       <div ref={containerRef} data-chart={state} className="absolute inset-0" />
+      <p className="sr-only">{summary}</p>
       {state === "error" && (
         <p className="absolute inset-0 flex items-center justify-center bg-app-card px-6 text-center text-caption text-app-muted">
           This browser cannot draw the chart. It needs WebGPU or WebGL2: turn on hardware acceleration.

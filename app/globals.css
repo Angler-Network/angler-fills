@@ -163,6 +163,24 @@
  * hovered, selected or highlighted row, they fall under it, so there, and only there, they read a step lighter. The
  * resolved colours are set too: Tailwind resolves them once at the root.
  */
+/*
+ * The same on light: the brief's faint, red and amber text fall under 4.5:1 on a selected row (faint 3.81, danger 4.17,
+ * warn 4.22) and its faint on a dialog (4.39). There, and only there, they read a step darker; on a selected row faint
+ * takes the muted value, since a darker faint still reads 4.22. A class that sets the surface on hover or selection
+ * counts too.
+ */
+[data-theme="angler-navy"] [class*="bg-app-selected"] {
+  --app-faint: 76 90 111;
+  --app-danger: 168 50 42;
+  --app-warn: 127 72 0;
+  --color-app-faint: rgb(76 90 111);
+  --color-app-danger: rgb(168 50 42);
+  --color-app-warn: rgb(127 72 0);
+}
+[data-theme="angler-navy"] [class*="bg-app-dialog"] {
+  --app-faint: 85 100 122;
+  --color-app-faint: rgb(85 100 122);
+}
 :root:not([data-theme="angler-navy"]) :is(.bg-app-selected, .bg-app-chip, .bg-app-field) {
   --app-faint: 133 143 158;
   --app-down: 242 107 104;
@@ -175,8 +193,7 @@
   --app-card: 255 255 255;
   --app-dialog: 221 232 247;
   --app-chip: 238 242 248;
-  /* Lighter than the navy-light selection, so a coloured figure in a selected row still reads 4.5:1. */
-  --app-selected: 214 228 245;
+  --app-selected: 198 218 243;
   --app-hairline: 226 232 241;
   --app-hairline-strong: 210 218 231;
   --app-field: 238 242 248;
@@ -184,18 +201,20 @@
   --app-field-border: 210 218 231;
   --app-ink: 19 35 58;
   --app-muted: 76 90 111;
-  --app-faint: 85 100 122;
+  --app-faint: 92 107 127;
   --app-accent: 11 19 32;
   --app-on-accent: 255 255 255;
   --app-brand: 110 168 255;
   --app-on-brand: 11 19 32;
-  /* On white the raw hues read 3:1; text takes a darker pair (4.5:1 on every light surface), fills keep the raw hue. */
-  --app-up: 8 102 93;
-  --app-down: 176 34 34;
+  /* The brief's raw hues; on white they read 3:1, so text takes the brief's mix with ink (6:1). Charts use the fills. */
+  --app-up: 38 166 154;
+  --app-down: 239 83 80;
+  --color-app-up: color-mix(in oklab, rgb(38 166 154) 55%, rgb(19 35 58));
+  --color-app-down: color-mix(in oklab, rgb(239 83 80) 55%, rgb(19 35 58));
   --app-up-fill: 8 153 129;
   --app-down-fill: 229 72 77;
-  --app-danger: 168 50 42;
-  --app-warn: 127 72 0;
+  --app-danger: 180 55 47;
+  --app-warn: 146 84 0;
   --app-line: 226 232 241;
   --app-toggle-off: 210 218 231;
   --app-ring: 210 218 231;
