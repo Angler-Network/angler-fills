@@ -6,7 +6,7 @@ News-triggered orders for Solana that refuse to fire when the cost eats the edge
 
 [Live app](https://fills.angler.network) · [Three-minute click path](docs/demo-script.md) · Data by the [CoinGecko API](https://www.coingecko.com/en/api). Built for the [Long Tail hackathon](https://superteam.fun/earn/hackathon/long-tail) (Coingecko API x Superteam), Trading & Financial Markets track.
 
-**The finding on the live app (13 December 2026).** Over 180 days, 33 JUP headlines of importance 20 or more had a price. The median move 60 minutes after the news was +0.03% (3.3 bps). Getting in and out with $1,000 cost 0.19% (18.7 bps): each swap is measured with two Jupiter quotes of the same pair, one at the trade size and one at $1, read at the time of the backtest. The move is inside the cost, so the guard blocks all 33 trades: no edge, no trade. Taken anyway, the 33 trades would have netted −$82.80 after fees (14 of 33 gained); the landing page shows that net as the loss not taken. The numbers change with the data and the quotes (quotes a few seconds apart differ by about 2 bps); the page shows its sample, its window, the quote time and its sources.
+**The finding on the live app (13 December 2026).** Over 180 days, 33 JUP headlines of importance 20 or more had a price. The median move 60 minutes after the news was +0.03% (3.3 bps). Getting in and out with $1,000 cost 0.11% (10.8 bps): each swap is measured with two Jupiter quotes of the same pair, one at the trade size and one at $1, read at the time of the backtest. The move is inside the cost, so the guard blocks all 33 trades: no edge, no trade. Taken anyway, the 33 trades would have netted −$56.64 after fees (16 of 33 gained); the landing page shows that net as the loss not taken. The numbers change with the data and the quotes (quotes a few seconds apart differ by about 2 bps); the page shows its sample, its window, the quote time and its sources.
 
 ![The landing page: the finding of the default rule and the three ways in](docs/screenshots/landing.png)
 
@@ -252,11 +252,11 @@ Built from 8 December 2026 for the hackathon:
 
 ## Screenshots
 
-All four are from the live build (<https://fills.angler.network>), 12 December 2026, with real CoinGecko reads. Each figure has its source chip and read time.
+All four are from the live build (<https://fills.angler.network>), 13 December 2026, with real CoinGecko reads and Jupiter quotes. Each figure has its source chip and read time.
 
-Headline Orders backtest of the default rule on JUP: three totals with their sample, the move after a headline against the round-trip cost, and the Arm card with the guard:
+Headline Orders backtest of the default rule on JUP: the sample and its window, the guard's verdict with what the blocked trades would have netted, the cost of each swap from live Jupiter quotes, and the move after a headline against the round-trip cost:
 
-![Headline Orders backtest: totals, how far the price moved after a headline, and the Arm card](docs/screenshots/headline-backtest.png)
+![Headline Orders backtest: the totals with the guard's verdict, the cost of each swap from Jupiter quotes, and how far the price moved after a headline](docs/screenshots/headline-backtest.png)
 
 Swap card with 2,000 SOL for JUP: the cost strip is red, the pool is thin, and the button says what the swap costs:
 
