@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 const TONES = {
   muted: "text-app-muted",
-  error: "text-app-down",
+  error: "text-app-danger",
 } as const;
 
 const SIZES = {
@@ -24,7 +24,10 @@ type NoticeProps = {
 export function Notice({ tone = "muted", size = "body", boxed = false, announce = true, children }: NoticeProps) {
   const role = announce ? (tone === "error" ? "alert" : "status") : undefined;
   return (
-    <p role={role} className={`${boxed ? "rounded-card bg-app-card p-4 " : ""}${SIZES[size]} ${TONES[tone]}`}>
+    <p
+      role={role}
+      className={`${boxed ? "rounded-card border border-app-hairline bg-app-card shadow-card p-4 " : ""}${SIZES[size]} ${TONES[tone]}`}
+    >
       {children}
     </p>
   );

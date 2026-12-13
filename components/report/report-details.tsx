@@ -12,7 +12,7 @@ type ReportDetailsProps = {
 export function ReportDetails({ report }: ReportDetailsProps) {
   const { totals, provenance } = report;
   return (
-    <details className="group rounded-card bg-app-card p-4">
+    <details className="group rounded-card border border-app-hairline bg-app-card shadow-card p-4">
       <summary className="cursor-pointer text-title">Details</summary>
       <div className="mt-4 flex flex-col gap-4">
         <ReportSummary totals={totals} provenance={provenance} />

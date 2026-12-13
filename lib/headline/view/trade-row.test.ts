@@ -57,10 +57,10 @@ const EDGE = {
   verdict: "edge",
 } as const;
 const SOURCES = {
-  liquidityRead: "read 2026-12-08 10:00:30 UTC",
+  liquidityRead: "read 8 Dec 2026, 10:00:30 UTC",
   costPoolName: "JUP / SOL, Meteora",
   quoteRead: null,
-  solCandleText: "2026-12-08 10:00:00 UTC",
+  solCandleText: "8 Dec 2026, 10:00:00 UTC",
   edge: EDGE,
 };
 
@@ -71,14 +71,14 @@ describe("tradeRowView", () => {
       statusLabel: "Taken",
       reason: null,
       counted: true,
-      ingestedText: "2026-12-08 10:00:07 UTC",
+      ingestedText: "8 Dec 2026, 10:00:07 UTC",
       article: {
         title: "Token A lists on a big exchange",
         url: "https://news.example.test/a",
-        publishedText: "2026-12-08 10:00:00 UTC",
+        publishedText: "8 Dec 2026, 10:00:00 UTC",
       },
-      entry: { timeText: "2026-12-08 10:01:00 UTC", priceText: "$2" },
-      exit: { timeText: "2026-12-08 10:11:00 UTC", priceText: "$2.2" },
+      entry: { timeText: "8 Dec 2026, 10:01:00 UTC", priceText: "$2" },
+      exit: { timeText: "8 Dec 2026, 10:11:00 UTC", priceText: "$2.2" },
       money: {
         grossText: "$100.00",
         grossReturnText: "10%",
@@ -96,7 +96,7 @@ describe("tradeRowView", () => {
   it("shows the ingest second the engine used, not the article's own time cut down", () => {
     const fractional = { ...article, ingestedAt: "2026-12-08T10:00:06.250Z" };
     const row = tradeRowView(trade, fractional, SOURCES);
-    expect(row.ingestedText).toBe("2026-12-08 10:00:07 UTC");
+    expect(row.ingestedText).toBe("8 Dec 2026, 10:00:07 UTC");
     expect(row.article).not.toHaveProperty("ingestedText");
   });
 
@@ -173,17 +173,17 @@ describe("the inputs of a priced row", () => {
   it("names where the pool liquidity and the SOL price were read, next to the cost they gave", () => {
     const row = tradeRowView(trade, article, SOURCES);
     expect(row.money?.estimatedInputsText).toBe(
-      "Pool JUP / SOL, Meteora, $1,998,000 today (read 2026-12-08 10:00:30 UTC) · size $1,000.00 · impact 0.1% in, 0.1% out",
+      "Pool JUP / SOL, Meteora, $1,998,000 today (read 8 Dec 2026, 10:00:30 UTC) · size $1,000.00 · impact 0.1% in, 0.1% out",
     );
     const quoted = { ...trade, estimate: { ...trade.estimate, impactSource: "quote" as const } };
     expect(
-      tradeRowView(quoted, article, { ...SOURCES, quoteRead: "read 2026-12-13 05:00:00 UTC" }).money
+      tradeRowView(quoted, article, { ...SOURCES, quoteRead: "read 13 Dec 2026, 05:00:00 UTC" }).money
         ?.estimatedInputsText,
     ).toBe(
-      "Live Jupiter quote at $1,000.00 (read 2026-12-13 05:00:00 UTC) · impact 0.1% a swap, counted on the entry and the exit",
+      "Live Jupiter quote at $1,000.00 (read 13 Dec 2026, 05:00:00 UTC) · impact 0.1% a swap, counted on the entry and the exit",
     );
     expect(row.money?.realisedInputsText).toBe(
-      "Exit $1,100.00, impact 0.11% · fee 5000 lamports x 2 at SOL $200, close so far of the candle opening 2026-12-08 10:00:00 UTC (that minute may still be forming)",
+      "Exit $1,100.00, impact 0.11% · fee 5000 lamports x 2 at SOL $200, close so far of the candle opening 8 Dec 2026, 10:00:00 UTC (that minute may still be forming)",
     );
   });
 });

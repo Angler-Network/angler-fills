@@ -1,5 +1,6 @@
 "use client";
 
+import { poolRuleOfAnswer } from "@/lib/spot/api";
 import { ListedMark } from "@/components/ui/listed-mark";
 import { TokenLogo } from "@/components/ui/token-logo";
 import { SourceChip } from "@/components/ui/source-chip";
@@ -51,7 +52,7 @@ export function TokenPicker({ quoteAssets, canSearch, onPick }: TokenPickerProps
             search.results.data.pools,
             search.text,
             new Set(quoteAssets),
-            search.results.data.maxLiquidityToVolume,
+            poolRuleOfAnswer(search.results.data),
           )}
           onPick={(address) => {
             search.setText("");

@@ -68,6 +68,8 @@ export const poolsResponseSchema = z.object({
   thinPoolLiquidityUsd: z.string(),
   /** A pool that lists more liquidity than this times its 24 hour volume is flagged "Liquidity not credible" and is never the main pool. */
   maxLiquidityToVolume: z.string(),
+  /** A pool with at least this share of the busiest pool's 24 hour trades is active; the main pool is the deepest active one. */
+  activeTradeShare: z.string(),
   pools: poolListSchema,
 });
 
@@ -93,3 +95,8 @@ export const candlesResponseSchema = z.object({
 });
 
 export type CandlesAnswer = z.infer<typeof candlesResponseSchema>;
+
+/** The pool rule of a pools answer, so the page ranks the pools as the server does. */
+export function poolRuleOfAnswer(answer: Pick<PoolsAnswer, "maxLiquidityToVolume" | "activeTradeShare">) {
+  return { maxLiquidityToVolume: answer.maxLiquidityToVolume, activeTradeShare: answer.activeTradeShare };
+}

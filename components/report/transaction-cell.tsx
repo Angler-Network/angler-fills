@@ -13,7 +13,7 @@ type TransactionCellProps = {
 export function TransactionCell({ swap, network, mostExpensive = false }: TransactionCellProps) {
   return (
     <th scope="row" className="px-3 py-2 text-left font-normal">
-      {mostExpensive && <div className="mb-1 text-caption text-app-down">Most expensive swap</div>}
+      {mostExpensive && <div className="mb-1 text-caption text-app-warn">Most expensive swap</div>}
       <a
         href={explorerTxUrl(swap.txSignature)}
         target="_blank"

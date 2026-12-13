@@ -1,4 +1,5 @@
 import { OHLCV_TIMEFRAMES, ohlcvSchema } from "@/lib/coingecko/ohlcv";
+import { poolRuleOf } from "@/lib/spot/env";
 import type { Pool, PoolToken } from "@/lib/coingecko/pool";
 import { poolOhlcvRequest } from "@/lib/coingecko/pool-ohlcv";
 import { searchPoolsRequest, searchPoolsSchema } from "@/lib/coingecko/search-pools";
@@ -64,10 +65,7 @@ export async function recordSpotScreen(recorder: Recorder, config: AppConfig, to
   for (const token of tokens) {
     const pools = await recorder.record(tokenPoolsRequest(network, { tokenAddress: token.address }), tokenPoolsSchema);
     // The main pool of the token first: it is the pool the chart opens with, so its candles are what the demo needs.
-    for (const pool of rankPools(pools, token.address, config.spot.maxLiquidityToVolume).slice(
-      0,
-      SPOT_POOLS_PER_TOKEN,
-    )) {
+    for (const pool of rankPools(pools, token.address, poolRuleOf(config.spot)).slice(0, SPOT_POOLS_PER_TOKEN)) {
       const side = tokenSide(pool, token.address);
       for (const timeframe of OHLCV_TIMEFRAMES) {
         await recorder.record(

@@ -77,7 +77,7 @@ test("the quote says it is Jupiter's, when it was read, how long it stays valid 
   await expect(quote.getByText(/^Fresh, \d+ seconds? left$/)).toBeVisible();
   await expect(quote.getByText("You receive (estimate)")).toBeVisible();
   const source = await openSourceChip(quote, "Quote");
-  expect(source).toMatch(/Jupiter · swap API \/quote[\s\S]*read \d\d:\d\d:\d\d UTC \(\d+ s ago\)[\s\S]*valid for 30 s/);
+  expect(source).toMatch(/Jupiter · swap API \/quote[\s\S]*read \d\d:\d\d:\d\d UTC \(\d+s ago\)[\s\S]*valid for 30 s/);
 });
 
 test("every section of the pre-trade panel says its source and the time it was read, and the checks are badged", async ({
@@ -98,7 +98,7 @@ test("every section of the pre-trade panel says its source and the time it was r
   await expect(panel.getByText(/^Source: Coingecko pool /)).toContainText(recorded);
   // The gauge's time is the end of the news window it was recorded for, not the time of the recording.
   await expect(panel.getByText(/^Source: Angler news and Coingecko minute candles/)).toContainText(
-    /Recorded \d{4}-\d\d-\d\d \d\d:\d\d:\d\d UTC\.$/,
+    /Recorded \d{1,2} [A-Z][a-z]{2} \d{4}, \d\d:\d\d:\d\d UTC\.$/,
   );
 
   const checks = panel.getByLabel("Pre-trade checks");
@@ -176,7 +176,7 @@ test("a fill better than the pool price says the pool price is a recording, and 
   await expect(notice).not.toContainText("up to a minute");
   await expect(
     page.getByText(
-      /JUP in JUP \/ SOL \([A-Za-z0-9 .()-]+, newest 1m candle \d{4}-\d\d-\d\d \d\d:\d\d UTC, \d+ min before the read\)/,
+      /JUP in JUP \/ SOL \([A-Za-z0-9 .()-]+, newest 1m candle \d{1,2} [A-Z][a-z]{2} \d{4}, \d\d:\d\d UTC, \d+ min before the read\)/,
     ),
   ).toBeVisible();
 });
@@ -191,9 +191,9 @@ test("a trade that is a large share of a thin pool turns the cost strip and the 
   const strip = page.getByRole("region", { name: "Cost estimate" });
   await expect(strip).toContainText("High cost");
   await expect(strip).toContainText(/Thin pool: this trade is [\d.]+% of it/);
-  await expect(strip).toHaveClass(/border-app-down/);
+  await expect(strip).toHaveClass(/border-app-danger/);
   const button = page.getByRole("button", { name: /^Swap anyway: costs \$[\d,.]+$/ });
-  await expect(button).toHaveClass(/bg-app-down/);
+  await expect(button).toHaveClass(/border-app-danger/);
 });
 
 test("a cheap trade in a deep pool shows a low-cost strip and the plain button", async ({ page }) => {
@@ -202,5 +202,5 @@ test("a cheap trade in a deep pool shows a low-cost strip and the plain button",
   await page.getByLabel("You pay").fill(AMOUNT_SOL);
 
   await expect(page.getByRole("region", { name: "Cost estimate" })).toContainText("Low cost");
-  await expect(page.getByRole("button", { name: "Swap", exact: true })).toHaveClass(/bg-app-brand/);
+  await expect(page.getByRole("button", { name: "Swap", exact: true })).toHaveClass(/bg-app-accent/);
 });

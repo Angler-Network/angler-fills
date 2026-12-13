@@ -40,9 +40,17 @@ const QUOTE = {
 const rule = { ...RULE, token: JUP, maxCostBps: "100" };
 const bps = (value: string) => parseDecimal(value).toNumber();
 
+describe("the main pool of JUP", () => {
+  it("is the deepest active pool, not the busiest small one", () => {
+    // Active: at least a quarter of the busiest pool's 10,454 trades. The deep Meteora pool trades 1,416 times a day.
+    const { pool } = mainPool(JUP_POOLS, JUP, { maxLiquidityToVolume: LIMIT, activeTradeShare: "0.25" });
+    expect(pool?.address).toBe("C1MgLojNLWBKADvu9BHdtgzz1oZX4dZ5zGdGcgvvW8Wz");
+  });
+});
+
 describe("the cost of a JUP trade", () => {
   it("on the busiest pool alone reads 491 bps a swap, 45 times the quote", () => {
-    const busiest = mainPool(JUP_POOLS, JUP, LIMIT).pool;
+    const [busiest] = [...JUP_POOLS].sort((a, b) => (b.transactionsH24 ?? 0) - (a.transactionsH24 ?? 0));
     expect(busiest?.address).toBe("4Ui9QdDNuUaAGqCPcDSp191QrixLzQiLxJ1Gnqvz3szP");
     const estimate = estimateTradeCost(
       rule,

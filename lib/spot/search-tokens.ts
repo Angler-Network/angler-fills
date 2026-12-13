@@ -1,7 +1,7 @@
 import type Decimal from "decimal.js";
 import { Money, parseDecimal, toDecimalString } from "@/lib/money";
 import type { PoolView } from "./api";
-import { liquidityNotCredible, mainPool } from "./main-pool";
+import { liquidityNotCredible, mainPool, type PoolRule } from "./main-pool";
 import { tokenPriceUsd } from "./pools";
 
 export type SearchToken = {
@@ -65,7 +65,7 @@ export function searchTokens(
   pools: readonly PoolView[],
   query: string,
   quoteAssets: ReadonlySet<string>,
-  maxLiquidityToVolume: string,
+  rule: PoolRule,
 ): SearchToken[] {
   const found = new Map<string, Found>();
   for (const pool of pools) {
@@ -74,7 +74,7 @@ export function searchTokens(
   }
   return [...found.values()]
     .flatMap(({ token, pools: group }) => {
-      const { pool } = mainPool(group, token.address, maxLiquidityToVolume);
+      const { pool } = mainPool(group, token.address, rule);
       if (pool === undefined) return [];
       return [
         {
@@ -82,7 +82,7 @@ export function searchTokens(
           symbol: token.symbol,
           name: token.name,
           priceUsd: tokenPriceUsd(pool, token.address),
-          liquidityUsd: totalLiquidity(group, maxLiquidityToVolume),
+          liquidityUsd: totalLiquidity(group, rule.maxLiquidityToVolume),
           pool,
           listed: token.coingeckoCoinId !== undefined,
           pools: group.length,

@@ -1,12 +1,14 @@
 import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
 
-const BASE = "rounded-cta text-title disabled:cursor-not-allowed disabled:opacity-50";
+const BASE =
+  "rounded-control text-body font-semibold transition-colors duration-150 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50";
 const VARIANTS = {
-  primary: "bg-app-brand text-app-on-brand",
-  secondary: "bg-app-chip text-app-ink",
-  /** The action the guard warns about: the swap whose cost is HIGH. */
-  danger: "bg-app-down text-app-on-brand",
+  /** The one primary action of a view. */
+  primary: "bg-app-accent text-app-on-accent hover:bg-app-accent/85",
+  secondary: "border border-app-hairline-strong bg-app-chip text-app-ink hover:bg-app-selected",
+  /** The action the guard warns about: the swap whose cost is HIGH. Outlined: a filled red is only a confirm step. */
+  danger: "border border-app-danger text-app-danger hover:bg-app-danger/10",
 };
 
 type ButtonProps = Omit<ComponentProps<"button">, "className"> & {

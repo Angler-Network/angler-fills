@@ -59,7 +59,7 @@ describe("newsOverview", () => {
     const overview = newsOverview(ready());
     expect(overview.kind).toBe("matches");
     expect(overview.text).toMatch(
-      /^3 swaps came 20 min to 40 min after a headline and paid -?\$[\d,.]+ (more|less) than the price at publication \(counted on 2 of them\)\.$/,
+      /^3 swaps came 20m to 40m after a headline and paid \u2212?\$[\d,.]+ (more|less) than the price at publication \(counted on 2 of them\)\.$/,
     );
     expect(overview.kind === "matches" && overview.entries.map((entry) => entry.status)).toEqual([
       "matched",

@@ -69,19 +69,19 @@ function Decision({ evaluation, demoMode, replayed, sign, unsent }: DecisionProp
     <div className="flex flex-col gap-2">
       {guard.allowed ? (
         <div role="status" className="flex flex-col gap-1">
-          <p className="text-title text-app-up">✓ {verdictSentence(guard)}</p>
+          <p className="text-title text-app-ink">✓ {verdictSentence(guard)}</p>
           <p className="text-body text-app-muted">{allowedText(demoMode, replayed, unsent)}</p>
         </div>
       ) : (
         <div role="alert" className="flex flex-col gap-1">
-          <p className="text-title text-app-down">{verdictSentence(guard)}</p>
+          <p className="text-title text-app-danger">{verdictSentence(guard)}</p>
           <p className="text-body text-app-muted">Nothing is signed.</p>
         </div>
       )}
       <details className="flex flex-col gap-2">
         <summary className="cursor-pointer text-body text-app-muted">The inputs of the decision</summary>
         {!guard.allowed && (
-          <ul className="list-disc pl-5 text-body text-app-down">
+          <ul className="list-disc pl-5 text-body text-app-danger">
             {guard.reasons.map((reason) => (
               <li key={reason.kind}>{reasonText(reason)}</li>
             ))}

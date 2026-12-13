@@ -1,18 +1,9 @@
 import type { BacktestResponse } from "@/lib/headline/api";
-import { formatUtcIso, formatUtcSecond } from "@/lib/report/view/format-time";
+import { formatUtcDay, formatUtcIso, formatUtcSecond } from "@/lib/report/view/format-time";
 import { MS_PER_SECOND } from "@/lib/time";
 
 function plural(count: number, noun: string): string {
   return `${count} ${noun}${count === 1 ? "" : "s"}`;
-}
-
-function formatUtcDay(iso: string): string {
-  return new Date(iso).toLocaleDateString("en-GB", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-    timeZone: "UTC",
-  });
 }
 
 /** What the news pages cover, and whether the window was cut. */
