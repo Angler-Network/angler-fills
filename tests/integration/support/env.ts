@@ -7,7 +7,7 @@ export const FAKE_JUPITER_KEY = "jupiter-fake-key-jupiter-fake-key";
 
 export const EXAMPLE = readEnvExample();
 
-/** The hosts the app calls. They come from `.env.example`, the values a judge copies. */
+/** The hosts the app calls. They come from `.env.example`, the values a reader copies. */
 export const COINGECKO_BASE_PATH = new URL(EXAMPLE["COINGECKO_PRO_BASE_URL"] ?? "").pathname;
 
 export const HOSTS = {
@@ -21,7 +21,7 @@ function apply(values: Record<string, string>): void {
   for (const [key, value] of Object.entries(values)) vi.stubEnv(key, value);
 }
 
-/** The environment of a judge who copied `.env.example` and set no key: demo mode on the committed fixtures. */
+/** The environment of a reader who copied `.env.example` and set no key: demo mode on the committed fixtures. */
 export function useDemoEnv(overrides: Record<string, string> = {}): void {
   apply({ ...EXAMPLE, ...overrides });
 }

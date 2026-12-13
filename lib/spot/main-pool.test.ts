@@ -34,7 +34,7 @@ describe("liquidityNotCredible", () => {
     expect(liquidityNotCredible({ reserveInUsd, volumeH24Usd }, LIMIT)).toBe(expected);
   });
 
-  it("does not judge a pool with no liquidity figure", () => {
+  it("does not rate a pool with no liquidity figure", () => {
     expect(liquidityNotCredible({ reserveInUsd: null, volumeH24Usd: "1" }, LIMIT)).toBe(false);
   });
 });
