@@ -57,7 +57,6 @@ describe("errorResponse", () => {
     const body = async (name: keyof typeof NOT_FOUND) => answer404(notFound, NOT_FOUND[name]);
     expect(await body("candles")).toEqual({ code: "no_candles", message: "No candles for this pool." });
     expect(await body("price")).toEqual({ code: "no_price", message: "No price for this token." });
-    expect(await body("poolData")).toEqual({ code: "no_pool_data", message: "No pool data for this pool." });
     expect(await answer404(notFound)).toEqual({ code: "no_pool", message: "No pool found for this token." });
   });
 });

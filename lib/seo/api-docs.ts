@@ -92,7 +92,7 @@ export function apiRouteDocs({ token, wallet, rule }: ExampleInputs): ApiRouteDo
       answer: { name: "MainPool", schema: mainPoolSchema, fields: MAIN_POOL_FIELDS },
       example: `/api/pretrade/pool?${new URLSearchParams({ token })}`,
       limit: "pretrade",
-      errors: ["invalid_query", "no_pool_data", "no_demo_data", "rate_limited", "upstream_failed", "internal_error"],
+      errors: ["invalid_query", "no_pool", "no_demo_data", "rate_limited", "upstream_failed", "internal_error"],
     },
   ];
 }
