@@ -28,6 +28,7 @@ export const reportEnv = {
   SOL_MINT: REPORT_SOL,
   JUPITER_API_BASE_URL: "https://jup.example.test/swap/v1",
   QUOTE_REFERENCE_USD: "1",
+  QUOTE_REPEAT_BPS: "2",
   ANGLER_API_BASE_URL: "https://angler.example.test",
   DEFAULT_TOKEN_MINT: REPORT_SOL,
   SWAP_QUOTE_MAX_AGE_SECONDS: "30",

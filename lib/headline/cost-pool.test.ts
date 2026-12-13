@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { parseDecimal } from "@/lib/money";
 import { deepestPool, mainPool, type RankablePool } from "@/lib/spot/main-pool";
 import { estimateTradeCost, realisedCost } from "./cost";
-import { estimatePerLegBps, quotedSharesOf, sizedSwapOf } from "./quote-check";
+import { estimatePerLegBps, quotedSharesOf, sizedSwapOf, tradeCostOf } from "./quote-check";
 import type { JupiterQuote } from "@/lib/jupiter/schema";
 import { RULE } from "./test-helpers";
 
@@ -34,8 +34,14 @@ const JUP_POOLS = [
 // The live Jupiter quote of the same day for a $1,000 buy of JUP: 10.8 bps one way, the fee included.
 const QUOTE = {
   valueInUsd: "999.9999999076509407852106186590709988096233622883448",
-  priceCostUsd: "1.0793295732224049852106186590709988096233622883448",
-  costBps: "10.7962131537555754044378482394333278386964219599554407954475",
+  sized: null,
+  oneWay: {
+    valueOutUsd: "998.92",
+    priceCostUsd: "1.0793295732224049852106186590709988096233622883448",
+    fillPriceUsd: "0.2",
+    costBps: "10.7962131537555754044378482394333278386964219599554407954475",
+    betterThanPriceBps: null,
+  },
 };
 
 const rule = { ...RULE, token: JUP, maxCostBps: "100" };
@@ -76,7 +82,7 @@ describe("the cost of a JUP trade", () => {
       },
     );
     expect(estimate.impactSource).toBe("pool_model");
-    expect(Math.abs(bps(estimatePerLegBps(estimate)) - bps(QUOTE.costBps))).toBeLessThan(5);
+    expect(Math.abs(bps(estimatePerLegBps(estimate)) - bps(QUOTE.oneWay.costBps))).toBeLessThan(5);
     expect(bps(estimate.estimatedCostBps)).toBeLessThan(100);
   });
 
@@ -91,8 +97,8 @@ describe("the cost of a JUP trade", () => {
       },
     );
     expect(estimate.impactSource).toBe("quote");
-    expect(bps(estimatePerLegBps(estimate))).toBeCloseTo(bps(QUOTE.costBps), 6);
-    expect(bps(estimate.estimatedCostBps)).toBeCloseTo(2 * bps(QUOTE.costBps), 6);
+    expect(bps(estimatePerLegBps(estimate))).toBeCloseTo(bps(QUOTE.oneWay.costBps), 6);
+    expect(bps(estimate.estimatedCostBps)).toBeCloseTo(2 * bps(QUOTE.oneWay.costBps), 6);
     // An exit 10% bigger pays the same share of its size.
     const realised = realisedCost(estimate, parseDecimal("1100"));
     expect(realised.exit.impactFraction).toBe(estimate.entry.impactFraction);
@@ -100,7 +106,8 @@ describe("the cost of a JUP trade", () => {
   });
 
   it("counts no price cost for a quote that fills better than the price", () => {
-    expect(quotedSharesOf({ valueInUsd: "1000", priceCostUsd: "-0.5" })).toEqual({ entry: "0", exit: "0" });
+    const oneWay = { ...QUOTE.oneWay, priceCostUsd: "-0.5" };
+    expect(quotedSharesOf({ valueInUsd: "1000", sized: null, oneWay })).toEqual({ entry: "0", exit: "0" });
   });
 });
 
@@ -113,11 +120,8 @@ describe("each swap's cost from its quotes at size and at a reference", () => {
     // returns 995.1 USDC where 4.790831 JUP return 0.998 USDC: 29.1 bps.
     const entry = sizedSwapOf(quote("1000000000", "4790831350"), quote("1000000", "4798215"));
     const exit = sizedSwapOf(quote("4790831350", "995100000"), quote("4790831", "998000"));
-    const shares = quotedSharesOf({
-      priceCostUsd: "-3.37",
-      valueInUsd: "1000",
-      sized: { referenceUsd: "1", entry, exit },
-    });
+    const sized = { referenceUsd: "1", entry, exit };
+    const shares = quotedSharesOf({ valueInUsd: "1000", sized, oneWay: null });
     expect(bps(entry.costBps)).toBeCloseTo(15.389, 2);
     expect(bps(exit.costBps)).toBeCloseTo(29.06, 1);
     expect(bps(shares.entry) * 10000).toBeCloseTo(15.389, 2);
@@ -128,6 +132,21 @@ describe("each swap's cost from its quotes at size and at a reference", () => {
       { ...FEE, quotedImpact: shares.entry, quotedExitImpact: shares.exit },
     );
     expect(estimate.exit.impactFraction).toBe(shares.exit);
+
+    // One cost: each swap's measure plus one network fee of $0.29 (2.9 bps), and the round trip their sum.
+    const cost = tradeCostOf({ valueInUsd: "1000", networkFeeUsd: "0.29", oneWay: QUOTE.oneWay }, sized, "2");
+    expect(cost.method).toBe("sized_quotes");
+    expect(bps(cost.entryBps)).toBeCloseTo(15.389 + 2.9, 2);
+    expect(bps(cost.exitBps)).toBeCloseTo(29.06 + 2.9, 1);
+    expect(bps(cost.roundTripBps)).toBeCloseTo(bps(cost.entryBps) + bps(cost.exitBps), 9);
+    expect(cost.repeatBps).toBe("2");
+  });
+
+  it("falls back to the one-way cost against Coingecko's price on both swaps, and says so", () => {
+    const cost = tradeCostOf({ valueInUsd: "1000", networkFeeUsd: null, oneWay: QUOTE.oneWay }, null, "2");
+    expect(cost).toMatchObject({ method: "one_way_against_coingecko", networkFeeBps: "0" });
+    expect(cost.entryBps).toBe(cost.exitBps);
+    expect(bps(cost.roundTripBps)).toBeCloseTo(2 * bps(QUOTE.oneWay.costBps), 9);
   });
 
   it("counts a size that gets a better rate than the reference as no cost", () => {

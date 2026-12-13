@@ -15,7 +15,7 @@ import { USDC } from "@/lib/solana/tokens";
 import { mainPool } from "@/lib/spot/main-pool";
 import { tokenPriceUsd, tokenSide } from "@/lib/spot/pools";
 import { MS_PER_SECOND } from "@/lib/time";
-import { estimatePerLegBps, planQuote, quoteFigures, sizedSwapOf } from "@/lib/headline/quote-check";
+import { estimatePerLegBps, planQuote, quoteFigures, sizedSwapOf, tradeCostOf } from "@/lib/headline/quote-check";
 import { referenceAmount } from "@/lib/jupiter/quoted-cost";
 import type { QuoteCheck, QuotedToken } from "@/lib/headline/quote-check-schema";
 import type { CostEstimate, FeeParams, Rule } from "@/lib/headline/types";
@@ -162,29 +162,40 @@ async function readSizedQuotes(
 }
 
 /** The check of the answer: the quote's figures held against the estimate, with the backtest's network fee. */
-export function quoteCheckOf(rule: Rule, leg: QuoteLeg, estimate: CostEstimate, cost: FeeParams): QuoteCheck {
-  const perLeg = estimatePerLegBps(estimate);
-  const base = { side: rule.side, sizeUsd: rule.sizeUsd, estimatePerLegBps: perLeg };
-  if (leg.status === "not_read") return { ...base, quote: leg };
-  const figures = quoteFigures(rule.side, leg.quote, leg, cost, perLeg);
-  if (figures === null) return { ...base, quote: notRead("The quote's amounts could not be priced.") };
+export function quoteCheckOf(
+  rule: Rule,
+  leg: QuoteLeg,
+  estimate: CostEstimate,
+  cost: FeeParams,
+  repeatBps: string,
+): QuoteCheck {
+  const base = { side: rule.side, sizeUsd: rule.sizeUsd };
+  const fallback = { ...base, estimatePerLegBps: estimatePerLegBps(estimate) };
+  if (leg.status === "not_read") return { ...fallback, quote: leg };
+  const figures = quoteFigures(rule.side, leg.quote, leg, cost);
+  if (figures === null) return { ...fallback, quote: notRead("The quote's amounts could not be priced.") };
   const { input, output, pricePool, quoteProvenance: quoteRead, pricesProvenance } = leg;
+  const sized =
+    leg.sized === null
+      ? null
+      : {
+          referenceUsd: leg.sized.referenceUsd,
+          entry: sizedSwapOf(leg.quote, leg.sized.entryReference),
+          exit: sizedSwapOf(leg.sized.exitSize, leg.sized.exitReference),
+        };
+  const { oneWay, ...entryQuote } = figures;
   return {
     ...base,
+    estimatePerLegBps: null,
     quote: {
       status: "read",
       input,
       output,
       pricePool,
-      ...figures,
-      sized:
-        leg.sized === null
-          ? null
-          : {
-              referenceUsd: leg.sized.referenceUsd,
-              entry: sizedSwapOf(leg.quote, leg.sized.entryReference),
-              exit: sizedSwapOf(leg.sized.exitSize, leg.sized.exitReference),
-            },
+      ...entryQuote,
+      cost: tradeCostOf(figures, sized, repeatBps),
+      sized,
+      oneWay: sized === null ? oneWay : null,
       quoteProvenance: quoteRead,
       pricesProvenance,
     },
