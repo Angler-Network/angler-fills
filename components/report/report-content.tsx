@@ -1,3 +1,5 @@
+import { Inbox } from "lucide-react";
+import { StateFrame } from "@/components/ui/state-frame";
 import type { ComponentProps } from "react";
 import type { WalletReport } from "@/lib/report/ingest/report-schema";
 import { emptyReportText } from "@/lib/report/view/empty-report";
@@ -26,9 +28,9 @@ export function ReportContent({ report, newsExample }: ReportContentProps) {
     return (
       <div className="flex flex-col gap-4">
         <ReportHeader report={report} />
-        <p role="status" className="rounded-card border border-app-hairline bg-app-card shadow-card p-4 text-control">
+        <StateFrame icon={Inbox} title="No swaps to report">
           {empty}
-        </p>
+        </StateFrame>
         <SourceChip subject="Wallet trades" provider={PROVIDERS.coingecko} provenance={report.provenance.coingecko} />
       </div>
     );

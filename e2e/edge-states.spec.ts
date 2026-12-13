@@ -18,7 +18,9 @@ test("a token in the link that is no mint address is said, not replaced by the d
 test("a report link that is no Solana address says so, with a 404", async ({ page }) => {
   const response = await page.goto("/report/notanaddress");
   expect(response?.status()).toBe(404);
-  await expect(page.locator("p[role=alert]")).toContainText("This is not a Solana address.");
+  await expect(page.getByRole("alert").filter({ hasText: "Not a wallet address" })).toContainText(
+    "This is not a Solana address.",
+  );
 });
 
 test("a backtest that cannot reach the server says there is no connection", async ({ page }) => {
