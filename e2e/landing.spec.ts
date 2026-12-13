@@ -19,7 +19,7 @@ test("the landing page says what the product is, with its button above the fold,
 
   await expect(featured).toContainText(/JUP headlines of importance \d+ or more · hold \d+ min · \$[\d,]+ a trade/);
   await expect(featured).toContainText(
-    /The guard kept you out of \d+ trades? on JUP headlines that would have cost \$[\d,.]+ after fees\./,
+    /Without the guard, the \d+ blocked trades? on JUP headlines would have netted −\$[\d,.]+ after fees \(\d+ of \d+ gained\)\./,
   );
   await expect(featured).toContainText(/Median move after a JUP headline/);
   await expect(featured).toContainText(/n = \d+ headlines? with a price/);
