@@ -3,7 +3,7 @@ import { DATA_ROW, PHONE_CARD, PHONE_LABEL } from "@/components/ui/data-table";
 import { formatRate, formatUsd } from "@/lib/format";
 import type { WalletReport } from "@/lib/report/ingest/report-schema";
 import { formatUtcMinute } from "@/lib/report/view/format-time";
-import { groupState } from "@/lib/report/view/swap-state";
+import { FEE_NOT_READ_LABEL, groupFeeNote, groupState } from "@/lib/report/view/swap-state";
 import { groupFigures, type SwapGroup, venuesOf } from "@/lib/report/view/swap-groups";
 import { shortAddress } from "@/lib/solana/tokens";
 import { useCostTone } from "./cost-levels";
@@ -21,6 +21,18 @@ function NoFigure() {
     <span className="text-app-faint">
       <span aria-hidden>—</span>
       <span className="sr-only">not priced</span>
+    </span>
+  );
+}
+
+/** The tag of a transaction whose network fee was not read. It comes before the figure on a wide screen so the figures stay aligned. */
+function FeeNotRead({ note }: { note: string }) {
+  return (
+    <span className="md:order-first">
+      <Badge tone="warn" title={note}>
+        <span aria-hidden>{FEE_NOT_READ_LABEL}</span>
+        <span className="sr-only">{note}</span>
+      </Badge>
     </span>
   );
 }
@@ -58,6 +70,7 @@ export function SwapLine({ group, symbols, expanded, detailId, highlighted, onTo
   if (first === undefined) return null;
   const figures = groupFigures(group);
   const state = groupState(group);
+  const feeNote = groupFeeNote(group);
   const symbol = (address: string) => symbols[address] ?? shortAddress(address);
   return (
     <tr className={`${DATA_ROW} ${highlighted ? "bg-app-selected" : ""} ${PHONE_CARD} whitespace-nowrap tabular-nums`}>
@@ -95,7 +108,10 @@ export function SwapLine({ group, symbols, expanded, detailId, highlighted, onTo
         data-label="Cost"
         className={`px-3 py-2 text-right max-md:row-start-3 max-md:text-left ${PHONE_LABEL} ${figures === null ? "" : tone.rate(figures.costBps)}`}
       >
-        {figures === null ? <NoFigure /> : formatUsd(figures.totalCost)}
+        <span className="inline-flex items-center gap-1.5">
+          <span>{figures === null ? <NoFigure /> : formatUsd(figures.totalCost)}</span>
+          {feeNote !== null && <FeeNotRead note={feeNote} />}
+        </span>
       </td>
       <td
         className={`px-3 py-2 text-right max-md:row-start-3 max-md:p-0 ${figures === null ? "text-app-muted" : tone.rate(figures.costBps)}`}
