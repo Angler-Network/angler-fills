@@ -55,7 +55,7 @@ async function readSwapFacts(mint: string, config: AppConfig): Promise<SwapFacts
 export async function readPageMeta(target: PageTarget, config: AppConfig = getConfig()): Promise<PageMeta> {
   switch (target.page) {
     case "landing":
-      return landingMeta((await readLanding(config)).finding);
+      return landingMeta((await readLanding(config)).feature?.finding ?? null);
     case "headline":
       return headlineMeta(config.headline.newsDays);
     case "report-entry":

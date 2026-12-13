@@ -1,4 +1,3 @@
-import { MINUS } from "@/lib/format";
 import type Decimal from "decimal.js";
 import type { BuiltBacktest } from "@/lib/headline/api";
 import type { EdgeVerdict } from "@/lib/headline/edge";
@@ -31,12 +30,15 @@ export type Finding = {
   newsProvenance: Provenance;
 };
 
-/** The signed move in two sizes: the percent, large, and the bps beside it, so the number stays on one line on a phone. */
+/**
+ * The signed move in two sizes: the percent, large, and the bps beside it, so the number stays on one line on a phone.
+ * Both carry the sign (a true minus, "+" for a rise); a figure that rounds to zero has none.
+ */
 export function signedMoveOf(bps: string): { percent: string; basis: string } {
   const value = parseDecimal(bps);
-  const { percent, basis } = formatRateParts(value.abs());
-  const sign = value.gt(0) ? "+" : value.lt(0) ? MINUS : "";
-  return { percent: `${sign}${percent}`, basis };
+  const { percent, basis } = formatRateParts(value);
+  const signed = (text: string) => (value.gt(0) && /[1-9]/.test(text) ? `+${text}` : text);
+  return { percent: signed(percent), basis: signed(basis) };
 }
 
 function median(values: readonly Decimal[]): Decimal {

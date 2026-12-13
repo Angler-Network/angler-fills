@@ -2,33 +2,45 @@ import { expect, test } from "@playwright/test";
 import { USDC_MINT } from "./support/recorded";
 import { savePageScreenshot } from "./support/screenshot";
 
-test("the landing page says what the product is, with the finding number and its button above the fold, and the three ways in", async ({
+test("the landing page says what the product is, with its button above the fold, the featured rule, the three ways in and the tokens", async ({
   page,
 }) => {
   await page.goto("/");
   const h1 = page.getByRole("heading", { level: 1 });
   await expect(h1).toHaveText(/Trade the headline\.\s*Keep the move\./);
-  const finding = page.getByRole("region", { name: "Finding" });
-  await expect(finding).toContainText(/Median move after a JUP headline/);
-  await expect(finding).toContainText(/n = \d+ headlines? with a price/);
-  await expect(finding.getByRole("link", { name: "Run this backtest" })).toBeVisible();
-  await expect(finding.getByRole("link", { name: "CoinGecko" })).toBeVisible();
+  const heroRun = page.getByRole("link", { name: "Run the backtest" });
+  // The card names its rule, and both buttons open exactly that rule.
+  const featured = page.getByRole("region", { name: "Featured rule" });
+  const cardRun = featured.getByRole("link", { name: "Run this backtest" });
+  const viewport = page.viewportSize();
+  for (const box of [await h1.boundingBox(), await heroRun.boundingBox(), await cardRun.boundingBox()]) {
+    expect((box?.y ?? Infinity) + (box?.height ?? 0)).toBeLessThanOrEqual(viewport?.height ?? 0);
+  }
+
+  await expect(featured).toContainText(/JUP headlines of importance \d+ or more · hold \d+ min · \$[\d,]+ a trade/);
+  await expect(featured).toContainText(
+    /The guard kept you out of \d+ trades? on JUP headlines that would have cost \$[\d,.]+ after fees\./,
+  );
+  await expect(featured).toContainText(/Median move after a JUP headline/);
+  await expect(featured).toContainText(/n = \d+ headlines? with a price/);
+  await expect(featured.getByRole("link", { name: "CoinGecko" })).toBeVisible();
+  await expect(cardRun).toHaveAttribute("href", (await heroRun.getAttribute("href")) ?? "");
+  await expect(cardRun).toHaveAttribute("href", /^\/headline\?token=\w+&side=buy&minImportance=\d+/);
+
   for (const action of ["Backtest a news rule", "Swap with the cost shown first", "Audit a wallet"]) {
-    const card = page.getByRole("link", { name: new RegExp(action) });
-    await expect(card).toBeVisible();
-    // Each card carries one figure and where and when it was read.
-    await expect(card).toContainText(/data, (read|recorded) \d{1,2} [A-Z][a-z]{2} \d{4}, \d\d:\d\d UTC/);
+    const row = page.getByRole("link", { name: new RegExp(action) });
+    await expect(row).toBeVisible();
+    // Each row carries one figure and where and when it was read.
+    await expect(row).toContainText(/data, (read|recorded) \d{1,2} [A-Z][a-z]{2} \d{4}, \d\d:\d\d UTC/);
   }
   await expect(page.getByRole("link", { name: /Audit a wallet/ })).toContainText(
     /paid \$[\d,.]+ on \d+ swaps?, [\d.]+% \([\d.]+ bps\) in \d+ days/,
   );
-  const viewport = page.viewportSize();
-  const heading = await h1.boundingBox();
-  const number = await finding.locator("p", { hasText: /bps/ }).first().boundingBox();
-  const run = await finding.getByRole("link", { name: "Run this backtest" }).boundingBox();
-  for (const box of [heading, number, run]) {
-    expect((box?.y ?? Infinity) + (box?.height ?? 0)).toBeLessThanOrEqual(viewport?.height ?? 0);
-  }
+
+  const tokens = page.getByRole("table", { name: "Tokens with headlines" });
+  const jup = tokens.getByRole("row", { name: /JUP/ });
+  await expect(jup).toContainText(/\$[\d.]+/);
+  await expect(jup.getByRole("link", { name: /JUP/ })).toHaveAttribute("href", /^\/headline\?token=/);
   await savePageScreenshot(page, "landing");
 });
 

@@ -1,5 +1,7 @@
 import { redirect } from "next/navigation";
 import { LandingScreen } from "@/components/landing/landing-screen";
+import { getConfig } from "@/lib/config";
+import { defaultRule } from "@/lib/landing/default-rule";
 import { readLanding } from "@/lib/landing/read";
 import { pageMetadata } from "@/lib/seo/page-metadata";
 
@@ -23,5 +25,6 @@ export default async function LandingPage({ searchParams }: LandingPageProps) {
     if (typeof value === "string") swapQuery.set(key, value);
   }
   if (swapQuery.size > 0) redirect(`/swap?${swapQuery}`);
-  return <LandingScreen landing={await readLanding()} />;
+  const { token: _token, ...tokenRule } = defaultRule(getConfig());
+  return <LandingScreen landing={await readLanding()} tokenRule={tokenRule} />;
 }

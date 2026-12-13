@@ -98,6 +98,10 @@ To pin a release, use `sha-<short commit>` instead of `main`.
 | `HEADLINE_STUDY_PATH_STEP_MINUTES`      | no                        | yes      | `5` (minutes between the points of the average path)                                                            |
 | `HEADLINE_MAX_TRADE_CHARTS`             | no                        | yes      | `60` (at most 200; trades whose candles and timeline the page gets)                                             |
 | `HEADLINE_TABLE_MAX_ROWS`               | no                        | yes      | `100` (at most 1000; trade rows the page renders before "Show all")                                             |
+| `HEADLINE_MAX_TRADE_CHARTS`             | no                        | yes      | `60` (at most 200; trades whose candles the page gets, newest first)                                            |
+| `LANDING_FEATURE_MIN_IMPORTANCE`        | no                        | yes      | `20,40` (minimum importances the landing chooses its featured rule among)                                       |
+| `LANDING_FEATURE_HOLDING_MINUTES`       | no                        | yes      | `15,60,240` (holding times the landing chooses among, at most 240)                                              |
+| `LANDING_FEATURE_MAX_BACKTESTS`         | no                        | yes      | `12` (at most 30; backtests one refresh of the featured rule runs, live only)                                   |
 | `HEADLINE_DEFAULT_MIN_IMPORTANCE`       | no                        | yes      | `20` (0 to 100)                                                                                                 |
 | `HEADLINE_DEFAULT_SIZE_USD`             | no                        | yes      | `1000`                                                                                                          |
 | `HEADLINE_DEFAULT_HOLDING_MINUTES`      | no                        | yes      | `60`                                                                                                            |

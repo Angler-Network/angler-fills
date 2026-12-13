@@ -330,14 +330,14 @@
   }
 }
 @utility hero-title {
-  font-size: clamp(42px, 5.4vw, 80px);
+  font-size: clamp(30px, 2.8vw, 42px);
   font-weight: 600;
-  letter-spacing: -0.045em;
-  line-height: 0.98;
+  letter-spacing: -0.03em;
+  line-height: 1.08;
   text-wrap: balance;
   @media (max-width: 640px) {
-    font-size: clamp(34px, 10vw, 42px);
-    line-height: 1.04;
+    font-size: clamp(28px, 8vw, 34px);
+    line-height: 1.1;
   }
 }
 @utility hero-accent {

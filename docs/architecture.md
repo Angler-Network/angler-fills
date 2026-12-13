@@ -27,7 +27,7 @@ Versions checked on 8 December 2026. We use the newest release that is older tha
 
 ```
 app/                    pages and server route handlers
-  page.tsx              landing page (the finding, the swap pool share and the audit total, read by lib/landing)
+  page.tsx              landing page (the featured rule, the swap pool share, the audit total and the offered tokens, read by lib/landing)
   swap/page.tsx         spot screen and swap card
   report/page.tsx       execution-quality report
   headline/page.tsx     Headline Orders backtest
@@ -305,6 +305,14 @@ What Fills does:
   - **Backtest.** The returns and the costs do not depend on the unit. The candles are converted for display only when the multiplier is the same over the whole span; when it changes inside the span they are left as Coingecko has them, because a converted series would show a step that no trade earned. The sources panel names the unit and the multiplier.
   - **Failed reads.** A token whose mint cannot be read shows nothing: most tokens are not scaled, and an RPC failure must not mark all of them. The mint read runs in parallel with the Coingecko call, and a failed read of the mint or of the quote is kept `SCALED_UI_FAILURE_CACHE_SECONDS` (30), so a dead RPC does not slow every request and a failed quote does not switch off the cost of a mint for the cache time of a good read. A scaled mint whose quote failed is marked "unit not decided".
   - **Not done.** A pool's unit from its latest trade's transaction (one `getTransaction` per pool, from a trade by a wallet that is not an arbitrage bot) would settle the pools the anchor cannot, but needs a trade-picking rule that is not tested yet. Demo mode reads no mint, so the recorded fixtures show no scaled token.
+
+## Landing page
+
+The landing page (`app/page.tsx`, `components/landing/`) shows figures the server already keeps; a visit makes no upstream call (`readLanding` in `lib/landing/read.ts` keeps the page for `COINGECKO_CACHE_SECONDS` and serves the last one while the next is read).
+
+- **Featured rule.** In live mode `refreshFeatured` (`lib/landing/featured.ts`) backtests a small grid through `cachedBacktest`, the cache the Headline Orders page reads: each offered token in turn (the `HEADLINE_SUGGESTED_TOKENS`, then the tokenized stocks), every `LANDING_FEATURE_MIN_IMPORTANCE` and `LANDING_FEATURE_HOLDING_MINUTES`, the default size and cost limit, at most `LANDING_FEATURE_MAX_BACKTESTS` rules. `keepLandingWarm` runs it at start and before the kept backtests expire; a kept backtest costs no call. `selectFeatured` (`lib/landing/featured-rule.ts`) features the rule with the best net after cost among those with at least `HEADLINE_MIN_TRADES` taken trades, an edge verdict `edge` and a net above zero. With none, the card shows the default rule (the first rule of the grid when the default was not run) and what its guard did: the blocked trades whose net would have been negative, their count and the sum of those nets. Demo mode features the recorded default rule.
+- **One answer.** The card's medians and its lead figure come from one `cachedBacktest` answer of the featured rule, and the card links to that rule (`rulePageUrl`): the Headline Orders page opens the same kept answer. `tests/integration/landing-feature.integration.test.ts` checks it.
+- **Tokens with headlines.** For each offered token: price, 24 hour change and liquidity of its main pool (`readTokenPools` and `mainPool`, the spot screen's read and rule, through the Coingecko cache; the change is Coingecko's, for the base side only), the headline count the chips keep (`keptChipCounts`, never a new read), and the newest article of the token's default-rule backtest when one is kept (`peekBacktest`). Demo mode reads the recordings.
 
 ## Status codes of the API routes
 

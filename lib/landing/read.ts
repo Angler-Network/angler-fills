@@ -2,20 +2,29 @@ import "server-only";
 import { readDemoWallet, readExampleResults } from "@/lib/coingecko/manifest";
 import { type AppConfig, getConfig } from "@/lib/config";
 import { cachedBacktest } from "@/lib/headline/ingest/backtest-cache";
-import type { Rule } from "@/lib/headline/types";
+import type { Study } from "@/lib/headline/study/schema";
 import { rulePageUrl } from "@/lib/headline/view/rule-link";
 import { readMainPool, readTradePrices } from "@/lib/pretrade/market";
 import { cachedWalletReport, hasCachedReport } from "@/lib/report/ingest/report-cache";
 import { MS_PER_SECOND } from "@/lib/time";
 import { TtlCache } from "@/lib/ttl-cache";
+import { defaultRule } from "./default-rule";
+import { featuredRule } from "./featured";
+import { type Featured, featureOf } from "./featured-rule";
 import { type Audit, auditOf, auditOfExample, type Finding, findingOf, type PoolShare, poolShareOf } from "./figures";
+import { type Markets, readMarkets } from "./markets";
+
+/** The featured rule's card: its medians, what it did and its median path, all from the one backtest the rule's link opens. */
+export type Feature = { finding: Finding; featured: Featured; study: Study };
 
 export type Landing = {
-  finding: Finding | null;
+  feature: Feature | null;
   swap: PoolShare | null;
   audit: Audit | null;
-  /** The page's link to the rule of the finding: it opens the same rule and runs it. */
+  /** The page's link to the featured rule: it opens the same rule and runs it, and answers from the same kept backtest. */
   ruleHref: string;
+  /** The tokens the app offers, with their pool figures and their latest headline. */
+  markets: Markets;
   /** The wallet the audit card opens, when there is one: the recorded demo wallet, or the first example wallet. */
   auditWallet: string | null;
 };
@@ -26,7 +35,7 @@ const KEEP_FAILURE_MS = 0;
 const KEPT_LANDINGS = 1;
 
 /** The last figure of each card that was read well: a read that fails shows it again, with its own read time, not a card with no number. */
-const lastGood: { finding?: Finding; swap?: PoolShare } = {};
+const lastGood: { feature?: Feature; swap?: PoolShare } = {};
 
 /** A card whose read failed or has nothing to show is `null`: the page still opens, with the card and no number. */
 async function orNull<T>(
@@ -43,23 +52,13 @@ async function orNull<T>(
   }
 }
 
-/** The rule of the finding: the page's default rule on the default token. */
-export function defaultRule(config: AppConfig): Rule {
-  const { defaults } = config.headline;
-  return {
-    token: config.defaultTokenMint,
-    side: "buy" as const,
-    minImportance: defaults.minImportance,
-    keyword: "",
-    sizeUsd: defaults.sizeUsd,
-    holdingMinutes: defaults.holdingMinutes,
-    maxCostBps: defaults.maxCostBps,
-  };
-}
-
-async function readFinding(config: AppConfig): Promise<Finding | null> {
-  // The same cache as the Headline Orders page and the warm-up: the finding and the page's first run are one read.
-  return findingOf(await cachedBacktest(defaultRule(config), config), config.headline.defaults);
+/** The featured rule's card. The same cache as the Headline Orders page: the card and the rule's link are one read. */
+export async function readFeature(config: AppConfig): Promise<Feature | null> {
+  const rule = featuredRule(config);
+  const response = await cachedBacktest(rule, config);
+  const finding = findingOf(response, rule);
+  if (finding === null) return null;
+  return { finding, featured: featureOf({ rule, response }, config.headline.minTrades), study: response.study };
 }
 
 async function readSwap(config: AppConfig): Promise<PoolShare | null> {
@@ -117,15 +116,17 @@ export async function readLanding(config: AppConfig = getConfig()): Promise<Land
 
 function buildLanding(cache: TtlCache<Landing>, config: AppConfig): Promise<Landing> {
   return cache.get("landing", async () => {
-    const [finding, swap, auditRead] = await Promise.all([
-      orNull(() => readFinding(config), { get: () => lastGood.finding, set: (value) => (lastGood.finding = value) }),
+    const [feature, swap, auditRead, markets] = await Promise.all([
+      orNull(() => readFeature(config), { get: () => lastGood.feature, set: (value) => (lastGood.feature = value) }),
       orNull(() => readSwap(config), { get: () => lastGood.swap, set: (value) => (lastGood.swap = value) }),
       orNull(() => readAudit(config)),
+      orNull(() => readMarkets(config)),
     ]);
     lastLanding = {
-      finding,
+      feature,
       swap,
-      ruleHref: rulePageUrl(defaultRule(config)),
+      ruleHref: rulePageUrl(feature?.featured.rule ?? defaultRule(config)),
+      markets: markets ?? { rows: [], provenance: null },
       audit: auditRead?.audit ?? null,
       auditWallet: auditRead?.wallet ?? null,
     };

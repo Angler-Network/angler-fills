@@ -1,87 +1,125 @@
-import { formatUtcDayMonth } from "@/lib/report/view/format-time";
 import Link from "next/link";
 import { SourceChip } from "@/components/ui/source-chip";
-import { type Finding, signedMoveOf } from "@/lib/landing/figures";
+import type { Featured } from "@/lib/landing/featured-rule";
+import type { Finding } from "@/lib/landing/figures";
+import type { Feature } from "@/lib/landing/read";
 import { PROVIDERS } from "@/lib/links";
-import { formatRate, formatUsdSize } from "@/lib/format";
-import { parseDecimal } from "@/lib/money";
+import { formatUtcDayMonth } from "@/lib/report/view/format-time";
+import { formatCount, formatPercent, formatUsd, formatUsdSize } from "@/lib/format";
+import { FindingMedians } from "./finding-medians";
+import { PathSparkline } from "./path-sparkline";
 
 type FindingCardProps = {
-  finding: Finding | null;
-  /** The backtest page's link to the rule of the finding. */
+  feature: Feature | null;
+  /** The backtest page's link to exactly the rule on the card. */
   ruleHref: string;
 };
 
-const dayText = formatUtcDayMonth;
+/** "JUP headlines of importance 20 or more · hold 60 min · $1,000 a trade": the rule the card is about. */
+function ruleLine({ rule }: Featured, symbol: string): string {
+  return `${symbol} headlines of importance ${rule.minImportance} or more · hold ${rule.holdingMinutes} min · ${formatUsdSize(rule.sizeUsd)} a trade`;
+}
 
-/** The finding of the default rule over the news history: what the price did after a headline, and what getting in cost. */
-export function FindingCard({ finding, ruleHref }: FindingCardProps) {
-  const move = finding === null ? null : signedMoveOf(finding.medianMoveBps);
+/** The lead figure: what the rule made after cost, or what its guard kept the reader out of. */
+function Lead({ featured }: { featured: Featured }) {
+  if (featured.kind === "edge") {
+    return (
+      <>
+        <p className="text-metric-xl tabular-nums text-app-up">+{formatUsd(featured.netPnlUsd)}</p>
+        <p className="text-control tabular-nums text-app-ink">
+          Net after cost on {formatCount(featured.taken, "trade")}
+          {featured.hitRate !== null && `, ${formatPercent(featured.hitRate)} of them won`}.
+        </p>
+      </>
+    );
+  }
+  if (featured.kind === "guard") {
+    return (
+      <>
+        <p className="text-metric-xl tabular-nums text-app-ink">
+          {formatUsd(featured.avoidedLossUsd)}{" "}
+          <span className="text-control tracking-normal text-app-muted">of losses not taken</span>
+        </p>
+        <p className="text-control text-app-ink">
+          The guard kept you out of {formatCount(featured.blocked, "trade")} on {featured.symbol} headlines that would
+          have cost {formatUsd(featured.avoidedLossUsd)} after fees.
+        </p>
+      </>
+    );
+  }
+  return null;
+}
+
+function Sources({ finding }: { finding: Finding }) {
+  return (
+    <div className="flex flex-col gap-0.5">
+      <SourceChip
+        subject="Candles"
+        provider={PROVIDERS.coingecko}
+        provenance={finding.provenance}
+        detail="pool minute OHLCV"
+      />
+      <SourceChip
+        subject="News"
+        provider={PROVIDERS.angler}
+        provenance={finding.newsProvenance}
+        detail="when Angler read it"
+      />
+    </div>
+  );
+}
+
+/**
+ * The featured rule over the news history: what it made after cost when it has an edge, else what its guard kept the
+ * reader out of, and the median move and cost of its trades. Every figure comes from the backtest its link opens.
+ */
+export function FindingCard({ feature, ruleHref }: FindingCardProps) {
   const runLink = (
     <Link
       href={ruleHref}
-      className="accent-focus inline-flex h-10 w-fit items-center rounded-control bg-app-accent px-4 text-control font-semibold text-app-on-accent transition-colors duration-150 hover:bg-app-accent/85 active:translate-y-px"
+      className="accent-focus inline-flex h-10 w-fit shrink-0 items-center rounded-control bg-app-accent px-4 text-control font-semibold text-app-on-accent transition-colors duration-150 hover:bg-app-accent/85 active:translate-y-px"
     >
       Run this backtest
     </Link>
   );
+  if (feature === null) {
+    return (
+      <section
+        aria-label="Featured rule"
+        className="flex flex-col gap-3 rounded-2xl border border-app-hairline bg-app-card p-6"
+      >
+        <h2 className="text-setting-title text-app-ink">Test a news rule on real headlines</h2>
+        <p className="text-control text-app-muted">
+          No headline of the featured token has a price in the window yet. Open the backtest to pick another token.
+        </p>
+        {runLink}
+      </section>
+    );
+  }
+  const { finding, featured, study } = feature;
   return (
     <section
-      aria-label="Finding"
-      className="flex flex-col gap-3 rounded-card border border-app-hairline bg-app-card shadow-card p-6"
+      aria-label="Featured rule"
+      className="flex flex-col gap-3 rounded-2xl border border-app-hairline bg-app-card p-6"
     >
-      {finding === null ? (
-        <>
-          <h2 className="text-setting-title text-app-ink">Test a news rule on real headlines</h2>
-          <p className="text-control text-app-muted">
-            No headline of the default token has a price in the window yet. Open the backtest to pick another token.
-          </p>
-          {runLink}
-        </>
-      ) : (
-        <>
-          <h2 className="text-caption text-app-muted">Median move after a {finding.symbol} headline</h2>
-          <p className="text-metric-xl tabular-nums text-app-ink">
-            {move?.percent}{" "}
-            <span className="text-control tracking-normal text-app-muted">
-              {move?.basis} in {finding.holdingMinutes} min
-            </span>
-          </p>
-          <p className="text-control tabular-nums text-app-ink">
-            Round trip at {formatUsdSize(finding.sizeUsd)}: {formatRate(finding.medianCostBps)}
-          </p>
-          {finding.edgeVerdict === "no_edge" ? (
-            <p className="text-control text-app-warn">
-              The median move is inside the cost, so the guard blocks all {finding.n} trades: no edge, no trade.
-            </p>
-          ) : (
-            parseDecimal(finding.medianMoveBps).abs().lte(parseDecimal(finding.medianCostBps)) && (
-              <p className="text-control text-app-warn">
-                The median move is inside the cost: a trade this size loses on average.
-              </p>
-            )
-          )}
-          <p className="text-caption tabular-nums text-app-muted">
-            n = {finding.n} {finding.n === 1 ? "headline" : "headlines"} with a price · {dayText(finding.from)} to{" "}
-            {dayText(finding.to)}
-          </p>
-          {runLink}
-          <div className="flex flex-col gap-0.5">
-            <SourceChip
-              subject="Candles"
-              provider={PROVIDERS.coingecko}
-              provenance={finding.provenance}
-              detail="pool minute OHLCV"
-            />
-            <SourceChip
-              subject="News"
-              provider={PROVIDERS.angler}
-              provenance={finding.newsProvenance}
-              detail="when Angler read it"
-            />
-          </div>
-        </>
-      )}
+      {/* The button beside the rule it runs: it stays above the fold under the hero. */}
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="flex min-w-0 flex-1 basis-64 flex-col gap-1">
+          <h2 className="text-[13px] font-medium text-app-muted">
+            {featured.kind === "edge" ? "Best rule of the grid, after cost" : "Featured rule"}
+          </h2>
+          <p className="text-[13px] tabular-nums text-app-ink">{ruleLine(featured, finding.symbol)}</p>
+        </div>
+        {runLink}
+      </div>
+      <Lead featured={featured} />
+      <FindingMedians finding={finding} showVerdict={featured.kind === "plain"} />
+      <p className="text-caption tabular-nums text-app-muted">
+        n = {formatCount(finding.n, "headline")} with a price · {formatUtcDayMonth(finding.from)} to{" "}
+        {formatUtcDayMonth(finding.to)}
+      </p>
+      <PathSparkline study={study} priced={finding.n} />
+      <Sources finding={finding} />
     </section>
   );
 }
