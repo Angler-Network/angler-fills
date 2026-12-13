@@ -7,6 +7,7 @@ import { mainPool } from "@/lib/spot/main-pool";
 import { tokenPriceUsd, tokenSide } from "@/lib/spot/pools";
 import { MS_PER_SECOND } from "@/lib/time";
 import { TtlCache } from "@/lib/ttl-cache";
+import { inBackground } from "@/lib/warm-queue";
 
 /** One token of the ticker tape: its price in its main pool and that pool's 24 hour change. */
 export type TapeItem = {
@@ -21,6 +22,8 @@ export type TapeItem = {
 const KEPT_TAPES = 1;
 
 let kept: TtlCache<TapeItem[]> | undefined;
+/** The last tape read: what every page gets while a newer one is read. */
+let lastTape: TapeItem[] | undefined;
 
 async function tapeItem(mint: string, config: AppConfig): Promise<TapeItem | null> {
   const { pool } = mainPool(await tokenPools({ tokenAddress: mint }, config), mint, poolRuleOf(config.spot));
@@ -38,16 +41,26 @@ async function tapeItem(mint: string, config: AppConfig): Promise<TapeItem | nul
   };
 }
 
-/**
- * The tokens this app trades and backtests (SOL and the suggested tokens), each priced in its main pool: the pools
- * answers the screens already read, from the server's cache, kept for `COINGECKO_CACHE_SECONDS`. A token that cannot
- * be read is left out; the tape never blocks a page.
- */
-export async function readTape(config: AppConfig = getConfig()): Promise<TapeItem[]> {
+function buildTape(config: AppConfig): Promise<TapeItem[]> {
   kept ??= new TtlCache<TapeItem[]>(config.coingecko.cacheSeconds * MS_PER_SECOND, 0, KEPT_TAPES);
   return kept.get("tape", async () => {
     const mints = [...new Set([config.solMint, ...(await offeredTokens(config))])];
     const items = await Promise.all(mints.map((mint) => tapeItem(mint, config).catch(() => null)));
-    return items.filter((item) => item !== null);
+    lastTape = items.filter((item) => item !== null);
+    return lastTape;
   });
+}
+
+/**
+ * The tokens this app trades and backtests (SOL and the suggested tokens), each priced in its main pool: the pools
+ * answers the screens already read, kept for `COINGECKO_CACHE_SECONDS`. A page never waits on the tape: it gets the last
+ * tape read (none before the first read), and an expired one is read again in the background queue. Demo mode reads
+ * recorded files, so its first tape is read in place. A token that cannot be read is left out.
+ */
+export function readTape(config: AppConfig = getConfig()): Promise<TapeItem[]> {
+  if (config.demoMode && lastTape === undefined) return buildTape(config);
+  if (kept?.peek("tape") === undefined) {
+    inBackground(config.headline.warmConcurrency, () => buildTape(config)).catch(() => undefined);
+  }
+  return Promise.resolve(lastTape ?? []);
 }
