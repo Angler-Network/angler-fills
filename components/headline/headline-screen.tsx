@@ -125,6 +125,7 @@ export function HeadlineScreen({
               onDisarm={arm.disarm}
               onReplay={arm.replay}
               blockingSize={blockingSize}
+              liquidityProvenance={result?.poolProvenance ?? null}
               onTryBlocked={() => {
                 if (blockingSize === null) return;
                 setSheetOpen(false);

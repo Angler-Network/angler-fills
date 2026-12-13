@@ -1,5 +1,19 @@
 # Angler Fills
 
+- **Live:** <https://fills.angler.network>
+- **Video:** coming soon. Until it is out, the animation below and the [three-minute click path](docs/demo-script.md) show the flow.
+- **Quickstart (2 minutes):** demo mode, with no key and no wallet. In a clone, with Node 24 and pnpm (`corepack enable`):
+
+  ```sh
+  cp .env.example .env.local
+  pnpm install
+  pnpm dev
+  ```
+
+  Then open <http://localhost:3000>. The full steps are in [Run it without keys](#run-it-without-keys).
+
+- **Version:** this README describes commit [`cf2c18f`](https://github.com/Angler-Network/angler-fills/commit/cf2c18f).
+
 **Trade the headline. Keep the move.**
 
 News-triggered orders for Solana that refuse to fire when the cost eats the edge: tested on CoinGecko minute candles, guarded before you sign, audited after.
@@ -218,6 +232,24 @@ What the numbers do not cover: the pool liquidity is today's, not the liquidity 
 
 CI (`.github/workflows/ci.yml`) runs four jobs on every pull request: `check` (secret scan, lint, format, typecheck, unit tests), `integration`, `e2e` and `system`. `image.yml` builds the image. Each pull request must pass all four.
 
+## What is new in this project
+
+Each piece below was built for Angler Fills during the hackathon (1 to 15 December 2026) and exists only in this project.
+
+| Piece                             | What it does                                                                                                                                                                                     | Where                                                 |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------- |
+| Headline Orders backtest          | Runs a news rule over 180 days of a token's headlines and CoinGecko minute candles. Entry and exit at candle closes after the news was ingested; each trade shows its article, candles and cost. | `lib/headline/`, `/headline`                          |
+| Backtest cost from Jupiter quotes | Prices each swap from a Jupiter quote at the rule's size against one at $1, plus the network fee. The pool model is a labelled fallback.                                                         | `lib/headline/quote-check.ts`, `lib/headline/ingest/` |
+| Cost guard                        | Blocks a trigger when the cost, the thin pool or the price impact is above the rule's limit, or when the cost is above the median move the backtest measured. The page says why.                 | `lib/headline/arm/guard.ts`, `lib/headline/edge.ts`   |
+| Arm and replay                    | While the tab is open, an armed rule polls new news, prepares the Jupiter swap and asks the wallet to sign. Replay runs one past headline through the same matcher and guard.                    | `lib/headline/arm/`, `/headline`                      |
+| Pre-trade cost on the swap card   | Shows the expected cost in USD and bps, the trade's share of the pool, a cost level, your own past cost on the token and the "Am I late?" gauge before you sign.                                 | `lib/pretrade/`, `lib/gauge/`, `/swap`                |
+| Execution-quality report          | For each swap of a wallet: the fill against the market price at that minute, the cost of slippage and fees in USD, totals by token, venue and day, and swaps in thin pools.                      | `lib/report/`, `/report/<wallet>`                     |
+| Rule lock memo                    | Writes the SHA-256 of a rule to the Solana Memo program before a live backtest builds its result, so the rule is on chain before the result.                                                     | `lib/headline/lock/`                                  |
+| MCP server                        | A read-only MCP endpoint with three tools: the backtest, the wallet report and the swap cost.                                                                                                    | `lib/mcp/`, `/mcp`                                    |
+| Source and time on every figure   | One provenance schema in the API answers and one source chip that names the provider and the read time next to each block of figures.                                                            | `lib/provenance.ts`, `components/ui/source-chip.tsx`  |
+
+Shared with other Angler products and not new here: the Angler news API (a hosted service this app only calls), the design tokens and the chart package `@angler-network/charts`, and the spot screen and wallet code adapted from Angler Terminal. The next section lists each reused part.
+
 ## What was built from 1 December onwards
 
 All work in this repository was done during the hackathon. The first commit is from 8 December 2026. The parts below were reused from our existing Angler apps (angler-news and Angler Terminal, both private, built before 1 December 2026). Each part is listed with what was taken.
@@ -254,19 +286,7 @@ Built from 8 December 2026 for the hackathon:
 
 ## Screenshots
 
-All four are from the live build (<https://fills.angler.network>), 13 December 2026, with real CoinGecko reads and Jupiter quotes. Each figure has its source chip and read time.
-
-Headline Orders backtest of the default rule on JUP: the sample and its window, the guard's verdict with what the blocked trades would have netted, the cost of each swap from live Jupiter quotes, and the move after a headline against the round-trip cost:
-
-![Headline Orders backtest: the totals with the guard's verdict, the cost of each swap from Jupiter quotes, and how far the price moved after a headline](docs/screenshots/headline-backtest.png)
-
-Swap card with 2,000 SOL for JUP: the cost strip is red, the pool is thin, and the button says what the swap costs:
-
-![Swap card with a high cost: red cost strip, thin pool, and the button that names the cost](docs/screenshots/swap-cost-strip.png)
-
-My fills, the example wallet "Memecoin seller": the verdict, the cost by pool and the benchmark:
-
-![My fills: the verdict and the cost by pool](docs/screenshots/report.png)
+More screenshots, each with its caption: the Headline Orders backtest, the swap card with a high cost and the execution report. See [docs/screenshots.md](docs/screenshots.md).
 
 ## License
 

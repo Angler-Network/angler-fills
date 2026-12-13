@@ -9,6 +9,7 @@ import { Notice } from "@/components/ui/notice";
 import type { EdgeCheck } from "@/lib/headline/edge";
 import { edgeSentence } from "@/lib/headline/view/edge-text";
 import type { Rule } from "@/lib/headline/types";
+import type { Provenance } from "@/lib/provenance";
 import { ruleSummary } from "@/lib/headline/view/rule-summary";
 import { type BlockingSize, blockingSizeText } from "@/lib/headline/view/blocking-size";
 import { Card } from "@/components/ui/card";
@@ -38,6 +39,8 @@ type ArmPanelProps = {
   onReplay: () => void;
   /** A size the guard calls thin in the pool it measures on, with that pool. Null when the pool is not known. */
   blockingSize: BlockingSize | null;
+  /** Where the liquidity of that pool comes from: the backtest's Coingecko pools read. Null until the backtest is read. */
+  liquidityProvenance: Provenance | null;
   /** Runs the backtest again with that size. */
   onTryBlocked: () => void;
 };
@@ -60,6 +63,7 @@ export function ArmPanel({
   onDisarm,
   onReplay,
   blockingSize,
+  liquidityProvenance,
   onTryBlocked,
 }: ArmPanelProps) {
   return (
@@ -122,6 +126,14 @@ export function ArmPanel({
             Try a size that blocks
           </Button>
           <p className="text-caption text-app-muted">{blockingSizeText(blockingSize)}</p>
+          {blockingSize !== null && liquidityProvenance !== null && (
+            <SourceChip
+              subject="Pool liquidity"
+              provider={PROVIDERS.coingecko}
+              provenance={liquidityProvenance}
+              detail="liquidity is today's value"
+            />
+          )}
         </div>
       )}
       {!demoMode && !armed && (
