@@ -232,7 +232,9 @@ describe("GET /api/headline/backtest", () => {
 
       const gross = new Decimal(times.exit.close).div(times.entry.close).minus(1);
       expect(closeTo(trade.grossReturn, gross)).toBe(true);
-      expect(closeTo(trade.netUsd, new Decimal(trade.grossUsd).minus(trade.realisedCost.totalUsd))).toBe(true);
+      // Dollars of tens carry 12 significant digits in the answer: 1e-9 is their last place.
+      const net = new Decimal(trade.grossUsd).minus(trade.realisedCost.totalUsd);
+      expect(new Decimal(trade.netUsd).minus(net).abs().lt("1e-9")).toBe(true);
       expect(response.result.totals).toMatchObject({ taken: 1, blockedByCost: 0, netPnlUsd: trade.netUsd });
       expect(response.articles).toEqual({
         "4242": {
