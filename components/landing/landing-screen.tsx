@@ -30,21 +30,21 @@ const NO_KEY_LINE = "Every figure names its source and read time. No wallet or k
 export function LandingScreen({ landing }: LandingScreenProps) {
   const { finding, swap, audit, auditWallet } = landing;
   return (
-    <div className="flex flex-col gap-8 pb-4">
-      <section className="hero-beams -mx-4 px-4 pt-16 pb-6 text-center md:pt-24">
+    <div className="flex flex-col gap-6 pb-4">
+      <section className="hero-beams -mx-4 px-4 pt-4 pb-0 text-center md:pt-6">
         <p className="text-control font-medium text-app-muted">Headline orders on Solana</p>
-        <h1 className="hero-title mt-4 text-app-ink">
+        <h1 className="hero-title mt-3 text-app-ink">
           Trade the <span className="hero-accent">headline</span>.
           <br />
           Keep the move.
         </h1>
-        <p className="mx-auto mt-7 max-w-[52ch] text-[17px] leading-[1.55] text-pretty text-app-muted md:text-[19px]">
+        <p className="mx-auto mt-5 max-w-[52ch] text-[17px] leading-[1.55] text-pretty text-app-muted md:text-[19px]">
           Write a rule on news.
           {finding !== null && ` Test it on ${headlines(finding.n)} and CoinGecko minute candles.`}
           {finding === null && " Test it on real headlines and CoinGecko minute candles."} Arm it, and a cost guard
           decides before your wallet signs.
         </p>
-        <div className="mt-9 flex flex-wrap justify-center gap-3">
+        <div className="mt-6 flex flex-wrap justify-center gap-3">
           <Link
             href="/swap"
             className="hero-button accent-focus border border-app-hairline-strong text-app-ink hover:bg-app-chip"

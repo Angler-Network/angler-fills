@@ -308,7 +308,7 @@
   }
 }
 @utility hero-title {
-  font-size: clamp(42px, 7.2vw, 96px);
+  font-size: clamp(42px, 5.4vw, 80px);
   font-weight: 600;
   letter-spacing: -0.045em;
   line-height: 0.98;
