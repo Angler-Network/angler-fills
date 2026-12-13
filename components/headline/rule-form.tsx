@@ -70,7 +70,7 @@ export function RuleForm({
         if (checked.rule !== null) onRun();
       }}
     >
-      <h2 id="rule-title" className="text-title">
+      <h2 id="rule-title" className="text-setting-title">
         Headline Order rule
       </h2>
       <RuleSentence values={values} issues={checked.issues} symbol={symbol} onChange={onChange} />
@@ -98,7 +98,7 @@ export function RuleForm({
             autoComplete="off"
             spellCheck={false}
             onChange={(event) => onChange("token", event.target.value)}
-            className="h-10 w-full rounded-inset border border-app-field-border bg-app-field px-3 font-mono text-body text-app-ink accent-focus"
+            className="h-10 w-full rounded-inset border border-app-field-border bg-app-field px-3 font-mono text-control text-app-ink accent-focus"
           />
           {checked.issues.token !== undefined && <span className="text-app-danger">{checked.issues.token}</span>}
           <span>{tokenHint(demoMode, tokens.length)}</span>

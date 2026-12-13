@@ -62,7 +62,7 @@ export function BacktestContent({ response, onChangeRule, replay }: BacktestCont
     <div className="flex flex-col gap-4">
       {stock !== null && <StockNotice notice={stock} />}
       {notices.length > 0 && (
-        <div className="flex flex-col items-start gap-3 rounded-card border border-app-hairline bg-app-card shadow-card p-4 text-body text-app-muted">
+        <div className="flex flex-col items-start gap-3 rounded-card border border-app-hairline bg-app-card shadow-card p-4 text-control text-app-muted">
           <ul role="status" className="flex flex-col gap-1">
             {notices.map((notice) => (
               <li key={notice}>{notice}</li>
@@ -82,7 +82,7 @@ export function BacktestContent({ response, onChangeRule, replay }: BacktestCont
       <BacktestProvenance response={response} />
       {hasTrades && (
         <>
-          <p className="text-title text-app-ink">{testedLine(response)}</p>
+          <p className="text-setting-title text-app-ink">{testedLine(response)}</p>
           <BacktestTotals response={response} onChangeRule={onChangeRule} />
           <TimelineSummaryLine summary={response.timelineSummary} />
           <EventStudyBlock study={response.study} symbol={response.token.symbol} rule={response.result.rule} />

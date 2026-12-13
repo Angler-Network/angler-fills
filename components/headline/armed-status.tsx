@@ -55,7 +55,7 @@ export function ArmedStatus({ poll, pollSeconds, minImportance, symbol }: ArmedS
       <div className="flex items-center gap-3">
         <Countdown secondsLeft={secondsLeft} pollSeconds={pollSeconds} />
         <div className="flex flex-col">
-          <p className="text-body text-app-ink">Watching {symbol} news.</p>
+          <p className="text-control text-app-ink">Watching {symbol} news.</p>
           <p className="text-caption text-app-muted tabular-nums">
             Last check {formatRelativeTime((now - poll.lastPollAt) / MS_PER_SECOND)}, next in {secondsLeft} s.
           </p>

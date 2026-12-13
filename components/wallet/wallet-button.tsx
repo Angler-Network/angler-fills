@@ -6,7 +6,7 @@ import { shortAddress } from "@/lib/solana/tokens";
 import { WalletPicker } from "./wallet-picker";
 
 const buttonClass =
-  "h-8 rounded-control border border-app-hairline-strong bg-app-chip px-3 text-body text-app-ink hover:border-app-ring";
+  "h-8 rounded-control border border-app-hairline-strong bg-app-chip px-3 text-control text-app-ink hover:border-app-ring";
 
 /** The header's wallet control: Connect opens the picker; once connected it shows the address and Disconnect. */
 export function WalletButton() {
@@ -18,7 +18,7 @@ export function WalletButton() {
   if (address) {
     return (
       <div className="flex items-center gap-2">
-        <span className="font-mono text-body text-app-ink" title={address}>
+        <span className="font-mono text-control text-app-ink" title={address}>
           {shortAddress(address)}
         </span>
         <button type="button" onClick={() => void disconnect()} className={buttonClass}>

@@ -13,18 +13,18 @@ export function ReportHeader({ report }: ReportHeaderProps) {
   return (
     <section className="flex flex-col gap-2 rounded-card border border-app-hairline bg-app-card shadow-card p-4">
       <div className="flex items-center gap-2">
-        <h1 className="text-title">Execution report</h1>
+        <h1 className="text-setting-title">Execution report</h1>
         <ModeBadge demoMode={report.mode === "demo"} />
       </div>
-      <p className="text-body text-app-muted">
+      <p className="text-control text-app-muted">
         How each swap of this wallet went: the fill price against the market price at that minute, and what slippage and
         fees cost in dollars.
       </p>
-      <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-body text-app-muted">
+      <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-control text-app-muted">
         <span className="break-all font-mono">{report.wallet}</span>
         <JsonLink href={reportUrl(report.wallet)} subject="report" />
       </p>
-      <dl className="flex flex-wrap gap-x-6 gap-y-1 text-body">
+      <dl className="flex flex-wrap gap-x-6 gap-y-1 text-control">
         <div className="flex gap-2">
           <dt className="text-app-muted">Window</dt>
           <dd className="tabular-nums">

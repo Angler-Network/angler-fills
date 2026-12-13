@@ -12,7 +12,7 @@ export function TimelineSummaryLine({ summary }: TimelineSummaryLineProps) {
   if (text === null) return null;
   return (
     <Card titleId="speed-title" title="From the headline to the entry">
-      <p className="text-body text-app-ink">{text}</p>
+      <p className="text-control text-app-ink">{text}</p>
       <p className="text-caption text-app-muted">
         Open a trade below for its own timeline: each moment, its seconds and the price then.
       </p>

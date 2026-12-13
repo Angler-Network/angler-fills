@@ -25,7 +25,7 @@ function TotalsBar({ group, label, percent }: { group: TotalsGroup; label: strin
   const gain = parseDecimal(group.totalCost).lt(0);
   const tone = useCostTone();
   return (
-    <li className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3 gap-y-1.5 text-body">
+    <li className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3 gap-y-1.5 text-control">
       <span className="truncate font-mono text-app-muted" title={group.key}>
         {label}
       </span>

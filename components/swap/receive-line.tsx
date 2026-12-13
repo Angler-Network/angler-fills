@@ -19,7 +19,7 @@ export function ReceiveLine({ quote, buyToken, at }: ReceiveLineProps) {
   return (
     <div className="flex flex-col gap-0.5">
       <p className="text-caption text-app-muted">You receive</p>
-      <p className="text-metric tabular-nums text-app-ink">{`${receive.ui} ${buyToken.symbol}`}</p>
+      <p className="text-metric-lg tabular-nums text-app-ink">{`${receive.ui} ${buyToken.symbol}`}</p>
       <p className="text-caption tabular-nums text-app-muted">
         {`at least ${minimum.ui} ${buyToken.symbol} at ${bpsToPercent(quote.slippageBps)} slippage`}
       </p>

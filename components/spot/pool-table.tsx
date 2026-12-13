@@ -31,7 +31,7 @@ const UNIT_MARK = {
 } as const;
 
 const head = "px-1.5 py-1.5 sm:px-2 text-left text-caption font-medium text-app-faint";
-const cell = "px-1.5 py-2 sm:px-2 text-body tabular-nums text-app-ink";
+const cell = "px-1.5 py-2 sm:px-2 text-control tabular-nums text-app-ink";
 
 /** Rows a phone shows before "Show all": the list can be 20 rows long, and the swap card sits next to it. */
 const PHONE_ROWS = 5;
@@ -129,7 +129,7 @@ export function PoolTable({
         <button
           type="button"
           onClick={() => setShowAll(true)}
-          className="h-9 rounded-control bg-app-chip px-3 text-body text-app-ink lg:hidden"
+          className="h-9 rounded-control bg-app-chip px-3 text-control text-app-ink lg:hidden"
         >
           Show all {pools.length} pools
         </button>

@@ -165,7 +165,7 @@ export function SwapCard({
           setCounterMint(event.target.value);
           reset();
         }}
-        className="h-8 rounded-control bg-app-chip px-2 text-body text-app-ink"
+        className="h-8 rounded-control bg-app-chip px-2 text-control text-app-ink"
       >
         {counters.map((option) => (
           <option key={option.mint} value={option.mint}>
@@ -174,7 +174,7 @@ export function SwapCard({
         ))}
       </select>
     ) : (
-      <span className="text-body font-semibold text-app-ink">{payToken.symbol}</span>
+      <span className="text-control font-semibold text-app-ink">{payToken.symbol}</span>
     );
   return (
     <Card label="Swap" title="Swap" className="w-full">

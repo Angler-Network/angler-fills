@@ -40,7 +40,7 @@ export function TradeDirection({
               disabled={disabled}
               value={counter.mint}
               onChange={(event) => onCounterChange(event.target.value)}
-              className="h-8 rounded-control bg-app-chip px-2 text-body text-app-ink"
+              className="h-8 rounded-control bg-app-chip px-2 text-control text-app-ink"
             >
               {counters.map((option) => (
                 <option key={option.mint} value={option.mint}>

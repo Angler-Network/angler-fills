@@ -16,7 +16,7 @@ export function IntervalButtons({ intervals, value, onChange }: IntervalButtonsP
           type="button"
           aria-pressed={timeframe === value}
           onClick={() => onChange(timeframe)}
-          className={`h-7 rounded-control px-2.5 text-body ${
+          className={`h-7 rounded-control px-2.5 text-control ${
             timeframe === value ? "bg-app-chip text-app-ink" : "text-app-muted hover:text-app-ink"
           }`}
         >

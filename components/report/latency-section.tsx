@@ -42,7 +42,7 @@ function Method({ latency }: { latency: Extract<Latency, { status: "ready" }> })
   return (
     <details className="text-caption text-app-muted">
       <summary className="cursor-pointer">How the cost of waiting is counted, and the news read</summary>
-      <p className="mt-2 text-body">
+      <p className="mt-2 text-control">
         For each swap, the newest article about the token that Angler read less than {latency.maxNewsAgeMinutes} minutes
         before the swap, the same limit as the &quot;Am I late?&quot; gauge: a longer wait is the price trend of the
         day, not the cost of the delay, so that swap is charged no cost. The delay runs from the time Angler read it,
@@ -76,7 +76,7 @@ export function LatencySection({ latency, network, provenance, newsExample }: La
   return (
     <Card titleId="latency-title" title="News before your swaps">
       <UnreadCoins latency={latency} />
-      <p className="text-body">
+      <p className="text-control">
         {overview.text}
         {overview.kind === "none" && newsExample !== null && (
           <>

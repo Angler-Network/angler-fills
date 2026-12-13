@@ -95,13 +95,13 @@ export function TradeRow({ row, line, expanded, onToggle, timeline, chart, repla
             className="accent-focus flex w-full items-start gap-2 rounded-control text-left"
           >
             <Chevron expanded={expanded} />
-            <span className="line-clamp-2 text-body text-app-ink">{title}</span>
+            <span className="line-clamp-2 text-control text-app-ink">{title}</span>
           </button>
           <span className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 pl-5 text-caption text-app-muted">
             <StatusBadge label={row.statusLabel} />
             <span>{line.readText}</span>
             {line.costText !== null && <span>Cost {line.costText}</span>}
-            <span className="ml-auto text-body">{net}</span>
+            <span className="ml-auto text-control">{net}</span>
           </span>
         </td>
       </tr>

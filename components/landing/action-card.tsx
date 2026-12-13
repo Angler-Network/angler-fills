@@ -19,8 +19,8 @@ export function ActionCard({ href, title, figure, caption, source = null }: Acti
       href={href}
       className="accent-focus flex flex-col gap-1 rounded-card border border-app-hairline bg-app-card shadow-card p-4 hover:bg-app-hover focus-visible:bg-app-hover"
     >
-      <span className="text-title text-app-ink">{title}</span>
-      {figure !== null && <span className="text-body tabular-nums text-app-ink">{figure}</span>}
+      <span className="text-setting-title text-app-ink">{title}</span>
+      {figure !== null && <span className="text-control tabular-nums text-app-ink">{figure}</span>}
       <span className="text-caption text-app-muted">{caption}</span>
       {figure !== null && source !== null && <span className="text-caption text-app-faint">{source}</span>}
     </Link>
