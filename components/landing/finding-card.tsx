@@ -7,6 +7,7 @@ import { PROVIDERS } from "@/lib/links";
 import { formatUtcDayMonth } from "@/lib/report/view/format-time";
 import { formatCount, formatPercent, formatUsd, formatUsdSize } from "@/lib/format";
 import { FindingMedians } from "./finding-medians";
+import { PathSparkline } from "./path-sparkline";
 
 type FindingCardProps = {
   feature: Feature | null;
@@ -95,7 +96,7 @@ export function FindingCard({ feature, ruleHref }: FindingCardProps) {
       </section>
     );
   }
-  const { finding, featured } = feature;
+  const { finding, featured, study } = feature;
   return (
     <section
       aria-label="Featured rule"
@@ -117,6 +118,7 @@ export function FindingCard({ feature, ruleHref }: FindingCardProps) {
         n = {formatCount(finding.n, "headline")} with a price · {formatUtcDayMonth(finding.from)} to{" "}
         {formatUtcDayMonth(finding.to)}
       </p>
+      <PathSparkline study={study} priced={finding.n} />
       <Sources finding={finding} />
     </section>
   );

@@ -22,10 +22,10 @@ function Arrow() {
 
 function WayRow({ way }: { way: WayIn }) {
   return (
-    <li className="border-t border-app-hairline first:border-t-0">
+    <li className="flex flex-1 border-t border-app-hairline first:border-t-0">
       <Link
         href={way.href}
-        className="accent-focus group flex items-start gap-4 px-4 py-3 transition-colors hover:bg-app-chip/40"
+        className="accent-focus group flex flex-1 items-center gap-4 px-4 py-3 transition-colors hover:bg-app-chip/40"
       >
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
           <span className="text-[13px] font-medium text-app-ink">{way.title}</span>
@@ -51,7 +51,8 @@ export function WaysPanel({ ways }: { ways: readonly WayIn[] }) {
       <header className="px-4 pt-3 pb-2">
         <h2 className="text-[13px] font-medium text-app-ink">Three ways in</h2>
       </header>
-      <ul className="border-t border-app-hairline">
+      {/* The rows share the panel's height, which the featured card beside it sets, so no empty strip is left below them. */}
+      <ul className="flex flex-1 flex-col border-t border-app-hairline">
         {ways.map((way) => (
           <WayRow key={way.href} way={way} />
         ))}

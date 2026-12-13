@@ -75,31 +75,30 @@ export function LandingScreen({ landing, tokenRule }: LandingScreenProps) {
   const finding = landing.feature?.finding ?? null;
   return (
     <div className="flex flex-col gap-6 pb-4">
-      <section className="hero-beams -mx-4 px-4 pt-4 pb-0 text-center md:pt-6">
-        <p className="text-control font-medium text-app-muted">Headline orders on Solana</p>
-        <h1 className="hero-title mt-3 text-app-ink">
-          Trade the <span className="hero-accent">headline</span>.
-          <br />
-          Keep the move.
+      {/* A compact card, as on Angler Trade: the product sits right under it, above the fold. */}
+      <section className="hero-beams overflow-hidden rounded-2xl border border-app-hairline px-6 py-7 md:px-8 md:py-10">
+        <p className="text-[12px] font-medium text-app-muted">Headline orders on Solana</p>
+        <h1 className="hero-title mt-2 text-app-ink">
+          Trade the <span className="hero-accent">headline</span>. Keep the move.
         </h1>
-        <p className="mx-auto mt-5 max-w-[52ch] text-[17px] leading-[1.55] text-pretty text-app-muted md:text-[19px]">
+        <p className="mt-3 max-w-[120ch] text-[14px] leading-[1.5] text-pretty text-app-muted">
           Write a rule on news.
           {finding !== null && ` Test it on ${headlines(finding.n)} and CoinGecko minute candles.`}
           {finding === null && " Test it on real headlines and CoinGecko minute candles."} Arm it, and a cost guard
           decides before your wallet signs.
         </p>
-        <div className="mt-6 flex flex-wrap justify-center gap-3">
-          <Link
-            href="/swap"
-            className="hero-button accent-focus border border-app-hairline-strong text-app-ink hover:bg-app-chip"
-          >
-            Open Swap
-          </Link>
+        <div className="mt-5 flex flex-wrap gap-3">
           <Link
             href={landing.ruleHref}
             className="hero-button accent-focus bg-app-ink text-app-panel hover:scale-[1.02]"
           >
             Run the backtest
+          </Link>
+          <Link
+            href="/swap"
+            className="hero-button accent-focus border border-app-hairline-strong text-app-ink hover:bg-app-chip"
+          >
+            Open Swap
           </Link>
         </div>
       </section>

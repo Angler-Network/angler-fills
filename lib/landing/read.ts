@@ -2,6 +2,7 @@ import "server-only";
 import { readDemoWallet, readExampleResults } from "@/lib/coingecko/manifest";
 import { type AppConfig, getConfig } from "@/lib/config";
 import { cachedBacktest } from "@/lib/headline/ingest/backtest-cache";
+import type { Study } from "@/lib/headline/study/schema";
 import { rulePageUrl } from "@/lib/headline/view/rule-link";
 import { readMainPool, readTradePrices } from "@/lib/pretrade/market";
 import { cachedWalletReport, hasCachedReport } from "@/lib/report/ingest/report-cache";
@@ -13,8 +14,8 @@ import { type Featured, featureOf } from "./featured-rule";
 import { type Audit, auditOf, auditOfExample, type Finding, findingOf, type PoolShare, poolShareOf } from "./figures";
 import { type Markets, readMarkets } from "./markets";
 
-/** The featured rule's card: its medians and what it did, both from the one backtest the rule's link opens. */
-export type Feature = { finding: Finding; featured: Featured };
+/** The featured rule's card: its medians, what it did and its median path, all from the one backtest the rule's link opens. */
+export type Feature = { finding: Finding; featured: Featured; study: Study };
 
 export type Landing = {
   feature: Feature | null;
@@ -57,7 +58,7 @@ export async function readFeature(config: AppConfig): Promise<Feature | null> {
   const response = await cachedBacktest(rule, config);
   const finding = findingOf(response, rule);
   if (finding === null) return null;
-  return { finding, featured: featureOf({ rule, response }, config.headline.minTrades) };
+  return { finding, featured: featureOf({ rule, response }, config.headline.minTrades), study: response.study };
 }
 
 async function readSwap(config: AppConfig): Promise<PoolShare | null> {
