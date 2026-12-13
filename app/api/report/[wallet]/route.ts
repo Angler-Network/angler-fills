@@ -1,6 +1,7 @@
 import { isAddress } from "@solana/kit";
 import { failureResponse } from "@/lib/api/api-error";
 import { describeError } from "@/lib/api/describe-error";
+import { roundDecimals } from "@/lib/api/round-decimals";
 import { limitReportRequest } from "@/lib/rate-limit/report-limit";
 import { isFillingFees } from "@/lib/report/ingest/fee-fill";
 import { cachedWalletReport, hasCachedReport } from "@/lib/report/ingest/report-cache";
@@ -16,7 +17,7 @@ export async function GET(request: Request, context: { params: Promise<{ wallet:
   if (refused !== null) return refused;
   try {
     const report = await cachedWalletReport(wallet);
-    return Response.json(walletReportSchema.parse({ ...report, feesFilling: isFillingFees(wallet) }));
+    return Response.json(roundDecimals(walletReportSchema.parse({ ...report, feesFilling: isFillingFees(wallet) })));
   } catch (error) {
     console.error("report failed:", describeError(error));
     return failureResponse(toReportFailure(error));
