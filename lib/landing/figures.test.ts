@@ -21,6 +21,7 @@ const response = (trades: unknown[]) =>
     news: { coveredFrom: "2026-06-14T00:00:00.000Z", to: "2026-12-11T00:00:00.000Z" },
     provenance: PROVENANCE,
     newsProvenance: PROVENANCE,
+    quoteCheck: { quote: { status: "read", quoteProvenance: { readAt: "2026-12-13T13:47:00.000Z" } } },
     result: {
       trades,
       edge: {
@@ -49,6 +50,7 @@ describe("findingOf", () => {
       medianCostBps: "30",
       n: 3,
       holdingMinutes: 60,
+      costQuotedAt: "2026-12-13T13:47:00.000Z",
     });
   });
 
