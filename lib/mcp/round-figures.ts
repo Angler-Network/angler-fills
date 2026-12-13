@@ -10,7 +10,7 @@ function rounded(text: string, places: number): string {
 /**
  * The tool outputs round their figures for a reader: the engine keeps up to 60 significant digits, and an agent has no
  * use for forty of them. A field named `*_bps` keeps 4 decimals and one named `*_usd` keeps 6, rounded half up; every
- * other field is left as it is. The API answers carry the exact values.
+ * other field keeps the twelve significant digits of an API answer (`roundDecimals`).
  */
 export function roundFigures<T>(value: T): T {
   if (Array.isArray(value)) return value.map(roundFigures) as T;

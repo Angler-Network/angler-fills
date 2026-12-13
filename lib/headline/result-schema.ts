@@ -20,6 +20,7 @@ const costEstimate = z.object({
   sizeUsd: decimal,
   poolLiquidityUsd: decimal,
   liquidityAsOf: z.literal("today"),
+  impactSource: z.enum(["quote", "pool_model"]),
   networkFee,
   entry: legCost,
   exit: legCost,

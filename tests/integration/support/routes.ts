@@ -21,6 +21,7 @@ export const ROUTE_LOADERS = {
   "swap/confirm": () => import("@/app/api/swap/confirm/route"),
   "swap/send": () => import("@/app/api/swap/send/route"),
   "swap/transaction": () => import("@/app/api/swap/transaction/route"),
+  "[...path]": () => import("@/app/api/[...path]/route"),
 };
 
 export type RouteName = keyof typeof ROUTE_LOADERS;

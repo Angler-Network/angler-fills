@@ -253,7 +253,7 @@ The workflow `.github/workflows/live-smoke.yml` checks the public site with plai
 - A failed run opens the issue `Live smoke failed` (label `live-smoke`, opened by `github-actions[bot]`). While that issue is open, the next failed runs comment on it. The first run that passes closes every issue that matches. A cancelled run writes nothing.
 - The job summary shows the commit that `/api/health` reports, the head of `main`, and whether they are the same. When they differ, a redeploy is due.
 
-## Checklist for the lead
+## Deployment checklist
 
 1. Record the fixtures with a key and commit `fixtures/`.
 2. Build the image: `docker build -t angler-fills .`.

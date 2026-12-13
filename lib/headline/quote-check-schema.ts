@@ -41,7 +41,7 @@ const quoteReadSchema = z.object({
   costBps: decimal,
   /** Set when the quote fills better than the Coingecko price: the gap in bps, counted as 0 in `costBps`. */
   betterThanPriceBps: decimal.nullable(),
-  /** estimatePerLegBps - costBps: positive when the backtest counts more cost per swap than the quote. */
+  /** estimatePerLegBps - costBps: positive when the pool model counts more cost per swap than the quote. */
   differenceBps: decimal,
   quoteProvenance: provenanceSchema,
   /** The two Coingecko reads the prices come from: the token's pools and USDC's pools. */
@@ -59,7 +59,7 @@ const quoteNotReadSchema = z.object({ status: z.literal("not_read"), reason: z.s
 export const quoteCheckSchema = z.object({
   side: z.enum(["buy", "sell"]),
   sizeUsd: decimal,
-  /** The backtest's cost of one swap at the rule's size: constant-product impact on today's reserve plus the network fee, in bps of the size. */
+  /** The pool model's cost of one swap at the rule's size: constant-product impact on today's reserve of the cost pool plus the network fee, in bps of the size. The trades use the quote instead when it is read. */
   estimatePerLegBps: decimal,
   quote: z.discriminatedUnion("status", [quoteReadSchema, quoteNotReadSchema]),
 });

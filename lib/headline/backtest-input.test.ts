@@ -56,7 +56,11 @@ describe("runBacktest input", () => {
     ["an importance of 101", { rule: { ...RULE, minImportance: 101 } }, /rule.minImportance/],
     ["a negative gap", { maxGapMinutes: -1 }, /maxGapMinutes/],
     ["a fractional gap", { maxGapMinutes: 1.5 }, /maxGapMinutes/],
-    ["negative lamports", { cost: { networkFeeLamports: -1, solPriceUsd: "200" } }, /networkFeeLamports/],
+    [
+      "negative lamports",
+      { cost: { networkFeeLamports: -1, solPriceUsd: "200", quotedImpact: null } },
+      /networkFeeLamports/,
+    ],
   ])("throws a typed error for %s", (_name, overrides, message) => {
     expect(run(overrides)).toThrow(HeadlineInputError);
     expect(run(overrides)).toThrow(message);

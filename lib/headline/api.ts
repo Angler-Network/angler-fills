@@ -95,6 +95,19 @@ export const backtestResponseSchema = z.object({
     /** Set for a scaled UI amount token: the unit of the prices shown and the multiplier behind it. */
     scaledUi: priceScaledUiSchema.optional(),
   }),
+  /**
+   * The pool whose reserve the pool model prices a swap on, when there is no live quote: the deepest credible pool of
+   * the token, not the busiest one that gives the candles. `method` says how it was chosen.
+   */
+  costPool: z.object({
+    address: z.string(),
+    name: z.string(),
+    dex: z.string().nullable(),
+    /** Today's `reserve_in_usd`. */
+    reserveInUsd: z.string(),
+    chosenAs: z.enum(["deepest", "main"]),
+    method: z.string(),
+  }),
   news: z.object({
     /** The window the news was asked for. */
     from: z.string(),
@@ -151,7 +164,7 @@ export const backtestResponseSchema = z.object({
   /** The medians of those timelines: how long each step took and how much of the move was already in the price. */
   timelineSummary: timelineSummarySchema,
   result: backtestResultSchema,
-  /** Today's Jupiter quote for one swap of the rule, next to the estimate of one swap. Past trades keep the estimate. */
+  /** Today's Jupiter quote for one swap of the rule, next to the pool model's estimate of one swap. When it is read, every trade pays its cost (`estimate.impactSource`). */
   quoteCheck: quoteCheckSchema,
   /** The rule, hashed and written to a Solana memo before the result was built; or why it was not. */
   lock: ruleLockSchema,

@@ -4,7 +4,7 @@ import { estimateTradeCost, isAboveLimit, legCost, realisedCost } from "./cost";
 import { HeadlineInputError } from "./errors";
 import { closeTo, COST_TOTAL_BPS, COST_TOTAL_USD, impactUsdFromReserves, POOL, RULE } from "./test-helpers";
 
-const FEE = { networkFeeLamports: 5000, solPriceUsd: "200" };
+const FEE = { networkFeeLamports: 5000, solPriceUsd: "200", quotedImpact: null };
 
 describe("estimateTradeCost", () => {
   it("prices two legs of impact and network fee in exact decimals", () => {
@@ -43,6 +43,7 @@ describe("estimateTradeCost", () => {
     const estimate = estimateTradeCost({ ...RULE, maxCostBps: "0" }, POOL, {
       networkFeeLamports: 0,
       solPriceUsd: "200",
+      quotedImpact: null,
     });
     expect(estimate.networkFee.usdPerLeg).toBe("0");
   });

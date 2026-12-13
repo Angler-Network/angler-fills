@@ -47,7 +47,8 @@ for (const { name, impact, verdict } of [
   {
     name: "is blocked",
     impact: LARGE_IMPACT,
-    verdict: /^Blocked: the quote's price impact of 5\.00% \(500 bps\) is above your 1\.00% \(100 bps\) limit\./,
+    // The quote's impact is also the estimate's, so the cost of both swaps is the first reason.
+    verdict: /^Blocked: estimated cost 10\.0\d% \(100\d(\.\d)? bps\) is above your 1\.00% \(100 bps\) limit\./,
   },
 ]) {
   test(`a past headline replayed with no wallet ${name}, with the numbers, and nothing is sent`, async ({ page }) => {

@@ -1,10 +1,11 @@
 import type { CallToolResult } from "@modelcontextprotocol/server";
 import type { ApiFailure } from "@/lib/api/api-error";
+import { roundDecimals } from "@/lib/api/round-decimals";
 import { roundFigures } from "./round-figures";
 
 /** A result with the figures twice: as structured content for a program, and as JSON text for a client that shows text. */
 export function toolOk<T extends Record<string, unknown>>(figures: T): CallToolResult & { structuredContent: T } {
-  const output = roundFigures(figures);
+  const output = roundFigures(roundDecimals(figures));
   return { content: [{ type: "text", text: JSON.stringify(output) }], structuredContent: output };
 }
 

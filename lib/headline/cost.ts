@@ -2,7 +2,7 @@ import type Decimal from "decimal.js";
 import { LAMPORTS_PER_SOL } from "@/lib/report/swap-cost";
 import { Money, parseDecimal, ratioToBps, toDecimalString } from "@/lib/money";
 import { validateInput } from "./validate";
-import type { CostEstimate, CostParams, LegCost, NetworkFee, Pool, RealisedCost, Rule } from "./types";
+import type { CostEstimate, CostParams, FeeParams, LegCost, NetworkFee, Pool, RealisedCost, Rule } from "./types";
 
 const TWO = new Money(2);
 
@@ -22,7 +22,16 @@ export function legCost(size: Decimal, liquidity: Decimal): LegCost {
   };
 }
 
-function networkFee(params: CostParams): NetworkFee {
+/** One swap at the quote's share of the size: the quote was read for the rule's size, and the share is kept for other sizes. */
+function quotedLeg(size: Decimal, impactFraction: Decimal): LegCost {
+  return {
+    sizeUsd: toDecimalString(size),
+    impactFraction: toDecimalString(impactFraction),
+    impactUsd: toDecimalString(size.times(impactFraction)),
+  };
+}
+
+function networkFee(params: FeeParams): NetworkFee {
   if (params.solPriceUsd === null) {
     return { lamports: params.networkFeeLamports, usdPerLeg: null, solPriceUsd: null };
   }
@@ -42,19 +51,23 @@ function totalOf(entry: LegCost, exit: LegCost, fee: NetworkFee): Decimal {
 
 /**
  * Cost the app can know before the trade: entry and exit, both at the rule's size. The cost limit is checked against it.
- * A trade is two swaps, and each pays the impact and the network fee. Throws `HeadlineInputError` on invalid input.
+ * A trade is two swaps, and each pays the impact and the network fee. The impact is the live quote's share when there
+ * is a quote (the exit is not quoted and pays the entry's share), else the pool model on the pool's reserve.
+ * Throws `HeadlineInputError` on invalid input.
  */
 export function estimateTradeCost(rule: Rule, pool: Pool, params: CostParams): CostEstimate {
   const validRule = validateInput(rule, pool, params);
   const size = parseDecimal(validRule.sizeUsd);
   const liquidity = parseDecimal(pool.liquidityUsd);
-  const entry = legCost(size, liquidity);
+  const quoted = params.quotedImpact;
+  const entry = quoted === null ? legCost(size, liquidity) : quotedLeg(size, parseDecimal(quoted));
   const fee = networkFee(params);
   const total = totalOf(entry, entry, fee);
   return {
     sizeUsd: toDecimalString(size),
     poolLiquidityUsd: toDecimalString(liquidity),
     liquidityAsOf: "today",
+    impactSource: quoted === null ? "pool_model" : "quote",
     networkFee: fee,
     entry,
     exit: entry,
@@ -68,7 +81,7 @@ export function estimateTradeCost(rule: Rule, pool: Pool, params: CostParams): C
 export function estimateSwapCost(
   sizeUsd: string,
   poolLiquidityUsd: string,
-  params: CostParams,
+  params: FeeParams,
 ): { leg: LegCost; networkFee: NetworkFee; totalUsd: string; totalBps: string } {
   const size = parseDecimal(sizeUsd);
   const leg = legCost(size, parseDecimal(poolLiquidityUsd));
@@ -80,7 +93,10 @@ export function estimateSwapCost(
 
 /** The estimate redone for an exit that sells `exitSize` USD, which is the size times exit price over entry price. */
 export function realisedCost(estimate: CostEstimate, exitSize: Decimal): RealisedCost {
-  const exit = legCost(exitSize, parseDecimal(estimate.poolLiquidityUsd));
+  const exit =
+    estimate.impactSource === "quote"
+      ? quotedLeg(exitSize, parseDecimal(estimate.entry.impactFraction))
+      : legCost(exitSize, parseDecimal(estimate.poolLiquidityUsd));
   const total = totalOf(estimate.entry, exit, estimate.networkFee);
   return {
     entry: estimate.entry,
