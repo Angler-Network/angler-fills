@@ -4,7 +4,8 @@ import { reportEnv } from "@/lib/test/report-env";
 
 vi.mock("server-only", () => ({}));
 
-const config = parseConfig(reportEnv);
+// Live mode: demo mode reads nothing outside.
+const config = parseConfig({ ...reportEnv, COINGECKO_API_KEY: "fake-coingecko" });
 const answer = (status: number, body: unknown) => new Response(JSON.stringify(body), { status });
 
 beforeEach(() => vi.resetModules());
@@ -38,5 +39,11 @@ describe("readRepoStars", () => {
   it("shows a real count of 0 as 0", async () => {
     const { readRepoStars } = await read(() => Promise.resolve(answer(200, { stargazers_count: 0 })));
     expect(await readRepoStars(config)).toBe(0);
+  });
+
+  it("reads nothing in demo mode", async () => {
+    const { readRepoStars, fetchMock } = await read(() => Promise.resolve(answer(200, { stargazers_count: 42 })));
+    expect(await readRepoStars(parseConfig(reportEnv))).toBeNull();
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 });

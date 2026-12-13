@@ -25,9 +25,12 @@ async function fetchStars(config: Pick<AppConfig, "upstreamTimeoutMs">): Promise
 
 /**
  * The repository's star count from GitHub's public API, without a token, kept for `GITHUB_STARS_CACHE_SECONDS`. Null
- * when it cannot be read (rate limited, offline, an answer of another shape): the button then shows no number, never a 0.
+ * when it cannot be read (rate limited, offline, an answer of another shape) and in demo mode: the button then shows no
+ * number, never a 0.
  */
 export async function readRepoStars(config: AppConfig = getConfig()): Promise<number | null> {
+  // Demo mode calls no outside service: the button shows the mark alone.
+  if (config.demoMode) return null;
   kept ??= new TtlCache<number>(config.githubStarsCacheSeconds * MS_PER_SECOND, FAILURE_RETRY_MS, KEPT_COUNTS);
   try {
     return await kept.get("stars", () => fetchStars(config));

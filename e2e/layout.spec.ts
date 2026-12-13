@@ -59,7 +59,7 @@ test("the top bar links the repository, and with GitHub out of reach it shows no
   await page.goto("/report");
   const github = page.getByRole("banner").getByRole("link", { name: /^Source on GitHub/ });
   await expect(github).toHaveAttribute("href", "https://github.com/Angler-Network/angler-fills");
-  // The e2e servers reach no outside host, so the count cannot be read.
+  // The e2e servers run in demo mode, which reads no star count.
   await expect(github).toHaveAccessibleName("Source on GitHub");
   await expect(github).not.toContainText("0");
 });
