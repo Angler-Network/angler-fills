@@ -36,7 +36,7 @@ function article(id: number, ingestedAt: string, publishedAt: string): NewsItem 
   return {
     id,
     sourceId: undefined,
-    title: "AAA lists",
+    title: `${SYMBOL} lists`,
     url: undefined,
     importanceScore: 80,
     coins: [SYMBOL],

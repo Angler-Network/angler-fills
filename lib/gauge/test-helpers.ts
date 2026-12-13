@@ -35,7 +35,7 @@ export function sampleItem(overrides: Partial<SampleItem> = {}): SampleItem {
 }
 
 export function news(id: number, overrides: Partial<NewsItem> = {}): NewsItem {
-  return {
+  const item: NewsItem = {
     id,
     sourceId: undefined,
     title: `item ${id}`,
@@ -50,6 +50,10 @@ export function news(id: number, overrides: Partial<NewsItem> = {}): NewsItem {
     late: false,
     ...overrides,
   };
+  // The title names its coins: only a headline that names a token counts for it.
+  return overrides.title === undefined
+    ? { ...item, title: `${item.coinEntities.map((entity) => entity.name).join(", ")} item ${id}` }
+    : item;
 }
 
 export function token(address: string, overrides: Partial<PoolToken> = {}): PoolToken {

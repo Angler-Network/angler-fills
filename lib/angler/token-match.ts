@@ -18,14 +18,18 @@ function scored(entity: NewsCoin, minConfidence: number): boolean {
  * digits only, any case). An item with no such entity is dropped: for a backtest a missed headline is safer than a wrong one.
  * `minConfidence` also drops an item whose entity Angler scored below it: the entity carries no Coingecko id (its
  * `canonical_id` is the ticker), so the score is the strongest sign that the item is about the coin and not a namesake.
+ * The title or the summary must also name the coin or its ticker as a word: Angler tags every coin of a list article
+ * ("Binance resumes withdrawals of 11 tokens"), and a backtest of JUP news must not count a story about others.
  */
 export function newsForToken(items: NewsItem[], token: TokenRef, minConfidence = 0): NewsItem[] {
   const symbol = normalizeSymbol(token.symbol);
   const name = plain(token.name);
-  return items.filter((item) =>
-    item.coinEntities.some(
-      (entity) => entity.symbol === symbol && plain(entity.name) === name && scored(entity, minConfidence),
-    ),
+  const pattern = wordPattern([token.name, symbol]);
+  return items.filter(
+    (item) =>
+      item.coinEntities.some(
+        (entity) => entity.symbol === symbol && plain(entity.name) === name && scored(entity, minConfidence),
+      ) && namesInText(item, pattern),
   );
 }
 
@@ -55,13 +59,22 @@ function escapeRegExp(text: string): string {
   return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
+/** A name of several words matches with any punctuation between them: "the jupiter token" names "The Jupiter-Token". */
+function namePattern(name: string): string {
+  const words = name.split(/[^\p{L}\p{N}]+/u).filter((word) => word !== "");
+  return words.map(escapeRegExp).join("[^\\p{L}\\p{N}]*");
+}
+
 /** `word` as a whole word, any case: "Nvidia's" names Nvidia, "Coinbase" does not name COIN. */
 function wordPattern(words: readonly string[]): RegExp {
-  const alternatives = words.map((word) => escapeRegExp(word.trim())).join("|");
+  const alternatives = words
+    .map(namePattern)
+    .filter((pattern) => pattern !== "")
+    .join("|");
   return new RegExp(`(?<![\\p{L}\\p{N}])(?:${alternatives})(?![\\p{L}\\p{N}])`, "iu");
 }
 
-function namesStock(item: NewsItem, pattern: RegExp): boolean {
+function namesInText(item: NewsItem, pattern: RegExp): boolean {
   return [item.title, item.originalTitle, item.summary].some((text) => text !== undefined && pattern.test(text));
 }
 
@@ -77,6 +90,6 @@ export function newsForEquity(items: NewsItem[], stock: StockRef, minConfidence 
   return items.filter(
     (item) =>
       item.equityEntities.some((entity) => isTicker(entity, wanted) && scoredEquity(entity, minConfidence)) &&
-      namesStock(item, pattern),
+      namesInText(item, pattern),
   );
 }

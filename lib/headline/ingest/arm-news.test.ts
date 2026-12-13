@@ -27,7 +27,7 @@ function article(id: number, ingestedAt: string, overrides: Partial<NewsItem> = 
   return {
     id,
     sourceId: undefined,
-    title: `Headline ${id}`,
+    title: `Jupiter headline ${id}`,
     url: undefined,
     importanceScore: 80,
     coins: ["JUP"],
