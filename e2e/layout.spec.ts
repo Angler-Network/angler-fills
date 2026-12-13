@@ -25,3 +25,30 @@ test.describe("wide screen", () => {
     expect(main?.width).toBeGreaterThanOrEqual(WIDE_CONTENT_MIN_PX);
   });
 });
+
+test.describe("price tape", () => {
+  test.use({ viewport: WIDE });
+  /** Copies of each pill added in the page, so the tape is wider than the screen, as it is live with ten tokens. */
+  const PILL_COPIES = 6;
+
+  test("each of its two copies keeps the width of its pills, so the second never starts on the first", async ({
+    page,
+  }) => {
+    await page.goto("/report");
+    const tape = page.locator(".ticker-tape-track");
+    await expect(tape).toBeVisible();
+    const overflow = await tape.evaluate((track, copies) => {
+      for (const list of track.querySelectorAll(":scope > li > ul")) {
+        const pills = [...list.children];
+        for (let index = 0; index < copies; index += 1) pills.forEach((pill) => list.append(pill.cloneNode(true)));
+      }
+      return [...track.querySelectorAll(":scope > li")].map((copy) => {
+        const list = copy.querySelector(":scope > ul");
+        const last = list?.lastElementChild?.getBoundingClientRect().right ?? 0;
+        return last - copy.getBoundingClientRect().right;
+      });
+    }, PILL_COPIES);
+    expect(overflow).toHaveLength(2);
+    for (const pixels of overflow) expect(pixels).toBeLessThanOrEqual(1);
+  });
+});
