@@ -1,4 +1,4 @@
-import { formatPercent, formatRate, formatTokenPrice, formatUsd, formatUsdWhole } from "@/lib/format";
+import { formatPercent, formatRate, formatTokenPrice, formatUsd, formatUsdWhole, formatInteger } from "@/lib/format";
 import type { Article } from "@/lib/headline/api";
 import type { PricedTrade, PricePoint, TradeResult } from "@/lib/headline/types";
 import { parseDecimal } from "@/lib/money";
@@ -171,7 +171,7 @@ function realisedInputs(trade: PricedTrade, sources: RowSources): string {
     networkFee.solPriceUsd === null
       ? "no SOL price, fee left out"
       : `SOL ${formatTokenPrice(networkFee.solPriceUsd)}, close so far of the candle opening ${sources.solCandleText ?? "?"} (that minute may still be forming)`;
-  return `Exit ${usd(trade.realisedCost.exit.sizeUsd)}, impact ${formatPercent(trade.realisedCost.exit.impactFraction)} · fee ${networkFee.lamports} lamports x 2 at ${sol}`;
+  return `Exit ${usd(trade.realisedCost.exit.sizeUsd)}, impact ${formatPercent(trade.realisedCost.exit.impactFraction)} · fee ${formatInteger(Number(networkFee.lamports))} lamports x 2 at ${sol}`;
 }
 
 /**
