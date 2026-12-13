@@ -12,8 +12,11 @@ type ReportDetailsProps = {
 export function ReportDetails({ report }: ReportDetailsProps) {
   const { totals, provenance } = report;
   return (
-    <details className="group rounded-card border border-app-hairline bg-app-card shadow-card p-4">
-      <summary className="cursor-pointer text-setting-title">Details</summary>
+    // The details hold cards of their own, so the disclosure is a card-styled row, not a card around cards.
+    <details className="group">
+      <summary className="cursor-pointer rounded-card border border-app-hairline bg-app-card px-4 py-3 text-setting-title shadow-card">
+        Details
+      </summary>
       <div className="mt-4 flex flex-col gap-4">
         <ReportSummary totals={totals} provenance={provenance} />
         <div className="grid gap-4 lg:grid-cols-3">

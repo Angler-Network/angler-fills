@@ -381,11 +381,13 @@
 @layer base {
   /* What scrolls into view stops clear of the sticky top bar and, below lg, of the tab bar at the foot. */
   html {
-    scroll-padding-top: 3.5rem;
+    --top-bar-height: 3.5rem;
+    scroll-padding-top: var(--top-bar-height);
     scroll-padding-bottom: calc(3.5rem + env(safe-area-inset-bottom));
   }
   @media (min-width: 64rem) {
     html {
+      --top-bar-height: 4rem;
       scroll-padding-bottom: 2.5rem;
     }
   }
@@ -395,7 +397,7 @@
    */
   [data-sticky-bar="top"],
   [data-sticky-bar="top"] * {
-    scroll-margin-top: -3.5rem;
+    scroll-margin-top: calc(-1 * var(--top-bar-height));
   }
   [data-sticky-bar="bottom"],
   [data-sticky-bar="bottom"] * {
