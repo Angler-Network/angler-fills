@@ -13,7 +13,7 @@ import type { Provenance } from "@/lib/provenance";
 import type { PoolPricing } from "@/lib/solana/scaled-unit";
 import { USDC } from "@/lib/solana/tokens";
 import { mainPool } from "@/lib/spot/main-pool";
-import { tokenPriceUsd, tokenSide } from "@/lib/spot/pools";
+import { poolsHolding, tokenPriceUsd, tokenSide } from "@/lib/spot/pools";
 import { MS_PER_SECOND } from "@/lib/time";
 import { estimatePerLegBps, planQuote, quoteFigures, sizedSwapOf, tradeCostOf } from "@/lib/headline/quote-check";
 import { referenceAmount } from "@/lib/jupiter/quoted-cost";
@@ -70,8 +70,11 @@ const notRead = (reason: string): NotRead => ({ status: "not_read", reason });
 const times = (dates: (Date | null)[]) => dates.filter((date) => date !== null).map((date) => date.getTime());
 
 async function usdcPrice(config: AppConfig): Promise<{ priceUsd: string | null; readAt: Date | null }> {
-  const { value, upstreamReadAt } = await collectReadTime(() => tokenPools({ tokenAddress: USDC.mint }, config));
-  const { pool } = mainPool(value, USDC.mint, poolRuleOf(config.spot, config.quoteAssetAddresses));
+  const { value, upstreamReadAt } = await collectReadTime(() =>
+    Promise.all([USDC.mint, config.solMint].map((tokenAddress) => tokenPools({ tokenAddress }, config))),
+  );
+  const pools = poolsHolding(value, USDC.mint);
+  const { pool } = mainPool(pools, USDC.mint, poolRuleOf(config.spot, config.quoteAssetAddresses));
   return { priceUsd: pool === undefined ? null : tokenPriceUsd(pool, USDC.mint), readAt: upstreamReadAt };
 }
 

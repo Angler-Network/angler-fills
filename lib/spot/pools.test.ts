@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { sampleAddress } from "@/lib/test/solana-samples";
 import type { PoolView } from "./api";
-import { isThinPool, poolHasToken, selectPool, tokenPriceUsd, tokenSide } from "./pools";
+import { isThinPool, poolHasToken, poolsHolding, selectPool, tokenPriceUsd, tokenSide } from "./pools";
 
 const MAX_RATIO = "100";
 const SCREEN = sampleAddress(1);
@@ -90,5 +90,29 @@ describe("isThinPool", () => {
     [null, false],
   ])("a pool with %s of liquidity against a limit of 1000 is thin: %s", (reserveInUsd, thin) => {
     expect(isThinPool({ reserveInUsd }, "1000")).toBe(thin);
+  });
+});
+
+describe("poolsHolding", () => {
+  const side = (address: string) => ({ address });
+  const entry = (address: string, base: string, quote: string) => ({
+    address,
+    baseToken: side(base),
+    quoteToken: side(quote),
+  });
+
+  it.each([
+    [
+      "USDC's real pool from SOL's list, each pool once",
+      [
+        [entry("fake", "FAKESOL", "USDC")],
+        [entry("orca", "SOL", "USDC"), entry("jup", "JUP", "SOL")],
+        [entry("orca", "SOL", "USDC")],
+      ],
+      ["fake", "orca"],
+    ],
+    ["no pool of the token", [[entry("jup", "JUP", "SOL")]], []],
+  ])("takes %s", (_name, lists, expected) => {
+    expect(poolsHolding(lists, "USDC").map((pool) => pool.address)).toEqual(expected);
   });
 });

@@ -5,6 +5,22 @@ import { type MainPoolChoice, mainPool, type PoolRule } from "./main-pool";
 type PoolSides = { baseToken: { address: string }; quoteToken: { address: string } };
 type PricedPool = PoolSides & { baseTokenPriceUsd: string | null; quoteTokenPriceUsd: string | null };
 
+/**
+ * The pools of `mint` among several pool lists, each pool once. A quote asset's own list is no place to price it: on
+ * 13 December 2026 USDC's top pools were all look-alikes with billions of claimed liquidity, even a "Solana / USDC"
+ * that is not SOL. Its real pool, SOL / USDC, is in SOL's list.
+ */
+export function poolsHolding<P extends PoolSides & { address: string }>(
+  lists: readonly (readonly P[])[],
+  mint: string,
+): P[] {
+  const seen = new Map<string, P>();
+  for (const pool of lists.flat()) {
+    if (pool.baseToken.address === mint || pool.quoteToken.address === mint) seen.set(pool.address, pool);
+  }
+  return [...seen.values()];
+}
+
 /** Which side of the pool the token is. Coingecko prices a pool's candles by side, so the chart asks for this one. */
 export function tokenSide(pool: PoolSides, mint: string): TokenSide {
   return pool.quoteToken.address === mint && pool.baseToken.address !== mint ? "quote" : "base";

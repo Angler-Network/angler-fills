@@ -8,7 +8,7 @@ import { tokenPools } from "@/lib/coingecko/token-pools";
 import { type AppConfig, getConfig } from "@/lib/config";
 import { MS_PER_SECOND } from "@/lib/time";
 import { mainPool, type PoolRule } from "@/lib/spot/main-pool";
-import { tokenPriceUsd, tokenSide } from "@/lib/spot/pools";
+import { poolsHolding, tokenPriceUsd, tokenSide } from "@/lib/spot/pools";
 import { readScaledPricing } from "@/lib/spot/scaled-pricing";
 import { priceForCost } from "./scaled-price";
 import type { MainPool, PricePool, TradePrices } from "./api";
@@ -74,7 +74,7 @@ export async function readTradePrices(
     mints.map((mint, index) => [
       mint,
       poolPrice(
-        poolLists[index] ?? [],
+        config.quoteAssetAddresses.includes(mint) ? poolsHolding(poolLists, mint) : (poolLists[index] ?? []),
         mint,
         // A quote asset (USDC, SOL) is priced against another quote asset, on either side: its deep pools list it second.
         poolRuleOf(config.spot, config.quoteAssetAddresses.includes(mint) ? config.quoteAssetAddresses : undefined),
