@@ -11,6 +11,11 @@ vi.mock("@/lib/coingecko/manifest", () => ({
   readExampleResults: () => Promise.resolve([]),
 }));
 vi.mock("@/lib/report/ingest/report-cache", () => ({ cachedWalletReport: vi.fn(), hasCachedReport: () => false }));
+vi.mock("./markets", () => ({ readMarkets: () => Promise.resolve({ rows: [], provenance: null }) }));
+vi.mock("./featured", async () => ({
+  featuredRule: (await import("./default-rule")).defaultRule,
+}));
+vi.mock("./featured-rule", () => ({ featureOf: () => ({ kind: "plain" }) }));
 vi.mock("./figures", () => ({
   findingOf: (response: { label: string }) => ({ label: response.label }),
   poolShareOf: () => null,
@@ -24,7 +29,7 @@ const config = parseConfig(reportEnv);
 const CACHE_MS = Number(reportEnv.COINGECKO_CACHE_SECONDS) * 1000;
 
 const labelOf = (landing: Awaited<ReturnType<typeof readLanding>>) =>
-  (landing.finding as unknown as { label: string } | null)?.label;
+  (landing.feature?.finding as unknown as { label: string } | undefined)?.label;
 
 beforeEach(() => {
   vi.useFakeTimers();

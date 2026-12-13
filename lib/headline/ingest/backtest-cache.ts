@@ -19,3 +19,8 @@ export function cachedBacktest(rule: Rule, config: AppConfig = getConfig()): Pro
   store.headlineBacktestCache ??= new TtlCache(backtestCacheSeconds * MS_PER_SECOND, 0, backtestCacheEntries);
   return store.headlineBacktestCache.get(backtestUrl(rule), () => lockedBacktest(rule, config));
 }
+
+/** The kept backtest of a rule, without reading one: a page that must not spend upstream calls shows only what is kept. */
+export function peekBacktest(rule: Rule): Promise<BacktestResponse> | undefined {
+  return store.headlineBacktestCache?.peek(backtestUrl(rule));
+}

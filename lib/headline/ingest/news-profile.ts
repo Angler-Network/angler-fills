@@ -75,6 +75,14 @@ function chipOf(address: string, config: AppConfig, now: Date): Promise<Core> {
   return getUnlessLimited(store.headlineChipCounts, address, () => readCore(address, config, now));
 }
 
+/** The headline count of each chip already read, by mint, without reading any: what the chips show now. */
+export async function keptChipCounts(tokens: readonly string[]): Promise<Map<string, number>> {
+  const kept = await Promise.all(
+    tokens.map((token) => store.headlineChipCounts?.peek(token)?.catch(() => undefined) ?? Promise.resolve(undefined)),
+  );
+  return new Map(kept.flatMap((core) => (core === undefined ? [] : [[core.token.address, core.total] as const])));
+}
+
 /**
  * The tokens the page offers as chips. Live: `HEADLINE_SUGGESTED_TOKENS` and the tokenized stocks of
  * `TOKENIZED_STOCKS`. Demo: the tokens with a recorded backtest, as no other token has recorded news.
