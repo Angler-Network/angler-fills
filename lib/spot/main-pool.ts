@@ -134,3 +134,14 @@ export function mainPool<P extends RankablePool>(pools: readonly P[], mint: stri
   if (pool === undefined) return { pool: undefined, notice: undefined };
   return { pool, notice: counterpartListed(pool, mint) ? undefined : NO_LISTED_COUNTERPART };
 }
+
+/**
+ * The order of the pools table: the main pool first, then every other pool by liquidity, deepest first, so a deep pool
+ * with few trades today is not listed under shallow busy ones. A pool with no liquidity figure comes last.
+ */
+export function tableOrder<P extends RankablePool>(ranked: readonly P[]): P[] {
+  const [main, ...rest] = ranked;
+  if (main === undefined) return [];
+  const depth = (pool: P) => (pool.reserveInUsd === null ? new Money(-1) : parseDecimal(pool.reserveInUsd));
+  return [main, ...[...rest].sort((a, b) => depth(b).comparedTo(depth(a)))];
+}
