@@ -1,5 +1,5 @@
 import "server-only";
-import { readDemoWallet } from "@/lib/coingecko/manifest";
+import { readDemoWallet, readRecordedTokens } from "@/lib/coingecko/manifest";
 import { type AppConfig } from "@/lib/config";
 import { type ApiRouteDoc, apiRouteDocs } from "./api-docs";
 
@@ -16,8 +16,11 @@ export async function exampleWallet(config: AppConfig): Promise<string | null> {
 /** The read routes with example requests made of this deployment's defaults. */
 export async function readApiRoutes(config: AppConfig): Promise<ApiRouteDoc[]> {
   const { defaults } = config.headline;
+  const recorded = (await readRecordedTokens()).find(({ address }) => address === config.defaultTokenMint);
   return apiRouteDocs({
     token: config.defaultTokenMint,
+    solMint: config.solMint,
+    searchText: recorded?.symbol ?? config.defaultTokenMint,
     wallet: await exampleWallet(config),
     rule: {
       minImportance: defaults.minImportance,

@@ -54,8 +54,16 @@ function jsonSchemaOf(schema: z.ZodType, io: "input" | "output"): { root: Json; 
   return { root, defs: $defs ?? {} };
 }
 
-/** Writes the described fields into the properties of an object schema. A field that is not there is left out. */
+/**
+ * Writes the described fields into the properties of an object schema, or of each variant of a union (the gauge
+ * answers one shape per `status`). A field that is not there is left out.
+ */
 function describeFields(schema: Json, fields: Record<string, string>): Json {
+  for (const union of ["oneOf", "anyOf"]) {
+    const variants = schema[union] as Json[] | undefined;
+    if (variants !== undefined)
+      return { ...schema, [union]: variants.map((variant) => describeFields(variant, fields)) };
+  }
   const properties = { ...(schema["properties"] as Record<string, Json>) };
   for (const [key, description] of Object.entries(fields)) {
     if (properties[key] !== undefined) properties[key] = { ...properties[key], description };
