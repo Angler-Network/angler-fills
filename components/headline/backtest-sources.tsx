@@ -1,6 +1,7 @@
 import { formatTokenPrice, formatUsdWhole } from "@/lib/format";
 import type { BacktestResponse } from "@/lib/headline/api";
 import { linkRuleText } from "@/lib/headline/view/news-counts";
+import { poolLabel } from "@/lib/headline/view/pool-label";
 import { candleSpanText, newsSpanText } from "@/lib/headline/view/spans";
 import { priceUnitText } from "@/lib/solana/scaled-unit";
 import { readStampText } from "@/lib/format-read-time";
@@ -13,7 +14,7 @@ type BacktestSourcesProps = {
 
 /** What the backtest read, what it covers and the inputs it shares across trades, so a row can be redone. */
 export function BacktestSources({ response }: BacktestSourcesProps) {
-  const { token, pool, news, candles, sol, result } = response;
+  const { token, pool, costPool, news, candles, sol, result } = response;
   return (
     <Card titleId="sources-title" title="What the backtest ran on">
       <dl className="flex flex-col gap-3 text-control">
@@ -41,10 +42,14 @@ export function BacktestSources({ response }: BacktestSourcesProps) {
           )}
         </div>
         <div>
-          <dt className="text-app-ink">Pool liquidity, today&apos;s value</dt>
+          <dt className="text-app-ink">Pool liquidity, today&apos;s value: {poolLabel(costPool)}</dt>
+          <dd className="break-all font-mono text-caption text-app-faint">{costPool.address}</dd>
           <dd className="text-caption text-app-muted">
             {formatUsdWhole(result.pool.liquidityUsd)}, {readStampText(response.poolProvenance)}. Coingecko gives no
             earlier value, so a pool that was deeper or thinner at the time of the news is mispriced.
+          </dd>
+          <dd className="text-caption text-app-muted">
+            {costPool.method} The thin-liquidity share of the guard is measured against this pool.
           </dd>
         </div>
         <div>

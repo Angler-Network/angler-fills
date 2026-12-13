@@ -9,6 +9,7 @@ import type { Provenance } from "@/lib/provenance";
 import { USDC } from "@/lib/solana/tokens";
 import { loadQuote } from "@/lib/swap/load-quote";
 import { referenceAmount, sizeCostShare } from "@/lib/jupiter/quoted-cost";
+import { poolLabel } from "@/lib/headline/view/pool-label";
 
 export type Evaluation = {
   guard: GuardResult;
@@ -18,7 +19,8 @@ export type Evaluation = {
   quotedAt: number;
   /** Coingecko's USD price of the paying token, which turned the rule's USD size into its amount. Null: counted at par. */
   payPriceUsd: string | null;
-  poolName: string | null;
+  /** The pool whose liquidity the guard measured the cost and the thin share on ("JUP / SOL on Meteora"). Null: no pool. */
+  costPoolName: string | null;
   solPriceUsd: string | null;
   /** Where and when the pool and the prices of the guard were read. */
   inputsProvenance: Provenance;
@@ -83,7 +85,7 @@ export async function evaluateTrigger(
   };
   const common = {
     payPriceUsd: inputs.payPriceUsd,
-    poolName: inputs.pool?.name ?? null,
+    costPoolName: costPool === null ? null : poolLabel(costPool),
     solPriceUsd: inputs.solPriceUsd,
     inputsProvenance: inputs.provenance,
   };

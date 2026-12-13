@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { deepestPool, isQuoteSide, liquidityNotCredible, mainPool, rankPools, type RankablePool } from "./main-pool";
+import {
+  deepestPool,
+  isQuoteSide,
+  liquidityNotCredible,
+  mainPool,
+  rankPools,
+  type RankablePool,
+  tableOrder,
+} from "./main-pool";
 
 const MINT = "MINT";
 const LIMIT = "100";
@@ -217,5 +225,23 @@ describe("deepestPool", () => {
     ["none when no pool has a liquidity figure", [pool({ name: "unknown", reserveInUsd: null })], undefined],
   ])("takes %s", (_name, pools, expected) => {
     expect(deepestPool(pools, MINT, LIMIT)?.name).toBe(expected);
+  });
+});
+
+describe("tableOrder", () => {
+  it("keeps the main pool first and lists the others deepest first, a pool with no liquidity last", () => {
+    // As JUP's list read on 13 December: the busy main pool, then a $1.39M pool that the trade count had put sixth.
+    const ranked = [
+      pool({ name: "main", reserveInUsd: "415000", transactionsH24: 10_000 }),
+      pool({ name: "busy small", reserveInUsd: "58000", transactionsH24: 3_000 }),
+      pool({ name: "unknown", reserveInUsd: null }),
+      pool({ name: "deep quiet", reserveInUsd: "1390000", transactionsH24: 1_400 }),
+      pool({ name: "mid", reserveInUsd: "39000" }),
+    ];
+    expect(names(tableOrder(ranked))).toEqual(["main", "deep quiet", "busy small", "mid", "unknown"]);
+  });
+
+  it("is empty for no pools", () => {
+    expect(tableOrder([])).toEqual([]);
   });
 });

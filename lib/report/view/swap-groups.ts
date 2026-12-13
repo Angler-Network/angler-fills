@@ -35,6 +35,11 @@ export function groupLegs(rows: readonly ReportRow[]): SwapGroup[] {
   return [...groups.values()];
 }
 
+/** The venues of a transaction, in the order of its legs, each once: "meteora, pumpswap" for a route through both. */
+export function venuesOf(group: Pick<SwapGroup, "legs">): string {
+  return [...new Set(group.legs.map((leg) => leg.swap.dex))].join(", ");
+}
+
 /** What the transaction cost over the legs that are in the totals. Null when none is. */
 export function groupFigures(group: SwapGroup): { valueIn: string; totalCost: string; costBps: string } | null {
   const [first, ...rest] = group.priced;

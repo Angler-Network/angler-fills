@@ -4,7 +4,7 @@ import { formatRate, formatUsd } from "@/lib/format";
 import type { WalletReport } from "@/lib/report/ingest/report-schema";
 import { formatUtcMinute } from "@/lib/report/view/format-time";
 import { groupState } from "@/lib/report/view/swap-state";
-import { groupFigures, type SwapGroup } from "@/lib/report/view/swap-groups";
+import { groupFigures, type SwapGroup, venuesOf } from "@/lib/report/view/swap-groups";
 import { shortAddress } from "@/lib/solana/tokens";
 import { useCostTone } from "./cost-levels";
 
@@ -88,13 +88,13 @@ export function SwapLine({ group, symbols, expanded, detailId, highlighted, onTo
         {group.legs.length > 1 && (
           <>
             {" "}
-            <Badge tone="neutral" title="One transaction through several pools: open it to see each leg">
-              {group.legs.length} legs
+            <Badge tone="neutral" title="One transaction through several pools: open it to see each swap">
+              {group.legs.length} swaps
             </Badge>
           </>
         )}
       </td>
-      <td className="px-3 py-2 text-app-muted max-md:hidden">{first.swap.dex}</td>
+      <td className="px-3 py-2 text-app-muted max-md:hidden">{venuesOf(group)}</td>
       <td data-label="Size" className={`px-3 py-2 text-right max-md:row-start-2 ${PHONE_LABEL}`}>
         {figures === null ? <NoFigure /> : formatUsd(figures.valueIn)}
       </td>

@@ -2,7 +2,7 @@ import type { QueryState } from "@/hooks/use-api-query";
 import { SourceChip } from "@/components/ui/source-chip";
 import { PROVIDERS } from "@/lib/links";
 import { type PoolsAnswer, type PoolView, poolRuleOfAnswer } from "@/lib/spot/api";
-import { isQuoteSide, rankPools } from "@/lib/spot/main-pool";
+import { isQuoteSide, rankPools, tableOrder } from "@/lib/spot/main-pool";
 import { PoolTable } from "./pool-table";
 import { Notice } from "@/components/ui/notice";
 import { RetryNotice } from "@/components/ui/retry-notice";
@@ -23,13 +23,13 @@ type RankedTablesProps = {
 };
 
 /**
- * The token's pools in the order of the one main-pool rule, the main pool first. Pools where the token is the quote side
+ * The token's pools: the main pool of the one main-pool rule first, then the others by liquidity. Pools where the token is the quote side
  * ("X / Bonk" on a launchpad is a pool of X) are under "More pools", unless the token is never the base side.
  */
 function RankedTables({ pools, tokenAddress, selectedAddress, onSelect }: RankedTablesProps) {
   const ranked = rankPools(pools.pools, tokenAddress, poolRuleOfAnswer(pools));
   const base = ranked.filter((pool) => !isQuoteSide(pool, tokenAddress));
-  const shown = base.length > 0 ? base : ranked;
+  const shown = tableOrder(base.length > 0 ? base : ranked);
   const more = base.length > 0 ? ranked.filter((pool) => isQuoteSide(pool, tokenAddress)) : [];
   const table = (list: readonly PoolView[]) => (
     <PoolTable

@@ -1,7 +1,8 @@
+import { GlancePrice } from "@/components/ui/compact-price";
 import Link from "next/link";
 import { SourceChip } from "@/components/ui/source-chip";
 import { TokenLogo } from "@/components/ui/token-logo";
-import { formatInteger, formatSignedPercent, formatTokenPrice, formatUsdCompact, NOT_AVAILABLE } from "@/lib/format";
+import { formatInteger, formatSignedPercent, formatUsdCompact, NOT_AVAILABLE } from "@/lib/format";
 import type { Rule } from "@/lib/headline/types";
 import { rulePageUrl } from "@/lib/headline/view/rule-link";
 import type { MarketRow } from "@/lib/landing/market-row";
@@ -44,7 +45,9 @@ function Row({ row, rule }: { row: MarketRow; rule: Omit<Rule, "token"> }) {
           )}
         </Link>
       </td>
-      <td className={`${CELL} text-app-ink`}>{formatTokenPrice(row.priceUsd)}</td>
+      <td className={`${CELL} text-app-ink`}>
+        <GlancePrice value={row.priceUsd} />
+      </td>
       <td className={CELL}>
         <Change percent={row.change24hPercent} />
       </td>
@@ -96,8 +99,9 @@ export function MarketsTable({ markets, rule }: MarketsTableProps) {
               <th scope="col" className={HEAD} title="Headlines Angler linked to the token in the backtest window">
                 Headlines
               </th>
+              {/* The rule's headlines: the swap card's news age counts every importance, so it can be newer. */}
               <th scope="col" className={`${HEAD} text-left!`}>
-                Latest headline (Angler)
+                Latest headline at importance {rule.minImportance} or more (Angler)
               </th>
             </tr>
           </thead>

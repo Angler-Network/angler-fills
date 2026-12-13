@@ -38,11 +38,12 @@ function Lead({ featured }: { featured: Featured }) {
       <>
         <p className="text-metric-xl tabular-nums text-app-ink">
           {formatUsd(featured.avoidedLossUsd)}{" "}
-          <span className="text-control tracking-normal text-app-muted">of losses not taken</span>
+          <span className="text-control tracking-normal text-app-muted">of net loss not taken</span>
         </p>
         <p className="text-control text-app-ink">
-          The guard kept you out of {formatCount(featured.blocked, "trade")} on {featured.symbol} headlines that would
-          have cost {formatUsd(featured.avoidedLossUsd)} after fees.
+          Without the guard, the {formatCount(featured.blocked, "blocked trade")} on {featured.symbol} headlines would
+          have netted {formatUsd(`-${featured.avoidedLossUsd}`)} after fees ({featured.gained} of {featured.blocked}{" "}
+          gained).
         </p>
       </>
     );

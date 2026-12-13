@@ -30,7 +30,7 @@ test("the report opens the demo wallet with its swaps, its totals and its news",
   await expect(page).toHaveURL(new RegExp(`/report/${wallet.address}$`));
   await expect(page.getByText(wallet.address)).toBeVisible();
 
-  // One line for each transaction; a route through two pools is one line with two legs.
+  // One line for each transaction; a route through two pools is one line with its two swaps.
   const lines = swapLines(page);
   await expect(lines.first()).toBeVisible();
   const showAll = page.getByRole("region", { name: "Swaps", exact: true }).getByRole("button", { name: "Show all" });

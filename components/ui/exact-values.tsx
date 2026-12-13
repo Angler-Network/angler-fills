@@ -14,7 +14,7 @@ export function ExactValues({ entries }: ExactValuesProps) {
         {entries.map(({ label, value }) => (
           <div key={label}>
             <dt className="text-app-muted">{label}</dt>
-            <dd className="break-all font-mono text-app-faint">{formatExact(value)}</dd>
+            <dd className="font-mono text-app-faint wrap-anywhere">{formatExact(value)}</dd>
           </div>
         ))}
       </dl>

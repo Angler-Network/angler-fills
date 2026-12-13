@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { groupFigures, groupLegs, sortGroups } from "./swap-groups";
+import { groupFigures, groupLegs, sortGroups, venuesOf } from "./swap-groups";
 import { sampleReport } from "./test-sample";
 
 describe("swap groups", () => {
@@ -9,6 +9,16 @@ describe("swap groups", () => {
     const route = groups.find((group) => group.signature === "sig-small-buy");
     expect(route?.legs).toHaveLength(2);
     expect(groups).toHaveLength(6);
+  });
+
+  it("names every venue of a route once, in the order of its legs", () => {
+    const route = groups.find((group) => group.signature === "sig-small-buy");
+    if (route === undefined) throw new Error("the sample has the route");
+    const [first, second] = route.legs;
+    if (first === undefined || second === undefined) throw new Error("the route has two legs");
+    const legs = [first, { ...second, swap: { ...second.swap, dex: "pumpswap" } }, first];
+    expect(venuesOf({ legs })).toBe(`${first.swap.dex}, pumpswap`);
+    expect(venuesOf({ legs: [first, first] })).toBe(first.swap.dex);
   });
 
   it("sums the cost of the priced legs and takes the rate over their sold worth", () => {
