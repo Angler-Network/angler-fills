@@ -78,8 +78,8 @@ export function QuoteCheckLine({ check, costPool, symbol }: QuoteCheckLineProps)
                 inputMint: quote.input.mint,
                 outputMint: quote.output.mint,
                 amount: quote.sized.entry.inAmount,
-                referenceAmount: quote.sized.entry.referenceInAmount,
-                networkFeeBps: quote.cost.networkFeeBps,
+                inputDecimals: quote.input.decimals,
+                referenceUsd: quote.sized.referenceUsd,
               }}
               input={quote.input}
             />
