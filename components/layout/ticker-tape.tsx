@@ -53,8 +53,9 @@ export async function TickerTape() {
     >
       <ul className="ticker-tape-track flex w-max items-center pl-4" style={{ animationDuration: `${duration}s` }}>
         {[0, 1].map((copy) => (
-          <li key={copy} aria-hidden={copy === 1 ? true : undefined} className="flex">
-            <ul className="flex">
+          // A copy must keep the width of its pills: a copy that shrank let the next one start on top of its last pill.
+          <li key={copy} aria-hidden={copy === 1 ? true : undefined} className="flex shrink-0">
+            <ul className="flex shrink-0">
               {items.map((item) => (
                 <Pill key={`${copy}-${item.mint}`} item={item} />
               ))}
