@@ -47,3 +47,42 @@ export function referenceAmount(amount: string, sizeUsd: string, referenceUsd: s
   const rounded = scaled.toSignificantDigits(REFERENCE_SIGNIFICANT_DIGITS, Money.ROUND_DOWN);
   return toDecimalString(Money.max(rounded.floor(), new Money(1)));
 }
+
+/** A swap as two quotes of the same pair: at the trade's size and at the reference size. */
+export type SizedPair = { size: QuoteAmounts; reference: QuoteAmounts };
+
+/**
+ * The trade's round trip from Jupiter alone, as shares of the size. `total` is the direct round trip: buy at size, sell
+ * what that bought straight back at size, 1 - back / in. It holds everything both swaps pay: each one's price impact,
+ * and the route's pool fees and spread, which a $1 reference quote pays too and so leaves out of `entryImpact` and
+ * `exitImpact`. `route` is that part, total less both impacts, never below 0. Each swap pays its own impact and half the
+ * route, so `entry + exit = total`; when the impacts alone exceed the total, they are scaled down to it.
+ */
+export type RoundTrip = {
+  total: string;
+  entry: string;
+  exit: string;
+  entryImpact: string;
+  exitImpact: string;
+  route: string;
+};
+
+export function roundTripShares(entry: SizedPair, exit: SizedPair): RoundTrip {
+  const zero = new Money(0);
+  const back = parseDecimal(exit.size.outAmount).div(parseDecimal(entry.size.inAmount));
+  const total = Money.max(new Money(1).minus(back), zero);
+  const entryImpact = parseDecimal(sizeCostShare(entry.size, entry.reference));
+  const exitImpact = parseDecimal(sizeCostShare(exit.size, exit.reference));
+  const impacts = entryImpact.plus(exitImpact);
+  const route = Money.max(total.minus(impacts), zero);
+  const scale = impacts.gt(total) && impacts.gt(0) ? total.div(impacts) : new Money(1);
+  const half = route.div(2);
+  return {
+    total: toDecimalString(total),
+    entry: toDecimalString(entryImpact.times(scale).plus(half)),
+    exit: toDecimalString(exitImpact.times(scale).plus(half)),
+    entryImpact: toDecimalString(entryImpact),
+    exitImpact: toDecimalString(exitImpact),
+    route: toDecimalString(route),
+  };
+}

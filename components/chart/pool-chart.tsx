@@ -4,8 +4,9 @@ import type { Bar, ChartWidget } from "@angler-network/charts";
 import { keepTrueMinus } from "./true-minus";
 import { useEffect, useRef, useState } from "react";
 import { type ChartCandle, pricePrecision } from "@/lib/spot/chart-data";
-import { chartSummary } from "@/lib/spot/chart-summary";
+import { type ChartFacts, chartSummary, summaryFacts } from "@/lib/spot/chart-summary";
 import { anglerTheme } from "./angler-theme";
+import { CloseLineChart } from "./close-line-chart";
 import { SORA_FONT_URL } from "./sora-font";
 
 type PoolChartProps = {
@@ -32,7 +33,9 @@ export function PoolChart({ candles, intervalLabel, loading }: PoolChartProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [widget, setWidget] = useState<ChartWidget | null>(null);
   const [state, setState] = useState<ChartState>("loading");
-  const [summary, setSummary] = useState("");
+  const [described, setDescribed] = useState<{ facts: ChartFacts | null; candles: readonly ChartCandle[] } | null>(
+    null,
+  );
 
   useEffect(() => {
     const container = containerRef.current;
@@ -83,7 +86,7 @@ export function PoolChart({ candles, intervalLabel, loading }: PoolChartProps) {
     let stopped = false;
     const read = () =>
       void widget.describe().then((facts) => {
-        if (!stopped) setSummary(chartSummary(facts, `${intervalLabel} candles`));
+        if (!stopped) setDescribed({ facts, candles });
       });
     read();
     const timer = window.setInterval(read, SUMMARY_REFRESH_MS);
@@ -91,7 +94,11 @@ export function PoolChart({ candles, intervalLabel, loading }: PoolChartProps) {
       stopped = true;
       window.clearInterval(timer);
     };
-  }, [widget, intervalLabel, candles]);
+  }, [widget, candles]);
+
+  // A description read for earlier candles is not this chart's: until the next one, the candles speak for themselves.
+  const facts = described?.candles === candles ? described.facts : null;
+  const summary = chartSummary(summaryFacts(facts, candles, pricePrecision(candles)), `${intervalLabel} candles`);
 
   return (
     <div
@@ -104,9 +111,9 @@ export function PoolChart({ candles, intervalLabel, loading }: PoolChartProps) {
       <div ref={containerRef} data-chart={state} className="absolute inset-0" />
       <p className="sr-only">{summary}</p>
       {state === "error" && (
-        <p className="absolute inset-0 flex items-center justify-center bg-app-card px-6 text-center text-caption text-app-muted">
-          This browser cannot draw the chart. It needs WebGPU or WebGL2: turn on hardware acceleration.
-        </p>
+        <div className="absolute inset-0 z-10">
+          <CloseLineChart candles={candles} />
+        </div>
       )}
     </div>
   );

@@ -11,7 +11,7 @@ import type { CandlesAnswer, PoolsAnswer } from "./api";
 import { withScaledUnits } from "./scaled-pools";
 import { readScaledPricing } from "./scaled-pricing";
 
-const POOLS_SOURCE = { source: "token pools", endpoint: "/onchain/networks/{network}/tokens/{token}/pools" };
+export const POOLS_SOURCE = { source: "token pools", endpoint: "/onchain/networks/{network}/tokens/{token}/pools" };
 const SEARCH_SOURCE = { source: "pool search", endpoint: "/onchain/search/pools" };
 const CANDLES_SOURCE = {
   source: "pool OHLCV",

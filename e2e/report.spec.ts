@@ -254,6 +254,8 @@ test("the report page with a key offers each example wallet as a card with the r
   expect(await cards.count()).toBeGreaterThanOrEqual(1);
   for (const card of await cards.all()) {
     await expect(card).toContainText(/\$[\d,]+\.\d{2} on \d+ swaps?/);
+    // The recorder's result says it is the recording; a report the server built and keeps says when it was built.
+    await expect(card).toContainText(/(Recorded example|Last built) \d{1,2} [A-Z][a-z]{2} \d{4}, \d{2}:\d{2} UTC/);
     await expect(card).toHaveAttribute("href", /^\/report\/[1-9A-HJ-NP-Za-km-z]{32,44}$/);
   }
   await expect(

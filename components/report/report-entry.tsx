@@ -7,13 +7,16 @@ import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
 import { useSolanaWallet } from "@/hooks/use-solana-wallet";
 import { PROVIDERS } from "@/lib/links";
-import { type ExampleCard, exampleBasisText, exampleResultText } from "@/lib/report/view/example-cards";
-import { formatUtcMinute } from "@/lib/report/view/format-time";
+import {
+  type ExampleCard,
+  exampleBasisText,
+  exampleResultText,
+  exampleTimeText,
+} from "@/lib/report/view/example-cards";
 import { shortAddress } from "@/lib/solana/tokens";
-import { MS_PER_SECOND } from "@/lib/time";
 
 type ReportEntryProps = {
-  /** Wallets with swaps, from the settings, each with the result the recorder read for it. */
+  /** Wallets with swaps, from the settings, each with the report last built for it or the result the recorder read. */
   examples: readonly ExampleCard[];
   /** What the address field got when it was not an address: the field keeps it and says so. */
   invalidText: string | null;
@@ -37,12 +40,7 @@ function ExampleCards({ cards }: { cards: readonly ExampleCard[] }) {
               {result !== null && <span className="text-caption text-app-muted">{exampleBasisText(result)}</span>}
               <span className="font-mono text-caption text-app-faint" title={address}>
                 {shortAddress(address)}
-                {result !== null && (
-                  <span className="font-sans">
-                    {" "}
-                    · read {formatUtcMinute(Date.parse(result.recordedAt) / MS_PER_SECOND)}
-                  </span>
-                )}
+                {result !== null && <span className="font-sans"> · {exampleTimeText(result)}</span>}
               </span>
             </Link>
           </li>
@@ -54,7 +52,7 @@ function ExampleCards({ cards }: { cards: readonly ExampleCard[] }) {
           <a href={PROVIDERS.coingecko.url} className="underline underline-offset-2">
             CoinGecko
           </a>{" "}
-          wallet trades and pool prices at the time shown. A click builds the report again with today&apos;s data.
+          wallet trades and pool prices at the time shown. A click opens the report with today&apos;s data.
         </p>
       )}
     </div>

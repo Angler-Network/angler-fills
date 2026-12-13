@@ -1,11 +1,11 @@
 import { isAddress } from "@solana/kit";
 import { redirect } from "next/navigation";
 import { ReportEntry } from "@/components/report/report-entry";
-import { readDemoWallet, readExampleResults } from "@/lib/coingecko/manifest";
+import { readDemoWallet } from "@/lib/coingecko/manifest";
 import { getConfig } from "@/lib/config";
 import { Notice } from "@/components/ui/notice";
+import { readExampleCards } from "@/lib/report/ingest/read-example-cards";
 import { readAddressInput } from "@/lib/report/view/address-input";
-import { exampleCards } from "@/lib/report/view/example-cards";
 import { pageMetadata } from "@/lib/seo/page-metadata";
 
 // The mode comes from the environment of the running server, never from the build.
@@ -36,7 +36,7 @@ export default async function ReportPage({ searchParams }: ReportPageProps) {
     if (typed.kind === "address") redirect(`/report/${typed.address}`);
     return (
       <ReportEntry
-        examples={exampleCards(config.report.exampleWallets, await readExampleResults())}
+        examples={await readExampleCards(config.report.exampleWallets)}
         invalidText={typed.kind === "invalid" ? typed.text : null}
       />
     );
