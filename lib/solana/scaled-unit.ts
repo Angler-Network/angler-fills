@@ -118,7 +118,7 @@ export function tradePriceUnitText(scaledUi: PriceScaledUi, symbol: string): str
     case "converted":
       return `Coingecko prices ${symbol} per raw token, as the quote counts it (the wallet shows raw amount times ${multiplier}).`;
     case "ambiguous":
-      return `${symbol}: unit not decided; the cost can be off by up to ${unitGapPercent(multiplier)}%.`;
+      return `${symbol}: the unit of its price is unclear, so the cost can be off by up to ${unitGapPercent(multiplier)}%.`;
     case "not_decided":
     case "changes_in_span":
       return `${priceUnitText(scaledUi, symbol)} The cost cannot be priced.`;

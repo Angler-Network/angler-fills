@@ -25,9 +25,9 @@ type PoolTableProps = {
 const UNIT_MARK = {
   converted: "wallet units, converted",
   already_wallet: "wallet units",
-  ambiguous: "unit not decided",
-  not_decided: "unit not decided",
-  changes_in_span: "unit not decided",
+  ambiguous: "price as listed",
+  not_decided: "price as listed",
+  changes_in_span: "price as listed",
 } as const;
 
 const head = "px-1.5 py-1.5 sm:px-2 text-left text-caption font-medium text-app-faint";

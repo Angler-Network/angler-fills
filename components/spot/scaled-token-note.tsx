@@ -17,9 +17,9 @@ export function ScaledTokenNote({ symbol, scaledUi }: ScaledTokenNoteProps) {
     <p className="rounded-inset border border-app-hairline p-2.5 text-caption text-app-muted">
       {symbol} is a scaled token: your wallet shows its on-chain amount times {multiplier}. Coingecko prices some of its
       pools per on-chain token and others per wallet token. The prices below are in wallet units where the unit of the
-      pool could be decided; a pool marked &quot;unit not decided&quot; shows Coingecko&apos;s price as it is. Liquidity
-      and volume are USD and do not change. Multiplier from the mint&apos;s scaledUiAmountConfig extension, read{" "}
-      {scaledUi.readAt.slice(0, 19)} UTC.
+      pool could be decided; a pool marked &quot;price as listed&quot; shows Coingecko&apos;s price as it is, in a unit
+      the app could not tell. Liquidity and volume are USD and do not change. Multiplier from the mint&apos;s
+      scaledUiAmountConfig extension, read {scaledUi.readAt.slice(0, 19)} UTC.
     </p>
   );
 }
