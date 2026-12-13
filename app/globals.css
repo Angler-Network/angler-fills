@@ -304,6 +304,68 @@
   color: rgb(var(--app-ink));
 }
 
+/*
+  The hero of Angler's landing site: soft Angler Navy beams behind the heading, faded out before the section ends, and
+  a heading word in the accent gradient. Gradients only, no images.
+*/
+@utility hero-beams {
+  position: relative;
+  isolation: isolate;
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(42% 60% at 18% 18%, rgb(182 207 241 / 0.22), transparent 70%),
+      radial-gradient(38% 42% at 78% 62%, rgb(182 207 241 / 0.14), transparent 72%);
+    filter: blur(10px);
+    mask-image: linear-gradient(180deg, #000 55%, transparent 100%);
+  }
+  :where([data-theme="angler-navy"]) &::before {
+    background:
+      radial-gradient(42% 60% at 18% 18%, rgb(182 207 241 / 0.55), transparent 70%),
+      radial-gradient(38% 42% at 78% 62%, rgb(206 223 246 / 0.7), transparent 72%);
+  }
+}
+@utility hero-title {
+  font-size: clamp(42px, 5.4vw, 80px);
+  font-weight: 600;
+  letter-spacing: -0.045em;
+  line-height: 0.98;
+  text-wrap: balance;
+  @media (max-width: 640px) {
+    font-size: clamp(34px, 10vw, 42px);
+    line-height: 1.04;
+  }
+}
+@utility hero-accent {
+  background: linear-gradient(95deg, rgb(182 207 241) 15%, rgb(206 223 246) 85%);
+  background-clip: text;
+  color: transparent;
+  :where([data-theme="angler-navy"]) & {
+    background-image: linear-gradient(95deg, rgb(63 95 141) 15%, rgb(111 143 191) 85%);
+  }
+}
+/* The landing site's pill buttons, for the hero only: product screens use the control radius. */
+@utility hero-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 22px;
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 1;
+  border-radius: 999px;
+  white-space: nowrap;
+  transition: all 0.25s ease;
+  &:active {
+    transform: scale(0.98);
+    opacity: 0.8;
+  }
+}
+
 /* The focus ring: 4px of the accent at 60%, on both themes. */
 @utility accent-focus {
   &:focus-visible {
