@@ -1,4 +1,5 @@
 import { SourceChip } from "@/components/ui/source-chip";
+import { LiveCostLine } from "./live-cost-line";
 import { formatRateParts, formatUsdWhole } from "@/lib/format";
 import type { BacktestResponse } from "@/lib/headline/api";
 import { formatUtcClock } from "@/lib/report/view/format-time";
@@ -71,6 +72,18 @@ export function QuoteCheckLine({ check, costPool, symbol }: QuoteCheckLineProps)
             differ by about {formatRateParts(quote.cost.repeatBps).basis}.
           </p>
           <p className="text-caption text-app-muted">{quoteDetailText(quote, check.side, symbol)}</p>
+          {quote.sized !== null && (
+            <LiveCostLine
+              swap={{
+                inputMint: quote.input.mint,
+                outputMint: quote.output.mint,
+                amount: quote.sized.entry.inAmount,
+                referenceAmount: quote.sized.entry.referenceInAmount,
+                networkFeeBps: quote.cost.networkFeeBps,
+              }}
+              input={quote.input}
+            />
+          )}
           <div className="flex flex-wrap items-center gap-1.5">
             <SourceChip subject="Jupiter quotes" provider={{ name: "Jupiter" }} provenance={quote.quoteProvenance} />
             <SourceChip
