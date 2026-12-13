@@ -78,11 +78,17 @@ function namesInText(item: NewsItem, pattern: RegExp): boolean {
   return [item.title, item.originalTitle, item.summary].some((text) => text !== undefined && pattern.test(text));
 }
 
+/** The headline itself, in English or as published, names it: a summary mention is not enough for a company. */
+function namesInTitle(item: NewsItem, pattern: RegExp): boolean {
+  return [item.title, item.originalTitle].some((text) => text !== undefined && pattern.test(text));
+}
+
 /**
  * The items about a listed company, for a tokenized stock: an `equity` entity whose symbol (or canonical id) is the
- * ticker, scored at `minConfidence` or more, and a title or summary that names the company or the ticker as a word.
- * Angler tags the equity of a company that an article only mentions in its body, so the tag alone lets through
- * headlines about another company; a text hit alone never counts either. A missed headline is safer than a wrong one.
+ * ticker, scored at `minConfidence` or more, and a headline that names the company or the ticker as a word. Angler tags
+ * the equity of a company that a market story only mentions in passing ("Nasdaq sinks 4%…" with Nvidia in its summary),
+ * so neither the tag nor a summary mention is enough; a text hit alone never counts either. A missed headline is safer
+ * than a wrong one.
  */
 export function newsForEquity(items: NewsItem[], stock: StockRef, minConfidence = 0): NewsItem[] {
   const wanted = normalizeSymbol(stock.ticker);
@@ -90,6 +96,6 @@ export function newsForEquity(items: NewsItem[], stock: StockRef, minConfidence 
   return items.filter(
     (item) =>
       item.equityEntities.some((entity) => isTicker(entity, wanted) && scoredEquity(entity, minConfidence)) &&
-      namesInText(item, pattern),
+      namesInTitle(item, pattern),
   );
 }
