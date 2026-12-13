@@ -12,7 +12,7 @@ const LABELS: Record<TimelineStepKey, string> = {
   published: "Publisher",
   received: "Angler received",
   matched: "Rule matched",
-  entry: "Entry price (candle close)",
+  entry: "Entry price, at the entry candle's close",
   sent: "Sent",
   landed: "Landed",
 };
