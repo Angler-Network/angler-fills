@@ -14,10 +14,12 @@ type BacktestPanelProps = {
   runId: number;
   onChangeRule: (patch: RulePatch) => void;
   replay: RowReplay | null;
+  /** Trade rows rendered before the reader asks for all of them. */
+  tableMaxRows: number;
 };
 
 /** The backtest of the last run, under the rule form. */
-export function BacktestPanel({ state, runId, onChangeRule, replay }: BacktestPanelProps) {
+export function BacktestPanel({ state, runId, onChangeRule, replay, tableMaxRows }: BacktestPanelProps) {
   const heading = useRef<HTMLHeadingElement>(null);
   const settled = state.status === "ready" || state.status === "error";
 
@@ -42,7 +44,12 @@ export function BacktestPanel({ state, runId, onChangeRule, replay }: BacktestPa
         </Notice>
       )}
       {state.status === "ready" && (
-        <BacktestContent response={state.data} onChangeRule={onChangeRule} replay={replay} />
+        <BacktestContent
+          response={state.data}
+          onChangeRule={onChangeRule}
+          replay={replay}
+          tableMaxRows={tableMaxRows}
+        />
       )}
     </section>
   );

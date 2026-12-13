@@ -1,10 +1,11 @@
 "use client";
 
 import { type ReactNode, useState } from "react";
+import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import type { Article } from "@/lib/headline/api";
 import type { TradeResult } from "@/lib/headline/types";
-import { sortTrades, type TradeOrder, tradeLineView } from "@/lib/headline/view/trade-line";
+import { tableRows, type TradeOrder, tradeLineView } from "@/lib/headline/view/trade-line";
 import { type RowSources, tradeRowView } from "@/lib/headline/view/trade-row";
 import type { RowReplay } from "./row-replay";
 import { TRADE_COLUMNS, WIDE } from "./trade-columns";
@@ -21,6 +22,8 @@ type TradeTableProps = {
   /** The chart of a trade, by news id, for the trades that have one. */
   charts: Readonly<Record<string, ReactNode>>;
   replay: RowReplay | null;
+  /** Rows rendered until the reader asks for all of them. */
+  maxRows: number;
 };
 
 const ORDERS: readonly { order: TradeOrder; label: string }[] = [
@@ -28,9 +31,23 @@ const ORDERS: readonly { order: TradeOrder; label: string }[] = [
   { order: "net", label: "Net" },
 ];
 
-/** Every news item that matched the rule, one line each, by ingest time or by net. A line opens to the inputs of its figures. */
-export function TradeTable({ trades, articles, sources, timelines, priceSource, charts, replay }: TradeTableProps) {
+/**
+ * Every news item that matched the rule, one line each, by ingest time or by net. A line opens to the inputs of its
+ * figures. The first `maxRows` lines render at once, the rest on request, so a stock with a thousand headlines stays light.
+ */
+export function TradeTable({
+  trades,
+  articles,
+  sources,
+  timelines,
+  priceSource,
+  charts,
+  replay,
+  maxRows,
+}: TradeTableProps) {
   const [order, setOrder] = useState<TradeOrder>("time");
+  const [showAll, setShowAll] = useState(false);
+  const { rows, hidden } = tableRows(trades, order, maxRows, showAll);
   const [open, setOpen] = useState<ReadonlySet<string>>(new Set());
   const toggle = (newsId: string) => {
     const next = new Set(open);
@@ -78,7 +95,7 @@ export function TradeTable({ trades, articles, sources, timelines, priceSource, 
             </tr>
           </thead>
           <tbody className="max-md:block">
-            {sortTrades(trades, order).map((trade) => (
+            {rows.map((trade) => (
               <TradeRow
                 key={trade.newsId}
                 row={tradeRowView(trade, articles[trade.newsId], sources)}
@@ -95,6 +112,16 @@ export function TradeTable({ trades, articles, sources, timelines, priceSource, 
           </tbody>
         </table>
       </div>
+      {hidden > 0 && (
+        <div className="mt-3 flex flex-wrap items-center gap-3 text-caption text-app-muted">
+          <span>
+            Showing {rows.length} of {trades.length} trades.
+          </span>
+          <Button type="button" variant="secondary" onClick={() => setShowAll(true)}>
+            Show all {trades.length} trades
+          </Button>
+        </div>
+      )}
     </Card>
   );
 }

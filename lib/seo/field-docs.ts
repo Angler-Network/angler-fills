@@ -42,7 +42,7 @@ export const BACKTEST_FIELDS: FieldDocs = {
     "The pool whose reserve the pool model prices a swap on: the deepest credible pool where the token is the base side (`chosenAs` `deepest`), not the busiest pool that gives the candles; `method` says how it was chosen.",
   lock: "The rule fixed on chain before the result was built: `document` (the exact JSON that was hashed), `hash` (its SHA-256, hex), and when `status` is `locked` the Solana memo `signature` and `lockedAt`; when `not_locked`, the `reason`.",
   timelines:
-    "Each priced trade's moments by news id: the publisher's time, when Angler received the item and the entry (the close of the entry candle), each with the seconds since the step before, the pool's price then (the close of the last full minute before it) and the move since the publisher's time in bps, in the rule's direction.",
+    "The moments of each priced trade that has a chart (the newest, as in `tradeCharts`), by news id: the publisher's time, when Angler received the item and the entry (the close of the entry candle), each with the seconds since the step before, the pool's price then (the close of the last full minute before it) and the move since the publisher's time in bps, in the rule's direction.",
   timelineSummary:
     "The medians of those timelines, each with its n: seconds from the publisher to Angler and from Angler to the entry, and the move already in the price at each.",
 };

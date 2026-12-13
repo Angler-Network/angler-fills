@@ -25,6 +25,8 @@ type BacktestContentProps = {
   response: BacktestResponse;
   onChangeRule: (patch: RulePatch) => void;
   replay: RowReplay | null;
+  /** Trade rows rendered before the reader asks for all of them. */
+  tableMaxRows: number;
 };
 
 function chartsOf(response: BacktestResponse) {
@@ -48,7 +50,7 @@ function chartsOf(response: BacktestResponse) {
 }
 
 /** One backtest: what it ran on, the result, the move of the price after the headlines and every trade. With no trade the notices speak alone: zero tiles would read like a result. */
-export function BacktestContent({ response, onChangeRule, replay }: BacktestContentProps) {
+export function BacktestContent({ response, onChangeRule, replay, tableMaxRows }: BacktestContentProps) {
   const [selected, setSelected] = useState<FunnelSegment["key"] | null>(null);
   const sources = rowSources(response);
   const funnel = funnelOf(response);
@@ -95,6 +97,7 @@ export function BacktestContent({ response, onChangeRule, replay }: BacktestCont
             priceSource={`the ${response.pool.name} pool's minute candles (CoinGecko)`}
             charts={chartsOf(response)}
             replay={replay}
+            maxRows={tableMaxRows}
           />
         </>
       )}
