@@ -22,8 +22,13 @@ function compared(value: string, limit: string): { value: string; limit: string;
   };
 }
 
-/** One sentence per reason, each with the two numbers that were compared. */
-export function reasonText(reason: GuardReason): string {
+/** "the liquidity of JUP / SOL on Meteora", or "the pool's liquidity" when the pool has no name. */
+function liquidityOf(poolName: string | null): string {
+  return poolName === null ? "the pool's liquidity" : `the liquidity of ${poolName}`;
+}
+
+/** One sentence per reason, each with the two numbers that were compared, and the pool whose liquidity a share is of. */
+export function reasonText(reason: GuardReason, poolName: string | null): string {
   switch (reason.kind) {
     case "cost_above_limit": {
       const pair = compared(reason.estimatedCostBps, reason.limitBps);
@@ -32,7 +37,7 @@ export function reasonText(reason: GuardReason): string {
     case "no_edge":
       return `No edge. ${noEdgeComparison(reason)}`;
     case "thin_liquidity":
-      return `The trade is ${formatPercent(reason.tradeShare)} of the pool's liquidity, at or above the thin-liquidity share of ${formatPercent(reason.threshold)}.`;
+      return `The trade is ${formatPercent(reason.tradeShare)} of ${liquidityOf(poolName)}, at or above the thin-liquidity share of ${formatPercent(reason.threshold)}.`;
     case "quote_impact_above_limit": {
       const pair = compared(reason.impactBps, reason.limitBps);
       return `The quote's own price impact for the entry is ${pair.value}, above the limit of ${pair.limit}.`;
@@ -44,7 +49,7 @@ export function reasonText(reason: GuardReason): string {
   }
 }
 
-function shortReason(reason: GuardReason): string {
+function shortReason(reason: GuardReason, poolName: string | null): string {
   switch (reason.kind) {
     case "cost_above_limit": {
       const pair = compared(reason.estimatedCostBps, reason.limitBps);
@@ -53,7 +58,7 @@ function shortReason(reason: GuardReason): string {
     case "no_edge":
       return `no edge. ${noEdgeComparison(reason)}`;
     case "thin_liquidity":
-      return `your trade is ${formatPercent(reason.tradeShare)} of the pool, at or above the ${formatPercent(reason.threshold)} thin-liquidity share`;
+      return `your trade is ${formatPercent(reason.tradeShare)} of ${poolName ?? "the pool"}, at or above the ${formatPercent(reason.threshold)} thin-liquidity share`;
     case "quote_impact_above_limit": {
       const pair = compared(reason.impactBps, reason.limitBps);
       return `the quote's price impact of ${pair.value} is above your ${pair.limit} limit`;
@@ -66,7 +71,7 @@ function shortReason(reason: GuardReason): string {
 }
 
 /** The verdict in one sentence, with the numbers that decided it: "Allowed: estimated cost 0.29% (28.9 bps) is under your 0.50% (50 bps) limit." */
-export function verdictSentence(guard: GuardResult): string {
+export function verdictSentence(guard: GuardResult, poolName: string | null): string {
   const { estimate, thin, reasons } = guard;
   if (guard.allowed) {
     if (estimate === null) return "Allowed.";
@@ -77,23 +82,30 @@ export function verdictSentence(guard: GuardResult): string {
     return guard.edge?.verdict === "not_checked" ? `${cost} ${edgeSentence(guard.edge)}` : cost;
   }
   const first = reasons[0];
-  if (first?.kind === "no_edge") return `Blocked: ${shortReason(first)}`;
-  const blocked = first === undefined ? "Blocked." : `Blocked: ${shortReason(first)}.`;
+  if (first?.kind === "no_edge") return `Blocked: ${shortReason(first, poolName)}`;
+  const blocked = first === undefined ? "Blocked." : `Blocked: ${shortReason(first, poolName)}.`;
   if (estimate === null || thin.tradeShare === null || first?.kind === "thin_liquidity") return blocked;
-  return `${blocked} Pool ${formatUsdWhole(estimate.poolLiquidityUsd)}; your trade is ${formatPercent(thin.tradeShare)} of it.`;
+  const pool = poolName === null ? "Pool" : `Pool ${poolName},`;
+  return `${blocked} ${pool} ${formatUsdWhole(estimate.poolLiquidityUsd)}; your trade is ${formatPercent(thin.tradeShare)} of it.`;
 }
 
 export type GuardRow = { label: string; value: string };
 
-/** The inputs of the guard's decision, so a reader can redo it: the engine's estimate, the pool share and the quote's impact. */
-export function guardRows(guard: GuardResult): GuardRow[] {
+/**
+ * The inputs of the guard's decision, so a reader can redo it: the engine's estimate, the pool share and the quote's
+ * impact. The liquidity and the share are of one pool, `poolName`, the pool the guard measured them on.
+ */
+export function guardRows(guard: GuardResult, poolName: string | null): GuardRow[] {
   const { estimate, thin } = guard;
   const rows: GuardRow[] = [];
   if (estimate !== null) {
     const fee = estimate.networkFee;
     rows.push(
       {
-        label: "Pool liquidity (CoinGecko token pools, today's value)",
+        label:
+          poolName === null
+            ? "Pool liquidity (CoinGecko token pools, today's value)"
+            : `Liquidity of ${poolName} (CoinGecko token pools, today's value)`,
         value: formatUsdWhole(estimate.poolLiquidityUsd),
       },
       { label: "Entry impact (estimate, constant product)", value: formatUsd(estimate.entry.impactUsd) },
@@ -120,7 +132,7 @@ export function guardRows(guard: GuardResult): GuardRow[] {
   }
   if (thin.tradeShare !== null) {
     rows.push({
-      label: "Share of the pool against the thin share",
+      label: `Share of ${poolName ?? "the pool"} against the thin share`,
       value: `${formatPercent(thin.tradeShare)} / ${formatPercent(thin.threshold)}`,
     });
   }

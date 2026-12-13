@@ -61,17 +61,17 @@ function allowedText(demoMode: boolean, replayed: boolean, unsent: string | null
 
 function Decision({ evaluation, demoMode, replayed, sign, unsent }: DecisionProps) {
   const { guard, quote } = evaluation;
-  const rows = guardRows(guard);
+  const rows = guardRows(guard, evaluation.costPoolName);
   return (
     <div className="flex flex-col gap-2">
       {guard.allowed ? (
         <div role="status" className="flex flex-col gap-1">
-          <p className="text-setting-title text-app-ink">✓ {verdictSentence(guard)}</p>
+          <p className="text-setting-title text-app-ink">✓ {verdictSentence(guard, evaluation.costPoolName)}</p>
           <p className="text-control text-app-muted">{allowedText(demoMode, replayed, unsent)}</p>
         </div>
       ) : (
         <div role="alert" className="flex flex-col gap-1">
-          <p className="text-setting-title text-app-danger">{verdictSentence(guard)}</p>
+          <p className="text-setting-title text-app-danger">{verdictSentence(guard, evaluation.costPoolName)}</p>
           <p className="text-control text-app-muted">Nothing is signed.</p>
         </div>
       )}
@@ -80,7 +80,7 @@ function Decision({ evaluation, demoMode, replayed, sign, unsent }: DecisionProp
         {!guard.allowed && (
           <ul className="list-disc pl-5 text-control text-app-danger">
             {guard.reasons.map((reason) => (
-              <li key={reason.kind}>{reasonText(reason)}</li>
+              <li key={reason.kind}>{reasonText(reason, evaluation.costPoolName)}</li>
             ))}
           </ul>
         )}

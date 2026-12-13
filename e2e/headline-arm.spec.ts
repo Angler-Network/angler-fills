@@ -50,7 +50,8 @@ for (const { name, impact, verdict, note, ...rest } of replays) {
     expect(await openSourceChip(trigger, "Quote")).toMatch(
       /Jupiter · swap API \/quote[\s\S]*read \d\d:\d\d:\d\d UTC \(\d+s ago\)/,
     );
-    await expect(trigger.getByText(/^Pool liquidity \(CoinGecko token pools, today's value\)$/)).toBeVisible();
+    // The liquidity row names the pool the guard measured on, the backtest's cost pool.
+    await expect(trigger.getByText(/^Liquidity of .+ \(CoinGecko token pools, today's value\)$/)).toBeVisible();
     await savePageScreenshot(page, `headline-replay-${impact === SMALL_IMPACT ? "allowed" : "blocked"}`);
   });
 }

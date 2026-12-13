@@ -4,13 +4,13 @@ import { Button } from "@/components/ui/button";
 import { SourceChip } from "@/components/ui/source-chip";
 import type { NewsPollState } from "@/lib/headline/arm/poll-state";
 import { PROVIDERS } from "@/lib/links";
-import { formatUsdSize } from "@/lib/format";
 import { formatUtcIso } from "@/lib/report/view/format-time";
 import { Notice } from "@/components/ui/notice";
 import type { EdgeCheck } from "@/lib/headline/edge";
 import { edgeSentence } from "@/lib/headline/view/edge-text";
 import type { Rule } from "@/lib/headline/types";
 import { ruleSummary } from "@/lib/headline/view/rule-summary";
+import { type BlockingSize, blockingSizeText } from "@/lib/headline/view/blocking-size";
 import { Card } from "@/components/ui/card";
 
 type ArmPanelProps = {
@@ -32,8 +32,8 @@ type ArmPanelProps = {
   onArm: () => void;
   onDisarm: () => void;
   onReplay: () => void;
-  /** A size the guard calls thin in this token's pool, as dollars. Null when the pool is not known. */
-  blockingSizeUsd: string | null;
+  /** A size the guard calls thin in the pool it measures on, with that pool. Null when the pool is not known. */
+  blockingSize: BlockingSize | null;
   /** Runs the backtest again with that size. */
   onTryBlocked: () => void;
 };
@@ -53,7 +53,7 @@ export function ArmPanel({
   onArm,
   onDisarm,
   onReplay,
-  blockingSizeUsd,
+  blockingSize,
   onTryBlocked,
 }: ArmPanelProps) {
   return (
@@ -105,14 +105,10 @@ export function ArmPanel({
       </div>
       {!armed && (
         <div className="flex flex-col items-start gap-1">
-          <Button type="button" variant="secondary" disabled={blockingSizeUsd === null || busy} onClick={onTryBlocked}>
+          <Button type="button" variant="secondary" disabled={blockingSize === null || busy} onClick={onTryBlocked}>
             Try a size that blocks
           </Button>
-          <p className="text-caption text-app-muted">
-            {blockingSizeUsd === null
-              ? "Needs the pool's liquidity, which is not known for this token."
-              : `Sets the size to ${formatUsdSize(blockingSizeUsd)}, the share of this pool the guard calls thin, and runs the backtest again. Then replay a headline to see the guard block it.`}
-          </p>
+          <p className="text-caption text-app-muted">{blockingSizeText(blockingSize)}</p>
         </div>
       )}
       {!demoMode && !armed && (

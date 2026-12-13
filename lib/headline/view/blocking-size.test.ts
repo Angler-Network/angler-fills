@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { flagThinLiquidity } from "@/lib/report/thin-liquidity";
 import { Money } from "@/lib/money";
-import { blockingSizeUsd } from "./blocking-size";
+import { blockingSizeOn, blockingSizeText, blockingSizeUsd } from "./blocking-size";
 
 describe("blockingSizeUsd", () => {
   it.each([
@@ -19,5 +19,19 @@ describe("blockingSizeUsd", () => {
       const size = blockingSizeUsd(reserve, "0.05");
       expect(flagThinLiquidity(new Money(size ?? "0"), reserve, "0.05").flagged).toBe(true);
     }
+  });
+});
+
+describe("blockingSizeText", () => {
+  it("names the pool and the liquidity the size is a share of", () => {
+    const size = blockingSizeOn({ name: "JUP / SOL", dex: "Meteora", reserveInUsd: "1391161" }, "0.01");
+    expect(blockingSizeText(size)).toBe(
+      "Sets the size to $13,912, 1% of JUP / SOL on Meteora ($1,391,161 today), the share the guard calls thin, and runs the backtest again. Then replay a headline to see the guard block it.",
+    );
+  });
+
+  it("says what is missing when the pool has no liquidity", () => {
+    expect(blockingSizeOn({ name: "JUP / SOL", dex: null, reserveInUsd: null }, "0.01")).toBeNull();
+    expect(blockingSizeText(null)).toBe("Needs the pool's liquidity, which is not known for this token.");
   });
 });
