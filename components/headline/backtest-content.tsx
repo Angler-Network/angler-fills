@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
+import { Button, ButtonLink } from "@/components/ui/button";
 import { StateFrame } from "@/components/ui/state-frame";
 import { Newspaper } from "lucide-react";
 import type { BacktestResponse } from "@/lib/headline/api";
@@ -12,6 +12,7 @@ import { type FunnelSegment, funnelOf } from "@/lib/headline/view/funnel";
 import { stockNotice } from "@/lib/headline/view/stock-notice";
 import { rowSources } from "@/lib/headline/view/row-sources";
 import { testedLine } from "@/lib/headline/view/spans";
+import { replayPageUrl } from "@/lib/headline/view/rule-link";
 import { BacktestProvenance } from "./backtest-provenance";
 import { BacktestSources } from "./backtest-sources";
 import { BacktestTotals } from "./backtest-totals";
@@ -92,7 +93,12 @@ export function BacktestContent({ response, onChangeRule, replay, tableMaxRows }
       <BacktestProvenance response={response} />
       {hasTrades && (
         <>
-          <p className="text-setting-title text-app-ink">{testedLine(response)}</p>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="text-setting-title text-app-ink">{testedLine(response)}</p>
+            <ButtonLink variant="secondary" href={replayPageUrl(response.result.rule)}>
+              Replay a past headline, step by step
+            </ButtonLink>
+          </div>
           <BacktestTotals response={response} onChangeRule={onChangeRule} />
           <TimelineSummaryLine summary={response.timelineSummary} />
           <EventStudyBlock study={response.study} symbol={response.token.symbol} rule={response.result.rule} />

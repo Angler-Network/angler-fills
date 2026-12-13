@@ -88,9 +88,10 @@ export function ArmPanel({
         </p>
       )}
       <p className="text-control text-app-ink">
-        A live arm buys once and then disarms, runs only while this tab is open, and never sells. The backtest exits
-        after {rule === null ? "the rule's holding time" : `${rule.holdingMinutes} min`}; a live position stays open
-        until you sell it.
+        A live arm buys once and then disarms, asks your wallet to approve the swap each time it fires, runs only while
+        this tab is open, and never sells. The backtest exits after{" "}
+        {rule === null ? "the rule's holding time" : `${rule.holdingMinutes} min`}; a live position stays open until you
+        sell it.
       </p>
       {!demoMode && !armed && rule?.side === "buy" && edge?.verdict === "not_checked" && (
         <EdgeConfirm n={edge.n} minSample={edge.minSample} checked={edgeConfirmed} onChange={onConfirmEdge} />
