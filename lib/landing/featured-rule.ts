@@ -11,8 +11,11 @@ export type RuleRun = { rule: Rule; response: BuiltBacktest };
 export type Featured =
   /** The rule traded at least `HEADLINE_MIN_TRADES` times, its edge check passed, and it made money after cost. */
   | { kind: "edge"; rule: Rule; symbol: string; taken: number; netPnlUsd: string; hitRate: string | null }
-  /** No rule had an edge: what the guard kept the reader out of, the blocked trades that would have lost after fees. */
-  | { kind: "guard"; rule: Rule; symbol: string; blocked: number; avoidedLossUsd: string }
+  /**
+   * No rule had an edge, and the trades its guard blocked would have lost money in total after fees: their count, how
+   * many of them would have gained, and that net loss (a positive amount), the same net the backtest page shows.
+   */
+  | { kind: "guard"; rule: Rule; symbol: string; blocked: number; gained: number; avoidedLossUsd: string }
   /** Neither: the card shows the rule's medians alone. */
   | { kind: "plain"; rule: Rule; symbol: string };
 
@@ -22,7 +25,7 @@ function sum(values: readonly Decimal[]): Decimal {
   return values.reduce((total, value) => total.plus(value), new Money(0));
 }
 
-/** The card of one run: its edge when it has one that paid, else what its guard blocked at a loss. */
+/** The card of one run: its edge when it has one that paid, else the net loss of the trades its guard blocked. */
 export function featureOf({ rule, response }: RuleRun, minTrades: number): Featured {
   const { totals, edge, trades } = response.result;
   const symbol = response.token.symbol;
@@ -30,13 +33,21 @@ export function featureOf({ rule, response }: RuleRun, minTrades: number): Featu
   if (totals.taken >= minTrades && edge.verdict === "edge" && net.gt(0)) {
     return { kind: "edge", rule, symbol, taken: totals.taken, netPnlUsd: totals.netPnlUsd, hitRate: totals.hitRate };
   }
-  const losses = trades
+  const blocked = trades
     .filter(isPricedTrade)
     .filter((trade) => BLOCKED.has(trade.status))
-    .map((trade) => parseDecimal(trade.netUsd))
-    .filter((value) => value.lt(0));
-  if (losses.length === 0) return { kind: "plain", rule, symbol };
-  return { kind: "guard", rule, symbol, blocked: losses.length, avoidedLossUsd: toDecimalString(sum(losses).abs()) };
+    .map((trade) => parseDecimal(trade.netUsd));
+  const blockedNet = sum(blocked);
+  // Every blocked trade counts, the gains with the losses: only a net loss is a saving to show.
+  if (!blockedNet.lt(0)) return { kind: "plain", rule, symbol };
+  return {
+    kind: "guard",
+    rule,
+    symbol,
+    blocked: blocked.length,
+    gained: blocked.filter((value) => value.gt(0)).length,
+    avoidedLossUsd: toDecimalString(blockedNet.abs()),
+  };
 }
 
 /**

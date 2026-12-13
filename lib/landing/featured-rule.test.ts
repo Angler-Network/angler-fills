@@ -79,20 +79,25 @@ describe("selectFeatured", () => {
         run({ holdingMinutes: 240, taken: 25, verdict: "edge", net: "-12", blocked: ["-1"] }),
         run({ taken: 20, verdict: "no_edge", net: "0", blocked: ["-2.5", "1.25", "-4.75"] }),
       ],
-      expected: { kind: "guard", symbol: "JUP", blocked: 2, avoidedLossUsd: "7.25", rule: DEFAULT },
+      expected: { kind: "guard", symbol: "JUP", blocked: 3, gained: 1, avoidedLossUsd: "6", rule: DEFAULT },
     },
     {
-      name: "frames the default rule by what its guard blocked at a loss, not another rule",
+      name: "frames the default rule by the net of every trade its guard blocked, gains with losses, not another rule",
       runs: [
         run({ token: WIF, taken: 0, verdict: "no_edge", net: "0", blocked: ["-100"] }),
         run({ taken: 0, verdict: "no_edge", net: "0", blocked: ["-0.40", "-0.35", "0.10"] }),
       ],
-      expected: { kind: "guard", symbol: "JUP", blocked: 2, avoidedLossUsd: "0.75", rule: DEFAULT },
+      expected: { kind: "guard", symbol: "JUP", blocked: 3, gained: 1, avoidedLossUsd: "0.65", rule: DEFAULT },
     },
     {
       name: "takes the first run when the default rule was not run",
       runs: [run({ token: WIF, taken: 0, verdict: "no_edge", net: "0", blocked: ["-3"] })],
-      expected: { kind: "guard", symbol: "WIF", blocked: 1, avoidedLossUsd: "3" },
+      expected: { kind: "guard", symbol: "WIF", blocked: 1, gained: 0, avoidedLossUsd: "3" },
+    },
+    {
+      name: "shows the rule alone when the blocked trades would have gained in total, though some lost",
+      runs: [run({ taken: 0, verdict: "no_edge", net: "0", blocked: ["-1", "5"] })],
+      expected: { kind: "plain", symbol: "JUP", rule: DEFAULT },
     },
     {
       name: "shows the rule alone when the guard blocked nothing at a loss",
