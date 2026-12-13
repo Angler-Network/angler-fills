@@ -111,9 +111,10 @@ test("an armed rule shows when it looks next and why the newest headlines did no
   await expect(page.getByText(/^Last check \d+s ago, next in \d+ s\.$/)).toBeVisible();
   await expect(page.getByRole("img", { name: /^Next check in \d+ s$/ })).toBeVisible();
   const minimum = await page.getByLabel("Minimum importance").inputValue();
-  await expect(page.getByRole("list", { name: "Newest headlines and why they did not match" })).toContainText(
-    `A quiet headline about Jupiter: importance ${UNDER_THE_MINIMUM} under ${minimum}`,
-  );
+  // Each headline is a news row: its title, then why it did not match.
+  const newest = page.getByRole("list", { name: "Newest headlines and why they did not match" });
+  await expect(newest.getByText("A quiet headline about Jupiter")).toBeVisible();
+  await expect(newest.getByText(`importance ${UNDER_THE_MINIMUM} under ${minimum}`)).toBeVisible();
   await savePageScreenshot(page, "headline-armed");
 
   await page.getByRole("button", { name: "Disarm" }).click();
