@@ -26,7 +26,7 @@ import { studyViews } from "./study-views";
 import { backtestTimelines, timelineSummary } from "@/lib/headline/timeline/backtest-timelines";
 import { recording } from "./recording";
 import { quoteCheckOf, readQuoteLeg } from "./read-quote-check";
-import { quotedImpactOf } from "@/lib/headline/quote-check";
+import { quotedSharesOf } from "@/lib/headline/quote-check";
 import { validateInput } from "@/lib/headline/validate";
 import { backtestWindow, type HeadlineWindow } from "./window";
 
@@ -39,6 +39,16 @@ const BACKTEST_SOURCE = {
   source: "token pools + pool OHLCV",
   endpoint: "/onchain/networks/{network}/tokens/{token}/pools, /pools/{pool}/ohlcv/minute",
 };
+
+/** Each swap's share from today's quotes; none without a quote, and the pool model prices the trades then. */
+function quotedCost(check: BacktestResponse["quoteCheck"]): {
+  quotedImpact: string | null;
+  quotedExitImpact: string | null;
+} {
+  if (check.quote.status !== "read") return { quotedImpact: null, quotedExitImpact: null };
+  const { entry, exit } = quotedSharesOf(check.quote);
+  return { quotedImpact: entry, quotedExitImpact: exit };
+}
 
 /** How the pool the cost is estimated on was chosen, in words, for the answer and the page. */
 function costPoolMethod(chosenAs: "deepest" | "main", symbol: string, maxRatio: string): string {
@@ -134,7 +144,7 @@ export async function buildBacktest(
     news: inside.map(toNewsInput),
     pool: costInput,
     candles: scaled.candles,
-    cost: { ...fee, quotedImpact: quoteCheck.quote.status === "read" ? quotedImpactOf(quoteCheck.quote) : null },
+    cost: { ...fee, ...quotedCost(quoteCheck) },
     maxGapMinutes: config.marketPriceMaxGapMinutes,
     edgeMinSample: config.headline.minTrades,
   };

@@ -27,6 +27,7 @@ export const reportEnv = {
   SOLANA_FEE_CACHE_SECONDS: "86400",
   SOL_MINT: REPORT_SOL,
   JUPITER_API_BASE_URL: "https://jup.example.test/swap/v1",
+  QUOTE_REFERENCE_USD: "1",
   ANGLER_API_BASE_URL: "https://angler.example.test",
   DEFAULT_TOKEN_MINT: REPORT_SOL,
   SWAP_QUOTE_MAX_AGE_SECONDS: "30",

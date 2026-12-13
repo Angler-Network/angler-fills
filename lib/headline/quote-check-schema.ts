@@ -17,6 +17,27 @@ const quotedTokenSchema = z.object({
 
 export type QuotedToken = z.infer<typeof quotedTokenSchema>;
 
+/** One swap measured by two quotes of the same pair. */
+const sizedSwapSchema = z.object({
+  inAmount: decimal,
+  outAmount: decimal,
+  referenceInAmount: decimal,
+  referenceOutAmount: decimal,
+  route: z.array(z.string()),
+  /** 1 - rate at size / rate at the reference, in bps; negative when the size gets the better rate. */
+  impactBps: decimal,
+  /** `impactBps` floored at 0: what the swap pays. */
+  costBps: decimal,
+});
+
+export type SizedSwap = z.infer<typeof sizedSwapSchema>;
+
+const sizedCostSchema = z.object({
+  referenceUsd: decimal,
+  entry: sizedSwapSchema,
+  exit: sizedSwapSchema,
+});
+
 const quoteReadSchema = z.object({
   status: z.literal("read"),
   input: quotedTokenSchema,
@@ -44,19 +65,12 @@ const quoteReadSchema = z.object({
   /** estimatePerLegBps - costBps: positive when the pool model counts more cost per swap than the quote. */
   differenceBps: decimal,
   /**
-   * The output sold straight back for the input, at once. `lossShare` = (inAmount - backOutAmount) / inAmount, in the
-   * input's units: the cost of both swaps with no reference price. Every trade pays half of it a swap (`perSwapBps`, the
-   * loss floored at 0), plus the network fee. Null when Jupiter gave no quote back: the one-way cost is used.
+   * The cost of each swap of the trade from Jupiter alone: for the entry (this pair, at the rule's size) and the exit
+   * (the other direction, selling what the entry bought), a quote at size and a reference quote of about
+   * `referenceUsd`. `costBps` = (1 - rate at size / rate at the reference) x 10000, floored at 0. No Coingecko price
+   * enters it. Every trade pays these, plus the network fee. Null when one of the quotes could not be read.
    */
-  roundTrip: z
-    .object({
-      backInAmount: decimal,
-      backOutAmount: decimal,
-      route: z.array(z.string()),
-      lossShare: decimal,
-      perSwapBps: decimal,
-    })
-    .nullable(),
+  sized: sizedCostSchema.nullable(),
   quoteProvenance: provenanceSchema,
   /** The two Coingecko reads the prices come from: the token's pools and USDC's pools. */
   pricesProvenance: provenanceSchema,

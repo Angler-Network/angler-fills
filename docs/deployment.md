@@ -46,6 +46,7 @@ To pin a release, use `sha-<short commit>` instead of `main`.
 | `SOLANA_FEE_CACHE_SECONDS`              | no                        | yes      | `86400` (how long a read network fee is kept; a fee never changes)                                              |
 | `SOL_MINT`                              | no                        | yes      | `So11111111111111111111111111111111111111112`                                                                   |
 | `JUPITER_API_BASE_URL`                  | no                        | yes      | `https://api.jup.ag/swap/v1`                                                                                    |
+| `QUOTE_REFERENCE_USD`                   | no                        | yes      | `1` (USD of the reference quote a swap's cost is measured against)                                              |
 | `JUPITER_API_KEY`                       | yes                       | no       | empty (lower Jupiter rate limit)                                                                                |
 | `SWAP_COMPUTE_MARGIN_PERCENT`           | no                        | yes      | `15` (compute limit = simulated units + this share + the units below)                                           |
 | `SWAP_COMPUTE_MARGIN_UNITS`             | no                        | yes      | `20000`                                                                                                         |

@@ -14,7 +14,10 @@ export function GuardBadges({ cost, liquidity }: GuardBadgesProps) {
       {cost.status === "priced" ? (
         <Badge tone="good">Cost known</Badge>
       ) : (
-        <Badge tone="warn" title="Coingecko has no price for one of the tokens, so the cost in USD cannot be computed.">
+        <Badge
+          tone="warn"
+          title="The reference quote could not be read, or the token sold has no price to size it: the cost cannot be measured."
+        >
           Cost unknown
         </Badge>
       )}

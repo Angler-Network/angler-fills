@@ -8,7 +8,14 @@ import { landingEnvShape, type LandingSettings, landingSettings } from "@/lib/la
 import { ruleLockEnvShape, type RuleLockSettings, ruleLockSettings } from "@/lib/headline/lock/env";
 import { rateLimitEnvShape, rateLimitSettings } from "@/lib/rate-limit/env";
 import type { RateLimitSettings } from "@/lib/rate-limit/request-limit";
-import { booleanFromEnv, nonNegativeInt, optionalText, positiveInt, positiveIntMax } from "@/lib/env-parsers";
+import {
+  booleanFromEnv,
+  nonNegativeInt,
+  optionalText,
+  positiveDecimalText,
+  positiveInt,
+  positiveIntMax,
+} from "@/lib/env-parsers";
 import { reportEnvShape, type ReportSettings, reportSettings } from "@/lib/report/env";
 import { type SolanaRpcSettings, solanaRpcEnvShape, solanaRpcSettings } from "@/lib/solana/env";
 import { type ScaledUiSettings, scaledUiEnvShape, scaledUiSettings } from "@/lib/solana/scaled-ui-env";
@@ -40,6 +47,7 @@ export const envSchema = z
     SOL_MINT: solanaAddress,
     JUPITER_API_BASE_URL: httpsUrl,
     JUPITER_API_KEY: optionalText,
+    QUOTE_REFERENCE_USD: positiveDecimalText,
     ANGLER_API_BASE_URL: httpsUrl,
     ANGLER_API_KEY: optionalText,
     APP_COMMIT: optionalText,
@@ -106,6 +114,8 @@ export type AppConfig = {
   jupiterApiBaseUrl: string;
   /** Optional: Jupiter serves the quote and swap endpoints without a key at a lower rate limit. */
   jupiterApiKey: string | undefined;
+  /** USD of the reference quote a swap's cost is measured against: small enough to move no pool. A decimal text. */
+  quoteReferenceUsd: string;
   /** Confirming and sending a swap, and the limits and priority fee of the transaction we build. */
   swap: SwapSettings;
   /** The git commit the image was built from (set by the image build), shown by /api/health. */
@@ -167,6 +177,7 @@ export function parseConfig(env: Record<string, string | undefined>): AppConfig 
     solMint: e.SOL_MINT,
     jupiterApiBaseUrl: e.JUPITER_API_BASE_URL,
     jupiterApiKey: e.JUPITER_API_KEY,
+    quoteReferenceUsd: e.QUOTE_REFERENCE_USD,
     swap: swapSettings(e),
     appCommit: e.APP_COMMIT,
     publicAppUrl: e.PUBLIC_APP_URL,

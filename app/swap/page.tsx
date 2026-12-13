@@ -55,6 +55,7 @@ export default async function SpotPage({ searchParams }: SpotPageProps) {
       reportScope={demoMode ? { demo: true, wallet: await readDemoWallet(config) } : { demo: false }}
       quoteMaxAgeSeconds={config.swap.quoteMaxAgeSeconds}
       costLevels={config.swap.costLevels}
+      quoteReferenceUsd={config.quoteReferenceUsd}
       solReserve={{ mint: config.solMint, lamports: config.swap.solReserveLamports }}
       quoteAssets={config.quoteAssetAddresses}
     />

@@ -40,6 +40,8 @@ type SpotScreenProps = {
   reportScope: ReportScope;
   quoteMaxAgeSeconds: number;
   costLevels: CostLevels;
+  /** The size of the reference quote the swap cost is measured against, in USD. */
+  quoteReferenceUsd: string;
   /** Addresses of the quote assets, for the swap card. */
   quoteAssets: readonly string[];
   /** The mint of SOL and the lamports of it the swap card keeps for fees when it sells SOL. */
@@ -67,6 +69,7 @@ export function SpotScreen({
   reportScope,
   quoteMaxAgeSeconds,
   costLevels,
+  quoteReferenceUsd,
   quoteAssets,
   solReserve,
 }: SpotScreenProps) {
@@ -148,6 +151,7 @@ export function SpotScreen({
             quoteAssets={quoteAssets}
             reportScope={reportScope}
             costLevels={costLevels}
+            quoteReferenceUsd={quoteReferenceUsd}
             solReserve={solReserve}
           />
         </div>

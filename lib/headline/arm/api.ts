@@ -87,6 +87,8 @@ export const guardInputsSchema = mainPoolSchema.extend({
   costPool: z
     .object({ address: z.string(), name: z.string(), dex: z.string().nullable(), reserveInUsd: z.string().nullable() })
     .nullable(),
+  /** USD of the reference quote a swap's cost is measured against (`QUOTE_REFERENCE_USD`). */
+  quoteReferenceUsd: z.string(),
   /** Coingecko USD price of USDC, the token an armed rule pays with. */
   payPriceUsd: z.string().nullable(),
   solPriceUsd: z.string().nullable(),

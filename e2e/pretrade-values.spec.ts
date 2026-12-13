@@ -1,13 +1,21 @@
 import { expect, test } from "@playwright/test";
+import Decimal from "decimal.js";
 import example from "../lib/jupiter/quote.example.json";
 import { openDetails } from "./support/details";
 import { quoteAnswer } from "./support/jupiter";
 
 const SELL_AMOUNT = "1";
-/** The row labels whose values hold the longest text: dollars with four places and bps, and the pool liquidity. */
+/** Base units out per base unit in: the recorded quote's 0.6 at size, a better rate for the card's small reference quote. */
+const SIZE_RATE = "0.6";
+const REFERENCE_RATE = "0.603";
+/** The card's reference quote is far below one SOL. */
+const SIZE_LAMPORTS = 1_000_000_000n;
+/** The row labels whose values hold the longest text: rates, dollars with four places and bps, and the pool liquidity. */
 const ROW_LABELS: (string | RegExp)[] = [
-  /^You pay \(/,
-  /^You receive \(/,
+  "Rate at your size (Jupiter)",
+  "Rate at about $1 (Jupiter, reference)",
+  /^Value of the trade \(/,
+  "Size cost (the rate your size loses)",
   "Total expected cost",
   "Worst case, at the minimum received",
   "Main pool on Coingecko",
@@ -18,14 +26,17 @@ test("every value of the pre-trade panel is shown in full inside the swap card",
   // Demo mode has no Jupiter key: the quote route answers a recorded quote for whatever pair the card asks for.
   await page.route("**/api/swap/quote?*", (route) => {
     const query = new URL(route.request().url()).searchParams;
+    const inAmount = query.get("amount") ?? "0";
+    const rate = BigInt(inAmount) < SIZE_LAMPORTS ? REFERENCE_RATE : SIZE_RATE;
+    const outAmount = new Decimal(inAmount).times(rate).floor();
     return route.fulfill({
       json: quoteAnswer({
         ...example,
         inputMint: query.get("inputMint"),
         outputMint: query.get("outputMint"),
-        inAmount: query.get("amount"),
-        outAmount: "600000000",
-        otherAmountThreshold: "597000000",
+        inAmount,
+        outAmount: outAmount.toFixed(),
+        otherAmountThreshold: outAmount.times("0.995").floor().toFixed(),
       }),
     });
   });

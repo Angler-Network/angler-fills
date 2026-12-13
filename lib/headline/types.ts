@@ -55,14 +55,17 @@ export type CostParams = {
   /** Coingecko USD price of SOL. Null when unknown: the network fee is then left out and the trade says so. */
   solPriceUsd: string | null;
   /**
-   * The share of the size one swap loses to price in today's live quote for the rule's size, 0 when the quote fills at
-   * or better than the price. Null when there is no quote: the impact is then the constant-product model on the pool.
+   * The share of the size the entry swap costs in today's Jupiter quotes: the quote at the rule's size against a
+   * reference quote of the same pair (`sizeCostShare`). Null when there is no quote: the impact is then the
+   * constant-product model on the pool.
    */
   quotedImpact: string | null;
+  /** The same for the exit swap, the other direction of the pair. Absent or null: the exit pays the entry's share. */
+  quotedExitImpact?: string | null;
 };
 
 /** The inputs of the network fee alone. */
-export type FeeParams = Omit<CostParams, "quotedImpact">;
+export type FeeParams = Omit<CostParams, "quotedImpact" | "quotedExitImpact">;
 
 /** Where the impact of a swap comes from: today's live quote for the rule's size, or the constant-product model on the pool's reserve. */
 export type ImpactSource = "quote" | "pool_model";

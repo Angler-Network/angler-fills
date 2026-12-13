@@ -41,6 +41,14 @@ export function validateInput(rule: unknown, pool: Pool, params: CostParams, max
           (value) => value.gte(0) && value.lt(1),
           "null or a decimal from 0 up to 1",
         )),
+    ...(params.quotedExitImpact == null
+      ? []
+      : decimalIssue(
+          "cost.quotedExitImpact",
+          params.quotedExitImpact,
+          (value) => value.gte(0) && value.lt(1),
+          "null or a decimal from 0 up to 1",
+        )),
     ...(maxGapMinutes === undefined ? [] : nonNegativeInteger("maxGapMinutes", maxGapMinutes)),
   ];
   if (!parsed.success || issues.length > 0) throw new HeadlineInputError(issues);

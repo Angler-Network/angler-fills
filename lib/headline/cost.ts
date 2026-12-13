@@ -52,7 +52,8 @@ function totalOf(entry: LegCost, exit: LegCost, fee: NetworkFee): Decimal {
 /**
  * Cost the app can know before the trade: entry and exit, both at the rule's size. The cost limit is checked against it.
  * A trade is two swaps, and each pays the impact and the network fee. The impact is the live quote's share when there
- * is a quote (the exit is not quoted and pays the entry's share), else the pool model on the pool's reserve.
+ * is a quote, the entry and the exit each at the share its own direction of the pair costs in today's quotes, else the
+ * pool model on the pool's reserve.
  * Throws `HeadlineInputError` on invalid input.
  */
 export function estimateTradeCost(rule: Rule, pool: Pool, params: CostParams): CostEstimate {
@@ -61,8 +62,10 @@ export function estimateTradeCost(rule: Rule, pool: Pool, params: CostParams): C
   const liquidity = parseDecimal(pool.liquidityUsd);
   const quoted = params.quotedImpact;
   const entry = quoted === null ? legCost(size, liquidity) : quotedLeg(size, parseDecimal(quoted));
+  const exitShare = params.quotedExitImpact ?? quoted;
+  const exit = exitShare === null ? entry : quotedLeg(size, parseDecimal(exitShare));
   const fee = networkFee(params);
-  const total = totalOf(entry, entry, fee);
+  const total = totalOf(entry, exit, fee);
   return {
     sizeUsd: toDecimalString(size),
     poolLiquidityUsd: toDecimalString(liquidity),
@@ -70,7 +73,7 @@ export function estimateTradeCost(rule: Rule, pool: Pool, params: CostParams): C
     impactSource: quoted === null ? "pool_model" : "quote",
     networkFee: fee,
     entry,
-    exit: entry,
+    exit,
     totalUsd: toDecimalString(total),
     estimatedCostBps: toDecimalString(ratioToBps(total, size)),
     limitBps: toDecimalString(parseDecimal(validRule.maxCostBps)),
@@ -95,7 +98,7 @@ export function estimateSwapCost(
 export function realisedCost(estimate: CostEstimate, exitSize: Decimal): RealisedCost {
   const exit =
     estimate.impactSource === "quote"
-      ? quotedLeg(exitSize, parseDecimal(estimate.entry.impactFraction))
+      ? quotedLeg(exitSize, parseDecimal(estimate.exit.impactFraction))
       : legCost(exitSize, parseDecimal(estimate.poolLiquidityUsd));
   const total = totalOf(estimate.entry, exit, estimate.networkFee);
   return {

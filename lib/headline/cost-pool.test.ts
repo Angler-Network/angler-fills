@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { parseDecimal } from "@/lib/money";
 import { deepestPool, mainPool, type RankablePool } from "@/lib/spot/main-pool";
 import { estimateTradeCost, realisedCost } from "./cost";
-import { estimatePerLegBps, quotedImpactOf, roundTripOf } from "./quote-check";
+import { estimatePerLegBps, quotedSharesOf, sizedSwapOf } from "./quote-check";
 import type { JupiterQuote } from "@/lib/jupiter/schema";
 import { RULE } from "./test-helpers";
 
@@ -87,7 +87,7 @@ describe("the cost of a JUP trade", () => {
       { address: "", liquidityUsd: deepest?.reserveInUsd ?? "" },
       {
         ...FEE,
-        quotedImpact: quotedImpactOf(QUOTE),
+        quotedImpact: quotedSharesOf(QUOTE).entry,
       },
     );
     expect(estimate.impactSource).toBe("quote");
@@ -100,30 +100,39 @@ describe("the cost of a JUP trade", () => {
   });
 
   it("counts no price cost for a quote that fills better than the price", () => {
-    expect(quotedImpactOf({ valueInUsd: "1000", priceCostUsd: "-0.5" })).toBe("0");
+    expect(quotedSharesOf({ valueInUsd: "1000", priceCostUsd: "-0.5" })).toEqual({ entry: "0", exit: "0" });
   });
 });
 
-describe("the round trip of a quote", () => {
+describe("each swap's cost from its quotes at size and at a reference", () => {
   const quote = (inAmount: string, outAmount: string) =>
     ({ inAmount, outAmount, routePlan: [{ swapInfo: { label: "Meteora DLMM" } }] }) as unknown as JupiterQuote;
 
-  it.each([
-    // 1,000 USDC buys 4,900 JUP, which sell back for 998 USDC: the round trip loses 0.2%, 10 bps a swap.
-    ["a loss, half on each swap", "1000000000", "998000000", "0.002", "10"],
-    // A round trip that gains (a price move between the two quotes) costs nothing, not a negative amount.
-    ["a gain, counted as no cost", "1000000000", "1000500000", "-0.0005", "0"],
-  ])("%s", (_name, sent, back, lossShare, perSwapBps) => {
-    const trip = roundTripOf(quote(sent, "4900000000"), quote("4900000000", back));
-    expect(trip).toMatchObject({ lossShare, perSwapBps, backInAmount: "4900000000", backOutAmount: back });
-    expect(quotedImpactOf({ priceCostUsd: "-3.37", valueInUsd: "1000", roundTrip: trip })).toBe(
-      parseDecimal(perSwapBps).div(10000).toString(),
+  it("prices the entry and the exit apart, each against its own reference, with no Coingecko price", () => {
+    // Live 13 December: $1,000 USDC buys 4,790.83 JUP where $1 buys 4.798215: 15.4 bps. Selling the 4,790.83 JUP back
+    // returns 995.1 USDC where 4.790831 JUP return 0.998 USDC: 29.1 bps.
+    const entry = sizedSwapOf(quote("1000000000", "4790831350"), quote("1000000", "4798215"));
+    const exit = sizedSwapOf(quote("4790831350", "995100000"), quote("4790831", "998000"));
+    const shares = quotedSharesOf({
+      priceCostUsd: "-3.37",
+      valueInUsd: "1000",
+      sized: { referenceUsd: "1", entry, exit },
+    });
+    expect(bps(entry.costBps)).toBeCloseTo(15.389, 2);
+    expect(bps(exit.costBps)).toBeCloseTo(29.06, 1);
+    expect(bps(shares.entry) * 10000).toBeCloseTo(15.389, 2);
+    expect(bps(shares.exit) * 10000).toBeCloseTo(29.06, 1);
+    const estimate = estimateTradeCost(
+      rule,
+      { address: "", liquidityUsd: "1000000" },
+      { ...FEE, quotedImpact: shares.entry, quotedExitImpact: shares.exit },
     );
+    expect(estimate.exit.impactFraction).toBe(shares.exit);
   });
 
-  it("needs no reference price: a quote that beats a stale pool price still pays its round trip", () => {
-    // The live JUP quote of 13 December filled 33.7 bps better than the small pool's price, so one way it cost nothing.
-    const trip = roundTripOf(quote("1000000000", "4815000000"), quote("4815000000", "997900000"));
-    expect(quotedImpactOf({ priceCostUsd: "-3.36617", valueInUsd: "1000", roundTrip: trip })).toBe("0.00105");
+  it("counts a size that gets a better rate than the reference as no cost", () => {
+    const swap = sizedSwapOf(quote("1000", "2010"), quote("1", "2"));
+    expect(swap.costBps).toBe("0");
+    expect(bps(swap.impactBps)).toBeCloseTo(-50, 6);
   });
 });

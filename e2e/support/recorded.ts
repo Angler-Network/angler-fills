@@ -24,6 +24,8 @@ const ENV_EXAMPLE = readFileSync(path.join(process.cwd(), ".env.example"), "utf8
 /** The pool rule of `.env.example`, which the demo server runs with. */
 const MAX_LIQUIDITY_TO_VOLUME = /^POOL_MAX_LIQUIDITY_TO_VOLUME=(.+)$/m.exec(ENV_EXAMPLE)?.[1] ?? "";
 const ACTIVE_TRADE_SHARE = /^POOL_ACTIVE_TRADE_SHARE=(.+)$/m.exec(ENV_EXAMPLE)?.[1] ?? "";
+/** The size of the reference quote the swap card measures its cost against, in USD. */
+export const QUOTE_REFERENCE_USD = /^QUOTE_REFERENCE_USD=(.+)$/m.exec(ENV_EXAMPLE)?.[1] ?? "";
 
 function recordedPools(mint: string): Pool[] {
   const dir = path.join(FIXTURES, "coingecko");

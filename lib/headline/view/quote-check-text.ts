@@ -44,10 +44,12 @@ export function quoteDetailText(read: QuoteRead, side: QuoteCheck["side"], symbo
       : `Network fee ${formatUsd(read.networkFeeUsd)} per swap, at the backtest's SOL price.`,
   ];
   if (read.route.length > 0) parts.push(`Route: ${read.route.join(", ")}.`);
-  if (read.roundTrip !== null) {
-    const back = read.roundTrip;
+  if (read.sized !== null) {
+    const { entry, exit } = read.sized;
+    const reference = `${read.sized.referenceUsd} USD reference`;
     parts.push(
-      `Back: ${amount(back.backInAmount, output)} for ${amount(back.backOutAmount, input)}${back.route.length > 0 ? `, route ${back.route.join(", ")}` : ""}.`,
+      `Entry at size: ${amount(entry.inAmount, input)} for ${amount(entry.outAmount, output)}; ${reference}: ${amount(entry.referenceInAmount, input)} for ${amount(entry.referenceOutAmount, output)}.`,
+      `Exit at size: ${amount(exit.inAmount, output)} for ${amount(exit.outAmount, input)}; ${reference}: ${amount(exit.referenceInAmount, output)} for ${amount(exit.referenceOutAmount, input)}.`,
     );
   }
   if (read.betterThanPriceBps !== null) {
@@ -59,18 +61,27 @@ export function quoteDetailText(read: QuoteRead, side: QuoteCheck["side"], symbo
   return parts.join(" ");
 }
 
-/**
- * What every trade pays a swap, in bps of the size: half the round trip's loss plus the network fee when the quote
- * back was read, else the one-way cost against Coingecko's price.
- */
-export function tradeCostPerSwapBps(
-  read: Pick<QuoteRead, "roundTrip" | "costBps" | "networkFeeUsd" | "valueInUsd">,
-): string {
-  if (read.roundTrip === null) return read.costBps;
+/** The network fee of one swap in bps of the size, 0 without a SOL price. */
+function feeBps(read: Pick<QuoteRead, "networkFeeUsd" | "valueInUsd">) {
   const fee = read.networkFeeUsd === null ? new Money(0) : parseDecimal(read.networkFeeUsd);
-  return toDecimalString(
-    parseDecimal(read.roundTrip.perSwapBps).plus(fee.div(parseDecimal(read.valueInUsd)).times(BPS_SCALE)),
-  );
+  return fee.div(parseDecimal(read.valueInUsd)).times(BPS_SCALE);
+}
+
+type CostRead = Pick<QuoteRead, "sized" | "costBps" | "networkFeeUsd" | "valueInUsd">;
+
+/**
+ * What the entry swap of every trade pays, in bps of the size: its measured cost against the reference quote plus the
+ * network fee when the sized quotes were read, else the one-way cost against Coingecko's price.
+ */
+export function tradeCostPerSwapBps(read: CostRead): string {
+  if (read.sized === null) return read.costBps;
+  return toDecimalString(parseDecimal(read.sized.entry.costBps).plus(feeBps(read)));
+}
+
+/** The same for the exit swap. */
+export function exitCostBps(read: CostRead): string {
+  if (read.sized === null) return read.costBps;
+  return toDecimalString(parseDecimal(read.sized.exit.costBps).plus(feeBps(read)));
 }
 
 /** The pool model against what the trades pay: positive when the model would count more. */
