@@ -1,7 +1,7 @@
 import { NewsRow } from "@/components/ui/news-row";
 import type { ReactNode } from "react";
 import { ExactValues } from "@/components/ui/exact-values";
-import type { TradeRowView } from "@/lib/headline/view/trade-row";
+import { COST_AT_SIZE_LABEL, COST_OF_TRADE_LABEL, type TradeRowView } from "@/lib/headline/view/trade-row";
 import type { RowReplay } from "./row-replay";
 import { toneClass } from "./tone";
 import { OrderTimeline } from "./order-timeline";
@@ -29,8 +29,12 @@ function Candle({ point, wait }: { point: TradeRowView["entry"]; wait?: string |
   return (
     <>
       {point.priceText}
-      <span className="block text-caption text-app-muted">{point.timeText}</span>
-      {wait != null && <span className="block text-caption text-app-muted">{wait} after Angler read it</span>}
+      <span className="block text-caption text-app-muted">opens {point.timeText}, closes a minute later</span>
+      {wait != null && (
+        <span className="block text-caption text-app-muted">
+          opens {wait} after Angler read it; its close is the entry price
+        </span>
+      )}
     </>
   );
 }
@@ -46,14 +50,17 @@ function Figures({ money }: { money: NonNullable<TradeRowView["money"]> }) {
         <Item label="Net (USD)">
           <span className={toneClass(money.netTone)}>{money.netText}</span>
         </Item>
-        <Item label="Entry cost (bps)">
+        <Item label={COST_AT_SIZE_LABEL}>
           {money.estimatedBpsText}
           <span className="block text-caption text-app-muted">Limit {money.limitBpsText}</span>
           <span className="block text-caption text-app-faint">{money.estimatedInputsText}</span>
         </Item>
-        <Item label="Round-trip cost (est., USD, bps)">
+        <Item label={COST_OF_TRADE_LABEL}>
           {money.realisedUsdText}
           <span className="block text-caption text-app-muted">{money.realisedBpsText}</span>
+          {money.costNoteText !== null && (
+            <span className="block text-caption text-app-muted">{money.costNoteText}</span>
+          )}
           <span className="block text-caption text-app-faint">{money.realisedInputsText}</span>
         </Item>
       </dl>

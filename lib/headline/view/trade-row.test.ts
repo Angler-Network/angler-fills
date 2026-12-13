@@ -93,6 +93,14 @@ describe("tradeRowView", () => {
     });
   });
 
+  it("says why this trade's cost differs from the cost at the rule's size, and says nothing when they agree", () => {
+    expect(tradeRowView(trade, article, SOURCES).money?.costNoteText).toBe(
+      "The exit sells $1,100.00 at the exit price, not $1,000.00, so this trade's cost is 0.22% (22.1 bps) of the size against 0.20% (20 bps) at the rule's size.",
+    );
+    const flat = { ...trade, realisedCost: { ...trade.realisedCost, totalUsd: "2.002", totalBps: "20.02" } };
+    expect(tradeRowView(flat, article, SOURCES).money?.costNoteText).toBeNull();
+  });
+
   it("shows the ingest second the engine used, not the article's own time cut down", () => {
     const fractional = { ...article, ingestedAt: "2026-12-08T10:00:06.250Z" };
     const row = tradeRowView(trade, fractional, SOURCES);

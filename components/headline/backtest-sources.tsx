@@ -2,6 +2,7 @@ import { formatTokenPrice, formatUsdWhole } from "@/lib/format";
 import type { BacktestResponse } from "@/lib/headline/api";
 import { linkRuleText } from "@/lib/headline/view/news-counts";
 import { poolLabel } from "@/lib/headline/view/pool-label";
+import { costMethodText } from "@/lib/headline/view/cost-method-text";
 import { candleSpanText, newsSpanText } from "@/lib/headline/view/spans";
 import { priceUnitText } from "@/lib/solana/scaled-unit";
 import { readStampText } from "@/lib/format-read-time";
@@ -61,10 +62,7 @@ export function BacktestSources({ response }: BacktestSourcesProps) {
           </dd>
         </div>
       </dl>
-      <p className="text-caption text-app-faint">
-        The cost is an estimate, not a fill: the price impact of the size on the pool&apos;s liquidity (constant
-        product) plus the network fee, for the entry swap and the exit swap.
-      </p>
+      <p className="text-caption text-app-faint">{costMethodText(response.quoteCheck.quote)}</p>
     </Card>
   );
 }

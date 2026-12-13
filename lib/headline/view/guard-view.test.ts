@@ -102,6 +102,43 @@ describe("the pool of the liquidity and of the thin share", () => {
   });
 });
 
+describe("the impact rows name the real source of the cost", () => {
+  const pool = { address: "P", liquidityUsd: "1391161" };
+  const labelsOf = (input: Partial<Parameters<typeof runGuard>[0]>) =>
+    guardRows(runGuard({ ...base, pool, ...input }), null)
+      .map((row) => row.label)
+      .filter((label) => /^(Entry|Exit) impact /.test(label));
+
+  it.each([
+    [
+      "quotes at size and at the reference",
+      { measured: { entry: "0.0011", exit: "0.0007" } },
+      [
+        "Entry impact (measured from Jupiter quotes at size and at the reference size)",
+        "Exit impact (measured from Jupiter quotes at size and at the reference size)",
+      ],
+    ],
+    [
+      "the quote's own price impact",
+      {},
+      [
+        "Entry impact (the Jupiter quote's own price impact)",
+        "Exit impact (the entry quote's price impact, counted again)",
+      ],
+    ],
+    [
+      "no quote: the pool model, as a fallback",
+      { quotePriceImpact: null },
+      [
+        "Entry impact (fallback, no quote: constant product on the pool's liquidity)",
+        "Exit impact (fallback, no quote: constant product on the pool's liquidity)",
+      ],
+    ],
+  ])("%s", (_name, input, labels) => {
+    expect(labelsOf(input)).toEqual(labels);
+  });
+});
+
 describe("the boundary of the limit", () => {
   const guardAt = (cost: string, allowed: boolean) =>
     ({
