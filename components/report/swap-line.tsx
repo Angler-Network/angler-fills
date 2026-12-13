@@ -15,7 +15,7 @@ export const LINE_HEADINGS = ["Time (UTC)", "Pair", "Venue", "Size (USD)", "Cost
 /** The headings of the number columns, right-aligned like their cells. */
 export const LINE_NUMERIC = new Set<string>(["Size (USD)", "Cost (USD)", "Cost rate"]);
 
-/** Below `md` a line is a card: the time across, then the pair and the size, the cost and its rate, and the state. */
+/** Below `md` a line is a card of three lines: the time and the state, the pair and the size, the cost and its rate. */
 const PHONE_CARD =
   "max-md:grid max-md:grid-cols-[minmax(0,1fr)_auto] max-md:gap-x-3 max-md:gap-y-1 max-md:px-1 max-md:py-3 max-md:whitespace-normal";
 /** A figure's name before it on a phone, where the heading row is hidden. */
@@ -68,7 +68,7 @@ export function SwapLine({ group, symbols, expanded, detailId, highlighted, onTo
   const symbol = (address: string) => symbols[address] ?? shortAddress(address);
   return (
     <tr className={`${DATA_ROW} ${highlighted ? "bg-app-selected" : ""} ${PHONE_CARD} whitespace-nowrap tabular-nums`}>
-      <th scope="row" className="px-3 py-2 text-left font-normal max-md:col-span-2 max-md:p-0">
+      <th scope="row" className="px-3 py-2 text-left font-normal max-md:col-start-1 max-md:row-start-1 max-md:p-0 max-md:whitespace-nowrap">
         <button
           type="button"
           aria-expanded={expanded}
@@ -80,7 +80,7 @@ export function SwapLine({ group, symbols, expanded, detailId, highlighted, onTo
           {formatUtcMinute(first.swap.timestamp)}
         </button>
       </th>
-      <td className="px-3 py-2 max-md:p-0">
+      <td className="px-3 py-2 max-md:row-start-2 max-md:p-0 max-md:whitespace-nowrap">
         {symbol(first.swap.sold.address)} → {symbol(first.swap.bought.address)}
         {group.legs.length > 1 && (
           <>
@@ -92,21 +92,21 @@ export function SwapLine({ group, symbols, expanded, detailId, highlighted, onTo
         )}
       </td>
       <td className="px-3 py-2 text-app-muted max-md:hidden">{first.swap.dex}</td>
-      <td data-label="Size" className={`px-3 py-2 text-right ${PHONE_LABEL}`}>
+      <td data-label="Size" className={`px-3 py-2 text-right max-md:row-start-2 ${PHONE_LABEL}`}>
         {figures === null ? <NoFigure /> : formatUsd(figures.valueIn)}
       </td>
       <td
         data-label="Cost"
-        className={`px-3 py-2 text-right max-md:text-left ${PHONE_LABEL} ${figures === null ? "" : tone.rate(figures.costBps)}`}
+        className={`px-3 py-2 text-right max-md:row-start-3 max-md:text-left ${PHONE_LABEL} ${figures === null ? "" : tone.rate(figures.costBps)}`}
       >
         {figures === null ? <NoFigure /> : formatUsd(figures.totalCost)}
       </td>
       <td
-        className={`px-3 py-2 text-right max-md:p-0 ${figures === null ? "text-app-muted" : tone.rate(figures.costBps)}`}
+        className={`px-3 py-2 text-right max-md:row-start-3 max-md:p-0 ${figures === null ? "text-app-muted" : tone.rate(figures.costBps)}`}
       >
         {figures === null ? <NoFigure /> : formatRate(figures.costBps)}
       </td>
-      <td className="px-3 py-2 max-md:col-span-2 max-md:p-0">
+      <td className="px-3 py-2 max-md:col-start-2 max-md:row-start-1 max-md:justify-self-end max-md:p-0">
         <Badge tone={state.tone} title={state.title}>
           {state.label}
         </Badge>
