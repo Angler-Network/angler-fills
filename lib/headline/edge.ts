@@ -24,19 +24,24 @@ export type EdgeVerdict = "edge" | "no_edge" | "not_checked";
 /** The evidence and the round-trip cost it is held against. */
 export type EdgeCheck = EdgeEvidence & { costBps: string; verdict: EdgeVerdict };
 
+/** The sample is large enough for the edge check to be made. */
+export function edgeIsChecked({ n, minSample, medianMoveBps }: EdgeEvidence): boolean {
+  return n >= minSample && medianMoveBps !== null;
+}
+
 /**
  * The cost of the round trip against the median move: no edge when the cost is above it, and only when the sample is
  * large enough. A rule whose median move is as large as its cost has an edge, as the cost limit lets a cost equal to
  * the limit through.
  */
 export function edgeCheck(evidence: EdgeEvidence, costBps: string): EdgeCheck {
-  const { n, minSample, medianMoveBps } = evidence;
-  const checked = n >= minSample && medianMoveBps !== null;
-  const verdict: EdgeVerdict = !checked
-    ? "not_checked"
-    : parseDecimal(costBps).gt(parseDecimal(medianMoveBps))
-      ? "no_edge"
-      : "edge";
+  const { medianMoveBps } = evidence;
+  const verdict: EdgeVerdict =
+    !edgeIsChecked(evidence) || medianMoveBps === null
+      ? "not_checked"
+      : parseDecimal(costBps).gt(parseDecimal(medianMoveBps))
+        ? "no_edge"
+        : "edge";
   return { ...evidence, costBps, verdict };
 }
 

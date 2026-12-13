@@ -12,6 +12,7 @@ import type { Rule } from "@/lib/headline/types";
 import { ruleSummary } from "@/lib/headline/view/rule-summary";
 import { type BlockingSize, blockingSizeText } from "@/lib/headline/view/blocking-size";
 import { Card } from "@/components/ui/card";
+import { EdgeConfirm } from "./edge-confirm";
 
 type ArmPanelProps = {
   demoMode: boolean;
@@ -23,6 +24,9 @@ type ArmPanelProps = {
   busy: boolean;
   /** The edge check of the backtest the rule was run on. Null until that backtest is read. */
   edge: EdgeCheck | null;
+  /** The user accepted to arm with the cost check only, as the edge is not checked. */
+  edgeConfirmed: boolean;
+  onConfirmEdge: (confirmed: boolean) => void;
   /** A headline of the backtest result can be replayed: outside demo mode this needs a result with trades. */
   canReplay: boolean;
   /** The symbol of the token the rule watches. */
@@ -46,6 +50,8 @@ export function ArmPanel({
   rule,
   busy,
   edge,
+  edgeConfirmed,
+  onConfirmEdge,
   canReplay,
   symbol,
   pollSeconds,
@@ -81,7 +87,14 @@ export function ArmPanel({
           {edgeSentence(edge)}
         </p>
       )}
-      <p className="text-control text-app-ink">Nothing runs when this tab is closed.</p>
+      <p className="text-control text-app-ink">
+        A live arm buys once and then disarms, runs only while this tab is open, and never sells. The backtest exits
+        after {rule === null ? "the rule's holding time" : `${rule.holdingMinutes} min`}; a live position stays open
+        until you sell it.
+      </p>
+      {!demoMode && !armed && rule?.side === "buy" && edge?.verdict === "not_checked" && (
+        <EdgeConfirm n={edge.n} minSample={edge.minSample} checked={edgeConfirmed} onChange={onConfirmEdge} />
+      )}
       <div className="flex flex-wrap items-center gap-3">
         {demoMode ? (
           <Button type="button" variant="primary" disabled={!canReplay || busy} onClick={onReplay}>

@@ -2,6 +2,7 @@
 
 import { useCallback, useRef, useState } from "react";
 import { type ArmNews, replayUrl } from "@/lib/headline/arm/api";
+import { edgeArmBlock, edgeGateOf } from "@/lib/headline/arm/edge-gate";
 import { type Evaluation, evaluateTrigger } from "@/lib/headline/arm/evaluate-trigger";
 import { announceMatch, askNotificationPermission } from "@/lib/headline/arm/match-alert";
 import { matchNews } from "@/lib/headline/arm/matcher";
@@ -41,6 +42,9 @@ export type HeadlineArm = {
   armed: boolean;
   /** Why the rule cannot be armed now, or null. */
   armBlock: string | null;
+  /** The user accepted to arm the rule with the cost check only. Cleared when another rule is run. */
+  edgeConfirmed: boolean;
+  confirmEdge: (confirmed: boolean) => void;
   poll: NewsPollState;
   trigger: TriggerState;
   sign: SubmitState;
@@ -89,6 +93,8 @@ export function useHeadlineArm({
   // The rule the last trigger was checked for: its decision is shown only while that rule is the page's.
   const [checkedFor, setCheckedFor] = useState<Rule | null>(null);
   const [replayed, setReplayed] = useState(false);
+  // The rule whose unchecked edge the user accepted: a rule run again has to be accepted again.
+  const [edgeConfirmedFor, setEdgeConfirmedFor] = useState<Rule | null>(null);
   const checking = useRef(false);
 
   const run = useCallback(
@@ -183,6 +189,8 @@ export function useHeadlineArm({
     sign.status !== "signing";
   const canRetry = !demoMode && !replayed && matched !== null && (allowedUnsent || trigger.status === "error");
 
+  const edgeConfirmed = rule !== null && edgeConfirmedFor === rule;
+
   const armBlock =
     rule?.side === "sell"
       ? SELL_NOT_ARMED
@@ -194,11 +202,13 @@ export function useHeadlineArm({
             ? "Wait for the backtest to finish: the guard needs its median move."
             : address === null
               ? CONNECT_WALLET
-              : null;
+              : edgeArmBlock(edgeGateOf(edge), edgeConfirmed);
 
   return {
     armed: isArmed,
     armBlock,
+    edgeConfirmed,
+    confirmEdge: (confirmed) => setEdgeConfirmedFor(confirmed ? rule : null),
     poll,
     trigger,
     sign,
