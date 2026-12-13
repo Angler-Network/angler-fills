@@ -308,6 +308,8 @@ What Fills does:
 
 ## Status codes of the API routes
 
+The backtest and report answers, and the MCP tools, send each decimal with at most 12 significant digits, the digits the "Exact values" of a row show (`roundDecimals` in `lib/api/round-decimals.ts`, after the math). Integer strings such as base-unit amounts and lamports, addresses and signatures are sent as they are.
+
 Every failure of an `app/api` route is one envelope, built by `lib/api/api-error.ts`: `{ "error": "<snake_case code>", "message": "<one sentence for a person>", "fields": { "<name>": "<problem>" } }`. `fields` is set only for a request that does not match its schema (`invalid_query`, `invalid_body`). A swap route adds `signature` when the swap has a transaction to look up. The codes and their statuses are one table, `API_ERRORS` in `lib/api/error-codes.ts`: a code has one status, and the table is the source of the error section of the OpenAPI document and of `llms.txt`. The message is a fixed text. The status tells the page the cause:
 
 | Cause                                                                                  | Status  | Code                         | Message of the spot, pre-trade and gauge routes                  |

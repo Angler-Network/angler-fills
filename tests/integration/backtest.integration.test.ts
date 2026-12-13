@@ -1,4 +1,5 @@
 import Decimal from "decimal.js";
+import { roundDecimals } from "@/lib/api/round-decimals";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { backtestResponseSchema } from "@/lib/headline/api";
 import { sampleAddress } from "@/lib/test/solana-samples";
@@ -172,7 +173,7 @@ describe("GET /api/headline/backtest", () => {
         if (!("entry" in trade) || trade.entry === null) continue;
         const first = candles.find((candle) => candle.time >= trade.ingestedAt);
         expect(trade.entry.candleTime).toBe(first?.time);
-        expect(new Decimal(trade.entry.price).eq(first?.close ?? "NaN")).toBe(true);
+        expect(trade.entry.price).toBe(roundDecimals(first?.close));
       }
     });
 
@@ -220,9 +221,9 @@ describe("GET /api/headline/backtest", () => {
       expect(response.result.trades).toHaveLength(1);
       expect(trade).toMatchObject({ newsId: "4242", ingestedAt: times.ingestedAt });
       expect(trade.entry.candleTime).toBe(times.entry.time);
-      expect(new Decimal(trade.entry.price).eq(times.entry.close)).toBe(true);
+      expect(trade.entry.price).toBe(roundDecimals(times.entry.close));
       expect(trade.exit.candleTime).toBe(times.exit.time);
-      expect(new Decimal(trade.exit.price).eq(times.exit.close)).toBe(true);
+      expect(trade.exit.price).toBe(roundDecimals(times.exit.close));
 
       const gross = new Decimal(times.exit.close).div(times.entry.close).minus(1);
       expect(closeTo(trade.grossReturn, gross)).toBe(true);
