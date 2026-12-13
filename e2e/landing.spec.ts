@@ -23,7 +23,7 @@ test("the landing page says what the product is, with its button above the fold,
   );
   await expect(featured).toContainText(/\d+ headlines? · median move [+−]?\d+\.\d\d% \([+−]?[\d.]+ bps\) in \d+ min/);
   await expect(featured).toContainText(
-    /Round trip at \$[\d,]+ today: .+, (quoted \d\d:\d\d UTC|pool model estimate)\. Hypothetical, in-sample, at today's route\./,
+    /Round trip at \$[\d,]+ today: .+, (quoted \d\d:\d\d UTC|pool model estimate)\. Historical headline returns, tested against current execution quotes\. No trades placed\./,
   );
   await expect(featured).toContainText(/Why JUP: no rule the server tests for this page/);
   await expect(featured).toContainText(/n = \d+ headlines? with a price/);

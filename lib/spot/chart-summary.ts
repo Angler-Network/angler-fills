@@ -1,6 +1,7 @@
 import { formatSignedPercent } from "@/lib/format";
 import { formatUtcMinute } from "@/lib/report/view/format-time";
 import { MS_PER_SECOND } from "@/lib/time";
+import type { ChartCandle } from "./chart-data";
 
 /** What the summary needs of the chart's own description (`chart.describe()`): times in ms, prices as numbers. */
 export type ChartFacts = {
@@ -21,6 +22,50 @@ export type ChartFacts = {
 };
 
 const MAX_DECIMALS = 12;
+const PERCENT = 100;
+
+/** The change from `from` to `to` in percent; null without a base to divide by. */
+function percentChange(from: number | undefined, to: number): number | null {
+  return from === undefined || from === 0 ? null : (to / from - 1) * PERCENT;
+}
+
+/**
+ * The same facts from the candles themselves, all of them in view: what a chart that has not drawn them (it cannot,
+ * or not yet) would say. Null without a candle.
+ */
+function candleFacts(candles: readonly ChartCandle[], decimals: number): ChartFacts | null {
+  const first = candles[0];
+  const last = candles.at(-1);
+  if (first === undefined || last === undefined) return null;
+  const high = candles.reduce((top, candle) => (candle.high > top.high ? candle : top), first);
+  const low = candles.reduce((bottom, candle) => (candle.low < bottom.low ? candle : bottom), first);
+  const ms = (candle: ChartCandle) => candle.time * MS_PER_SECOND;
+  return {
+    decimals,
+    last: { time: ms(last), close: last.close, change: percentChange(candles.at(-2)?.close, last.close) },
+    view: {
+      fromTime: ms(first),
+      toTime: ms(last),
+      bars: candles.length,
+      open: first.open,
+      close: last.close,
+      change: percentChange(first.open, last.close),
+      high: high.high,
+      highTime: ms(high),
+      low: low.low,
+      lowTime: ms(low),
+    },
+  };
+}
+
+/** The chart's own description when it has a bar, else the candles' own facts: "no data" only when there is no candle. */
+export function summaryFacts(
+  described: ChartFacts | null,
+  candles: readonly ChartCandle[],
+  decimals: number,
+): ChartFacts | null {
+  return described?.last ? described : candleFacts(candles, decimals);
+}
 
 /**
  * The chart in words, for a screen reader or a browser agent, in the page's own formats: "13 Dec 2026, 13:00 UTC", a

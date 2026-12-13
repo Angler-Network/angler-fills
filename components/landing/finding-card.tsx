@@ -43,7 +43,9 @@ function Facts({ finding }: { finding: Finding }) {
       </p>
       <p className="text-control tabular-nums text-app-ink">
         Round trip at {formatUsdSize(finding.sizeUsd)} today: {formatRate(finding.medianCostBps)}, {quoted}.{" "}
-        <span className="text-app-muted">Hypothetical, in-sample, at today&apos;s route.</span>
+        <span className="text-app-muted">
+          Historical headline returns, tested against current execution quotes. No trades placed.
+        </span>
       </p>
     </div>
   );
@@ -54,7 +56,7 @@ function Outcome({ featured }: { featured: Featured }) {
   if (featured.kind === "edge") {
     return (
       <p className="text-control tabular-nums text-app-ink">
-        Taken in the backtest, {formatCount(featured.taken, "trade")} would have netted{" "}
+        In-sample, {formatCount(featured.taken, "trade")} taken in the backtest would have netted{" "}
         <span className="text-app-up">+{formatUsd(featured.netPnlUsd)}</span> after cost
         {featured.hitRate !== null && `, ${formatPercent(featured.hitRate)} of them gaining`}.
       </p>
@@ -63,7 +65,7 @@ function Outcome({ featured }: { featured: Featured }) {
   if (featured.kind === "guard") {
     return (
       <p className="text-control text-app-ink">
-        The guard blocks every trade: the median move is inside the cost. Without it, the{" "}
+        In-sample, the guard blocks every trade: the median move is inside the cost. Without it, the{" "}
         {formatCount(featured.blocked, "blocked trade")} on {featured.symbol} headlines would have netted{" "}
         {formatUsd(`-${featured.avoidedLossUsd}`)} after fees ({featured.gained} of {featured.blocked} gained).
       </p>

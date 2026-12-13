@@ -1,8 +1,10 @@
 import { ArrowDownRight, ArrowUpRight } from "lucide-react";
 import { connection } from "next/server";
 import { CompactPrice } from "@/components/ui/compact-price";
+import { SourceChip } from "@/components/ui/source-chip";
 import { formatSignedPercent } from "@/lib/format";
 import { readTape, type TapeItem } from "@/lib/layout/tape";
+import { PROVIDERS } from "@/lib/links";
 import { parseDecimal } from "@/lib/money";
 
 /** Pixels the tape moves a second, slow enough to read a price as it passes. */
@@ -43,26 +45,34 @@ function Pill({ item }: { item: TapeItem }) {
 export async function TickerTape() {
   // Prices of now: read at request time, never baked into a page at build.
   await connection();
-  const items = await readTape().catch(() => []);
-  if (items.length === 0) return null;
+  const { items, provenance } = await readTape().catch(() => ({ items: [], provenance: null }));
+  if (items.length === 0 || provenance === null) return null;
   const duration = (items.length * PILL_WIDTH_PX) / TAPE_PIXELS_PER_SECOND;
   return (
     <aside
       aria-label="Prices, 24 hour change, Coingecko"
       className="ticker-tape surface-chrome sticky bottom-0 z-20 hidden h-10 items-center overflow-hidden border-t border-app-hairline bg-app-panel/90 backdrop-blur lg:flex"
     >
-      <ul className="ticker-tape-track flex w-max items-center pl-4" style={{ animationDuration: `${duration}s` }}>
-        {[0, 1].map((copy) => (
-          // A copy must keep the width of its pills: a copy that shrank let the next one start on top of its last pill.
-          <li key={copy} aria-hidden={copy === 1 ? true : undefined} className="flex shrink-0">
-            <ul className="flex shrink-0">
-              {items.map((item) => (
-                <Pill key={`${copy}-${item.mint}`} item={item} />
-              ))}
-            </ul>
-          </li>
-        ))}
-      </ul>
+      <div className="h-full min-w-0 flex-1 overflow-hidden">
+        <ul
+          className="ticker-tape-track flex h-full w-max items-center pl-4"
+          style={{ animationDuration: `${duration}s` }}
+        >
+          {[0, 1].map((copy) => (
+            // A copy must keep the width of its pills: a copy that shrank let the next one start on top of its last pill.
+            <li key={copy} aria-hidden={copy === 1 ? true : undefined} className="flex shrink-0">
+              <ul className="flex shrink-0">
+                {items.map((item) => (
+                  <Pill key={`${copy}-${item.mint}`} item={item} />
+                ))}
+              </ul>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <span className="shrink-0 border-l border-app-hairline px-3">
+        <SourceChip subject="Prices and 24 hour change" provider={PROVIDERS.coingecko} provenance={provenance} />
+      </span>
     </aside>
   );
 }
