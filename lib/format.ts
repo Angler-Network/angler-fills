@@ -7,7 +7,9 @@ import { HOURS_PER_DAY, MINUTES_PER_HOUR, SECONDS_PER_MINUTE } from "./time";
  * API keeps the exact decimal strings, and the math never reads a rounded text.
  */
 
-const NOT_AVAILABLE = "n/a";
+const NOT_AVAILABLE = "—";
+/** The minus of a negative figure: U+2212, as wide as the plus, not the hyphen. */
+export const MINUS = "\u2212";
 const USD_PLACES = 2;
 const SMALL_USD_SIGNIFICANT_DIGITS = 4;
 const TOKEN_SIGNIFICANT_DIGITS = 6;
@@ -40,7 +42,7 @@ function fixedGrouped(value: Decimal, places: number): { sign: string; text: str
   const [integer = "0", fraction] = unsigned.split(".");
   const isZero = /^[0.]*$/.test(unsigned);
   return {
-    sign: fixed.startsWith("-") && !isZero ? "-" : "",
+    sign: fixed.startsWith("-") && !isZero ? MINUS : "",
     text: `${groupThousands(integer)}${fraction === undefined ? "" : `.${fraction}`}`,
   };
 }
@@ -86,7 +88,7 @@ export function formatTokenPrice(value: string | Decimal | null): string {
   if (value === null) return NOT_AVAILABLE;
   const decimal = toDecimal(value);
   const [integer = "0", fraction] = significant(decimal.abs(), PRICE_SIGNIFICANT_DIGITS).split(".");
-  const sign = decimal.isNegative() && (integer !== "0" || fraction !== undefined) ? "-" : "";
+  const sign = decimal.isNegative() && (integer !== "0" || fraction !== undefined) ? MINUS : "";
   return `${sign}$${groupThousands(integer)}${fraction === undefined ? "" : `.${fraction}`}`;
 }
 
@@ -135,13 +137,14 @@ export function formatRateParts(bps: string | Decimal): { percent: string; basis
   const decimal = toDecimal(bps);
   const percent = decimal.div(BPS_SCALE / PERCENT_SCALE).toFixed(RATE_PERCENT_PLACES, Money.ROUND_HALF_UP);
   const basis = decimal.toFixed(BPS_PLACES, Money.ROUND_HALF_UP).replace(/[.]0$/, "");
-  return { percent: `${percent === "-0.00" ? "0.00" : percent}%`, basis: `${basis === "-0" ? "0" : basis} bps` };
+  const signed = (text: string, zero: string) => (text === `-${zero}` ? zero : text.replace(/^-/, MINUS));
+  return { percent: `${signed(percent, "0.00")}%`, basis: `${signed(basis, "0")} bps` };
 }
 
 /** A share (0.02 is 2%) as a percent, rounded down: a share just under a threshold must not read as equal to it. */
 export function formatPercent(share: string | Decimal): string {
   const percent = toDecimal(share).times(PERCENT_SCALE);
-  return `${significant(percent, SHARE_SIGNIFICANT_DIGITS, Money.ROUND_DOWN)}%`;
+  return `${significant(percent, SHARE_SIGNIFICANT_DIGITS, Money.ROUND_DOWN).replace(/^-/, MINUS)}%`;
 }
 
 /** A change given in percent ("-4.25" is minus 4.25%), with its sign and two places: "+0.20%", "-4.25%", "0.00%". */
@@ -166,21 +169,21 @@ export function formatExact(value: string): string {
   }
 }
 
-/** "42 s", "14 min", "3 h 5 min", "2 d 4 h": the two largest units, so a long age stays short to read. */
+/** "42s", "14m", "3h 5m", "2d 4h": the two largest units from an hour up, so a long age stays short to read. */
 export function formatDuration(seconds: number): string {
   const elapsed = Math.max(0, Math.floor(seconds));
   const minutes = Math.floor(elapsed / SECONDS_PER_MINUTE);
-  if (minutes < 1) return `${elapsed} s`;
+  if (minutes < 1) return `${elapsed}s`;
   const hours = Math.floor(minutes / MINUTES_PER_HOUR);
-  if (hours < 1) return `${minutes} min`;
+  if (hours < 1) return `${minutes}m`;
   const days = Math.floor(hours / HOURS_PER_DAY);
   const restMinutes = minutes % MINUTES_PER_HOUR;
-  if (days < 1) return restMinutes === 0 ? `${hours} h` : `${hours} h ${restMinutes} min`;
+  if (days < 1) return restMinutes === 0 ? `${hours}h` : `${hours}h ${restMinutes}m`;
   const restHours = hours % HOURS_PER_DAY;
-  return restHours === 0 ? `${days} d` : `${days} d ${restHours} h`;
+  return restHours === 0 ? `${days}d` : `${days}d ${restHours}h`;
 }
 
-/** How long ago: "12 s ago", "2 min ago", "3 h 5 min ago". */
+/** How long ago: "12s ago", "2m ago", "3h 5m ago". */
 export function formatRelativeTime(seconds: number): string {
   return `${formatDuration(seconds)} ago`;
 }

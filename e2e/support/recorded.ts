@@ -3,6 +3,8 @@ import path from "node:path";
 import { z } from "zod";
 import { type Pool, poolListSchema } from "@/lib/coingecko/pool";
 import { mainPool } from "@/lib/spot/main-pool";
+import { formatUtcSecond } from "@/lib/report/view/format-time";
+import { MS_PER_SECOND } from "@/lib/time";
 import { tokenPriceUsd } from "@/lib/spot/pools";
 
 export const SOL_MINT = "So11111111111111111111111111111111111111112";
@@ -65,13 +67,11 @@ export function mainPoolReserveUsd(mint: string): string {
   return reserveInUsd;
 }
 
-const UTC_SECOND_END = "yyyy-mm-dd hh:mm:ss".length;
-
 function utcText(iso: string): string {
-  return `${iso.replace("T", " ").slice(0, UTC_SECOND_END)} UTC`;
+  return formatUtcSecond(Math.floor(Date.parse(iso) / MS_PER_SECOND));
 }
 
-/** When the fixtures were recorded, as the pages print it in demo mode: `2026-12-08 13:06:35 UTC`. */
+/** When the fixtures were recorded, as the pages print it in demo mode: `8 Dec 2026, 13:06:35 UTC`. */
 export function recordedAtText(): string {
   return utcText(manifestSchema.parse(readJson(path.join(FIXTURES, "manifest.json"))).recordedAt);
 }

@@ -59,7 +59,7 @@ describe("the other pages", () => {
         newsProvenance: PROVENANCE,
       }),
       "Angler Fills: Trade the headline. Keep the move.",
-      ["-0.13%", "0.31% round-trip cost", "40 headlines", "news to 2026-12-11"],
+      ["−0.13%", "0.31% round-trip cost", "40 headlines", "news to 2026-12-11"],
     ],
     [
       "the landing page without a finding",

@@ -53,8 +53,8 @@ test("the report opens the demo wallet with its swaps, its totals and its news",
     ),
   );
   expect(counted.reduce((sum, count) => sum + count, 0)).toBe(wallet.swaps);
-  await expect(tile("Total cost")).toHaveText(/^-?\$[\d,]+(\.\d+)?$/);
-  await expect(tile("Cost")).toHaveText(/^-?[\d,]+\.\d{2}% \(-?[\d,]+(\.\d)? bps\)$/);
+  await expect(tile("Total cost")).toHaveText(/^−?\$[\d,]+(\.\d+)?$/);
+  await expect(tile("Cost")).toHaveText(/^−?[\d,]+\.\d{2}% \(−?[\d,]+(\.\d)? bps\)$/);
 
   // The list names each token by the symbol Coingecko gives it, not only by a shortened mint.
   const symbols = Object.values(tokenSymbols);
@@ -92,7 +92,7 @@ test("the report opens with a verdict, and the rates in its sentence are those o
   await page.goto(`/report/${recordedWallet().address}`);
 
   const verdict = page.getByRole("region", { name: /^This wallet (paid|beat)/ });
-  await expect(verdict.getByRole("heading")).toHaveText(/^This wallet paid -?\$[\d,]+(\.\d+)?$/);
+  await expect(verdict.getByRole("heading")).toHaveText(/^This wallet paid −?\$[\d,]+(\.\d+)?$/);
   await expect(verdict).toContainText(/\d+ swaps?, \d+ with a market price/);
   await expect(verdict).toContainText("Benchmark: arrival price");
   await expect(verdict.getByRole("link", { name: /^Swap .+ with the cost shown first$/ })).toHaveAttribute(
@@ -105,7 +105,7 @@ test("the report opens with a verdict, and the rates in its sentence are those o
     .locator("tbody tr td:nth-child(6)")
     .allInnerTexts();
   expect(poolRates.length).toBeGreaterThan(0);
-  const sentenceRates = (await verdict.innerText()).match(/-?\d[\d,]*\.\d{2}% \(-?[\d,]+(?:\.\d)? bps\)/g) ?? [];
+  const sentenceRates = (await verdict.innerText()).match(/−?\d[\d,]*\.\d{2}% \(−?[\d,]+(?:\.\d)? bps\)/g) ?? [];
   // The first is the total of the wallet; the pool sentence quotes two of the block.
   const quoted = sentenceRates.slice(1).filter((rate) => poolRates.includes(rate));
   expect(quoted.length).toBeGreaterThanOrEqual(poolRates.length > 1 ? 2 : 0);
@@ -228,7 +228,7 @@ test("an open source chip stays inside a 390 px screen, and Tab closes it", asyn
   const chip = page
     .getByRole("region", { name: /^This wallet (paid|beat)/ })
     .getByRole("group", { name: "Source: Network fees" });
-  await expect(chip.getByRole("button")).toHaveText(/^\d+ s ago$/);
+  await expect(chip.getByRole("button")).toHaveText(/^\d+s ago$/);
   await chip.getByRole("button").click();
   const panel = chip.locator('div[tabindex="-1"]');
   const box = await panel.boundingBox();

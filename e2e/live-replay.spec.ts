@@ -107,7 +107,7 @@ test("an armed rule shows when it looks next and why the newest headlines did no
   await page.getByRole("dialog").getByRole("button", { name: MOCK_WALLET_NAME }).click();
   await page.getByRole("button", { name: "Arm", exact: true }).click();
   await expect(page.getByText(/^Watching JUP news\.$/)).toBeVisible();
-  await expect(page.getByText(/^Last check \d+ s ago, next in \d+ s\.$/)).toBeVisible();
+  await expect(page.getByText(/^Last check \d+s ago, next in \d+ s\.$/)).toBeVisible();
   await expect(page.getByRole("img", { name: /^Next check in \d+ s$/ })).toBeVisible();
   const minimum = await page.getByLabel("Minimum importance").inputValue();
   await expect(page.getByRole("list", { name: "Newest headlines and why they did not match" })).toContainText(

@@ -1,3 +1,4 @@
+import { MINUS } from "@/lib/format";
 import { formatTokenPrice } from "@/lib/format";
 import type { TimelineSummary } from "@/lib/headline/timeline/schema";
 import type { TimelineStep, TimelineStepKey } from "@/lib/headline/timeline/timeline";
@@ -30,10 +31,12 @@ export function formatStepSeconds(seconds: string): string {
   return value.abs().lt(SECONDS_PER_MINUTE) ? `${value.toFixed(1)} s` : formatDelay(seconds);
 }
 
-/** A move in bps with its sign: "+12.95 bps", "-6.40 bps", "0.00 bps". */
+/** A move in bps with its sign: "+12.95 bps", "−6.40 bps", "0.00 bps". */
 export function formatMoveBps(bps: string): string {
   const value = parseDecimal(bps);
-  return `${value.gt(0) ? "+" : ""}${value.toFixed(2)} bps`;
+  const fixed = value.toFixed(2);
+  const sign = value.gt(0) ? "+" : "";
+  return `${sign}${fixed === "-0.00" ? "0.00" : fixed.replace(/^-/, MINUS)} bps`;
 }
 
 export type TimelineItem = {

@@ -1,3 +1,4 @@
+import { formatUtcDayMonth } from "@/lib/report/view/format-time";
 import Link from "next/link";
 import { SourceChip } from "@/components/ui/source-chip";
 import { type Finding, signedMoveOf } from "@/lib/landing/figures";
@@ -11,8 +12,7 @@ type FindingCardProps = {
   ruleHref: string;
 };
 
-const dayText = (iso: string) =>
-  new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
+const dayText = formatUtcDayMonth;
 
 /** The finding of the default rule over the news history: what the price did after a headline, and what getting in cost. */
 export function FindingCard({ finding, ruleHref }: FindingCardProps) {

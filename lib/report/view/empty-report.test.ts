@@ -12,12 +12,12 @@ describe("emptyReportText", () => {
     [
       "a wallet with no trade",
       report(0, 0),
-      "No swaps found for this wallet between 2026-11-09 12:00 UTC and 2026-12-08 12:00 UTC.",
+      "No swaps found for this wallet between 9 Nov 2026, 12:00 UTC and 8 Dec 2026, 12:00 UTC.",
     ],
     [
       "a wallet whose only trades are anomalous",
       report(0, 2),
-      "No swaps found for this wallet between 2026-11-09 12:00 UTC and 2026-12-08 12:00 UTC. Coingecko flags 2 trades of this wallet as anomalous; they are not in the report.",
+      "No swaps found for this wallet between 9 Nov 2026, 12:00 UTC and 8 Dec 2026, 12:00 UTC. Coingecko flags 2 trades of this wallet as anomalous; they are not in the report.",
     ],
     ["a wallet with swaps", report(3, 0), null],
   ])("is right for %s", (_name, input, expected) => {

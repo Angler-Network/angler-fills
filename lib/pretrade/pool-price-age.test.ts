@@ -7,10 +7,10 @@ const pool = (newestCandleTime: number | null) => ({ address: "p", name: "JUP / 
 
 describe("poolPriceAgeText", () => {
   it.each([
-    ["minutes", CANDLE_22_43, "newest 1m candle 2026-12-08 22:43 UTC, 6 min before the read"],
-    ["hours and minutes", CANDLE_22_43 - 120 * 60, "newest 1m candle 2026-12-08 20:43 UTC, 2 h 6 min before the read"],
-    ["days and hours", CANDLE_22_43 - 27 * 3600, "newest 1m candle 2026-12-07 19:43 UTC, 1 d 3 h before the read"],
-    ["a candle after the read", CANDLE_22_43 + 3600, "newest 1m candle 2026-12-08 23:43 UTC, 0 min before the read"],
+    ["minutes", CANDLE_22_43, "newest 1m candle 8 Dec 2026, 22:43 UTC, 6 min before the read"],
+    ["hours and minutes", CANDLE_22_43 - 120 * 60, "newest 1m candle 8 Dec 2026, 20:43 UTC, 2 h 6 min before the read"],
+    ["days and hours", CANDLE_22_43 - 27 * 3600, "newest 1m candle 7 Dec 2026, 19:43 UTC, 1 d 3 h before the read"],
+    ["a candle after the read", CANDLE_22_43 + 3600, "newest 1m candle 8 Dec 2026, 23:43 UTC, 0 min before the read"],
   ])("counts %s from the candle to the read", (_name, time, text) => {
     expect(poolPriceAgeText(pool(time), READ_AT)).toBe(text);
   });

@@ -47,7 +47,7 @@ for (const { name, impact, verdict, note, ...rest } of replays) {
     await expect(trigger.getByText("Estimated cost against the limit")).toBeVisible();
     expect(await openSourceChip(trigger, "Guard inputs")).toMatch(/token pools( \+ token prices)?\s[\s\S]*recorded /);
     expect(await openSourceChip(trigger, "Quote")).toMatch(
-      /Jupiter · swap API \/quote[\s\S]*read \d\d:\d\d:\d\d UTC \(\d+ s ago\)/,
+      /Jupiter · swap API \/quote[\s\S]*read \d\d:\d\d:\d\d UTC \(\d+s ago\)/,
     );
     await expect(trigger.getByText(/^Pool liquidity \(CoinGecko token pools, today's value\)$/)).toBeVisible();
     await savePageScreenshot(page, `headline-replay-${impact === SMALL_IMPACT ? "allowed" : "blocked"}`);
@@ -72,7 +72,7 @@ test("the default rule has no edge: the totals and the replay say so, with the m
     page
       .getByRole("region", { name: /^Replay:/ })
       .getByText(
-        /^Blocked: no edge\. Cost [\d.]+ bps is above the median move of -?[\d.]+ bps after 60 min \(n = \d+\)\.$/,
+        /^Blocked: no edge\. Cost [\d.]+ bps is above the median move of −?[\d.]+ bps after 60 min \(n = \d+\)\.$/,
       ),
   ).toBeVisible();
 });
