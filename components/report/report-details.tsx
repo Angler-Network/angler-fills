@@ -1,3 +1,4 @@
+import { formatUtcDay } from "@/lib/report/view/format-time";
 import type { WalletReport } from "@/lib/report/ingest/report-schema";
 import { TOP_TOKENS } from "@/lib/report/view/paging";
 import { tokenLabel } from "@/lib/report/view/token-label";
@@ -28,7 +29,12 @@ export function ReportDetails({ report }: ReportDetailsProps) {
             limit={TOP_TOKENS}
           />
           <TotalsBars title="Cost by venue" groups={totals.byVenue} provenance={provenance.coingecko} />
-          <TotalsBars title="Cost by day (UTC)" groups={totals.byDay} provenance={provenance.coingecko} />
+          <TotalsBars
+            title="Cost by day (UTC)"
+            groups={totals.byDay}
+            labelOf={formatUtcDay}
+            provenance={provenance.coingecko}
+          />
         </div>
       </div>
     </details>
