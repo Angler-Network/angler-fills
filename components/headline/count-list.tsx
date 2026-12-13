@@ -13,8 +13,8 @@ export function CountList({ title, counts }: CountListProps) {
       <dl className="grid gap-x-8 md:grid-cols-2">
         {counts.map((count) => (
           <div key={count.label} className="grid grid-cols-[1fr_auto] gap-x-3 border-b border-app-hairline py-2">
-            <dt className="text-body text-app-ink">{count.label}</dt>
-            <dd className="col-start-2 row-span-2 row-start-1 self-center text-metric tabular-nums text-app-ink">
+            <dt className="text-control text-app-ink">{count.label}</dt>
+            <dd className="col-start-2 row-span-2 row-start-1 self-center text-metric-lg tabular-nums text-app-ink">
               {count.value}
             </dd>
             <dd className="text-caption text-app-faint">{count.hint}</dd>

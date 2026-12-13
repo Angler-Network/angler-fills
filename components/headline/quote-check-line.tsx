@@ -53,13 +53,13 @@ export function QuoteCheckLine({ check, costPool, symbol }: QuoteCheckLineProps)
         Cost of each swap: live Jupiter quote
       </h3>
       {quote.status === "not_read" ? (
-        <p className="text-body text-app-muted">
+        <p className="text-control text-app-muted">
           <span className="text-app-warn">Quote not read.</span> {quote.reason} Every trade pays the pool model instead:{" "}
           {model}
         </p>
       ) : (
         <>
-          <p className="text-body text-app-muted">
+          <p className="text-control text-app-muted">
             {quote.roundTrip === null ? (
               <>
                 {quotedSwapText(check, symbol)} through Jupiter now costs <Rate bps={quote.costBps} /> one way, fees
@@ -75,13 +75,13 @@ export function QuoteCheckLine({ check, costPool, symbol }: QuoteCheckLineProps)
             Every trade pays this on its entry and its exit, and the cost limit is checked against it.
           </p>
           {quote.roundTrip !== null && (
-            <p className="text-body text-app-muted">
+            <p className="text-control text-app-muted">
               Against Coingecko&apos;s price in {quote.pricePool.name}, the first swap alone costs{" "}
               <Rate bps={quote.costBps} />.
             </p>
           )}
-          <p className="text-body text-app-muted">Without a quote, the pool model would count {model}</p>
-          <p className={`text-body ${TONES[modelVerdict(check, quote).tone]}`}>{modelVerdict(check, quote).text}</p>
+          <p className="text-control text-app-muted">Without a quote, the pool model would count {model}</p>
+          <p className={`text-control ${TONES[modelVerdict(check, quote).tone]}`}>{modelVerdict(check, quote).text}</p>
           <p className="text-caption text-app-muted">{quoteDetailText(quote, check.side, symbol)}</p>
           <div className="flex flex-wrap items-center gap-1.5">
             <SourceChip subject="Jupiter quote" provider={{ name: "Jupiter" }} provenance={quote.quoteProvenance} />

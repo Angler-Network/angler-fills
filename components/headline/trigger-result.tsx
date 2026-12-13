@@ -36,7 +36,7 @@ type TriggerResultProps = {
 function Article({ item }: { item: ArmNews }) {
   return (
     <div className="flex flex-col gap-0.5">
-      <p className="text-body text-app-ink">
+      <p className="text-control text-app-ink">
         <HeadlineTitle {...item} className="" />
       </p>
       <p className="text-caption text-app-muted">
@@ -69,19 +69,19 @@ function Decision({ evaluation, demoMode, replayed, sign, unsent }: DecisionProp
     <div className="flex flex-col gap-2">
       {guard.allowed ? (
         <div role="status" className="flex flex-col gap-1">
-          <p className="text-title text-app-ink">✓ {verdictSentence(guard)}</p>
-          <p className="text-body text-app-muted">{allowedText(demoMode, replayed, unsent)}</p>
+          <p className="text-setting-title text-app-ink">✓ {verdictSentence(guard)}</p>
+          <p className="text-control text-app-muted">{allowedText(demoMode, replayed, unsent)}</p>
         </div>
       ) : (
         <div role="alert" className="flex flex-col gap-1">
-          <p className="text-title text-app-danger">{verdictSentence(guard)}</p>
-          <p className="text-body text-app-muted">Nothing is signed.</p>
+          <p className="text-setting-title text-app-danger">{verdictSentence(guard)}</p>
+          <p className="text-control text-app-muted">Nothing is signed.</p>
         </div>
       )}
       <details className="flex flex-col gap-2">
-        <summary className="cursor-pointer text-body text-app-muted">The inputs of the decision</summary>
+        <summary className="cursor-pointer text-control text-app-muted">The inputs of the decision</summary>
         {!guard.allowed && (
-          <ul className="list-disc pl-5 text-body text-app-danger">
+          <ul className="list-disc pl-5 text-control text-app-danger">
             {guard.reasons.map((reason) => (
               <li key={reason.kind}>{reasonText(reason)}</li>
             ))}
@@ -149,7 +149,7 @@ export function TriggerResult({
   return (
     <div ref={box} className="scroll-mt-4">
       <Card titleId="trigger-title" title={`${replayed ? "Replay" : "Trigger"}: ${formatUsdSize(sizeUsd)} entry`}>
-        {replayed && <p className="text-body text-app-muted">Replay. Nothing is sent.</p>}
+        {replayed && <p className="text-control text-app-muted">Replay. Nothing is sent.</p>}
         {trigger.item !== null && <Article item={trigger.item} />}
         {trigger.status === "checking" && <Notice>Getting a quote and running the guard…</Notice>}
         {trigger.status === "error" && <Notice tone="error">{trigger.message} Nothing was signed.</Notice>}
@@ -167,7 +167,7 @@ export function TriggerResult({
             aria-label="From the headline to the order"
             className="flex flex-col gap-2 border-t border-app-hairline pt-3"
           >
-            <h3 className="text-body font-semibold text-app-ink">From the headline to the order</h3>
+            <h3 className="text-control font-semibold text-app-ink">From the headline to the order</h3>
             <TriggerTimeline
               token={token}
               side={side}

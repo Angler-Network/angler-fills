@@ -13,7 +13,7 @@ const SOURCE_KEYS = Object.keys(SOURCE_LABELS) as (keyof WalletReport["sources"]
 export function ReportSources({ sources }: ReportSourcesProps) {
   return (
     <Card titleId="sources-title" title="Where the numbers come from">
-      <dl className="flex flex-col gap-3 text-body">
+      <dl className="flex flex-col gap-3 text-control">
         {SOURCE_KEYS.map((key) => (
           <div key={key}>
             <dt className="text-app-ink">

@@ -38,7 +38,7 @@ export function TokenPicker({ quoteAssets, canSearch, onPick }: TokenPickerProps
             autoComplete="off"
             value={search.text}
             onChange={(event) => search.setText(event.target.value)}
-            className="h-10 w-full rounded-inset border border-app-field-border bg-app-field px-3 text-body text-app-ink accent-focus"
+            className="h-10 w-full rounded-inset border border-app-field-border bg-app-field px-3 text-control text-app-ink accent-focus"
           />
         </div>
       )}
@@ -89,7 +89,7 @@ function SearchResults({
             onClick={() => onPick(token.address)}
             className="flex w-full items-center justify-between gap-3 px-2 py-1.5 text-left hover:bg-app-hover"
           >
-            <span className="flex items-center gap-2 text-body text-app-ink">
+            <span className="flex items-center gap-2 text-control text-app-ink">
               <TokenLogo symbol={token.symbol} imageUrl={token.imageUrl} size="row" />
               {token.symbol} <span className="text-caption text-app-muted">{shortAddress(token.address)}</span>{" "}
               <ListedMark listed={token.listed} />

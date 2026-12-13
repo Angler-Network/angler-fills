@@ -30,15 +30,15 @@ export function WalletPicker({ wallets, pendingName, error, onSelect, onClose }:
         className="w-full max-w-sm whitespace-normal rounded-card border border-app-hairline-strong bg-app-dialog p-4"
       >
         <div className="mb-3 flex items-center justify-between">
-          <h2 id="wallet-picker-title" className="text-title text-app-ink">
+          <h2 id="wallet-picker-title" className="text-setting-title text-app-ink">
             Connect a Solana wallet
           </h2>
-          <button type="button" onClick={onClose} className="text-body text-app-faint hover:text-app-ink" autoFocus>
+          <button type="button" onClick={onClose} className="text-control text-app-faint hover:text-app-ink" autoFocus>
             Close
           </button>
         </div>
         {wallets.length === 0 ? (
-          <div className="flex min-w-0 flex-col gap-3 text-body text-app-muted">
+          <div className="flex min-w-0 flex-col gap-3 text-control text-app-muted">
             <p>
               No Solana wallet found. Install{" "}
               {WALLET_DOWNLOADS.map((wallet, index) => (
@@ -72,7 +72,7 @@ export function WalletPicker({ wallets, pendingName, error, onSelect, onClose }:
                   type="button"
                   disabled={pendingName !== null}
                   onClick={() => onSelect(wallet.name)}
-                  className="flex w-full items-center gap-3 rounded-inset border border-app-hairline bg-app-chip px-3 py-2 text-left text-body text-app-ink hover:border-app-hairline-strong disabled:opacity-50"
+                  className="flex w-full items-center gap-3 rounded-inset border border-app-hairline bg-app-chip px-3 py-2 text-left text-control text-app-ink hover:border-app-hairline-strong disabled:opacity-50"
                 >
                   {/* Wallet icons are data URIs supplied by the wallet itself. */}
                   {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -85,7 +85,7 @@ export function WalletPicker({ wallets, pendingName, error, onSelect, onClose }:
           </ul>
         )}
         {error && (
-          <p role="alert" className="mt-3 text-body text-app-danger">
+          <p role="alert" className="mt-3 text-control text-app-danger">
             {error}
           </p>
         )}

@@ -6,7 +6,7 @@ const TONES = {
 } as const;
 
 const SIZES = {
-  body: "text-body",
+  body: "text-control",
   caption: "text-caption",
 } as const;
 

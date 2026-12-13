@@ -14,17 +14,18 @@ const epochMs = z
 
 /** The moments the browser and the news recorded, epoch milliseconds. A moment that was not recorded is left out. */
 export const orderTimelineQuerySchema = z.object({
-  token: solanaAddress,
-  side: z.enum(["buy", "sell"]),
-  published: epochMs,
-  received: epochMs,
-  matched: epochMs.optional(),
-  sent: epochMs.optional(),
+  token: solanaAddress.describe("Mint address of the Solana token the order traded."),
+  side: z.enum(["buy", "sell"]).describe("Direction of the order: the move is measured in its favour."),
+  published: epochMs.describe("When the publisher posted the headline, epoch milliseconds (13 digits)."),
+  received: epochMs.describe("When Angler received the headline (`ingestedAt`), epoch milliseconds."),
+  matched: epochMs.optional().describe("When the armed tab matched the headline to the rule, epoch milliseconds."),
+  sent: epochMs.optional().describe("When the signed swap was sent, epoch milliseconds."),
   /** The signature of the swap: the server reads the time it landed from the chain. */
   signature: z
     .string()
     .regex(/^[1-9A-HJ-NP-Za-km-z]{64,88}$/, "a transaction signature")
-    .optional(),
+    .optional()
+    .describe("Signature of the swap: the server reads the time it landed from the chain."),
 });
 
 export type OrderTimelineQuery = z.input<typeof orderTimelineQuerySchema>;

@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
 
 const BASE =
-  "rounded-control text-body font-semibold transition-colors duration-150 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50";
+  "rounded-control text-control font-semibold transition-colors duration-150 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50";
 const VARIANTS = {
   /** The one primary action of a view. */
   primary: "bg-app-accent text-app-on-accent hover:bg-app-accent/85",

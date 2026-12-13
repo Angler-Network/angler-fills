@@ -6,7 +6,7 @@ const SIZES = {
   /** A row of a list. */
   row: "size-6 text-[10px]",
   /** The header of a token. */
-  header: "size-10 text-body",
+  header: "size-10 text-control",
 } as const;
 
 type TokenLogoProps = {

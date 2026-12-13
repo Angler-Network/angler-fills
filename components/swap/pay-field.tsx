@@ -68,7 +68,7 @@ export function PayField({ amountText, disabled, onAmountChange, tokenControl, b
           disabled={disabled}
           value={amountText}
           onChange={(event) => onAmountChange(event.target.value.replace(/[^0-9.]/g, ""))}
-          className="min-w-0 flex-1 bg-transparent text-metric tabular-nums text-app-ink outline-hidden placeholder:text-app-faint"
+          className="min-w-0 flex-1 bg-transparent text-metric-lg tabular-nums text-app-ink outline-hidden placeholder:text-app-faint"
         />
         {tokenControl}
       </div>

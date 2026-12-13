@@ -31,19 +31,19 @@ export function ArmSheet({ open, onOpen, onClose, label, armed, children }: ArmS
         id="arm-sheet"
         className={
           open
-            ? "max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:z-30 max-md:max-h-[85vh] max-md:overflow-y-auto max-md:rounded-t-card max-md:bg-app-card"
+            ? "max-md:fixed max-md:inset-x-0 max-md:bottom-[calc(3.5rem+env(safe-area-inset-bottom))] max-md:z-30 max-md:max-h-[85vh] max-md:overflow-y-auto max-md:rounded-t-card max-md:bg-app-card"
             : "max-md:hidden"
         }
       >
         <div className="flex justify-end px-4 pt-2 md:hidden">
-          <button type="button" onClick={onClose} className="h-8 px-2 text-body text-app-muted hover:text-app-ink">
+          <button type="button" onClick={onClose} className="h-8 px-2 text-control text-app-muted hover:text-app-ink">
             Close
           </button>
         </div>
         {children}
       </div>
       {!open && (
-        <div className="fixed inset-x-0 bottom-0 z-10 border-t border-app-hairline bg-app-card p-3 md:hidden">
+        <div className="fixed inset-x-0 bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-10 border-t border-app-hairline bg-app-card p-3 md:hidden">
           <Button
             type="button"
             variant="primary"

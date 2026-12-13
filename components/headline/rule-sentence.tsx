@@ -13,7 +13,7 @@ type RuleSentenceProps = {
 };
 
 const INPUT =
-  "h-9 rounded-inset border border-app-field-border bg-app-field px-2 text-center text-body tabular-nums text-app-ink accent-focus placeholder:text-app-faint";
+  "h-9 rounded-inset border border-app-field-border bg-app-field px-2 text-center text-control tabular-nums text-app-ink accent-focus placeholder:text-app-faint";
 
 type InlineProps = {
   name: Exclude<keyof RuleFormValues, "token" | "side">;
@@ -61,7 +61,7 @@ function Sides({ value, onChange }: { value: string; onChange: ChangeHandler }) 
           role="radio"
           aria-checked={value === side}
           onClick={() => onChange("side", side)}
-          className={`h-9 px-3 text-body font-semibold capitalize ${value === side ? "bg-app-selected text-app-ink shadow-[inset_0_-2px_0_rgb(var(--app-brand))]" : "text-app-muted hover:text-app-ink"}`}
+          className={`h-9 px-3 text-control font-semibold capitalize ${value === side ? "bg-app-selected text-app-ink shadow-[inset_0_-2px_0_rgb(var(--app-brand))]" : "text-app-muted hover:text-app-ink"}`}
         >
           {side}
         </button>
@@ -82,7 +82,7 @@ function costEcho(maxCostBps: string): string {
 export function RuleSentence({ values, issues, symbol, onChange }: RuleSentenceProps) {
   const field = { onChange } as const;
   return (
-    <p className="flex flex-wrap items-center gap-x-2 gap-y-2 text-body text-app-ink">
+    <p className="flex flex-wrap items-center gap-x-2 gap-y-2 text-control text-app-ink">
       <span>When</span>
       <TokenChip symbol={symbol} mint={values.token} />
       <span>news scores</span>

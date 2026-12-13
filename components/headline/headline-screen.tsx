@@ -74,7 +74,7 @@ export function HeadlineScreen({
   return (
     <div className="flex flex-col gap-4 max-md:pb-20">
       <div className="flex items-center gap-2">
-        <h1 className="text-title text-app-ink">Headline Orders</h1>
+        <h1 className="text-setting-title text-app-ink">Headline Orders</h1>
         <ModeBadge demoMode={demoMode} />
       </div>
       <PageIntro>
