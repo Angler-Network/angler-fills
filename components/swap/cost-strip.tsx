@@ -5,6 +5,11 @@ import { costLevel, type CostLevel, type CostLevels } from "@/lib/pretrade/cost-
 
 type PricedCost = Extract<NonNullable<PreTrade["cost"]>, { status: "priced" }>;
 
+/** "$0.80 0.80% (80.0 bps)", or the rate alone when the trade has no value in USD. */
+function amountText({ totalUsd }: PricedCost["expected"]): string | null {
+  return totalUsd === null ? null : formatUsd(totalUsd);
+}
+
 const LEVEL_VIEW: Record<CostLevel, { tone: "good" | "warn" | "bad"; text: string; border: string }> = {
   low: { tone: "good", text: "Low cost", border: "border-app-hairline" },
   medium: { tone: "warn", text: "Medium cost", border: "border-app-warn" },
@@ -17,7 +22,10 @@ type CostStripProps = {
   levels: CostLevels;
 };
 
-/** The cost of the swap as the first thing after the amount: how much, how bad, and the worst case. The rows are under Details. */
+/**
+ * The cost of the swap as the first thing after the amount: how much, how bad, and the worst case, all from two Jupiter
+ * quotes of the pair (at the trade's size and at about one dollar). The rows are under Details.
+ */
 export function CostStrip({ cost, liquidity, levels }: CostStripProps) {
   const thin = liquidity?.flagged === true;
   const level = LEVEL_VIEW[costLevel(cost.expected.totalBps, thin, levels)];
@@ -28,11 +36,13 @@ export function CostStrip({ cost, liquidity, levels }: CostStripProps) {
         <Badge tone={level.tone}>{level.text}</Badge>
       </div>
       <p className="text-metric-lg tabular-nums text-app-ink">
-        {formatUsd(cost.expected.totalUsd)}{" "}
-        <span className="text-control text-app-muted">{formatRate(cost.expected.totalBps)}</span>
+        {amountText(cost.expected) ?? formatRate(cost.expected.totalBps)}{" "}
+        {cost.expected.totalUsd !== null && (
+          <span className="text-control text-app-muted">{formatRate(cost.expected.totalBps)}</span>
+        )}
       </p>
       <p className="text-caption tabular-nums text-app-muted">
-        Worst case {formatUsd(cost.worstCase.totalUsd)} if the price slips to your limit
+        Worst case {amountText(cost.worstCase) ?? formatRate(cost.worstCase.totalBps)} if the price slips to your limit
       </p>
       {thin && liquidity.tradeShare !== null && (
         <p role="alert" className="text-caption text-app-danger">
@@ -54,5 +64,6 @@ export function swapButtonText(
 ): SwapButtonView {
   if (cost?.status !== "priced") return { text: "Swap", danger: false };
   const danger = costLevel(cost.expected.totalBps, liquidity?.flagged === true, levels) === "high";
-  return { text: danger ? `Swap anyway: costs ${formatUsd(cost.expected.totalUsd)}` : "Swap", danger };
+  const costs = amountText(cost.expected) ?? formatRate(cost.expected.totalBps);
+  return { text: danger ? `Swap anyway: costs ${costs}` : "Swap", danger };
 }

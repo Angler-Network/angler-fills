@@ -36,6 +36,8 @@ type SwapCardProps = {
   reportScope: ReportScope;
   /** The cost levels of the cost strip, from the server's configuration. */
   costLevels: CostLevels;
+  /** The size of the reference quote the cost is measured against, in USD, from the server's configuration. */
+  quoteReferenceUsd: string;
   /** The mint of SOL and the lamports of it that a sale keeps in the wallet for fees, from the server's configuration. */
   solReserve: { mint: string; lamports: number };
 };
@@ -48,6 +50,7 @@ export function SwapCard({
   quoteAssets,
   reportScope,
   costLevels,
+  quoteReferenceUsd,
   solReserve,
 }: SwapCardProps) {
   const counters = sellTokens.filter((option) => option.mint !== token.mint);
@@ -220,6 +223,7 @@ export function SwapCard({
         quoteAssets={quoteAssets}
         reportScope={reportScope}
         costLevels={costLevels}
+        quoteReferenceUsd={quoteReferenceUsd}
         action={{
           busy,
           expired,

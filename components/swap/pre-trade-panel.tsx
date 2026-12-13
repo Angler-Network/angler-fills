@@ -29,6 +29,8 @@ type PreTradePanelProps = {
   quoteAssets: readonly string[];
   reportScope: ReportScope;
   costLevels: CostLevels;
+  /** The size of the reference quote the cost is measured against, in USD (`QUOTE_REFERENCE_USD`). */
+  quoteReferenceUsd: string;
   /** The swap button, drawn between the cost and the details; the panel gives it the text and the colour the cost asks for. */
   action: Omit<SwapActionProps, "view">;
   /** Quote and slippage: the first rows under Details. */
@@ -57,6 +59,7 @@ export function PreTradePanel({
   quoteAssets,
   reportScope,
   costLevels,
+  quoteReferenceUsd,
   action,
   quoteDetails,
 }: PreTradePanelProps) {
@@ -65,7 +68,16 @@ export function PreTradePanel({
   const candidate = quote ?? (quoteLoading ? lastQuote : null);
   // A kept quote of another token pair would be priced with the new pair's prices.
   const shown = candidate?.inputMint === sellToken.mint && candidate.outputMint === buyToken.mint ? candidate : null;
-  const preTrade = usePreTrade({ quote: shown, sellToken, buyToken, token, wallet, quoteAssets, reportScope });
+  const preTrade = usePreTrade({
+    quote: shown,
+    sellToken,
+    buyToken,
+    token,
+    wallet,
+    quoteAssets,
+    reportScope,
+    referenceUsd: quoteReferenceUsd,
+  });
   if (shown === null) {
     return (
       <>
@@ -83,13 +95,7 @@ export function PreTradePanel({
         {priced ? (
           <CostStrip cost={cost} liquidity={liquidity} levels={costLevels} />
         ) : (
-          <ExpectedCostSection
-            prices={preTrade.prices}
-            cost={cost}
-            sellToken={sellToken}
-            buyToken={buyToken}
-            quoteAssets={quoteAssets}
-          />
+          <ExpectedCostSection prices={preTrade.prices} cost={cost} sellToken={sellToken} buyToken={buyToken} />
         )}
         <GaugeSummary gauge={gauge} token={token} />
         <OwnCostLine own={preTrade.own} token={token} />
@@ -99,18 +105,12 @@ export function PreTradePanel({
         {quoteDetails}
         <GuardBadges cost={cost} liquidity={liquidity} />
         {priced && (
-          <ExpectedCostSection
-            prices={preTrade.prices}
-            cost={cost}
-            sellToken={sellToken}
-            buyToken={buyToken}
-            quoteAssets={quoteAssets}
-          />
+          <ExpectedCostSection prices={preTrade.prices} cost={cost} sellToken={sellToken} buyToken={buyToken} />
         )}
         <LiquiditySection pool={preTrade.pool} liquidity={liquidity} token={token} />
         <OwnCostSection own={preTrade.own} token={token} />
         <GaugeSection gauge={gauge} token={token} />
-        <CoingeckoAttribution subject="Prices, pool liquidity and minute candles" />
+        <CoingeckoAttribution subject="Dollar values, pool liquidity and minute candles" />
       </Details>
     </>
   );

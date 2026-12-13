@@ -1,8 +1,7 @@
-import { formatPercent, formatRate, formatUsd } from "@/lib/format";
+import { formatPercent, formatRate, formatTokenAmount, formatUsd } from "@/lib/format";
 import type { PreTrade } from "@/hooks/use-pre-trade";
-import type { PricePool, TradePrices } from "@/lib/pretrade/api";
-import { poolPriceAgeText } from "@/lib/pretrade/pool-price-age";
-import { gapToken, priceGap } from "@/lib/pretrade/price-gap";
+import type { QuoteAmounts } from "@/lib/jupiter/quoted-cost";
+import { Money } from "@/lib/money";
 import { tradePriceUnitText } from "@/lib/solana/scaled-unit";
 import type { SwapToken } from "@/lib/solana/tokens";
 import { Row } from "./row";
@@ -16,82 +15,62 @@ type ExpectedCostSectionProps = {
   cost: PreTrade["cost"];
   sellToken: SwapToken;
   buyToken: SwapToken;
-  quoteAssets: readonly string[];
 };
 
-function poolText(prices: TradePrices, sell: SwapToken, buy: SwapToken): string {
-  const { pricePools: pools, provenance } = prices;
-  const entries: [string, PricePool | null][] = [
-    [sell.symbol, pools.input],
-    [buy.symbol, pools.output],
-    ["SOL, for the network fee", pools.sol],
-  ];
-  const seen = new Set<string>();
-  const parts: string[] = [];
-  for (const [symbol, pool] of entries) {
-    if (pool === null || seen.has(pool.address)) continue;
-    seen.add(pool.address);
-    const dex = pool.dex === null ? "" : `${pool.dex}, `;
-    parts.push(`${symbol} in ${pool.name} (${dex}${poolPriceAgeText(pool, provenance.readAt)})`);
-  }
-  return parts.join("; ");
+/** "1 SOL = 294.12 JUP": the rate of a quote in whole tokens. */
+function rateText(quote: QuoteAmounts, sell: SwapToken, buy: SwapToken): string {
+  const units = (amount: string, decimals: number) => new Money(amount).div(new Money(10).pow(decimals));
+  const rate = units(quote.outAmount, buy.decimals).div(units(quote.inAmount, sell.decimals));
+  return `1 ${sell.symbol} = ${formatTokenAmount(rate, buy.symbol)}`;
 }
 
-/** Why the pool price and the route differ in time: a recording is old by definition, a live pool price is as old as its last trade. */
-function priceAgeSentence(pool: PricePool | null, provenance: TradePrices["provenance"]): string {
-  if (provenance.mode === "demo")
-    return "The pool price is a recording and the Jupiter quote is live, so the prices differ.";
-  if (pool === null || pool.newestCandleTime === null)
-    return "The pool price is the pool's last trade, and its age is unknown, so the prices can differ.";
-  return `The pool price is the pool's last trade (${poolPriceAgeText(pool, provenance.readAt)}), so the prices differ.`;
+/** "$0.80 (80.0 bps)", or the rate alone without a value in USD. */
+function figureText(usd: string | null, bps: string): string {
+  return usd === null ? formatRate(bps) : `${formatUsd(usd)} (${formatRate(bps)})`;
 }
 
-/** Costs are cents or less on small trades, so they show four places. */
-const usd = formatUsd;
-
-export function ExpectedCostSection({ prices, cost, sellToken, buyToken, quoteAssets }: ExpectedCostSectionProps) {
-  if (prices.status === "loading" || prices.status === "idle") {
-    return (
-      <Notice size="caption" announce={false}>
-        Reading Coingecko prices…
-      </Notice>
-    );
-  }
+function Waiting({ prices, cost }: Pick<ExpectedCostSectionProps, "prices" | "cost">) {
   if (prices.status === "error") {
     return (
       <Notice size="caption" announce={false}>
-        The cost in USD is unavailable. {prices.message}
+        The cost is unavailable. {prices.message}
       </Notice>
     );
   }
-  if (cost === null) return null;
+  if (cost?.status === "no_price") {
+    return (
+      <Notice size="caption" announce={false}>
+        The cost is unavailable: the reference quote is sized in dollars, and Coingecko has no price for the token you
+        pay with.
+      </Notice>
+    );
+  }
+  if (cost?.status === "reference_failed") {
+    return (
+      <Notice size="caption" announce={false}>
+        The cost is unavailable: the reference quote could not be read. {cost.message}
+      </Notice>
+    );
+  }
+  return (
+    <Notice size="caption" announce={false}>
+      Reading the reference quote…
+    </Notice>
+  );
+}
+
+/**
+ * Every figure of the cost strip with its inputs: the rate at the trade's size and at about one dollar, both from
+ * Jupiter, the share the size loses, the network fee and the worst case. A Coingecko price only turns the share into
+ * dollars and sizes the reference quote.
+ */
+export function ExpectedCostSection({ prices, cost, sellToken, buyToken }: ExpectedCostSectionProps) {
+  if (cost?.status !== "priced" || prices.status !== "ready") return <Waiting prices={prices} cost={cost} />;
+  const { expected, worstCase, networkFee } = cost;
   const unitNotes = [
     prices.data.inputScaledUi && tradePriceUnitText(prices.data.inputScaledUi, sellToken.symbol),
     prices.data.outputScaledUi && tradePriceUnitText(prices.data.outputScaledUi, buyToken.symbol),
   ].filter((note): note is string => Boolean(note));
-  if (cost.status === "no_price") {
-    const symbols = cost.missing.map((side) => (side === "input" ? sellToken.symbol : buyToken.symbol));
-    return (
-      <div className="flex flex-col gap-1">
-        <Notice size="caption" announce={false}>
-          {unitNotes.length > 0
-            ? "The cost in USD is unavailable."
-            : `The cost in USD is unavailable: Coingecko has no price for ${symbols.join(" and ")}.`}
-        </Notice>
-        {unitNotes.map((note) => (
-          <Notice key={note} size="caption" announce={false}>
-            {note}
-          </Notice>
-        ))}
-      </div>
-    );
-  }
-  const { expected, worstCase, networkFee, jupiter } = cost;
-  const { routeFees } = jupiter;
-  const gap = priceGap(cost);
-  const gapSide = gapToken(sellToken, buyToken, quoteAssets);
-  const gapSymbol = gapSide.symbol;
-  const gapPool = gapSide.mint === sellToken.mint ? prices.data.pricePools.input : prices.data.pricePools.output;
   return (
     <Section title="Expected cost of this trade">
       <StaleNotice
@@ -99,41 +78,28 @@ export function ExpectedCostSection({ prices, cost, sellToken, buyToken, quoteAs
         read={{ provenance: prices.data.provenance, receivedAt: prices.receivedAt }}
         refreshing={prices.refreshing === true}
       />
-      <Row label={`You pay (${sellToken.symbol} at its pool price)`}>{formatUsd(cost.valueInUsd)}</Row>
-      <Row label={`You receive (${buyToken.symbol} at its pool price)`}>{formatUsd(expected.valueOutUsd)}</Row>
-      <Row label="Price cost against the pool prices (pay minus receive)">{usd(expected.priceCostUsd)}</Row>
+      <Row label="Rate at your size (Jupiter)">{rateText(cost.size, sellToken, buyToken)}</Row>
+      <Row label="Rate at about $1 (Jupiter, reference)">{rateText(cost.reference, sellToken, buyToken)}</Row>
+      <Row label={`Value of the trade (${sellToken.symbol} at its Coingecko price)`}>
+        {cost.valueInUsd === null ? "unavailable" : formatUsd(cost.valueInUsd)}
+      </Row>
+      <Row label="Size cost (the rate your size loses)">{figureText(expected.sizeUsd, expected.sizeBps)}</Row>
       <Row label="Network fee, estimate (base fee only)">
-        {networkFee.usd === null ? "unavailable" : usd(networkFee.usd)}
+        {networkFee.usd === null ? "unavailable" : formatUsd(networkFee.usd)}
       </Row>
-      <Row label="Total expected cost">{`${usd(expected.totalUsd)} (${formatRate(expected.totalBps)})`}</Row>
-      {gap !== null && (
-        <Notice size="caption" announce={false}>
-          {gap.kind === "same"
-            ? `The route fills at about the pool price of ${gapSymbol}.`
-            : `The route fills ${formatRate(gap.bps)} above the pool price of ${gapSymbol} used here: this is not a discount. The route trades in other pools at the price of now. ${priceAgeSentence(gapPool, prices.data.provenance)} The total counts the price cost as 0, and the worst case is the figure to plan with.`}
-        </Notice>
-      )}
-      <Row label="Worst case, at the minimum received">
-        {`${usd(worstCase.totalUsd)} (${formatRate(worstCase.totalBps)})`}
-      </Row>
-      <Row label={`Jupiter price impact ${formatPercent(jupiter.priceImpact.fraction)} (information)`}>
-        {usd(jupiter.priceImpact.usd)}
-      </Row>
-      <Row label="Jupiter route fees (information)">
-        {routeFees.unpricedLegs > 0
-          ? `${usd(routeFees.usd)} + ${routeFees.unpricedLegs} not priced`
-          : usd(routeFees.usd)}
-      </Row>
+      <Row label="Total expected cost">{figureText(expected.totalUsd, expected.totalBps)}</Row>
+      <Row label="Worst case, at the minimum received">{figureText(worstCase.totalUsd, worstCase.totalBps)}</Row>
+      <Row label="Jupiter price impact (information)">{formatPercent(cost.priceImpactFraction)}</Row>
       {unitNotes.map((note) => (
         <Notice key={note} size="caption" announce={false}>
           {note}
         </Notice>
       ))}
       <SourceNote read={prices.data.provenance}>
-        amounts from the Jupiter quote; prices from Coingecko, each token in its default pool:{" "}
-        {poolText(prices.data, sellToken, buyToken)}. The network fee is the base fee of
-        {` ${networkFee.lamports} lamports only: a priority fee is not included. `}
-        Jupiter&apos;s price impact and route fees are already inside the amount you receive, so they are shown for
+        both rates from Jupiter quotes of the same pair, so no pool price enters the cost: size cost = 1 − rate at your
+        size ÷ rate at about $1, never below 0. The {sellToken.symbol} price from Coingecko turns it into dollars and
+        sizes the reference quote. The network fee is the base fee of {networkFee.lamports} lamports only: a priority
+        fee is not included. Jupiter&apos;s price impact is already inside the amount you receive, so it is shown for
         information and not added.
       </SourceNote>
     </Section>
