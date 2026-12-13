@@ -1,3 +1,4 @@
+import { formatInteger } from "@/lib/format";
 import { CircleSlash, Repeat, SearchX } from "lucide-react";
 import Link from "next/link";
 import { StateFrame } from "@/components/ui/state-frame";
@@ -19,7 +20,7 @@ export function TxContent({ report }: { report: TxReport }) {
   if (outcome.kind === "failed") {
     return (
       <StateFrame icon={CircleSlash} title="The transaction failed on chain" action={backLink}>
-        It paid its network fee of {report.networkFee.lamports} lamports and swapped nothing.
+        It paid its network fee of {formatInteger(Number(report.networkFee.lamports))} lamports and swapped nothing.
       </StateFrame>
     );
   }
