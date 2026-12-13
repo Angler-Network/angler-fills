@@ -85,7 +85,7 @@ export function WalletPicker({ wallets, pendingName, error, onSelect, onClose }:
           </ul>
         )}
         {error && (
-          <p role="alert" className="mt-3 text-body text-app-down">
+          <p role="alert" className="mt-3 text-body text-app-danger">
             {error}
           </p>
         )}

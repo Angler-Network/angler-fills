@@ -24,7 +24,10 @@ export function VerdictBlock({ report, mostExpensive }: VerdictBlockProps) {
   const partial = partialSummary(report);
   const tone = useCostTone();
   return (
-    <section aria-labelledby="verdict-title" className="flex flex-col gap-3 rounded-card bg-app-card p-4">
+    <section
+      aria-labelledby="verdict-title"
+      className="flex flex-col gap-3 rounded-card border border-app-hairline bg-app-card shadow-card p-4"
+    >
       <h2
         id="verdict-title"
         className={`text-metric-xl md:text-display tabular-nums ${tone.rate(totals.overall.costBps)}`}

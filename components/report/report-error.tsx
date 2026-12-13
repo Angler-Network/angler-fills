@@ -42,7 +42,7 @@ export function ReportError({ wallet, demoMode, message, retryAt, onRetry }: Rep
       </div>
       <p className="break-all font-mono text-body text-app-muted">{wallet}</p>
       <div role="alert" className="flex flex-col gap-1">
-        <p className="text-title text-app-down">The report could not be loaded</p>
+        <p className="text-title text-app-danger">The report could not be loaded</p>
         <p className="text-body text-app-muted">{message}</p>
       </div>
       {retryAt !== undefined && <RetryCountdown retryAt={retryAt} />}

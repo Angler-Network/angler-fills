@@ -74,7 +74,7 @@ export function ReportEntry({ examples, invalidText }: ReportEntryProps) {
   }, [address, router]);
 
   return (
-    <section className="flex flex-col gap-3 rounded-card bg-app-card p-4">
+    <section className="flex flex-col gap-3 rounded-card border border-app-hairline bg-app-card shadow-card p-4">
       <h1 className="text-title">Execution report</h1>
       <p className="text-body text-app-muted">
         {address

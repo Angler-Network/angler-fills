@@ -20,13 +20,16 @@ export function FindingCard({ finding, ruleHref }: FindingCardProps) {
   const runLink = (
     <Link
       href={ruleHref}
-      className="accent-focus inline-flex h-10 w-fit items-center rounded-cta bg-app-brand px-4 text-title text-app-on-brand"
+      className="accent-focus inline-flex h-10 w-fit items-center rounded-control bg-app-accent px-4 text-body font-semibold text-app-on-accent transition-colors duration-150 hover:bg-app-accent/85 active:translate-y-px"
     >
       Run this backtest
     </Link>
   );
   return (
-    <section aria-label="Finding" className="flex flex-col gap-3 rounded-card bg-app-card p-6">
+    <section
+      aria-label="Finding"
+      className="flex flex-col gap-3 rounded-card border border-app-hairline bg-app-card shadow-card p-6"
+    >
       {finding === null ? (
         <>
           <h2 className="text-title text-app-ink">Test a news rule on real headlines</h2>

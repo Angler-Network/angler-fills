@@ -11,7 +11,7 @@ type ReportHeaderProps = {
 /** Which wallet and which window: the frame every figure below is read in. Each group of figures names its own source. */
 export function ReportHeader({ report }: ReportHeaderProps) {
   return (
-    <section className="flex flex-col gap-2 rounded-card bg-app-card p-4">
+    <section className="flex flex-col gap-2 rounded-card border border-app-hairline bg-app-card shadow-card p-4">
       <div className="flex items-center gap-2">
         <h1 className="text-title">Execution report</h1>
         <ModeBadge demoMode={report.mode === "demo"} />

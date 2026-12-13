@@ -36,7 +36,7 @@ function TotalsBar({ group, label, percent }: { group: TotalsGroup; label: strin
         </span>
         {group.assumedUnitSwaps > 0 && (
           <span
-            className="block text-caption text-app-down"
+            className="block text-caption text-app-warn"
             title="The unit of a tokenized stock's amounts could not be read from the transaction, so the cost of these swaps is off by up to this much"
           >
             Unit assumed in {group.assumedUnitSwaps} {group.assumedUnitSwaps === 1 ? "swap" : "swaps"}: cost off by up

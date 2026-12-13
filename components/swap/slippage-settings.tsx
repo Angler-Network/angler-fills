@@ -13,7 +13,7 @@ type SlippageSettingsProps = {
 
 function chipClass(active: boolean): string {
   return `h-7 shrink-0 rounded-control px-2 text-caption font-semibold ${
-    active ? "bg-app-brand text-app-on-brand" : "bg-app-chip text-app-muted hover:text-app-ink"
+    active ? "bg-app-selected text-app-ink" : "bg-app-chip text-app-muted hover:text-app-ink"
   } disabled:cursor-not-allowed disabled:opacity-50`;
 }
 

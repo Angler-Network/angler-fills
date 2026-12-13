@@ -3,11 +3,11 @@ import { SITE_NAME, SOURCE_LINE } from "@/lib/seo/page-meta";
 
 // The tokens of app/globals.css (dark theme), as colours: the preview image is drawn outside the page's stylesheet.
 const COLORS = {
-  background: "rgb(3, 12, 21)",
-  card: "rgb(10, 22, 35)",
-  hairline: "rgb(23, 42, 61)",
-  ink: "rgb(243, 247, 253)",
-  muted: "rgb(159, 176, 198)",
+  background: "rgb(7, 11, 17)",
+  card: "rgb(14, 20, 28)",
+  hairline: "rgb(28, 38, 51)",
+  ink: "rgb(238, 242, 248)",
+  muted: "rgb(154, 166, 182)",
   brand: "rgb(110, 168, 255)",
 } as const;
 

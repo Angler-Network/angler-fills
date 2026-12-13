@@ -43,7 +43,7 @@ function Inline({ name, label, value, issue, onChange, widthClass, inputMode, pl
         className={`${INPUT} ${widthClass} ${issue === undefined ? "" : "border-app-down"}`}
       />
       {issue !== undefined && (
-        <span id={`rule-${name}-issue`} className="max-w-44 text-caption text-app-down">
+        <span id={`rule-${name}-issue`} className="max-w-44 text-caption text-app-danger">
           {issue}
         </span>
       )}
@@ -61,7 +61,7 @@ function Sides({ value, onChange }: { value: string; onChange: ChangeHandler }) 
           role="radio"
           aria-checked={value === side}
           onClick={() => onChange("side", side)}
-          className={`h-9 px-3 text-body font-semibold capitalize ${value === side ? "bg-app-ink text-app-card" : "text-app-muted hover:text-app-ink"}`}
+          className={`h-9 px-3 text-body font-semibold capitalize ${value === side ? "bg-app-selected text-app-ink shadow-[inset_0_-2px_0_rgb(var(--app-brand))]" : "text-app-muted hover:text-app-ink"}`}
         >
           {side}
         </button>

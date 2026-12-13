@@ -137,10 +137,15 @@ for (const { name, path, field } of fields) {
       await input.focus();
       await expect(input).toBeFocused({ timeout: 500 });
     }).toPass();
-    const ringed = (await input.evaluate((element) => getComputedStyle(element).outlineStyle)) !== "none";
-    const boxed = await input.evaluate(
-      (element) => element.parentElement !== null && getComputedStyle(element.parentElement).outlineStyle !== "none",
-    );
+    // The ring is an outline or a box shadow (the 4px accent ring), on the field or on the box that draws its border.
+    const [ringed, boxed] = await input.evaluate((element) => {
+      const hasRing = (target: Element | null) => {
+        if (target === null) return false;
+        const style = getComputedStyle(target);
+        return style.outlineStyle !== "none" || style.boxShadow !== "none";
+      };
+      return [hasRing(element), hasRing(element.parentElement)];
+    });
     expect(ringed || boxed).toBe(true);
   });
 }

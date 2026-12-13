@@ -26,7 +26,7 @@ export function OrderTimeline({ steps, priceSource }: OrderTimelineProps) {
           >
             <span
               aria-hidden
-              className={`absolute -left-[5px] top-1 size-2 rounded-full @2xl:-top-[5px] @2xl:left-0 ${item.timeText === NOT_RECORDED ? "bg-app-hairline-strong" : "bg-app-brand"}`}
+              className={`absolute -left-[5px] top-1 size-2 rounded-full @2xl:-top-[5px] @2xl:left-0 ${item.timeText === NOT_RECORDED ? "bg-app-hairline-strong" : "bg-app-accent"}`}
             />
             <span className="text-caption text-app-muted">{item.label}</span>
             {item.gapText !== null && (
