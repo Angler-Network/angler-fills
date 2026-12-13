@@ -1,4 +1,4 @@
-import { compactPriceParts, compactPriceText } from "@/lib/format";
+import { compactPriceParts, compactPriceText, NOT_AVAILABLE } from "@/lib/format";
 
 /**
  * A price for a glance, as Angler Trade prints it: four significant digits, and a run of zeros after the point as a
@@ -17,4 +17,10 @@ export function CompactPrice({ value }: { value: string }) {
       <span className="sr-only">{compactPriceText(value)}</span>
     </span>
   );
+}
+
+/** A price that may be missing: a faint dash when Coingecko sent none. */
+export function GlancePrice({ value }: { value: string | null }) {
+  if (value === null) return <span className="text-app-faint">{NOT_AVAILABLE}</span>;
+  return <CompactPrice value={value} />;
 }

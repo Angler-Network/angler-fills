@@ -1,5 +1,6 @@
 "use client";
 
+import { GlancePrice } from "@/components/ui/compact-price";
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import type { QueryState } from "@/hooks/use-api-query";
 import { Badge } from "@/components/ui/badge";
@@ -9,7 +10,7 @@ import { SourceChip } from "@/components/ui/source-chip";
 import { PROVIDERS } from "@/lib/links";
 import { type PoolsAnswer, type PoolView, poolRuleOfAnswer, SEARCH_MIN_LENGTH } from "@/lib/spot/api";
 import { shortAddress } from "@/lib/solana/tokens";
-import { formatTokenPrice, formatUsdCompact } from "@/lib/format";
+import { formatUsdCompact } from "@/lib/format";
 import { type SearchToken, searchTokens } from "@/lib/spot/search-tokens";
 import { isThinPool } from "@/lib/spot/pools";
 import { Notice } from "@/components/ui/notice";
@@ -130,7 +131,7 @@ export function TokenSearch({ text, onTextChange, results, quoteAssets, onSelect
                   <span className="flex shrink-0 flex-col items-end text-caption tabular-nums text-app-muted">
                     <span className="flex items-center gap-2">
                       {isThinPool(token.pool, results.data.thinPoolLiquidityUsd) && <Badge tone="bad">Thin</Badge>}
-                      {formatTokenPrice(token.priceUsd)}
+                      <GlancePrice value={token.priceUsd} />
                     </span>
                     <span>
                       {formatUsdCompact(token.liquidityUsd)} liquidity today in {token.pools}{" "}

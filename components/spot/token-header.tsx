@@ -1,8 +1,9 @@
+import { GlancePrice } from "@/components/ui/compact-price";
 import { ListedMark } from "@/components/ui/listed-mark";
 import { SourceChip } from "@/components/ui/source-chip";
 import { TokenLogo } from "@/components/ui/token-logo";
 import { Badge } from "@/components/ui/badge";
-import { formatSignedPercent, formatTokenPrice } from "@/lib/format";
+import { formatSignedPercent } from "@/lib/format";
 import { PROVIDERS } from "@/lib/links";
 import { parseDecimal } from "@/lib/money";
 import type { Provenance } from "@/lib/provenance";
@@ -59,7 +60,9 @@ export function TokenHeader({ token, pool, provenance }: TokenHeaderProps) {
       </div>
       {price !== null && (
         <p className="flex items-baseline gap-2 tabular-nums">
-          <span className="text-metric-lg text-app-ink">{formatTokenPrice(price)}</span>
+          <span className="text-metric-lg text-app-ink">
+            <GlancePrice value={price} />
+          </span>
           {change !== null && (
             <span className={`text-control font-semibold ${tone}`}>{formatSignedPercent(change)} 24h</span>
           )}
