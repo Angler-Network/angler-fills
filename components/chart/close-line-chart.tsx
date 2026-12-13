@@ -17,7 +17,7 @@ export function CloseLineChart({ candles }: CloseLineChartProps) {
   const decimals = pricePrecision(candles);
   const price = (value: number) => trueMinus(value.toFixed(decimals));
   return (
-    <figure className="flex h-full flex-col gap-2 bg-app-card p-3">
+    <figure aria-label="Close prices" className="flex h-full flex-col gap-2 bg-app-card p-3">
       {line && (
         <>
           <div className="flex min-h-0 flex-1 gap-2">

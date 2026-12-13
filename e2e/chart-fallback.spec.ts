@@ -11,7 +11,7 @@ test("a browser that cannot run the chart widget gets the close prices as a plai
   await expect(chart).toHaveAttribute("data-candles", /^[1-9]\d*$/);
   await expect(chart.locator('[data-chart="error"]')).toHaveCount(1);
 
-  const fallback = chart.getByRole("figure");
+  const fallback = chart.getByRole("figure", { name: "Close prices" });
   await expect(fallback.locator("polyline")).toHaveAttribute("points", /^[\d.]+,[\d.]+( [\d.]+,[\d.]+)+$/);
   await expect(fallback.getByText(/^\d{1,2} [A-Z][a-z]{2} \d{4}, \d{2}:\d{2} UTC$/)).toHaveCount(2);
   await expect(fallback).toContainText("The interactive chart needs WebGPU or WebGL2.");
