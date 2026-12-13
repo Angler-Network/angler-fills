@@ -5,7 +5,7 @@ import { newsArticleSchema } from "@/lib/angler/article";
 // Query and answer of our own /api/gauge route. The server builds the answer, the browser parses it with the same schema.
 
 export const gaugeQuerySchema = z.object({
-  token: solanaAddress,
+  token: solanaAddress.describe("Mint address of the Solana token being bought."),
 });
 
 const asOf = z.string();

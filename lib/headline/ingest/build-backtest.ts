@@ -156,6 +156,7 @@ export async function buildBacktest(
       importanceScore,
     };
   }
+  const views = studyViews(engineInput, result, config);
   const timelines = backtestTimelines({
     trades: result.trades,
     articles,
@@ -220,9 +221,10 @@ export async function buildBacktest(
     networkFeeLamports: config.networkFeeEstimateLamports,
     minTrades: config.headline.minTrades,
     suggestion,
-    ...studyViews(engineInput, result, config),
+    ...views,
     articles,
-    timelines,
+    // A row shows its timeline only once it is opened: sent for the trades that get a chart, summed over every trade.
+    timelines: Object.fromEntries(Object.entries(timelines).filter(([newsId]) => newsId in views.tradeCharts)),
     timelineSummary: timelineSummary(timelines),
     result,
     quoteCheck,

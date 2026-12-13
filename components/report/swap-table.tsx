@@ -1,5 +1,6 @@
 "use client";
 
+import { chipClass } from "@/components/ui/segmented";
 import { Fragment, useMemo, useState } from "react";
 import { Card } from "@/components/ui/card";
 import { DataTable } from "@/components/ui/data-table";
@@ -89,7 +90,7 @@ export function SwapTable({
                 type="button"
                 aria-pressed={order === item.order}
                 onClick={() => setOrder(item.order)}
-                className={`rounded-control px-2 py-0.5 ${order === item.order ? "bg-app-selected text-app-ink" : "bg-app-chip"}`}
+                className={chipClass(order === item.order)}
               >
                 {item.label}
               </button>

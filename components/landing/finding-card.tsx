@@ -20,7 +20,7 @@ export function FindingCard({ finding, ruleHref }: FindingCardProps) {
   const runLink = (
     <Link
       href={ruleHref}
-      className="accent-focus inline-flex h-10 w-fit items-center rounded-control bg-app-accent px-4 text-body font-semibold text-app-on-accent transition-colors duration-150 hover:bg-app-accent/85 active:translate-y-px"
+      className="accent-focus inline-flex h-10 w-fit items-center rounded-control bg-app-accent px-4 text-control font-semibold text-app-on-accent transition-colors duration-150 hover:bg-app-accent/85 active:translate-y-px"
     >
       Run this backtest
     </Link>
@@ -32,8 +32,8 @@ export function FindingCard({ finding, ruleHref }: FindingCardProps) {
     >
       {finding === null ? (
         <>
-          <h2 className="text-title text-app-ink">Test a news rule on real headlines</h2>
-          <p className="text-body text-app-muted">
+          <h2 className="text-setting-title text-app-ink">Test a news rule on real headlines</h2>
+          <p className="text-control text-app-muted">
             No headline of the default token has a price in the window yet. Open the backtest to pick another token.
           </p>
           {runLink}
@@ -43,20 +43,20 @@ export function FindingCard({ finding, ruleHref }: FindingCardProps) {
           <h2 className="text-caption text-app-muted">Median move after a {finding.symbol} headline</h2>
           <p className="text-metric-xl tabular-nums text-app-ink">
             {move?.percent}{" "}
-            <span className="text-body tracking-normal text-app-muted">
+            <span className="text-control tracking-normal text-app-muted">
               {move?.basis} in {finding.holdingMinutes} min
             </span>
           </p>
-          <p className="text-body tabular-nums text-app-ink">
+          <p className="text-control tabular-nums text-app-ink">
             Round trip at {formatUsdSize(finding.sizeUsd)}: {formatRate(finding.medianCostBps)}
           </p>
           {finding.edgeVerdict === "no_edge" ? (
-            <p className="text-body text-app-warn">
+            <p className="text-control text-app-warn">
               The median move is inside the cost, so the guard blocks all {finding.n} trades: no edge, no trade.
             </p>
           ) : (
             parseDecimal(finding.medianMoveBps).abs().lte(parseDecimal(finding.medianCostBps)) && (
-              <p className="text-body text-app-warn">
+              <p className="text-control text-app-warn">
                 The median move is inside the cost: a trade this size loses on average.
               </p>
             )

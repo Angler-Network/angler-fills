@@ -73,7 +73,7 @@ export function TradeDetail({ row, timeline, chart, replay }: TradeDetailProps) 
         </div>
       )}
       <div className="flex min-w-0 flex-col gap-3">
-        <div className="flex flex-col gap-1 text-body">
+        <div className="flex flex-col gap-1 text-control">
           <p>
             {article === null ? (
               <span className="text-app-muted">News {row.newsId}</span>
@@ -90,7 +90,7 @@ export function TradeDetail({ row, timeline, chart, replay }: TradeDetailProps) 
             </span>
           )}
         </div>
-        {row.reason !== null && <p className="text-body text-app-muted">{row.reason}</p>}
+        {row.reason !== null && <p className="text-control text-app-muted">{row.reason}</p>}
         <dl className="grid grid-cols-2 gap-3">
           <Item label="Entry candle (close, USD)">
             <Candle point={row.entry} wait={row.entryWaitText} />
@@ -114,7 +114,7 @@ export function TradeDetail({ row, timeline, chart, replay }: TradeDetailProps) 
         )}
       </div>
       {row.money === null ? (
-        <p className="text-body text-app-faint">No figures: the trade has no prices.</p>
+        <p className="text-control text-app-faint">No figures: the trade has no prices.</p>
       ) : (
         <Figures money={row.money} />
       )}

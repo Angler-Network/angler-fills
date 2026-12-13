@@ -40,10 +40,10 @@ export function TokenHeader({ token, pool, provenance }: TokenHeaderProps) {
     <div role="group" aria-label={`${token.symbol} price`} className="flex flex-wrap items-center gap-x-4 gap-y-2">
       <TokenLogo symbol={token.symbol} imageUrl={info?.imageUrl} size="header" />
       <div className="min-w-0">
-        <h2 className="flex flex-wrap items-center gap-2 text-title text-app-ink">
+        <h2 className="flex flex-wrap items-center gap-2 text-setting-title text-app-ink">
           {token.symbol}
           {info !== undefined && info.name !== token.symbol && (
-            <span className="text-body font-normal text-app-muted">{info.name}</span>
+            <span className="text-control font-normal text-app-muted">{info.name}</span>
           )}
         </h2>
         {info !== undefined && (
@@ -59,9 +59,9 @@ export function TokenHeader({ token, pool, provenance }: TokenHeaderProps) {
       </div>
       {price !== null && (
         <p className="flex items-baseline gap-2 tabular-nums">
-          <span className="text-metric text-app-ink">{formatTokenPrice(price)}</span>
+          <span className="text-metric-lg text-app-ink">{formatTokenPrice(price)}</span>
           {change !== null && (
-            <span className={`text-body font-semibold ${tone}`}>{formatSignedPercent(change)} 24h</span>
+            <span className={`text-control font-semibold ${tone}`}>{formatSignedPercent(change)} 24h</span>
           )}
         </p>
       )}

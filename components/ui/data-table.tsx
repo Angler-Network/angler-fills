@@ -2,7 +2,8 @@ import type { ReactNode } from "react";
 import { ScrollTable } from "./scroll-table";
 
 /** The classes of a body row. */
-export const DATA_ROW = "border-t border-app-hairline align-top";
+/** The classes of a body row: Angler Trade's 48 px rows with a hairline between them and a chip-tone hover. */
+export const DATA_ROW = "h-12 border-t border-app-hairline align-middle transition-colors hover:bg-app-chip/40";
 
 type DataTableProps = {
   /** Names the scroll region for a screen reader. */
@@ -33,10 +34,10 @@ export function DataTable({
       <table
         aria-label={label}
         aria-labelledby={labelledBy}
-        className={`w-full text-left text-body ${compact ? "min-w-[44rem]" : "min-w-[72rem]"} ${cardsOnPhone ? "max-md:block max-md:min-w-0" : ""}`}
+        className={`w-full text-left text-[12px] tabular-nums ${compact ? "min-w-[44rem]" : "min-w-[72rem]"} ${cardsOnPhone ? "max-md:block max-md:min-w-0" : ""}`}
       >
         <thead className={cardsOnPhone ? "max-md:hidden" : undefined}>
-          <tr className="text-caption text-app-muted">
+          <tr className="text-[11px] font-medium text-app-faint">
             {headings.map((heading) => (
               <th
                 key={heading}

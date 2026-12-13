@@ -55,3 +55,18 @@ export function sortTrades(trades: readonly TradeResult[], order: TradeOrder): T
   if (order === "time") return [...trades];
   return [...trades].sort((a, b) => netOf(b) - netOf(a) || a.ingestedAt - b.ingestedAt);
 }
+
+/**
+ * The rows the table renders: every trade sorted first, then the first `maxRows` unless the reader asked for all. The
+ * sort runs over every trade, so "Net" puts the best trade of the whole result first, not the best of the first rows.
+ */
+export function tableRows(
+  trades: readonly TradeResult[],
+  order: TradeOrder,
+  maxRows: number,
+  showAll: boolean,
+): { rows: TradeResult[]; hidden: number } {
+  const sorted = sortTrades(trades, order);
+  const rows = showAll ? sorted : sorted.slice(0, maxRows);
+  return { rows, hidden: sorted.length - rows.length };
+}

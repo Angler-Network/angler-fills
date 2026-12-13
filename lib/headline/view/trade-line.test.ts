@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { TradeResult } from "@/lib/headline/types";
-import { shortUtcTime, sortTrades, tradeLineView } from "./trade-line";
+import { shortUtcTime, sortTrades, tableRows, tradeLineView } from "./trade-line";
 
 const priced = (newsId: string, ingestedAt: number, netReturn: string) =>
   ({
@@ -46,4 +46,21 @@ describe("sortTrades", () => {
   ] as const)("by %s", (order, ids) => {
     expect(sortTrades(trades, order).map((trade) => trade.newsId)).toEqual(ids);
   });
+});
+
+describe("tableRows", () => {
+  const trades = [priced("a", 1, "-0.01"), unpriced("b", 2), priced("c", 3, "0.02"), priced("d", 4, "-0.03")];
+
+  it.each([
+    { order: "time", maxRows: 2, showAll: false, ids: ["a", "b"], hidden: 2 },
+    { order: "net", maxRows: 2, showAll: false, ids: ["c", "a"], hidden: 2 },
+    { order: "net", maxRows: 2, showAll: true, ids: ["c", "a", "d", "b"], hidden: 0 },
+    { order: "time", maxRows: 10, showAll: false, ids: ["a", "b", "c", "d"], hidden: 0 },
+  ] as const)(
+    "sorts every trade before it cuts: $order, at most $maxRows, show all $showAll",
+    ({ order, maxRows, showAll, ids, hidden }) => {
+      const table = tableRows(trades, order, maxRows, showAll);
+      expect({ ids: table.rows.map((trade) => trade.newsId), hidden: table.hidden }).toEqual({ ids, hidden });
+    },
+  );
 });

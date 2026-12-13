@@ -4,11 +4,16 @@ import { mainPoolSchema, poolQuerySchema } from "@/lib/pretrade/api";
 import type { ApiErrorCode } from "@/lib/api/error-codes";
 import type { RateLimitGroup } from "@/lib/rate-limit/groups";
 import { walletReportSchema } from "@/lib/report/ingest/report-schema";
+import { readRouteDocs } from "./api-docs-read";
 import { BACKTEST_FIELDS, MAIN_POOL_FIELDS, REPORT_FIELDS } from "./field-docs";
 
 /** The values the example URLs of the documents are made of: this deployment's defaults, so every example is a request that works. */
 export type ExampleInputs = {
   token: string;
+  /** The network's native mint: the token the swap example sells. */
+  solMint: string;
+  /** What the search example looks for: the token's symbol when the recording names it, else its mint. */
+  searchText: string;
   /** An example wallet of the deployment (or its demo wallet); null when it has none. */
   wallet: string | null;
   rule: { minImportance: number; sizeUsd: string; holdingMinutes: number; maxCostBps: string };
@@ -28,15 +33,16 @@ export type ApiRouteDoc = {
   answer: { name: string; schema: z.ZodType; fields: Record<string, string> };
   /** A working request, path and query, with this deployment's values. */
   example: string;
-  /** The rate limit group the route is counted in. */
-  limit: RateLimitGroup;
+  /** The rate limit group the route is counted in. Null for a route that is not limited. */
+  limit: RateLimitGroup | null;
   /** The error codes the route answers with. */
   errors: readonly ApiErrorCode[];
 };
 
 export const WALLET_PARAM_DOC = "Base58 address of the Solana wallet to audit.";
 
-export function apiRouteDocs({ token, wallet, rule }: ExampleInputs): ApiRouteDoc[] {
+export function apiRouteDocs(inputs: ExampleInputs): ApiRouteDoc[] {
+  const { token, wallet, rule } = inputs;
   const backtestQuery = new URLSearchParams({
     token,
     minImportance: String(rule.minImportance),
@@ -92,7 +98,8 @@ export function apiRouteDocs({ token, wallet, rule }: ExampleInputs): ApiRouteDo
       answer: { name: "MainPool", schema: mainPoolSchema, fields: MAIN_POOL_FIELDS },
       example: `/api/pretrade/pool?${new URLSearchParams({ token })}`,
       limit: "pretrade",
-      errors: ["invalid_query", "no_pool_data", "no_demo_data", "rate_limited", "upstream_failed", "internal_error"],
+      errors: ["invalid_query", "no_pool", "no_demo_data", "rate_limited", "upstream_failed", "internal_error"],
     },
+    ...readRouteDocs(inputs),
   ];
 }

@@ -103,7 +103,7 @@ export function ChartPanel({
     <Card label="Price chart">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 className="text-title text-app-ink">{pool?.name ?? "Price"}</h2>
+          <h2 className="text-setting-title text-app-ink">{pool?.name ?? "Price"}</h2>
           {pool && (
             <p className="flex flex-wrap items-center gap-2 text-caption text-app-muted">
               <span>

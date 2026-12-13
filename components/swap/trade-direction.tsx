@@ -29,18 +29,18 @@ export function TradeDirection({
     <>
       <div className="flex items-center justify-between gap-2">
         {direction === "buy" ? (
-          <p className="text-caption text-app-muted">
-            You buy <span className="font-semibold text-app-ink">{token.symbol}</span>
+          <p className="text-[13px] font-semibold text-app-ink">
+            Buy <span className="text-app-accent">{token.symbol}</span>
           </p>
         ) : (
-          <div className="flex items-center gap-2 text-caption text-app-muted">
+          <div className="flex items-center gap-2 text-[13px] font-semibold text-app-ink">
             <label htmlFor="swap-receive">You receive</label>
             <select
               id="swap-receive"
               disabled={disabled}
               value={counter.mint}
               onChange={(event) => onCounterChange(event.target.value)}
-              className="h-8 rounded-control bg-app-chip px-2 text-body text-app-ink"
+              className="accent-focus h-7 rounded-lg border border-app-field-border bg-app-field px-2 text-[12px] font-semibold text-app-ink"
             >
               {counters.map((option) => (
                 <option key={option.mint} value={option.mint}>
@@ -54,7 +54,7 @@ export function TradeDirection({
           type="button"
           disabled={disabled}
           onClick={onFlip}
-          className="h-8 shrink-0 rounded-control bg-app-chip px-3 text-caption font-semibold text-app-ink disabled:cursor-not-allowed disabled:opacity-50"
+          className="accent-focus flex h-7 shrink-0 items-center rounded-lg px-2 text-[12px] font-semibold text-app-muted hover:bg-app-chip hover:text-app-ink disabled:cursor-not-allowed disabled:opacity-50"
         >
           {direction === "buy" ? `Sell ${token.symbol} instead` : `Buy ${token.symbol} instead`}
         </button>

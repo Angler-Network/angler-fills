@@ -49,14 +49,34 @@ function isTicker(entity: NewsEquity, ticker: string): boolean {
   return [entity.symbol, entity.canonicalId].some((id) => id !== undefined && normalizeSymbol(id) === ticker);
 }
 
+export type StockRef = { ticker: string; company: string };
+
+function escapeRegExp(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+/** `word` as a whole word, any case: "Nvidia's" names Nvidia, "Coinbase" does not name COIN. */
+function wordPattern(words: readonly string[]): RegExp {
+  const alternatives = words.map((word) => escapeRegExp(word.trim())).join("|");
+  return new RegExp(`(?<![\\p{L}\\p{N}])(?:${alternatives})(?![\\p{L}\\p{N}])`, "iu");
+}
+
+function namesStock(item: NewsItem, pattern: RegExp): boolean {
+  return [item.title, item.originalTitle, item.summary].some((text) => text !== undefined && pattern.test(text));
+}
+
 /**
- * The items tagged with the equity of a listed company, for a tokenized stock: an `equity` entity whose symbol (or
- * canonical id) is the ticker, scored at `minConfidence` or more. A mention that Angler did not resolve to the company
- * has no such entity, and a text hit alone never counts: a missed headline is safer than a wrong one for a backtest.
+ * The items about a listed company, for a tokenized stock: an `equity` entity whose symbol (or canonical id) is the
+ * ticker, scored at `minConfidence` or more, and a title or summary that names the company or the ticker as a word.
+ * Angler tags the equity of a company that an article only mentions in its body, so the tag alone lets through
+ * headlines about another company; a text hit alone never counts either. A missed headline is safer than a wrong one.
  */
-export function newsForEquity(items: NewsItem[], ticker: string, minConfidence = 0): NewsItem[] {
-  const wanted = normalizeSymbol(ticker);
-  return items.filter((item) =>
-    item.equityEntities.some((entity) => isTicker(entity, wanted) && scoredEquity(entity, minConfidence)),
+export function newsForEquity(items: NewsItem[], stock: StockRef, minConfidence = 0): NewsItem[] {
+  const wanted = normalizeSymbol(stock.ticker);
+  const pattern = wordPattern([stock.company, stock.ticker]);
+  return items.filter(
+    (item) =>
+      item.equityEntities.some((entity) => isTicker(entity, wanted) && scoredEquity(entity, minConfidence)) &&
+      namesStock(item, pattern),
   );
 }

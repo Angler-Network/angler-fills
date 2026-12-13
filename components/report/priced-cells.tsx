@@ -89,7 +89,7 @@ export function PricedCells({ row, symbols }: PricedCellsProps) {
         <NetworkFee fee={row.networkFee} swapTimestamp={swap.timestamp} />
       </td>
       <td className="px-3 py-2">
-        <div className={`text-title tabular-nums ${tone.rate(row.costBps)}`} title={row.totalCost}>
+        <div className={`text-setting-title tabular-nums ${tone.rate(row.costBps)}`} title={row.totalCost}>
           {formatUsd(row.totalCost)}
         </div>
         <div className="text-caption text-app-muted tabular-nums" title={row.costBps}>

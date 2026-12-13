@@ -8,7 +8,9 @@ import { IMPORTANCE_MAX } from "./types";
 /** Bars of the importance histogram: 10 bars of 10 points each, the last one including 100. */
 export const HISTOGRAM_BUCKETS = 10;
 
-export const profileQuerySchema = z.object({ token: solanaAddress });
+export const profileQuerySchema = z.object({
+  token: solanaAddress.describe("Mint address of the Solana token whose headlines are counted."),
+});
 
 /** How many of the scores have each importance from 0 to 100. A score is rounded down to a whole importance. */
 export function importanceCounts(scores: readonly number[]): number[] {

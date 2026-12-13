@@ -104,7 +104,7 @@ const ROUTES: MarketRoute[] = [
   },
   {
     name: "pretrade/pool",
-    notFound: { error: "no_pool_data", message: "No pool data for this pool." },
+    notFound: { error: "no_pool", message: `CoinGecko has no pool for the token ${JUP}.` },
     path: "/api/pretrade/pool",
     load: async () => (await loadRoute("pretrade/pool")).GET,
     query: { token: JUP },

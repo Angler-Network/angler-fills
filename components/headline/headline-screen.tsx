@@ -29,6 +29,8 @@ type HeadlineScreenProps = {
   quoteAssets: readonly string[];
   /** Seconds between the polls of an armed rule, from configuration. */
   pollSeconds: number;
+  /** Trade rows the backtest renders before the reader asks for all of them. */
+  tableMaxRows: number;
   /** A quote older than this cannot be signed. */
   quoteMaxAgeSeconds: number;
   /** The fields of the page's link that were not a valid rule: the page then runs the defaults and says so. */
@@ -42,6 +44,7 @@ export function HeadlineScreen({
   demoMode,
   quoteAssets,
   pollSeconds,
+  tableMaxRows,
   quoteMaxAgeSeconds,
   invalidLink,
 }: HeadlineScreenProps) {
@@ -73,7 +76,7 @@ export function HeadlineScreen({
   return (
     <div className="flex flex-col gap-4 max-md:pb-20">
       <div className="flex items-center gap-2">
-        <h1 className="text-title text-app-ink">Headline Orders</h1>
+        <h1 className="text-setting-title text-app-ink">Headline Orders</h1>
         <ModeBadge demoMode={demoMode} />
       </div>
       <PageIntro>
@@ -148,6 +151,7 @@ export function HeadlineScreen({
         state={backtest.state}
         runId={backtest.runId}
         onChangeRule={backtest.runWithChange}
+        tableMaxRows={tableMaxRows}
         replay={{
           ids: replayableIds,
           disabled: rule === null || rule.side === "sell" || arm.busy,

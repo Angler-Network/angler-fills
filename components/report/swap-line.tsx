@@ -17,7 +17,7 @@ export const LINE_NUMERIC = new Set<string>(["Size (USD)", "Cost (USD)", "Cost r
 
 /** Below `md` a line is a card of three lines: the time and the state, the pair and the size, the cost and its rate. */
 const PHONE_CARD =
-  "max-md:grid max-md:grid-cols-[minmax(0,1fr)_auto] max-md:gap-x-3 max-md:gap-y-1 max-md:px-1 max-md:py-3 max-md:whitespace-normal";
+  "max-md:grid max-md:h-auto max-md:grid-cols-[minmax(0,1fr)_auto] max-md:gap-x-3 max-md:gap-y-1 max-md:px-1 max-md:py-3 max-md:whitespace-normal";
 /** A figure's name before it on a phone, where the heading row is hidden. */
 const PHONE_LABEL =
   "max-md:p-0 max-md:before:mr-1 max-md:before:text-app-faint max-md:before:content-[attr(data-label)]";
@@ -68,7 +68,10 @@ export function SwapLine({ group, symbols, expanded, detailId, highlighted, onTo
   const symbol = (address: string) => symbols[address] ?? shortAddress(address);
   return (
     <tr className={`${DATA_ROW} ${highlighted ? "bg-app-selected" : ""} ${PHONE_CARD} whitespace-nowrap tabular-nums`}>
-      <th scope="row" className="px-3 py-2 text-left font-normal max-md:col-start-1 max-md:row-start-1 max-md:p-0 max-md:whitespace-nowrap">
+      <th
+        scope="row"
+        className="px-3 py-2 text-left font-normal max-md:col-start-1 max-md:row-start-1 max-md:p-0 max-md:whitespace-nowrap"
+      >
         <button
           type="button"
           aria-expanded={expanded}

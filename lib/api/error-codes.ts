@@ -37,7 +37,6 @@ export const API_ERRORS = {
   no_news: { status: HTTP_NOT_FOUND, meaning: "There is no news to run the rule on." },
   no_candles: { status: HTTP_NOT_FOUND, meaning: "CoinGecko has no candles for the pool." },
   no_price: { status: HTTP_NOT_FOUND, meaning: "CoinGecko has no price for the token." },
-  no_pool_data: { status: HTTP_NOT_FOUND, meaning: "CoinGecko has no data for the pool." },
   no_demo_data: {
     status: HTTP_NOT_FOUND,
     meaning: "Demo mode has no recording of this request. Live mode reads the providers.",

@@ -1,3 +1,4 @@
+import { chipClass } from "@/components/ui/segmented";
 import { type Funnel, type FunnelSegment } from "@/lib/headline/view/funnel";
 
 type FunnelBarProps = {
@@ -22,7 +23,7 @@ export function FunnelBar({ funnel, selected, onSelect }: FunnelBarProps) {
   if (total === 0) return null;
   return (
     <div className="flex flex-col gap-2">
-      <p className="text-body text-app-ink">{funnel.lead}</p>
+      <p className="text-control text-app-ink">{funnel.lead}</p>
       <div className="flex h-2 w-full overflow-hidden rounded-chip bg-app-chip" aria-hidden="true">
         {funnel.segments.map((segment) => (
           <span
@@ -43,7 +44,7 @@ export function FunnelBar({ funnel, selected, onSelect }: FunnelBarProps) {
                 disabled={!opens}
                 aria-pressed={opens ? pressed : undefined}
                 onClick={() => onSelect(pressed ? null : segment.key)}
-                className={`rounded-control px-2 py-1 text-caption tabular-nums disabled:text-app-faint ${pressed ? "bg-app-selected text-app-ink shadow-[inset_0_-2px_0_rgb(var(--app-brand))]" : "bg-app-chip text-app-ink"}`}
+                className={`${chipClass(pressed)} tabular-nums`}
               >
                 {segment.count} {segment.label.toLowerCase()}
               </button>

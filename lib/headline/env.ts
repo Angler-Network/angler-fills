@@ -13,6 +13,7 @@ const MAX_HEADLINE_COINGECKO_CALLS = 300;
 const MAX_HEADLINE_CANDLE_CONCURRENCY = 20;
 const MAX_HEADLINE_CHART_MARGIN_MINUTES = 120;
 const MAX_HEADLINE_TRADE_CHARTS = 200;
+const MAX_HEADLINE_TABLE_ROWS = 1000;
 /** Angler rate limits are not published: an armed tab never polls faster than every 10 seconds, whatever the env says. */
 const MIN_HEADLINE_POLL_SECONDS = 10;
 const MAX_HEADLINE_POLL_SECONDS = 3600;
@@ -34,6 +35,7 @@ export const headlineEnvShape = {
   HEADLINE_STUDY_IMPORTANCE_BUCKETS: wholeNumberList(IMPORTANCE_MAX),
   HEADLINE_STUDY_PATH_STEP_MINUTES: positiveIntMax(HOLDING_MINUTES_MAX),
   HEADLINE_MAX_TRADE_CHARTS: positiveIntMax(MAX_HEADLINE_TRADE_CHARTS),
+  HEADLINE_TABLE_MAX_ROWS: positiveIntMax(MAX_HEADLINE_TABLE_ROWS),
   HEADLINE_DEFAULT_MIN_IMPORTANCE: wholeNumber.min(IMPORTANCE_MIN).max(IMPORTANCE_MAX),
   HEADLINE_DEFAULT_SIZE_USD: ruleSchema.shape.sizeUsd,
   HEADLINE_DEFAULT_HOLDING_MINUTES: positiveInt,
@@ -73,8 +75,10 @@ export type HeadlineSettings = {
   studyImportanceBuckets: readonly number[];
   /** Minutes between the points of the average path. */
   studyPathStepMinutes: number;
-  /** Trades whose candles are sent to the page for the chart of an open row, the newest first. */
+  /** Trades whose candles and timeline are sent to the page for an open row, the newest first. */
   maxTradeCharts: number;
+  /** Trade rows the page renders before the reader asks for all of them. Totals, the funnel and the sort count every trade. */
+  tableMaxRows: number;
   /** Under this many taken trades the page shows no PnL or hit rate: a figure on so few trades is an anecdote. */
   minTrades: number;
   /** What the rule form starts with. */
@@ -129,6 +133,7 @@ export function headlineSettings(e: z.output<z.ZodObject<typeof headlineEnvShape
     studyImportanceBuckets: e.HEADLINE_STUDY_IMPORTANCE_BUCKETS,
     studyPathStepMinutes: e.HEADLINE_STUDY_PATH_STEP_MINUTES,
     maxTradeCharts: e.HEADLINE_MAX_TRADE_CHARTS,
+    tableMaxRows: e.HEADLINE_TABLE_MAX_ROWS,
     defaults: {
       minImportance: e.HEADLINE_DEFAULT_MIN_IMPORTANCE,
       sizeUsd: e.HEADLINE_DEFAULT_SIZE_USD,

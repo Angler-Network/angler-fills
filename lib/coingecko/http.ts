@@ -7,15 +7,19 @@ import { isCoingeckoNotFound } from "./get-or-null";
 import { NO_RECORDING_TEXT } from "./no-recording";
 import { retryAfterHeaders } from "./site-limit";
 
-type NotFound = { code: ApiErrorCode; message: string };
+export type NotFound = { code: ApiErrorCode; message: string };
 
 /** What Coingecko did not find, by route: a missing pool or price must not read as a problem of the token. */
 export const NOT_FOUND = {
   pool: { code: "no_pool", message: "No pool found for this token." },
   candles: { code: "no_candles", message: "No candles for this pool." },
   price: { code: "no_price", message: "No price for this token." },
-  poolData: { code: "no_pool_data", message: "No pool data for this pool." },
 } as const satisfies Record<string, NotFound>;
+
+/** The 404 of a route that is asked for one token's pool: the same code as `NOT_FOUND.pool`, with the token named. */
+export function noPoolFor(token: string): NotFound {
+  return { code: "no_pool", message: `CoinGecko has no pool for the token ${token}.` };
+}
 
 const NO_ANSWER = "The market data service did not answer. Try again in a moment.";
 

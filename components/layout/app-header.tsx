@@ -1,63 +1,34 @@
 import Link from "next/link";
 import { PROVIDERS } from "@/lib/links";
 import { WalletButton } from "@/components/wallet/wallet-button";
+import { BrandMark } from "./brand-mark";
 
-type NavItem = { href: string; label: string };
-
-type AppHeaderProps = {
-  nav: readonly NavItem[];
-};
-
-/** The Angler mark, as drawn by the brand files: the light one on the dark theme, the dark one on the light theme. */
-function AnglerMark() {
+/**
+ * The top bar, as the Angler terminal draws it: 56px of chrome over the page. The mark sits here below `lg`, where the
+ * rail is hidden; the wordmark is always there. Data attribution and the wallet sit on the right.
+ */
+export function AppHeader() {
   return (
-    <>
-      {/* eslint-disable-next-line @next/next/no-img-element -- a 2 kB vector, nothing for the image optimiser to do */}
-      <img src="/brand/angler-mark-light.svg" alt="" width={24} height={24} className="size-6 light-scheme:hidden" />
-      {/* eslint-disable-next-line @next/next/no-img-element -- as above */}
-      <img
-        src="/brand/angler-mark-dark.svg"
-        alt=""
-        width={24}
-        height={24}
-        className="hidden size-6 light-scheme:block"
-      />
-    </>
-  );
-}
-
-/** On a phone the wallet button sits beside the name and the links take the second row; from sm all three share one row. */
-export function AppHeader({ nav }: AppHeaderProps) {
-  return (
-    <header className="sticky top-0 z-30 flex min-h-16 flex-wrap items-center gap-x-6 gap-y-1 border-b border-app-hairline bg-app-panel/90 px-4 py-2 backdrop-blur md:px-6">
+    <header className="surface-chrome sticky top-0 z-20 flex h-14 shrink-0 items-center gap-3 border-b border-app-hairline bg-app-panel/90 px-3 backdrop-blur sm:px-4">
       {/* Not prefetched: the landing page reads the backtest, the pool and a report, and every page has this link. */}
       <Link
         href="/"
         prefetch={false}
-        className="accent-focus order-1 flex items-center gap-2 rounded-control whitespace-nowrap text-title font-semibold text-app-ink"
+        className="accent-focus flex items-center gap-2 rounded-control whitespace-nowrap text-setting-title text-app-ink"
       >
-        <AnglerMark />
+        <span className="lg:hidden">
+          <BrandMark size={28} />
+        </span>
         <span>
           Angler <span className="text-app-muted">Fills</span>
         </span>
       </Link>
-      <nav className="order-3 flex w-full gap-4 sm:order-2 sm:w-auto">
-        {nav.map((item) => (
-          <Link
-            key={item.href}
-            href={item.href}
-            className="accent-focus rounded-control text-body font-medium text-app-muted transition-colors duration-150 hover:text-app-ink"
-          >
-            {item.label}
-          </Link>
-        ))}
-      </nav>
-      <div className="order-2 ml-auto flex items-center gap-3 whitespace-nowrap sm:order-3">
+      <div className="ml-auto flex shrink-0 items-center gap-3 lg:border-l lg:border-app-hairline lg:pl-3">
         <a
           href={PROVIDERS.coingecko.url}
           target="_blank"
           rel="noopener noreferrer"
-          className="accent-focus hidden rounded-chip text-caption text-app-muted hover:text-app-ink sm:inline"
+          className="accent-focus hidden rounded-chip text-label text-app-muted hover:text-app-ink sm:inline"
         >
           Data by CoinGecko
         </a>
