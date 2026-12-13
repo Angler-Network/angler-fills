@@ -60,7 +60,7 @@ const hoursAgo = (hours: number) => () => new Date(Date.now() - hours * HOUR_MS 
 test("a page whose newest read is hours old says Stale, not Live", async ({ page }) => {
   await fakeLiveReads(page, { readAt: hoursAgo(5), cacheSeconds: LONG_CACHE_SECONDS });
   await page.goto(`/swap?token=${JUP_MINT}`);
-  await expect(page.getByText(/^Stale · 5 h [12] min$/).first()).toBeVisible();
+  await expect(page.getByText(/^Stale · 5h [12]m$/).first()).toBeVisible();
   await expect(page.getByText("Live", { exact: true })).toHaveCount(0);
 });
 

@@ -8,10 +8,10 @@ type FunnelBarProps = {
 };
 
 const BAR_TONES: Record<FunnelSegment["key"], string> = {
-  taken: "bg-app-brand",
-  blocked: "bg-app-down",
-  no_edge: "bg-app-warn",
-  no_price: "bg-app-muted",
+  taken: "bg-app-accent",
+  blocked: "bg-app-accent/55",
+  no_edge: "bg-app-accent/30",
+  no_price: "bg-app-faint",
   skipped: "bg-app-hairline-strong",
   not_run: "bg-app-chip",
 };
@@ -23,7 +23,7 @@ export function FunnelBar({ funnel, selected, onSelect }: FunnelBarProps) {
   return (
     <div className="flex flex-col gap-2">
       <p className="text-body text-app-ink">{funnel.lead}</p>
-      <div className="flex h-2 w-full overflow-hidden rounded-full bg-app-chip" aria-hidden="true">
+      <div className="flex h-2 w-full overflow-hidden rounded-chip bg-app-chip" aria-hidden="true">
         {funnel.segments.map((segment) => (
           <span
             key={segment.key}
@@ -43,7 +43,7 @@ export function FunnelBar({ funnel, selected, onSelect }: FunnelBarProps) {
                 disabled={!opens}
                 aria-pressed={opens ? pressed : undefined}
                 onClick={() => onSelect(pressed ? null : segment.key)}
-                className={`rounded-control px-2 py-1 text-caption tabular-nums disabled:text-app-faint ${pressed ? "bg-app-brand text-app-on-brand" : "bg-app-chip text-app-ink"}`}
+                className={`rounded-control px-2 py-1 text-caption tabular-nums disabled:text-app-faint ${pressed ? "bg-app-selected text-app-ink shadow-[inset_0_-2px_0_rgb(var(--app-brand))]" : "bg-app-chip text-app-ink"}`}
               >
                 {segment.count} {segment.label.toLowerCase()}
               </button>

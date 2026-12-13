@@ -85,7 +85,7 @@ describe("the verdict figures of a report", () => {
   it("names the costliest swap with its figures, and none when no swap cost money", () => {
     const worst = mostExpensiveRow(sortRows(report.rows));
     expect(worstSwapSentence(worst)).toMatch(
-      /^The most expensive swap cost \$[\d,.]+, .* of \$[\d,.]+, on raydium at 2026-12-07 12:00 UTC\.$/,
+      /^The most expensive swap cost \$[\d,.]+, .* of \$[\d,.]+, on raydium at 7 Dec 2026, 12:00 UTC\.$/,
     );
     expect(worstSwapSentence(null)).toBeNull();
   });

@@ -25,7 +25,7 @@ test("every figure of the spot screen says its source and when it was read, and 
   const candles = await openSourceChip(chart, "Candles");
   expect(candles).toContain("pool OHLCV");
   expect(candles).toContain(`recorded ${recorded}`);
-  expect(candles).toMatch(/\d+ 1h candles, last \d{4}-\d\d-\d\d \d\d:\d\d UTC/);
+  expect(candles).toMatch(/\d+ 1h candles, last \d{1,2} [A-Z][a-z]{2} \d{4}, \d\d:\d\d UTC/);
 
   const pools = page.getByRole("region", { name: "Pools" });
   for (const header of ["Price (USD)", "Liquidity (USD) today", "24h volume (USD)"]) {
@@ -43,7 +43,7 @@ test("every figure of the spot screen says its source and when it was read, and 
 });
 
 test("a live read says the time it was read, its age and how long the server may cache it", async ({ page }) => {
-  // 90 s ago reads "1 min ago" until 120 s have passed: a slow runner may reach "2 min ago", which is as true.
+  // 90 s ago reads "1m ago" until 120 s have passed: a slow runner may reach "2m ago", which is as true.
   const readAt = new Date(Date.now() - 90_000).toISOString();
   await page.route(POOLS_ROUTE, async (route) => {
     const answer = await (await route.fetch()).json();
@@ -56,10 +56,10 @@ test("a live read says the time it was read, its age and how long the server may
   const clock = readAt.slice("yyyy-mm-ddT".length, "yyyy-mm-ddThh:mm:ss".length);
   const pools = page.getByRole("region", { name: "Pools" });
   const chip = pools.getByRole("group", { name: "Source: Pools, price, liquidity and volume" });
-  await expect(chip.getByRole("button")).toHaveText(/^[12] min ago$/);
+  await expect(chip.getByRole("button")).toHaveText(/^[12]m ago$/);
   await expect(chip.getByRole("button")).toHaveAttribute("title", `read ${clock} UTC`);
   expect(await openSourceChip(pools, "Pools, price, liquidity and volume")).toMatch(
-    new RegExp(`read ${clock} UTC \\([12] min ago\\)\\s+cache up to 1 min`),
+    new RegExp(`read ${clock} UTC \\([12]m ago\\)\\s+cache up to 1m`),
   );
 });
 

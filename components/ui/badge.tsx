@@ -1,12 +1,12 @@
 import type { ReactNode } from "react";
 
 const TONES = {
-  /** A passed check or a gain: the pool is not thin, the guard allows. */
-  good: "bg-app-chip text-app-up",
+  /** A passed check: the pool is not thin, the guard allows. Not green: green means a price going up. */
+  good: "bg-app-accent/15 text-app-ink",
   /** A warning that does not block: stale, an unreliable price, a medium cost. */
-  warn: "bg-app-chip text-app-warn",
-  /** A block or a loss: the guard blocks, a thin pool. */
-  bad: "bg-app-chip text-app-down",
+  warn: "bg-app-warn/15 text-app-warn",
+  /** A block: the guard blocks, a thin pool. */
+  bad: "bg-app-danger/15 text-app-danger",
   /** A fact with nothing to act on: recorded, disarmed. */
   neutral: "bg-app-chip text-app-muted",
   /** The interaction colour is for a live-data dot only: the text stays plain. */
@@ -56,7 +56,7 @@ export function Badge({ tone, children, title, wrap = false }: BadgeProps) {
   return (
     <span
       title={title}
-      className={`inline-flex items-center gap-1 ${wrap ? "" : "whitespace-nowrap"} rounded-control px-1.5 py-0.5 text-caption font-medium ${TONES[tone]}`}
+      className={`inline-flex items-center gap-1 ${wrap ? "" : "whitespace-nowrap"} rounded-chip px-2 py-0.5 text-caption font-medium ${TONES[tone]}`}
     >
       <ToneMark tone={tone} />
       {children}

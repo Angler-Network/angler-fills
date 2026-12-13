@@ -77,7 +77,7 @@ export function ImportanceHistogram({ profile, value, onChange }: ImportanceHist
                 )}
                 <span
                   style={{ height: `${count === 0 ? 0 : Math.max(LOWEST_BAR_PERCENT, (count / tallest) * 100)}%` }}
-                  className={`w-full rounded-t-sm transition-colors ${keeps ? "bg-app-brand" : "bg-app-hairline-strong"} group-hover:opacity-80`}
+                  className={`w-full rounded-t-sm transition-colors ${keeps ? "bg-app-accent" : "bg-app-hairline-strong"} group-hover:opacity-80`}
                 />
               </button>
             );

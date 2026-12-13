@@ -8,7 +8,7 @@ type EdgeVerdictProps = {
   trades: readonly TradeResult[];
 };
 
-const TONES = { no_edge: "text-app-warn", edge: "text-app-up", not_checked: "text-app-muted" } as const;
+const TONES = { no_edge: "text-app-warn", edge: "text-app-ink", not_checked: "text-app-muted" } as const;
 
 /** The edge check of the run in one line: the median move of the rule's headlines against its cost, and what the blocked trades would have made. */
 export function EdgeVerdict({ edge, trades }: EdgeVerdictProps) {

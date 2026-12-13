@@ -16,7 +16,9 @@ type CardProps = {
 
 /** A titled panel: the one box of the app, with its heading tied to it for a screen reader. */
 export function Card({ gap = "three", className, title, titleId, label, children }: CardProps) {
-  const classes = ["rounded-card bg-app-card p-4", GAPS[gap], className].filter(Boolean).join(" ");
+  const classes = ["rounded-card border border-app-hairline bg-app-card p-4 shadow-card", GAPS[gap], className]
+    .filter(Boolean)
+    .join(" ");
   return (
     <section aria-labelledby={titleId} aria-label={label} className={classes}>
       {title !== undefined && (

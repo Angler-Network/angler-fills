@@ -8,7 +8,7 @@ type PricedCost = Extract<NonNullable<PreTrade["cost"]>, { status: "priced" }>;
 const LEVEL_VIEW: Record<CostLevel, { tone: "good" | "warn" | "bad"; text: string; border: string }> = {
   low: { tone: "good", text: "Low cost", border: "border-app-hairline" },
   medium: { tone: "warn", text: "Medium cost", border: "border-app-warn" },
-  high: { tone: "bad", text: "High cost", border: "border-app-down" },
+  high: { tone: "bad", text: "High cost", border: "border-app-danger" },
 };
 
 type CostStripProps = {
@@ -35,7 +35,7 @@ export function CostStrip({ cost, liquidity, levels }: CostStripProps) {
         Worst case {formatUsd(cost.worstCase.totalUsd)} if the price slips to your limit
       </p>
       {thin && liquidity.tradeShare !== null && (
-        <p role="alert" className="text-caption text-app-down">
+        <p role="alert" className="text-caption text-app-danger">
           Thin pool: this trade is {formatPercent(liquidity.tradeShare)} of it. Expect a worse fill, or trade a smaller
           amount.
         </p>

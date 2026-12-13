@@ -16,9 +16,9 @@ describe("barPercents", () => {
 describe("UTC time", () => {
   it("prints a fixed UTC text", () => {
     const seconds = Date.UTC(2026, 11, 8, 12, 0, 30) / 1000;
-    expect(formatUtcSecond(seconds)).toBe("2026-12-08 12:00:30 UTC");
-    expect(formatUtcMinute(seconds)).toBe("2026-12-08 12:00 UTC");
-    expect(formatUtcIso("2026-11-09T12:00")).toBe("2026-11-09 12:00 UTC");
-    expect(formatUtcIso("2026-12-08T12:00:00.000Z")).toBe("2026-12-08 12:00 UTC");
+    expect(formatUtcSecond(seconds)).toBe("8 Dec 2026, 12:00:30 UTC");
+    expect(formatUtcMinute(seconds)).toBe("8 Dec 2026, 12:00 UTC");
+    expect(formatUtcIso("2026-11-09T12:00")).toBe("9 Nov 2026, 12:00 UTC");
+    expect(formatUtcIso("2026-12-08T12:00:00.000Z")).toBe("8 Dec 2026, 12:00 UTC");
   });
 });

@@ -32,7 +32,7 @@ export function LandingScreen({ landing }: LandingScreenProps) {
     <div className="flex flex-col gap-8 py-4">
       <div className="grid items-center gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
         <div className="flex flex-col gap-4">
-          <p className="text-caption uppercase tracking-widest text-app-muted">Headline Orders on Solana</p>
+          <p className="text-body font-medium text-app-muted">Headline orders on Solana</p>
           <h1 className="text-display text-app-ink">
             Trade the headline.
             <br />

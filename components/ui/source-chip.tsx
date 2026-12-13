@@ -76,11 +76,16 @@ export function SourceChip({ subject, provider, provenance, detail }: SourceChip
         if (!root.current?.contains(event.relatedTarget)) setOpen(false);
       }}
     >
-      <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-control bg-app-chip px-2 py-0.5 text-caption text-app-muted tabular-nums">
+      <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-chip bg-app-chip px-2 py-0.5 text-caption text-app-muted tabular-nums">
         {provider.url === undefined ? (
           label
         ) : (
-          <a href={provider.url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">
+          <a
+            href={provider.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="accent-focus rounded-chip hover:text-app-ink hover:underline underline-offset-2"
+          >
             {label}
           </a>
         )}
@@ -92,7 +97,7 @@ export function SourceChip({ subject, provider, provenance, detail }: SourceChip
           aria-label={`Source of ${subject}, ${provenance.mode === "demo" ? time : `read ${time}`}`}
           title={readStampText(provenance)}
           onClick={toggle}
-          className="accent-focus rounded-control text-app-ink underline decoration-dotted underline-offset-2"
+          className="accent-focus rounded-chip text-app-muted hover:text-app-ink hover:underline decoration-dotted underline-offset-2"
         >
           {time}
         </button>

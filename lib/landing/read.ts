@@ -1,7 +1,7 @@
 import "server-only";
 import { readDemoWallet, readExampleResults } from "@/lib/coingecko/manifest";
 import { type AppConfig, getConfig } from "@/lib/config";
-import { buildBacktest } from "@/lib/headline/ingest/build-backtest";
+import { cachedBacktest } from "@/lib/headline/ingest/backtest-cache";
 import type { Rule } from "@/lib/headline/types";
 import { rulePageUrl } from "@/lib/headline/view/rule-link";
 import { readMainPool, readTradePrices } from "@/lib/pretrade/market";
@@ -44,7 +44,7 @@ async function orNull<T>(
 }
 
 /** The rule of the finding: the page's default rule on the default token. */
-function defaultRule(config: AppConfig): Rule {
+export function defaultRule(config: AppConfig): Rule {
   const { defaults } = config.headline;
   return {
     token: config.defaultTokenMint,
@@ -58,7 +58,8 @@ function defaultRule(config: AppConfig): Rule {
 }
 
 async function readFinding(config: AppConfig): Promise<Finding | null> {
-  return findingOf(await buildBacktest(defaultRule(config), config), config.headline.defaults);
+  // The same cache as the Headline Orders page and the warm-up: the finding and the page's first run are one read.
+  return findingOf(await cachedBacktest(defaultRule(config), config), config.headline.defaults);
 }
 
 async function readSwap(config: AppConfig): Promise<PoolShare | null> {
@@ -97,25 +98,37 @@ async function readAudit(config: AppConfig): Promise<{ audit: Audit | null; wall
 }
 
 let shared: TtlCache<Landing> | undefined;
+/** The last landing that was built: served at once while a newer one is read, so a visit never waits on the providers. */
+let lastLanding: Landing | undefined;
 
 /**
  * The three figures of the landing page, read the way their screens read them and kept for `COINGECKO_CACHE_SECONDS`,
- * so a visit makes no new upstream call. Nothing on the page is typed in.
+ * so a visit makes no new upstream call. Once one landing was built, a visit after it expired gets it at once and the
+ * next one is read in the background. Nothing on the page is typed in.
  */
 export async function readLanding(config: AppConfig = getConfig()): Promise<Landing> {
   shared ??= new TtlCache<Landing>(config.coingecko.cacheSeconds * MS_PER_SECOND, KEEP_FAILURE_MS, KEPT_LANDINGS);
-  return shared.get("landing", async () => {
+  const fresh = shared.peek("landing");
+  const read = fresh ?? buildLanding(shared, config);
+  if (fresh !== undefined || lastLanding === undefined) return read;
+  read.catch(() => undefined);
+  return lastLanding;
+}
+
+function buildLanding(cache: TtlCache<Landing>, config: AppConfig): Promise<Landing> {
+  return cache.get("landing", async () => {
     const [finding, swap, auditRead] = await Promise.all([
       orNull(() => readFinding(config), { get: () => lastGood.finding, set: (value) => (lastGood.finding = value) }),
       orNull(() => readSwap(config), { get: () => lastGood.swap, set: (value) => (lastGood.swap = value) }),
       orNull(() => readAudit(config)),
     ]);
-    return {
+    lastLanding = {
       finding,
       swap,
       ruleHref: rulePageUrl(defaultRule(config)),
       audit: auditRead?.audit ?? null,
       auditWallet: auditRead?.wallet ?? null,
     };
+    return lastLanding;
   });
 }

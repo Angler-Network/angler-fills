@@ -1,3 +1,4 @@
+import { MINUS } from "@/lib/format";
 import type Decimal from "decimal.js";
 import type { BuiltBacktest } from "@/lib/headline/api";
 import type { EdgeVerdict } from "@/lib/headline/edge";
@@ -34,7 +35,7 @@ export type Finding = {
 export function signedMoveOf(bps: string): { percent: string; basis: string } {
   const value = parseDecimal(bps);
   const { percent, basis } = formatRateParts(value.abs());
-  const sign = value.gt(0) ? "+" : value.lt(0) ? "-" : "";
+  const sign = value.gt(0) ? "+" : value.lt(0) ? MINUS : "";
   return { percent: `${sign}${percent}`, basis };
 }
 
