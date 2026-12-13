@@ -47,7 +47,10 @@ function WayRow({ way }: { way: WayIn }) {
 /** The three ways in, as compact rows of one panel: each carries one number the server just read. */
 export function WaysPanel({ ways }: { ways: readonly WayIn[] }) {
   return (
-    <section aria-label="Ways in" className="flex flex-col rounded-2xl border border-app-card/80 bg-app-card/55">
+    <section
+      aria-label="Ways in"
+      className="flex flex-col rounded-card border border-app-hairline bg-app-card shadow-card"
+    >
       <header className="px-4 pt-3 pb-2">
         <h2 className="text-[13px] font-medium text-app-ink">Three ways in</h2>
       </header>

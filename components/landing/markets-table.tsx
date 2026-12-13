@@ -80,7 +80,7 @@ export function MarketsTable({ markets, rule }: MarketsTableProps) {
           />
         )}
       </div>
-      <div className="overflow-x-auto rounded-2xl border border-app-card/80 bg-app-card/55">
+      <div className="overflow-x-auto rounded-card border border-app-hairline bg-app-card shadow-card">
         <table aria-labelledby="markets-title" className="w-full text-[12px] tabular-nums">
           <thead>
             <tr>

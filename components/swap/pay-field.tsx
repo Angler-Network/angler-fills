@@ -58,7 +58,7 @@ function BalanceLine({ balance, disabled }: { balance: BalanceView; disabled: bo
  */
 export function PayField({ amountText, disabled, onAmountChange, tokenControl, balance }: PayFieldProps) {
   return (
-    <div className="accent-focus-box flex flex-col gap-2 rounded-2xl border border-app-hairline bg-app-chip/30 p-3">
+    <div className="accent-focus-box flex flex-col gap-2 rounded-inset border border-app-hairline bg-app-chip/30 p-3">
       <label htmlFor="swap-amount" className="text-[12px] text-app-muted">
         You pay
       </label>

@@ -89,7 +89,7 @@ export function FindingCard({ feature, ruleHref, reading }: FindingCardProps) {
     return (
       <section
         aria-label="Featured rule"
-        className="flex flex-col gap-3 rounded-2xl border border-app-hairline bg-app-card p-6"
+        className="flex flex-col gap-3 rounded-card border border-app-hairline bg-app-card p-6 shadow-card"
       >
         <h2 className="text-setting-title text-app-ink">Test a news rule on real headlines</h2>
         <p role="status" className="text-control text-app-muted">
@@ -105,7 +105,7 @@ export function FindingCard({ feature, ruleHref, reading }: FindingCardProps) {
   return (
     <section
       aria-label="Featured rule"
-      className="flex flex-col gap-3 rounded-2xl border border-app-hairline bg-app-card p-6"
+      className="flex flex-col gap-3 rounded-card border border-app-hairline bg-app-card p-6 shadow-card"
     >
       {/* The button beside the rule it runs: it stays above the fold under the hero. */}
       <div className="flex flex-wrap items-start justify-between gap-3">
