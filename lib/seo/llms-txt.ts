@@ -65,7 +65,7 @@ function errorCodes(): string[] {
 function limitsSection({ windowSeconds, limits, reportCachedPerClient }: RateLimitSettings): string[] {
   const per = `per ${windowSeconds} seconds per client address`;
   return [
-    `- Rate limits, ${per}: ${limits.backtest} for the backtest, ${limits.report} for a report that has to be built (${reportCachedPerClient} for a report already in the cache), ${limits.pretrade} for the pre-trade routes. Over the limit the answer is 429 \`rate_limited\` with \`Retry-After\`.`,
+    `- Rate limits, ${per}: ${limits.backtest} for the backtest, ${limits.report} for a report that has to be built (${reportCachedPerClient} for a report already in the cache), ${limits.pretrade} for the pre-trade routes, ${limits.spot} for the spot routes, ${limits.gauge} for the gauge and ${limits.guard} for the guard and the order timeline (the news profile counts with the backtest). \`/api/health\` is not limited. Over the limit the answer is 429 \`rate_limited\` with \`Retry-After\`.`,
     "- A report that is not cached takes about 20 seconds to build and is limited for all clients together. Ask again after the `Retry-After` it gives.",
     `- Attribution: show "Data by CoinGecko" (${PROVIDERS.coingecko.url}) wherever you show figures from the answers, and "News by Angler" (${PROVIDERS.angler.url}) for the news.`,
     "- Every answer names the source, endpoint and read time of its figures (`provenance`). In demo mode the same routes serve recordings and `provenance.mode` says `demo`.",

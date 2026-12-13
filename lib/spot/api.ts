@@ -10,15 +10,24 @@ import { timeframeSchema } from "./intervals";
 export const SEARCH_MIN_LENGTH = 2;
 const SEARCH_MAX_LENGTH = 64;
 
-export const searchQuerySchema = z.object({ q: z.string().trim().min(SEARCH_MIN_LENGTH).max(SEARCH_MAX_LENGTH) });
-export const poolsQuerySchema = z.object({ token: solanaAddress });
+export const searchQuerySchema = z.object({
+  q: z
+    .string()
+    .trim()
+    .min(SEARCH_MIN_LENGTH)
+    .max(SEARCH_MAX_LENGTH)
+    .describe(`Token name, symbol or mint address, ${SEARCH_MIN_LENGTH} to ${SEARCH_MAX_LENGTH} characters.`),
+});
+export const poolsQuerySchema = z.object({
+  token: solanaAddress.describe("Mint address of the Solana token whose pools are listed."),
+});
 const tokenSideSchema = z.enum(["base", "quote"]);
 export type TokenSide = z.infer<typeof tokenSideSchema>;
 
 export const candlesQuerySchema = z.object({
-  pool: solanaAddress,
-  timeframe: timeframeSchema,
-  token: tokenSideSchema,
+  pool: solanaAddress.describe("Address of the pool, as `/api/spot/pools` lists it."),
+  timeframe: timeframeSchema.describe("Length of one candle."),
+  token: tokenSideSchema.describe("Which token of the pool the prices are of: `base` or `quote`."),
 });
 
 export const searchUrl = (query: string): string => `/api/spot/search?${new URLSearchParams({ q: query })}`;

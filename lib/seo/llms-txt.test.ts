@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { API_ERRORS } from "@/lib/api/error-codes";
 import { mcpToolDocs } from "@/lib/mcp/tool-docs";
-import { REPORT_USDC } from "@/lib/test/report-env";
+import { REPORT_SOL, REPORT_USDC } from "@/lib/test/report-env";
 import { apiRouteDocs } from "./api-docs";
 import { buildLlmsTxt } from "./llms-txt";
 import { buildRobotsTxt } from "./robots-txt";
@@ -9,6 +9,8 @@ import { buildRobotsTxt } from "./robots-txt";
 const BASE = "https://app.example.test";
 const routes = apiRouteDocs({
   token: REPORT_USDC,
+  solMint: REPORT_SOL,
+  searchText: "USDC",
   wallet: "FapKH9zrVMQzwA4zGkXEuj5z3BGpTCbfSfHXcbmFpBxS",
   rule: { minImportance: 20, sizeUsd: "1000", holdingMinutes: 60, maxCostBps: "100" },
 });
@@ -64,6 +66,7 @@ describe("llms.txt", () => {
     for (const [code, { status }] of Object.entries(API_ERRORS))
       expect(text).toContain(`- \`${code}\` (HTTP ${status})`);
     expect(text).toContain("6 for the backtest");
+    expect(text).toContain("60 for the spot routes");
   });
 });
 

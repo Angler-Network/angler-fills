@@ -7,7 +7,10 @@ import { priceScaledUiSchema } from "@/lib/solana/scaled-unit";
 
 const decimal = z.string();
 
-export const pricesQuerySchema = z.object({ inputMint: solanaAddress, outputMint: solanaAddress });
+export const pricesQuerySchema = z.object({
+  inputMint: solanaAddress.describe("Mint address of the token the swap sells."),
+  outputMint: solanaAddress.describe("Mint address of the token the swap buys."),
+});
 export const poolQuerySchema = z.object({
   token: solanaAddress.describe("Mint address of the Solana token whose main pool is read."),
 });
