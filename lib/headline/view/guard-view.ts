@@ -1,5 +1,5 @@
 import { formatPercent, formatRate, formatRateParts, formatUsd, formatUsdWhole } from "@/lib/format";
-import type { GuardReason, GuardResult } from "@/lib/headline/arm/guard";
+import type { GuardReason, GuardResult, ImpactFrom } from "@/lib/headline/arm/guard";
 import { parseDecimal } from "@/lib/money";
 import { edgeSentence, noEdgeComparison } from "./edge-text";
 
@@ -91,6 +91,22 @@ export function verdictSentence(guard: GuardResult, poolName: string | null): st
 
 export type GuardRow = { label: string; value: string };
 
+/** The source of each swap's impact, in the words of its row: the pool model only on the fallback with no quote. */
+const IMPACT_SOURCE: Record<ImpactFrom, { entry: string; exit: string }> = {
+  sized_quotes: {
+    entry: "Entry impact (measured from Jupiter quotes at size and at the reference size)",
+    exit: "Exit impact (measured from Jupiter quotes at size and at the reference size)",
+  },
+  quote_impact: {
+    entry: "Entry impact (the Jupiter quote's own price impact)",
+    exit: "Exit impact (the entry quote's price impact, counted again)",
+  },
+  pool_model: {
+    entry: "Entry impact (fallback, no quote: constant product on the pool's liquidity)",
+    exit: "Exit impact (fallback, no quote: constant product on the pool's liquidity)",
+  },
+};
+
 /**
  * The inputs of the guard's decision, so a reader can redo it: the engine's estimate, the pool share and the quote's
  * impact. The liquidity and the share are of one pool, `poolName`, the pool the guard measured them on.
@@ -108,8 +124,8 @@ export function guardRows(guard: GuardResult, poolName: string | null): GuardRow
             : `Liquidity of ${poolName} (CoinGecko token pools, today's value)`,
         value: formatUsdWhole(estimate.poolLiquidityUsd),
       },
-      { label: "Entry impact (estimate, constant product)", value: formatUsd(estimate.entry.impactUsd) },
-      { label: "Exit impact (estimate, constant product)", value: formatUsd(estimate.exit.impactUsd) },
+      { label: IMPACT_SOURCE[guard.impactFrom].entry, value: formatUsd(estimate.entry.impactUsd) },
+      { label: IMPACT_SOURCE[guard.impactFrom].exit, value: formatUsd(estimate.exit.impactUsd) },
       {
         label:
           fee.usdPerLeg === null

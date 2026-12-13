@@ -37,6 +37,13 @@ export type GuardReason =
   | { kind: "liquidity_unknown" }
   | { kind: "price_unavailable"; missing: ("USDC" | "SOL")[] };
 
+/**
+ * Where the impact of both swaps of the estimate comes from: `sized_quotes`, each swap measured from Jupiter quotes at
+ * the size against a reference quote of the same pair; `quote_impact`, the trigger quote's own `priceImpactPct`, counted
+ * for the exit too; `pool_model`, the fallback with no quote, constant product on the pool's liquidity.
+ */
+export type ImpactFrom = "sized_quotes" | "quote_impact" | "pool_model";
+
 export type GuardResult = {
   allowed: boolean;
   /** Every reason that blocks. Empty when allowed. */
@@ -48,6 +55,8 @@ export type GuardResult = {
   edge: EdgeCheck | null;
   /** The quote's own price impact of the entry swap in bps of the size. Null when there is no quote. */
   quoteImpactBps: string | null;
+  /** Where the estimate's impact comes from, so the page labels it by its real source. */
+  impactFrom: ImpactFrom;
 };
 
 /**
@@ -133,5 +142,7 @@ export function runGuard(input: GuardInput): GuardResult {
     thin,
     edge,
     quoteImpactBps: quoteImpactBps === null ? null : toDecimalString(quoteImpactBps),
+    impactFrom:
+      input.measured !== null ? "sized_quotes" : input.quotePriceImpact !== null ? "quote_impact" : "pool_model",
   };
 }
