@@ -1,6 +1,8 @@
 import "server-only";
 import { getConfig } from "@/lib/config";
 import { HTTP_BAD_REQUEST } from "@/lib/http-status";
+import { MS_PER_SECOND } from "@/lib/time";
+import { TtlCache } from "@/lib/ttl-cache";
 import type { QuoteRequest } from "./requests";
 import { jupiterErrorSchema, quoteSchema, swapResponseSchema, type JupiterQuote } from "./schema";
 
@@ -47,14 +49,26 @@ async function readJson(response: Response): Promise<unknown> {
   return body;
 }
 
-export async function fetchQuote(request: QuoteRequest): Promise<JupiterQuote> {
+/** Enough for every pair and size asked within the share window. */
+const SHARED_QUOTES_MAX = 500;
+let shared: TtlCache<JupiterQuote> | undefined;
+
+/**
+ * One quote per request: an identical request within `quoteShareSeconds` gets the same answer, so the headline page and
+ * the swap card price the same swap from the same quote, not from two reads a few bps apart. A failure is not kept.
+ */
+export function fetchQuote(request: QuoteRequest): Promise<JupiterQuote> {
   const config = getConfig();
-  const response = await fetch(buildQuoteUrl(config.jupiterApiBaseUrl, request), {
-    headers: headers(config.jupiterApiKey),
-    cache: "no-store",
-    signal: AbortSignal.timeout(config.upstreamTimeoutMs),
+  const url = buildQuoteUrl(config.jupiterApiBaseUrl, request);
+  shared ??= new TtlCache<JupiterQuote>(config.quoteShareSeconds * MS_PER_SECOND, 0, SHARED_QUOTES_MAX);
+  return shared.get(url.toString(), async () => {
+    const response = await fetch(url, {
+      headers: headers(config.jupiterApiKey),
+      cache: "no-store",
+      signal: AbortSignal.timeout(config.upstreamTimeoutMs),
+    });
+    return quoteSchema.parse(await readJson(response));
   });
-  return quoteSchema.parse(await readJson(response));
 }
 
 export async function fetchSwapTransaction(quote: JupiterQuote, userPublicKey: string) {

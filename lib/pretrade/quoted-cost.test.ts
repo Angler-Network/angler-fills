@@ -1,6 +1,6 @@
 import Decimal from "decimal.js";
 import { describe, expect, it } from "vitest";
-import { inputValueUsd, quotedCost, type QuotedCostInput, referenceInAmount } from "./quoted-cost";
+import { inputValueUsd, quotedCost, type QuotedCostInput } from "./quoted-cost";
 
 const FEE_LAMPORTS = 5000;
 
@@ -67,25 +67,5 @@ describe("quotedCost", () => {
       ).expected;
     expect(usdc("1.00114")).toMatchObject({ sizeBps: "100", totalBps: "100" });
     expect(usdc("1")).toMatchObject({ sizeBps: "100", totalBps: "100", totalUsd: "10" });
-  });
-});
-
-describe("referenceInAmount", () => {
-  it.each([
-    {
-      name: "about one dollar of a $57 trade, two digits kept",
-      amount: "1000000000",
-      value: "57",
-      expected: "17000000",
-    },
-    {
-      name: "the same request when the price moves a little",
-      amount: "1000000000",
-      value: "57.4",
-      expected: "17000000",
-    },
-    { name: "at least one base unit", amount: "3", value: "500", expected: "1" },
-  ])("$name", ({ amount, value, expected }) => {
-    expect(referenceInAmount(amount, value, "1")).toBe(expected);
   });
 });

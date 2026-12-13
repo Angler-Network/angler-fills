@@ -7,7 +7,8 @@ import { Money } from "@/lib/money";
 import type { Gauge } from "@/lib/gauge/api";
 import type { MainPool, TradePrices } from "@/lib/pretrade/api";
 import type { OwnCostState, ReportScope } from "@/lib/pretrade/own-cost";
-import { inputValueUsd, quotedCost, type QuotedCost, referenceInAmount } from "@/lib/pretrade/quoted-cost";
+import { referenceAmount } from "@/lib/jupiter/quoted-cost";
+import { inputValueUsd, quotedCost, type QuotedCost } from "@/lib/pretrade/quoted-cost";
 import { flagThinLiquidity, type ThinLiquidity } from "@/lib/report/thin-liquidity";
 import type { SwapToken } from "@/lib/solana/tokens";
 import { quoteQuery } from "@/lib/swap/load-quote";
@@ -66,7 +67,7 @@ function useReferenceQuote(quote: JupiterQuote | null, valueUsd: string | null, 
       : `/api/swap/quote?${quoteQuery({
           inputMint: quote.inputMint,
           outputMint: quote.outputMint,
-          amount: referenceInAmount(quote.inAmount, valueUsd, referenceUsd),
+          amount: referenceAmount(quote.inAmount, valueUsd, referenceUsd),
           // The slippage limit moves only the minimum out, which the reference is not read for.
           slippageBps: null,
         })}`;

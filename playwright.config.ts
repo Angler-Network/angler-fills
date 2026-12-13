@@ -40,6 +40,8 @@ const serverEnv = (port: number) => ({
   NEXT_TELEMETRY_DISABLED: "1",
   // The live warm-up at start reads the providers, which this run blocks.
   HEADLINE_WARM_AT_START: "false",
+  // Each test stubs its own quote answers; a quote kept from the test before would answer in their place.
+  QUOTE_SHARE_SECONDS: "0",
   ...RATE_LIMITS,
 });
 

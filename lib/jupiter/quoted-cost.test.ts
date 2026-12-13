@@ -30,7 +30,9 @@ describe("sizeCostBps", () => {
 describe("referenceAmount", () => {
   it.each([
     ["$1 of a $1,000 USDC input", "1000000000", "1000", "1", "1000000"],
-    ["$1 of 4,790.83 JUP bought for $1,000", "4790831350", "1000", "1", "4790831"],
+    ["$1 of 4,790.83 JUP bought for $1,000, two digits kept", "4790831350", "1000", "1", "4700000"],
+    ["$1 of $997.57 of USDC, the same as for $1,000", "997566141", "1000", "1", "990000"],
+    ["the same request when the price moves a little", "1000000000", "57.4", "1", "17000000"],
     ["at least one base unit", "500", "1000", "1", "1"],
   ])("takes %s", (_name, amount, sizeUsd, referenceUsd, expected) => {
     expect(referenceAmount(amount, sizeUsd, referenceUsd)).toBe(expected);

@@ -29,6 +29,7 @@ export const reportEnv = {
   JUPITER_API_BASE_URL: "https://jup.example.test/swap/v1",
   QUOTE_REFERENCE_USD: "1",
   QUOTE_REPEAT_BPS: "2",
+  QUOTE_SHARE_SECONDS: "0",
   GITHUB_STARS_CACHE_SECONDS: "3600",
   ANGLER_API_BASE_URL: "https://angler.example.test",
   DEFAULT_TOKEN_MINT: REPORT_SOL,
