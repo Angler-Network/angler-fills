@@ -40,6 +40,8 @@ test("the landing page says what the product is, with its button above the fold,
   const tokens = page.getByRole("table", { name: "Tokens with headlines" });
   const jup = tokens.getByRole("row", { name: /JUP/ });
   await expect(jup).toContainText(/\$[\d.]+/);
+  // A glance price, as the tape prints it: four significant digits ($0.1951), not the six of a detail row.
+  await expect(jup.getByRole("cell").nth(1)).toHaveText(/^\$0\.\d{4}$/);
   await expect(jup.getByRole("link", { name: /JUP/ })).toHaveAttribute("href", /^\/headline\?token=/);
   await savePageScreenshot(page, "landing");
 });
