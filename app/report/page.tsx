@@ -38,6 +38,7 @@ export default async function ReportPage({ searchParams }: ReportPageProps) {
       <ReportEntry
         examples={await readExampleCards(config.report.exampleWallets)}
         invalidText={typed.kind === "invalid" ? typed.text : null}
+        txSample={config.report.txSampleSignature}
       />
     );
   }

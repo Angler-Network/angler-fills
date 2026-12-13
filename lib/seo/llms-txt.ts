@@ -23,10 +23,15 @@ type LlmsTxtInput = {
 };
 
 const PAGES = [
-  { path: "/", title: "Landing page", note: "the finding of the default rule and the three ways in" },
+  { path: "/", title: "Landing page", note: "the finding of the default rule and the ways in" },
   { path: "/headline", title: "Headline orders", note: "write a news rule, backtest it, arm it behind a cost guard" },
   { path: "/swap", title: "Swap", note: "price chart, pools and a swap with its expected cost shown before you sign" },
   { path: "/report", title: "My fills", note: "paste a wallet to audit what it paid in slippage and fees" },
+  {
+    path: "/report/tx",
+    title: "Check one transaction",
+    note: "paste a swap signature to see what it paid against the market",
+  },
 ] as const;
 
 function parameterLine(parameter: Json): string {

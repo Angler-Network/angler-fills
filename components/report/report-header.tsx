@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { JsonLink } from "@/components/ui/json-link";
 import { ModeBadge } from "@/components/ui/mode-badge";
 import type { WalletReport } from "@/lib/report/ingest/report-schema";
@@ -23,6 +24,9 @@ export function ReportHeader({ report }: ReportHeaderProps) {
       <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-control text-app-muted">
         <span className="break-all font-mono">{report.wallet}</span>
         <JsonLink href={reportUrl(report.wallet)} subject="report" />
+        <Link href="/report/tx" className="text-caption underline underline-offset-2 hover:text-app-ink">
+          Check one transaction
+        </Link>
       </p>
       <dl className="flex flex-wrap gap-x-6 gap-y-1 text-control">
         <div className="flex gap-2">

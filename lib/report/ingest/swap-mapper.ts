@@ -3,7 +3,8 @@ import { feeParts } from "@/lib/solana/fee-parts";
 import type { NetworkFeeRead } from "@/lib/solana/network-fee-read";
 import type { NetworkFeeParts, Swap } from "../types";
 
-function partsOf(fee: NetworkFeeRead): NetworkFeeParts | null {
+/** The base and priority parts of a fee that was read, in lamports; null when its signatures were not read. */
+export function networkFeePartsOf(fee: NetworkFeeRead): NetworkFeeParts | null {
   if (fee.status !== "read") return null;
   const parts = feeParts(BigInt(fee.lamports), fee.signatureCount);
   return parts === null
@@ -24,7 +25,7 @@ export function toSwap(trade: WalletTrade, fee: NetworkFeeRead): Swap {
     executedSoldPriceUsd: trade.priceFromInUsd,
     executedBoughtPriceUsd: trade.priceToInUsd,
     networkFeeLamports: fee.status === "read" ? fee.lamports : null,
-    networkFeeParts: partsOf(fee),
+    networkFeeParts: networkFeePartsOf(fee),
     networkFeeRpcLimited: fee.status === "rpc_limited",
     networkFeeCountedOnAnotherSwap: false,
   };

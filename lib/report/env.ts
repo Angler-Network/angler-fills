@@ -1,6 +1,7 @@
 import { NEWS_MAX_PAGES } from "@/lib/angler/news-window";
 import { z } from "zod";
 import { type LabelledAddress, labelledAddressList } from "@/lib/address-list";
+import { solanaSignatureSchema } from "@/lib/solana/signature";
 import { nonNegativeInt, optionalText, positiveDecimalText, positiveInt, positiveIntMax } from "@/lib/env-parsers";
 
 /** Upper bounds: a typo in the env must not turn one report into thousands of Coingecko calls. */
@@ -28,6 +29,8 @@ export const reportEnvShape = {
   REPORT_FEE_FILL_ROUNDS: nonNegativeInt.max(MAX_FEE_FILL_ROUNDS),
   // Blank means no examples on the report page.
   REPORT_EXAMPLE_WALLETS: optionalText.pipe(labelledAddressList(MAX_EXAMPLE_WALLETS).optional()),
+  // Blank means no sample on the transaction check.
+  REPORT_TX_SAMPLE_SIGNATURE: optionalText.pipe(solanaSignatureSchema.optional()),
   LATENCY_NEWS_CONCURRENCY: positiveIntMax(MAX_LATENCY_NEWS_CONCURRENCY),
   // A coin reads up to NEWS_MAX_PAGES pages, so a smaller budget could not always read even one coin.
   LATENCY_NEWS_MAX_CALLS: positiveInt.min(NEWS_MAX_PAGES).max(MAX_LATENCY_NEWS_CALLS),
@@ -54,6 +57,8 @@ export type ReportSettings = {
   feeFillRounds: number;
   /** Wallets with swaps that the report page offers as examples, as cards above the address field, each with a label. Empty shows none. */
   exampleWallets: LabelledAddress[];
+  /** A swap signature the transaction check offers as a sample, or null for none. */
+  txSampleSignature: string | null;
   /** Coins whose news is read from Angler at the same time for the latency section. */
   latencyNewsConcurrency: number;
   /** Angler calls (one per page) one report may spend on the news of its coins. A coin that meets an empty budget is skipped and listed. */
@@ -72,6 +77,7 @@ export function reportSettings(e: z.output<z.ZodObject<typeof reportEnvShape>>):
     limitedCacheSeconds: e.REPORT_LIMITED_CACHE_SECONDS,
     feeFillRounds: e.REPORT_FEE_FILL_ROUNDS,
     exampleWallets: e.REPORT_EXAMPLE_WALLETS ?? [],
+    txSampleSignature: e.REPORT_TX_SAMPLE_SIGNATURE ?? null,
     latencyNewsConcurrency: e.LATENCY_NEWS_CONCURRENCY,
     latencyNewsMaxCalls: e.LATENCY_NEWS_MAX_CALLS,
   };

@@ -23,7 +23,7 @@ const PHONE = { width: 390, height: 844 };
 
 // The same limits as production, raised: one test run asks for more in a minute than one client may.
 const RATE_LIMITS = Object.fromEntries(
-  ["REPORT", "SWAP", "BACKTEST", "GAUGE", "ARM", "GUARD", "SPOT", "PRETRADE"].map((route) => [
+  ["REPORT", "REPORT_BUILDS_GLOBAL", "SWAP", "BACKTEST", "GAUGE", "ARM", "GUARD", "SPOT", "PRETRADE"].map((route) => [
     `RATE_LIMIT_${route}`,
     "1000",
   ]),

@@ -14,12 +14,15 @@ import {
   exampleTimeText,
 } from "@/lib/report/view/example-cards";
 import { shortAddress } from "@/lib/solana/tokens";
+import { TxCheckForm } from "./tx/tx-check-form";
 
 type ReportEntryProps = {
   /** Wallets with swaps, from the settings, each with the report last built for it or the result the recorder read. */
   examples: readonly ExampleCard[];
   /** What the address field got when it was not an address: the field keeps it and says so. */
   invalidText: string | null;
+  /** The swap signature "Check one transaction" offers to try, or null for none. */
+  txSample: string | null;
 };
 
 function ExampleCards({ cards }: { cards: readonly ExampleCard[] }) {
@@ -63,7 +66,7 @@ function ExampleCards({ cards }: { cards: readonly ExampleCard[] }) {
  * The report of a wallet: a pasted address opens it (the form is a plain GET, so it works before the page has loaded),
  * so does the connected wallet, and the example wallets link to theirs.
  */
-export function ReportEntry({ examples, invalidText }: ReportEntryProps) {
+export function ReportEntry({ examples, invalidText, txSample }: ReportEntryProps) {
   const { address } = useSolanaWallet();
   const router = useRouter();
 
@@ -108,6 +111,13 @@ export function ReportEntry({ examples, invalidText }: ReportEntryProps) {
         </div>
       )}
       {examples.length > 0 && <ExampleCards cards={examples} />}
+      <div className="flex flex-col gap-2">
+        <h2 className="text-setting-title">Check one transaction</h2>
+        <p className="text-control text-app-muted">
+          Or paste one swap&apos;s signature to see what it paid and received against the market price at that minute.
+        </p>
+        <TxCheckForm invalidText={null} sample={txSample} />
+      </div>
     </section>
   );
 }
