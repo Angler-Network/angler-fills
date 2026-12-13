@@ -8,7 +8,7 @@ test("the rule reads as a sentence with the token as a chip, and the chips of to
   page,
 }) => {
   await page.goto("/headline");
-  const form = page.getByRole("form", { name: "Headline Order rule" });
+  const form = page.getByRole("form", { name: "Headline order rule" });
 
   await expect(form.getByText("When", { exact: true })).toBeVisible();
   await expect(form.getByText("news scores", { exact: true })).toBeVisible();
@@ -30,7 +30,7 @@ test("a bar of the histogram sets the minimum, and the line says how many headli
   page,
 }) => {
   await page.goto("/headline");
-  const form = page.getByRole("form", { name: "Headline Order rule" });
+  const form = page.getByRole("form", { name: "Headline order rule" });
   const bars = form.getByRole("group", { name: /^Headlines of JUP by importance/ });
   await bars.getByRole("button", { name: /Set the minimum to 30$/ }).click();
   await expect(page.getByLabel("Minimum importance")).toHaveValue("30");
@@ -62,7 +62,7 @@ for (const bad of ["abc", "-5", "101"]) {
 
 test("a token with no recorded news says so and offers the tokens that have some", async ({ page }) => {
   await page.goto(`/headline?token=${USDC_MINT}`);
-  const form = page.getByRole("form", { name: "Headline Order rule" });
+  const form = page.getByRole("form", { name: "Headline order rule" });
   await expect(form.getByText(/^The demo has no recorded news for this token\./)).toBeVisible();
   const offered = form.getByRole("group", { name: "Tokens with headlines" });
   await expect(offered.getByRole("button").first()).toBeVisible();

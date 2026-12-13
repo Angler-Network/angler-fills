@@ -71,7 +71,7 @@ export function RuleForm({
       }}
     >
       <h2 id="rule-title" className="text-setting-title">
-        Headline Order rule
+        Headline order rule
       </h2>
       <RuleSentence values={values} issues={checked.issues} symbol={symbol} onChange={onChange} />
       <ImportanceHistogram
