@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { StateFrame } from "@/components/ui/state-frame";
+import { Newspaper } from "lucide-react";
 import type { BacktestResponse } from "@/lib/headline/api";
 import type { RulePatch } from "@/lib/headline/types";
 import { SECONDS_PER_MINUTE } from "@/lib/time";
@@ -64,22 +66,28 @@ export function BacktestContent({ response, onChangeRule, replay, tableMaxRows }
     <div className="flex flex-col gap-4">
       {stock !== null && <StockNotice notice={stock} />}
       {notices.length > 0 && (
-        <div className="flex flex-col items-start gap-3 rounded-card border border-app-hairline bg-app-card shadow-card p-4 text-control text-app-muted">
-          <ul role="status" className="flex flex-col gap-1">
+        <StateFrame
+          icon={Newspaper}
+          heading="h3"
+          title="No trade for this rule"
+          action={
+            suggestion !== null && (
+              <Button
+                type="button"
+                variant="primary"
+                onClick={() => onChangeRule({ minImportance: suggestion.minImportance })}
+              >
+                Use {suggestion.minImportance}
+              </Button>
+            )
+          }
+        >
+          <ul className="flex flex-col gap-1">
             {notices.map((notice) => (
               <li key={notice}>{notice}</li>
             ))}
           </ul>
-          {suggestion !== null && (
-            <Button
-              type="button"
-              variant="primary"
-              onClick={() => onChangeRule({ minImportance: suggestion.minImportance })}
-            >
-              Use {suggestion.minImportance}
-            </Button>
-          )}
-        </div>
+        </StateFrame>
       )}
       <BacktestProvenance response={response} />
       {hasTrades && (
