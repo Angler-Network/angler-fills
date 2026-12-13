@@ -147,7 +147,7 @@ describe("a backtest rule's swap, quoted and costed against Coingecko's prices",
 
   it("holds the quote against the estimate of one swap: half the round trip, impact plus one network fee", () => {
     // Size 1000 in 1998000: 1 USD of impact and 0.001 USD of fee per swap.
-    const estimate = estimateTradeCost(RULE, POOL, FEE);
+    const estimate = estimateTradeCost(RULE, POOL, { ...FEE, quotedImpact: null });
     expect(estimatePerLegBps(estimate)).toBe("10.01");
     expect(new Money(estimatePerLegBps(estimate)).times(2).toFixed()).toBe(estimate.estimatedCostBps);
   });

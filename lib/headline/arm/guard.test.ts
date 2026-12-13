@@ -27,6 +27,18 @@ describe("runGuard", () => {
     expect(result.quoteImpactBps).toBe("10");
   });
 
+  it("prices both swaps at the quote's impact when there is a quote, and on the pool without one", () => {
+    // 1000 in a 26113 pool costs 7.1% a swap by the pool model; the quote says 5 bps.
+    const small = { address: POOL.address, liquidityUsd: "26113" };
+    const quoted = runGuard({ ...BASE, pool: small, quotePriceImpact: "0.0005", thinShare: "1" });
+    expect(quoted.estimate?.impactSource).toBe("quote");
+    expect(closeTo(quoted.estimate?.estimatedCostBps ?? "", "10.02")).toBe(true);
+    expect(quoted.allowed).toBe(true);
+    const modelled = runGuard({ ...BASE, pool: small, quotePriceImpact: null, thinShare: "1" });
+    expect(modelled.estimate?.impactSource).toBe("pool_model");
+    expect(kinds({ pool: small, quotePriceImpact: null, thinShare: "1" })).toEqual(["cost_above_limit"]);
+  });
+
   it("blocks when the estimate is above the limit, and an estimate equal to it passes, as in the backtest", () => {
     expect(kinds({ rule: { ...RULE, maxCostBps: "15" } })).toEqual(["cost_above_limit"]);
     expect(kinds({ rule: { ...RULE, maxCostBps: COST_TOTAL_BPS } })).toEqual([]);
@@ -78,7 +90,7 @@ describe("runGuard", () => {
   });
 
   it("blocks on the quote's own price impact whatever its sign, and a missing liquidity figure", () => {
-    expect(kinds({ quotePriceImpact: "-0.0030" })).toEqual(["quote_impact_above_limit"]);
+    expect(kinds({ quotePriceImpact: "-0.0030" })).toEqual(["cost_above_limit", "quote_impact_above_limit"]);
     expect(kinds({ pool: { address: POOL.address, liquidityUsd: null } })).toContain("liquidity_unknown");
     expect(kinds({ pool: null })).toContain("liquidity_unknown");
   });

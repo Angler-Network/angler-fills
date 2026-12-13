@@ -66,7 +66,9 @@ test("in demo mode the totals say no live quote was read, and why, next to the e
 }) => {
   const check = await runBacktest(page);
   await expect(check).toContainText("Quote not read. Demo mode reads no live quote");
-  await expect(check).toContainText(/This backtest estimates \d+\.\d\d% \(\d+(\.\d)? bps\) per swap/);
+  await expect(check).toContainText(
+    /Every trade pays the pool model instead: \d+\.\d\d% \(\d+(\.\d)? bps\) a swap on the reserve of .+, the deepest credible pool of JUP\./,
+  );
   await expect(check.getByRole("group", { name: /^Source:/ })).toHaveCount(0);
 });
 
@@ -78,7 +80,7 @@ test("a read quote shows its cost one way next to the estimate per swap, which w
   await expect(check).toContainText(
     /(Buying|Selling) \$[\d,.]+ of JUP through Jupiter now costs 0\.14% \(13\.7 bps\) one way, fees included\./,
   );
-  await expect(check).toContainText(/The estimate is \d+(\.\d)? bps (above|below) the quote/);
+  await expect(check).toContainText(/The pool model is \d+(\.\d)? bps (above|below) the quote/);
   await expect(check).toContainText("1,001.35 USDC for 4,963.56 JUP: $0.201468 per JUP");
   await expect(check.getByRole("group", { name: "Source: Jupiter quote" })).toBeVisible();
   await expect(check.getByRole("group", { name: "Source: Prices the quote is held against" })).toBeVisible();

@@ -4,7 +4,9 @@ import { collectReadTime } from "@/lib/coingecko/read-time";
 import { getTokenPrices } from "@/lib/coingecko/token-price";
 import { type AppConfig, getConfig } from "@/lib/config";
 import type { GuardInputs } from "@/lib/headline/arm/api";
+import { tokenPools } from "@/lib/coingecko/token-pools";
 import { readMainPool } from "@/lib/pretrade/market";
+import { deepestPool } from "@/lib/spot/main-pool";
 import type { Provenance } from "@/lib/provenance";
 import { USDC } from "@/lib/solana/tokens";
 import { armCaches, getUnlessLimited } from "./arm-cache";
@@ -40,6 +42,12 @@ export function readGuardInputs(
 
 async function readUncached(token: string, config: AppConfig, now: Date): Promise<GuardInputs> {
   const main = await readMainPool(token, config, now);
+  // The same pools answer as the main pool's read, served from the client's cache.
+  const deepest = deepestPool(
+    await tokenPools({ tokenAddress: token }, config),
+    token,
+    config.spot.maxLiquidityToVolume,
+  );
   const { value: prices, upstreamReadAt } = await collectReadTime((): Promise<Record<string, string>> =>
     getTokenPrices([USDC.mint, config.solMint], config).catch((error: unknown) => {
       // A rate limit says nothing about the prices: the guard would block a good match as a cost problem.
@@ -52,6 +60,15 @@ async function readUncached(token: string, config: AppConfig, now: Date): Promis
   return {
     ...main,
     provenance: guardProvenance(main.provenance, payPriceUsd !== null || solPriceUsd !== null, upstreamReadAt),
+    costPool:
+      deepest === undefined
+        ? null
+        : {
+            address: deepest.address,
+            name: deepest.name,
+            dex: deepest.dex?.name ?? null,
+            reserveInUsd: deepest.reserveInUsd,
+          },
     networkFeeLamports: config.networkFeeEstimateLamports,
     payPriceUsd,
     solPriceUsd,

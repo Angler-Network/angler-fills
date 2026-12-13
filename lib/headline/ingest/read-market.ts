@@ -9,7 +9,7 @@ import type { AppConfig } from "@/lib/config";
 import { getOrNull } from "@/lib/coingecko/get-or-null";
 import { rankSolFeePools } from "@/lib/report/ingest/sol-fee-pool";
 import { parseDecimal } from "@/lib/money";
-import { mainPool } from "@/lib/spot/main-pool";
+import { deepestPool, mainPool } from "@/lib/spot/main-pool";
 import { stockOfMint, type TokenizedStock } from "@/lib/headline/stocks";
 import { tokenSide } from "@/lib/spot/pools";
 import { candlePageRequest } from "./requests";
@@ -55,6 +55,9 @@ export type TokenRead = {
   pool: Pool;
   /** Set when no pool had a listed coin on the other side and the first pool was taken. */
   poolNotice: string | undefined;
+  /** The pool the cost is estimated on (`deepestPool`), else the main pool when no pool qualifies. */
+  costPool: Pool;
+  costPoolIs: "deepest" | "main";
   token: { address: string; symbol: string; coinId: string | undefined; stock: TokenizedStock | undefined };
   /**
    * The listed coin, whose name the news is matched on. Null when Coingecko links the token to no coin, knows none, or the
@@ -71,10 +74,18 @@ export async function readTokenCoin(tokenAddress: string, config: AppConfig, get
   const pools = await getOrNull(get(tokenPoolsRequest(config.coingecko.network, { tokenAddress }), tokenPoolsSchema));
   const { pool, notice: poolNotice } = mainPool(pools ?? [], tokenAddress, config.spot.maxLiquidityToVolume);
   if (pool === undefined) return null;
+  const deepest = deepestPool(pools ?? [], tokenAddress, config.spot.maxLiquidityToVolume);
   const token = tokenSide(pool, tokenAddress) === "quote" ? pool.quoteToken : pool.baseToken;
   const coinId = token.coingeckoCoinId;
   const stock = stockOfMint(config.headline.tokenizedStocks, token.address);
   const needsCoin = coinId !== undefined && tokenAddress !== config.solMint && stock === undefined;
   const coin = !needsCoin ? null : await getOrNull(get(coinRequest(coinId), coinSchema));
-  return { pool, poolNotice, token: { address: token.address, symbol: token.symbol, coinId, stock }, coin };
+  return {
+    pool,
+    poolNotice,
+    costPool: deepest ?? pool,
+    costPoolIs: deepest === undefined ? "main" : "deepest",
+    token: { address: token.address, symbol: token.symbol, coinId, stock },
+    coin,
+  };
 }

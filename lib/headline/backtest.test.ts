@@ -197,7 +197,11 @@ describe("runBacktest totals", () => {
   it("leaves the network fee out of the totals without a SOL price", () => {
     const candles = minuteCandles(60, { 1: "1", 11: "1.01" });
     const result = runBacktest(
-      input({ candles, news: [news("a", at(1))], cost: { networkFeeLamports: 5000, solPriceUsd: null } }),
+      input({
+        candles,
+        news: [news("a", at(1))],
+        cost: { networkFeeLamports: 5000, solPriceUsd: null, quotedImpact: null },
+      }),
     );
     const trade = only(result.trades, "taken");
     expect(trade.estimate.networkFee).toEqual({ lamports: 5000, usdPerLeg: null, solPriceUsd: null });

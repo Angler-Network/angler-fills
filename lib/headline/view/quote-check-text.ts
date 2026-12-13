@@ -12,23 +12,23 @@ export function quotedSwapText(check: Pick<QuoteCheck, "side" | "sizeUsd">, symb
 }
 
 /**
- * Which way the estimate errs today. Below the quote is the warning: the backtest then counts less cost than a fill
- * would pay, so its results read better than they would trade.
+ * Which way the pool model errs today against the quote. The trades pay the quote when it is read, so this says how far
+ * the fallback would be off; below the quote is the warning: the model would count less cost than a fill pays.
  */
 export function quoteVerdict(read: Pick<QuoteRead, "differenceBps">): QuoteVerdict {
   const difference = parseDecimal(read.differenceBps);
   const gap = formatRateParts(difference.abs()).basis;
   // A gap that the formatter shows as zero is said as a match, never as "0 bps above".
-  if (gap === formatRateParts("0").basis) return { tone: "muted", text: "The estimate matches the quote." };
+  if (gap === formatRateParts("0").basis) return { tone: "muted", text: "The pool model matches the quote." };
   if (difference.gt(0)) {
     return {
       tone: "ink",
-      text: `The estimate is ${gap} above the quote: the backtest counts more cost per swap than Jupiter charges now.`,
+      text: `The pool model is ${gap} above the quote: it would count more cost per swap than Jupiter charges now.`,
     };
   }
   return {
     tone: "warn",
-    text: `The estimate is ${gap} below the quote: the backtest counts less cost per swap than Jupiter charges now, so its net results read better than a fill today would.`,
+    text: `The pool model is ${gap} below the quote: it would count less cost per swap than Jupiter charges now.`,
   };
 }
 
@@ -40,7 +40,7 @@ export function quoteDetailText(read: QuoteRead, side: QuoteCheck["side"], symbo
   const parts = [
     `${amount(read.inAmount, input)} for ${amount(read.outAmount, output)}: ${formatTokenPrice(read.fillPriceUsd)} per ${symbol}, against Coingecko's ${formatTokenPrice(token.priceUsd)} in ${read.pricePool.name}, the price of its last trade; ${usdc.symbol} at ${formatTokenPrice(usdc.priceUsd)}.`,
     read.networkFeeUsd === null
-      ? "No SOL price, so no network fee, as in the estimate."
+      ? "No SOL price, so no network fee, as in the trades."
       : `Network fee ${formatUsd(read.networkFeeUsd)} per swap, at the backtest's SOL price.`,
   ];
   if (read.route.length > 0) parts.push(`Route: ${read.route.join(", ")}.`);

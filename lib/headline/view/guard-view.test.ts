@@ -48,7 +48,7 @@ describe("verdictSentence", () => {
   });
 
   it("names the cost, the limit, the pool and the share of the pool when the cost blocks", () => {
-    const guard = runGuard({ ...base, pool: { address: "P", liquidityUsd: "26113" } });
+    const guard = runGuard({ ...base, quotePriceImpact: null, pool: { address: "P", liquidityUsd: "26113" } });
     expect(verdictSentence(guard)).toBe(
       "Blocked: estimated cost 14.23% (1422.8 bps) is above your 0.50% (50 bps) limit. Pool $26,113; your trade is 3.82% of it.",
     );
@@ -58,6 +58,7 @@ describe("verdictSentence", () => {
     const guard = runGuard({
       ...base,
       rule: { ...RULE, maxCostBps: "5" },
+      quotePriceImpact: null,
       pool: { address: "P", liquidityUsd: "1500000" },
     });
     expect(verdictSentence(guard)).toMatch(

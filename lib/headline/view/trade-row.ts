@@ -48,6 +48,10 @@ type MoneyView = {
 export type RowSources = {
   /** "read 15:09:15 UTC (...)" or "recorded ...": when the pool liquidity was read. */
   liquidityRead: string;
+  /** The pool the pool model prices a swap on: "JUP / SOL, Meteora". */
+  costPoolName: string;
+  /** When the live quote the trades pay was read, or null when there is no quote. */
+  quoteRead: string | null;
   /** Text of the time of the SOL price's candle, or null when there is no SOL price. */
   solCandleText: string | null;
   /** The edge check of the whole run: it decides the rows the edge blocked. */
@@ -109,7 +113,17 @@ function exactValues(trade: PricedTrade, sources: RowSources): ExactValue[] {
   return [
     { label: "Ingest time used, unix seconds, rounded up", value: String(trade.ingestedAt) },
     { label: "Size", value: estimate.sizeUsd },
-    { label: "Pool liquidity, today's value, not at the time of the news", value: estimate.poolLiquidityUsd },
+    {
+      label: "Impact of each swap from",
+      value:
+        estimate.impactSource === "quote"
+          ? "today's live Jupiter quote at the size"
+          : "the pool model on the pool's reserve",
+    },
+    {
+      label: `Liquidity of ${sources.costPoolName}, today's value, not at the time of the news`,
+      value: estimate.poolLiquidityUsd,
+    },
     { label: "Entry price, close of the entry candle", value: trade.entry.price },
     { label: "Exit price, close of the exit candle", value: trade.exit.price },
     { label: "Gross return", value: trade.grossReturn },
@@ -138,7 +152,10 @@ function exactValues(trade: PricedTrade, sources: RowSources): ExactValue[] {
 
 function estimatedInputs(trade: PricedTrade, sources: RowSources): string {
   const { estimate } = trade;
-  return `Pool ${formatUsdWhole(estimate.poolLiquidityUsd)} today (${sources.liquidityRead}) · size ${usd(estimate.sizeUsd)} · impact ${formatPercent(estimate.entry.impactFraction)} in, ${formatPercent(estimate.exit.impactFraction)} out`;
+  if (estimate.impactSource === "quote") {
+    return `Live Jupiter quote at ${usd(estimate.sizeUsd)} (${sources.quoteRead ?? "read now"}) · impact ${formatPercent(estimate.entry.impactFraction)} a swap, counted on the entry and the exit`;
+  }
+  return `Pool ${sources.costPoolName}, ${formatUsdWhole(estimate.poolLiquidityUsd)} today (${sources.liquidityRead}) · size ${usd(estimate.sizeUsd)} · impact ${formatPercent(estimate.entry.impactFraction)} in, ${formatPercent(estimate.exit.impactFraction)} out`;
 }
 
 function realisedInputs(trade: PricedTrade, sources: RowSources): string {

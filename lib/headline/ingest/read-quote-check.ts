@@ -16,7 +16,7 @@ import { tokenPriceUsd, tokenSide } from "@/lib/spot/pools";
 import { MS_PER_SECOND } from "@/lib/time";
 import { estimatePerLegBps, planQuote, quoteFigures } from "@/lib/headline/quote-check";
 import type { QuoteCheck, QuotedToken } from "@/lib/headline/quote-check-schema";
-import type { CostEstimate, CostParams, Rule } from "@/lib/headline/types";
+import type { CostEstimate, FeeParams, Rule } from "@/lib/headline/types";
 
 const PRICES_SOURCE = {
   source: "token pools (the token's, USDC's)",
@@ -119,7 +119,7 @@ export async function readQuoteLeg(args: QuoteLegArgs): Promise<QuoteLeg> {
 }
 
 /** The check of the answer: the quote's figures held against the estimate, with the backtest's network fee. */
-export function quoteCheckOf(rule: Rule, leg: QuoteLeg, estimate: CostEstimate, cost: CostParams): QuoteCheck {
+export function quoteCheckOf(rule: Rule, leg: QuoteLeg, estimate: CostEstimate, cost: FeeParams): QuoteCheck {
   const perLeg = estimatePerLegBps(estimate);
   const base = { side: rule.side, sizeUsd: rule.sizeUsd, estimatePerLegBps: perLeg };
   if (leg.status === "not_read") return { ...base, quote: leg };
