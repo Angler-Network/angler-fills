@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { Dec } from "./support/decimal";
 import { savePageScreenshot } from "./support/screenshot";
 
-const CHECK = { name: "Cost check against a live Jupiter quote" };
+const CHECK = { name: "Cost of each swap: live Jupiter quote" };
 const QUOTE_COST_BPS = "13.72";
 
 /** A quote as the server reads it live: 1,001.35 USDC for 4,963.56 JUP, 13.72 bps one way against Coingecko's pool prices. */
