@@ -65,12 +65,19 @@ function waysOf({ feature, swap, audit, auditWallet }: Landing): WayIn[] {
       caption: "Fill price against the market price at that minute, for every swap.",
       source: audit === null ? null : sourceLine(PROVIDERS.coingecko.name, audit.readAt, audit.recorded),
     },
+    {
+      href: "/report/tx",
+      title: "Check one transaction",
+      figure: null,
+      caption: "Paste a swap signature: what it paid and received, against the market price at that minute.",
+      source: null,
+    },
   ];
 }
 
 const NO_KEY_LINE = "Every figure names its source and read time. No wallet or key needed to try.";
 
-/** The first screen: what the product is, the featured rule, the three ways in and the tokens with headlines. */
+/** The first screen: what the product is, the featured rule, the ways in and the tokens with headlines. */
 export function LandingScreen({ landing, tokenRule }: LandingScreenProps) {
   const finding = landing.feature?.finding ?? null;
   return (

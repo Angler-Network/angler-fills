@@ -51,7 +51,7 @@ function inUiUnits(swap: Swap, market: SwapMarketData, scaled: ReadonlyMap<strin
 }
 
 /** The symbols of the swaps' tokens. Coingecko answers the address as the symbol of a token it does not name: that is no symbol. */
-function tokenSymbols(market: readonly (SwapMarketData | null)[]): Record<string, string> {
+export function tokenSymbols(market: readonly (SwapMarketData | null)[]): Record<string, string> {
   const symbols: Record<string, string> = {};
   for (const data of market) {
     for (const { address, symbol } of data?.poolTokens ?? []) {

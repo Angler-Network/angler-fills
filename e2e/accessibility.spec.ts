@@ -96,6 +96,14 @@ const pages: PageUnderTest[] = [
     },
   },
   {
+    name: "transaction report of the sample swap",
+    open: async (page) => {
+      await page.goto("/report/tx");
+      await page.getByRole("link", { name: "Try a sample" }).click();
+      await expect(page.getByRole("region", { name: "Cost against the market" })).toBeVisible();
+    },
+  },
+  {
     name: "execution report asking for a wallet",
     open: async (page) => {
       await page.goto(`${SIGNING_URL}/report`);

@@ -13,7 +13,7 @@ export type SwapToken = {
 // Protocol constants: USDC's mint and the decimals of SOL and USDC are fixed on Solana mainnet.
 /** The token an armed Headline Order pays with: the rule's size is in USD, and USDC is the dollar token the swap card also sells. */
 export const USDC: SwapToken = { mint: "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v", symbol: "USDC", decimals: 6 };
-const SOL_DECIMALS = 9;
+export const SOL_DECIMALS = 9;
 
 /**
  * The tokens a user can sell in the swap card. SOL is swapped as wrapped SOL, which Jupiter wraps and unwraps itself.

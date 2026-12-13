@@ -1,0 +1,101 @@
+import { Card } from "@/components/ui/card";
+import { SourceChip } from "@/components/ui/source-chip";
+import { formatRate, formatUsd } from "@/lib/format";
+import { PROVIDERS, poolPageUrl } from "@/lib/links";
+import type { TxReport, TxSwapOutcome } from "@/lib/report/tx/tx-report-schema";
+import type { CostRow } from "@/lib/report/view/row-types";
+import { useCostTone } from "../cost-levels";
+import { StatTile } from "../stat-tile";
+import { SwapDetail } from "../swap-detail";
+
+type TxCostProps = {
+  report: TxReport;
+  outcome: TxSwapOutcome;
+  row: CostRow;
+};
+
+function feeHint({ networkFee }: TxReport, row: CostRow): string {
+  const total = `${networkFee.lamports} lamports`;
+  const parts =
+    networkFee.baseLamports === null || networkFee.priorityLamports === null
+      ? total
+      : `${total}: base ${networkFee.baseLamports}, priority ${networkFee.priorityLamports}`;
+  return row.networkFee.status === "priced" ? `${parts}, at SOL ${row.networkFee.solBenchmark.price}` : parts;
+}
+
+function PoolLink({ network, pool, side }: { network: string; pool: TxSwapOutcome["pools"]["sold"]; side: string }) {
+  if (pool === null) return <li>{side}: no CoinGecko trade of this transaction</li>;
+  return (
+    <li>
+      {side}:{" "}
+      <a
+        href={poolPageUrl(network, pool.address)}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="break-all underline"
+      >
+        {pool.dex} pool {pool.address}
+      </a>
+    </li>
+  );
+}
+
+/** The cost of the swap against the market, with every input of the wallet report's row so it can be redone. */
+export function TxCost({ report, outcome, row }: TxCostProps) {
+  const fee = row.networkFee.status === "priced" ? formatUsd(row.networkFee.usd) : "unavailable";
+  const tone = useCostTone().rate(row.costBps);
+  return (
+    <Card title="Cost against the market" titleId="tx-cost-title">
+      <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <StatTile
+          label="Total cost"
+          value={formatUsd(row.totalCost)}
+          hint="Price cost plus network fee"
+          valueClassName={tone}
+        />
+        <StatTile
+          label="Cost"
+          value={formatRate(row.costBps)}
+          hint={`Of ${formatUsd(row.valueIn)} paid, at the market price`}
+          valueClassName={tone}
+        />
+        <StatTile
+          label="Price cost"
+          value={formatUsd(row.priceCost)}
+          hint={`Value paid minus value received (${formatUsd(row.valueOut)})`}
+        />
+        <StatTile label="Network fee" value={fee} hint={feeHint(report, row)} />
+      </dl>
+      {row.status === "unreliable_market_price" && (
+        <p className="text-control text-app-danger">
+          The market price at that minute is unreliable for this swap (see the reasons under the row): the cost is
+          shown, and the wallet report leaves such a swap out of its totals.
+        </p>
+      )}
+      <SwapDetail
+        legs={[row]}
+        mostExpensive={null}
+        network={report.network}
+        symbols={report.tokenSymbols}
+        label="Inputs of the cost"
+      />
+      <ul className="flex flex-col gap-1 text-caption text-app-muted">
+        <PoolLink network={report.network} pool={outcome.pools.sold} side="Price of the token paid" />
+        <PoolLink network={report.network} pool={outcome.pools.bought} side="Price of the token received" />
+        <li>{report.sources.marketPrice.note}</li>
+        <li>
+          Thin liquidity compares the value paid with the thinner of those pools, today&apos;s liquidity, not at the
+          swap&apos;s time.
+        </li>
+      </ul>
+      <div className="flex flex-wrap items-center gap-1.5">
+        <SourceChip
+          subject="Market prices and pool liquidity"
+          provider={PROVIDERS.coingecko}
+          provenance={report.provenance.coingecko}
+          detail="liquidity is today's value"
+        />
+      </div>
+    </Card>
+  );
+}

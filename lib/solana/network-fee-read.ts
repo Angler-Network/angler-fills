@@ -1,3 +1,5 @@
+import type { TransactionFacts } from "./transaction-facts";
+
 /** What a transaction changed for one owner of one mint, in base units: negative when the owner paid. */
 export type TokenChange = { owner: string; mint: string; units: bigint; decimals: number };
 
@@ -13,6 +15,8 @@ export type NetworkFeeRead =
       tokenChanges: TokenChange[];
       /** Signatures of the transaction (`transaction.signatures`), for the base fee. Null when the answer has none. */
       signatureCount: number | null;
+      /** Its signers, block time and SOL changes; absent when the answer does not hold them (the fee is still good). */
+      facts?: TransactionFacts;
       /** Epoch ms the RPC answered. Kept with a fee that is served from the fee cache, so it can be older than the report. Absent for a fixture. */
       readAt?: number;
     }
