@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { Geist_Mono } from "next/font/google";
 import type { ReactNode } from "react";
 import { AppHeader } from "@/components/layout/app-header";
+import { GithubButton, GithubStars } from "@/components/layout/github-button";
+import { SiteFooter } from "@/components/layout/site-footer";
 import { MobileNav } from "@/components/layout/mobile-nav";
 import { NavIconSprite } from "@/components/layout/nav-icon-sprite";
 import { TickerTape } from "@/components/layout/ticker-tape";
@@ -29,8 +31,17 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <NavIconSprite />
         <SolanaWalletProvider>
           <div className="flex min-h-screen flex-col">
-            <AppHeader />
+            <AppHeader
+              github={
+                <Suspense fallback={<GithubButton stars={null} />}>
+                  <GithubStars />
+                </Suspense>
+              }
+            />
             <main className="mx-auto w-full max-w-[100rem] flex-1 p-4">{children}</main>
+            <Suspense fallback={null}>
+              <SiteFooter />
+            </Suspense>
             {/* The tape reads its prices on its own, so a page never waits for it. */}
             <Suspense fallback={null}>
               <TickerTape />

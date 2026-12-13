@@ -25,8 +25,11 @@ type TokenSearchProps = {
   onSelect: (pool: PoolView) => void;
 };
 
-/** Each row is this tall and the list shows this many, so no row is cut by the edge of the box. */
-const ROW_REM = 3;
+/**
+ * Each row is this tall, room for its three lines (name and price, address and listed mark, liquidity), and the list
+ * shows this many, so no row is cut by the edge of the box.
+ */
+const ROW_REM = 4;
 const ROWS_SHOWN = 6;
 
 export function TokenSearch({ text, onTextChange, results, quoteAssets, onSelect }: TokenSearchProps) {
@@ -89,7 +92,7 @@ export function TokenSearch({ text, onTextChange, results, quoteAssets, onSelect
         className="h-10 w-full max-w-md rounded-inset border border-app-field-border bg-app-field px-3 text-control text-app-ink accent-focus placeholder:text-app-faint"
       />
       {searching && (
-        <div className="absolute z-10 mt-2 flex w-full max-w-md flex-col gap-2 rounded-card border border-app-hairline-strong bg-app-dialog p-2 shadow-lg">
+        <div className="absolute z-10 mt-2 flex max-h-[min(28rem,calc(100dvh-14rem))] w-full max-w-md flex-col gap-2 overflow-y-auto overscroll-contain rounded-card border border-app-hairline-strong bg-app-dialog p-2 shadow-lg">
           {results.status === "error" && <Notice tone="error">{results.message}</Notice>}
           {(results.status === "loading" || results.status === "idle") && <Notice>Searching…</Notice>}
           {results.status === "ready" && tokens.length === 0 && <Notice>No tokens found.</Notice>}
@@ -111,29 +114,31 @@ export function TokenSearch({ text, onTextChange, results, quoteAssets, onSelect
                   onMouseEnter={() => setHighlighted(index)}
                   onClick={() => choose(token)}
                   style={{ height: `${ROW_REM}rem` }}
-                  className={`flex cursor-pointer items-center justify-between gap-3 rounded-control px-2 ${
+                  className={`flex cursor-pointer items-center gap-3 rounded-control px-2 ${
                     index === active ? "bg-app-hover" : ""
                   }`}
                 >
                   <TokenLogo symbol={token.symbol} imageUrl={token.imageUrl} size="row" />
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-control text-app-ink">
-                      {token.symbol}
-                      {token.name !== token.symbol && (
-                        <span className="text-caption text-app-muted"> {token.name}</span>
-                      )}
+                  <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                    <span className="flex items-center justify-between gap-2">
+                      <span className="truncate text-control text-app-ink">
+                        {token.symbol}
+                        {token.name !== token.symbol && (
+                          <span className="text-caption text-app-muted"> {token.name}</span>
+                        )}
+                      </span>
+                      <span className="flex shrink-0 items-center gap-2 text-caption tabular-nums text-app-muted">
+                        {isThinPool(token.pool, results.data.thinPoolLiquidityUsd) && <Badge tone="bad">Thin</Badge>}
+                        <GlancePrice value={token.priceUsd} />
+                      </span>
                     </span>
                     <span className="flex items-center gap-1.5 text-caption text-app-muted">
-                      <span title={token.address}>{shortAddress(token.address)}</span>
+                      <span title={token.address} className="whitespace-nowrap">
+                        {shortAddress(token.address)}
+                      </span>
                       <ListedMark listed={token.listed} />
                     </span>
-                  </span>
-                  <span className="flex shrink-0 flex-col items-end text-caption tabular-nums text-app-muted">
-                    <span className="flex items-center gap-2">
-                      {isThinPool(token.pool, results.data.thinPoolLiquidityUsd) && <Badge tone="bad">Thin</Badge>}
-                      <GlancePrice value={token.priceUsd} />
-                    </span>
-                    <span>
+                    <span className="truncate text-caption tabular-nums text-app-muted">
                       {formatUsdCompact(token.liquidityUsd)} liquidity today in {token.pools}{" "}
                       {token.pools === 1 ? "pool" : "pools"}
                     </span>

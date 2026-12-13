@@ -52,3 +52,30 @@ test.describe("price tape", () => {
     for (const pixels of overflow) expect(pixels).toBeLessThanOrEqual(1);
   });
 });
+
+test("the top bar links the repository, and with GitHub out of reach it shows no star count, never a 0", async ({
+  page,
+}) => {
+  await page.goto("/report");
+  const github = page.getByRole("banner").getByRole("link", { name: /^Source on GitHub/ });
+  await expect(github).toHaveAttribute("href", "https://github.com/Angler-Network/angler-fills");
+  // The e2e servers run in demo mode, which reads no star count.
+  await expect(github).toHaveAccessibleName("Source on GitHub");
+  await expect(github).not.toContainText("0");
+});
+
+test("the footer is one row: by Angler, the repository, the data source, and no demo before it is set", async ({
+  page,
+}) => {
+  await page.goto("/report");
+  const footer = page.getByRole("contentinfo", { name: "Site" });
+  for (const [name, href] of [
+    ["by Angler", "https://www.angler.network"],
+    ["Source on GitHub", "https://github.com/Angler-Network/angler-fills"],
+    ["Data by CoinGecko", "https://www.coingecko.com/en/api"],
+  ] as const) {
+    await expect(footer.getByRole("link", { name, exact: true })).toHaveAttribute("href", href);
+  }
+  await expect(footer.getByRole("link")).toHaveCount(3);
+  await expect(footer.getByRole("link", { name: "Watch the demo" })).toHaveCount(0);
+});

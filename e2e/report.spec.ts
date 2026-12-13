@@ -230,7 +230,8 @@ test("an open source chip stays inside a 390 px screen, and Tab closes it", asyn
     .getByRole("group", { name: "Source: Network fees" });
   await expect(chip.getByRole("button")).toHaveText(/^\d+s ago$/);
   await chip.getByRole("button").click();
-  const panel = chip.locator('div[tabindex="-1"]');
+  // The open text is drawn on the page's body, named by the chip's button.
+  const panel = page.locator(`[id="${(await chip.getByRole("button").getAttribute("aria-controls")) ?? ""}"]`);
   const box = await panel.boundingBox();
   expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(390);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { PROVIDERS } from "@/lib/links";
 import { WalletButton } from "@/components/wallet/wallet-button";
@@ -18,12 +19,18 @@ function itemClass(active: boolean): string {
 
 /**
  * The top bar of Angler Trade: the mark and the name, the screens with their icons, then data attribution and the
- * wallet after a hairline. Below `lg` the screens move to the tab bar at the foot of the page.
+ * repository button and the wallet after a hairline. Below `lg` the screens move to the tab bar at the foot of the page.
+ * `github` is the repository button, read on the server.
  */
-export function AppHeader() {
+export function AppHeader({ github }: { github: ReactNode }) {
   const pathname = usePathname() ?? "";
+  // Opaque: a light control scrolled under a see-through bar took the contrast of its muted text below the minimum.
+  // `surface-chrome` only tints it, so `bg-app-panel` keeps it opaque.
   return (
-    <header className="surface-chrome sticky top-0 z-20 flex h-14 shrink-0 items-center gap-3 border-b border-app-hairline bg-app-panel/90 px-3 backdrop-blur sm:px-4">
+    <header
+      data-sticky-bar="top"
+      className="surface-chrome sticky top-0 z-20 flex h-14 shrink-0 items-center gap-3 border-b border-app-hairline bg-app-panel px-3 sm:px-4"
+    >
       {/* Not prefetched: the landing page reads the backtest, the pool and a report, and every page has this link. */}
       <Link
         href="/"
@@ -56,6 +63,7 @@ export function AppHeader() {
         >
           Data by CoinGecko
         </a>
+        {github}
         <WalletButton />
       </div>
     </header>
