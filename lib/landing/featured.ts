@@ -1,3 +1,4 @@
+import { inBackground } from "@/lib/warm-queue";
 import "server-only";
 import { describeError } from "@/lib/api/describe-error";
 import type { AppConfig } from "@/lib/config";
@@ -32,7 +33,7 @@ export async function refreshFeatured(config: AppConfig): Promise<void> {
   const runs: RuleRun[] = [];
   for (const rule of grid) {
     try {
-      runs.push({ rule, response: await cachedBacktest(rule, config) });
+      runs.push({ rule, response: await inBackground(headline.warmConcurrency, () => cachedBacktest(rule, config)) });
     } catch (error) {
       console.error("a backtest of the landing grid failed:", describeError(error));
     }

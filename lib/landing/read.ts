@@ -8,6 +8,7 @@ import { readMainPool, readTradePrices } from "@/lib/pretrade/market";
 import { cachedWalletReport, hasCachedReport } from "@/lib/report/ingest/report-cache";
 import { MS_PER_SECOND } from "@/lib/time";
 import { TtlCache } from "@/lib/ttl-cache";
+import { inBackground } from "@/lib/warm-queue";
 import { defaultRule } from "./default-rule";
 import { featuredRule } from "./featured";
 import { type Featured, featureOf } from "./featured-rule";
@@ -97,25 +98,40 @@ async function readAudit(config: AppConfig): Promise<{ audit: Audit | null; wall
 }
 
 let shared: TtlCache<Landing> | undefined;
-/** The last landing that was built: served at once while a newer one is read, so a visit never waits on the providers. */
+/** The last landing that was built: what every visit gets, while a newer one is read in the background. */
 let lastLanding: Landing | undefined;
 
-/**
- * The three figures of the landing page, read the way their screens read them and kept for `COINGECKO_CACHE_SECONDS`,
- * so a visit makes no new upstream call. Once one landing was built, a visit after it expired gets it at once and the
- * next one is read in the background. Nothing on the page is typed in.
- */
-export async function readLanding(config: AppConfig = getConfig()): Promise<Landing> {
-  shared ??= new TtlCache<Landing>(config.coingecko.cacheSeconds * MS_PER_SECOND, KEEP_FAILURE_MS, KEPT_LANDINGS);
-  const fresh = shared.peek("landing");
-  const read = fresh ?? buildLanding(shared, config);
-  if (fresh !== undefined || lastLanding === undefined) return read;
-  read.catch(() => undefined);
-  return lastLanding;
+/** The page before the first build: every card without its figure, and the links still work. */
+function emptyLanding(config: AppConfig): Landing {
+  return {
+    feature: null,
+    swap: null,
+    audit: null,
+    ruleHref: rulePageUrl(defaultRule(config)),
+    markets: { rows: [], provenance: null },
+    auditWallet: null,
+  };
 }
 
-function buildLanding(cache: TtlCache<Landing>, config: AppConfig): Promise<Landing> {
-  return cache.get("landing", async () => {
+/**
+ * The figures of the landing page, read the way their screens read them and kept for `COINGECKO_CACHE_SECONDS`. A visit
+ * never waits on the providers: it gets the last landing that was built (the page without figures until the first build)
+ * and, when that one expired, starts the next build in the background queue. Nothing on the page is typed in.
+ */
+export function readLanding(config: AppConfig = getConfig()): Promise<Landing> {
+  shared ??= new TtlCache<Landing>(config.coingecko.cacheSeconds * MS_PER_SECOND, KEEP_FAILURE_MS, KEPT_LANDINGS);
+  // Demo mode reads recorded files: its first build is quick, so the first visit gets the figures.
+  if (config.demoMode && lastLanding === undefined) return buildLanding(config);
+  if (shared.peek("landing") === undefined) {
+    inBackground(config.headline.warmConcurrency, () => buildLanding(config)).catch(() => undefined);
+  }
+  return Promise.resolve(lastLanding ?? emptyLanding(config));
+}
+
+/** Builds the landing now, or joins the build already running: the warm-up's step. */
+export function buildLanding(config: AppConfig = getConfig()): Promise<Landing> {
+  shared ??= new TtlCache<Landing>(config.coingecko.cacheSeconds * MS_PER_SECOND, KEEP_FAILURE_MS, KEPT_LANDINGS);
+  return shared.get("landing", async () => {
     const [feature, swap, auditRead, markets] = await Promise.all([
       orNull(() => readFeature(config), { get: () => lastGood.feature, set: (value) => (lastGood.feature = value) }),
       orNull(() => readSwap(config), { get: () => lastGood.swap, set: (value) => (lastGood.swap = value) }),

@@ -6,18 +6,20 @@ import { MS_PER_SECOND } from "@/lib/time";
 import { defaultRule } from "./default-rule";
 import { refreshFeatured } from "./featured";
 import { readNewsProfile } from "@/lib/headline/ingest/news-profile";
-import { readLanding } from "./read";
+import { inBackground } from "@/lib/warm-queue";
+import { buildLanding } from "./read";
 
 /** Twice in each life of a kept backtest, so the default rule's answer is renewed before it expires. */
 const RENEWALS_PER_LIFE = 2;
 
 async function renew(config: AppConfig): Promise<void> {
+  const limit = config.headline.warmConcurrency;
   try {
-    await cachedBacktest(defaultRule(config), config);
+    await inBackground(limit, () => cachedBacktest(defaultRule(config), config));
     // The chips' headline counts the landing's table shows: read again only when they expired.
-    await readNewsProfile(config.defaultTokenMint, config);
+    await inBackground(limit, () => readNewsProfile(config.defaultTokenMint, config));
     await refreshFeatured(config);
-    await readLanding(config);
+    await inBackground(limit, () => buildLanding(config));
   } catch (error) {
     console.error("keeping the landing warm failed:", describeError(error));
   }

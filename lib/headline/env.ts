@@ -11,6 +11,8 @@ const MAX_HEADLINE_NEWS_PAGES = 30;
 /** Each window is one Pro call, and one anonymous backtest reads up to this many. */
 const MAX_HEADLINE_COINGECKO_CALLS = 300;
 const MAX_HEADLINE_CANDLE_CONCURRENCY = 20;
+const MAX_WARM_CONCURRENCY = 4;
+const MAX_WARM_DELAY_SECONDS = 600;
 const MAX_HEADLINE_CHART_MARGIN_MINUTES = 120;
 const MAX_HEADLINE_TRADE_CHARTS = 200;
 const MAX_HEADLINE_TABLE_ROWS = 1000;
@@ -51,6 +53,8 @@ export const headlineEnvShape = {
   HEADLINE_BACKTEST_CACHE_SECONDS: positiveIntMax(MAX_HEADLINE_SLOW_CACHE_SECONDS),
   HEADLINE_BACKTEST_CACHE_ENTRIES: positiveIntMax(MAX_HEADLINE_BACKTEST_CACHE_ENTRIES),
   HEADLINE_WARM_AT_START: booleanFromEnv,
+  HEADLINE_WARM_CONCURRENCY: positiveIntMax(MAX_WARM_CONCURRENCY),
+  HEADLINE_WARM_DELAY_SECONDS: wholeNumber.max(MAX_WARM_DELAY_SECONDS),
   HEADLINE_SUGGESTED_RETRY_SECONDS: positiveIntMax(MAX_HEADLINE_SLOW_CACHE_SECONDS),
   HEADLINE_CHIP_CONCURRENCY: positiveIntMax(MAX_HEADLINE_CANDLE_CONCURRENCY),
   HEADLINE_STOCK_PROFILE_MIN_IMPORTANCE: wholeNumber.min(IMPORTANCE_MIN).max(IMPORTANCE_MAX),
@@ -112,6 +116,10 @@ export type HeadlineSettings = {
   backtestCacheEntries: number;
   /** Live mode: build the default backtest of every chip when the server starts. */
   warmAtStart: boolean;
+  /** Background warm-up reads that run at the same time, over the whole server. */
+  warmConcurrency: number;
+  /** Seconds after the start before the warm-up begins, so the first visits have the server to themselves. */
+  warmDelaySeconds: number;
   /** Seconds a chip whose count could not be read waits before it is read again. */
   suggestedRetrySeconds: number;
   /** Chips whose counts are read at the same time. */
@@ -151,6 +159,8 @@ export function headlineSettings(e: z.output<z.ZodObject<typeof headlineEnvShape
     backtestCacheSeconds: e.HEADLINE_BACKTEST_CACHE_SECONDS,
     backtestCacheEntries: e.HEADLINE_BACKTEST_CACHE_ENTRIES,
     warmAtStart: e.HEADLINE_WARM_AT_START,
+    warmConcurrency: e.HEADLINE_WARM_CONCURRENCY,
+    warmDelaySeconds: e.HEADLINE_WARM_DELAY_SECONDS,
     suggestedRetrySeconds: e.HEADLINE_SUGGESTED_RETRY_SECONDS,
     chipConcurrency: e.HEADLINE_CHIP_CONCURRENCY,
     stockProfileMinImportance: e.HEADLINE_STOCK_PROFILE_MIN_IMPORTANCE,

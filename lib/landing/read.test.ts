@@ -25,7 +25,8 @@ vi.mock("./figures", () => ({
 
 import { readLanding } from "./read";
 
-const config = parseConfig(reportEnv);
+// Live mode: demo mode builds its first landing in place.
+const config = parseConfig({ ...reportEnv, COINGECKO_API_KEY: "fake-coingecko" });
 const CACHE_MS = Number(reportEnv.COINGECKO_CACHE_SECONDS) * 1000;
 
 const labelOf = (landing: Awaited<ReturnType<typeof readLanding>>) =>
@@ -42,18 +43,22 @@ afterEach(() => {
 });
 
 describe("readLanding", () => {
-  it("serves the last landing at once when it expired, and reads the next one in the background", async () => {
+  it("never waits on a build: the page without figures first, then the last landing while the next one is read", async () => {
     let finish: (value: { label: string }) => void = () => undefined;
     mocks.backtest
       .mockResolvedValueOnce({ label: "first" })
       .mockImplementationOnce(() => new Promise((resolve) => (finish = resolve)));
 
-    expect(labelOf(await readLanding(config))).toBe("first");
-    vi.advanceTimersByTime(CACHE_MS + 1);
+    // Nothing was built yet: the visit gets the cards without figures, and the build starts in the background.
+    const cold = await readLanding(config);
+    expect(cold.feature).toBeNull();
+    expect(cold.markets.rows).toEqual([]);
+    await vi.waitFor(async () => expect(labelOf(await readLanding(config))).toBe("first"));
 
-    // The second read is still running: the visitor gets the first landing, not a wait.
+    vi.advanceTimersByTime(CACHE_MS + 1);
+    // The second build is still running: the visitor gets the first landing, not a wait.
     expect(labelOf(await readLanding(config))).toBe("first");
-    expect(mocks.backtest).toHaveBeenCalledTimes(2);
+    await vi.waitFor(() => expect(mocks.backtest).toHaveBeenCalledTimes(2));
 
     finish({ label: "second" });
     await vi.waitFor(async () => expect(labelOf(await readLanding(config))).toBe("second"));

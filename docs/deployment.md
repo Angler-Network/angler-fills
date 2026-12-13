@@ -118,6 +118,8 @@ To pin a release, use `sha-<short commit>` instead of `main`.
 | `HEADLINE_BACKTEST_CACHE_SECONDS`       | no                        | yes      | `1800` (seconds a backtest result is served again for the same rule)                                            |
 | `HEADLINE_BACKTEST_CACHE_ENTRIES`       | no                        | yes      | `50` (backtest results kept in memory at most)                                                                  |
 | `HEADLINE_WARM_AT_START`                | no                        | yes      | `true` (live mode: build the default backtest of every chip at start)                                           |
+| `HEADLINE_WARM_CONCURRENCY`             | no                        | yes      | `2` (warm-up reads at the same time over the whole server; at most 4)                                           |
+| `HEADLINE_WARM_DELAY_SECONDS`           | no                        | yes      | `20` (seconds after the start before the warm-up begins; at most 600)                                           |
 | `HEADLINE_SUGGESTED_RETRY_SECONDS`      | no                        | yes      | `300` (a chip whose count failed waits this long before it is read again)                                       |
 | `HEADLINE_STOCK_PROFILE_MIN_IMPORTANCE` | no                        | yes      | `20` (live: a tokenized stock's headline counts start here; the page says so)                                   |
 | `HEADLINE_CHIP_CONCURRENCY`             | no                        | yes      | `2` (chip counts read at the same time; Angler limits bursts)                                                   |
