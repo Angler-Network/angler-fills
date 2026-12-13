@@ -16,6 +16,10 @@ import {
 //   fakes every /api route those flows use (page.route); the preload answers the one RPC read the page makes.
 // A call the preload blocks is written to BLOCKED_HOSTS_FILE, and the global teardown fails the run when there is one.
 const SIGNING_SPEC = /(wallet|live-read|live-replay)\.spec\.ts$/;
+/** The overlay audit runs in its own projects: WebKit and Chromium, at a laptop's width and a phone's. */
+const OVERLAY_SPEC = /overlays\.spec\.ts$/;
+const LAPTOP = { width: 1440, height: 900 };
+const PHONE = { width: 390, height: 844 };
 
 // The same limits as production, raised: one test run asks for more in a minute than one client may.
 const RATE_LIMITS = Object.fromEntries(
@@ -65,13 +69,33 @@ export default defineConfig({
   projects: [
     {
       name: "desktop",
-      testIgnore: SIGNING_SPEC,
+      testIgnore: [SIGNING_SPEC, OVERLAY_SPEC],
       use: { ...devices["Desktop Chrome"], viewport: { width: 1280, height: 720 } },
     },
     {
       name: "phone",
-      testIgnore: SIGNING_SPEC,
+      testIgnore: [SIGNING_SPEC, OVERLAY_SPEC],
       use: { ...devices["Desktop Chrome"], viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true },
+    },
+    {
+      name: "overlays-chromium-1440",
+      testMatch: OVERLAY_SPEC,
+      use: { ...devices["Desktop Chrome"], viewport: LAPTOP },
+    },
+    {
+      name: "overlays-chromium-390",
+      testMatch: OVERLAY_SPEC,
+      use: { ...devices["Desktop Chrome"], viewport: PHONE, isMobile: true, hasTouch: true },
+    },
+    {
+      name: "overlays-webkit-1440",
+      testMatch: OVERLAY_SPEC,
+      use: { ...devices["Desktop Safari"], viewport: LAPTOP, launchOptions: {} },
+    },
+    {
+      name: "overlays-webkit-390",
+      testMatch: OVERLAY_SPEC,
+      use: { ...devices["iPhone 15"], viewport: PHONE, launchOptions: {} },
     },
     {
       name: "signing",

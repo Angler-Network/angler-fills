@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useNow } from "@/hooks/use-now";
 import { useReceivedAt } from "@/hooks/use-received-at";
 import { cacheText, chipTimeText, readTimeText, readStampText } from "@/lib/format-read-time";
@@ -12,6 +13,8 @@ const AGE_TICK_MS = 5 * MS_PER_SECOND;
 /** The gap the open text keeps to the edge of the screen, and the width it has when there is room. */
 const VIEWPORT_MARGIN_PX = 16;
 const PANEL_WIDTH_PX = 288;
+/** The gap between the chip and its open text. */
+const PANEL_GAP_PX = 4;
 
 type SourceChipProps = {
   /** What the figures are: "Price", "Pools, liquidity and volume". */
@@ -30,8 +33,9 @@ type SourceChipProps = {
 export function SourceChip({ subject, provider, provenance, detail }: SourceChipProps) {
   const now = useNow(AGE_TICK_MS);
   const [open, setOpen] = useState(false);
-  const [placement, setPlacement] = useState({ shiftPx: 0, widthPx: PANEL_WIDTH_PX });
+  const [placement, setPlacement] = useState({ topPx: 0, leftPx: 0, widthPx: PANEL_WIDTH_PX });
   const root = useRef<HTMLSpanElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
   const panelId = useId();
   const receivedAt = useReceivedAt(provenance, now);
   const age = readAgeSeconds({ provenance, receivedAt }, now);
@@ -42,7 +46,8 @@ export function SourceChip({ subject, provider, provenance, detail }: SourceChip
   useEffect(() => {
     if (!open) return;
     const close = (event: Event) => {
-      if (event instanceof KeyboardEvent ? event.key === "Escape" : !root.current?.contains(event.target as Node)) {
+      const inside = (node: Node) => root.current?.contains(node) === true || panel.current?.contains(node) === true;
+      if (event instanceof KeyboardEvent ? event.key === "Escape" : !inside(event.target as Node)) {
         setOpen(false);
       }
     };
@@ -54,14 +59,20 @@ export function SourceChip({ subject, provider, provenance, detail }: SourceChip
     };
   }, [open]);
 
-  // A chip late in a row would open its text past the screen's edge: it opens shifted back by the overflow, and no wider
-  // than the screen. The width is the page's, not the window's: on a phone the window grows to fit an overflowing page.
+  // The text opens on the page's body, under the chip, so no card, table or scroll box around the chip clips it. A chip
+  // late in a row opens it shifted back by the overflow, and no wider than the screen. The width is the page's, not the
+  // window's: on a phone the window grows to fit an overflowing page.
   function toggle() {
-    if (!open) {
+    const rect = root.current?.getBoundingClientRect();
+    if (!open && rect !== undefined) {
       const screenPx = document.documentElement.clientWidth;
       const widthPx = Math.min(PANEL_WIDTH_PX, screenPx - 2 * VIEWPORT_MARGIN_PX);
-      const left = root.current?.getBoundingClientRect().left ?? 0;
-      setPlacement({ shiftPx: Math.max(0, left + widthPx - (screenPx - VIEWPORT_MARGIN_PX)), widthPx });
+      const shiftPx = Math.max(0, rect.left + widthPx - (screenPx - VIEWPORT_MARGIN_PX));
+      setPlacement({
+        topPx: rect.bottom + window.scrollY + PANEL_GAP_PX,
+        leftPx: Math.max(VIEWPORT_MARGIN_PX, rect.left - shiftPx) + window.scrollX,
+        widthPx,
+      });
     }
     setOpen(!open);
   }
@@ -73,7 +84,8 @@ export function SourceChip({ subject, provider, provenance, detail }: SourceChip
       aria-label={`Source: ${subject}`}
       className="relative inline-flex"
       onBlur={(event) => {
-        if (!root.current?.contains(event.relatedTarget)) setOpen(false);
+        const next = event.relatedTarget;
+        if (!root.current?.contains(next) && !panel.current?.contains(next)) setOpen(false);
       }}
     >
       <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-chip bg-app-chip px-2 py-0.5 text-caption text-app-muted tabular-nums">
@@ -102,25 +114,28 @@ export function SourceChip({ subject, provider, provenance, detail }: SourceChip
           {time}
         </button>
       </span>
-      {open && (
-        <div
-          id={panelId}
-          tabIndex={-1}
-          style={{ width: placement.widthPx, transform: `translateX(-${placement.shiftPx}px)` }}
-          className="absolute left-0 top-full z-20 mt-1 flex flex-col gap-1 rounded-inset border border-app-hairline-strong bg-app-dialog p-3 text-caption text-app-muted"
-        >
-          <p className="font-medium text-app-ink">{subject}</p>
-          <p>
-            {provider.name} · <span title={provenance.endpoint}>{provenance.source}</span>
-          </p>
-          <p className="break-all font-mono text-app-faint">{provenance.endpoint}</p>
-          {[readTimeText(provenance, now, age), cache, detail]
-            .filter((part) => part !== null && part !== undefined)
-            .map((part) => (
-              <p key={part}>{part}</p>
-            ))}
-        </div>
-      )}
+      {open &&
+        createPortal(
+          <div
+            ref={panel}
+            id={panelId}
+            tabIndex={-1}
+            style={{ width: placement.widthPx, top: placement.topPx, left: placement.leftPx }}
+            className="absolute z-40 flex flex-col gap-1 rounded-inset border border-app-hairline-strong bg-app-dialog p-3 text-caption text-app-muted shadow-card"
+          >
+            <p className="font-medium text-app-ink">{subject}</p>
+            <p>
+              {provider.name} · <span title={provenance.endpoint}>{provenance.source}</span>
+            </p>
+            <p className="break-all font-mono text-app-faint">{provenance.endpoint}</p>
+            {[readTimeText(provenance, now, age), cache, detail]
+              .filter((part) => part !== null && part !== undefined)
+              .map((part) => (
+                <p key={part}>{part}</p>
+              ))}
+          </div>,
+          document.body,
+        )}
     </span>
   );
 }
