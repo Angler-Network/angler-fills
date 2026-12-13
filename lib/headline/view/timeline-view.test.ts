@@ -34,4 +34,16 @@ describe("timeline texts", () => {
     );
     expect(timelineItems(steps).at(-1)).toMatchObject({ timeText: "not recorded", moveText: "–" });
   });
+
+  it("names the entry moment as the entry candle's close, the time the entry price is known", () => {
+    // The candle opening 09:37 closes 09:38: the timeline's entry is 09:38, the candle card says it opens at 09:37.
+    const steps = [
+      step("received", "2026-06-28T09:36:01.300Z", "4.36"),
+      step("entry", "2026-06-28T09:38:00.000Z", "-9.43"),
+    ];
+    expect(timelineItems(steps).at(-1)).toMatchObject({
+      label: "Entry price, at the entry candle's close",
+      timeText: "28 Jun 2026, 09:38:00.0 UTC",
+    });
+  });
 });
