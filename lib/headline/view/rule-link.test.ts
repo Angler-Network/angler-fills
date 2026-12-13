@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readRuleLink, rulePageUrl } from "./rule-link";
+import { readReplayLink, readRuleLink, replayPageUrl, rulePageUrl } from "./rule-link";
 
 const MINT = "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN";
 const DEFAULTS = {
@@ -47,5 +47,25 @@ describe("readRuleLink", () => {
     const link = readRuleLink(params, DEFAULTS);
     expect(link.values).toEqual(values);
     expect([...link.invalid].sort()).toEqual([...invalid].sort());
+  });
+});
+
+describe("readReplayLink", () => {
+  const replayLink = Object.fromEntries(
+    new URL(replayPageUrl({ ...DEFAULTS, side: "buy", minImportance: 20, holdingMinutes: 60 }), "https://fills.example")
+      .searchParams,
+  );
+
+  it.each([
+    ["the landing's replay link", replayLink, true],
+    ["the rule's own link", { ...replayLink, replay: undefined }, false],
+    ["another replay value", { ...replayLink, replay: "all" }, false],
+    ["an invalid rule, so the defaults would be replayed", { ...replayLink, sizeUsd: "0" }, false],
+  ])("%s", (_name, params, replays) => {
+    expect(readReplayLink(params, readRuleLink(params, DEFAULTS))).toBe(replays);
+  });
+
+  it("opens the same rule as the rule's own link", () => {
+    expect(readRuleLink(replayLink, DEFAULTS)).toEqual({ values: DEFAULTS, invalid: [] });
   });
 });

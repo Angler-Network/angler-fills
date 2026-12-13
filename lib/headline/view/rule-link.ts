@@ -4,12 +4,28 @@ import { readRuleForm, type RuleFormValues } from "./rule-form";
 
 const PAGE_PATH = "/headline";
 
+const REPLAY_PARAM = "replay";
+/** The one value of `replay`: the newest headline of the backtest that has both candles. */
+const REPLAY_NEWEST = "newest";
+
 /** The page's link to a rule: open it and the page fills the form with the rule and runs it. */
 export function rulePageUrl(rule: Rule): string {
   return `${PAGE_PATH}?${ruleQuery(rule)}`;
 }
 
+/** The page's link to a rule that, once its backtest is read, also replays its newest priced headline step by step. */
+export function replayPageUrl(rule: Rule): string {
+  const query = ruleQuery(rule);
+  query.set(REPLAY_PARAM, REPLAY_NEWEST);
+  return `${PAGE_PATH}?${query}`;
+}
+
 type SearchParams = Readonly<Record<string, string | string[] | undefined>>;
+
+/** The link asks for the step-by-step replay. Only on a valid rule: the page never replays a rule the reader did not ask for. */
+export function readReplayLink(params: SearchParams, link: RuleLink): boolean {
+  return params[REPLAY_PARAM] === REPLAY_NEWEST && link.invalid.length === 0;
+}
 
 export type RuleLink = {
   /** What the form starts with: the link's rule, or the defaults when it held none or an invalid one. */
