@@ -16,7 +16,7 @@ type MarketsTableProps = {
   rule: Omit<Rule, "token">;
 };
 
-const HEAD = "px-3 py-2 text-right text-[11px] font-medium uppercase tracking-[0.06em] text-app-faint first:text-left";
+const HEAD = "px-3 py-2 text-right text-[11px] font-medium text-app-faint first:text-left";
 const CELL = "px-3 py-1.5 text-right";
 
 function Change({ percent }: { percent: string | null }) {
