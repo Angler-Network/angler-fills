@@ -71,7 +71,7 @@ const times = (dates: (Date | null)[]) => dates.filter((date) => date !== null).
 
 async function usdcPrice(config: AppConfig): Promise<{ priceUsd: string | null; readAt: Date | null }> {
   const { value, upstreamReadAt } = await collectReadTime(() => tokenPools({ tokenAddress: USDC.mint }, config));
-  const { pool } = mainPool(value, USDC.mint, poolRuleOf(config.spot, true));
+  const { pool } = mainPool(value, USDC.mint, poolRuleOf(config.spot, config.quoteAssetAddresses));
   return { priceUsd: pool === undefined ? null : tokenPriceUsd(pool, USDC.mint), readAt: upstreamReadAt };
 }
 

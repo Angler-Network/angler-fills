@@ -1,5 +1,5 @@
-import Link from "next/link";
 import type { Rule } from "@/lib/headline/types";
+import { ButtonLink } from "@/components/ui/button";
 import type { Audit } from "@/lib/landing/figures";
 import { type Landing } from "@/lib/landing/read";
 import { PROVIDERS } from "@/lib/links";
@@ -88,18 +88,12 @@ export function LandingScreen({ landing, tokenRule }: LandingScreenProps) {
           decides before your wallet signs.
         </p>
         <div className="mt-5 flex flex-wrap gap-3">
-          <Link
-            href={landing.ruleHref}
-            className="hero-button accent-focus bg-app-ink text-app-panel hover:scale-[1.02]"
-          >
+          <ButtonLink variant="primary" href={landing.ruleHref}>
             Run the backtest
-          </Link>
-          <Link
-            href="/swap"
-            className="hero-button accent-focus border border-app-hairline-strong text-app-ink hover:bg-app-chip"
-          >
+          </ButtonLink>
+          <ButtonLink variant="secondary" href="/swap">
             Open Swap
-          </Link>
+          </ButtonLink>
         </div>
       </section>
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">

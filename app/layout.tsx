@@ -5,6 +5,7 @@ import { AppHeader } from "@/components/layout/app-header";
 import { GithubButton, GithubStars } from "@/components/layout/github-button";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { MobileNav } from "@/components/layout/mobile-nav";
+import { ThemeScript } from "@/components/layout/theme-script";
 import { NavIconSprite } from "@/components/layout/nav-icon-sprite";
 import { TickerTape } from "@/components/layout/ticker-tape";
 import { Suspense } from "react";
@@ -26,7 +27,11 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={mono.variable}>
+    // The theme script sets `data-theme` before React hydrates, so the attribute differs from the server's on purpose.
+    <html lang="en" className={mono.variable} suppressHydrationWarning>
+      <head>
+        <ThemeScript />
+      </head>
       <body className="min-h-screen font-sans antialiased max-lg:pb-[calc(3.5rem+env(safe-area-inset-bottom))]">
         <NavIconSprite />
         <SolanaWalletProvider>

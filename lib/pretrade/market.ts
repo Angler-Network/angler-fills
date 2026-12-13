@@ -76,8 +76,8 @@ export async function readTradePrices(
       poolPrice(
         poolLists[index] ?? [],
         mint,
-        // A quote asset (USDC, SOL) is priced in its deepest active pool on either side: its deep pools list it second.
-        poolRuleOf(config.spot, config.quoteAssetAddresses.includes(mint)),
+        // A quote asset (USDC, SOL) is priced against another quote asset, on either side: its deep pools list it second.
+        poolRuleOf(config.spot, config.quoteAssetAddresses.includes(mint) ? config.quoteAssetAddresses : undefined),
       ),
     ]),
   );
