@@ -1,3 +1,4 @@
+import { LAMPORTS_PER_SIGNATURE } from "@/lib/solana/fee-parts";
 import { formatUtcMinute } from "./format-time";
 import { ruleLabel } from "./labels";
 import { parseDecimal, toDecimalString } from "../../money";
@@ -43,6 +44,19 @@ function candleTime(benchmark: CostRow["soldBenchmark"], swapTimestamp: number):
   return `${formatUtcMinute(benchmark.candleTimestamp)}, ${ruleLabel(benchmark, swapTimestamp)}, ${ageText(benchmark.ageSeconds)}`;
 }
 
+/** The network fee as its base and priority parts, in lamports and USD, when the transaction's signatures were read. */
+function feePartValues(fee: CostRow["networkFee"]): ExactValue[] {
+  if (fee.status !== "priced" || fee.parts === null || fee.parts === undefined) return [];
+  const { parts } = fee;
+  return [
+    { label: "Network fee, lamports", value: fee.lamports },
+    { label: `Base fee, lamports (${LAMPORTS_PER_SIGNATURE} per signature)`, value: parts.baseLamports },
+    { label: "Base fee", value: parts.baseUsd },
+    { label: "Priority fee, lamports (the fee minus the base)", value: parts.priorityLamports },
+    { label: "Priority fee", value: parts.priorityUsd },
+  ];
+}
+
 /** Every figure of a priced row as the exact decimal string, so a reader can redo the row without rounding. */
 export function exactValues(row: CostRow): ExactValue[] {
   const { networkFee, thinLiquidity, deviation } = row;
@@ -61,6 +75,7 @@ export function exactValues(row: CostRow): ExactValue[] {
           { label: "Network fee", value: networkFee.usd },
         ]
       : []),
+    ...feePartValues(networkFee),
     { label: "Sold worth", value: row.valueIn },
     { label: "Bought worth", value: row.valueOut },
     { label: "Price cost", value: row.priceCost },

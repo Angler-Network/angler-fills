@@ -188,13 +188,15 @@ const rpcBalance = ({ owner, mint, amount, decimals }: RpcTokenBalance) => ({
 export function rpcTransactionBody(
   fee: number | null,
   balances: { before: RpcTokenBalance[]; after: RpcTokenBalance[] } = { before: [], after: [] },
+  signatures?: string[],
 ) {
   const meta = {
     fee,
     preTokenBalances: balances.before.map(rpcBalance),
     postTokenBalances: balances.after.map(rpcBalance),
   };
-  return { jsonrpc: "2.0", id: 1, result: fee === null ? null : { slot: 1, blockTime: 1, meta } };
+  const transaction = signatures === undefined ? {} : { transaction: { signatures } };
+  return { jsonrpc: "2.0", id: 1, result: fee === null ? null : { slot: 1, blockTime: 1, meta, ...transaction } };
 }
 
 /** The `getAccountInfo` answer for a mint without the scaled UI extension: what most tokens are. */

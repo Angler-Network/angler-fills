@@ -38,6 +38,7 @@ describe("readNetworkFee", () => {
       status: "read",
       lamports: "5000",
       tokenChanges: [],
+      signatureCount: null,
       readAt: expect.any(Number),
     });
     const [url, init] = vi.mocked(fetch).mock.calls[0] ?? [];
@@ -45,6 +46,15 @@ describe("readNetworkFee", () => {
     expect(JSON.parse(String(init?.body))).toMatchObject({
       method: "getTransaction",
       params: [signature, { maxSupportedTransactionVersion: 1 }],
+    });
+  });
+
+  it("reads the transaction's signature count, which gives the base fee", async () => {
+    rpcAnswers(() => new Response(JSON.stringify(rpcTransactionBody(14_452, undefined, ["sig-a", "sig-b"]))));
+    await expect(readNetworkFee(nextSignature(), live)).resolves.toMatchObject({
+      status: "read",
+      lamports: "14452",
+      signatureCount: 2,
     });
   });
 
@@ -90,6 +100,7 @@ describe("readNetworkFee", () => {
       status: "read",
       lamports: "5000",
       tokenChanges: [],
+      signatureCount: null,
       readAt: expect.any(Number),
     });
   });
@@ -100,6 +111,7 @@ describe("readNetworkFee", () => {
       status: "read",
       lamports: "5000",
       tokenChanges: [],
+      signatureCount: null,
       readAt: expect.any(Number),
     });
     expect(fetch).toHaveBeenCalledTimes(3);
@@ -237,12 +249,14 @@ describe("readNetworkFee", () => {
       status: "read",
       lamports: "7000",
       tokenChanges: [],
+      signatureCount: null,
       readAt: expect.any(Number),
     });
     await expect(readNetworkFee(signature, live)).resolves.toEqual({
       status: "read",
       lamports: "7000",
       tokenChanges: [],
+      signatureCount: null,
       readAt: expect.any(Number),
     });
     expect(fetch).toHaveBeenCalledTimes(4);
@@ -258,6 +272,7 @@ describe("readNetworkFee", () => {
         status: "read",
         lamports: "7000",
         tokenChanges: [],
+        signatureCount: null,
       });
       await expect(readNetworkFee(nextSignature(), demo, { fixturesDir: dir })).resolves.toEqual({
         status: "not_read",

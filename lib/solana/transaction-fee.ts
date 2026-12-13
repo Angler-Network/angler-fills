@@ -30,6 +30,11 @@ const balancesSchema = z.object({
   }),
 });
 
+// Parsed apart from the fee too: an answer without the signatures (an older recording) still gives the fee.
+const signaturesSchema = z.object({
+  result: z.object({ transaction: z.object({ signatures: z.array(z.string()).optional() }) }),
+});
+
 /** The change of every (owner, mint) pair between the balances before and after the transaction. */
 function tokenChangesOf(
   before: readonly z.infer<typeof tokenBalance>[],
@@ -54,7 +59,7 @@ function tokenChangesOf(
 
 /** What one call to the RPC gave. Only `missing` says the RPC has no such transaction. */
 type Attempt =
-  | { kind: "fee"; lamports: string; tokenChanges: TokenChange[] }
+  | { kind: "fee"; lamports: string; tokenChanges: TokenChange[]; signatureCount: number | null }
   | { kind: "missing" }
   /** The RPC limited the call, failed, or did not answer in time: the same call may work a moment later. */
   | { kind: "retry" }
@@ -73,7 +78,9 @@ function attemptFrom(body: unknown): Attempt {
         balances.data.result.meta.postTokenBalances ?? [],
       )
     : [];
-  return { kind: "fee", lamports: String(fee), tokenChanges };
+  const signatures = signaturesSchema.safeParse(body);
+  const signatureCount = signatures.success ? (signatures.data.result.transaction.signatures?.length ?? null) : null;
+  return { kind: "fee", lamports: String(fee), tokenChanges, signatureCount };
 }
 
 /** The RPC url can carry a provider key, so nothing from the failure leaves this function. */
@@ -154,7 +161,8 @@ async function readFromRpc(signature: string, config: AppConfig, budget: FeeRead
     calls.served();
     noteRpcRead(config, budget, true);
     if (result.kind === "missing") return { status: "not_read" };
-    return { status: "read", lamports: result.lamports, tokenChanges: result.tokenChanges, readAt: Date.now() };
+    const { lamports, tokenChanges, signatureCount } = result;
+    return { status: "read", lamports, tokenChanges, signatureCount, readAt: Date.now() };
   }
   noteRpcRead(config, budget, false);
   return { status: "rpc_limited" };
@@ -180,7 +188,8 @@ async function readLive(signature: string, config: AppConfig, budget: FeeReadBud
 }
 
 /**
- * The network fee of a transaction in lamports (`meta.fee`), as integer text. A fee that was read is kept, because it
+ * The network fee of a transaction in lamports (`meta.fee`), as integer text, and its signature count, which gives the
+ * base fee (`feeParts`). A fee that was read is kept, because it
  * never changes. `not_read` is a transaction the RPC answers as missing (pruned). `rpc_limited` is every other way the
  * RPC did not serve the read: rate limit, error status, error body, timeout, a dropped connection, or the budget of
  * the report spent. Neither fails the report: the row shows the fee as unavailable.
@@ -194,7 +203,12 @@ export async function readNetworkFee(
     try {
       const attempted = attemptFrom(await readTransactionFixture(signature, fixturesDir));
       return attempted.kind === "fee"
-        ? { status: "read", lamports: attempted.lamports, tokenChanges: attempted.tokenChanges }
+        ? {
+            status: "read",
+            lamports: attempted.lamports,
+            tokenChanges: attempted.tokenChanges,
+            signatureCount: attempted.signatureCount,
+          }
         : { status: "not_read" };
     } catch {
       return { status: "not_read" };

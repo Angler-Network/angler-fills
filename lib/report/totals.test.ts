@@ -91,6 +91,23 @@ describe("computeTotals", () => {
     }
   });
 
+  it("splits the overall network fee into base and priority, and keeps a fee without signatures apart", () => {
+    const split = computeSwapCost(
+      swap({
+        txSignature: "sig-split",
+        networkFeeLamports: "14452",
+        networkFeeParts: { baseLamports: "10000", priorityLamports: "4452" },
+      }),
+      marketData(),
+      WIDE,
+    );
+    const unsplit = computeSwapCost(swap({ txSignature: "sig-unsplit" }), marketData(), WIDE);
+    const sums = computeTotals([split, unsplit], { quoteAssets: QUOTE_ASSETS, excludedAnomalous: 0 });
+    expect(sums.networkFeeParts).toEqual({ base: "0.0015", priority: "0.0006678", unsplit: "0.00075" });
+    expect(sums.overall.networkFee).toBe("0.0029178");
+    expect(totals.networkFeeParts).toEqual({ base: "0", priority: "0", unsplit: "0.00225" });
+  });
+
   it("groups by token, sold side for a sell, highest cost first", () => {
     expect(totals.byToken.map((item) => [item.key, item.swaps, item.totalCost])).toEqual([
       [TOKEN_C, 1, "0.5015"],

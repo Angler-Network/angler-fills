@@ -18,8 +18,19 @@ export type SwapCostParams = ReliabilityParams & {
   thinLiquidityTradeShare: string;
 };
 
+/** The base and priority fee of a priced network fee, in lamports and in USD at the same SOL price as the whole fee. */
+type PricedFeeParts = { baseLamports: string; priorityLamports: string; baseUsd: string; priorityUsd: string };
+
 type NetworkFee =
-  | { status: "priced"; lamports: string; solBenchmark: MarketPrice; solPool: SolPool; usd: string }
+  | {
+      status: "priced";
+      lamports: string;
+      solBenchmark: MarketPrice;
+      solPool: SolPool;
+      usd: string;
+      /** Null when the transaction's signatures were not read: the fee is not split. */
+      parts: PricedFeeParts | null;
+    }
   /** The lamports are the transaction's whole fee. Another swap of the same transaction adds it to its cost. */
   | { status: "counted_on_another_swap"; lamports: string }
   | { status: "unavailable"; reason: "unknown_lamports" | "rpc_limited" };
@@ -113,13 +124,19 @@ function priceNetworkFee(swap: Swap, market: SwapMarketData, params: SwapCostPar
   if (solBenchmark === null || market.solPool === null) {
     return null;
   }
-  const usd = parseDecimal(swap.networkFeeLamports).div(LAMPORTS_PER_SOL).times(parseDecimal(solBenchmark.price));
+  const solPrice = parseDecimal(solBenchmark.price);
+  const toUsd = (lamports: string) => toDecimalString(parseDecimal(lamports).div(LAMPORTS_PER_SOL).times(solPrice));
+  const parts = swap.networkFeeParts;
   return {
     status: "priced",
     lamports: swap.networkFeeLamports,
     solBenchmark,
     solPool: market.solPool,
-    usd: toDecimalString(usd),
+    usd: toUsd(swap.networkFeeLamports),
+    parts:
+      parts === null
+        ? null
+        : { ...parts, baseUsd: toUsd(parts.baseLamports), priorityUsd: toUsd(parts.priorityLamports) },
   };
 }
 
@@ -130,6 +147,7 @@ function priceNetworkFee(swap: Swap, market: SwapMarketData, params: SwapCostPar
  *   value_out   = bought_amount x benchmark(bought token)
  *   price_cost  = value_in - value_out
  *   network_fee = lamports / 1e9 x benchmark(SOL)
+ *     = base (5000 lamports per signature) + priority (the rest), each priced the same way
  *   total_cost  = price_cost + network_fee
  *   cost_bps    = total_cost / value_in x 10000
  * The executed USD prices of the swap are not an input of any formula.

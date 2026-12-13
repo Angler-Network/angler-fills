@@ -98,8 +98,22 @@ describe("computeSwapCost", () => {
       solBenchmark: { price: "160", rule: "own_open", candleTimestamp: MINUTE, ageSeconds: null },
       solPool: SOL_POOL,
       usd: "0.0008",
+      parts: null,
     });
     expect(row.totalCost).toBe("0.2508");
+  });
+
+  it("prices the base and the priority fee at the SOL price of the whole fee, and the cost stays the same", () => {
+    const parts = { baseLamports: "10000", priorityLamports: "4452" };
+    const row = priced(
+      computeSwapCost(swap({ networkFeeLamports: "14452", networkFeeParts: parts }), marketData(), PARAMS),
+    );
+    expect(row.networkFee).toMatchObject({
+      status: "priced",
+      usd: "0.0021678",
+      parts: { ...parts, baseUsd: "0.0015", priorityUsd: "0.0006678" },
+    });
+    expect(row.totalCost).toBe("0.2521678");
   });
 
   it("gives no market price when the fee is known but no SOL candle is within the gap", () => {

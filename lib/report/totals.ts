@@ -45,6 +45,11 @@ export type ReportTotals = {
    * the priced swap carries it.
    */
   unreliableNetworkFee: string;
+  /**
+   * `overall.networkFee` as its base fee and its priority fee, in USD. `unsplit` is the fee of the priced swaps whose
+   * transaction's signatures were not read. The totals by token, venue, day and pool are not split.
+   */
+  networkFeeParts: { base: string; priority: string; unsplit: string };
   /** Sum of the `totalCost` of the unreliable swaps, network fee included: the amount that is not in `overall`. */
   unreliableTotalCost: string;
   swapsWithInvalidAmount: number;
@@ -166,6 +171,22 @@ function poolTotals(rows: readonly PricedSwap[], quoteAssets: ReadonlySet<string
     .sort(byRateDescending);
 }
 
+function feeParts(rows: readonly PricedSwap[]): ReportTotals["networkFeeParts"] {
+  let base: Decimal = new Money(0);
+  let priority: Decimal = new Money(0);
+  let unsplit: Decimal = new Money(0);
+  for (const { networkFee } of rows) {
+    if (networkFee.status !== "priced") continue;
+    if (networkFee.parts === null) {
+      unsplit = unsplit.plus(networkFee.usd);
+    } else {
+      base = base.plus(networkFee.parts.baseUsd);
+      priority = priority.plus(networkFee.parts.priorityUsd);
+    }
+  }
+  return { base: toDecimalString(base), priority: toDecimalString(priority), unsplit: toDecimalString(unsplit) };
+}
+
 function unreliableFee(results: readonly SwapCost[]): string {
   let fee: Decimal = new Money(0);
   for (const result of results) {
@@ -196,6 +217,7 @@ export function computeTotals(results: readonly SwapCost[], options: TotalsOptio
     swapsWithoutMarketPrice: results.filter((result) => result.status === "no_market_price").length,
     swapsWithUnreliableMarketPrice: results.filter((result) => result.status === "unreliable_market_price").length,
     unreliableNetworkFee: unreliableFee(results),
+    networkFeeParts: feeParts(priced),
     unreliableTotalCost: unreliableCost(results),
     swapsWithInvalidAmount: results.filter((result) => result.status === "invalid_amount").length,
     swapsMultiplierNotRead: results.filter((result) => result.status === "multiplier_not_read").length,
