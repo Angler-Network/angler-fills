@@ -62,7 +62,11 @@ for (const spot of SPOTS) {
   test(`the wallet dialog opens on top of everything, ${spot} of the page`, async ({ page }) => {
     await page.goto("/swap");
     const scrolled = await scrollTo(page, spot);
-    await page.getByRole("button", { name: "Connect wallet" }).click();
+    // A pointer click where the button is drawn: Playwright's own click scrolls the button into view first, past the
+    // page's scroll padding, which a person's click never does.
+    const opener = await page.getByRole("button", { name: "Connect wallet" }).boundingBox();
+    if (opener === null) throw new Error("the Connect wallet button has no box");
+    await page.mouse.click(opener.x + opener.width / 2, opener.y + opener.height / 2);
     const dialog = page.getByRole("dialog", { name: "Connect a Solana wallet" });
     await expectOnTop(page, dialog);
     await expect(dialog).toContainText("No Solana wallet found");
@@ -71,12 +75,13 @@ for (const spot of SPOTS) {
     expect(await page.evaluate(() => getComputedStyle(document.body).overflow)).toBe("hidden");
     await shoot(page, `wallet-${spot}`);
 
-    // The focus stays inside, Escape closes it and gives the focus back to the button.
+    // The focus stays inside, Escape closes it and gives the focus back to the button without moving the page.
     await page.keyboard.press("Tab");
     expect(await dialog.evaluate((element) => element.contains(document.activeElement))).toBe(true);
     await page.keyboard.press("Escape");
     await expect(dialog).toBeHidden();
     await expect(page.getByRole("button", { name: "Connect wallet" })).toBeFocused();
+    expect(await page.evaluate(() => window.scrollY)).toBe(scrolled);
   });
 
   test(`a source chip opens its text on top, ${spot} of the page`, async ({ page }) => {
@@ -101,6 +106,29 @@ test("the token search lists its results on top, inside the window", async ({ pa
   const results = page.getByRole("listbox");
   await expect(results.getByRole("option").first()).toBeVisible();
   await expectOnTop(page, results);
+
+  // In every row the listed mark and the liquidity line are each inside the row and neither is drawn over the other.
+  const options = await results.getByRole("option").all();
+  for (const option of options) {
+    const [row, mark, liquidity] = await Promise.all([
+      option.boundingBox(),
+      option.getByText(/^(Listed on CoinGecko|Not a listed coin)$/).boundingBox(),
+      option.getByText(/^\S+ liquidity today in \d+ pools?$/).boundingBox(),
+    ]);
+    if (row === null || mark === null || liquidity === null) throw new Error("a search row has no box");
+    for (const box of [mark, liquidity]) {
+      expect(box.x).toBeGreaterThanOrEqual(row.x - 0.5);
+      expect(box.y).toBeGreaterThanOrEqual(row.y - 0.5);
+      expect(box.x + box.width).toBeLessThanOrEqual(row.x + row.width + 0.5);
+      expect(box.y + box.height).toBeLessThanOrEqual(row.y + row.height + 0.5);
+    }
+    const apart =
+      mark.x + mark.width <= liquidity.x ||
+      liquidity.x + liquidity.width <= mark.x ||
+      mark.y + mark.height <= liquidity.y ||
+      liquidity.y + liquidity.height <= mark.y;
+    expect(apart, "the listed mark and the liquidity line do not overlap").toBe(true);
+  }
   await shoot(page, "search-results");
 });
 
