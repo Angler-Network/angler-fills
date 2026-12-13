@@ -38,6 +38,8 @@ test("the landing page says what the product is, with its button above the fold,
   );
 
   const tokens = page.getByRole("table", { name: "Tokens with headlines" });
+  // The column names its importance threshold: the swap card's news age counts every importance.
+  await expect(tokens.getByRole("columnheader", { name: /^Latest headline at importance \d+ or more/ })).toBeVisible();
   const jup = tokens.getByRole("row", { name: /JUP/ });
   await expect(jup).toContainText(/\$[\d.]+/);
   // A glance price, as the tape prints it: at most four significant digits ($0.195), not the six of a detail row.
