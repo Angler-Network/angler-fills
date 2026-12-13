@@ -204,18 +204,18 @@ The app counts requests per client IP in a Next.js proxy (`proxy.ts`) and answer
 
 Each route group has its own budget, in requests per client per window:
 
-| Env key                           | Default | Paths                                          |
-| --------------------------------- | ------- | ---------------------------------------------- |
-| `RATE_LIMIT_REPORT`               | 6       | `/api/report/*`, reports that are built        |
-| `RATE_LIMIT_REPORT_CACHED`        | 60      | `/api/report/*`, reports served from the cache |
-| `RATE_LIMIT_REPORT_BUILDS_GLOBAL` | 3       | reports that are built, all clients together   |
-| `RATE_LIMIT_SWAP`                 | 30      | `/api/swap/*`                                  |
+| Env key                           | Default | Paths                                                       |
+| --------------------------------- | ------- | ----------------------------------------------------------- |
+| `RATE_LIMIT_REPORT`               | 6       | `/api/report/*`, reports that are built                     |
+| `RATE_LIMIT_REPORT_CACHED`        | 60      | `/api/report/*`, reports served from the cache              |
+| `RATE_LIMIT_REPORT_BUILDS_GLOBAL` | 3       | reports that are built, all clients together                |
+| `RATE_LIMIT_SWAP`                 | 30      | `/api/swap/*`                                               |
 | `RATE_LIMIT_BACKTEST`             | 20      | `/api/headline/backtest` (most answers come from the cache) |
-| `RATE_LIMIT_GAUGE`                | 10      | `/api/gauge`                                   |
-| `RATE_LIMIT_ARM`                  | 12      | `/api/headline/arm`, `/api/headline/replay`    |
-| `RATE_LIMIT_GUARD`                | 6       | `/api/headline/guard`                          |
-| `RATE_LIMIT_SPOT`                 | 60      | `/api/spot/*` (search is typed, so it bursts)  |
-| `RATE_LIMIT_PRETRADE`             | 30      | `/api/pretrade/*`                              |
+| `RATE_LIMIT_GAUGE`                | 10      | `/api/gauge`                                                |
+| `RATE_LIMIT_ARM`                  | 12      | `/api/headline/arm`, `/api/headline/replay`                 |
+| `RATE_LIMIT_GUARD`                | 6       | `/api/headline/guard`                                       |
+| `RATE_LIMIT_SPOT`                 | 60      | `/api/spot/*` (search is typed, so it bursts)               |
+| `RATE_LIMIT_PRETRADE`             | 30      | `/api/pretrade/*`                                           |
 
 The first six defaults are the start values below. The spot and pretrade defaults are not from this document: each of their calls reads one pool list, one candle series or one price from Coingecko, kept in the server cache. Change all of them after you see real traffic.
 
