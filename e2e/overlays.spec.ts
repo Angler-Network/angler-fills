@@ -62,7 +62,11 @@ for (const spot of SPOTS) {
   test(`the wallet dialog opens on top of everything, ${spot} of the page`, async ({ page }) => {
     await page.goto("/swap");
     const scrolled = await scrollTo(page, spot);
-    await page.getByRole("button", { name: "Connect wallet" }).click();
+    // A pointer click where the button is drawn: Playwright's own click scrolls the button into view first, past the
+    // page's scroll padding, which a person's click never does.
+    const opener = await page.getByRole("button", { name: "Connect wallet" }).boundingBox();
+    if (opener === null) throw new Error("the Connect wallet button has no box");
+    await page.mouse.click(opener.x + opener.width / 2, opener.y + opener.height / 2);
     const dialog = page.getByRole("dialog", { name: "Connect a Solana wallet" });
     await expectOnTop(page, dialog);
     await expect(dialog).toContainText("No Solana wallet found");
@@ -71,12 +75,13 @@ for (const spot of SPOTS) {
     expect(await page.evaluate(() => getComputedStyle(document.body).overflow)).toBe("hidden");
     await shoot(page, `wallet-${spot}`);
 
-    // The focus stays inside, Escape closes it and gives the focus back to the button.
+    // The focus stays inside, Escape closes it and gives the focus back to the button without moving the page.
     await page.keyboard.press("Tab");
     expect(await dialog.evaluate((element) => element.contains(document.activeElement))).toBe(true);
     await page.keyboard.press("Escape");
     await expect(dialog).toBeHidden();
     await expect(page.getByRole("button", { name: "Connect wallet" })).toBeFocused();
+    expect(await page.evaluate(() => window.scrollY)).toBe(scrolled);
   });
 
   test(`a source chip opens its text on top, ${spot} of the page`, async ({ page }) => {

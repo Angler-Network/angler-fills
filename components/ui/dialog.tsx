@@ -44,7 +44,7 @@ export function Dialog({ labelledBy, onClose, children }: DialogProps) {
     const { overflow } = document.body.style;
     document.body.style.overflow = "hidden";
     const first = panel.current?.querySelector<HTMLElement>(FOCUSABLE);
-    (first ?? panel.current)?.focus();
+    (first ?? panel.current)?.focus({ preventScroll: true });
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         event.preventDefault();
@@ -68,7 +68,8 @@ export function Dialog({ labelledBy, onClose, children }: DialogProps) {
     return () => {
       document.removeEventListener("keydown", onKey);
       document.body.style.overflow = overflow;
-      opener?.focus();
+      // The opener can sit in the sticky top bar, inside the page's scroll padding: a plain focus would scroll the page.
+      opener?.focus({ preventScroll: true });
     };
   }, [client]);
 
