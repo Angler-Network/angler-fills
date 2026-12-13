@@ -57,15 +57,26 @@ const oneWaySchema = z.object({
 
 /** The one cost of the trade: what each swap pays and the round trip, and how it was measured. */
 const tradeCostSchema = z.object({
-  /** `sized_quotes`: each swap against a reference quote of the same pair, no price. `one_way_against_coingecko`: the fallback. */
+  /**
+   * `sized_quotes`: the direct round trip from the quotes at size (buy, sell straight back), no price.
+   * `one_way_against_coingecko`: the fallback.
+   */
   method: z.enum(["sized_quotes", "one_way_against_coingecko"]),
-  /** The entry swap, network fee included, in bps of the size. */
+  /** The entry swap: its size impact, half the route's fees and spread, and the network fee, in bps of the size. */
   entryBps: decimal,
-  /** The exit swap, network fee included. */
+  /** The exit swap, the same way. */
   exitBps: decimal,
+  /** With the sized quotes: each swap's impact against its $1 reference quote, network fee left out. Null otherwise. */
+  entryImpactBps: decimal.nullable(),
+  exitImpactBps: decimal.nullable(),
+  /** With the sized quotes: the route's pool fees and spread, the part of the round trip a $1 quote pays too. */
+  routeBps: decimal.nullable(),
   /** The network fee of one swap, in bps of the size; 0 without a SOL price. */
   networkFeeBps: decimal,
-  /** entryBps + exitBps: what every trade pays, and what the cost limit and the edge are checked against. */
+  /**
+   * entryBps + exitBps: the direct round trip plus both network fees. What every trade pays, and what the cost limit
+   * and the edge are checked against.
+   */
   roundTripBps: decimal,
   /** How far two quotes of the same pair a few seconds apart differ, in bps: a quote read now can differ by this much. */
   repeatBps: decimal,

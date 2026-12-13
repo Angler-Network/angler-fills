@@ -8,7 +8,7 @@ import type { JupiterQuote } from "@/lib/jupiter/schema";
 import type { Provenance } from "@/lib/provenance";
 import { USDC } from "@/lib/solana/tokens";
 import { loadQuote } from "@/lib/swap/load-quote";
-import { referenceAmount, sizeCostShare } from "@/lib/jupiter/quoted-cost";
+import { referenceAmount, roundTripShares } from "@/lib/jupiter/quoted-cost";
 import { poolLabel } from "@/lib/headline/view/pool-label";
 
 export type Evaluation = {
@@ -30,7 +30,8 @@ export type Evaluation = {
 
 /**
  * The share each swap of the trade costs, from Jupiter alone: the entry pair at a reference size, and the exit pair
- * (selling what the entry buys) at size and at a reference size, beside the entry quote already read. Null when one of
+ * (selling what the entry buys) at size and at a reference size, beside the entry quote already read. Each swap pays
+ * its share of the direct round trip (`roundTripShares`), the route's fees included, as the backtest's trades do. Null when one of
  * them fails: the guard then prices with the entry quote's own impact.
  */
 async function measureShares(
@@ -47,7 +48,11 @@ async function measureShares(
       ask(quote.outputMint, quote.inputMint, quote.outAmount),
       ask(quote.outputMint, quote.inputMint, referenceAmount(quote.outAmount, rule.sizeUsd, referenceUsd)),
     ]);
-    return { entry: sizeCostShare(quote, entryReference), exit: sizeCostShare(exitSize, exitReference) };
+    const { entry, exit } = roundTripShares(
+      { size: quote, reference: entryReference },
+      { size: exitSize, reference: exitReference },
+    );
+    return { entry, exit };
   } catch {
     return null;
   }

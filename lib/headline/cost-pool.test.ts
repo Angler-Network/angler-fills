@@ -124,8 +124,11 @@ describe("each swap's cost from its quotes at size and at a reference", () => {
     const shares = quotedSharesOf({ valueInUsd: "1000", sized, oneWay: null });
     expect(bps(entry.costBps)).toBeCloseTo(15.389, 2);
     expect(bps(exit.costBps)).toBeCloseTo(29.06, 1);
-    expect(bps(shares.entry) * 10000).toBeCloseTo(15.389, 2);
-    expect(bps(shares.exit) * 10000).toBeCloseTo(29.06, 1);
+    // The direct round trip: 1,000 USDC in, 995.1 USDC back, 49 bps. The impacts leave 4.55 bps of route fees and
+    // spread, which each swap pays half of.
+    expect(bps(shares.entry) * 10000).toBeCloseTo(15.389 + 2.275, 1);
+    expect(bps(shares.exit) * 10000).toBeCloseTo(29.06 + 2.275, 1);
+    expect((bps(shares.entry) + bps(shares.exit)) * 10000).toBeCloseTo(49, 9);
     const estimate = estimateTradeCost(
       rule,
       { address: "", liquidityUsd: "1000000" },
@@ -133,12 +136,14 @@ describe("each swap's cost from its quotes at size and at a reference", () => {
     );
     expect(estimate.exit.impactFraction).toBe(shares.exit);
 
-    // One cost: each swap's measure plus one network fee of $0.29 (2.9 bps), and the round trip their sum.
+    // One cost: the direct round trip plus one network fee of $0.29 (2.9 bps) per swap, split into the two swaps.
     const cost = tradeCostOf({ valueInUsd: "1000", networkFeeUsd: "0.29", oneWay: QUOTE.oneWay }, sized, "2");
     expect(cost.method).toBe("sized_quotes");
-    expect(bps(cost.entryBps)).toBeCloseTo(15.389 + 2.9, 2);
-    expect(bps(cost.exitBps)).toBeCloseTo(29.06 + 2.9, 1);
+    expect(bps(cost.roundTripBps)).toBeCloseTo(49 + 2 * 2.9, 9);
+    expect(bps(cost.entryBps)).toBeCloseTo(15.389 + 2.275 + 2.9, 1);
+    expect(bps(cost.exitBps)).toBeCloseTo(29.06 + 2.275 + 2.9, 1);
     expect(bps(cost.roundTripBps)).toBeCloseTo(bps(cost.entryBps) + bps(cost.exitBps), 9);
+    expect(bps(cost.routeBps ?? "NaN")).toBeCloseTo(4.55, 1);
     expect(cost.repeatBps).toBe("2");
   });
 

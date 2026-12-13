@@ -1,7 +1,7 @@
 import { HeadlineScreen } from "@/components/headline/headline-screen";
 import { readRecordedBacktestTokens } from "@/lib/coingecko/manifest";
 import { getConfig } from "@/lib/config";
-import { readRuleLink } from "@/lib/headline/view/rule-link";
+import { readReplayLink, readRuleLink } from "@/lib/headline/view/rule-link";
 import { pageMetadata } from "@/lib/seo/page-metadata";
 
 // The mode comes from the environment of the running server, never from the build.
@@ -36,6 +36,7 @@ export default async function HeadlinePage({ searchParams }: HeadlinePageProps) 
       quoteMaxAgeSeconds={config.swap.quoteMaxAgeSeconds}
       initial={link.values}
       invalidLink={link.invalid}
+      replayOnLoad={readReplayLink(params, link)}
     />
   );
 }

@@ -3,7 +3,7 @@ import { readDemoWallet, readExampleResults } from "@/lib/coingecko/manifest";
 import { type AppConfig, getConfig } from "@/lib/config";
 import { cachedBacktest } from "@/lib/headline/ingest/backtest-cache";
 import type { Study } from "@/lib/headline/study/schema";
-import { rulePageUrl } from "@/lib/headline/view/rule-link";
+import { replayPageUrl, rulePageUrl } from "@/lib/headline/view/rule-link";
 import { readMainPool, readTradePrices } from "@/lib/pretrade/market";
 import { cachedWalletReport, hasCachedReport } from "@/lib/report/ingest/report-cache";
 import { MS_PER_SECOND } from "@/lib/time";
@@ -24,6 +24,8 @@ export type Landing = {
   audit: Audit | null;
   /** The page's link to the featured rule: it opens the same rule and runs it, and answers from the same kept backtest. */
   ruleHref: string;
+  /** The same rule's link that also replays its newest priced headline step by step, once its backtest is read. */
+  replayHref: string;
   /** The tokens the app offers, with their pool figures and their latest headline. */
   markets: Markets;
   /** The wallet the audit card opens, when there is one: the recorded demo wallet, or the first example wallet. */
@@ -110,6 +112,7 @@ function emptyLanding(config: AppConfig): Landing {
     swap: null,
     audit: null,
     ruleHref: rulePageUrl(defaultRule(config)),
+    replayHref: replayPageUrl(defaultRule(config)),
     markets: { rows: [], provenance: null },
     auditWallet: null,
     reading: true,
@@ -141,10 +144,12 @@ export function buildLanding(config: AppConfig = getConfig()): Promise<Landing> 
       orNull(() => readAudit(config)),
       orNull(() => readMarkets(config)),
     ]);
+    const rule = feature?.featured.rule ?? defaultRule(config);
     lastLanding = {
       feature,
       swap,
-      ruleHref: rulePageUrl(feature?.featured.rule ?? defaultRule(config)),
+      ruleHref: rulePageUrl(rule),
+      replayHref: replayPageUrl(rule),
       markets: markets ?? { rows: [], provenance: null },
       audit: auditRead?.audit ?? null,
       auditWallet: auditRead?.wallet ?? null,
