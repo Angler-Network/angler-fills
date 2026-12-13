@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useNow } from "@/hooks/use-now";
 import { useReceivedAt } from "@/hooks/use-received-at";
@@ -33,7 +33,7 @@ type SourceChipProps = {
 export function SourceChip({ subject, provider, provenance, detail }: SourceChipProps) {
   const now = useNow(AGE_TICK_MS);
   const [open, setOpen] = useState(false);
-  const [placement, setPlacement] = useState({ topPx: 0, leftPx: 0, widthPx: PANEL_WIDTH_PX });
+  const [placement, setPlacement] = useState({ topPx: 0, leftPx: 0, widthPx: PANEL_WIDTH_PX, chipTopPx: 0 });
   const root = useRef<HTMLSpanElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   const panelId = useId();
@@ -72,10 +72,24 @@ export function SourceChip({ subject, provider, provenance, detail }: SourceChip
         topPx: rect.bottom + window.scrollY + PANEL_GAP_PX,
         leftPx: Math.max(VIEWPORT_MARGIN_PX, rect.left - shiftPx) + window.scrollX,
         widthPx,
+        chipTopPx: rect.top + window.scrollY,
       });
     }
     setOpen(!open);
   }
+
+  // A chip near the foot of the window opens its text above itself when there is no room below. The room ends at the
+  // bars at the foot of the screen, whose height the page keeps as its bottom scroll padding.
+  useLayoutEffect(() => {
+    const height = panel.current?.offsetHeight;
+    if (!open || height === undefined) return;
+    const bars = Number.parseFloat(getComputedStyle(document.documentElement).scrollPaddingBottom) || 0;
+    const bottom = placement.topPx - window.scrollY + height;
+    const above = placement.chipTopPx - PANEL_GAP_PX - height;
+    if (bottom > window.innerHeight - bars && above >= window.scrollY) {
+      setPlacement((current) => ({ ...current, topPx: above }));
+    }
+  }, [open, placement.topPx, placement.chipTopPx]);
 
   return (
     <span

@@ -8,8 +8,8 @@ import { expect, type Locator, type Page, test } from "@playwright/test";
 
 type Spot = "top" | "middle" | "bottom";
 const SPOTS: readonly Spot[] = ["top", "middle", "bottom"];
-/** Points inside the box, a little in from each corner, that must belong to the overlay and not to what is behind it. */
-const INSET_PX = 6;
+/** Points inside the box, in from each corner past the rounding of a sheet's corners, that must belong to the overlay. */
+const INSET_PX = 12;
 
 async function scrollTo(page: Page, spot: Spot): Promise<void> {
   await page.evaluate((where) => {
