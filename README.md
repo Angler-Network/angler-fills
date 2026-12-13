@@ -6,7 +6,7 @@ News-triggered orders for Solana that refuse to fire when the cost eats the edge
 
 [Live app](https://fills.angler.network) · [Three-minute click path](docs/demo-script.md) · Data by the [CoinGecko API](https://www.coingecko.com/en/api). Built for the [Long Tail hackathon](https://superteam.fun/earn/hackathon/long-tail) (Coingecko API x Superteam), Trading & Financial Markets track.
 
-**The finding on the live app (12 December 2026).** Over 180 days, 36 JUP headlines of importance 20 or more had a price. The median move 60 minutes after the news was +0.02% (1.9 bps). Getting in and out with $1,000 cost 0.96% (96 bps). The move is inside the cost, so the average trade loses, and the guard blocks all 36 trades: no edge, no trade. The numbers change with the data; the page shows its sample, its window and its sources.
+**The finding on the live app (13 December 2026).** Over 180 days, 33 JUP headlines of importance 20 or more had a price. The median move 60 minutes after the news was +0.03% (3.3 bps). Getting in and out with $1,000 cost 0.11% (10.8 bps): each swap is measured with two Jupiter quotes of the same pair, one at the trade size and one at $1, read at the time of the backtest. The move is inside the cost, so the guard blocks all 33 trades: no edge, no trade. Taken anyway, the 33 trades would have netted −$56.64 after fees (16 of 33 gained); the landing page shows that net as the loss not taken. The numbers change with the data and the quotes (quotes a few seconds apart differ by about 2 bps); the page shows its sample, its window, the quote time and its sources.
 
 ![The landing page: the finding of the default rule and the three ways in](docs/screenshots/landing.png)
 
@@ -200,7 +200,7 @@ The rules are in [docs/architecture.md](docs/architecture.md). All money math us
 - **Cost of a swap.** `fill = sold / bought`. `price cost = sold amount x market price of the sold token - bought amount x market price of the bought token`. `network fee = lamports / 1e9 x SOL price`. `total cost = price cost + network fee`. `cost in bps = total cost / sold worth x 10000`. The price cost holds price impact, slippage and the LP fee. The report does not split them.
 - **Check a row.** Open the transaction link, read the market price, rule and candle time of the row, then open "Exact values" and redo the sum.
 - **Unreliable market price.** A swap is marked "Unreliable price" and is left out of the totals in two cases. The first case: a market price is older than `MARKET_PRICE_MAX_GAP_MINUTES` (default 15), or the pool has no earlier candle. The second case: the fill is more than `REPORT_MAX_PRICE_DEVIATION_BPS` (default 1000, which is 10%) away from the fill that the two market prices give, better or worse, whatever the depth of the pool. The market price is the close of the previous minute, so a pool that moved inside the minute shows a large cost that is a price move and not an execution cost. The row shows its cost and says why it is not in the totals. The summary gives the count of these swaps and their summed cost on a separate line. See the report section of the architecture document.
-- **Backtest.** Entry at the close of the first candle that opens at or after the news was ingested. Exit at the close of the first candle that opens at or after the entry candle plus the holding time. Both prices traded after the news was known. The cost is today's cost, not a past fill. In live mode the server reads a Jupiter quote for one swap at the rule's size, priced at Coingecko's pool prices, and every trade pays that share of its size on the entry and on the exit, plus the network fee. Without a quote (demo mode, or a failed read), the impact is the pool model: constant product on today's reserve of the token's deepest credible pool, not the busiest pool that gives the candles. The page says which one each trade used and shows every input.
+- **Backtest.** Entry at the close of the first candle that opens at or after the news was ingested. Exit at the close of the first candle that opens at or after the entry candle plus the holding time. Both prices traded after the news was known. The cost is today's cost, not a past fill. In live mode the server reads four Jupiter quotes: the entry at the rule's size and at $1 (`QUOTE_REFERENCE_USD`), and the exit (selling what the entry bought) at size and at about $1. Each swap costs `1 - (out/in at size) / (out/in at $1)`, plus the network fee; no Coingecko price enters it, so a stablecoin priced at 1.001 by a pool cannot skew it. Every trade pays that entry and exit share, and the round trip is their sum. The page shows the quote time and that quotes a few seconds apart differ by about 2 bps. Two labelled fallbacks: without the $1 quotes, the entry quote's cost against Coingecko's prices; without any quote (demo mode, or a failed read), the pool model, constant product on today's reserve of the token's deepest credible pool. The armed guard and the swap card measure the same way at the moment you sign.
 - **Guard.** It blocks the trade when the estimate, the thin-pool flag or the quote's own price impact is above your limit, or when the cost is above the backtest's median move in the rule's direction (the edge check).
 - **News before your swaps.** The newest article about the token that the app could have known before the swap, the delay, and the price move from its publication to your fill.
 - **Gauge.** The age of the newest news on the token, and the median share of the move that past news of similar importance, on tokens of similar liquidity, had already done by that age. Under `GAUGE_MIN_SAMPLE` items it says "not enough data".
@@ -252,11 +252,11 @@ Built from 8 December 2026 for the hackathon:
 
 ## Screenshots
 
-All four are from the live build (<https://fills.angler.network>), 12 December 2026, with real CoinGecko reads. Each figure has its source chip and read time.
+All four are from the live build (<https://fills.angler.network>), 13 December 2026, with real CoinGecko reads and Jupiter quotes. Each figure has its source chip and read time.
 
-Headline Orders backtest of the default rule on JUP: three totals with their sample, the move after a headline against the round-trip cost, and the Arm card with the guard:
+Headline Orders backtest of the default rule on JUP: the sample and its window, the guard's verdict with what the blocked trades would have netted, the cost of each swap from live Jupiter quotes, and the move after a headline against the round-trip cost:
 
-![Headline Orders backtest: totals, how far the price moved after a headline, and the Arm card](docs/screenshots/headline-backtest.png)
+![Headline Orders backtest: the totals with the guard's verdict, the cost of each swap from Jupiter quotes, and how far the price moved after a headline](docs/screenshots/headline-backtest.png)
 
 Swap card with 2,000 SOL for JUP: the cost strip is red, the pool is thin, and the button says what the swap costs:
 
@@ -269,3 +269,7 @@ My fills, the example wallet "Memecoin seller": the verdict, the cost by pool an
 ## License
 
 MIT, except the package `@angler-network/charts` (the chart engine): it is proprietary, Copyright Angler Network, all rights reserved, installed from npm, and not covered by this repository's MIT license. See [NOTICE](NOTICE).
+
+## Part of Angler
+
+Angler Fills is part of [Angler](https://www.angler.network). Website: [fills.angler.network](https://fills.angler.network). News by Angler: [news.angler.network](https://news.angler.network). Sister projects: [Angler Movers](https://movers.angler.network) and [Angler Pocket](https://pocket.angler.network). Data by [CoinGecko](https://www.coingecko.com/en/api).
