@@ -1,4 +1,6 @@
-import type { ReactNode } from "react";
+"use client";
+
+import { type ReactNode, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 
 type ArmSheetProps = {
@@ -17,6 +19,12 @@ type ArmSheetProps = {
  * button, so the card is not 2,000 px down the page.
  */
 export function ArmSheet({ open, onOpen, onClose, label, armed, children }: ArmSheetProps) {
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (event: KeyboardEvent) => event.key === "Escape" && onClose();
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [open, onClose]);
   return (
     <>
       {open && (

@@ -89,7 +89,7 @@ export function TokenSearch({ text, onTextChange, results, quoteAssets, onSelect
         className="h-10 w-full max-w-md rounded-inset border border-app-field-border bg-app-field px-3 text-control text-app-ink accent-focus placeholder:text-app-faint"
       />
       {searching && (
-        <div className="absolute z-10 mt-2 flex w-full max-w-md flex-col gap-2 rounded-card border border-app-hairline-strong bg-app-dialog p-2 shadow-lg">
+        <div className="absolute z-10 mt-2 flex max-h-[min(28rem,calc(100dvh-14rem))] w-full max-w-md flex-col gap-2 overflow-y-auto overscroll-contain rounded-card border border-app-hairline-strong bg-app-dialog p-2 shadow-lg">
           {results.status === "error" && <Notice tone="error">{results.message}</Notice>}
           {(results.status === "loading" || results.status === "idle") && <Notice>Searching…</Notice>}
           {results.status === "ready" && tokens.length === 0 && <Notice>No tokens found.</Notice>}
