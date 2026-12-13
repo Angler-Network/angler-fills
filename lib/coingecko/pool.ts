@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { plainSymbol } from "@/lib/token-symbol";
 import { decimalString } from "./decimal-string";
 
 const tokenIncluded = z.object({
@@ -88,7 +89,7 @@ function resolveToken(id: string, items: Included, ctx: z.RefinementCtx): PoolTo
   const { address, symbol, name, decimals, coingecko_coin_id, image_url } = parsed.data.attributes;
   return {
     address,
-    symbol: symbol ?? address,
+    symbol: symbol == null ? address : plainSymbol(symbol),
     name: name ?? address,
     decimals: decimals ?? undefined,
     coingeckoCoinId: coingecko_coin_id ?? undefined,

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { AnglerError } from "./errors";
-import { NEWS_MAX_LIMIT, newsPageSchema, newsPageWireSchema, newsRequest } from "./news";
+import { NEWS_MAX_LIMIT, newsPageSchema, newsPageWireSchema, newsRequest, normalizeSymbol } from "./news";
 
 // Shapes below are what GET /v1/news answered on 8 December 2026 for ?coin=SOL, with the article text shortened.
 const item = {
@@ -123,6 +123,18 @@ describe("newsRequest", () => {
     const upper = newsRequest({ coin: "BONK", from, to });
     expect(newsRequest({ coin: " bonk ", from, to })).toEqual(upper);
     expect(newsRequest({ coin: "Bonk", from, to })).toEqual(upper);
+  });
+
+  it.each([
+    ["$WIF", "WIF"],
+    [" $wif ", "WIF"],
+    ["$$WIF", "WIF"],
+    ["BONK", "BONK"],
+    ["bonk", "BONK"],
+    ["W$F", "W$F"],
+  ])("asks for the coin %j as %j, without the leading $ Coingecko writes for some tokens", (symbol, sent) => {
+    expect(normalizeSymbol(symbol)).toBe(sent);
+    expect(newsRequest({ coin: symbol, from, to }).query?.coin).toBe(sent);
   });
 
   it("asks for a minimum importance only when the caller gives one, and refuses a number that is not 0 to 100", () => {

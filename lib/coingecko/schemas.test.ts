@@ -81,6 +81,17 @@ describe("pool schemas", () => {
   });
 
   it.each([
+    ["$WIF", "WIF"],
+    ["$wif", "wif"],
+    ["WIF", "WIF"],
+    ["", ""],
+  ])("shows the symbol %j as %j, without the leading $", (symbol, shown) => {
+    const dollar = { ...tokenA, attributes: { ...tokenA.attributes, symbol } };
+    const [pool] = poolListSchema.parse({ data: [poolItem], included: [dollar, tokenB, dex] });
+    expect(pool?.baseToken.symbol).toBe(shown);
+  });
+
+  it.each([
     ["an https link", "https://x.test/a.png?1704266489", "https://x.test/a.png?1704266489"],
     ["no image", null, undefined],
     [
