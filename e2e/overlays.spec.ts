@@ -106,6 +106,29 @@ test("the token search lists its results on top, inside the window", async ({ pa
   const results = page.getByRole("listbox");
   await expect(results.getByRole("option").first()).toBeVisible();
   await expectOnTop(page, results);
+
+  // In every row the listed mark and the liquidity line are each inside the row and neither is drawn over the other.
+  const options = await results.getByRole("option").all();
+  for (const option of options) {
+    const [row, mark, liquidity] = await Promise.all([
+      option.boundingBox(),
+      option.getByText(/^(Listed on CoinGecko|Not a listed coin)$/).boundingBox(),
+      option.getByText(/^\S+ liquidity today in \d+ pools?$/).boundingBox(),
+    ]);
+    if (row === null || mark === null || liquidity === null) throw new Error("a search row has no box");
+    for (const box of [mark, liquidity]) {
+      expect(box.x).toBeGreaterThanOrEqual(row.x - 0.5);
+      expect(box.y).toBeGreaterThanOrEqual(row.y - 0.5);
+      expect(box.x + box.width).toBeLessThanOrEqual(row.x + row.width + 0.5);
+      expect(box.y + box.height).toBeLessThanOrEqual(row.y + row.height + 0.5);
+    }
+    const apart =
+      mark.x + mark.width <= liquidity.x ||
+      liquidity.x + liquidity.width <= mark.x ||
+      mark.y + mark.height <= liquidity.y ||
+      liquidity.y + liquidity.height <= mark.y;
+    expect(apart, "the listed mark and the liquidity line do not overlap").toBe(true);
+  }
   await shoot(page, "search-results");
 });
 
