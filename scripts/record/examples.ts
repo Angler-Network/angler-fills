@@ -4,6 +4,7 @@ import { walletWindow } from "@/lib/coingecko/report-requests";
 import type { AppConfig } from "@/lib/config";
 import { buildWalletReport } from "@/lib/report/ingest/build-report";
 import type { WalletReport } from "@/lib/report/ingest/report-schema";
+import { reportFigures } from "@/lib/report/view/example-cards";
 import { BOT_MAX_PAGES, EXAMPLE_MIN_PRICED_SHARE } from "./criteria";
 import { parseDecimal } from "@/lib/money";
 import { highFrequencyPickedBy, majorsPickedBy } from "./picked-by";
@@ -19,20 +20,13 @@ type Picked = { label: string; address: string; pickedBy: string };
 
 /** What a card shows: the totals of the report, as the app computed them from the wallet's trades and the market prices. */
 export function exampleResult(picked: Picked, report: WalletReport, recordedAt: Date): ExampleResult {
-  const { overall, swapsWithoutNetworkFee } = report.totals;
   return {
     label: picked.label,
     address: picked.address,
     pickedBy: picked.pickedBy,
     recordedAt: recordedAt.toISOString(),
     window: report.window,
-    swaps: report.counts.swaps,
-    pricedSwaps: overall.swaps,
-    valueIn: overall.valueIn,
-    totalCost: overall.totalCost,
-    costBps: overall.costBps,
-    swapsWithoutNetworkFee,
-    swapsWithNews: report.latency.status === "ready" ? report.latency.totals.swapsWithNews : null,
+    ...reportFigures(report),
   };
 }
 

@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { ExampleResult } from "@/lib/coingecko/manifest";
-import { exampleBasisText, exampleCards, exampleResultText, newsExample } from "./example-cards";
+import type { WalletReport } from "@/lib/report/ingest/report-schema";
+import { exampleBasisText, exampleCards, exampleResultText, exampleTimeText, newsExample } from "./example-cards";
+import { sampleReport } from "./test-sample";
 
 const A = "9xQeWvG816bUx9EPjHmaT23yvVM2ZWbrrpZb9PusVFin";
 const B = "FapKH9zrVMQzwA4zGkXEuj5z3BGpTCbfSfHXcbmFpBxS";
@@ -21,20 +23,47 @@ const result = (address: string, overrides: Partial<ExampleResult> = {}): Exampl
   ...overrides,
 });
 
-describe("example cards", () => {
-  const cards = exampleCards(
-    [
-      { label: "Memecoin seller", address: A },
-      { label: null, address: B },
-    ],
-    [result(A)],
-  );
+const NONE_BUILT = new Map<string, WalletReport>();
 
-  it("joins each configured wallet to the result recorded for its address, and names an unlabelled one by its address", () => {
-    expect(cards.map((card) => [card.name, card.result?.address ?? null])).toEqual([
-      ["Memecoin seller", A],
-      ["FapK…pBxS", null],
+describe("example cards", () => {
+  const wallets = [
+    { label: "Memecoin seller", address: A },
+    { label: null, address: B },
+  ];
+  const built = { ...sampleReport(), dataAsOf: "2026-12-13T10:05:00.000Z" };
+
+  it.each([
+    [
+      "the recorded result, labelled as the recorded example, when the server keeps no report",
+      NONE_BUILT,
+      [
+        ["Memecoin seller", "$151.05 on 30 swaps", "Recorded example 12 Dec 2026, 10:00 UTC"],
+        ["FapK…pBxS", null, null],
+      ],
+    ],
+    [
+      "a report the server built and still keeps, labelled with when it was last built, over the recording",
+      new Map([[A, built]]),
+      [
+        ["Memecoin seller", "$8.76 on 7 swaps", "Last built 13 Dec 2026, 10:05 UTC"],
+        ["FapK…pBxS", null, null],
+      ],
+    ],
+    [
+      "a kept report for a wallet the recorder did not read",
+      new Map([[B, built]]),
+      [
+        ["Memecoin seller", "$151.05 on 30 swaps", "Recorded example 12 Dec 2026, 10:00 UTC"],
+        ["FapK…pBxS", "$8.76 on 7 swaps", "Last built 13 Dec 2026, 10:05 UTC"],
+      ],
+    ],
+  ])("shows %s", (_name, kept, expected) => {
+    const shown = exampleCards(wallets, [result(A)], kept).map(({ name, result: figures }) => [
+      name,
+      figures === null ? null : exampleResultText(figures),
+      figures === null ? null : exampleTimeText(figures),
     ]);
+    expect(shown).toEqual(expected);
   });
 
   it("says what the wallet paid, over how many swaps, and what the rate is of", () => {
@@ -53,6 +82,7 @@ describe("example cards", () => {
         { label: "B", address: B },
       ],
       [result(A, { swapsWithNews: 0 }), result(B, { swapsWithNews: 3 })],
+      NONE_BUILT,
     );
     expect(newsExample(withNews, A)).toEqual({ address: B, name: "B" });
     expect(newsExample(withNews, B)).toBeNull();
