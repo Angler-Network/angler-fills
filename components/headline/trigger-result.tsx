@@ -1,7 +1,7 @@
+import { NewsRow } from "@/components/ui/news-row";
 import { useEffect, useRef } from "react";
 import { SwapResult } from "@/components/swap/swap-result";
 import { Button } from "@/components/ui/button";
-import { HeadlineTitle } from "@/components/ui/headline-title";
 import { SourceChip } from "@/components/ui/source-chip";
 import { PROVIDERS } from "@/lib/links";
 import type { Evaluation } from "@/lib/headline/arm/evaluate-trigger";
@@ -35,15 +35,12 @@ type TriggerResultProps = {
 
 function Article({ item }: { item: ArmNews }) {
   return (
-    <div className="flex flex-col gap-0.5">
-      <p className="text-control text-app-ink">
-        <HeadlineTitle {...item} className="" />
-      </p>
-      <p className="text-caption text-app-muted">
+    <NewsRow {...item} importance={item.importanceScore} meta={`Published ${formatUtcIso(item.publishedAt)}`}>
+      <p className="mt-1.5 text-[11px] text-app-muted">
         Importance {item.importanceScore}. Angler read it {formatUtcIso(item.ingestedAt)}; published{" "}
         {formatUtcIso(item.publishedAt)}. The app counts it from the time it was read.
       </p>
-    </div>
+    </NewsRow>
   );
 }
 

@@ -1,6 +1,6 @@
+import { NewsRow } from "@/components/ui/news-row";
 import type { ReactNode } from "react";
 import { ExactValues } from "@/components/ui/exact-values";
-import { HeadlineTitle } from "@/components/ui/headline-title";
 import type { TradeRowView } from "@/lib/headline/view/trade-row";
 import type { RowReplay } from "./row-replay";
 import { toneClass } from "./tone";
@@ -73,23 +73,20 @@ export function TradeDetail({ row, timeline, chart, replay }: TradeDetailProps) 
         </div>
       )}
       <div className="flex min-w-0 flex-col gap-3">
-        <div className="flex flex-col gap-1 text-control">
-          <p>
-            {article === null ? (
-              <span className="text-app-muted">News {row.newsId}</span>
-            ) : (
-              <HeadlineTitle {...article} />
-            )}
-          </p>
-          <span className="text-caption text-app-muted">
-            Angler read it {row.ingestedText} (rounded up to the second)
-          </span>
-          {article !== null && (
-            <span className="text-caption text-app-faint">
-              Published {article.publishedText}, importance {article.importance}
+        {article === null ? (
+          <div className="flex flex-col gap-1 text-control">
+            <span className="text-app-muted">News {row.newsId}</span>
+            <span className="text-caption text-app-muted">
+              Angler read it {row.ingestedText} (rounded up to the second)
             </span>
-          )}
-        </div>
+          </div>
+        ) : (
+          <NewsRow {...article} importance={article.importance} meta={`Published ${article.publishedText}`}>
+            <p className="mt-1.5 text-[11px] text-app-muted">
+              Angler read it {row.ingestedText} (rounded up to the second)
+            </p>
+          </NewsRow>
+        )}
         {row.reason !== null && <p className="text-control text-app-muted">{row.reason}</p>}
         <dl className="grid grid-cols-2 gap-3">
           <Item label="Entry candle (close, USD)">

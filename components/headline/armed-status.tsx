@@ -1,5 +1,7 @@
 "use client";
 
+import { NewsRow } from "@/components/ui/news-row";
+import { formatUtcIso } from "@/lib/report/view/format-time";
 import { useNow } from "@/hooks/use-now";
 import { rejectionReason } from "@/lib/headline/arm/matcher";
 import type { NewsPollState } from "@/lib/headline/arm/poll-state";
@@ -62,11 +64,19 @@ export function ArmedStatus({ poll, pollSeconds, minImportance, symbol }: ArmedS
         </div>
       </div>
       {poll.recent.length > 0 && (
-        <ul aria-label="Newest headlines and why they did not match" className="flex flex-col gap-1">
+        <ul aria-label="Newest headlines and why they did not match" className="flex flex-col">
           {poll.recent.map((item) => (
-            <li key={item.id} className="text-caption text-app-muted">
-              <span className="text-app-ink">{item.title}</span>:{" "}
-              {rejectionReason(item, { minImportance, sinceMs, seen: new Set() }) ?? "matches"}
+            <li key={item.id}>
+              <NewsRow
+                {...item}
+                importance={item.importanceScore}
+                meta={`Read ${formatUtcIso(item.ingestedAt)}`}
+                compact
+              >
+                <p className="mt-1 text-[11px] text-app-muted">
+                  {rejectionReason(item, { minImportance, sinceMs, seen: new Set() }) ?? "Matches"}
+                </p>
+              </NewsRow>
             </li>
           ))}
         </ul>
