@@ -31,6 +31,7 @@ export const reportEnvShape = {
   REPORT_EXAMPLE_WALLETS: optionalText.pipe(labelledAddressList(MAX_EXAMPLE_WALLETS).optional()),
   // Blank means no sample on the transaction check.
   REPORT_TX_SAMPLE_SIGNATURE: optionalText.pipe(solanaSignatureSchema.optional()),
+  REPORT_TX_DEMO_SAMPLE_SIGNATURE: optionalText.pipe(solanaSignatureSchema.optional()),
   LATENCY_NEWS_CONCURRENCY: positiveIntMax(MAX_LATENCY_NEWS_CONCURRENCY),
   // A coin reads up to NEWS_MAX_PAGES pages, so a smaller budget could not always read even one coin.
   LATENCY_NEWS_MAX_CALLS: positiveInt.min(NEWS_MAX_PAGES).max(MAX_LATENCY_NEWS_CALLS),
@@ -57,8 +58,10 @@ export type ReportSettings = {
   feeFillRounds: number;
   /** Wallets with swaps that the report page offers as examples, as cards above the address field, each with a label. Empty shows none. */
   exampleWallets: LabelledAddress[];
-  /** A swap signature the transaction check offers as a sample, or null for none. */
+  /** A swap signature the transaction check offers as a sample on the live site, or null for none. */
   txSampleSignature: string | null;
+  /** The sample in demo mode: a swap whose transaction and prices are recorded in the fixtures. */
+  txDemoSampleSignature: string | null;
   /** Coins whose news is read from Angler at the same time for the latency section. */
   latencyNewsConcurrency: number;
   /** Angler calls (one per page) one report may spend on the news of its coins. A coin that meets an empty budget is skipped and listed. */
@@ -78,7 +81,16 @@ export function reportSettings(e: z.output<z.ZodObject<typeof reportEnvShape>>):
     feeFillRounds: e.REPORT_FEE_FILL_ROUNDS,
     exampleWallets: e.REPORT_EXAMPLE_WALLETS ?? [],
     txSampleSignature: e.REPORT_TX_SAMPLE_SIGNATURE ?? null,
+    txDemoSampleSignature: e.REPORT_TX_DEMO_SAMPLE_SIGNATURE ?? null,
     latencyNewsConcurrency: e.LATENCY_NEWS_CONCURRENCY,
     latencyNewsMaxCalls: e.LATENCY_NEWS_MAX_CALLS,
   };
+}
+
+/** The sample the transaction check offers: the live one, or in demo mode the recorded one. */
+export function txSampleOf(
+  report: Pick<ReportSettings, "txSampleSignature" | "txDemoSampleSignature">,
+  demoMode: boolean,
+) {
+  return demoMode ? report.txDemoSampleSignature : report.txSampleSignature;
 }

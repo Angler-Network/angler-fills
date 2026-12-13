@@ -4,7 +4,7 @@ import { EXAMPLE, useDemoEnv } from "./support/env";
 import { installUpstreams } from "./support/fake-upstream";
 import { answerOf, getRequest, loadRoute } from "./support/routes";
 
-const SAMPLE = EXAMPLE["REPORT_TX_SAMPLE_SIGNATURE"] ?? "";
+const SAMPLE = EXAMPLE["REPORT_TX_DEMO_SAMPLE_SIGNATURE"] ?? "";
 
 async function txReport(signature: string) {
   const { GET } = await loadRoute("report/tx/[signature]");

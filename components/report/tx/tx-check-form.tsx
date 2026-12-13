@@ -46,7 +46,7 @@ export function TxCheckForm({ invalidText, sample }: TxCheckFormProps) {
           <Link href={`/report/tx/${sample}`} className="underline underline-offset-2 hover:text-app-ink">
             Try a sample
           </Link>
-          : a recorded swap of the example wallet.
+          : one real swap, read and priced as any other.
         </p>
       )}
     </div>

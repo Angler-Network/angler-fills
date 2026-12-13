@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { TxCheckForm } from "@/components/report/tx/tx-check-form";
 import { Card } from "@/components/ui/card";
 import { getConfig } from "@/lib/config";
+import { txSampleOf } from "@/lib/report/env";
 import { readSignatureInput } from "@/lib/report/tx/signature-input";
 
 // The sample comes from the environment of the running server, never from the build.
@@ -28,7 +29,7 @@ export default async function TxCheckPage({ searchParams }: TxCheckPageProps) {
       </p>
       <TxCheckForm
         invalidText={typed.kind === "invalid" ? typed.text : null}
-        sample={getConfig().report.txSampleSignature}
+        sample={txSampleOf(getConfig().report, getConfig().demoMode)}
       />
     </Card>
   );
