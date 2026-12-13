@@ -15,7 +15,7 @@ import { USDC } from "@/lib/solana/tokens";
 import { mainPool } from "@/lib/spot/main-pool";
 import { tokenPriceUsd, tokenSide } from "@/lib/spot/pools";
 import { MS_PER_SECOND } from "@/lib/time";
-import { estimatePerLegBps, planQuote, quoteFigures } from "@/lib/headline/quote-check";
+import { estimatePerLegBps, planQuote, quoteFigures, roundTripOf } from "@/lib/headline/quote-check";
 import type { QuoteCheck, QuotedToken } from "@/lib/headline/quote-check-schema";
 import type { CostEstimate, FeeParams, Rule } from "@/lib/headline/types";
 
@@ -36,6 +36,8 @@ export type QuoteLeg =
       input: QuotedToken;
       output: QuotedToken;
       quote: JupiterQuote;
+      /** The swap back: the output of `quote` sold straight back for the input. Null when Jupiter gave none. */
+      back: JupiterQuote | null;
       pricePool: { address: string; name: string };
       quoteProvenance: Provenance;
       pricesProvenance: Provenance;
@@ -65,7 +67,8 @@ async function usdcPrice(config: AppConfig): Promise<{ priceUsd: string | null; 
 }
 
 /**
- * One Jupiter quote per backtest answer, for the swap that opens the rule's trade at its size, and the Coingecko prices
+ * Two Jupiter quotes per backtest answer: the swap that opens the rule's trade at its size, and the swap that sells what
+ * it bought straight back. And the Coingecko prices
  * of both tokens: the token's from the pools answer the backtest already read, USDC's from its own main pool, as the
  * swap card prices a trade. Never rejects: a failed read is the reason the page shows. Demo mode reads no quote.
  */
@@ -100,6 +103,12 @@ export async function readQuoteLeg(args: QuoteLegArgs): Promise<QuoteLeg> {
   } catch (error) {
     return notRead(`Jupiter gave no quote: ${toJupiterFailure(error).body.message}`);
   }
+  // The round trip needs no reference price: what comes back for what was bought is the cost of both swaps.
+  const back = await fetchQuote({
+    inputMint: plan.output.mint,
+    outputMint: plan.input.mint,
+    amount: quote.outAmount,
+  }).catch(() => null);
   const readAt = new Date();
   const read = times([args.poolsReadAt, usdc.readAt]);
   return {
@@ -107,6 +116,7 @@ export async function readQuoteLeg(args: QuoteLegArgs): Promise<QuoteLeg> {
     input: plan.input,
     output: plan.output,
     quote,
+    back,
     pricePool: { address: pool.address, name: pool.name },
     quoteProvenance: quoteProvenance(readAt),
     pricesProvenance: await coingeckoProvenance(
@@ -135,6 +145,7 @@ export function quoteCheckOf(rule: Rule, leg: QuoteLeg, estimate: CostEstimate, 
       output,
       pricePool,
       ...figures,
+      roundTrip: leg.back === null ? null : roundTripOf(leg.quote, leg.back),
       quoteProvenance: quoteRead,
       pricesProvenance,
     },

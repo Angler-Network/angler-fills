@@ -1,5 +1,5 @@
 import { type JupiterQuote, routeLabels } from "@/lib/jupiter/schema";
-import { Money, parseDecimal, ratioToBps, toDecimalString } from "@/lib/money";
+import { BPS_SCALE, Money, parseDecimal, ratioToBps, toDecimalString } from "@/lib/money";
 import { computeExpectedCost } from "@/lib/pretrade/expected-cost";
 import { priceGap } from "@/lib/pretrade/price-gap";
 import { priceForCost } from "@/lib/pretrade/scaled-price";
@@ -127,11 +127,28 @@ export function quoteFigures(
   };
 }
 
+/** The quote and the quote back, as the answer holds them. */
+export function roundTripOf(quote: JupiterQuote, back: JupiterQuote): NonNullable<QuoteRead["roundTrip"]> {
+  const sent = parseDecimal(quote.inAmount);
+  const loss = sent.minus(parseDecimal(back.outAmount)).div(sent);
+  return {
+    backInAmount: back.inAmount,
+    backOutAmount: back.outAmount,
+    route: routeLabels(back),
+    lossShare: toDecimalString(loss),
+    perSwapBps: toDecimalString(Money.max(loss, new Money(0)).div(2).times(BPS_SCALE)),
+  };
+}
+
 /**
- * The share of the size the quoted swap loses to price: max(priceCost, 0) / valueIn. The network fee is not in it: the
- * estimate adds its own fee per swap. A quote that fills better than the price loses nothing.
+ * The share of the size one swap loses to price. With a quote back: half the round trip's loss, which needs no price.
+ * Without: max(priceCost, 0) / valueIn against Coingecko's prices; a quote that fills better than the price loses nothing.
+ * The network fee is not in it: the estimate adds its own fee per swap.
  */
-export function quotedImpactOf(read: Pick<QuoteFigures, "priceCostUsd" | "valueInUsd">): string {
+export function quotedImpactOf(
+  read: Pick<QuoteFigures, "priceCostUsd" | "valueInUsd"> & { roundTrip?: QuoteRead["roundTrip"] },
+): string {
+  if (read.roundTrip != null) return toDecimalString(parseDecimal(read.roundTrip.perSwapBps).div(BPS_SCALE));
   const cost = Money.max(parseDecimal(read.priceCostUsd), new Money(0));
   return toDecimalString(cost.div(parseDecimal(read.valueInUsd)));
 }

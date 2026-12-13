@@ -1,6 +1,6 @@
 import { fromBaseUnits } from "@/lib/base-units";
 import { formatRateParts, formatTokenAmount, formatTokenPrice, formatUsd, formatUsdSize } from "@/lib/format";
-import { parseDecimal } from "@/lib/money";
+import { BPS_SCALE, Money, parseDecimal, toDecimalString } from "@/lib/money";
 import { tradePriceUnitText } from "@/lib/solana/scaled-unit";
 import type { QuoteCheck, QuoteRead } from "@/lib/headline/quote-check-schema";
 
@@ -44,6 +44,12 @@ export function quoteDetailText(read: QuoteRead, side: QuoteCheck["side"], symbo
       : `Network fee ${formatUsd(read.networkFeeUsd)} per swap, at the backtest's SOL price.`,
   ];
   if (read.route.length > 0) parts.push(`Route: ${read.route.join(", ")}.`);
+  if (read.roundTrip !== null) {
+    const back = read.roundTrip;
+    parts.push(
+      `Back: ${amount(back.backInAmount, output)} for ${amount(back.backOutAmount, input)}${back.route.length > 0 ? `, route ${back.route.join(", ")}` : ""}.`,
+    );
+  }
   if (read.betterThanPriceBps !== null) {
     parts.push(
       `The quote fills ${formatRateParts(read.betterThanPriceBps).basis} better than Coingecko's price, counted as no price cost: the route trades in other pools than the priced one.`,
@@ -51,4 +57,24 @@ export function quoteDetailText(read: QuoteRead, side: QuoteCheck["side"], symbo
   }
   if (token.scaledUi !== undefined) parts.push(tradePriceUnitText(token.scaledUi, symbol));
   return parts.join(" ");
+}
+
+/**
+ * What every trade pays a swap, in bps of the size: half the round trip's loss plus the network fee when the quote
+ * back was read, else the one-way cost against Coingecko's price.
+ */
+export function tradeCostPerSwapBps(
+  read: Pick<QuoteRead, "roundTrip" | "costBps" | "networkFeeUsd" | "valueInUsd">,
+): string {
+  if (read.roundTrip === null) return read.costBps;
+  const fee = read.networkFeeUsd === null ? new Money(0) : parseDecimal(read.networkFeeUsd);
+  return toDecimalString(
+    parseDecimal(read.roundTrip.perSwapBps).plus(fee.div(parseDecimal(read.valueInUsd)).times(BPS_SCALE)),
+  );
+}
+
+/** The pool model against what the trades pay: positive when the model would count more. */
+export function modelVerdict(check: Pick<QuoteCheck, "estimatePerLegBps">, read: QuoteRead): QuoteVerdict {
+  const paid = parseDecimal(tradeCostPerSwapBps(read));
+  return quoteVerdict({ differenceBps: toDecimalString(parseDecimal(check.estimatePerLegBps).minus(paid)) });
 }

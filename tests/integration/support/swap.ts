@@ -103,6 +103,28 @@ export function quotingAt(outPerIn: string): UpstreamHandler {
   };
 }
 
+/**
+ * A quote that knows its direction: USDC in buys `outPerUsdcUnit` base units of the token per base unit of USDC, and the
+ * token in sells back at the inverse rate less `lossShare`. A buy then a sell back loses `lossShare` of the USDC.
+ */
+export function roundTripQuoting(outPerUsdcUnit: string, lossShare: string, usdcMint: string): UpstreamHandler {
+  return ({ url }) => {
+    const inAmount = url.searchParams.get("amount") ?? "";
+    const buying = url.searchParams.get("inputMint") === usdcMint;
+    const rate = buying ? new Decimal(outPerUsdcUnit) : new Decimal(1).minus(lossShare).div(outPerUsdcUnit);
+    const outAmount = new Decimal(inAmount).times(rate).floor().toFixed();
+    return jsonResponse({
+      ...quoteExample,
+      inputMint: url.searchParams.get("inputMint"),
+      outputMint: url.searchParams.get("outputMint"),
+      inAmount,
+      outAmount,
+      otherAmountThreshold: outAmount,
+      routePlan: [{ swapInfo: { label: "Fake DEX" } }],
+    });
+  };
+}
+
 export function simulationsOf(calls: { url: URL; body?: string | undefined }[]) {
   return calls
     .map((call) => JSON.parse(call.body ?? "{}") as { method?: string; params?: unknown[] })

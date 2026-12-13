@@ -1,3 +1,4 @@
+import { USDC } from "@/lib/solana/tokens";
 import Decimal from "decimal.js";
 import { roundDecimals } from "@/lib/api/round-decimals";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -22,15 +23,19 @@ import {
   jsonResponse,
 } from "./support/fake-upstream";
 import { plainMintRpc } from "./support/fake-rpc";
-import { jupiter, quotingAt } from "./support/swap";
+import { jupiter, roundTripQuoting } from "./support/swap";
 import { recordedCandles, recordedNews } from "./support/recorded";
 import { windowedCandles } from "./support/windowed-candles";
 import { answerOf, getRequest, loadRoute } from "./support/routes";
 
 /** The live path also reads the mint of the token, as a scaled UI amount token would change its prices, and quotes one swap of the rule. */
-// A buy of JUP quoted about 2 bps under its recorded price of $0.19505, so the trades pay a cost like a fill's.
+// JUP bought near its recorded price of $0.19505 and sold back for 0.2% less: 10 bps a swap, like a fill's.
 const installLive = (handlers: Parameters<typeof installUpstreams>[0]) =>
-  installUpstreams({ [HOSTS.solanaRpc]: plainMintRpc, [HOSTS.jupiter]: quotingAt("5.126"), ...handlers });
+  installUpstreams({
+    [HOSTS.solanaRpc]: plainMintRpc,
+    [HOSTS.jupiter]: roundTripQuoting("5.126", "0.002", USDC.mint),
+    ...handlers,
+  });
 
 const PATH = "/api/headline/backtest";
 const RULE = { token: JUP, minImportance: "70", sizeUsd: "1000", holdingMinutes: "60", maxCostBps: "150" };
@@ -227,7 +232,9 @@ describe("GET /api/headline/backtest", () => {
 
       const gross = new Decimal(times.exit.close).div(times.entry.close).minus(1);
       expect(closeTo(trade.grossReturn, gross)).toBe(true);
-      expect(closeTo(trade.netUsd, new Decimal(trade.grossUsd).minus(trade.realisedCost.totalUsd))).toBe(true);
+      // Dollars of tens carry 12 significant digits in the answer: 1e-9 is their last place.
+      const net = new Decimal(trade.grossUsd).minus(trade.realisedCost.totalUsd);
+      expect(new Decimal(trade.netUsd).minus(net).abs().lt("1e-9")).toBe(true);
       expect(response.result.totals).toMatchObject({ taken: 1, blockedByCost: 0, netPnlUsd: trade.netUsd });
       expect(response.articles).toEqual({
         "4242": {
