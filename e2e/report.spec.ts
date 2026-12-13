@@ -62,8 +62,8 @@ test("the report opens the demo wallet with its swaps, its totals and its news",
   const swaps = page.getByRole("table", { name: "Swaps", exact: true });
   const listText = await swaps.innerText();
   expect(symbols.some((symbol) => listText.includes(symbol))).toBe(true);
-  expect(listText).toMatch(/\S+ → \S+/);
-  expect(listText).not.toMatch(/ → [A-Za-z0-9]{4}…[A-Za-z0-9]{4}/);
+  expect(listText).toMatch(/\S+ to \S+/);
+  expect(listText).not.toMatch(/ to [A-Za-z0-9]{4}…[A-Za-z0-9]{4}/);
   // Every token of the recorded wallet has a symbol, so a fill price reads "CLAUDIA per SOL", never "per So11…1112".
   await lines.first().getByRole("button").click();
   const detailText = await swaps.innerText();

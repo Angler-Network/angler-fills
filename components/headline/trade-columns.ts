@@ -7,7 +7,7 @@ export const TRADE_COLUMNS = [
   { title: "Read (UTC)" },
   { title: "Headline" },
   { title: "Importance", numeric: true, wide: true },
-  { title: "Entry → exit (USD)", wide: true },
+  { title: "Entry to exit (USD)", wide: true },
   { title: "Gross", numeric: true },
   { title: "Cost", numeric: true },
   { title: "Net (USD)", numeric: true },

@@ -38,6 +38,7 @@
 
 @theme {
   --font-sans: "Sora", "Sora Fallback", system-ui, sans-serif;
+  --font-mono: var(--font-mono-code), ui-monospace, SFMono-Regular, monospace;
 
   --color-app-accent: rgb(var(--app-accent));
   --color-app-card: rgb(var(--app-card));

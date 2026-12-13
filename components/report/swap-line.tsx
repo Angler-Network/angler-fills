@@ -84,7 +84,7 @@ export function SwapLine({ group, symbols, expanded, detailId, highlighted, onTo
         </button>
       </th>
       <td className="px-3 py-2 max-md:row-start-2 max-md:p-0 max-md:whitespace-nowrap">
-        {symbol(first.swap.sold.address)} → {symbol(first.swap.bought.address)}
+        {symbol(first.swap.sold.address)} to {symbol(first.swap.bought.address)}
         {group.legs.length > 1 && (
           <>
             {" "}
