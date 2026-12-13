@@ -7,7 +7,7 @@ import { ListedMark } from "@/components/ui/listed-mark";
 import { TokenLogo } from "@/components/ui/token-logo";
 import { SourceChip } from "@/components/ui/source-chip";
 import { PROVIDERS } from "@/lib/links";
-import { type PoolsAnswer, type PoolView, SEARCH_MIN_LENGTH } from "@/lib/spot/api";
+import { type PoolsAnswer, type PoolView, poolRuleOfAnswer, SEARCH_MIN_LENGTH } from "@/lib/spot/api";
 import { shortAddress } from "@/lib/solana/tokens";
 import { formatTokenPrice, formatUsdCompact } from "@/lib/format";
 import { type SearchToken, searchTokens } from "@/lib/spot/search-tokens";
@@ -32,7 +32,7 @@ export function TokenSearch({ text, onTextChange, results, quoteAssets, onSelect
   const searching = text.trim().length >= SEARCH_MIN_LENGTH;
   const tokens =
     results.status === "ready"
-      ? searchTokens(results.data.pools, text, new Set(quoteAssets), results.data.maxLiquidityToVolume)
+      ? searchTokens(results.data.pools, text, new Set(quoteAssets), poolRuleOfAnswer(results.data))
       : [];
   const [highlighted, setHighlighted] = useState(0);
   const listRef = useRef<HTMLUListElement>(null);

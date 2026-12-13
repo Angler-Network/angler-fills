@@ -3,6 +3,7 @@ import { deepestPool, isQuoteSide, liquidityNotCredible, mainPool, rankPools, ty
 
 const MINT = "MINT";
 const LIMIT = "100";
+const RULE = { maxLiquidityToVolume: LIMIT, activeTradeShare: "0.25" };
 
 type Overrides = Partial<RankablePool> & { name: string };
 
@@ -87,32 +88,81 @@ describe("rankPools", () => {
     ],
   ];
   it.each(cases)("%s", (_name, pools, order) => {
-    expect(names(rankPools(pools as (RankablePool & { name: string })[], MINT, LIMIT))).toEqual(order);
+    expect(names(rankPools(pools as (RankablePool & { name: string })[], MINT, RULE))).toEqual(order);
   });
 
   it("does not change the list it is given", () => {
     const pools = [pool({ name: "a", transactionsH24: 1 }), pool({ name: "b", transactionsH24: 2 })];
-    rankPools(pools, MINT, LIMIT);
+    rankPools(pools, MINT, RULE);
     expect(names(pools)).toEqual(["a", "b"]);
+  });
+});
+
+describe("rankPools by depth among active pools", () => {
+  it.each([
+    [
+      "a deep active pool before a small busier one",
+      [
+        pool({ name: "small busy", reserveInUsd: "38750", transactionsH24: 10454 }),
+        pool({ name: "deep active", reserveInUsd: "421394", transactionsH24: 10342 }),
+      ],
+      ["deep active", "small busy"],
+    ],
+    [
+      "an active pool before a deeper quiet one",
+      [
+        pool({ name: "deep quiet", reserveInUsd: "1384175", transactionsH24: 1416 }),
+        pool({ name: "active", reserveInUsd: "421394", transactionsH24: 10342 }),
+      ],
+      ["active", "deep quiet"],
+    ],
+    [
+      "a pool at exactly the active share as active",
+      [
+        pool({ name: "busiest", reserveInUsd: "100", transactionsH24: 100 }),
+        pool({ name: "quarter", reserveInUsd: "200", transactionsH24: 25 }),
+      ],
+      ["quarter", "busiest"],
+    ],
+  ])("puts %s", (_name, pools, order) => {
+    expect(names(rankPools(pools, MINT, RULE))).toEqual(order);
+  });
+
+  it("ranks a quote asset's pools on either side when the rule says any side", () => {
+    // USDC: its deep pools list it second; a thin pool where it is the base side must not price it.
+    const thinBase = pool({ name: "thin base", reserveInUsd: "5000", transactionsH24: 40 });
+    const deepQuote = pool({
+      name: "deep quote",
+      baseToken: { address: "SOL", coingeckoCoinId: "solana" },
+      quoteToken: { address: MINT, coingeckoCoinId: "usd-coin" },
+      reserveInUsd: "30000000",
+      volumeH24Usd: "90000000",
+      transactionsH24: 90000,
+    });
+    expect(names(rankPools([thinBase, deepQuote], MINT, RULE))).toEqual(["thin base", "deep quote"]);
+    expect(names(rankPools([thinBase, deepQuote], MINT, { ...RULE, anySide: true }))).toEqual([
+      "deep quote",
+      "thin base",
+    ]);
   });
 });
 
 describe("mainPool", () => {
   it("is the first of the ranking, and says nothing when its other token is listed", () => {
     const pools = [pool({ name: "deep", transactionsH24: 1 }), pool({ name: "busy", transactionsH24: 9 })];
-    const { pool: main, notice } = mainPool(pools, MINT, LIMIT);
+    const { pool: main, notice } = mainPool(pools, MINT, RULE);
     expect((main as { name: string }).name).toBe("busy");
     expect(notice).toBeUndefined();
   });
 
   it("takes a look-alike's pool, with the notice, when no pool has a listed coin on the other side", () => {
-    const { pool: main, notice } = mainPool([pool({ name: "only", quoteToken: { address: "FAKE" } })], MINT, LIMIT);
+    const { pool: main, notice } = mainPool([pool({ name: "only", quoteToken: { address: "FAKE" } })], MINT, RULE);
     expect((main as { name: string }).name).toBe("only");
     expect(notice).toMatch(/links no pool of this token to a listed coin/);
   });
 
   it("has no pool and no notice for an empty list", () => {
-    expect(mainPool([], MINT, LIMIT)).toEqual({ pool: undefined, notice: undefined });
+    expect(mainPool([], MINT, RULE)).toEqual({ pool: undefined, notice: undefined });
   });
 });
 

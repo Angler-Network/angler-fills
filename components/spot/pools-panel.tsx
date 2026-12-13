@@ -1,7 +1,7 @@
 import type { QueryState } from "@/hooks/use-api-query";
 import { SourceChip } from "@/components/ui/source-chip";
 import { PROVIDERS } from "@/lib/links";
-import type { PoolsAnswer, PoolView } from "@/lib/spot/api";
+import { type PoolsAnswer, type PoolView, poolRuleOfAnswer } from "@/lib/spot/api";
 import { isQuoteSide, rankPools } from "@/lib/spot/main-pool";
 import { PoolTable } from "./pool-table";
 import { Notice } from "@/components/ui/notice";
@@ -27,7 +27,7 @@ type RankedTablesProps = {
  * ("X / Bonk" on a launchpad is a pool of X) are under "More pools", unless the token is never the base side.
  */
 function RankedTables({ pools, tokenAddress, selectedAddress, onSelect }: RankedTablesProps) {
-  const ranked = rankPools(pools.pools, tokenAddress, pools.maxLiquidityToVolume);
+  const ranked = rankPools(pools.pools, tokenAddress, poolRuleOfAnswer(pools));
   const base = ranked.filter((pool) => !isQuoteSide(pool, tokenAddress));
   const shown = base.length > 0 ? base : ranked;
   const more = base.length > 0 ? ranked.filter((pool) => isQuoteSide(pool, tokenAddress)) : [];

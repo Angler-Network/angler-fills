@@ -168,7 +168,7 @@ describe("readTradePrices", () => {
 });
 
 describe("readMainPool", () => {
-  it("takes the first pool Coingecko lists, with the report's thin-liquidity threshold", async () => {
+  it("takes the deepest active pool, with the report's thin-liquidity threshold", async () => {
     stubCoingecko({
       data: [poolItem(sampleAddress(40), "TOK / USDC", "250000.5"), poolItem(sampleAddress(41), "TOK / SOL", "900000")],
       included: [
@@ -187,7 +187,7 @@ describe("readMainPool", () => {
         servedAt: NOW.toISOString(),
       },
       thinLiquidityTradeShare: "0.01",
-      pool: { address: sampleAddress(40), name: "TOK / USDC", dex: "Orca", reserveInUsd: "250000.5" },
+      pool: { address: sampleAddress(41), name: "TOK / SOL", dex: "Orca", reserveInUsd: "900000" },
     });
   });
 

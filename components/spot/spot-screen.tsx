@@ -13,7 +13,7 @@ import { NO_RECORDING_TEXT } from "@/lib/coingecko/no-recording";
 import type { OhlcvTimeframe } from "@/lib/coingecko/ohlcv";
 import type { ReportScope } from "@/lib/pretrade/own-cost";
 import type { Provenance } from "@/lib/provenance";
-import type { CandlesAnswer, PoolsAnswer, PoolView } from "@/lib/spot/api";
+import { type CandlesAnswer, type PoolsAnswer, type PoolView, poolRuleOfAnswer } from "@/lib/spot/api";
 import { newestRead } from "@/lib/stale-read";
 import { DEFAULT_TIMEFRAME } from "@/lib/spot/intervals";
 import { poolHasToken, selectPool, tokenSide, tokenSymbol } from "@/lib/spot/pools";
@@ -25,6 +25,8 @@ import { ScaledTokenNote } from "./scaled-token-note";
 import { SpotIntro } from "./spot-intro";
 import { TokenHeader } from "./token-header";
 import { TokenSearch } from "./token-search";
+
+const NO_POOLS_RULE = { maxLiquidityToVolume: "1", activeTradeShare: "1" };
 
 type SpotScreenProps = {
   /** The token on screen, from the URL. The page remounts this component when it changes. */
@@ -77,9 +79,9 @@ export function SpotScreen({
   const [timeframe, setTimeframe] = useState<OhlcvTimeframe>(DEFAULT_TIMEFRAME);
 
   const poolList = pools.status === "ready" ? pools.data.pools : [];
-  // The limit travels with the pools: with no pool there is nothing to rank.
-  const maxLiquidityToVolume = pools.status === "ready" ? pools.data.maxLiquidityToVolume : "";
-  const { pool, notice } = selectPool(poolList, token.mint, maxLiquidityToVolume, picked?.pool, initialPoolAddress);
+  // The rule travels with the pools. With no pool there is nothing to rank, so the rule is never read.
+  const rule = pools.status === "ready" ? poolRuleOfAnswer(pools.data) : NO_POOLS_RULE;
+  const { pool, notice } = selectPool(poolList, token.mint, rule, picked?.pool, initialPoolAddress);
   const poolsProvenance = pools.status === "ready" ? pools.data.provenance : undefined;
   const priceProvenance = picked?.provenance ?? poolsProvenance;
   const candles = usePoolCandles({

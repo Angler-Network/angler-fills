@@ -1,4 +1,5 @@
 import type { z } from "zod";
+import { poolRuleOf } from "@/lib/spot/env";
 import { coinRequest, coinSchema, type Coin } from "@/lib/coingecko/coin";
 import { ohlcvSchema } from "@/lib/coingecko/ohlcv";
 import type { Pool } from "@/lib/coingecko/pool";
@@ -72,7 +73,7 @@ export type TokenRead = {
  */
 export async function readTokenCoin(tokenAddress: string, config: AppConfig, get: Get): Promise<TokenRead | null> {
   const pools = await getOrNull(get(tokenPoolsRequest(config.coingecko.network, { tokenAddress }), tokenPoolsSchema));
-  const { pool, notice: poolNotice } = mainPool(pools ?? [], tokenAddress, config.spot.maxLiquidityToVolume);
+  const { pool, notice: poolNotice } = mainPool(pools ?? [], tokenAddress, poolRuleOf(config.spot));
   if (pool === undefined) return null;
   const deepest = deepestPool(pools ?? [], tokenAddress, config.spot.maxLiquidityToVolume);
   const token = tokenSide(pool, tokenAddress) === "quote" ? pool.quoteToken : pool.baseToken;

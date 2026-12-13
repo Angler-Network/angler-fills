@@ -1,4 +1,5 @@
 import "server-only";
+import { poolRuleOf } from "@/lib/spot/env";
 import { isAddress } from "@solana/kit";
 import { apiFailure, type ApiFailure } from "@/lib/api/api-error";
 import type { AppConfig } from "@/lib/config";
@@ -17,7 +18,7 @@ export async function resolveToken(input: string, config: AppConfig): Promise<Re
   if (isAddress(text)) return { mint: text, symbol: null };
   const { pools } = await readSearch(text, config);
   const quoteAssets = new Set(config.quoteAssetAddresses);
-  const found = searchTokens(pools, text, quoteAssets, config.spot.maxLiquidityToVolume).find(
+  const found = searchTokens(pools, text, quoteAssets, poolRuleOf(config.spot)).find(
     (token) => token.symbol.toLowerCase() === text.toLowerCase(),
   );
   if (found === undefined) {

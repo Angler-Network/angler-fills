@@ -1,4 +1,5 @@
 import "server-only";
+import { poolRuleOf } from "@/lib/spot/env";
 import { coingeckoProvenance } from "@/lib/coingecko/provenance";
 import { collectReadTime } from "@/lib/coingecko/read-time";
 import type { Pool } from "@/lib/coingecko/pool";
@@ -6,7 +7,7 @@ import { getPoolOhlcv } from "@/lib/coingecko/pool-ohlcv";
 import { tokenPools } from "@/lib/coingecko/token-pools";
 import { type AppConfig, getConfig } from "@/lib/config";
 import { MS_PER_SECOND } from "@/lib/time";
-import { mainPool } from "@/lib/spot/main-pool";
+import { mainPool, type PoolRule } from "@/lib/spot/main-pool";
 import { tokenPriceUsd, tokenSide } from "@/lib/spot/pools";
 import { readScaledPricing } from "@/lib/spot/scaled-pricing";
 import { priceForCost } from "./scaled-price";
@@ -18,8 +19,8 @@ const POOLS_SOURCE = { source: "token pools", endpoint: "/onchain/networks/{netw
 type PricedFrom = { priceUsd: string | null; pool: Pool | null };
 
 /** The price of the token in its main pool (the chart's, the backtest's) and that pool. */
-function poolPrice(pools: readonly Pool[], mint: string, maxLiquidityToVolume: string): PricedFrom {
-  const { pool } = mainPool(pools, mint, maxLiquidityToVolume);
+function poolPrice(pools: readonly Pool[], mint: string, rule: PoolRule): PricedFrom {
+  const { pool } = mainPool(pools, mint, rule);
   const priceUsd = pool === undefined ? null : tokenPriceUsd(pool, mint);
   return pool === undefined || priceUsd === null ? { priceUsd: null, pool: null } : { priceUsd, pool };
 }
@@ -70,7 +71,15 @@ export async function readTradePrices(
     readScaledPricing(outputMint, config),
   ]);
   const priced = new Map(
-    mints.map((mint, index) => [mint, poolPrice(poolLists[index] ?? [], mint, config.spot.maxLiquidityToVolume)]),
+    mints.map((mint, index) => [
+      mint,
+      poolPrice(
+        poolLists[index] ?? [],
+        mint,
+        // A quote asset (USDC, SOL) is priced in its deepest active pool on either side: its deep pools list it second.
+        poolRuleOf(config.spot, config.quoteAssetAddresses.includes(mint)),
+      ),
+    ]),
   );
   const from = (mint: string): PricedFrom => priced.get(mint) ?? { priceUsd: null, pool: null };
   const seconds = Math.floor(now.getTime() / MS_PER_SECOND);
@@ -103,7 +112,7 @@ export async function readMainPool(
   now: Date = new Date(),
 ): Promise<MainPool> {
   const { value: pools, upstreamReadAt } = await collectReadTime(() => tokenPools({ tokenAddress: token }, config));
-  const main = mainPool(pools, token, config.spot.maxLiquidityToVolume).pool;
+  const main = mainPool(pools, token, poolRuleOf(config.spot)).pool;
   return {
     provenance: await coingeckoProvenance(config, POOLS_SOURCE, now, upstreamReadAt),
     thinLiquidityTradeShare: config.thinLiquidityTradeShare,

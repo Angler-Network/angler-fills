@@ -1,4 +1,5 @@
 import "server-only";
+import { poolRuleOf } from "@/lib/spot/env";
 import type { Pool } from "@/lib/coingecko/pool";
 import { coingeckoProvenance } from "@/lib/coingecko/provenance";
 import { collectReadTime } from "@/lib/coingecko/read-time";
@@ -59,7 +60,7 @@ const times = (dates: (Date | null)[]) => dates.filter((date) => date !== null).
 
 async function usdcPrice(config: AppConfig): Promise<{ priceUsd: string | null; readAt: Date | null }> {
   const { value, upstreamReadAt } = await collectReadTime(() => tokenPools({ tokenAddress: USDC.mint }, config));
-  const { pool } = mainPool(value, USDC.mint, config.spot.maxLiquidityToVolume);
+  const { pool } = mainPool(value, USDC.mint, poolRuleOf(config.spot, true));
   return { priceUsd: pool === undefined ? null : tokenPriceUsd(pool, USDC.mint), readAt: upstreamReadAt };
 }
 
