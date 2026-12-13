@@ -92,6 +92,36 @@ export function formatTokenPrice(value: string | Decimal | null): string {
   return `${sign}$${groupThousands(integer)}${fraction === undefined ? "" : `.${fraction}`}`;
 }
 
+/** The parts of a price for a glance: `lead` + `zeros` (drawn as a subscript count, or none) + `digits`. */
+export type CompactPrice = { lead: string; zeros: number | null; digits: string };
+
+/** From this many zeros after the point, a price shows them as a count: $0.0₅1903, not $0.000001903. */
+const SUBSCRIPT_FROM_ZEROS = 4;
+
+/**
+ * A price for a glance (the tape, a table): two decimals from $1 ($1,474.25), four significant digits under it
+ * ($0.2037), and from four zeros after the point the zeros as a count ($0.0₅1903). The page draws `zeros` as a
+ * subscript. Audits keep `formatTokenPrice`.
+ */
+export function compactPriceParts(value: string | Decimal): CompactPrice {
+  const decimal = toDecimal(value);
+  const sign = decimal.isNegative() ? MINUS : "";
+  const abs = decimal.abs();
+  if (abs.gte(1) || abs.isZero()) return { lead: `${sign}${formatUsd(abs)}`, zeros: null, digits: "" };
+  const rounded = abs.toSignificantDigits(SMALL_USD_SIGNIFICANT_DIGITS, Money.ROUND_HALF_UP);
+  const zeros = -rounded.e - 1;
+  const fixed = rounded.toFixed();
+  if (zeros < SUBSCRIPT_FROM_ZEROS) return { lead: `${sign}$${fixed}`, zeros: null, digits: "" };
+  const digits = fixed.slice(2 + zeros).replace(/0+$/, "");
+  return { lead: `${sign}$0.0`, zeros, digits };
+}
+
+/** The same price as plain text, for a title or a screen reader: "$0.000001903". */
+export function compactPriceText(value: string | Decimal): string {
+  const { lead, zeros, digits } = compactPriceParts(value);
+  return zeros === null ? lead : `${lead}${"0".repeat(zeros - 1)}${digits}`;
+}
+
 /** A whole amount without decimals ("$1,000"), any other with the dollar rule ("$2.50"): what the user typed, as typed. */
 export function formatUsdSize(value: string | Decimal): string {
   const decimal = toDecimal(value);

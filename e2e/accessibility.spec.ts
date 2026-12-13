@@ -144,7 +144,9 @@ for (const { name, path, field } of fields) {
         const style = getComputedStyle(target);
         return style.outlineStyle !== "none" || style.boxShadow !== "none";
       };
-      return [hasRing(element), hasRing(element.parentElement)];
+      // The box can sit a level or two above the field (the swap amount's box holds a label row too).
+      const box = element.closest(".accent-focus-box");
+      return [hasRing(element), hasRing(element.parentElement) || hasRing(box)];
     });
     expect(ringed || boxed).toBe(true);
   });

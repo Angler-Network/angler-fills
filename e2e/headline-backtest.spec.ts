@@ -120,7 +120,7 @@ test("the headline screen says it shows a recording, and the result says where i
   page,
 }, info) => {
   await page.goto("/headline");
-  await expect(page.getByRole("heading", { name: "Headline Orders", level: 1 })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Headline orders", level: 1 })).toBeVisible();
   await expect(page.getByText("Demo: recorded", { exact: true }).first()).toBeVisible();
 
   await page.getByRole("button", { name: "Run backtest" }).click();

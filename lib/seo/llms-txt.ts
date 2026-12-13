@@ -24,7 +24,7 @@ type LlmsTxtInput = {
 
 const PAGES = [
   { path: "/", title: "Landing page", note: "the finding of the default rule and the three ways in" },
-  { path: "/headline", title: "Headline Orders", note: "write a news rule, backtest it, arm it behind a cost guard" },
+  { path: "/headline", title: "Headline orders", note: "write a news rule, backtest it, arm it behind a cost guard" },
   { path: "/swap", title: "Swap", note: "price chart, pools and a swap with its expected cost shown before you sign" },
   { path: "/report", title: "My fills", note: "paste a wallet to audit what it paid in slippage and fees" },
 ] as const;

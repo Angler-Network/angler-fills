@@ -42,7 +42,7 @@ describe("the other pages", () => {
       ["$4.20M", "read 2026-12-12"],
     ],
     ["the swap page without a token facts", swapMeta(null), "Swap a Solana token with the cost shown first", []],
-    ["the headline page", headlineMeta(180), "Headline Orders: backtest a news rule on Solana", ["last 180 days"]],
+    ["the headline page", headlineMeta(180), "Headline orders: backtest a news rule on Solana", ["last 180 days"]],
     [
       "the landing page with its finding",
       landingMeta({
