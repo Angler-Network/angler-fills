@@ -394,6 +394,18 @@
       scroll-padding-bottom: 2.5rem;
     }
   }
+  /*
+   * The bars themselves never count as hidden behind that padding: a control of the sticky top bar or of the fixed tab
+   * bar that gets the focus, or is scrolled into view, leaves the page where it is instead of sending it to its top.
+   */
+  [data-sticky-bar="top"],
+  [data-sticky-bar="top"] * {
+    scroll-margin-top: -3.5rem;
+  }
+  [data-sticky-bar="bottom"],
+  [data-sticky-bar="bottom"] * {
+    scroll-margin-bottom: calc(-3.5rem - env(safe-area-inset-bottom));
+  }
   :focus-visible {
     outline: none;
     box-shadow: 0 0 0 4px rgb(var(--app-accent) / 0.6);
