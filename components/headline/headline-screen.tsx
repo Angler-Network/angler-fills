@@ -78,7 +78,7 @@ export function HeadlineScreen({
         <ModeBadge demoMode={demoMode} />
       </div>
       <PageIntro>
-        A Headline Order trades on news, not on a price. Write a rule and test it on the past news of a token, then arm
+        A headline order trades on news, not on a price. Write a rule and test it on the past news of a token, then arm
         it: while this tab is open it watches for matching news and asks your wallet to sign.
       </PageIntro>
       {invalidLinkText(invalidLink) !== null && <Notice tone="error">{invalidLinkText(invalidLink)}</Notice>}
