@@ -25,6 +25,7 @@ function itemClass(active: boolean): string {
 export function AppHeader({ github }: { github: ReactNode }) {
   const pathname = usePathname() ?? "";
   // Opaque: a light control scrolled under a see-through bar took the contrast of its muted text below the minimum.
+  // `surface-chrome` only tints it, so `bg-app-panel` keeps it opaque.
   return (
     <header className="surface-chrome sticky top-0 z-20 flex h-14 shrink-0 items-center gap-3 border-b border-app-hairline bg-app-panel px-3 sm:px-4">
       {/* Not prefetched: the landing page reads the backtest, the pool and a report, and every page has this link. */}
