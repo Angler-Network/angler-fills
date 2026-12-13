@@ -15,7 +15,7 @@ function item(id: number, coin: NewsCoin): NewsItem {
   return {
     id,
     sourceId: undefined,
-    title: "A headline",
+    title: `A headline about ${coin.name}`,
     url: undefined,
     importanceScore: 80,
     coins: [coin.symbol],

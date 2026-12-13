@@ -48,7 +48,7 @@ const NEWS_BODY = {
   items: [
     {
       id: 7,
-      title: "AAA lists on a big exchange",
+      title: `${TOKEN_SYMBOL} lists on a big exchange`,
       importance_score: 80,
       coins: [TOKEN_SYMBOL],
       entities: [{ type: "coin", name: TOKEN_SYMBOL, symbol: TOKEN_SYMBOL, confidence: 0.9 }],

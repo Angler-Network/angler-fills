@@ -20,7 +20,7 @@ function news(id: number, ingestedOffset: number, overrides: Partial<NewsItem> =
   return {
     id,
     sourceId: undefined,
-    title: `Headline ${id}`,
+    title: `Token AAA headline ${id}`,
     url: `https://news.example.test/${id}`,
     importanceScore: 70,
     coins: ["AAA"],
@@ -138,7 +138,13 @@ describe("latencyEntry", () => {
       status: "matched",
       swap: { txSignature: "sig-1" },
       token: { side: "buy", symbol: "AAA", address: TOKEN_A },
-      news: { id: 1, title: "Headline 1", publishedAt: iso(-605), ingestedAt: iso(-600), ingestLagSeconds: "5" },
+      news: {
+        id: 1,
+        title: "Token AAA headline 1",
+        publishedAt: iso(-605),
+        ingestedAt: iso(-600),
+        ingestLagSeconds: "5",
+      },
       delaySeconds: "600",
       publication: { price: "190", candleTimestamp: SWAP_TIMESTAMP - 3600 },
       amount: "0.5",

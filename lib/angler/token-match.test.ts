@@ -6,7 +6,8 @@ function item(id: number, ...coinEntities: NewsCoin[]): NewsItem {
   return {
     id,
     sourceId: undefined,
-    title: `Headline ${id}`,
+    // The title names its coins: a backtest counts only a headline that names its token.
+    title: `Headline ${id} about ${coinEntities.map((entity) => entity.name).join(", ")}`,
     url: undefined,
     importanceScore: 50,
     coins: coinEntities.map((entity) => entity.symbol),
@@ -23,6 +24,22 @@ const coin = (name: string, symbol: string): NewsCoin => ({ name, symbol, canoni
 
 describe("newsForToken", () => {
   const jupiter = { symbol: "JUP", name: "Jupiter" };
+
+  it.each([
+    ["the coin's name in the title", "Jupiter's Litterbox Trust adds 177.5k JUP", undefined, true],
+    ["the ticker in the title", "JUP rallies after the vote", undefined, true],
+    ["the name in the summary only", "A DEX launches perps", "Jupiter opens perps on Solana.", true],
+    [
+      "a list article that tags the coin but names it nowhere",
+      "Binance Resumes More Crypto Withdrawals, Including Chainlink and Official Trump",
+      undefined,
+      false,
+    ],
+    ["a word that only contains the name", "Jupiterian dreams", undefined, false],
+  ])("keeps a headline with %s: %s", (_name, title, summary, kept) => {
+    const tagged = { ...item(1, coin("Jupiter", "JUP")), title, summary };
+    expect(newsForToken([tagged], jupiter)).toHaveLength(kept ? 1 : 0);
+  });
 
   it("keeps the items about the token and drops those about another coin with the same ticker", () => {
     const items = [item(1, coin("Jupiter", "JUP")), item(2, coin("Justice Unity Protocol", "JUP"))];

@@ -69,7 +69,7 @@ function newsItem(id: number, ageSeconds: number, name: string, symbol: string, 
   const ingested = new Date(NOW.getTime() - ageSeconds * 1000).toISOString();
   return {
     id,
-    title: `Headline ${id}`,
+    title: `${name} headline ${id}`,
     importance_score: importance,
     coins: [symbol],
     entities: [{ type: "coin", name, symbol, confidence: 1 }],
@@ -176,7 +176,7 @@ describe("the backtest route and the recorder", () => {
     expect(response.candles.coveredTo).toBeGreaterThan(response.candles.coveredFrom ?? Infinity);
     expect(response.result.trades.map((trade) => trade.newsId)).toEqual(["8", "7"]);
     expect(response.result.totals.newsItems).toBe(2);
-    expect(response.articles["7"]?.title).toBe("Headline 7");
+    expect(response.articles["7"]?.title).toMatch(/ headline 7$/);
 
     const native = await buildBacktest({ ...RULE, token: REPORT_SOL }, config);
     expect(native.token.coinName).toBeNull();
