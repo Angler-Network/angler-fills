@@ -52,3 +52,33 @@ test.describe("price tape", () => {
     for (const pixels of overflow) expect(pixels).toBeLessThanOrEqual(1);
   });
 });
+
+test("the top bar links the repository, and with GitHub out of reach it shows no star count, never a 0", async ({
+  page,
+}) => {
+  await page.goto("/report");
+  const github = page.getByRole("banner").getByRole("link", { name: /^Source on GitHub/ });
+  await expect(github).toHaveAttribute("href", "https://github.com/Angler-Network/angler-fills");
+  // The e2e servers reach no outside host, so the count cannot be read.
+  await expect(github).toHaveAccessibleName("Source on GitHub");
+  await expect(github).not.toContainText("0");
+});
+
+test("the footer says what the app is part of, links the family and the data source, and no demo before it is set", async ({
+  page,
+}) => {
+  await page.goto("/report");
+  const footer = page.getByRole("contentinfo", { name: "Site" });
+  for (const [name, href] of [
+    ["Part of Angler", "https://www.angler.network"],
+    ["News by Angler", "https://news.angler.network"],
+    ["Angler Movers", "https://movers.angler.network"],
+    ["Angler Fills", "https://fills.angler.network"],
+    ["Angler Pocket", "https://pocket.angler.network"],
+    ["Source on GitHub", "https://github.com/Angler-Network/angler-fills"],
+    ["Data by CoinGecko", "https://www.coingecko.com/en/api"],
+  ] as const) {
+    await expect(footer.getByRole("link", { name, exact: true })).toHaveAttribute("href", href);
+  }
+  await expect(footer.getByRole("link", { name: "Watch the demo" })).toHaveCount(0);
+});

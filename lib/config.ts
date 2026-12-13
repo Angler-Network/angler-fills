@@ -27,6 +27,8 @@ const DEFAULT_CACHE_MAX_ENTRIES = 500;
 /** Pro plan: 500 calls a minute, shared with the other apps on the key. */
 const MAX_COINGECKO_CALLS_PER_MINUTE = 500;
 
+/** A day: the star count is a glance figure, never worth more than one read an hour. */
+const MAX_GITHUB_STARS_CACHE_SECONDS = 86_400;
 const httpsUrl = z.url({ protocol: /^https$/ });
 const webUrl = z.url({ protocol: /^https?$/ });
 
@@ -52,6 +54,8 @@ export const envSchema = z
     ANGLER_API_BASE_URL: httpsUrl,
     ANGLER_API_KEY: optionalText,
     APP_COMMIT: optionalText,
+    DEMO_VIDEO_URL: optionalText.pipe(httpsUrl.optional()),
+    GITHUB_STARS_CACHE_SECONDS: positiveIntMax(MAX_GITHUB_STARS_CACHE_SECONDS),
     PUBLIC_APP_URL: webUrl,
     UPSTREAM_TIMEOUT_MS: positiveInt,
     NETWORK_FEE_ESTIMATE_LAMPORTS: nonNegativeInt,
@@ -123,6 +127,10 @@ export type AppConfig = {
   swap: SwapSettings;
   /** The git commit the image was built from (set by the image build), shown by /api/health. */
   appCommit: string | undefined;
+  /** The published demo video: the footer links it only when set. */
+  demoVideoUrl: string | undefined;
+  /** Seconds the repository's star count is kept between reads of GitHub's API. */
+  githubStarsCacheSeconds: number;
   /** The public address of this deployment: the base of canonical links, link previews, the sitemap and llms.txt. */
   publicAppUrl: string;
   angler: {
@@ -184,6 +192,8 @@ export function parseConfig(env: Record<string, string | undefined>): AppConfig 
     quoteRepeatBps: e.QUOTE_REPEAT_BPS,
     swap: swapSettings(e),
     appCommit: e.APP_COMMIT,
+    demoVideoUrl: e.DEMO_VIDEO_URL,
+    githubStarsCacheSeconds: e.GITHUB_STARS_CACHE_SECONDS,
     publicAppUrl: e.PUBLIC_APP_URL,
     angler: { baseUrl: e.ANGLER_API_BASE_URL, apiKey: e.ANGLER_API_KEY },
     upstreamTimeoutMs: e.UPSTREAM_TIMEOUT_MS,
