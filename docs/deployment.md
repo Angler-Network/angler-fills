@@ -26,125 +26,126 @@ To pin a release, use `sha-<short commit>` instead of `main`.
 
 "Required" means the app does not start without the value. In the image every required key has its default from `.env.example`, so you set only what you want to change. The check is in `lib/config.ts`.
 
-| Key                                     | Secret                    | Required | Default                                                                                   |
-| --------------------------------------- | ------------------------- | -------- | ----------------------------------------------------------------------------------------- |
-| `COINGECKO_API_KEY`                     | yes                       | no       | empty (demo mode)                                                                         |
-| `COINGECKO_PRO_BASE_URL`                | no                        | yes      | `https://pro-api.coingecko.com/api/v3`                                                    |
-| `COINGECKO_NETWORK`                     | no                        | yes      | `solana`                                                                                  |
-| `DEMO_MODE`                             | no                        | no       | `false`                                                                                   |
-| `DEMO_WALLET_ADDRESS`                   | no                        | no       | empty (the wallet in `fixtures/manifest.json`)                                            |
-| `REPORT_EXAMPLE_WALLETS`                | no                        | no       | empty (up to 3 `label:address` pairs, comma separated, shown as cards on the report page) |
-| `UPSTREAM_TIMEOUT_MS`                   | no                        | yes      | `10000`                                                                                   |
-| `SOLANA_RPC_URL`                        | yes, if the URL has a key | yes      | `https://api.mainnet-beta.solana.com`                                                     |
-| `SOLANA_COMMITMENT`                     | no                        | yes      | `confirmed` (the level a sent swap must reach; the preflight is always `confirmed`)       |
-| `SOLANA_RPC_CONCURRENCY`                | no                        | yes      | `2` (at most 10; transactions read at the same time for the network fees)                 |
-| `SOLANA_RPC_RETRIES`                    | no                        | yes      | `3` (at most 8; tries after the first for a read the RPC limited or let time out)         |
-| `SOLANA_RPC_RETRY_BASE_DELAY_MS`        | no                        | yes      | `500` (the pause before the first retry; it doubles, with jitter)                         |
-| `SOLANA_RPC_READ_BUDGET_MS`             | no                        | yes      | `30000` (at most 120000; all the fee reads of one report together)                        |
-| `SOLANA_RPC_MIN_INTERVAL_MS`            | no                        | yes      | `400` (at most 10000; the least time between two RPC calls of the server; 0 is no pacing) |
-| `SOLANA_RPC_TRY_TIMEOUT_MS`             | no                        | yes      | `3000` (at most 30000; how long one try of a read waits for the RPC)                      |
-| `SOLANA_FEE_CACHE_SECONDS`              | no                        | yes      | `86400` (how long a read network fee is kept; a fee never changes)                        |
-| `SOL_MINT`                              | no                        | yes      | `So11111111111111111111111111111111111111112`                                             |
-| `JUPITER_API_BASE_URL`                  | no                        | yes      | `https://api.jup.ag/swap/v1`                                                              |
-| `JUPITER_API_KEY`                       | yes                       | no       | empty (lower Jupiter rate limit)                                                          |
-| `SWAP_COMPUTE_MARGIN_PERCENT`           | no                        | yes      | `15` (compute limit = simulated units + this share + the units below)                     |
-| `SWAP_COMPUTE_MARGIN_UNITS`             | no                        | yes      | `20000`                                                                                   |
-| `SWAP_COMPUTE_MIN_UNITS`                | no                        | yes      | `200000` (Phantom's own figure, room for its guard instructions)                          |
-| `SWAP_LOADED_MARGIN_PERCENT`            | no                        | yes      | `25` (loaded account data limit = simulated bytes + this share + the bytes below)         |
-| `SWAP_LOADED_MARGIN_BYTES`              | no                        | yes      | `16384`                                                                                   |
-| `SWAP_LOADED_MIN_BYTES`                 | no                        | yes      | `1048576` (1 MiB)                                                                         |
-| `SWAP_PRIORITY_PERCENTILE`              | no                        | yes      | `75` (percentile of the recent fees on the swap's writable accounts, 1 to 100)            |
-| `SWAP_PRIORITY_MIN_MICROLAMPORTS`       | no                        | yes      | `20000` (the lowest compute unit price)                                                   |
-| `SWAP_PRIORITY_MAX_LAMPORTS`            | no                        | yes      | `500000` (the most the priority fee may cost: 0.0005 SOL)                                 |
-| `SWAP_TRANSACTION_SIZE_MARGIN_BYTES`    | no                        | yes      | `100` (bytes left free of the 1232 of a packet, for the wallet's guard instructions)      |
-| `ANGLER_API_BASE_URL`                   | no                        | yes      | `https://api.angler.network`                                                              |
-| `ANGLER_API_KEY`                        | yes                       | no       | empty (news is read from fixtures)                                                        |
-| `PUBLIC_APP_URL`                        | no                        | yes      | `https://fills.angler.network` (the public address: canonical links, link previews)       |
-| `APP_COMMIT`                            | no                        | no       | set by the image build to the git commit; `/api/health` reports it                        |
-| `SWAP_QUOTE_MAX_AGE_SECONDS`            | no                        | yes      | `30`                                                                                      |
-| `SWAP_COST_MEDIUM_BPS`                  | no                        | yes      | `50`                                                                                      |
-| `SWAP_COST_HIGH_BPS`                    | no                        | yes      | `150`                                                                                     |
-| `SWAP_SOL_RESERVE_LAMPORTS`             | no                        | yes      | `10000000` (0.01 SOL)                                                                     |
-| `SWAP_CONFIRM_TIMEOUT_SECONDS`          | no                        | yes      | `60` (at most 90)                                                                         |
-| `SWAP_CONFIRM_POLL_MS`                  | no                        | yes      | `1000`                                                                                    |
-| `SWAP_CONFIRM_MAX_BLOCKS_AHEAD`         | no                        | yes      | `300` (how far past the block height a swap to confirm may claim to be valid)             |
-| `SWAP_ALLOWED_PROGRAMS`                 | no                        | yes      | Jupiter v6, Compute Budget, Token, Token-2022, ATA, System, Lighthouse                    |
-| `DEFAULT_TOKEN_MINT`                    | no                        | yes      | `JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN`                                             |
-| `THIN_LIQUIDITY_TRADE_SHARE`            | no                        | yes      | `0.01`                                                                                    |
-| `MARKET_PRICE_MAX_GAP_MINUTES`          | no                        | yes      | `15` (at most 499)                                                                        |
-| `COINGECKO_CACHE_SECONDS`               | no                        | yes      | `60`                                                                                      |
-| `COINGECKO_CACHE_MAX_ENTRIES`           | no                        | yes      | `500` (optional: answers kept in memory, the oldest goes first)                           |
-| `COINGECKO_MAX_CALLS_PER_MINUTE`        | no                        | yes      | `400` (at most 500; live calls with the key, all routes together)                         |
-| `COINGECKO_TIMEOUT_MS`                  | no                        | yes      | `10000`                                                                                   |
-| `QUOTE_ASSET_ADDRESSES`                 | no                        | yes      | USDC, USDT and wrapped SOL addresses, comma separated                                     |
-| `REPORT_MAX_TRADES`                     | no                        | yes      | `200` (at most 2000)                                                                      |
-| `REPORT_MAX_COINGECKO_CALLS`            | no                        | yes      | `120` (at most 1000)                                                                      |
-| `REPORT_CONCURRENCY`                    | no                        | yes      | `5` (at most 20)                                                                          |
-| `REPORT_CACHE_MAX_WALLETS`              | no                        | yes      | `50` (at most 500)                                                                        |
-| `REPORT_MIN_POOL_LIQUIDITY_USD`         | no                        | yes      | `1000` (a decimal above 0)                                                                |
-| `REPORT_MAX_PRICE_DEVIATION_BPS`        | no                        | yes      | `1000` (at most 100000)                                                                   |
-| `REPORT_LIMITED_CACHE_SECONDS`          | no                        | yes      | `15` (at most 3600; how long a report that lacks limited fees stays cached)               |
-| `REPORT_FEE_FILL_ROUNDS`                | no                        | yes      | `8` (at most 20; background reads of the fees the RPC limited; 0 is off)                  |
-| `SOL_FEE_POOL_FALLBACKS`                | no                        | yes      | `2` (at most 5)                                                                           |
-| `HEADLINE_NEWS_DAYS`                    | no                        | yes      | `180` (at most 365; days of news a backtest reads)                                        |
-| `HEADLINE_NEWS_MAX_PAGES`               | no                        | yes      | `10` (at most 30; pages of 200 news items)                                                |
-| `HEADLINE_MAX_COINGECKO_CALLS`          | no                        | yes      | `100` (at most 300; candle windows one backtest reads)                                    |
-| `HEADLINE_CANDLE_CONCURRENCY`           | no                        | yes      | `5` (at most 20; windows read at the same time)                                           |
-| `HEADLINE_CHART_MARGIN_MINUTES`         | no                        | yes      | `30` (at most 120; candles read around a trade)                                           |
-| `HEADLINE_RECORD_MAX_WINDOWS`           | no                        | yes      | `60` (at most 300; candle windows the recorder reads for one token)                       |
-| `HEADLINE_MIN_TRADES`                   | no                        | yes      | `10` (under this many taken trades the page shows no PnL or hit rate)                     |
-| `HEADLINE_STUDY_HORIZONS_MINUTES`       | no                        | yes      | `5,15,60` (minutes after the entry at which the event study reads the move)               |
-| `HEADLINE_STUDY_IMPORTANCE_BUCKETS`     | no                        | yes      | `45,60` (importance at which a new bucket of the event study starts)                      |
-| `HEADLINE_STUDY_PATH_STEP_MINUTES`      | no                        | yes      | `5` (minutes between the points of the average path)                                      |
-| `HEADLINE_MAX_TRADE_CHARTS`             | no                        | yes      | `60` (at most 200; trades whose candles the page gets, newest first)                      |
-| `HEADLINE_DEFAULT_MIN_IMPORTANCE`       | no                        | yes      | `20` (0 to 100)                                                                           |
-| `HEADLINE_DEFAULT_SIZE_USD`             | no                        | yes      | `1000`                                                                                    |
-| `HEADLINE_DEFAULT_HOLDING_MINUTES`      | no                        | yes      | `60`                                                                                      |
-| `HEADLINE_DEFAULT_MAX_COST_BPS`         | no                        | yes      | `100`                                                                                     |
-| `HEADLINE_POLL_SECONDS`                 | no                        | yes      | `30` (10 to 3600)                                                                         |
-| `HEADLINE_POLL_LOOKBACK_MINUTES`        | no                        | yes      | `30` (at most 1440)                                                                       |
-| `HEADLINE_CACHE_MAX_TOKENS`             | no                        | yes      | `200` (at most 2000)                                                                      |
-| `HEADLINE_MIN_COIN_CONFIDENCE`          | no                        | yes      | `0.91` (above 0, at most 1; Angler's score of the coin an article needs to count)         |
-| `HEADLINE_MIN_EQUITY_CONFIDENCE`        | no                        | yes      | `0.8` (above 0, at most 1; the same, for a tokenized stock's company)                     |
-| `TOKENIZED_STOCKS`                      | no                        | yes      | `mint:TICKER:Company`, comma separated (at most 20; empty for none)                       |
-| `HEADLINE_SUGGESTED_TOKENS`             | no                        | yes      | crypto mints offered as chips in live mode, next to the tokenized stocks (at most 20)     |
-| `HEADLINE_SUGGESTED_CACHE_SECONDS`      | no                        | yes      | `3600` (seconds the headline counts of the chips are kept)                                |
-| `HEADLINE_BACKTEST_CACHE_SECONDS`       | no                        | yes      | `1800` (seconds a backtest result is served again for the same rule)                      |
-| `HEADLINE_BACKTEST_CACHE_ENTRIES`       | no                        | yes      | `50` (backtest results kept in memory at most)                                            |
-| `HEADLINE_WARM_AT_START`                | no                        | yes      | `true` (live mode: build the default backtest of every chip at start)                     |
-| `HEADLINE_SUGGESTED_RETRY_SECONDS`      | no                        | yes      | `300` (a chip whose count failed waits this long before it is read again)                 |
-| `HEADLINE_STOCK_PROFILE_MIN_IMPORTANCE` | no                        | yes      | `20` (live: a tokenized stock's headline counts start here; the page says so)             |
-| `HEADLINE_CHIP_CONCURRENCY`             | no                        | yes      | `2` (chip counts read at the same time; Angler limits bursts)                             |
-| `RULE_LOCK_SIGNER_KEY`                  | no (blank: no lock)       | yes      | secret key of the memo wallet, the JSON array of 64 bytes `solana-keygen` writes. Secret. |
-| `RULE_LOCK_MEMO_PROGRAM`                | no                        | yes      | `MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr`                                             |
-| `RULE_LOCK_MAX_PER_DAY`                 | no                        | yes      | `200` (new memos a day; a rule locked before is reused)                                   |
-| `RULE_LOCK_CONFIRM_SECONDS`             | no                        | yes      | `20` (at most 90; past it the result shows as not locked)                                 |
-| `COINGECKO_PUBLIC_API_BASE_URL`         | no                        | yes      | `https://api.coingecko.com/api/v3` (recorder only)                                        |
-| `LATENCY_NEWS_CONCURRENCY`              | no                        | yes      | `2` (at most 10; coins whose news is read from Angler at the same time)                   |
-| `LATENCY_NEWS_MAX_CALLS`                | no                        | yes      | `120` (3 to 1000; Angler calls one report may spend on the news of its coins)             |
-| `GAUGE_HORIZON_MINUTES`                 | no                        | yes      | `60` (at most 499)                                                                        |
-| `GAUGE_MIN_MOVE_BPS`                    | no                        | yes      | `100`                                                                                     |
-| `GAUGE_IMPORTANCE_BAND`                 | no                        | yes      | `10` (0 to 100)                                                                           |
-| `GAUGE_LIQUIDITY_BAND`                  | no                        | yes      | `5` (a ratio above 1)                                                                     |
-| `GAUGE_MAX_TOKENS`                      | no                        | yes      | `8` (at most 20)                                                                          |
-| `GAUGE_MAX_ITEMS_PER_TOKEN`             | no                        | yes      | `30` (at most 200)                                                                        |
-| `GAUGE_MIN_SAMPLE`                      | no                        | yes      | `10`                                                                                      |
-| `GAUGE_CACHE_MINUTES`                   | no                        | yes      | `10`                                                                                      |
-| `GAUGE_MAX_CANDLE_CALLS`                | no                        | yes      | `60` (at most 200)                                                                        |
-| `GAUGE_LOOKBACK_DAYS`                   | no                        | yes      | `29` (at most 60)                                                                         |
-| `GAUGE_CANDLE_REACH_DAYS`               | no                        | yes      | `60` (at most 365)                                                                        |
-| `GAUGE_DEMO_AGE_MINUTES`                | no                        | yes      | `15` (recorder only)                                                                      |
-| `GAUGE_FAILURE_CACHE_SECONDS`           | no                        | yes      | `30`                                                                                      |
-| `GAUGE_MAX_UNCACHED_PER_HOUR`           | no                        | yes      | `60` (at most 10000; uncached gauge reads, all clients together)                          |
-| `SCALED_UI_ANCHOR_USDC`                 | no                        | yes      | `10` (USDC size of the Jupiter quote that anchors the unit of a scaled token price)       |
-| `SCALED_UI_UNIT_TOLERANCE_PERCENT`      | no                        | yes      | `20` (at most 99; a price is in a unit when within this share of the anchor)              |
-| `SCALED_UI_CACHE_SECONDS`               | no                        | yes      | `60` (how long the multiplier and the anchor of a mint are kept)                          |
-| `SCALED_UI_FAILURE_CACHE_SECONDS`       | no                        | yes      | `30` (how long a failed mint or quote read is kept)                                       |
-| `CANDLE_STALE_MINUTES_1M`               | no                        | yes      | `15` (the chart is badged "Stale" past this age of the newest 1m candle at the read)      |
-| `CANDLE_STALE_MINUTES_1H`               | no                        | yes      | `180` (the same for 1h candles)                                                           |
-| `CANDLE_STALE_MINUTES_1D`               | no                        | yes      | `2880` (the same for 1D candles)                                                          |
-| `POOL_MAX_LIQUIDITY_TO_VOLUME`          | no                        | yes      | `100` (a pool with more liquidity than this times its 24h volume is not credible)         |
-| `GAUGE_CACHE_MAX_ENTRIES`               | no                        | yes      | `200` (at most 2000)                                                                      |
+| Key                                     | Secret                    | Required | Default                                                                                                         |
+| --------------------------------------- | ------------------------- | -------- | --------------------------------------------------------------------------------------------------------------- |
+| `COINGECKO_API_KEY`                     | yes                       | no       | empty (demo mode)                                                                                               |
+| `COINGECKO_PRO_BASE_URL`                | no                        | yes      | `https://pro-api.coingecko.com/api/v3`                                                                          |
+| `COINGECKO_NETWORK`                     | no                        | yes      | `solana`                                                                                                        |
+| `DEMO_MODE`                             | no                        | no       | `false`                                                                                                         |
+| `DEMO_WALLET_ADDRESS`                   | no                        | no       | empty (the wallet in `fixtures/manifest.json`)                                                                  |
+| `REPORT_EXAMPLE_WALLETS`                | no                        | no       | empty (up to 3 `label:address` pairs, comma separated, shown as cards on the report page)                       |
+| `UPSTREAM_TIMEOUT_MS`                   | no                        | yes      | `10000`                                                                                                         |
+| `SOLANA_RPC_URL`                        | yes, if the URL has a key | yes      | `https://api.mainnet-beta.solana.com`                                                                           |
+| `SOLANA_COMMITMENT`                     | no                        | yes      | `confirmed` (the level a sent swap must reach; the preflight is always `confirmed`)                             |
+| `SOLANA_RPC_CONCURRENCY`                | no                        | yes      | `2` (at most 10; transactions read at the same time for the network fees)                                       |
+| `SOLANA_RPC_RETRIES`                    | no                        | yes      | `3` (at most 8; tries after the first for a read the RPC limited or let time out)                               |
+| `SOLANA_RPC_RETRY_BASE_DELAY_MS`        | no                        | yes      | `500` (the pause before the first retry; it doubles, with jitter)                                               |
+| `SOLANA_RPC_READ_BUDGET_MS`             | no                        | yes      | `30000` (at most 120000; all the fee reads of one report together)                                              |
+| `SOLANA_RPC_MIN_INTERVAL_MS`            | no                        | yes      | `400` (at most 10000; the least time between two RPC calls of the server; 0 is no pacing)                       |
+| `SOLANA_RPC_TRY_TIMEOUT_MS`             | no                        | yes      | `3000` (at most 30000; how long one try of a read waits for the RPC)                                            |
+| `SOLANA_FEE_CACHE_SECONDS`              | no                        | yes      | `86400` (how long a read network fee is kept; a fee never changes)                                              |
+| `SOL_MINT`                              | no                        | yes      | `So11111111111111111111111111111111111111112`                                                                   |
+| `JUPITER_API_BASE_URL`                  | no                        | yes      | `https://api.jup.ag/swap/v1`                                                                                    |
+| `JUPITER_API_KEY`                       | yes                       | no       | empty (lower Jupiter rate limit)                                                                                |
+| `SWAP_COMPUTE_MARGIN_PERCENT`           | no                        | yes      | `15` (compute limit = simulated units + this share + the units below)                                           |
+| `SWAP_COMPUTE_MARGIN_UNITS`             | no                        | yes      | `20000`                                                                                                         |
+| `SWAP_COMPUTE_MIN_UNITS`                | no                        | yes      | `200000` (Phantom's own figure, room for its guard instructions)                                                |
+| `SWAP_LOADED_MARGIN_PERCENT`            | no                        | yes      | `25` (loaded account data limit = simulated bytes + this share + the bytes below)                               |
+| `SWAP_LOADED_MARGIN_BYTES`              | no                        | yes      | `16384`                                                                                                         |
+| `SWAP_LOADED_MIN_BYTES`                 | no                        | yes      | `1048576` (1 MiB)                                                                                               |
+| `SWAP_PRIORITY_PERCENTILE`              | no                        | yes      | `75` (percentile of the recent fees on the swap's writable accounts, 1 to 100)                                  |
+| `SWAP_PRIORITY_MIN_MICROLAMPORTS`       | no                        | yes      | `20000` (the lowest compute unit price)                                                                         |
+| `SWAP_PRIORITY_MAX_LAMPORTS`            | no                        | yes      | `500000` (the most the priority fee may cost: 0.0005 SOL)                                                       |
+| `SWAP_TRANSACTION_SIZE_MARGIN_BYTES`    | no                        | yes      | `100` (bytes left free of the 1232 of a packet, for the wallet's guard instructions)                            |
+| `ANGLER_API_BASE_URL`                   | no                        | yes      | `https://api.angler.network`                                                                                    |
+| `ANGLER_API_KEY`                        | yes                       | no       | empty (news is read from fixtures)                                                                              |
+| `PUBLIC_APP_URL`                        | no                        | yes      | `https://fills.angler.network` (the public address: canonical links, link previews)                             |
+| `APP_COMMIT`                            | no                        | no       | set by the image build to the git commit; `/api/health` reports it                                              |
+| `SWAP_QUOTE_MAX_AGE_SECONDS`            | no                        | yes      | `30`                                                                                                            |
+| `SWAP_COST_MEDIUM_BPS`                  | no                        | yes      | `50`                                                                                                            |
+| `SWAP_COST_HIGH_BPS`                    | no                        | yes      | `150`                                                                                                           |
+| `SWAP_SOL_RESERVE_LAMPORTS`             | no                        | yes      | `10000000` (0.01 SOL)                                                                                           |
+| `SWAP_CONFIRM_TIMEOUT_SECONDS`          | no                        | yes      | `60` (at most 90)                                                                                               |
+| `SWAP_CONFIRM_POLL_MS`                  | no                        | yes      | `1000`                                                                                                          |
+| `SWAP_CONFIRM_MAX_BLOCKS_AHEAD`         | no                        | yes      | `300` (how far past the block height a swap to confirm may claim to be valid)                                   |
+| `SWAP_ALLOWED_PROGRAMS`                 | no                        | yes      | Jupiter v6, Compute Budget, Token, Token-2022, ATA, System, Lighthouse                                          |
+| `DEFAULT_TOKEN_MINT`                    | no                        | yes      | `JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN`                                                                   |
+| `THIN_LIQUIDITY_TRADE_SHARE`            | no                        | yes      | `0.01`                                                                                                          |
+| `MARKET_PRICE_MAX_GAP_MINUTES`          | no                        | yes      | `15` (at most 499)                                                                                              |
+| `COINGECKO_CACHE_SECONDS`               | no                        | yes      | `60`                                                                                                            |
+| `COINGECKO_CACHE_MAX_ENTRIES`           | no                        | yes      | `500` (optional: answers kept in memory, the oldest goes first)                                                 |
+| `COINGECKO_MAX_CALLS_PER_MINUTE`        | no                        | yes      | `400` (at most 500; live calls with the key, all routes together)                                               |
+| `COINGECKO_TIMEOUT_MS`                  | no                        | yes      | `10000`                                                                                                         |
+| `QUOTE_ASSET_ADDRESSES`                 | no                        | yes      | USDC, USDT and wrapped SOL addresses, comma separated                                                           |
+| `REPORT_MAX_TRADES`                     | no                        | yes      | `200` (at most 2000)                                                                                            |
+| `REPORT_MAX_COINGECKO_CALLS`            | no                        | yes      | `120` (at most 1000)                                                                                            |
+| `REPORT_CONCURRENCY`                    | no                        | yes      | `5` (at most 20)                                                                                                |
+| `REPORT_CACHE_MAX_WALLETS`              | no                        | yes      | `50` (at most 500)                                                                                              |
+| `REPORT_MIN_POOL_LIQUIDITY_USD`         | no                        | yes      | `1000` (a decimal above 0)                                                                                      |
+| `REPORT_MAX_PRICE_DEVIATION_BPS`        | no                        | yes      | `1000` (at most 100000)                                                                                         |
+| `REPORT_LIMITED_CACHE_SECONDS`          | no                        | yes      | `15` (at most 3600; how long a report that lacks limited fees stays cached)                                     |
+| `REPORT_FEE_FILL_ROUNDS`                | no                        | yes      | `8` (at most 20; background reads of the fees the RPC limited; 0 is off)                                        |
+| `SOL_FEE_POOL_FALLBACKS`                | no                        | yes      | `2` (at most 5)                                                                                                 |
+| `HEADLINE_NEWS_DAYS`                    | no                        | yes      | `180` (at most 365; days of news a backtest reads)                                                              |
+| `HEADLINE_NEWS_MAX_PAGES`               | no                        | yes      | `10` (at most 30; pages of 200 news items)                                                                      |
+| `HEADLINE_MAX_COINGECKO_CALLS`          | no                        | yes      | `100` (at most 300; candle windows one backtest reads)                                                          |
+| `HEADLINE_CANDLE_CONCURRENCY`           | no                        | yes      | `5` (at most 20; windows read at the same time)                                                                 |
+| `HEADLINE_CHART_MARGIN_MINUTES`         | no                        | yes      | `30` (at most 120; candles read around a trade)                                                                 |
+| `HEADLINE_RECORD_MAX_WINDOWS`           | no                        | yes      | `60` (at most 300; candle windows the recorder reads for one token)                                             |
+| `HEADLINE_MIN_TRADES`                   | no                        | yes      | `10` (under this many taken trades the page shows no PnL or hit rate)                                           |
+| `HEADLINE_STUDY_HORIZONS_MINUTES`       | no                        | yes      | `5,15,60` (minutes after the entry at which the event study reads the move)                                     |
+| `HEADLINE_STUDY_IMPORTANCE_BUCKETS`     | no                        | yes      | `45,60` (importance at which a new bucket of the event study starts)                                            |
+| `HEADLINE_STUDY_PATH_STEP_MINUTES`      | no                        | yes      | `5` (minutes between the points of the average path)                                                            |
+| `HEADLINE_MAX_TRADE_CHARTS`             | no                        | yes      | `60` (at most 200; trades whose candles the page gets, newest first)                                            |
+| `HEADLINE_DEFAULT_MIN_IMPORTANCE`       | no                        | yes      | `20` (0 to 100)                                                                                                 |
+| `HEADLINE_DEFAULT_SIZE_USD`             | no                        | yes      | `1000`                                                                                                          |
+| `HEADLINE_DEFAULT_HOLDING_MINUTES`      | no                        | yes      | `60`                                                                                                            |
+| `HEADLINE_DEFAULT_MAX_COST_BPS`         | no                        | yes      | `100`                                                                                                           |
+| `HEADLINE_POLL_SECONDS`                 | no                        | yes      | `30` (10 to 3600)                                                                                               |
+| `HEADLINE_POLL_LOOKBACK_MINUTES`        | no                        | yes      | `30` (at most 1440)                                                                                             |
+| `HEADLINE_CACHE_MAX_TOKENS`             | no                        | yes      | `200` (at most 2000)                                                                                            |
+| `HEADLINE_MIN_COIN_CONFIDENCE`          | no                        | yes      | `0.91` (above 0, at most 1; Angler's score of the coin an article needs to count)                               |
+| `HEADLINE_MIN_EQUITY_CONFIDENCE`        | no                        | yes      | `0.8` (above 0, at most 1; the same, for a tokenized stock's company)                                           |
+| `TOKENIZED_STOCKS`                      | no                        | yes      | `mint:TICKER:Company`, comma separated (at most 20; empty for none)                                             |
+| `HEADLINE_SUGGESTED_TOKENS`             | no                        | yes      | crypto mints offered as chips in live mode, next to the tokenized stocks (at most 20)                           |
+| `HEADLINE_SUGGESTED_CACHE_SECONDS`      | no                        | yes      | `3600` (seconds the headline counts of the chips are kept)                                                      |
+| `HEADLINE_BACKTEST_CACHE_SECONDS`       | no                        | yes      | `1800` (seconds a backtest result is served again for the same rule)                                            |
+| `HEADLINE_BACKTEST_CACHE_ENTRIES`       | no                        | yes      | `50` (backtest results kept in memory at most)                                                                  |
+| `HEADLINE_WARM_AT_START`                | no                        | yes      | `true` (live mode: build the default backtest of every chip at start)                                           |
+| `HEADLINE_SUGGESTED_RETRY_SECONDS`      | no                        | yes      | `300` (a chip whose count failed waits this long before it is read again)                                       |
+| `HEADLINE_STOCK_PROFILE_MIN_IMPORTANCE` | no                        | yes      | `20` (live: a tokenized stock's headline counts start here; the page says so)                                   |
+| `HEADLINE_CHIP_CONCURRENCY`             | no                        | yes      | `2` (chip counts read at the same time; Angler limits bursts)                                                   |
+| `RULE_LOCK_SIGNER_KEY`                  | no (blank: no lock)       | yes      | secret key of the memo wallet, the JSON array of 64 bytes `solana-keygen` writes. Secret.                       |
+| `RULE_LOCK_MEMO_PROGRAM`                | no                        | yes      | `MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr`                                                                   |
+| `RULE_LOCK_MAX_PER_DAY`                 | no                        | yes      | `200` (new memos a day; a rule locked before is reused)                                                         |
+| `RULE_LOCK_CONFIRM_SECONDS`             | no                        | yes      | `20` (at most 90; past it the result shows as not locked)                                                       |
+| `COINGECKO_PUBLIC_API_BASE_URL`         | no                        | yes      | `https://api.coingecko.com/api/v3` (recorder only)                                                              |
+| `LATENCY_NEWS_CONCURRENCY`              | no                        | yes      | `2` (at most 10; coins whose news is read from Angler at the same time)                                         |
+| `LATENCY_NEWS_MAX_CALLS`                | no                        | yes      | `120` (3 to 1000; Angler calls one report may spend on the news of its coins)                                   |
+| `GAUGE_HORIZON_MINUTES`                 | no                        | yes      | `60` (at most 499)                                                                                              |
+| `GAUGE_MIN_MOVE_BPS`                    | no                        | yes      | `100`                                                                                                           |
+| `GAUGE_IMPORTANCE_BAND`                 | no                        | yes      | `10` (0 to 100)                                                                                                 |
+| `GAUGE_LIQUIDITY_BAND`                  | no                        | yes      | `5` (a ratio above 1)                                                                                           |
+| `GAUGE_MAX_TOKENS`                      | no                        | yes      | `8` (at most 20)                                                                                                |
+| `GAUGE_MAX_ITEMS_PER_TOKEN`             | no                        | yes      | `30` (at most 200)                                                                                              |
+| `GAUGE_MIN_SAMPLE`                      | no                        | yes      | `10`                                                                                                            |
+| `GAUGE_CACHE_MINUTES`                   | no                        | yes      | `10`                                                                                                            |
+| `GAUGE_MAX_CANDLE_CALLS`                | no                        | yes      | `60` (at most 200)                                                                                              |
+| `GAUGE_LOOKBACK_DAYS`                   | no                        | yes      | `29` (at most 60)                                                                                               |
+| `GAUGE_CANDLE_REACH_DAYS`               | no                        | yes      | `60` (at most 365)                                                                                              |
+| `GAUGE_DEMO_AGE_MINUTES`                | no                        | yes      | `15` (recorder only)                                                                                            |
+| `GAUGE_FAILURE_CACHE_SECONDS`           | no                        | yes      | `30`                                                                                                            |
+| `GAUGE_MAX_UNCACHED_PER_HOUR`           | no                        | yes      | `60` (at most 10000; uncached gauge reads, all clients together)                                                |
+| `SCALED_UI_ANCHOR_USDC`                 | no                        | yes      | `10` (USDC size of the Jupiter quote that anchors the unit of a scaled token price)                             |
+| `SCALED_UI_UNIT_TOLERANCE_PERCENT`      | no                        | yes      | `20` (at most 99; a price is in a unit when within this share of the anchor)                                    |
+| `SCALED_UI_CACHE_SECONDS`               | no                        | yes      | `60` (how long the multiplier and the anchor of a mint are kept)                                                |
+| `SCALED_UI_FAILURE_CACHE_SECONDS`       | no                        | yes      | `30` (how long a failed mint or quote read is kept)                                                             |
+| `CANDLE_STALE_MINUTES_1M`               | no                        | yes      | `15` (the chart is badged "Stale" past this age of the newest 1m candle at the read)                            |
+| `CANDLE_STALE_MINUTES_1H`               | no                        | yes      | `180` (the same for 1h candles)                                                                                 |
+| `CANDLE_STALE_MINUTES_1D`               | no                        | yes      | `2880` (the same for 1D candles)                                                                                |
+| `POOL_MAX_LIQUIDITY_TO_VOLUME`          | no                        | yes      | `100` (a pool with more liquidity than this times its 24h volume is not credible)                               |
+| `POOL_ACTIVE_TRADE_SHARE`               | no                        | yes      | `0.25` (a pool with this share of the busiest pool's trades is active; the main pool is the deepest active one) |
+| `GAUGE_CACHE_MAX_ENTRIES`               | no                        | yes      | `200` (at most 2000)                                                                                            |
 
 Notes:
 

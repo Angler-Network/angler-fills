@@ -1,6 +1,6 @@
 import { parseDecimal } from "@/lib/money";
 import type { PoolView, TokenSide } from "./api";
-import { type MainPoolChoice, mainPool } from "./main-pool";
+import { type MainPoolChoice, mainPool, type PoolRule } from "./main-pool";
 
 type PoolSides = { baseToken: { address: string }; quoteToken: { address: string } };
 type PricedPool = PoolSides & { baseTokenPriceUsd: string | null; quoteTokenPriceUsd: string | null };
@@ -27,14 +27,14 @@ const LINK_POOL_NOT_LISTED =
 export function selectPool(
   pools: readonly PoolView[],
   mint: string,
-  maxLiquidityToVolume: string,
+  rule: PoolRule,
   picked?: PoolView,
   initialAddress?: string,
 ): PoolSelection {
   if (picked) return { pool: picked, notice: undefined };
   const named = pools.find((pool) => pool.address === initialAddress);
   if (named) return { pool: named, notice: undefined };
-  const fallback = mainPool(pools, mint, maxLiquidityToVolume);
+  const fallback = mainPool(pools, mint, rule);
   const missing = initialAddress !== undefined && pools.length > 0;
   return { pool: fallback.pool, notice: missing ? LINK_POOL_NOT_LISTED : fallback.notice };
 }

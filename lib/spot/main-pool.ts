@@ -1,4 +1,4 @@
-import { parseDecimal, parsePositiveDecimal } from "@/lib/money";
+import { Money, parseDecimal, parsePositiveDecimal } from "@/lib/money";
 
 type Side = { address: string; coingeckoCoinId?: string | undefined };
 
@@ -40,19 +40,24 @@ function counterpartListed(pool: RankablePool, mint: string): boolean {
   return other.coingeckoCoinId !== undefined;
 }
 
-type Rank = [quoteSide: number, notCredible: number, unlisted: number, trades: number];
+/**
+ * How a token's pools are ranked. `activeTradeShare`: a pool is active when its 24 hour trades are at least this share of
+ * the busiest pool's. `anySide`: the token may be either side of its main pool (a quote asset such as USDC, whose deep
+ * pools list it second).
+ */
+export type PoolRule = { maxLiquidityToVolume: string; activeTradeShare: string; anySide?: boolean };
 
-/** Lower sorts first. Trades count backwards, and a pool with no count is after every pool that has one. */
-function rankOf(pool: RankablePool, mint: string, maxRatio: string): Rank {
+type Tier = [quoteSide: number, notCredible: number, unlisted: number];
+
+function tierOf(pool: RankablePool, mint: string, rule: PoolRule): Tier {
   return [
-    Number(isQuoteSide(pool, mint)),
-    Number(liquidityNotCredible(pool, maxRatio)),
+    rule.anySide === true ? 0 : Number(isQuoteSide(pool, mint)),
+    Number(liquidityNotCredible(pool, rule.maxLiquidityToVolume)),
     Number(!counterpartListed(pool, mint)),
-    -(pool.transactionsH24 ?? -1),
   ];
 }
 
-function compareRanks(a: Rank, b: Rank): number {
+function compareNumbers(a: readonly number[], b: readonly number[]): number {
   for (const [index, value] of a.entries()) {
     const difference = value - (b[index] ?? 0);
     if (difference !== 0) return difference;
@@ -60,27 +65,50 @@ function compareRanks(a: Rank, b: Rank): number {
   return 0;
 }
 
+const reserveOf = (pool: RankablePool) =>
+  pool.reserveInUsd === null ? new Money(-1) : parseDecimal(pool.reserveInUsd);
+
 /**
  * The pools of a token in the order the page lists them, the first being its main pool. One rule, used by the chart, the
  * swap card, the cost check, the headline backtest and the search row, so the page never names two main pools:
  *  1. pools where the token is the base side, before those where it is the quote side (a launchpad pool "X / Bonk" is
- *     a pool of X);
- *  2. pools whose liquidity is credible (at most `maxRatio` times the 24 hour volume), before those that are not;
+ *     a pool of X), unless `rule.anySide`;
+ *  2. pools whose liquidity is credible (at most `maxLiquidityToVolume` times the 24 hour volume), before those that are not;
  *  3. pools with a listed coin on the other side, before a look-alike's;
- *  4. the pool with the most trades in the last 24 hours (a deep pool that trades once in two minutes leaves a headline
- *     with no price near it), then Coingecko's order, which is by liquidity and volume.
+ *  4. active pools before quiet ones: a pool trades at least `activeTradeShare` of the busiest first-tier pool's trades
+ *     (a deep pool that trades once in two minutes leaves a headline with no price near it);
+ *  5. the most liquidity, so a small busy pool does not set the price of a token that trades deep elsewhere; then
+ *     Coingecko's order.
  */
-export function rankPools<P extends RankablePool>(pools: readonly P[], mint: string, maxRatio: string): P[] {
-  return pools
-    .map((pool, index) => ({ pool, index, rank: rankOf(pool, mint, maxRatio) }))
-    .sort((a, b) => compareRanks(a.rank, b.rank) || a.index - b.index)
+export function rankPools<P extends RankablePool>(pools: readonly P[], mint: string, rule: PoolRule): P[] {
+  const tiered = pools.map((pool, index) => ({ pool, index, tier: tierOf(pool, mint, rule) }));
+  const best = tiered.reduce<Tier | null>(
+    (lowest, { tier }) => (lowest === null || compareNumbers(tier, lowest) < 0 ? tier : lowest),
+    null,
+  );
+  const busiest = Math.max(
+    0,
+    ...tiered
+      .filter(({ tier }) => best !== null && compareNumbers(tier, best) === 0)
+      .map(({ pool }) => pool.transactionsH24 ?? 0),
+  );
+  const floor = parseDecimal(rule.activeTradeShare).times(busiest);
+  const quiet = (pool: RankablePool) => Number(new Money(pool.transactionsH24 ?? 0).lt(floor));
+  return tiered
+    .sort(
+      (a, b) =>
+        compareNumbers(a.tier, b.tier) ||
+        quiet(a.pool) - quiet(b.pool) ||
+        reserveOf(b.pool).comparedTo(reserveOf(a.pool)) ||
+        a.index - b.index,
+    )
     .map(({ pool }) => pool);
 }
 
 /**
  * The pool a trade's cost is estimated on: the one with the most `reserve_in_usd` among the pools where the token is the
- * base side, the liquidity is credible and the other side is a listed coin. Not the main pool: that one is ranked by
- * trades, for its candles, and the busiest pool can be a small one. A router reaches the deepest pool at least, so its
+ * base side, the liquidity is credible and the other side is a listed coin, active or not. The main pool must also be
+ * active, for its candles, so it can be a smaller pool. A router reaches the deepest pool at least, so its
  * reserve does not overstate the impact of a swap the way a small busy pool does. Undefined when no pool qualifies.
  */
 export function deepestPool<P extends RankablePool>(
@@ -101,12 +129,8 @@ export function deepestPool<P extends RankablePool>(
 }
 
 /** The main pool of a token: the first of `rankPools`, with a notice when no pool of the token has a listed coin on the other side. */
-export function mainPool<P extends RankablePool>(
-  pools: readonly P[],
-  mint: string,
-  maxRatio: string,
-): MainPoolChoice<P> {
-  const [pool] = rankPools(pools, mint, maxRatio);
+export function mainPool<P extends RankablePool>(pools: readonly P[], mint: string, rule: PoolRule): MainPoolChoice<P> {
+  const [pool] = rankPools(pools, mint, rule);
   if (pool === undefined) return { pool: undefined, notice: undefined };
   return { pool, notice: counterpartListed(pool, mint) ? undefined : NO_LISTED_COUNTERPART };
 }

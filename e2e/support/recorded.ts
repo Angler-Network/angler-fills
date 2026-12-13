@@ -18,10 +18,10 @@ function readJson(file: string): unknown {
 
 const poolsEnvelope = z.object({ body: z.unknown() });
 
-/** The limit of `.env.example`, which the demo server runs with. */
-const MAX_LIQUIDITY_TO_VOLUME =
-  /^POOL_MAX_LIQUIDITY_TO_VOLUME=(.+)$/m.exec(readFileSync(path.join(process.cwd(), ".env.example"), "utf8"))?.[1] ??
-  "";
+const ENV_EXAMPLE = readFileSync(path.join(process.cwd(), ".env.example"), "utf8");
+/** The pool rule of `.env.example`, which the demo server runs with. */
+const MAX_LIQUIDITY_TO_VOLUME = /^POOL_MAX_LIQUIDITY_TO_VOLUME=(.+)$/m.exec(ENV_EXAMPLE)?.[1] ?? "";
+const ACTIVE_TRADE_SHARE = /^POOL_ACTIVE_TRADE_SHARE=(.+)$/m.exec(ENV_EXAMPLE)?.[1] ?? "";
 
 function recordedPools(mint: string): Pool[] {
   const dir = path.join(FIXTURES, "coingecko");
@@ -32,7 +32,10 @@ function recordedPools(mint: string): Pool[] {
 
 /** The main pool of a token in the recorded pool lists: the pool the page, the swap card and the backtest use for it. */
 function recordedMainPool(mint: string): Pool {
-  const { pool } = mainPool(recordedPools(mint), mint, MAX_LIQUIDITY_TO_VOLUME);
+  const { pool } = mainPool(recordedPools(mint), mint, {
+    maxLiquidityToVolume: MAX_LIQUIDITY_TO_VOLUME,
+    activeTradeShare: ACTIVE_TRADE_SHARE,
+  });
   if (pool === undefined) throw new Error(`The recorded pools of ${mint} are empty.`);
   return pool;
 }

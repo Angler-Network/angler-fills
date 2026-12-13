@@ -1,4 +1,5 @@
 import { getBase64Encoder } from "@solana/kit";
+import { poolRuleOf } from "@/lib/spot/env";
 import { z } from "zod";
 import { fromBaseUnits, toBaseUnits } from "@/lib/base-units";
 import { getPoolTrades } from "@/lib/coingecko/pool-trades";
@@ -54,7 +55,7 @@ async function pickPayer(token: string, needed: bigint): Promise<{ address: stri
   liveCalls.coingecko += 1;
   const pools = await tokenPools({ tokenAddress: token }, config);
   const withUsdc = pools.find((pool) => pool.baseToken.address === USDC.mint || pool.quoteToken.address === USDC.mint);
-  const pool = withUsdc ?? mainPool(pools, token, config.spot.maxLiquidityToVolume).pool;
+  const pool = withUsdc ?? mainPool(pools, token, poolRuleOf(config.spot)).pool;
   if (pool === undefined) throw new Error("Coingecko lists no pool for the token.");
   liveCalls.coingecko += 1;
   const { trades } = await getPoolTrades({ poolAddress: pool.address }, config);

@@ -1,4 +1,5 @@
 import "server-only";
+import { poolRuleOf } from "@/lib/spot/env";
 import { CoingeckoError } from "@/lib/coingecko/errors";
 import { isCoingeckoNotFound } from "@/lib/coingecko/get-or-null";
 import { collectReadTime } from "@/lib/coingecko/read-time";
@@ -28,7 +29,7 @@ import {
 async function readSwapFacts(mint: string, config: AppConfig): Promise<SwapFacts | null> {
   try {
     const { value: pools, upstreamReadAt } = await collectReadTime(() => tokenPools({ tokenAddress: mint }, config));
-    const pool = mainPool(pools, mint, config.spot.maxLiquidityToVolume).pool;
+    const pool = mainPool(pools, mint, poolRuleOf(config.spot)).pool;
     if (pool === undefined) return null;
     const token = tokenSide(pool, mint) === "quote" ? pool.quoteToken : pool.baseToken;
     const sold = getSellTokens(config.solMint).find((sellToken) => sellToken.mint === mint);

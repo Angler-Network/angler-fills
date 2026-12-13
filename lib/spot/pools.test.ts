@@ -55,27 +55,29 @@ describe("poolHasToken", () => {
   });
 });
 
+const RULE = { maxLiquidityToVolume: MAX_RATIO, activeTradeShare: "0.25" };
+
 describe("selectPool", () => {
   const list = [asBase, asQuote];
 
   it("prefers the picked pool, even one the list does not hold", () => {
     const outside = pool("Z", SCREEN, OTHER);
-    expect(selectPool(list, SCREEN, MAX_RATIO, outside, "B")).toEqual({ pool: outside, notice: undefined });
+    expect(selectPool(list, SCREEN, RULE, outside, "B")).toEqual({ pool: outside, notice: undefined });
   });
 
   it("uses the pool of the link, else the main pool", () => {
-    expect(selectPool(list, SCREEN, MAX_RATIO, undefined, "B").pool).toBe(asQuote);
-    expect(selectPool(list, SCREEN, MAX_RATIO).pool).toBe(asBase);
+    expect(selectPool(list, SCREEN, RULE, undefined, "B").pool).toBe(asQuote);
+    expect(selectPool(list, SCREEN, RULE).pool).toBe(asBase);
   });
 
   it("says when the pool of the link is not in the list", () => {
-    const selection = selectPool(list, SCREEN, MAX_RATIO, undefined, "missing");
+    const selection = selectPool(list, SCREEN, RULE, undefined, "missing");
     expect(selection.pool).toBe(asBase);
     expect(selection.notice).toMatch(/not among the pools/);
   });
 
   it("has no pool and no notice while the list is empty", () => {
-    expect(selectPool([], SCREEN, MAX_RATIO, undefined, "missing")).toEqual({ pool: undefined, notice: undefined });
+    expect(selectPool([], SCREEN, RULE, undefined, "missing")).toEqual({ pool: undefined, notice: undefined });
   });
 });
 

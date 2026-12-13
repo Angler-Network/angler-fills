@@ -1,4 +1,5 @@
 import { positiveDecimalText, positiveInt } from "@/lib/env-parsers";
+import type { PoolRule } from "./main-pool";
 import type { OhlcvTimeframe } from "@/lib/coingecko/ohlcv";
 
 export const spotEnvShape = {
@@ -6,6 +7,7 @@ export const spotEnvShape = {
   CANDLE_STALE_MINUTES_1H: positiveInt,
   CANDLE_STALE_MINUTES_1D: positiveInt,
   POOL_MAX_LIQUIDITY_TO_VOLUME: positiveDecimalText,
+  POOL_ACTIVE_TRADE_SHARE: positiveDecimalText,
 };
 
 export type SpotSettings = {
@@ -13,13 +15,21 @@ export type SpotSettings = {
   staleCandleMinutes: Record<OhlcvTimeframe, number>;
   /** A pool that lists more liquidity than this many times its 24 hour volume is "Liquidity not credible" and never the main pool. A decimal text. */
   maxLiquidityToVolume: string;
+  /** A pool is active when its 24 hour trades are at least this share of the busiest pool's; the main pool is the deepest active one. */
+  activeTradeShare: string;
 };
+
+/** The rule that ranks a token's pools. `anySide` for a quote asset (USDC, SOL), whose deep pools list it second. */
+export function poolRuleOf(spot: SpotSettings, anySide = false): PoolRule {
+  return { maxLiquidityToVolume: spot.maxLiquidityToVolume, activeTradeShare: spot.activeTradeShare, anySide };
+}
 
 export function spotSettings(e: {
   CANDLE_STALE_MINUTES_1M: number;
   CANDLE_STALE_MINUTES_1H: number;
   CANDLE_STALE_MINUTES_1D: number;
   POOL_MAX_LIQUIDITY_TO_VOLUME: string;
+  POOL_ACTIVE_TRADE_SHARE: string;
 }): SpotSettings {
   return {
     staleCandleMinutes: {
@@ -28,5 +38,6 @@ export function spotSettings(e: {
       day: e.CANDLE_STALE_MINUTES_1D,
     },
     maxLiquidityToVolume: e.POOL_MAX_LIQUIDITY_TO_VOLUME,
+    activeTradeShare: e.POOL_ACTIVE_TRADE_SHARE,
   };
 }
