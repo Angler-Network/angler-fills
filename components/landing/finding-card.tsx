@@ -22,7 +22,7 @@ function ruleLine({ rule }: Featured, symbol: string): string {
   return `${symbol} headlines of importance ${rule.minImportance} or more · hold ${rule.holdingMinutes} min · ${formatUsdSize(rule.sizeUsd)} a trade`;
 }
 
-/** The lead figure: what the rule made after cost, or what its guard kept the reader out of. */
+/** The main figure: what the rule made after cost, or what its guard kept the reader out of. */
 function Lead({ featured }: { featured: Featured }) {
   if (featured.kind === "edge") {
     return (
