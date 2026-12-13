@@ -29,13 +29,13 @@ export function AppHeader({ github }: { github: ReactNode }) {
   return (
     <header
       data-sticky-bar="top"
-      className="surface-chrome sticky top-0 z-20 flex h-14 shrink-0 items-center gap-3 border-b border-app-hairline bg-app-panel px-3 sm:px-4"
+      className="surface-chrome sticky top-0 z-20 flex h-14 shrink-0 lg:h-16 items-center gap-3 border-b border-app-hairline bg-app-panel px-3 sm:px-4"
     >
       {/* Not prefetched: the landing page reads the backtest, the pool and a report, and every page has this link. */}
       <Link
         href="/"
         prefetch={false}
-        className="accent-focus flex shrink-0 items-center gap-2 rounded-xl pr-1 whitespace-nowrap text-[15px] font-semibold text-app-ink"
+        className="accent-focus flex shrink-0 items-center gap-2 rounded-control pr-1 whitespace-nowrap text-[15px] font-semibold text-app-ink"
       >
         <BrandMark size={24} />
         <span>
