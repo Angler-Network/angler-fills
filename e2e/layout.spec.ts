@@ -64,21 +64,18 @@ test("the top bar links the repository, and with GitHub out of reach it shows no
   await expect(github).not.toContainText("0");
 });
 
-test("the footer says what the app is part of, links the family and the data source, and no demo before it is set", async ({
+test("the footer is one row: by Angler, the repository, the data source, and no demo before it is set", async ({
   page,
 }) => {
   await page.goto("/report");
   const footer = page.getByRole("contentinfo", { name: "Site" });
   for (const [name, href] of [
-    ["Part of Angler", "https://www.angler.network"],
-    ["News by Angler", "https://news.angler.network"],
-    ["Angler Movers", "https://movers.angler.network"],
-    ["Angler Fills", "https://fills.angler.network"],
-    ["Angler Pocket", "https://pocket.angler.network"],
+    ["by Angler", "https://www.angler.network"],
     ["Source on GitHub", "https://github.com/Angler-Network/angler-fills"],
     ["Data by CoinGecko", "https://www.coingecko.com/en/api"],
   ] as const) {
     await expect(footer.getByRole("link", { name, exact: true })).toHaveAttribute("href", href);
   }
+  await expect(footer.getByRole("link")).toHaveCount(3);
   await expect(footer.getByRole("link", { name: "Watch the demo" })).toHaveCount(0);
 });

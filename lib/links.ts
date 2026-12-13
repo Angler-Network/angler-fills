@@ -11,14 +11,8 @@ export const REPOSITORY_URL = "https://github.com/Angler-Network/angler-fills";
 export const REPOSITORY_SLUG = "Angler-Network/angler-fills";
 export const GITHUB_API_BASE_URL = "https://api.github.com";
 
-/** The Angler family: the company site, its news app and the sister projects, linked from the footer. */
-export const ANGLER_LINKS = {
-  site: "https://www.angler.network",
-  news: "https://news.angler.network",
-  movers: "https://movers.angler.network",
-  fills: "https://fills.angler.network",
-  pocket: "https://pocket.angler.network",
-} as const;
+/** The Angler site, linked from the footer. */
+export const ANGLER_LINKS = { site: "https://www.angler.network" } as const;
 
 /** Where a visitor with no Solana wallet installs one. Fixed public pages, not configuration. */
 export const WALLET_DOWNLOADS = [
