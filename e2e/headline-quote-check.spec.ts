@@ -44,14 +44,32 @@ const ONE_WAY = {
 
 /** The one cost the server answers: each swap's measure plus the fee with the sized quotes, else the one-way fallback. */
 function costOf(sized: typeof SIZED | null) {
-  const [method, entry, exit] =
-    sized === null
-      ? ["one_way_against_coingecko", new Dec(QUOTE_COST_BPS), new Dec(QUOTE_COST_BPS)]
-      : ["sized_quotes", new Dec(sized.entry.costBps).plus(FEE_BPS), new Dec(sized.exit.costBps).plus(FEE_BPS)];
+  if (sized === null) {
+    const oneWay = new Dec(QUOTE_COST_BPS);
+    return {
+      method: "one_way_against_coingecko",
+      entryBps: oneWay.toFixed(),
+      exitBps: oneWay.toFixed(),
+      entryImpactBps: null,
+      exitImpactBps: null,
+      routeBps: null,
+      networkFeeBps: FEE_BPS,
+      roundTripBps: oneWay.times(2).toFixed(),
+      repeatBps: "2",
+    };
+  }
+  // The direct round trip: 1,001.35 USDC in, 995 USDC back, 63.4 bps; less both impacts, 13.4 bps of route fees.
+  const trip = new Dec(1).minus(new Dec(sized.exit.outAmount).div(sized.entry.inAmount)).times(10_000);
+  const route = trip.minus(sized.entry.costBps).minus(sized.exit.costBps);
+  const entry = new Dec(sized.entry.costBps).plus(route.div(2)).plus(FEE_BPS);
+  const exit = new Dec(sized.exit.costBps).plus(route.div(2)).plus(FEE_BPS);
   return {
-    method,
+    method: "sized_quotes",
     entryBps: entry.toFixed(),
     exitBps: exit.toFixed(),
+    entryImpactBps: sized.entry.costBps,
+    exitImpactBps: sized.exit.costBps,
+    routeBps: route.toFixed(),
     networkFeeBps: FEE_BPS,
     roundTripBps: entry.plus(exit).toFixed(),
     repeatBps: "2",
@@ -128,7 +146,7 @@ test("a read quote shows one cost: each swap against a 1 USD quote of the same p
   await fakeReadQuote(page, SIZED);
   const check = await runBacktest(page);
   await expect(check).toContainText(
-    /Cost at today's route, quoted \d\d:\d\d UTC: Buying \$1,000 of JUP costs 0\.20% \(20 bps\) and selling it back 0\.30% \(30 bps\), each against a 1 USD quote of the same pair, network fee included\. The round trip is 0\.50% \(50 bps\)\./,
+    /Cost at today's route, quoted \d\d:\d\d UTC: Buying \$1,000 of JUP and selling it straight back costs 0\.63% \(63\.4 bps\) for the round trip, network fees included\. Of that, the size moves the price 0\.20% \(20 bps\) on the way in and 0\.30% \(30 bps\) on the way out, against a 1 USD quote of the same pair; 0\.13% \(13\.4 bps\) is the route's pool fees and spread, which a quote of any size pays\./,
   );
   await expect(check).toContainText("Quotes of the same pair a few seconds apart differ by about 2 bps.");
   await expect(check).not.toContainText("pool model");

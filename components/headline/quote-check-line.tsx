@@ -55,9 +55,19 @@ export function QuoteCheckLine({ check, costPool, symbol }: QuoteCheckLineProps)
             {quote.cost.method === "sized_quotes" && quote.sized !== null ? (
               <>
                 Cost at today&apos;s route, quoted {quoteTimeText(quote.quoteProvenance.readAt)}:{" "}
-                {quotedSwapText(check, symbol)} costs <Rate bps={quote.cost.entryBps} /> and selling it back{" "}
-                <Rate bps={quote.cost.exitBps} />, each against a {quote.sized.referenceUsd} USD quote of the same pair,
-                network fee included. The round trip is <Rate bps={quote.cost.roundTripBps} />.
+                {quotedSwapText(check, symbol)} and selling it straight back costs{" "}
+                <Rate bps={quote.cost.roundTripBps} /> for the round trip, network fees included.
+                {quote.cost.entryImpactBps !== null &&
+                  quote.cost.exitImpactBps !== null &&
+                  quote.cost.routeBps !== null && (
+                    <>
+                      {" "}
+                      Of that, the size moves the price <Rate bps={quote.cost.entryImpactBps} /> on the way in and{" "}
+                      <Rate bps={quote.cost.exitImpactBps} /> on the way out, against a {quote.sized.referenceUsd} USD
+                      quote of the same pair; <Rate bps={quote.cost.routeBps} /> is the route&apos;s pool fees and
+                      spread, which a quote of any size pays.
+                    </>
+                  )}
               </>
             ) : (
               <>
