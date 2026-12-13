@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { Dec } from "./support/decimal";
+import { quoteAnswer, quoteAtCost } from "./support/jupiter";
 import { savePageScreenshot } from "./support/screenshot";
 
 const CHECK = { name: "Cost of each swap: live Jupiter quote" };
@@ -95,8 +96,32 @@ function readQuote(sized: typeof SIZED | null) {
   };
 }
 
+/**
+ * The page's live line asks /api/swap/quote again for the entry at size and at its reference: Jupiter answers what the
+ * backtest's sized quotes hold, so the line must show the backtest's entry cost.
+ */
+async function fakeLiveQuotes(page: Page, sized: typeof SIZED): Promise<void> {
+  const outOf: Record<string, string> = {
+    [sized.entry.inAmount]: sized.entry.outAmount,
+    [sized.entry.referenceInAmount]: sized.entry.referenceOutAmount,
+  };
+  await page.route("**/api/swap/quote?**", (route) => {
+    const params = new URL(route.request().url()).searchParams;
+    const pair = {
+      inputMint: params.get("inputMint") ?? "",
+      outputMint: params.get("outputMint") ?? "",
+      amount: params.get("amount") ?? "",
+    };
+    const outAmount = outOf[pair.amount] ?? "0";
+    return route.fulfill({
+      json: quoteAnswer({ ...quoteAtCost(pair, 0), outAmount, otherAmountThreshold: outAmount }),
+    });
+  });
+}
+
 /** The demo reads no quote: the server's answer gets one, as a live server would read it, and drops the pool model. */
 async function fakeReadQuote(page: Page, sized: typeof SIZED | null): Promise<void> {
+  if (sized !== null) await fakeLiveQuotes(page, sized);
   await page.route(/\/api\/headline\/backtest\?/, async (route) => {
     const response = await route.fetch();
     const body = await response.json();
@@ -134,6 +159,9 @@ test("a read quote shows one cost: each swap against a 1 USD quote of the same p
   await expect(check).not.toContainText("pool model");
   await expect(check).toContainText(
     "Entry at size: 1,001.35 USDC for 4,963.56 JUP; 1 USD reference: 1 USDC for 4.9668 JUP.",
+  );
+  await expect(check).toContainText(
+    /Now, read again every 10 seconds: the entry swap \(1,001\.35 USDC\) costs 0\.20% \(20 bps\), read \d+ \w+ \d{4}, \d\d:\d\d:\d\d UTC\./,
   );
   await expect(check.getByRole("group", { name: "Source: Jupiter quotes" })).toBeVisible();
   await expect(check.getByRole("group", { name: "Source: Price that sets the quote's size" })).toBeVisible();
