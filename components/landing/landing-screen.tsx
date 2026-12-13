@@ -76,7 +76,7 @@ export function LandingScreen({ landing, tokenRule }: LandingScreenProps) {
   return (
     <div className="flex flex-col gap-6 pb-4">
       {/* A compact card, as on Angler Trade: the product sits right under it, above the fold. */}
-      <section className="hero-beams overflow-hidden rounded-2xl border border-app-hairline px-6 py-7 md:px-8 md:py-10">
+      <section className="hero-beams overflow-hidden rounded-card border border-app-hairline shadow-card px-6 py-7 md:px-8 md:py-10">
         <p className="text-[12px] font-medium text-app-muted">Headline orders on Solana</p>
         <h1 className="hero-title mt-2 text-app-ink">
           Trade the <span className="hero-accent">headline</span>. Keep the move.

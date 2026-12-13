@@ -18,7 +18,7 @@ export function ReceiveLine({ quote, buyToken, at }: ReceiveLineProps) {
   const receive = amountOfUnits(quote.outAmount, buyToken.decimals, buyToken.scaledUi, seconds);
   const minimum = amountOfUnits(quote.otherAmountThreshold, buyToken.decimals, buyToken.scaledUi, seconds);
   return (
-    <div className="flex flex-col gap-2 rounded-2xl border border-app-hairline bg-app-chip/30 p-3">
+    <div className="flex flex-col gap-2 rounded-inset border border-app-hairline bg-app-chip/30 p-3">
       <p className="text-[12px] text-app-muted">You receive</p>
       {/* A glance figure: six significant digits, grouped. The exact amounts are in the quote's details. */}
       <p className="truncate text-[28px] leading-[34px] font-semibold tabular-nums text-app-ink">
