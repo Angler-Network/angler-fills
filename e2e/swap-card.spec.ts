@@ -101,7 +101,7 @@ test("every section of the pre-trade panel says its source and the time it was r
   const recorded = `Recorded ${recordedAtText()}`;
   await expect(
     panel.getByText(
-      /^Source: amounts from the Jupiter quote; prices from Coingecko, each token in its default pool: SOL in .+; JUP in /,
+      /^Source: both rates from Jupiter quotes of the same pair, so no pool price enters the cost: .+ The SOL price from Coingecko turns it into dollars/,
     ),
   ).toContainText(recorded);
   await expect(panel.getByText(/^Source: Coingecko pool /)).toContainText(recorded);
