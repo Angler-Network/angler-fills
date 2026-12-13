@@ -19,9 +19,13 @@ test("the landing page says what the product is, with its button above the fold,
 
   await expect(featured).toContainText(/JUP headlines of importance \d+ or more · hold \d+ min · \$[\d,]+ a trade/);
   await expect(featured).toContainText(
-    /Without the guard, the \d+ blocked trades? on JUP headlines would have netted −\$[\d,.]+ after fees \(\d+ of \d+ gained\)\./,
+    /Without it, the \d+ blocked trades? on JUP headlines would have netted −\$[\d,.]+ after fees \(\d+ of \d+ gained\)\./,
   );
-  await expect(featured).toContainText(/Median move after a JUP headline/);
+  await expect(featured).toContainText(/\d+ headlines? · median move [+−]?\d+\.\d\d% \([+−]?[\d.]+ bps\) in \d+ min/);
+  await expect(featured).toContainText(
+    /Round trip at \$[\d,]+ today: .+, (quoted \d\d:\d\d UTC|pool model estimate)\. Hypothetical, in-sample, at today's route\./,
+  );
+  await expect(featured).toContainText(/Why JUP: no rule the server tests for this page/);
   await expect(featured).toContainText(/n = \d+ headlines? with a price/);
   await expect(featured.getByRole("link", { name: "CoinGecko" })).toBeVisible();
   await expect(cardRun).toHaveAttribute("href", (await heroRun.getAttribute("href")) ?? "");
