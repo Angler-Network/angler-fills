@@ -30,7 +30,7 @@ function ChipRow({ label, tokens, selected, onPick }: ChipRowProps) {
           type="button"
           aria-pressed={address === selected}
           onClick={() => onPick(address)}
-          className={`accent-focus inline-flex items-center gap-1.5 rounded-control p-0.5 hover:bg-app-hover ${address === selected ? "outline-2 outline-app-hairline-strong" : ""}`}
+          className={`accent-focus inline-flex h-8 items-center gap-1.5 rounded-lg border p-0.5 pr-1 transition-colors ${address === selected ? "border-app-hairline-strong bg-app-selected" : "border-transparent hover:bg-app-chip"}`}
         >
           <TokenChip symbol={symbol} mint={address} />
           {stock && <span className="text-caption text-app-faint">Stock</span>}
