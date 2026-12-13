@@ -9,11 +9,8 @@ import { plainMintRpc } from "./support/fake-rpc";
 import { coingeckoFromFixtures, installUpstreams, jsonResponse, type UpstreamHandler } from "./support/fake-upstream";
 import { answerOf, getRequest, loadRoute } from "./support/routes";
 import { JUPITER_FAILURES, sizedQuoting } from "./support/swap";
-import { exitCostBps, tradeCostPerSwapBps } from "@/lib/headline/view/quote-check-text";
 import { windowedCandles } from "./support/windowed-candles";
 
-/** Each figure of an answer keeps 12 significant digits, so a difference of two is redone up to far below a bps. */
-const ANSWER_ROUNDING_BPS = "0.000001";
 const RULE = { token: JUP, minImportance: "70", sizeUsd: "1000", holdingMinutes: "60", maxCostBps: "150" };
 
 async function backtest(rule: Record<string, string> = RULE) {
@@ -68,11 +65,14 @@ describe("the backtest's check against a live Jupiter quote", () => {
 
       expect(quote.pricePool.address).toBe(response.pool.address);
       // The edge and the study pay each swap's measured cost with the fee, not the pool model's cost.
-      const roundTrip = new Money(tradeCostPerSwapBps(quote)).plus(exitCostBps(quote));
+      // One cost: the answer carries no pool model and no price-based cost next to the measured one.
+      expect(quote.cost.method).toBe("sized_quotes");
+      expect(quoteCheck.estimatePerLegBps).toBeNull();
+      expect(quote.oneWay).toBeNull();
+      const roundTrip = new Money(quote.cost.entryBps).plus(quote.cost.exitBps);
+      expect(roundTrip.minus(quote.cost.roundTripBps).abs().lt("0.000001")).toBe(true);
       expect(new Money(response.result.edge.costBps).minus(roundTrip).abs().lt("0.01")).toBe(true);
       expect(response.study.roundTripBps).toBe(response.result.edge.costBps);
-      const difference = new Money(quoteCheck.estimatePerLegBps).minus(quote.costBps);
-      expect(new Money(quote.differenceBps).minus(difference).abs().lt(ANSWER_ROUNDING_BPS)).toBe(true);
       expect(quote.quoteProvenance).toMatchObject({ source: "swap API /quote", mode: "live", cacheSeconds: null });
       expect(quote.pricesProvenance).toMatchObject({ mode: "live" });
     },

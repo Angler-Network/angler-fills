@@ -5,7 +5,7 @@ import { priceGap } from "@/lib/pretrade/price-gap";
 import { priceForCost } from "@/lib/pretrade/scaled-price";
 import type { PoolPricing } from "@/lib/solana/scaled-unit";
 import { sizeToBaseUnits } from "./arm/size";
-import type { QuoteRead, QuotedToken, SizedSwap } from "./quote-check-schema";
+import type { OneWay, QuoteRead, QuotedToken, SizedSwap, TradeCost } from "./quote-check-schema";
 import { sizeCostBps, sizeImpact } from "@/lib/jupiter/quoted-cost";
 import type { CostEstimate, FeeParams, Side } from "./types";
 
@@ -70,34 +70,22 @@ export function estimatePerLegBps(estimate: CostEstimate): string {
   return toDecimalString(ratioToBps(perLeg, parseDecimal(estimate.sizeUsd)));
 }
 
-export type QuoteFigures = Pick<
-  QuoteRead,
-  | "inAmount"
-  | "outAmount"
-  | "route"
-  | "valueInUsd"
-  | "valueOutUsd"
-  | "priceCostUsd"
-  | "networkFeeUsd"
-  | "fillPriceUsd"
-  | "costBps"
-  | "betterThanPriceBps"
-  | "differenceBps"
->;
+/** The entry quote's own figures, and its cost against Coingecko's prices: the fallback without sized quotes. */
+export type QuoteFigures = Pick<QuoteRead, "inAmount" | "outAmount" | "route" | "valueInUsd" | "networkFeeUsd"> & {
+  oneWay: OneWay;
+};
 
 const units = (baseUnits: string, decimals: number) => new Money(baseUnits).div(new Money(10).pow(decimals));
 
 /**
- * The cost of the quoted swap by the swap card's pre-trade math (`computeExpectedCost`): both amounts at the tokens'
- * Coingecko prices, plus the network fee at the backtest's SOL price, so the fee is the same on both sides of the check.
- * Null when a price or an amount is not positive.
+ * The quoted swap by the swap card's pre-trade math (`computeExpectedCost`): both amounts at the tokens' Coingecko
+ * prices, plus the network fee at the backtest's SOL price. Null when a price or an amount is not positive.
  */
 export function quoteFigures(
   side: Side,
   quote: JupiterQuote,
   plan: { input: QuotedToken; output: QuotedToken },
   cost: FeeParams,
-  perLegBps: string,
 ): QuoteFigures | null {
   const { input, output } = plan;
   const priced = computeExpectedCost({
@@ -118,13 +106,49 @@ export function quoteFigures(
     outAmount: quote.outAmount,
     route: routeLabels(quote),
     valueInUsd: priced.valueInUsd,
-    valueOutUsd: expected.valueOutUsd,
-    priceCostUsd: expected.priceCostUsd,
     networkFeeUsd: priced.networkFee.usd,
-    fillPriceUsd: toDecimalString(usdcValue.div(tokens)),
-    costBps: expected.totalBps,
-    betterThanPriceBps: gap?.kind === "better" ? gap.bps : null,
-    differenceBps: toDecimalString(parseDecimal(perLegBps).minus(parseDecimal(expected.totalBps))),
+    oneWay: {
+      valueOutUsd: expected.valueOutUsd,
+      priceCostUsd: expected.priceCostUsd,
+      fillPriceUsd: toDecimalString(usdcValue.div(tokens)),
+      costBps: expected.totalBps,
+      betterThanPriceBps: gap?.kind === "better" ? gap.bps : null,
+    },
+  };
+}
+
+/**
+ * The one cost of the trade. With the sized quotes: each swap's measured cost plus one network fee. Without: the
+ * entry's one-way cost against Coingecko's prices (fee included) for both swaps.
+ */
+export function tradeCostOf(
+  figures: Pick<QuoteFigures, "valueInUsd" | "networkFeeUsd" | "oneWay">,
+  sized: QuoteRead["sized"],
+  repeatBps: string,
+): TradeCost {
+  const fee =
+    figures.networkFeeUsd === null
+      ? new Money(0)
+      : ratioToBps(parseDecimal(figures.networkFeeUsd), parseDecimal(figures.valueInUsd));
+  const [method, entry, exit] =
+    sized === null
+      ? ([
+          "one_way_against_coingecko",
+          parseDecimal(figures.oneWay.costBps),
+          parseDecimal(figures.oneWay.costBps),
+        ] as const)
+      : ([
+          "sized_quotes",
+          parseDecimal(sized.entry.costBps).plus(fee),
+          parseDecimal(sized.exit.costBps).plus(fee),
+        ] as const);
+  return {
+    method,
+    entryBps: toDecimalString(entry),
+    exitBps: toDecimalString(exit),
+    networkFeeBps: toDecimalString(fee),
+    roundTripBps: toDecimalString(entry.plus(exit)),
+    repeatBps,
   };
 }
 
@@ -147,14 +171,16 @@ export function sizedSwapOf(size: JupiterQuote, reference: JupiterQuote): SizedS
  * no price. Without: the entry quote against Coingecko's prices, max(priceCost, 0) / valueIn, for both swaps. The
  * network fee is not in it: the estimate adds its own fee per swap.
  */
-export function quotedSharesOf(
-  read: Pick<QuoteFigures, "priceCostUsd" | "valueInUsd"> & { sized?: QuoteRead["sized"] },
-): { entry: string; exit: string } {
-  if (read.sized != null) {
+export function quotedSharesOf(read: Pick<QuoteRead, "sized" | "oneWay" | "valueInUsd">): {
+  entry: string;
+  exit: string;
+} {
+  if (read.sized !== null) {
     const share = (bps: string) => toDecimalString(parseDecimal(bps).div(BPS_SCALE));
     return { entry: share(read.sized.entry.costBps), exit: share(read.sized.exit.costBps) };
   }
-  const cost = Money.max(parseDecimal(read.priceCostUsd), new Money(0));
+  if (read.oneWay === null) return { entry: "0", exit: "0" };
+  const cost = Money.max(parseDecimal(read.oneWay.priceCostUsd), new Money(0));
   const share = toDecimalString(cost.div(parseDecimal(read.valueInUsd)));
   return { entry: share, exit: share };
 }

@@ -12,7 +12,6 @@ const TOKEN = "TokenA11111111111111111111111111111111111111";
 const UNIT = { tolerancePercent: 20, nowSeconds: 1_800_000_000 };
 const NO_FEE = { networkFeeLamports: 5000, solPriceUsd: null };
 const FEE = { networkFeeLamports: 5000, solPriceUsd: "200" };
-const PER_LEG = "48";
 
 const usdc = (priceUsd: string) => ({ mint: USDC.mint, symbol: "USDC", decimals: USDC.decimals, priceUsd });
 
@@ -115,12 +114,12 @@ describe("a backtest rule's swap, quoted and costed against Coingecko's prices",
     expect(plan.amount).toBe(amount);
     expect([plan.input.mint, plan.output.mint]).toEqual(side === "buy" ? [USDC.mint, TOKEN] : [TOKEN, USDC.mint]);
 
-    const figures = quoteFigures(side, quote(amount, outAmount), plan, cost, PER_LEG);
+    const figures = quoteFigures(side, quote(amount, outAmount), plan, cost);
     expect(figures).not.toBeNull();
-    expect(near(figures?.costBps ?? null, costBps), `cost ${figures?.costBps}`).toBe(true);
-    expect(near(figures?.fillPriceUsd ?? null, fillPriceUsd), `fill ${figures?.fillPriceUsd}`).toBe(true);
-    expect(figures?.betterThanPriceBps ?? null).toBe(betterThanPriceBps);
-    expect(near(figures?.differenceBps ?? null, new Money(PER_LEG).minus(costBps).toFixed())).toBe(true);
+    const oneWay = figures?.oneWay;
+    expect(near(oneWay?.costBps ?? null, costBps), `cost ${oneWay?.costBps}`).toBe(true);
+    expect(near(oneWay?.fillPriceUsd ?? null, fillPriceUsd), `fill ${oneWay?.fillPriceUsd}`).toBe(true);
+    expect(oneWay?.betterThanPriceBps ?? null).toBe(betterThanPriceBps);
     expect(figures?.route).toEqual(["Meteora DLMM", "Raydium"]);
   });
 

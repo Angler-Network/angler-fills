@@ -48,6 +48,7 @@ export const envSchema = z
     JUPITER_API_BASE_URL: httpsUrl,
     JUPITER_API_KEY: optionalText,
     QUOTE_REFERENCE_USD: positiveDecimalText,
+    QUOTE_REPEAT_BPS: positiveDecimalText,
     ANGLER_API_BASE_URL: httpsUrl,
     ANGLER_API_KEY: optionalText,
     APP_COMMIT: optionalText,
@@ -116,6 +117,8 @@ export type AppConfig = {
   jupiterApiKey: string | undefined;
   /** USD of the reference quote a swap's cost is measured against: small enough to move no pool. A decimal text. */
   quoteReferenceUsd: string;
+  /** How far two Jupiter quotes of the same pair a few seconds apart differ, in bps: shown next to a quoted cost. */
+  quoteRepeatBps: string;
   /** Confirming and sending a swap, and the limits and priority fee of the transaction we build. */
   swap: SwapSettings;
   /** The git commit the image was built from (set by the image build), shown by /api/health. */
@@ -178,6 +181,7 @@ export function parseConfig(env: Record<string, string | undefined>): AppConfig 
     jupiterApiBaseUrl: e.JUPITER_API_BASE_URL,
     jupiterApiKey: e.JUPITER_API_KEY,
     quoteReferenceUsd: e.QUOTE_REFERENCE_USD,
+    quoteRepeatBps: e.QUOTE_REPEAT_BPS,
     swap: swapSettings(e),
     appCommit: e.APP_COMMIT,
     publicAppUrl: e.PUBLIC_APP_URL,

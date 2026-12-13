@@ -138,6 +138,7 @@ export async function buildBacktest(
     await quoteLeg,
     modelEstimate,
     fee,
+    config.quoteRepeatBps,
   );
   const engineInput: BacktestInput = {
     rule,
