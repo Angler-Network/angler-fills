@@ -9,6 +9,7 @@ export function MobileNav() {
   const pathname = usePathname();
   return (
     <nav
+      data-sticky-bar="bottom"
       aria-label="Screens"
       className="surface-chrome fixed inset-x-0 bottom-0 z-30 flex h-[calc(3.5rem+env(safe-area-inset-bottom))] items-stretch border-t border-app-hairline bg-app-panel/90 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
     >
