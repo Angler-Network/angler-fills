@@ -117,7 +117,7 @@ export const backtestResponseSchema = z.object({
     truncated: z.boolean(),
     /** Items Angler returned for the token's symbol (a tokenized stock: its company's name), before the name check. */
     fetched: z.number().int(),
-    /** Items that name the token's coin (the name check), whatever Angler scored them. A tokenized stock: items tagged with its ticker as an equity. */
+    /** Items that name the token's coin (the name check), whatever Angler scored them. A tokenized stock: items tagged with its ticker as an equity whose headline names the company or the ticker. */
     named: z.number().int(),
     /** Linked items the rule's keyword left out of `matched`. */
     keywordExcluded: z.number().int(),

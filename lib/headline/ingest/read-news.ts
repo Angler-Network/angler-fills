@@ -75,7 +75,8 @@ function unreadable(error: AnglerError): string | null {
 }
 
 /**
- * A tokenized stock keeps the items tagged with the equity of its ticker (`newsForEquity`). Any other token is kept only
+ * A tokenized stock keeps the items tagged with the equity of its ticker whose headline names the company or the ticker
+ * (`newsForEquity`). Any other token is kept only
  * when an item names the token's listed coin (`newsForToken`: the symbol alone also matches another coin with the same
  * ticker) and Angler scored that coin at `minConfidence` or more. The network's native mint is the one exception and
  * matches on the symbol (`newsForSymbol`), because its coin is "Wrapped SOL" at Coingecko and "Solana" at Angler.
@@ -87,7 +88,7 @@ export function newsOfToken(
   config: AppConfig,
   minConfidence = token.stock === undefined ? config.headline.minCoinConfidence : config.headline.minEquityConfidence,
 ): NewsItem[] {
-  if (token.stock !== undefined) return newsForEquity(items, token.stock.ticker, minConfidence);
+  if (token.stock !== undefined) return newsForEquity(items, token.stock, minConfidence);
   return token.address === config.solMint || coin === null
     ? newsForSymbol(items, token.symbol, minConfidence)
     : newsForToken(items, { symbol: token.symbol, name: coin.name }, minConfidence);

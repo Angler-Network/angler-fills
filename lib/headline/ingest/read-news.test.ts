@@ -93,18 +93,21 @@ describe("readHeadlineNews", () => {
     });
     const tagged = (id: number, ...equityEntities: NewsEquity[]): NewsItem => ({
       ...item(id, entity("Bitcoin", "BTC")),
+      title: "Nvidia unveils a new chip",
       coinEntities: [],
       equityEntities,
     });
+    const elsewhere: NewsItem = { ...tagged(5, tag("NVDA")), title: "Nebius Stock Slides 7%" };
 
-    it("asks Angler for the company's name, not a coin, and keeps the items tagged with its ticker, with no coin read", async () => {
-      const load = pageOf([tagged(1, tag("NVDA")), tagged(2, tag("AMD")), tagged(3, tag("NVDA", 0.5)), tagged(4)]);
+    it("asks Angler for the company's name, not a coin, and keeps the items tagged with its ticker that name it, with no coin read", async () => {
+      const items = [tagged(1, tag("NVDA")), tagged(2, tag("AMD")), tagged(3, tag("NVDA", 0.5)), tagged(4), elsewhere];
+      const load = pageOf(items);
       const news = await readHeadlineNews(STOCK, null, window, config, load);
       expect(load.mock.calls[0]?.[0]).toMatchObject({ text: "Nvidia" });
       expect(load.mock.calls[0]?.[0]).not.toHaveProperty("coin", expect.anything());
       expect(news.items.map((entry) => entry.id)).toEqual([1]);
       expect({ fetched: news.fetched, named: news.named, unavailable: news.unavailable }).toEqual({
-        fetched: 4,
+        fetched: 5,
         named: 2,
         unavailable: null,
       });

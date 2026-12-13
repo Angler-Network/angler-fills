@@ -79,7 +79,12 @@ describe("newsForEquity", () => {
     canonicalId,
     confidence,
   });
-  const tagged = (id: number, ...equityEntities: NewsEquity[]): NewsItem => ({ ...item(id), equityEntities });
+  const tagged = (id: number, ...equityEntities: NewsEquity[]): NewsItem => ({
+    ...item(id),
+    title: "Nvidia unveils a new chip",
+    equityEntities,
+  });
+  const nvidia = { ticker: "NVDA", company: "Nvidia" };
 
   it.each([
     { name: "keeps an item tagged with the ticker, in any case", items: [tagged(1, equity("nvda"))], kept: [1] },
@@ -97,6 +102,31 @@ describe("newsForEquity", () => {
       kept: [1],
     },
   ])("$name", ({ items, kept }) => {
-    expect(newsForEquity(items, "NVDA", 0.8).map((entry) => entry.id)).toEqual(kept);
+    expect(newsForEquity(items, nvidia, 0.8).map((entry) => entry.id)).toEqual(kept);
   });
+
+  const headline = (title: string, summary?: string, originalTitle?: string): NewsItem => ({
+    ...tagged(1, equity("NVDA")),
+    title,
+    summary,
+    originalTitle,
+  });
+
+  it.each([
+    { title: "Nvidia unveils Rubin chips at its developer conference", kept: true },
+    { title: "NVIDIA'S data center sales beat estimates", kept: true },
+    { title: "NVDA falls 3% after the export rule", kept: true },
+    { title: "Chip stocks slide; $nvda leads the losses", kept: true },
+    { title: "Strategy Is Worth $4 Billion Less Than Its Bitcoin", kept: false },
+    { title: "Nebius Stock Slides 7%", kept: false },
+    { title: "NVDAx volume doubles on Solana", kept: false },
+    { title: "Chip stocks slide", summary: "Nvidia led the losses of the day.", kept: true },
+    { title: "Les puces reculent", originalTitle: "Nvidia recule de 3 %", kept: true },
+  ])(
+    "keeps a tagged item only when its headline names the company or the ticker: $title",
+    ({ title, kept, ...rest }) => {
+      const items = [headline(title, rest.summary, rest.originalTitle)];
+      expect(newsForEquity(items, nvidia, 0.8)).toHaveLength(kept ? 1 : 0);
+    },
+  );
 });
