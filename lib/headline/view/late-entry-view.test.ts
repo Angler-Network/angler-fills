@@ -20,6 +20,7 @@ const late = (overrides: Partial<LateEntry> = {}): LateEntry => ({
       { newsId: "d", reason: "no_candle" },
     ],
   },
+  readToFirstCloseSeconds: { n: 33, median: "105", max: 278 },
   medianAtReceiptBps: "3.2728",
   medianLateBps: "-23.0108",
   differenceOfMediansBps: "-26.2836",
@@ -30,9 +31,9 @@ const late = (overrides: Partial<LateEntry> = {}): LateEntry => ({
 
 describe("lateEntryView", () => {
   it("names the counts, the medians and their difference with their signs", () => {
-    const view = lateEntryView(late(), "JUP");
+    const view = lateEntryView(late(), "JUP", 60);
     expect(view.scenarios.map(({ label, median }) => [label, median])).toEqual([
-      ["At receipt", "+0.03% (3.3 bps)"],
+      ["First eligible close", "+0.03% (3.3 bps)"],
       ["+5 min", `${MINUS}0.23% (${MINUS}23 bps)`],
     ]);
     expect(view.compared).toBe("JUP: 29 of 33 headlines compared");
@@ -40,7 +41,45 @@ describe("lateEntryView", () => {
     expect(view.flipped).toBe("7 of 29 changed sign");
     expect(view.excluded).toBe("4 headlines left out of both groups: 4 with no candle exactly 5 min after the entry.");
     expect(view.blocked).toBe("33 of 33 blocked by the rule");
-    expect(view.limits).toContain("held 5 minutes less");
+    expect(view.limits).toContain("held 5 minutes less than the entry at the first eligible close");
+  });
+
+  it.each([
+    {
+      name: "a whole median",
+      seconds: { n: 33, median: "105", max: 278 },
+      text: "Angler read the news a median 105 s before the first eligible close (longest 278 s, 33 headlines).",
+    },
+    {
+      name: "a half-second median of an even count",
+      seconds: { n: 2, median: "104.5", max: 105 },
+      text: "Angler read the news a median 104.5 s before the first eligible close (longest 105 s, 2 headlines).",
+    },
+    {
+      name: "one headline",
+      seconds: { n: 1, median: "113", max: 113 },
+      text: "Angler read the news a median 113 s before the first eligible close (longest 113 s, 1 headline).",
+    },
+    { name: "no priced headline", seconds: { n: 0, median: null, max: null }, text: null },
+  ])("says when Angler read the news against the first eligible close: $name", ({ seconds, text }) => {
+    expect(lateEntryView(late({ readToFirstCloseSeconds: seconds }), "JUP", 60).readDelay).toBe(text);
+  });
+
+  it.each([
+    [
+      60,
+      "Target hold 60 min: the exit is the close of the first candle that opens at or after the entry candle + 60 min.",
+    ],
+    [
+      15,
+      "Target hold 15 min: the exit is the close of the first candle that opens at or after the entry candle + 15 min.",
+    ],
+  ])("names the rule's target hold of %i min, not the held time", (holdingMinutes, text) => {
+    const view = lateEntryView(late(), "JUP", holdingMinutes);
+    expect(view.exit).toBe(`Exit unchanged: the same candle in both. ${text}`);
+    expect(view.scenarios[0].caption).toBe(
+      "Median gross, entry at the close of the first candle that opens at or after Angler read the news",
+    );
   });
 
   it.each([
@@ -57,13 +96,14 @@ describe("lateEntryView", () => {
     ],
     ["none", { n: 0, items: [] }, "None left out: every headline has a candle exactly 5 min after the entry."],
   ])("says why headlines are left out: %s", (_name, excluded, text) => {
-    expect(lateEntryView(late({ excluded }), "JUP").excluded).toBe(text);
+    expect(lateEntryView(late({ excluded }), "JUP", 60).excluded).toBe(text);
   });
 
   it("shows no figure and no difference when no headline is compared", () => {
     const view = lateEntryView(
       late({ compared: 0, medianAtReceiptBps: null, medianLateBps: null, differenceOfMediansBps: null }),
       "JUP",
+      60,
     );
     expect(view.scenarios.map((scenario) => scenario.median)).toEqual(["none", "none"]);
     expect(view.difference).toBe("Difference of the medians: none");
@@ -96,7 +136,7 @@ describe("lateRowView", () => {
       entry: "8 Dec 2026, 12:00 UTC · 0.512345678901",
       late: "8 Dec 2026, 12:05 UTC · 0.5",
       exit: "8 Dec 2026, 13:00 UTC · 0.55",
-      grossAtReceipt: "+7.35% (735 bps)",
+      grossFirstClose: "+7.35% (735 bps)",
       grossLate: "+10.00% (1000 bps)",
     });
   });

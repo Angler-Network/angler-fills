@@ -4,13 +4,13 @@ import { formatUtcMinute } from "@/lib/report/view/format-time";
 import { signedRate } from "./study-view";
 import { type Tone, toneOf } from "./trade-row";
 
-export type LateScenario = "receipt" | "late";
+export type LateScenario = "firstClose" | "late";
 
 export type ScenarioView = {
   key: LateScenario;
-  /** The toggle's label: "At receipt", "+5 min". */
+  /** The toggle's label: "First eligible close", "+5 min". */
   label: string;
-  /** What the large figure is: "Median gross, entry at receipt". */
+  /** What the large figure is: "Median gross, entry 5 min later". */
   caption: string;
   median: string;
   tone: Tone;
@@ -24,6 +24,8 @@ export type LateEntryView = {
   difference: string;
   flipped: string;
   excluded: string;
+  /** When Angler read the news against the first eligible close. Null with no priced headline. */
+  readDelay: string | null;
   exit: string;
   label: string;
   blocked: string;
@@ -49,17 +51,25 @@ function excludedText({ excluded, delayMinutes }: LateEntry): string {
   return `${formatCount(excluded.n, "headline")} left out of both groups: ${reasons.join(", ")}.`;
 }
 
-/** Every text of the "entry later" card. The figures are gross moves of past headlines: nothing was executed. */
-export function lateEntryView(late: LateEntry, symbol: string): LateEntryView {
+function readDelayText({ readToFirstCloseSeconds: { n, median, max } }: LateEntry): string | null {
+  if (median === null || max === null) return null;
+  return `Angler read the news a median ${median} s before the first eligible close (longest ${max} s, ${formatCount(n, "headline")}).`;
+}
+
+/**
+ * Every text of the "entry later" card. The figures are gross moves of past headlines: nothing was executed.
+ * `holdingMinutes` is the rule's target hold: the exit is the close of the first candle at or after the entry candle + it.
+ */
+export function lateEntryView(late: LateEntry, symbol: string, holdingMinutes: number): LateEntryView {
   const { delayMinutes: minutes, compared, priced } = late;
   return {
     title: `If the entry had been ${minutes} minutes later`,
     question: `Same headlines, same exit. What if the entry had been ${minutes} minutes later?`,
     scenarios: [
       {
-        key: "receipt",
-        label: "At receipt",
-        caption: "Median gross, entry when Angler read the news",
+        key: "firstClose",
+        label: "First eligible close",
+        caption: "Median gross, entry at the close of the first candle that opens at or after Angler read the news",
         median: signedBps(late.medianAtReceiptBps),
         tone: toneOrFlat(late.medianAtReceiptBps),
       },
@@ -75,10 +85,11 @@ export function lateEntryView(late: LateEntry, symbol: string): LateEntryView {
     difference: `Difference of the medians: ${signedBps(late.differenceOfMediansBps)}`,
     flipped: `${late.flipped} of ${compared} changed sign`,
     excluded: excludedText(late),
-    exit: "Exit unchanged: the same candle in both.",
+    readDelay: readDelayText(late),
+    exit: `Exit unchanged: the same candle in both. Target hold ${holdingMinutes} min: the exit is the close of the first candle that opens at or after the entry candle + ${holdingMinutes} min.`,
     label: "Gross · historical · 0 executed",
     blocked: `${late.blocked} of ${priced} blocked by the rule`,
-    limits: `The exit stays the same, so the late entry is held ${minutes} minutes less. This is not a cost per ${minutes} minutes of delay. The gap between the two medians is not the median of each headline's change.`,
+    limits: `The exit stays the same, so the late entry is held ${minutes} minutes less than the entry at the first eligible close. This is not a cost per ${minutes} minutes of delay. The gap between the two medians is not the median of each headline's change.`,
   };
 }
 
@@ -87,7 +98,7 @@ export type LateRowView = {
   entry: string;
   late: string;
   exit: string;
-  grossAtReceipt: string;
+  grossFirstClose: string;
   grossLate: string;
 };
 
@@ -101,7 +112,7 @@ export function lateRowView(row: LateEntryRow): LateRowView {
     entry: pointText(row.entry),
     late: pointText(row.late),
     exit: pointText(row.exit),
-    grossAtReceipt: signedBps(row.grossAtReceiptBps),
+    grossFirstClose: signedBps(row.grossAtReceiptBps),
     grossLate: signedBps(row.grossLateBps),
   };
 }

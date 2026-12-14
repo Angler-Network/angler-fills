@@ -21,7 +21,7 @@ export function LateEntryTable({ late, pool }: LateEntryTableProps) {
       <p className="mt-2 text-caption text-app-faint">
         Candle start (UTC) and close (USD) from the {pool.name} pool&apos;s minute candles (CoinGecko),{" "}
         <span className="break-all font-mono">{pool.address}</span>. Gross = exit / entry − 1 in the rule&apos;s
-        direction, × 10,000. Medians: at receipt {late.medianAtReceiptBps ?? "none"} bps, late{" "}
+        direction, × 10,000. Medians: first eligible close {late.medianAtReceiptBps ?? "none"} bps, late{" "}
         {late.medianLateBps ?? "none"} bps.
       </p>
       <div role="region" aria-label="Both entries, scrolls sideways" tabIndex={0} className="mt-2 overflow-x-auto">
@@ -32,7 +32,7 @@ export function LateEntryTable({ late, pool }: LateEntryTableProps) {
                 Angler news id
               </th>
               <th scope="col" className={HEAD}>
-                Entry at receipt
+                First eligible close
               </th>
               <th scope="col" className={HEAD}>
                 {lateLabel}
@@ -41,7 +41,7 @@ export function LateEntryTable({ late, pool }: LateEntryTableProps) {
                 Exit
               </th>
               <th scope="col" className={HEAD}>
-                Gross at receipt
+                Gross, first eligible close
               </th>
               <th scope="col" className={HEAD}>
                 Gross, {lateLabel.toLowerCase()}
@@ -57,7 +57,7 @@ export function LateEntryTable({ late, pool }: LateEntryTableProps) {
                 <td className={`${CELL} whitespace-nowrap`}>{row.entry}</td>
                 <td className={`${CELL} whitespace-nowrap`}>{row.late}</td>
                 <td className={`${CELL} whitespace-nowrap`}>{row.exit}</td>
-                <td className={CELL}>{row.grossAtReceipt}</td>
+                <td className={CELL}>{row.grossFirstClose}</td>
                 <td className={CELL}>{row.grossLate}</td>
               </tr>
             ))}
