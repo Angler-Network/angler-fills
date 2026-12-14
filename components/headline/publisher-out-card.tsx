@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState } from "react";
+import { Fragment, useId, useState } from "react";
 import { StatTile } from "@/components/report/stat-tile";
 import { Card } from "@/components/ui/card";
 import { SourceChip } from "@/components/ui/source-chip";
@@ -21,6 +21,22 @@ type PublisherOutCardProps = {
 const NONE = "none";
 /** The result's own source chips name the "News by Angler" link: this card names the provider alone. */
 const ANGLER = { ...PROVIDERS.angler, chipLabel: PROVIDERS.angler.name };
+
+/** A domain that may break after a dot on a narrow screen, never inside a name: "cryptobriefing.<wbr>com". */
+function DomainName({ domain }: { domain: string | null }) {
+  return domainLabel(domain)
+    .split(".")
+    .map((part, index) => (
+      <Fragment key={index}>
+        {index > 0 && (
+          <>
+            .<wbr />
+          </>
+        )}
+        <span className="whitespace-nowrap">{part}</span>
+      </Fragment>
+    ));
+}
 
 /** How much the median move of the backtest leans on one publisher: the same sample with one article domain left out. */
 export function PublisherOutCard({ response }: PublisherOutCardProps) {
@@ -73,12 +89,14 @@ export function PublisherOutCard({ response }: PublisherOutCardProps) {
                 key={group.domain ?? ""}
                 className={`border-t border-app-hairline ${group === chosen ? "bg-app-chip" : ""}`}
               >
-                <th scope="row" className="break-all px-3 py-2 font-normal text-app-ink">
-                  {domainLabel(group.domain)}
+                <th scope="row" className="px-3 py-2 font-normal text-app-ink">
+                  <DomainName domain={group.domain} />
                 </th>
                 <td className="px-3 py-2 tabular-nums">{group.out}</td>
                 <td className="px-3 py-2 tabular-nums">{group.left}</td>
-                <td className="px-3 py-2 tabular-nums text-app-ink">{medianText(group.medianLeftBps)}</td>
+                <td className="whitespace-nowrap px-3 py-2 tabular-nums text-app-ink">
+                  {medianText(group.medianLeftBps)}
+                </td>
               </tr>
             ))}
           </tbody>
