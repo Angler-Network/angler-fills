@@ -10,6 +10,7 @@ import { ruleSchema } from "./rule";
 import { lateEntrySchema } from "./study/late-entry-schema";
 import { studySchema, tradeChartsSchema } from "./study/schema";
 import { byPublisherSchema } from "./study/publisher-schema";
+import { receivedWithinSchema } from "./study/received-within";
 import { timelineStepSchema, timelineSummarySchema } from "./timeline/schema";
 import { HOLDING_MINUTES_MAX, IMPORTANCE_MAX, IMPORTANCE_MIN, KEYWORD_MAX_LENGTH, type Rule } from "./types";
 
@@ -161,6 +162,8 @@ export const backtestResponseSchema = z.object({
   lateEntry: lateEntrySchema,
   /** The median gross move with each article domain left out in turn. Historical; the trades and totals do not change. */
   byPublisher: byPublisherSchema,
+  /** The median gross move of the priced headlines, kept by how soon Angler received them after publication. Analysis only. */
+  receivedWithin: receivedWithinSchema,
   /** The candles round each trade that has an entry price, by news id, for the chart of an open row. */
   tradeCharts: tradeChartsSchema,
   /** The article of each trade, by news id. */
