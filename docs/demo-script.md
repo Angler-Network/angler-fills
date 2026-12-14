@@ -2,7 +2,7 @@
 
 A 2:40 walk through Angler Fills on the live site, <https://fills.angler.network>. Each shot names its exact URL. It needs no wallet and no key. Nothing is signed and no money moves.
 
-Shots 1 to 4 and 7 were walked on the live build on 13 December 2026, between 22:40 and 22:55 UTC, and shots 5 and 6 on 14 December 2026 at 05:20 UTC; the figures below are what the screen showed then. Figures that come from a live quote or a live price move with every read: read the screen, not this page. Each shot says which figures move.
+Shots 1, 2 and 7 were walked on the live build on 13 December 2026, between 22:40 and 22:55 UTC, shot 6 on 14 December 2026 at 05:20 UTC, and shots 3 to 5 on 14 December 2026 between 11:25 and 11:29 UTC; the figures below are what the screen showed then. Figures that come from a live quote or a live price move with every read: read the screen, not this page. Each shot says which figures move.
 
 ## Before you start
 
@@ -11,13 +11,17 @@ Shots 1 to 4 and 7 were walked on the live build on 13 December 2026, between 22
    - Tab 1, the replay: <https://fills.angler.network/headline?token=JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN&side=buy&minImportance=20&keyword=&sizeUsd=1000&holdingMinutes=60&maxCostBps=10&replay=newest>. When step 5 shows, scroll so that "5. The guard's decision" is at the top of the window.
    - Tab 2, the backtest: <https://fills.angler.network/headline?token=JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN&side=buy&minImportance=20&keyword=&sizeUsd=1000&holdingMinutes=60&maxCostBps=100>. Scroll so that the line "Tested on 33 headlines" is at the top.
    - Tab 3, the transaction check: <https://fills.angler.network/report/tx>.
-3. Do not click **Arm**, **Swap**, **Swap anyway** or **Connect wallet**. A swap on mainnet spends real money. Quotes, replays and reports cost nothing.
+3. Read the guard's decision on tab 1 before you record. The cost comes from a live quote, so it can be above or under the 10 bps limit. Shot 1 has one line for each case:
+   - **A, above the limit**: the decision starts "Blocked: estimated cost … is above your 0.10% (10 bps) limit". Use line A.
+   - **B, under the limit**: the decision starts "Blocked: no edge." The cost is under 10 bps but above the median move. Use line B.
+   - If the decision says "Allowed", the cost is under the limit and under the median move. Do not use this replay: say so in the video or record later.
+4. Do not click **Arm**, **Swap**, **Swap anyway** or **Connect wallet**. A swap on mainnet spends real money. Quotes, replays and reports cost nothing.
 
 ## Timeline
 
 | Time        | Shot | Part                                     | URL                                              |
 | ----------- | ---- | ---------------------------------------- | ------------------------------------------------ |
-| 0:00 - 0:10 | 1    | A real JUP headline, blocked by cost     | Tab 1, `/headline?…&maxCostBps=10&replay=newest` |
+| 0:00 - 0:10 | 1    | A real JUP headline and the guard        | Tab 1, `/headline?…&maxCostBps=10&replay=newest` |
 | 0:10 - 0:35 | 2    | The chain behind the decision            | Tab 1, same page                                 |
 | 0:35 - 1:00 | 3    | The cost: round trip, impact, pool fees  | Tab 2, `/headline?…&maxCostBps=100`              |
 | 1:00 - 1:15 | 4    | The same rule at $100, $1,000 and $5,000 | Tab 2, same page                                 |
@@ -30,12 +34,13 @@ Speak at about 130 words per minute. If a shot runs long, say less. Do not speed
 
 ## Script
 
-### 1. A real JUP headline, blocked by cost (0:00 - 0:10)
+### 1. A real JUP headline and the guard (0:00 - 0:10)
 
 - URL: tab 1, <https://fills.angler.network/headline?token=JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN&side=buy&minImportance=20&keyword=&sizeUsd=1000&holdingMinutes=60&maxCostBps=10&replay=newest>
 - Do: start on "5. The guard's decision". Do not scroll yet.
-- Say: "A real Jupiter headline, replayed. The rule would buy a thousand dollars of JUP. The guard blocks it: the round trip costs more than the limit."
-- On screen: "Blocked: estimated cost 0.19% (19.3 bps) is above your 0.10% (10 bps) limit." and "No edge. Cost 19.3 bps is above the median move of 3.3 bps after 60 min (n = 33)." The cost moves with the quote; it stays above 10 bps.
+- Say, line A: "A real Jupiter headline, replayed. The rule would buy a thousand dollars of JUP. The guard blocks it: the round trip costs more than the limit."
+- Say, line B: "A real Jupiter headline, replayed. The rule would buy a thousand dollars of JUP. The cost is under the limit, but the guard still blocks it: the round trip costs more than the median move after these headlines."
+- On screen, case A: "Blocked: estimated cost 0.19% (19.3 bps) is above your 0.10% (10 bps) limit." and "No edge. Cost 19.3 bps is above the median move of 3.3 bps after 60 min (n = 33)." Case B: "Blocked: no edge. Cost … bps is above the median move of 3.3 bps after 60 min (n = 33)." The cost moves with every quote: read the screen.
 
 ### 2. The chain behind the decision (0:10 - 0:35)
 
@@ -48,21 +53,21 @@ Speak at about 130 words per minute. If a shot runs long, say less. Do not speed
 
 - URL: tab 2, <https://fills.angler.network/headline?token=JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN&side=buy&minImportance=20&keyword=&sizeUsd=1000&holdingMinutes=60&maxCostBps=100>
 - Do: show "Totals", then point at the line that starts "Backtest quote".
-- Say: "Over thirty-three JUP headlines, the median move is three basis points. A round trip costs about twenty: buy, then sell straight back, from two live Jupiter quotes. Part is the size moving the price, part is the pool fee that any size pays. So the guard blocks every trade."
-- On screen: "The guard blocks every trade of this rule." "No edge. Cost 19.7 bps is above the median move of 3.3 bps after 60 min (n = 33)." "Backtest quote (22:50 UTC) at today's route: Buying $1,000 of JUP and selling it straight back costs 0.20% (19.7 bps) for the round trip, network fees included. Of that, the size moves the price 0.08% (8.3 bps) on the way in and 0.07% (6.7 bps) on the way out, against a 1 USD quote of the same pair; 0.05% (4.7 bps) is the route's pool fees and spread, which a quote of any size pays." The cost and its parts move with the quote.
+- Say: "Over thirty-three JUP headlines, the median move is three basis points. A round trip costs more: buy, then sell straight back, from two live Jupiter quotes. Part is the size moving the price, part is the pool fee that any size pays. So the guard blocks every trade."
+- On screen: "The guard blocks every trade of this rule." "No edge. Cost 17.2 bps is above the median move of 3.3 bps after 60 min (n = 33)." "Backtest quote (11:25 UTC) at today's route: Buying $1,000 of JUP and selling it straight back costs 0.17% (17.2 bps) for the round trip, network fees included. Of that, the size moves the price 0.07% (6.6 bps) on the way in and 0.06% (6.5 bps) on the way out, against a 1 USD quote of the same pair; 0.04% (4.1 bps) is the route's pool fees and spread, which a quote of any size pays." The cost and its parts move with the quote. If the cost is ever under the median move, the line says so: read it, do not say "blocks every trade".
 
 ### 4. The same rule at $100, $1,000 and $5,000 (1:00 - 1:15)
 
 - URL: tab 2, same page.
 - Do: click **Price this rule at $100, $1,000 and $5,000** under the cost line. Wait for the table (a few seconds).
-- Say: "The same rule at three sizes, from twelve live quotes. The bigger the trade, the more it costs: size is part of the risk."
-- On screen: "Fresh quote (… UTC) · does not change the backtest. The same rule at three sizes", a table with Round trip, Impact in, Impact out and Pool fees and spread. At 22:50 UTC: $100 0.08% (8.5 bps), $1,000 0.20% (20.3 bps), $5,000 0.31% (31.1 bps). The figures move with the quotes; the order stays. The table is read later than the backtest quote, so its $1,000 row can differ from the cost line above; only the backtest quote prices the trades.
+- Say: "The same rule at three sizes, from twelve fresh quotes. This table does not change the backtest. The bigger the trade, the more it costs: size is part of the risk."
+- On screen: "Fresh quote (… UTC) · does not change the backtest. The same rule at three sizes", a table with Round trip, Impact in, Impact out and Pool fees and spread. Fresh quote 11:29 UTC: $100 0.04% (4.2 bps), $1,000 0.13% (13 bps), $5,000 0.24% (24 bps); the backtest quote four minutes earlier was 17.2 bps at $1,000. The figures move with the quotes; the order stays. The table is read later than the backtest quote, so its $1,000 row can differ from the cost line above; only the backtest quote prices the trades.
 
 ### 5. Five minutes late (1:15 - 1:35)
 
 - URL: tab 2, same page.
-- Do: scroll to the card "If the entry had been 5 minutes later". Click **+5 min**, then **First eligible close** again.
-- Say: "Same headlines, same exit. Had we entered five minutes later, the median move drops from plus three to minus twenty-three basis points, and seven of twenty-nine headlines change sign. Gross moves from past candles; nothing traded."
+- Do: scroll to the card "If the entry had been 5 minutes later". Click **+5 min**, then **First eligible close** again. Another way in: **Test a 5-minute delay** on the home page opens this card directly.
+- Say: "Same headlines, same exit. The entry is the first candle close after Angler read the news. Enter five minutes after that, and the median move drops from plus three to minus twenty-three basis points. Gross moves from past candles; nothing traded."
 - On screen: "Gross · historical · 0 executed", "33 of 33 blocked by the rule", "JUP: 29 of 33 headlines compared", the large median "+0.03% (3.3 bps)" at the first eligible close and "−0.23% (−23 bps)" at +5 min, "Difference of the medians: −0.26% (−26.3 bps)", "7 of 29 changed sign", "Angler read the news a median 105 s before the first eligible close (longest 278 s, 33 headlines).", "Exit unchanged: the same candle in both. Target hold 60 min: the exit is the close of the first candle that opens at or after the entry candle + 60 min.", "4 headlines left out of both groups: 4 with no candle exactly 5 min after the entry." The candles are in the past: these figures change only when a new JUP headline joins the rule.
 
 ### 6. One publisher out, and how fast it came (1:35 - 1:50)
@@ -89,7 +94,7 @@ Speak at about 130 words per minute. If a shot runs long, say less. Do not speed
 
 - **A replay or a backtest is slow.** The first read of a rule takes about 10 to 15 seconds; load the tabs before you record and do not reload them.
 - **The backtest or a report says "Too many requests. Try again in …".** The site limits runs for each visitor. Wait the time it says.
-- **The replay says "Allowed".** The live quote came in under 10 bps. Read the screen; the line under it still compares the cost with the median move.
+- **The replay says "Coingecko gives no USD price for USDC".** Coingecko's token price answer had no USDC price at that minute, so the guard does not size the swap and falls back to the pool model. This was seen on 14 December 2026 at 11:30 UTC. Reload the replay after a few minutes; do not record it with this line.
 - **No table appears after "Price this rule at …".** Jupiter did not answer one of the twelve quotes; the error is under the button. Click it again after ten seconds.
 - **The transaction report is slow or says it could not be loaded.** It reads the transaction from the public Solana RPC and the prices from CoinGecko. Wait ten seconds and reload once.
 - **A figure on screen does not match its inputs.** Stop. The figures must be right before they are shown.
