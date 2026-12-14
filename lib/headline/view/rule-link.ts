@@ -7,6 +7,8 @@ const PAGE_PATH = "/headline";
 const REPLAY_PARAM = "replay";
 /** The one value of `replay`: the newest headline of the backtest that has both candles. */
 const REPLAY_NEWEST = "newest";
+/** The id of the "entry later" card, and the fragment that opens the page on it. */
+export const LATE_ENTRY_ANCHOR = "late-entry";
 
 /** The page's link to a rule: open it and the page fills the form with the rule and runs it. */
 export function rulePageUrl(rule: Rule): string {
@@ -18,6 +20,11 @@ export function replayPageUrl(rule: Rule): string {
   const query = ruleQuery(rule);
   query.set(REPLAY_PARAM, REPLAY_NEWEST);
   return `${PAGE_PATH}?${query}`;
+}
+
+/** The page's link to a rule that, once its backtest is read, shows its "entry later" card. */
+export function lateEntryPageUrl(rule: Rule): string {
+  return `${rulePageUrl(rule)}#${LATE_ENTRY_ANCHOR}`;
 }
 
 type SearchParams = Readonly<Record<string, string | string[] | undefined>>;

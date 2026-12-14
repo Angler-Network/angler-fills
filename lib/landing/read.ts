@@ -3,7 +3,8 @@ import { readDemoWallet, readExampleResults } from "@/lib/coingecko/manifest";
 import { type AppConfig, getConfig } from "@/lib/config";
 import { cachedBacktest } from "@/lib/headline/ingest/backtest-cache";
 import type { Study } from "@/lib/headline/study/schema";
-import { replayPageUrl, rulePageUrl } from "@/lib/headline/view/rule-link";
+import { lateEntryPageUrl, replayPageUrl, rulePageUrl } from "@/lib/headline/view/rule-link";
+import type { Rule } from "@/lib/headline/types";
 import { readMainPool, readTradePrices } from "@/lib/pretrade/market";
 import { cachedWalletReport, hasCachedReport } from "@/lib/report/ingest/report-cache";
 import { MS_PER_SECOND } from "@/lib/time";
@@ -18,6 +19,8 @@ import { type Markets, readMarkets } from "./markets";
 /** The featured rule's card: its medians, what it did and its median path, all from the one backtest the rule's link opens. */
 export type Feature = { finding: Finding; featured: Featured; study: Study };
 
+export type LateEntryLink = { href: string; minutes: number };
+
 export type Landing = {
   feature: Feature | null;
   swap: PoolShare | null;
@@ -26,6 +29,8 @@ export type Landing = {
   ruleHref: string;
   /** The same rule's link that also replays its newest priced headline step by step, once its backtest is read. */
   replayHref: string;
+  /** The same rule's link that opens on its "entry later" card, and the minutes that card moves the entry by. */
+  lateEntry: LateEntryLink;
   /** The tokens the app offers, with their pool figures and their latest headline. */
   markets: Markets;
   /** The wallet the audit card opens, when there is one: the recorded demo wallet, or the first example wallet. */
@@ -101,6 +106,10 @@ async function readAudit(config: AppConfig): Promise<{ audit: Audit | null; wall
   return { audit: recorded === undefined ? null : auditOfExample(recorded), wallet: address };
 }
 
+function lateEntryLink(rule: Rule, config: AppConfig): LateEntryLink {
+  return { href: lateEntryPageUrl(rule), minutes: config.headline.lateEntryMinutes };
+}
+
 let shared: TtlCache<Landing> | undefined;
 /** The last landing that was built: what every visit gets, while a newer one is read in the background. */
 let lastLanding: Landing | undefined;
@@ -113,6 +122,7 @@ function emptyLanding(config: AppConfig): Landing {
     audit: null,
     ruleHref: rulePageUrl(defaultRule(config)),
     replayHref: replayPageUrl(defaultRule(config)),
+    lateEntry: lateEntryLink(defaultRule(config), config),
     markets: { rows: [], provenance: null },
     auditWallet: null,
     reading: true,
@@ -150,6 +160,7 @@ export function buildLanding(config: AppConfig = getConfig()): Promise<Landing> 
       swap,
       ruleHref: rulePageUrl(rule),
       replayHref: replayPageUrl(rule),
+      lateEntry: lateEntryLink(rule, config),
       markets: markets ?? { rows: [], provenance: null },
       audit: auditRead?.audit ?? null,
       auditWallet: auditRead?.wallet ?? null,

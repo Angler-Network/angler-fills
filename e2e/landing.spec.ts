@@ -30,6 +30,11 @@ test("the landing page says what the product is, with its button above the fold,
   await expect(featured.getByRole("link", { name: "CoinGecko" })).toBeVisible();
   await expect(cardRun).toHaveAttribute("href", (await heroRun.getAttribute("href")) ?? "");
   await expect(cardRun).toHaveAttribute("href", /^\/headline\?token=\w+&side=buy&minImportance=\d+/);
+  // The delay link opens the same rule, on its late-entry card.
+  await expect(featured.getByRole("link", { name: /^Test a \d+-minute delay$/ })).toHaveAttribute(
+    "href",
+    `${(await cardRun.getAttribute("href")) ?? ""}#late-entry`,
+  );
 
   for (const action of ["Backtest a news rule", "Swap with the cost shown first", "Audit a wallet"]) {
     const row = page.getByRole("link", { name: new RegExp(action) });

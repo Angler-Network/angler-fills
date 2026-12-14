@@ -1,11 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Card } from "@/components/ui/card";
 import { SEGMENT_TRACK, segmentClass } from "@/components/ui/segmented";
 import { SourceChip } from "@/components/ui/source-chip";
 import type { LateEntry } from "@/lib/headline/study/late-entry-schema";
 import { type LateScenario, lateEntryView } from "@/lib/headline/view/late-entry-view";
+import { LATE_ENTRY_ANCHOR } from "@/lib/headline/view/rule-link";
 import { PROVIDERS } from "@/lib/links";
 import type { Provenance } from "@/lib/provenance";
 import { LateEntryTable } from "./late-entry-table";
@@ -24,11 +25,15 @@ type LateEntryCardProps = {
 /** The rule's priced headlines again with the entry later and the same exit: gross moves of the past, nothing executed. */
 export function LateEntryCard({ late, symbol, pool, candles, news }: LateEntryCardProps) {
   const [selected, setSelected] = useState<LateScenario>("receipt");
+  // The card mounts after the backtest is read, so the browser found no element for the link's fragment at load.
+  useEffect(() => {
+    if (window.location.hash === `#${LATE_ENTRY_ANCHOR}`) document.getElementById(LATE_ENTRY_ANCHOR)?.scrollIntoView();
+  }, []);
   const view = lateEntryView(late, symbol);
   const shown = view.scenarios.find((scenario) => scenario.key === selected) ?? view.scenarios[0];
   const other = view.scenarios.find((scenario) => scenario.key !== selected) ?? view.scenarios[1];
   return (
-    <Card titleId="late-entry-title" title={view.title}>
+    <Card id={LATE_ENTRY_ANCHOR} titleId="late-entry-title" title={view.title}>
       <p className="text-control text-app-muted">{view.question}</p>
       <div className="flex flex-wrap items-center gap-1.5">
         <span className="rounded-chip bg-app-chip px-2 py-0.5 text-caption font-medium text-app-ink">{view.label}</span>
