@@ -49,6 +49,7 @@ export function TxLegs({ signature, feeLamports, outcome, symbols, feePayer, pro
         the signer paid to others in the same transaction (a tip, a relayer) is in it, and so in the cost.
       </p>
       <ExpectedRealizedLine
+        symbol={symbolOf(outcome.bought.address, symbols)}
         signature={signature}
         sold={outcome.sold}
         bought={outcome.bought}

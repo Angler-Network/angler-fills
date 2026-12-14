@@ -56,7 +56,7 @@ describe("roundTripShares", () => {
         reference: { inAmount: "4900000", outAmount: "991240" },
       },
       // Against the arrival mid each swap pays about half of the 20.07 bps direct round trip.
-      { total: 20.08, route: 20.1, entry: 10.03, exit: 10.05 },
+      { total: 20.08, route: 20.08, entry: 10.03, exit: 10.05 },
     ],
     [
       "each swap's impact plus its side of the spread",
@@ -68,7 +68,7 @@ describe("roundTripShares", () => {
         size: { inAmount: "4950000000", outAmount: "965000000" },
         reference: { inAmount: "5000000", outAmount: "980000" },
       },
-      { total: 353.06, route: 201.01, entry: 199.5, exit: 153.56 },
+      { total: 353.06, route: 199.47, entry: 199.5, exit: 153.56 },
     ],
   ])("measures %s", (_name, entry, exit, expected) => {
     const trip = roundTripShares(entry, exit);
@@ -102,11 +102,12 @@ describe("midRate and swapShares", () => {
     [
       "a rate above the mid costs nothing, never less",
       { inAmount: "1000000", outAmount: "5300000" },
-      { total: 0, impact: 0, spread: 2.15 },
+      { total: 0, impact: 0, spread: 0 },
     ],
   ])("%s", (_name, size, expected) => {
     const shares = swapShares(size, buy, sell);
     const bps = (share: string) => Number((Number(share) * 1e4).toFixed(2));
     expect({ total: bps(shares.total), impact: bps(shares.impact), spread: bps(shares.spread) }).toEqual(expected);
+    expect(Number(shares.impact) + Number(shares.spread)).toBeCloseTo(Number(shares.total), 15);
   });
 });

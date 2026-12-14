@@ -55,13 +55,11 @@ type PreTradeArgs = {
   referenceUsd: string;
 };
 
-/** A reference answer kept with the pair it was read for, so the cost of the next quote of the pair does not flash away. */
-type KeptReference = { pair: string; quote: JupiterQuote };
-
 /**
  * A reference quote of the pair at about `referenceUsd`, read again for each new quote of the card, so it and the quote
  * are of the same moment: `buy` is the trade's direction, `sell` the other way, selling about $1 of what it buys. The
- * two give the arrival mid. The last one of the pair stands in while the next is read.
+ * two give the arrival mid. Only the answer for this quote counts: a reference of an earlier quote is never paired with
+ * a later one, or the mid and the parts of the cost would be of two moments.
  */
 function useReferenceQuote(
   quote: JupiterQuote | null,
@@ -83,10 +81,7 @@ function useReferenceQuote(
           slippageBps: null,
         })}`;
   const state = useApiQuery(url, quoteAnswerSchema, seen.reads);
-  const pair = quote === null ? "" : `${quote.inputMint}>${quote.outputMint}`;
-  const [kept, setKept] = useState<KeptReference | null>(null);
-  if (state.status === "ready" && kept?.quote !== state.data.quote) setKept({ pair, quote: state.data.quote });
-  return { state, kept: kept?.pair === pair ? kept.quote : null };
+  return { state, current: state.status === "ready" && seen.quote === quote ? state.data.quote : null };
 }
 
 /** The sources behind the pre-trade panel, and the numbers computed from them. */
@@ -116,11 +111,11 @@ export function usePreTrade({
 
   let cost: PreTradeCost | null = null;
   if (ready !== null && valueUsd === null) cost = { status: "no_price" };
-  else if (ready !== null && networkFee !== null && reference.kept !== null && sellReference.kept !== null) {
+  else if (ready !== null && networkFee !== null && reference.current !== null && sellReference.current !== null) {
     cost = quotedCost({
       quote: ready.quote,
-      reference: reference.kept,
-      sellReference: sellReference.kept,
+      reference: reference.current,
+      sellReference: sellReference.current,
       valueInUsd: valueUsd,
       solPriceUsd: ready.prices.solPriceUsd,
       networkFee,

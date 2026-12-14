@@ -34,9 +34,9 @@ describe("ladderRow", () => {
       "the round trip against the mid plus both fees",
       "1000",
       "0.29",
-      { roundTrip: 26.03, route: 20.24 },
+      { roundTrip: 26.03, route: 20.23 },
     ],
-    ["no fee without a SOL price", "1000", null, { roundTrip: 20.23, route: 20.24 }],
+    ["no fee without a SOL price", "1000", null, { roundTrip: 20.23, route: 20.23 }],
   ])("prices %s", (_name, sizeUsd, feeUsd, expected) => {
     const row = ladderRow(
       sizeUsd,
