@@ -3,6 +3,7 @@ import { SourceChip } from "@/components/ui/source-chip";
 import { formatInteger, formatRate, formatUsd } from "@/lib/format";
 import { PROVIDERS, poolPageUrl } from "@/lib/links";
 import type { TxReport, TxSwapOutcome } from "@/lib/report/tx/tx-report-schema";
+import { costBand } from "@/lib/report/view/cost-band";
 import type { CostRow } from "@/lib/report/view/row-types";
 import { useCostTone } from "../cost-levels";
 import { StatTile } from "../stat-tile";
@@ -48,6 +49,7 @@ function PoolLink({ network, pool, side }: { network: string; pool: TxSwapOutcom
 export function TxCost({ report, outcome, row }: TxCostProps) {
   const fee = row.networkFee.status === "priced" ? formatUsd(row.networkFee.usd) : "unavailable";
   const tone = useCostTone().rate(row.costBps);
+  const band = costBand(row);
   return (
     <Card title="Cost against the market" titleId="tx-cost-title">
       <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -60,7 +62,11 @@ export function TxCost({ report, outcome, row }: TxCostProps) {
         <StatTile
           label="Cost"
           value={formatRate(row.costBps)}
-          hint={`Of ${formatUsd(row.valueIn)} paid, at the market price`}
+          hint={
+            band === null
+              ? `Of ${formatUsd(row.valueIn)} paid, at the market price`
+              : `Of ${formatUsd(row.valueIn)} paid, at the market price; ${formatRate(band.lowBps)} to ${formatRate(band.highBps)} within the reference minutes' low and high`
+          }
           valueClassName={tone}
         />
         <StatTile
@@ -87,6 +93,11 @@ export function TxCost({ report, outcome, row }: TxCostProps) {
         <PoolLink network={report.network} pool={outcome.pools.sold} side="Price of the token paid" />
         <PoolLink network={report.network} pool={outcome.pools.bought} side="Price of the token received" />
         <li>{report.sources.marketPrice.note}</li>
+        <li>
+          The range bounds the price movement inside the reference minutes only. A thin pool&apos;s candles can sit off
+          the price a swap meets on chain, and that moves the whole range; a swap made in this app is also measured
+          against its arrival mid, in the row under the inputs.
+        </li>
         <li>
           Thin liquidity compares the value paid with the thinner of those pools, today&apos;s liquidity, not at the
           swap&apos;s time.

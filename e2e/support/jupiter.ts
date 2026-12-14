@@ -75,10 +75,20 @@ export function quoteAtCost(
   };
 }
 
-/** The answer of /api/swap/quote: the quote and where and when the server read it, as the route sends them. */
+/** The network fee every fake quote's swap is expected to pay: the base fee and a priority fee at the unit floor. */
+export const FAKE_NETWORK_FEE = {
+  baseLamports: 5000,
+  priorityLamports: 10000,
+  lamports: 15000,
+  units: 200000,
+  microLamports: 50000,
+};
+
+/** The answer of /api/swap/quote: the quote, where and when the server read it, and its swap's fee, as the route sends them. */
 export function quoteAnswer(quote: Record<string, unknown>, readAt = new Date()): Record<string, unknown> {
   return {
     quote,
+    networkFee: FAKE_NETWORK_FEE,
     provenance: {
       source: "swap API /quote",
       endpoint: "/swap/v1/quote",

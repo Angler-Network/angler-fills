@@ -95,7 +95,14 @@ describe("computeSwapCost", () => {
     expect(row.networkFee).toEqual({
       status: "priced",
       lamports: "5000",
-      solBenchmark: { price: "160", rule: "own_open", candleTimestamp: MINUTE, ageSeconds: null },
+      solBenchmark: {
+        price: "160",
+        rule: "own_open",
+        candleTimestamp: MINUTE,
+        ageSeconds: null,
+        low: "160",
+        high: "160",
+      },
       solPool: SOL_POOL,
       usd: "0.0008",
       parts: null,

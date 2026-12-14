@@ -11,6 +11,8 @@ import { referenceAmount } from "@/lib/jupiter/quoted-cost";
 import { inputValueUsd, quotedCost, type QuotedCost } from "@/lib/pretrade/quoted-cost";
 import { flagThinLiquidity, type ThinLiquidity } from "@/lib/report/thin-liquidity";
 import type { SwapToken } from "@/lib/solana/tokens";
+import type { NetworkFeeEstimate } from "@/lib/swap/fee-estimate-schema";
+import { noteExpected } from "@/lib/swap/expected-record";
 import { quoteQuery } from "@/lib/swap/load-quote";
 import { type QueryState, useApiQuery } from "./use-api-query";
 import { useGauge } from "./use-gauge";
@@ -39,6 +41,8 @@ export type PreTrade = {
 type PreTradeArgs = {
   /** The quote to price, or null while there is none. */
   quote: JupiterQuote | null;
+  /** The network fee its swap is expected to pay, from the same answer. */
+  networkFee: NetworkFeeEstimate | null;
   sellToken: SwapToken;
   buyToken: SwapToken;
   /** The token the card is about: the one the pool, the gauge and the wallet's past cost are read for, whichever side of the trade it is on. */
@@ -55,19 +59,26 @@ type PreTradeArgs = {
 type KeptReference = { pair: string; quote: JupiterQuote };
 
 /**
- * The reference quote of the pair: the same route at about `referenceUsd`, read again for each new quote of the card,
- * so both rates are of the same moment. The last one of the pair stands in while the next is read.
+ * A reference quote of the pair at about `referenceUsd`, read again for each new quote of the card, so it and the quote
+ * are of the same moment: `buy` is the trade's direction, `sell` the other way, selling about $1 of what it buys. The
+ * two give the arrival mid. The last one of the pair stands in while the next is read.
  */
-function useReferenceQuote(quote: JupiterQuote | null, valueUsd: string | null, referenceUsd: string) {
+function useReferenceQuote(
+  quote: JupiterQuote | null,
+  valueUsd: string | null,
+  referenceUsd: string,
+  direction: "buy" | "sell",
+) {
   const [seen, setSeen] = useState<{ quote: JupiterQuote | null; reads: number }>({ quote, reads: 0 });
   if (quote !== seen.quote) setSeen({ quote, reads: seen.reads + 1 });
+  const buy = direction === "buy";
   const url =
     quote === null || valueUsd === null
       ? null
       : `/api/swap/quote?${quoteQuery({
-          inputMint: quote.inputMint,
-          outputMint: quote.outputMint,
-          amount: referenceAmount(quote.inAmount, valueUsd, referenceUsd),
+          inputMint: buy ? quote.inputMint : quote.outputMint,
+          outputMint: buy ? quote.outputMint : quote.inputMint,
+          amount: referenceAmount(buy ? quote.inAmount : quote.outAmount, valueUsd, referenceUsd),
           // The slippage limit moves only the minimum out, which the reference is not read for.
           slippageBps: null,
         })}`;
@@ -78,9 +89,10 @@ function useReferenceQuote(quote: JupiterQuote | null, valueUsd: string | null, 
   return { state, kept: kept?.pair === pair ? kept.quote : null };
 }
 
-/** The four sources behind the pre-trade panel, and the numbers computed from them. */
+/** The sources behind the pre-trade panel, and the numbers computed from them. */
 export function usePreTrade({
   quote,
+  networkFee,
   sellToken,
   buyToken,
   token,
@@ -99,20 +111,38 @@ export function usePreTrade({
   const ready = quote !== null && prices.status === "ready" ? { quote, prices: prices.data } : null;
   const valueUsd =
     ready === null ? null : inputValueUsd(ready.quote.inAmount, sellToken.decimals, ready.prices.inputPriceUsd);
-  const reference = useReferenceQuote(ready?.quote ?? null, valueUsd, referenceUsd);
+  const reference = useReferenceQuote(ready?.quote ?? null, valueUsd, referenceUsd, "buy");
+  const sellReference = useReferenceQuote(ready?.quote ?? null, valueUsd, referenceUsd, "sell");
 
   let cost: PreTradeCost | null = null;
   if (ready !== null && valueUsd === null) cost = { status: "no_price" };
-  else if (ready !== null && reference.kept !== null) {
+  else if (ready !== null && networkFee !== null && reference.kept !== null && sellReference.kept !== null) {
     cost = quotedCost({
       quote: ready.quote,
       reference: reference.kept,
+      sellReference: sellReference.kept,
       valueInUsd: valueUsd,
       solPriceUsd: ready.prices.solPriceUsd,
-      networkFeeLamports: ready.prices.networkFeeEstimateLamports,
+      networkFee,
+    });
+    // The swap that signs this quote keeps what the card expected of it (`saveExpected`).
+    noteExpected(ready.quote, {
+      inputMint: ready.quote.inputMint,
+      outputMint: ready.quote.outputMint,
+      inAmount: ready.quote.inAmount,
+      quotedOutAmount: ready.quote.outAmount,
+      midTokens: new Money(cost.midRate).times(new Money(10).pow(sellToken.decimals - buyToken.decimals)).toFixed(),
+      inputDecimals: sellToken.decimals,
+      outputDecimals: buyToken.decimals,
+      expectedBps: cost.expected.totalBps,
+      expectedFeeLamports: cost.networkFee.lamports,
+      valueInUsd: cost.valueInUsd,
+      quotedAt: new Date().toISOString(),
     });
   } else if (reference.state.status === "error")
     cost = { status: "reference_failed", message: reference.state.message };
+  else if (sellReference.state.status === "error")
+    cost = { status: "reference_failed", message: sellReference.state.message };
 
   const liquidity =
     cost?.status === "priced" && cost.valueInUsd !== null && pool.status === "ready"

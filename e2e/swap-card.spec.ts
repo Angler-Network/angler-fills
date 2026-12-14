@@ -1,14 +1,17 @@
 import { expect, test, type Page } from "@playwright/test";
 import { BPS, Dec, rateText, usdText } from "./support/decimal";
 import { openDetails } from "./support/details";
-import { fakeQuotes, isReferenceQuote } from "./support/jupiter";
+import { FAKE_NETWORK_FEE, fakeQuotes, isReferenceQuote } from "./support/jupiter";
 import { openSourceChip } from "./support/source-chip";
 import { installMockWallet, MOCK_WALLET_NAME, SIGN_TRANSACTION } from "./support/mock-wallet";
 import { mainPoolReserveUsd, JUP_MINT, recordedAtText, recordedPrices, SOL_MINT } from "./support/recorded";
 import { savePageScreenshot } from "./support/screenshot";
 
+/** The route's pool fees and spread every fake quote pays, each way. */
 const COST_BPS = 80;
-/** The price impact of the size quote against its reference: the cost the card measures, 80 bps. */
+/** A route that charges little: a cheap trade. */
+const LOW_ROUTE_BPS = 5;
+/** The price impact of the size quote against its $1 reference, 80 bps. */
 const COST_IMPACT = "0.008";
 const LOW_COST_IMPACT = "0.001";
 /** A size quote at a better rate than its reference: a route that splits a large swap well. */
@@ -17,7 +20,6 @@ const AMOUNT_SOL = "1";
 const THIN_POOL_AMOUNT_SOL = "5000";
 const GROUPED_AMOUNT_SOL = "10";
 const LAMPORTS_PER_SOL = 1_000_000_000;
-const BASE_FEE_LAMPORTS = 5000;
 
 const valueOf = (page: Page, label: string) =>
   page.getByText(label, { exact: true }).locator("xpath=following-sibling::span");
@@ -29,32 +31,42 @@ test("the pre-trade panel shows the cost of the recorded pair, the trade's share
   await page.goto("/swap");
   await page.getByLabel("You pay").fill(AMOUNT_SOL);
 
-  // The numbers are redone here from the two quotes the page was given: the size quote and the reference quote.
+  // The numbers are redone here from the three quotes the page was given: at size, and at $1 each way.
   const strip = page.getByRole("region", { name: "Cost estimate" });
   await expect(strip).toBeVisible();
   const size = answered.find(({ pair }) => pair.amount === String(LAMPORTS_PER_SOL))?.quote ?? {};
-  const reference = answered.findLast(({ pair }) => isReferenceQuote(pair))?.quote ?? {};
+  const buyReference =
+    answered.findLast(({ pair }) => isReferenceQuote(pair) && pair.inputMint === SOL_MINT)?.quote ?? {};
+  const sellReference =
+    answered.findLast(({ pair }) => isReferenceQuote(pair) && pair.inputMint === JUP_MINT)?.quote ?? {};
   const rate = (quote: Record<string, unknown>) => new Dec(String(quote["outAmount"])).div(String(quote["inAmount"]));
-  const share = Dec.max(new Dec(1).minus(rate(size).div(rate(reference))), 0);
+  const mid = rate(buyReference).div(rate(sellReference)).sqrt();
+  const share = Dec.max(new Dec(1).minus(rate(size).div(mid)), 0);
+  const impact = Dec.max(new Dec(1).minus(rate(size).div(rate(buyReference))), 0);
+  const spread = Dec.max(new Dec(1).minus(rate(buyReference).div(mid)), 0);
   const solPrice = recordedPrices([SOL_MINT])[SOL_MINT] ?? "";
   const pay = new Dec(AMOUNT_SOL).times(solPrice);
-  const sizeCost = pay.times(share);
-  const fee = new Dec(BASE_FEE_LAMPORTS).div(LAMPORTS_PER_SOL).times(solPrice);
-  const total = sizeCost.plus(fee);
+  const fee = new Dec(FAKE_NETWORK_FEE.lamports).div(LAMPORTS_PER_SOL).times(solPrice);
+  const total = pay.times(share).plus(fee);
   const totalBps = total.div(pay).times(BPS);
   const poolShare = pay.div(mainPoolReserveUsd(JUP_MINT)).times(100);
 
-  // Both quotes pay the same base rate and the size quote loses its 0.8% impact: the cost is those 80 bps.
-  expect(share.minus(COST_IMPACT).times(BPS).abs().lt(1)).toBe(true);
+  // The size quote loses its 0.8% impact against the $1 quote, and the route charges 80 bps each way, which the $1
+  // quote pays too: all in, both against the mid.
+  expect(impact.minus(COST_IMPACT).times(BPS).abs().lt(1)).toBe(true);
+  expect(spread.times(BPS).minus(COST_BPS).abs().lt(1)).toBe(true);
   await expect(strip).toContainText(`${usdText(total)} ${rateText(totalBps)}`);
   await openDetails(page);
   await expect(valueOf(page, "Value of the trade (SOL at its Coingecko price)")).toHaveText(usdText(pay));
-  await expect(valueOf(page, "Size cost (the rate your size loses)")).toHaveText(
-    `${usdText(sizeCost)} (${rateText(share.times(BPS))})`,
+  await expect(valueOf(page, "Size impact (against the $1 rate)")).toHaveText(
+    `${usdText(pay.times(impact))} (${rateText(impact.times(BPS))})`,
   );
-  await expect(valueOf(page, "Network fee, estimate (base fee only)")).toHaveText(usdText(fee));
-  await expect(valueOf(page, "Total expected cost")).toHaveText(`${usdText(total)} (${rateText(totalBps)})`);
-  await expect(valueOf(page, "Rate at about $1 (Jupiter, reference)")).toHaveText(/^1 SOL = [\d,.]+ JUP$/);
+  await expect(valueOf(page, "Pool fees and spread (the $1 rate against the mid)")).toHaveText(
+    `${usdText(pay.times(spread))} (${rateText(spread.times(BPS))})`,
+  );
+  await expect(valueOf(page, "Network fee, base and priority")).toHaveText(`${usdText(fee)} (5,000 + 10,000 lamports)`);
+  await expect(valueOf(page, "Total, all in")).toHaveText(`${usdText(total)} (${rateText(totalBps)})`);
+  await expect(valueOf(page, "Rate at about $1, this way (Jupiter)")).toHaveText(/^1 SOL = [\d,.]+ JUP$/);
   await expect(valueOf(page, "This trade, as a share of the pool")).toHaveText(
     `${poolShare.toSignificantDigits(3, Dec.ROUND_DOWN).toFixed()}%`,
   );
@@ -112,7 +124,7 @@ test("every section of the pre-trade panel says its source and the time it was r
   const recorded = `Recorded ${recordedAtText()}`;
   await expect(
     panel.getByText(
-      /^Source: both rates from Jupiter quotes of the same pair, so no pool price enters the cost: .+ The SOL price from Coingecko turns it into dollars/,
+      /^Source: all from Jupiter quotes of the same pair, so no pool price enters the cost\. .+ The SOL price from Coingecko turns the shares into dollars/,
     ),
   ).toContainText(recorded);
   await expect(panel.getByText(/^Source: Coingecko pool /)).toContainText(recorded);
@@ -183,7 +195,7 @@ test("while the quote loads the card shows a placeholder for the cost block, and
   await expect(placeholder).toHaveCount(0);
 });
 
-test("a size quote at a better rate than the reference costs only the network fee, and no pool price enters it", async ({
+test("a size quote at a better rate than the $1 quote has no size impact, and no pool price enters it", async ({
   page,
 }) => {
   await fakeQuotes(page, COST_BPS, BETTER_IMPACT);
@@ -192,10 +204,10 @@ test("a size quote at a better rate than the reference costs only the network fe
 
   await expect(page.getByRole("region", { name: "Cost estimate" })).toContainText("Low cost");
   await openDetails(page);
-  await expect(valueOf(page, "Size cost (the rate your size loses)")).toHaveText("$0.00 (0.00% (0 bps))");
+  await expect(valueOf(page, "Size impact (against the $1 rate)")).toHaveText("$0.00 (0.00% (0 bps))");
   await expect(page.getByText(/pool price of JUP used here/)).toHaveCount(0);
   await expect(
-    page.getByText(/both rates from Jupiter quotes of the same pair, so no pool price enters the cost/),
+    page.getByText(/all from Jupiter quotes of the same pair, so no pool price enters the cost/),
   ).toBeVisible();
 });
 
@@ -215,7 +227,7 @@ test("a trade that is a large share of a thin pool turns the cost strip and the 
 });
 
 test("a cheap trade in a deep pool shows a low-cost strip and the plain button", async ({ page }) => {
-  await fakeQuotes(page, COST_BPS, LOW_COST_IMPACT);
+  await fakeQuotes(page, LOW_ROUTE_BPS, LOW_COST_IMPACT);
   await page.goto("/swap");
   await page.getByLabel("You pay").fill(AMOUNT_SOL);
 

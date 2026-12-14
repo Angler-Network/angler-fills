@@ -3,6 +3,7 @@ import quoteExample from "@/lib/jupiter/quote.example.json";
 import { SOL, USDC } from "./support/addresses";
 import { FAKE_JUPITER_KEY, HOSTS, useLiveEnv } from "./support/env";
 import { installUpstreams } from "./support/fake-upstream";
+import { fakeRpc } from "./support/fake-rpc";
 import { answerOf, getRequest, loadRoute } from "./support/routes";
 import { JUPITER_FAILURES, jupiter } from "./support/swap";
 
@@ -14,12 +15,23 @@ beforeEach(() => {
 });
 
 describe("GET /api/swap/quote", () => {
-  it("passes Jupiter's quote on unchanged and asks for the route alone, with no fee", async () => {
-    const { calls } = installUpstreams({ [HOSTS.jupiter]: jupiter() });
+  it("passes Jupiter's quote on unchanged, asks for the route alone, and adds the fee its swap will pay", async () => {
+    const feeAccounts: unknown[] = [];
+    const { calls } = installUpstreams({
+      [HOSTS.jupiter]: jupiter(),
+      [HOSTS.solanaRpc]: fakeRpc({
+        getRecentPrioritizationFees: (params) => {
+          feeAccounts.push(params[0]);
+          // Paid fees per unit 50,000, 84,542 and 100,000 micro-lamports: the 75th percentile is 100,000.
+          return { result: [0, 50000, 84542, 100000].map((prioritizationFee) => ({ slot: 1, prioritizationFee })) };
+        },
+      }),
+    });
     const answer = await answerOf(await (await loadRoute("swap/quote")).GET(getRequest(QUOTE_PATH, QUOTE_QUERY)));
 
     expect(answer.status).toBe(200);
-    // The quote itself is untouched (it goes back to Jupiter as received); the read time and source sit beside it.
+    // The quote itself is untouched (it goes back to Jupiter as received); the read time, the source and the fee sit
+    // beside it. The priority fee is the swap build's: 100,000 micro-lamports at the 200,000-unit floor, 20,000 lamports.
     expect(answer.body).toEqual({
       quote: quoteExample,
       provenance: {
@@ -29,17 +41,27 @@ describe("GET /api/swap/quote", () => {
         mode: "live",
         cacheSeconds: null,
       },
+      networkFee: {
+        baseLamports: 5000,
+        priorityLamports: 20000,
+        lamports: 25000,
+        units: 200000,
+        microLamports: 100000,
+      },
     });
-    expect(calls).toHaveLength(1);
-    expect(calls[0]?.headers.get("x-api-key")).toBe(FAKE_JUPITER_KEY);
-    expect([...(calls[0]?.url.searchParams.keys() ?? [])].sort()).toEqual([
+    // The fees are read on the route's pool accounts.
+    expect(feeAccounts).toEqual([quoteExample.routePlan.map((leg) => leg.swapInfo.ammKey)]);
+    const jupiterCalls = calls.filter((call) => call.url.hostname === HOSTS.jupiter);
+    expect(jupiterCalls).toHaveLength(1);
+    expect(jupiterCalls[0]?.headers.get("x-api-key")).toBe(FAKE_JUPITER_KEY);
+    expect([...(jupiterCalls[0]?.url.searchParams.keys() ?? [])].sort()).toEqual([
       "amount",
       "inputMint",
       "outputMint",
       "slippageBps",
     ]);
-    expect(calls[0]?.url.searchParams.get("slippageBps")).toBe(QUOTE_QUERY.slippageBps);
-    expect(calls[0]?.url.searchParams.get("amount")).toBe(QUOTE_QUERY.amount);
+    expect(jupiterCalls[0]?.url.searchParams.get("slippageBps")).toBe(QUOTE_QUERY.slippageBps);
+    expect(jupiterCalls[0]?.url.searchParams.get("amount")).toBe(QUOTE_QUERY.amount);
   });
 
   it.each([

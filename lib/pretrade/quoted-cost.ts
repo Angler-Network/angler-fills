@@ -1,5 +1,6 @@
 import type Decimal from "decimal.js";
-import { type QuoteAmounts, sizeCostShare } from "@/lib/jupiter/quoted-cost";
+import { midRate, type QuoteAmounts, type SwapShares, swapShares } from "@/lib/jupiter/quoted-cost";
+import type { NetworkFeeEstimate } from "@/lib/swap/fee-estimate-schema";
 import { BPS_SCALE, Money, parseDecimal, ratioToBps, toDecimalString } from "@/lib/money";
 import { LAMPORTS_PER_SOL } from "@/lib/report/swap-cost";
 
@@ -19,80 +20,96 @@ export function inputValueUsd(inAmount: string, decimals: number, priceUsd: stri
 }
 
 type CostFigure = {
-  /** The share of the trade the size costs, against the reference rate, in bps. Never below 0. */
-  sizeBps: string;
-  /** That share of the trade's value. Null without a value in USD. */
-  sizeUsd: string | null;
-  /** Size cost plus the network fee. Null without a value in USD. */
-  totalUsd: string | null;
-  /** total / value x 10000; the size cost alone when the fee cannot be priced. */
+  /** All in, in bps of the trade: the share against the arrival mid (`swapShares`) plus the network fee. */
   totalBps: string;
+  /** That in USD. Null without a value in USD. */
+  totalUsd: string | null;
+  /** Its parts in bps: what the size loses against the $1 reference, the route's pool fees and spread, the network fee. */
+  impactBps: string;
+  spreadBps: string;
+  networkFeeBps: string;
 };
 
 export type QuotedCost = {
   status: "priced";
-  /** The trade's input at its Coingecko price: it scales the share to dollars and never enters the share. */
+  /** The trade's input at its Coingecko price: it scales the shares to dollars and never enters them. */
   valueInUsd: string | null;
-  /** Null usd when there is no SOL price: the totals then leave the network fee out. */
-  networkFee: { lamports: number; usd: string | null };
+  /** The fee the swap of this quote is expected to pay (`networkFeeEstimate`). Null usd when there is no SOL price. */
+  networkFee: { baseLamports: number; priorityLamports: number; lamports: number; usd: string | null };
   /** At the quote's `outAmount`. */
   expected: CostFigure;
   /** At the quote's `otherAmountThreshold`: the least the swap can pay out within its slippage. */
   worstCase: CostFigure;
-  /** The two quotes the share comes from. */
+  /** The quotes the shares come from: at size, and the $1 reference one way and the other. */
   size: QuoteAmounts;
   reference: QuoteAmounts;
+  sellReference: QuoteAmounts;
+  /** The arrival mid of the pair, output per input in base units (`midRate`). */
+  midRate: string;
   /** Jupiter's own estimate, for information: it is inside `outAmount` already. */
   priceImpactFraction: string;
 };
 
 export type QuotedCostInput = {
   quote: QuoteAmounts & { otherAmountThreshold: string; priceImpactPct: string };
+  /** The pair at about $1, the trade's direction. */
   reference: QuoteAmounts;
+  /** The pair at about $1 the other way: output for input. */
+  sellReference: QuoteAmounts;
   valueInUsd: string | null;
   solPriceUsd: string | null;
-  networkFeeLamports: number;
+  networkFee: NetworkFeeEstimate;
 };
 
-function figure(share: string, value: Decimal | null, feeUsd: Decimal | null): CostFigure {
-  const sizeBps = toDecimalString(parseDecimal(share).times(BPS_SCALE));
-  if (value === null) return { sizeBps, sizeUsd: null, totalUsd: null, totalBps: sizeBps };
-  const sizeUsd = value.times(parseDecimal(share));
-  const total = sizeUsd.plus(feeUsd ?? 0);
+const bps = (share: string) => parseDecimal(share).times(BPS_SCALE);
+
+function figure(shares: SwapShares, value: Decimal | null, feeUsd: Decimal | null): CostFigure {
+  const feeBps = value === null || feeUsd === null ? new Money(0) : ratioToBps(feeUsd, value);
+  const total = bps(shares.total).plus(feeBps);
   return {
-    sizeBps,
-    sizeUsd: toDecimalString(sizeUsd),
-    totalUsd: toDecimalString(total),
-    totalBps: toDecimalString(ratioToBps(total, value)),
+    totalBps: toDecimalString(total),
+    totalUsd: value === null ? null : toDecimalString(value.times(total).div(BPS_SCALE)),
+    impactBps: toDecimalString(bps(shares.impact)),
+    spreadBps: toDecimalString(bps(shares.spread)),
+    networkFeeBps: toDecimalString(feeBps),
   };
 }
 
 /**
- * The cost of the swap from two Jupiter quotes of the same pair (`sizeCostShare`): the share the trade loses to its
- * size against a quote of about one dollar, times the trade's value, plus the network fee. No pool price enters the
- * share, so a stablecoin priced at 1.001 or an old pool price cannot pass for a cost or a discount. The worst case is
- * the same share at the minimum the slippage limit lets the swap pay out.
+ * The all-in cost of the swap, the one the guard and the backtest count for a swap: its share against the arrival mid
+ * of the pair (`swapShares`: two $1 quotes, one each way), which holds the size's impact and the route's pool fees and
+ * spread, plus the network fee the swap is expected to pay with its priority fee. No pool price enters the share, so a
+ * stablecoin priced at 1.001 or an old pool price cannot pass for a cost or a discount; the Coingecko value of the input
+ * only turns it into dollars. The worst case is the same at the minimum the slippage limit lets the swap pay out.
  */
 export function quotedCost({
   quote,
   reference,
+  sellReference,
   valueInUsd,
   solPriceUsd,
-  networkFeeLamports,
+  networkFee,
 }: QuotedCostInput): QuotedCost {
   const value = positive(valueInUsd);
   const solPrice = positive(solPriceUsd);
-  const feeUsd = solPrice === null ? null : new Money(networkFeeLamports).div(LAMPORTS_PER_SOL).times(solPrice);
+  const feeUsd = solPrice === null ? null : new Money(networkFee.lamports).div(LAMPORTS_PER_SOL).times(solPrice);
   const size = { inAmount: quote.inAmount, outAmount: quote.outAmount };
   const worst = { inAmount: quote.inAmount, outAmount: quote.otherAmountThreshold };
   return {
     status: "priced",
     valueInUsd: value === null ? null : toDecimalString(value),
-    networkFee: { lamports: networkFeeLamports, usd: feeUsd === null ? null : toDecimalString(feeUsd) },
-    expected: figure(sizeCostShare(size, reference), value, feeUsd),
-    worstCase: figure(sizeCostShare(worst, reference), value, feeUsd),
+    networkFee: {
+      baseLamports: networkFee.baseLamports,
+      priorityLamports: networkFee.priorityLamports,
+      lamports: networkFee.lamports,
+      usd: feeUsd === null ? null : toDecimalString(feeUsd),
+    },
+    expected: figure(swapShares(size, reference, sellReference), value, feeUsd),
+    worstCase: figure(swapShares(worst, reference, sellReference), value, feeUsd),
     size,
     reference: { inAmount: reference.inAmount, outAmount: reference.outAmount },
+    sellReference: { inAmount: sellReference.inAmount, outAmount: sellReference.outAmount },
+    midRate: toDecimalString(midRate(reference, sellReference)),
     // The sign differs between Jupiter's endpoints (a loss is negative on Ultra), so the card shows the magnitude.
     priceImpactFraction: toDecimalString(parseDecimal(quote.priceImpactPct).abs()),
   };

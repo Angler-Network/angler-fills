@@ -2,6 +2,7 @@ import { useState, type ReactNode } from "react";
 import { CoingeckoAttribution } from "@/components/ui/attribution";
 import { usePreTrade } from "@/hooks/use-pre-trade";
 import type { JupiterQuote } from "@/lib/jupiter/schema";
+import type { NetworkFeeEstimate } from "@/lib/swap/fee-estimate-schema";
 import type { CostLevels } from "@/lib/pretrade/cost-level";
 import type { ReportScope } from "@/lib/pretrade/own-cost";
 import type { SwapToken } from "@/lib/solana/tokens";
@@ -18,6 +19,8 @@ import { PreTradeSkeleton } from "./pre-trade-skeleton";
 type PreTradePanelProps = {
   /** The quote the card would sign, or null while a new one loads or when there is none. */
   quote: JupiterQuote | null;
+  /** The network fee the swap of `quote` is expected to pay, from the same answer. */
+  networkFee: NetworkFeeEstimate | null;
   /** True while a quote is loading: the panel then keeps the last one, dimmed, instead of flashing away. */
   quoteLoading: boolean;
   sellToken: SwapToken;
@@ -52,6 +55,7 @@ function Details({ children }: { children: ReactNode }) {
 /** What the trade will cost, shown before the wallet signs: the cost strip and the button first, every row under Details. */
 export function PreTradePanel({
   quote,
+  networkFee,
   quoteLoading,
   sellToken,
   buyToken,
@@ -64,13 +68,18 @@ export function PreTradePanel({
   action,
   quoteDetails,
 }: PreTradePanelProps) {
-  const [lastQuote, setLastQuote] = useState<JupiterQuote | null>(quote);
-  if (quote !== null && quote !== lastQuote) setLastQuote(quote);
-  const candidate = quote ?? (quoteLoading ? lastQuote : null);
+  type Quoted = { quote: JupiterQuote; networkFee: NetworkFeeEstimate };
+  const current: Quoted | null = quote === null || networkFee === null ? null : { quote, networkFee };
+  const [last, setLast] = useState<Quoted | null>(current);
+  if (current !== null && current.quote !== last?.quote) setLast(current);
+  const candidate = current ?? (quoteLoading ? last : null);
   // A kept quote of another token pair would be priced with the new pair's prices.
-  const shown = candidate?.inputMint === sellToken.mint && candidate.outputMint === buyToken.mint ? candidate : null;
+  const kept =
+    candidate?.quote.inputMint === sellToken.mint && candidate.quote.outputMint === buyToken.mint ? candidate : null;
+  const shown = kept?.quote ?? null;
   const preTrade = usePreTrade({
     quote: shown,
+    networkFee: kept?.networkFee ?? null,
     sellToken,
     buyToken,
     token,

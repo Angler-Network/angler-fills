@@ -1,76 +1,90 @@
 import { describe, expect, it } from "vitest";
 import type { JupiterQuote } from "@/lib/jupiter/schema";
+import { roundTripShares } from "@/lib/jupiter/quoted-cost";
 import { parseDecimal } from "@/lib/money";
 import { quotedCost } from "@/lib/pretrade/quoted-cost";
-import { roundTripShares } from "@/lib/jupiter/quoted-cost";
-import { sizedSwapOf, tradeCostOf } from "./quote-check";
+import { runGuard } from "./arm/guard";
+import { estimatePerLegBps, sizedSwapOf, tradeCostOf } from "./quote-check";
 
-/** A Jupiter quote as both screens receive it: the same answer for the same request. */
+/** A Jupiter quote as every screen receives it: the same answer for the same request. */
 const quote = (inAmount: string, outAmount: string) =>
   ({
     inAmount,
     outAmount,
     otherAmountThreshold: outAmount,
     priceImpactPct: "0",
-    routePlan: [{ swapInfo: { label: "Meteora DLMM" } }],
+    routePlan: [{ swapInfo: { label: "Whirlpool" } }],
   }) as unknown as JupiterQuote;
 
 const ONE_WAY = { valueOutUsd: "0", priceCostUsd: "0", fillPriceUsd: "0", costBps: "0", betterThanPriceBps: null };
-const SOL_PRICE = "57.5";
-const FEE_LAMPORTS = 5000;
-const feeUsd = parseDecimal(String(FEE_LAMPORTS)).div(1e9).times(SOL_PRICE).toFixed();
+const JUP_MINT = "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN";
+const SOL_PRICE = "56.49";
+// The fee the live $3 swap of 14 December paid: 5,000 lamports base and 16,909 priority.
+const FEE = { baseLamports: 5000, priorityLamports: 16909, lamports: 21909, units: 200000, microLamports: 84542 };
+const feeUsd = parseDecimal(String(FEE.lamports)).div(1e9).times(SOL_PRICE).toFixed();
 
-describe("the headline page and the swap card, given the same quotes", () => {
+describe("the swap card, the guard and the headline page, given the same quotes", () => {
   it.each([
-    // Read live on 13 December: $1,000 of USDC into each token and $1 of it, in base units.
-    ["JUP", "1000000000", "4920150000", "1000000", "4926120"],
-    ["BONK", "1000000000", "529800000000000", "1000000", "530120000"],
-    ["WIF", "1000000000", "8780000000", "1000000", "8798000"],
-    ["RAY", "1000000000", "891200000", "1000000", "891460"],
-  ])("show the same size impact of the entry for %s", (_token, sizeIn, sizeOut, refIn, refOut) => {
-    const size = quote(sizeIn, sizeOut);
-    const reference = quote(refIn, refOut);
-    const valueInUsd = "1000";
-    const entry = sizedSwapOf(size, reference);
-    const page = tradeCostOf(
-      { valueInUsd, networkFeeUsd: feeUsd, oneWay: ONE_WAY },
-      { referenceUsd: "1", entry, exit: entry },
-      "2",
-    );
-    const card = quotedCost({
-      quote: size,
-      reference,
-      valueInUsd,
-      solPriceUsd: SOL_PRICE,
-      networkFeeLamports: FEE_LAMPORTS,
-    });
-    // The card prices one swap: its size impact against the $1 quote plus the network fee, the page's entry impact.
-    const pageEntry = parseDecimal(page.entryImpactBps ?? "NaN").plus(page.networkFeeBps);
-    expect(parseDecimal(card.expected.totalBps).minus(pageEntry).abs().toNumber()).toBeLessThan(1e-9);
-  });
-});
-
-describe("the headline page's round trip and the swap card's round-trip check, given the same quotes", () => {
-  it("are the same figure: the direct round trip plus one network fee per swap", () => {
-    // $1,000 of USDC buys 4,964.17 JUP; selling them straight back returns 997.98 USDC.
-    const entry = sizedSwapOf(quote("999829658", "4964166779"), quote("990000", "4916500"));
-    const exit = sizedSwapOf(quote("4964166779", "997977600"), quote("4900000", "984130"));
-    const page = tradeCostOf(
-      { valueInUsd: "1000", networkFeeUsd: feeUsd, oneWay: ONE_WAY },
-      { referenceUsd: "1", entry, exit },
-      "2",
-    );
+    // USDC to JUP read live on 14 December 2026: the swap, $1 each way, and selling what the swap bought straight back.
+    ["$3 of JUP", "3", ["3000000", "15621900"], ["1000000", "5225575"], ["15621900", "2985900"], ["5200000", "994677"]],
+    [
+      "$1,000 of JUP",
+      "1000",
+      ["1000000000", "4920150000"],
+      ["1000000", "4926120"],
+      ["4920150000", "996100000"],
+      ["4900000", "993600"],
+    ],
+    [
+      "$1,000 of WIF",
+      "1000",
+      ["1000000000", "8780000000"],
+      ["1000000", "8798000"],
+      ["8780000000", "995600000"],
+      ["8700000", "988300"],
+    ],
+  ])("count the same all-in cost of the entry for %s", (_name, sizeUsd, entrySize, entryRef, exitSize, exitRef) => {
+    const q = (pair: string[]) => quote(pair[0] ?? "", pair[1] ?? "");
     const trip = roundTripShares(
-      {
-        size: { inAmount: entry.inAmount, outAmount: entry.outAmount },
-        reference: { inAmount: entry.referenceInAmount, outAmount: entry.referenceOutAmount },
-      },
-      {
-        size: { inAmount: exit.inAmount, outAmount: exit.outAmount },
-        reference: { inAmount: exit.referenceInAmount, outAmount: exit.referenceOutAmount },
-      },
+      { size: q(entrySize), reference: q(entryRef) },
+      { size: q(exitSize), reference: q(exitRef) },
     );
-    const card = parseDecimal(trip.total).times(10_000).plus(parseDecimal(feeUsd).div("1000").times(10_000).times(2));
-    expect(card.minus(page.roundTripBps).abs().toNumber()).toBeLessThan(1e-9);
+    const guard = runGuard({
+      rule: {
+        token: JUP_MINT,
+        side: "buy",
+        minImportance: 20,
+        keyword: "",
+        sizeUsd,
+        holdingMinutes: 60,
+        maxCostBps: "1000",
+      },
+      pool: { address: "pool", liquidityUsd: "10000000" },
+      networkFeeLamports: FEE.lamports,
+      solPriceUsd: SOL_PRICE,
+      thinShare: "0.01",
+      quotePriceImpact: "0",
+      payPriceUsd: "1",
+      measured: { entry: trip.entry, exit: trip.exit },
+      edge: null,
+      allowMissingPrices: false,
+    });
+    const card = quotedCost({
+      quote: q(entrySize),
+      reference: q(entryRef),
+      sellReference: q(exitRef),
+      valueInUsd: sizeUsd,
+      solPriceUsd: SOL_PRICE,
+      networkFee: FEE,
+    });
+    const page = tradeCostOf(
+      { valueInUsd: sizeUsd, networkFeeUsd: feeUsd, oneWay: ONE_WAY },
+      { referenceUsd: "1", entry: sizedSwapOf(q(entrySize), q(entryRef)), exit: sizedSwapOf(q(exitSize), q(exitRef)) },
+      "2",
+    );
+    if (guard.estimate === null) throw new Error("the guard made no estimate");
+    const guardEntry = parseDecimal(estimatePerLegBps(guard.estimate));
+    expect(parseDecimal(card.expected.totalBps).minus(guardEntry).abs().toNumber()).toBeLessThan(1e-9);
+    expect(parseDecimal(card.expected.totalBps).minus(page.entryBps).abs().toNumber()).toBeLessThan(1e-9);
   });
 });

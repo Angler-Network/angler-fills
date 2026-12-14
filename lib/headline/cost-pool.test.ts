@@ -124,11 +124,11 @@ describe("each swap's cost from its quotes at size and at a reference", () => {
     const shares = quotedSharesOf({ valueInUsd: "1000", sized, oneWay: null });
     expect(bps(entry.costBps)).toBeCloseTo(15.389, 2);
     expect(bps(exit.costBps)).toBeCloseTo(29.06, 1);
-    // The direct round trip: 1,000 USDC in, 995.1 USDC back, 49 bps. The impacts leave 4.55 bps of route fees and
-    // spread, which each swap pays half of.
-    expect(bps(shares.entry) * 10000).toBeCloseTo(15.389 + 2.275, 1);
-    expect(bps(shares.exit) * 10000).toBeCloseTo(29.06 + 2.275, 1);
-    expect((bps(shares.entry) + bps(shares.exit)) * 10000).toBeCloseTo(49, 9);
+    // Against the arrival mid of the two $1 quotes (one each way) the route's pool fees and spread are 2.31 bps a swap:
+    // 17.69 and 31.36 bps, 49.06 together, next to the 49 bps of the direct round trip (1,000 USDC in, 995.1 back).
+    expect(bps(shares.entry) * 10000).toBeCloseTo(15.389 + 2.309, 2);
+    expect(bps(shares.exit) * 10000).toBeCloseTo(31.361, 2);
+    expect((bps(shares.entry) + bps(shares.exit)) * 10000).toBeCloseTo(49.0555, 3);
     const estimate = estimateTradeCost(
       rule,
       { address: "", liquidityUsd: "1000000" },
@@ -136,14 +136,14 @@ describe("each swap's cost from its quotes at size and at a reference", () => {
     );
     expect(estimate.exit.impactFraction).toBe(shares.exit);
 
-    // One cost: the direct round trip plus one network fee of $0.29 (2.9 bps) per swap, split into the two swaps.
+    // One cost: each swap against the mid plus one network fee of $0.29 (2.9 bps) per swap.
     const cost = tradeCostOf({ valueInUsd: "1000", networkFeeUsd: "0.29", oneWay: QUOTE.oneWay }, sized, "2");
     expect(cost.method).toBe("sized_quotes");
-    expect(bps(cost.roundTripBps)).toBeCloseTo(49 + 2 * 2.9, 9);
-    expect(bps(cost.entryBps)).toBeCloseTo(15.389 + 2.275 + 2.9, 1);
-    expect(bps(cost.exitBps)).toBeCloseTo(29.06 + 2.275 + 2.9, 1);
+    expect(bps(cost.roundTripBps)).toBeCloseTo(49.0555 + 2 * 2.9, 3);
+    expect(bps(cost.entryBps)).toBeCloseTo(17.694 + 2.9, 2);
+    expect(bps(cost.exitBps)).toBeCloseTo(31.361 + 2.9, 2);
     expect(bps(cost.roundTripBps)).toBeCloseTo(bps(cost.entryBps) + bps(cost.exitBps), 9);
-    expect(bps(cost.routeBps ?? "NaN")).toBeCloseTo(4.55, 1);
+    expect(bps(cost.routeBps ?? "NaN")).toBeCloseTo(4.62, 2);
     expect(cost.repeatBps).toBe("2");
   });
 

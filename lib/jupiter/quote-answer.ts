@@ -1,12 +1,18 @@
 import { z } from "zod";
 import { type Provenance, provenanceSchema } from "@/lib/provenance";
+import { networkFeeEstimateSchema } from "@/lib/swap/fee-estimate-schema";
 import { quoteSchema } from "./schema";
 
 /**
  * What our GET /api/swap/quote answers: the Jupiter quote as received (it goes back to Jupiter's /swap unchanged, so
- * nothing is added inside it) and where and when the server read it. Quotes are live in demo mode too.
+ * nothing is added inside it), where and when the server read it, and the network fee its swap is expected to pay
+ * (`networkFeeEstimate`). Quotes are live in demo mode too.
  */
-export const quoteAnswerSchema = z.object({ quote: quoteSchema, provenance: provenanceSchema });
+export const quoteAnswerSchema = z.object({
+  quote: quoteSchema,
+  provenance: provenanceSchema,
+  networkFee: networkFeeEstimateSchema,
+});
 
 export type QuoteAnswer = z.infer<typeof quoteAnswerSchema>;
 

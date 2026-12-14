@@ -51,12 +51,42 @@ export function referenceAmount(amount: string, sizeUsd: string, referenceUsd: s
 /** A swap as two quotes of the same pair: at the trade's size and at the reference size. */
 export type SizedPair = { size: QuoteAmounts; reference: QuoteAmounts };
 
+const rateOf = (quote: QuoteAmounts) => parseDecimal(quote.outAmount).div(parseDecimal(quote.inAmount));
+
 /**
- * The trade's round trip from Jupiter alone, as shares of the size. `total` is the direct round trip: buy at size, sell
- * what that bought straight back at size, 1 - back / in. It holds everything both swaps pay: each one's price impact,
- * and the route's pool fees and spread, which a $1 reference quote pays too and so leaves out of `entryImpact` and
- * `exitImpact`. `route` is that part, total less both impacts, never below 0. Each swap pays its own impact and half the
- * route, so `entry + exit = total`; when the impacts alone exceed the total, they are scaled down to it.
+ * The arrival mid of a pair, in output per input: the geometric mean of two small reference quotes of the same moment,
+ * one each way. A buy at the reference rate gets a little less than the mid and a sell gets a little less back, by the
+ * route's pool fees and spread; the mean of the two directions cancels them out.
+ *   mid = sqrt(rate(buy reference) / rate(sell reference))
+ */
+export function midRate(buyReference: QuoteAmounts, sellReference: QuoteAmounts): Decimal {
+  const buy = rateOf(buyReference);
+  const sell = rateOf(sellReference);
+  if (!buy.gt(0) || !sell.gt(0)) throw new RangeError("A reference quote pays out nothing.");
+  return buy.div(sell).sqrt();
+}
+
+/**
+ * What one swap costs against the arrival mid, as shares of its size: `total` = 1 - rate at size / mid, never below 0.
+ * Its parts: `impact`, what the size loses against the buy reference (`sizeImpact`); `spread`, what even the reference
+ * pays against the mid, the route's pool fees and half its spread. The network fee is added by the caller.
+ */
+export type SwapShares = { total: string; impact: string; spread: string };
+
+export function swapShares(size: QuoteAmounts, buyReference: QuoteAmounts, sellReference: QuoteAmounts): SwapShares {
+  const zero = new Money(0);
+  const mid = midRate(buyReference, sellReference);
+  return {
+    total: toDecimalString(Money.max(new Money(1).minus(rateOf(size).div(mid)), zero)),
+    impact: sizeCostShare(size, buyReference),
+    spread: toDecimalString(Money.max(new Money(1).minus(rateOf(buyReference).div(mid)), zero)),
+  };
+}
+
+/**
+ * The trade's round trip from Jupiter alone, as shares of the size: the entry and the exit each priced by `swapShares`
+ * against the same arrival mid (the entry's reference one way, the exit's the other), so the backtest, the guard and the
+ * swap card count one swap the same. `total` = entry + exit; `route` is the spread part of both.
  */
 export type RoundTrip = {
   total: string;
@@ -68,21 +98,15 @@ export type RoundTrip = {
 };
 
 export function roundTripShares(entry: SizedPair, exit: SizedPair): RoundTrip {
-  const zero = new Money(0);
-  const back = parseDecimal(exit.size.outAmount).div(parseDecimal(entry.size.inAmount));
-  const total = Money.max(new Money(1).minus(back), zero);
-  const entryImpact = parseDecimal(sizeCostShare(entry.size, entry.reference));
-  const exitImpact = parseDecimal(sizeCostShare(exit.size, exit.reference));
-  const impacts = entryImpact.plus(exitImpact);
-  const route = Money.max(total.minus(impacts), zero);
-  const scale = impacts.gt(total) && impacts.gt(0) ? total.div(impacts) : new Money(1);
-  const half = route.div(2);
+  const entryShares = swapShares(entry.size, entry.reference, exit.reference);
+  const exitShares = swapShares(exit.size, exit.reference, entry.reference);
+  const sum = (a: string, b: string) => toDecimalString(parseDecimal(a).plus(parseDecimal(b)));
   return {
-    total: toDecimalString(total),
-    entry: toDecimalString(entryImpact.times(scale).plus(half)),
-    exit: toDecimalString(exitImpact.times(scale).plus(half)),
-    entryImpact: toDecimalString(entryImpact),
-    exitImpact: toDecimalString(exitImpact),
-    route: toDecimalString(route),
+    total: sum(entryShares.total, exitShares.total),
+    entry: entryShares.total,
+    exit: exitShares.total,
+    entryImpact: entryShares.impact,
+    exitImpact: exitShares.impact,
+    route: sum(entryShares.spread, exitShares.spread),
   };
 }

@@ -2,6 +2,7 @@ import { Fragment } from "react";
 import { DataTable, DATA_ROW } from "@/components/ui/data-table";
 import type { ReportRow, WalletReport } from "@/lib/report/ingest/report-schema";
 import { AmountCell } from "./amount-cell";
+import { ExpectedRealizedRow } from "./expected-realized-row";
 import { PricedCells } from "./priced-cells";
 import { TransactionCell } from "./transaction-cell";
 import { UnpricedCell } from "./unpriced-cell";
@@ -48,6 +49,7 @@ export function SwapDetail({ legs, mostExpensive, network, symbols, label }: Swa
               <UnreliableReasons row={row} />
             </tr>
           )}
+          <ExpectedRealizedRow row={row} />
         </Fragment>
       ))}
     </DataTable>

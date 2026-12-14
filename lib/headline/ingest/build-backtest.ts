@@ -132,12 +132,15 @@ export async function buildBacktest(
   );
 
   const costInput = { address: costPool.address, liquidityUsd: costPool.reserveInUsd };
-  const fee = { networkFeeLamports: config.networkFeeEstimateLamports, solPriceUsd: sol?.priceUsd ?? null };
+  const leg = await quoteLeg;
+  // Each swap pays the fee its quote's swap would pay, priority included; the configured base fee without a quote.
+  const networkFeeLamports = leg.status === "read" ? leg.networkFee.lamports : config.networkFeeEstimateLamports;
+  const fee = { networkFeeLamports, solPriceUsd: sol?.priceUsd ?? null };
   // The pool model's estimate is what the quote is checked against; the trades pay the quote's cost when there is one.
   const modelEstimate = estimateTradeCost(rule, costInput, { ...fee, quotedImpact: null });
   const quoteCheck = quoteCheckOf(
     validateInput(rule, costInput, { ...fee, quotedImpact: null }),
-    await quoteLeg,
+    leg,
     modelEstimate,
     fee,
     config.quoteRepeatBps,
@@ -231,7 +234,7 @@ export async function buildBacktest(
       poolName: sol.pool.name,
       poolAddress: sol.pool.address,
     },
-    networkFeeLamports: config.networkFeeEstimateLamports,
+    networkFeeLamports,
     minTrades: config.headline.minTrades,
     suggestion,
     ...views,
