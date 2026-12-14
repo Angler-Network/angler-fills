@@ -25,6 +25,7 @@ const MAX_HEADLINE_POLL_LOOKBACK_MINUTES = 24 * 60;
 const MAX_HEADLINE_CACHE_TOKENS = 2000;
 const MAX_HEADLINE_SUGGESTED_TOKENS = 20;
 const MAX_HEADLINE_SLOW_CACHE_SECONDS = 24 * 3600;
+const MAX_HEADLINE_CHIP_WAIT_MS = 60_000;
 const MAX_HEADLINE_BACKTEST_CACHE_ENTRIES = 500;
 const MAX_RECEIVED_WITHIN_SECONDS = HOURS_PER_DAY * SECONDS_PER_HOUR;
 
@@ -64,6 +65,7 @@ export const headlineEnvShape = {
   HEADLINE_KEEP_WARM_UTC_HOURS: utcHoursSchema,
   HEADLINE_SUGGESTED_RETRY_SECONDS: positiveIntMax(MAX_HEADLINE_SLOW_CACHE_SECONDS),
   HEADLINE_CHIP_CONCURRENCY: positiveIntMax(MAX_HEADLINE_CANDLE_CONCURRENCY),
+  HEADLINE_CHIP_WAIT_MS: positiveIntMax(MAX_HEADLINE_CHIP_WAIT_MS),
   HEADLINE_STOCK_PROFILE_MIN_IMPORTANCE: wholeNumber.min(IMPORTANCE_MIN).max(IMPORTANCE_MAX),
 };
 
@@ -139,6 +141,8 @@ export type HeadlineSettings = {
   suggestedRetrySeconds: number;
   /** Chips whose counts are read at the same time. */
   chipConcurrency: number;
+  /** How long a page load waits for the chip counts not read yet; the reads go on after it, for the next load. */
+  chipWaitMs: number;
   /** The lowest importance the news profile of a tokenized stock counts (live). */
   stockProfileMinImportance: number;
 };
@@ -182,6 +186,7 @@ export function headlineSettings(e: z.output<z.ZodObject<typeof headlineEnvShape
     keepWarmUtcHours: e.HEADLINE_KEEP_WARM_UTC_HOURS,
     suggestedRetrySeconds: e.HEADLINE_SUGGESTED_RETRY_SECONDS,
     chipConcurrency: e.HEADLINE_CHIP_CONCURRENCY,
+    chipWaitMs: e.HEADLINE_CHIP_WAIT_MS,
     stockProfileMinImportance: e.HEADLINE_STOCK_PROFILE_MIN_IMPORTANCE,
   };
 }
