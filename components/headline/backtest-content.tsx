@@ -109,6 +109,7 @@ export function BacktestContent({ response, onChangeRule, replay, tableMaxRows }
             <LateEntryCard
               late={response.lateEntry}
               symbol={response.token.symbol}
+              holdingMinutes={response.result.rule.holdingMinutes}
               pool={response.pool}
               candles={response.provenance}
               news={response.newsProvenance}

@@ -4,7 +4,7 @@ import { usableCloses } from "@/lib/headline/entry-exit";
 import { input, MINUTE, minuteCandles, news, RULE } from "@/lib/headline/test-helpers";
 import type { Rule } from "@/lib/headline/types";
 import { BPS_SCALE, parseDecimal } from "@/lib/money";
-import { lateEntry } from "./late-entry";
+import { lateEntry, readToFirstCloseSpread } from "./late-entry";
 import { spreadOf } from "./stats";
 
 const DELAY = 5;
@@ -105,5 +105,39 @@ describe("lateEntry", () => {
       "1818.1818",
       "-181.8182",
     ]);
+  });
+
+  it("counts the read-to-close seconds over every priced headline, left out or compared", () => {
+    // News read at each candle's open: the entry candle opens at the read and closes 60 s later.
+    const { late } = run({ name: "", prices: {}, missing: [35] });
+    expect(late.compared).toBe(STARTS.length - 1);
+    expect(late.readToFirstCloseSeconds).toEqual({ n: STARTS.length, median: "60", max: 60 });
+  });
+});
+
+describe("readToFirstCloseSpread", () => {
+  const T = MINUTE;
+  /** A trade read `readOffset` s after T whose entry candle opens `entryMinute` minutes after T. */
+  const trade = (readOffset: number, entryMinute: number) => ({
+    ingestedAt: T + readOffset,
+    entry: { candleTime: T + entryMinute * 60, price: "1" },
+  });
+
+  it.each([
+    { name: "no trade", trades: [], expected: { n: 0, median: null, max: null } },
+    // Read at :07, entry candle opens at the next minute and closes one minute later: 60 + 60 - 7.
+    { name: "the exact seconds of one trade", trades: [trade(7, 1)], expected: { n: 1, median: "113", max: 113 } },
+    {
+      name: "an odd count, the middle value",
+      trades: [trade(0, 0), trade(5, 4), trade(15, 1)],
+      expected: { n: 3, median: "105", max: 295 },
+    },
+    {
+      name: "an even count, the mean of the two middle values",
+      trades: [trade(0, 0), trade(15, 1), trade(16, 1), trade(5, 4)],
+      expected: { n: 4, median: "104.5", max: 295 },
+    },
+  ])("$name", ({ trades, expected }) => {
+    expect(readToFirstCloseSpread(trades)).toEqual(expected);
   });
 });

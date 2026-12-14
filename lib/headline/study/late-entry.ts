@@ -2,8 +2,8 @@ import type Decimal from "decimal.js";
 import { directed, priceMoveOf } from "@/lib/headline/backtest";
 import type { CloseCandle } from "@/lib/headline/entry-exit";
 import { isPricedTrade } from "@/lib/headline/priced-trade";
-import type { PricePoint, Rule, TradeResult } from "@/lib/headline/types";
-import { BPS_SCALE, parseDecimal, toDecimalString } from "@/lib/money";
+import type { PricedTrade, PricePoint, Rule, TradeResult } from "@/lib/headline/types";
+import { BPS_SCALE, Money, parseDecimal, toDecimalString } from "@/lib/money";
 import { SECONDS_PER_MINUTE } from "@/lib/time";
 import type { LateEntry, LateEntryRow } from "./late-entry-schema";
 import { spreadOf } from "./stats";
@@ -19,6 +19,24 @@ type LateEntryInput = {
 const grossBps = (side: Rule["side"], entry: PricePoint, exit: PricePoint): Decimal =>
   directed({ side }, priceMoveOf(entry, exit)).times(BPS_SCALE);
 
+/** The engine reads minute candles: a candle closes one minute after it opens. */
+const CANDLE_SECONDS = SECONDS_PER_MINUTE;
+
+/** Seconds from the moment Angler read the news to the close of the entry candle, the first eligible close. */
+const readToFirstClose = (ingestedAt: number, entry: PricePoint) => entry.candleTime + CANDLE_SECONDS - ingestedAt;
+
+/** The `spreadOf` median and the largest of the trades' seconds from the read to the first eligible close. */
+export function readToFirstCloseSpread(
+  trades: readonly Pick<PricedTrade, "ingestedAt" | "entry">[],
+): LateEntry["readToFirstCloseSeconds"] {
+  const seconds = trades.map((trade) => readToFirstClose(trade.ingestedAt, trade.entry));
+  return {
+    n: seconds.length,
+    median: spreadOf(seconds.map((value) => new Money(value))).median,
+    max: seconds.length === 0 ? null : Math.max(...seconds),
+  };
+}
+
 /** Above zero in one and below zero in the other. A zero has no sign, so it flips nothing. */
 const flips = (a: Decimal, b: Decimal) => (a.gt(0) && b.lt(0)) || (a.lt(0) && b.gt(0));
 
@@ -32,7 +50,7 @@ export function lateEntry({ trades, candles, side, delayMinutes }: LateEntryInpu
   const priced = trades.filter(isPricedTrade);
   const rows: LateEntryRow[] = [];
   const excluded: LateEntry["excluded"]["items"] = [];
-  const receipt: Decimal[] = [];
+  const firstClose: Decimal[] = [];
   const late: Decimal[] = [];
   let flipped = 0;
   for (const trade of priced) {
@@ -48,21 +66,21 @@ export function lateEntry({ trades, candles, side, delayMinutes }: LateEntryInpu
       continue;
     }
     const latePoint = { candleTime: lateTime, price: close };
-    const atReceipt = grossBps(side, entry, exit);
+    const atFirstClose = grossBps(side, entry, exit);
     const delayed = grossBps(side, latePoint, exit);
-    receipt.push(atReceipt);
+    firstClose.push(atFirstClose);
     late.push(delayed);
-    if (flips(atReceipt, delayed)) flipped += 1;
+    if (flips(atFirstClose, delayed)) flipped += 1;
     rows.push({
       newsId,
       entry,
       late: latePoint,
       exit,
-      grossAtReceiptBps: toDecimalString(atReceipt),
+      grossAtReceiptBps: toDecimalString(atFirstClose),
       grossLateBps: toDecimalString(delayed),
     });
   }
-  const medianAtReceiptBps = spreadOf(receipt).median;
+  const medianAtReceiptBps = spreadOf(firstClose).median;
   const medianLateBps = spreadOf(late).median;
   return {
     delayMinutes,
@@ -70,6 +88,7 @@ export function lateEntry({ trades, candles, side, delayMinutes }: LateEntryInpu
     blocked: priced.filter((trade) => trade.status !== "taken").length,
     compared: rows.length,
     excluded: { n: excluded.length, items: excluded },
+    readToFirstCloseSeconds: readToFirstCloseSpread(priced),
     medianAtReceiptBps,
     medianLateBps,
     differenceOfMediansBps:

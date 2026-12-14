@@ -2,7 +2,10 @@ import { z } from "zod";
 
 const point = z.object({ candleTime: z.number().int(), price: z.string() });
 
-/** One headline in both scenarios: the same exit, the entry at receipt and the entry `delayMinutes` later. */
+/**
+ * One headline in both scenarios: the same exit, the entry at the first eligible close (the close of the first candle that
+ * opens at or after Angler read the news) and the entry `delayMinutes` later.
+ */
 const lateEntryRowSchema = z.object({
   newsId: z.string(),
   entry: point,
@@ -31,10 +34,19 @@ export const lateEntrySchema = z.object({
     n: z.number().int(),
     items: z.array(z.object({ newsId: z.string(), reason: excludedReason })),
   }),
+  /**
+   * Seconds from the trade's `ingestedAt` to the close of its entry candle (its start + one minute), over the `priced`
+   * trades: `spreadOf` median (4 places) and the largest. Null with none.
+   */
+  readToFirstCloseSeconds: z.object({
+    n: z.number().int(),
+    median: z.string().nullable(),
+    max: z.number().int().nullable(),
+  }),
   /** `spreadOf` medians of the compared headlines, 4 places. Null with none. */
   medianAtReceiptBps: z.string().nullable(),
   medianLateBps: z.string().nullable(),
-  /** Late median minus the receipt median: not the median of each headline's change. */
+  /** Late median minus the first-eligible-close median: not the median of each headline's change. */
   differenceOfMediansBps: z.string().nullable(),
   /** Compared headlines whose gross is above zero in one scenario and below zero in the other. A zero flips nothing. */
   flipped: z.number().int(),

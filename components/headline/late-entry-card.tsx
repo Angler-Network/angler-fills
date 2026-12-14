@@ -15,6 +15,8 @@ import { toneClass } from "./tone";
 type LateEntryCardProps = {
   late: LateEntry;
   symbol: string;
+  /** The rule's target hold, minutes. */
+  holdingMinutes: number;
   pool: { name: string; address: string };
   /** CoinGecko read of the pool's minute candles. */
   candles: Provenance;
@@ -23,13 +25,13 @@ type LateEntryCardProps = {
 };
 
 /** The rule's priced headlines again with the entry later and the same exit: gross moves of the past, nothing executed. */
-export function LateEntryCard({ late, symbol, pool, candles, news }: LateEntryCardProps) {
-  const [selected, setSelected] = useState<LateScenario>("receipt");
+export function LateEntryCard({ late, symbol, holdingMinutes, pool, candles, news }: LateEntryCardProps) {
+  const [selected, setSelected] = useState<LateScenario>("firstClose");
   // The card mounts after the backtest is read, so the browser found no element for the link's fragment at load.
   useEffect(() => {
     if (window.location.hash === `#${LATE_ENTRY_ANCHOR}`) document.getElementById(LATE_ENTRY_ANCHOR)?.scrollIntoView();
   }, []);
-  const view = lateEntryView(late, symbol);
+  const view = lateEntryView(late, symbol, holdingMinutes);
   const shown = view.scenarios.find((scenario) => scenario.key === selected) ?? view.scenarios[0];
   const other = view.scenarios.find((scenario) => scenario.key !== selected) ?? view.scenarios[1];
   return (
@@ -79,6 +81,7 @@ export function LateEntryCard({ late, symbol, pool, candles, news }: LateEntryCa
         <li>{view.compared}</li>
         <li>{view.difference}</li>
         <li>{view.flipped}</li>
+        {view.readDelay !== null && <li>{view.readDelay}</li>}
         <li>{view.exit}</li>
         <li className="text-app-muted">{view.excluded}</li>
       </ul>

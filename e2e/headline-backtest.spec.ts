@@ -199,12 +199,18 @@ test("the result shows the move of the price after a headline with its sample si
   await expect(late.getByText("Gross · historical · 0 executed", { exact: true })).toBeVisible();
   await expect(late.getByText(/^\S+: \d+ of \d+ headlines compared$/)).toBeVisible();
   const entry = late.getByRole("group", { name: "Entry" });
+  await expect(entry.getByRole("button", { name: "First eligible close" })).toHaveAttribute("aria-pressed", "true");
+  await expect(
+    late.getByText(
+      /^Angler read the news a median [\d.]+ s before the first eligible close \(longest \d+ s, \d+ headlines?\)\.$/,
+    ),
+  ).toBeVisible();
   const later = entry.getByRole("button", { name: /^\+\d+ min$/ });
   const median = late.locator("dd").first();
-  const atReceipt = (await median.textContent()) ?? "";
+  const firstClose = (await median.textContent()) ?? "";
   await later.click();
   await expect(later).toHaveAttribute("aria-pressed", "true");
-  await expect(median).not.toHaveText(atReceipt);
+  await expect(median).not.toHaveText(firstClose);
   const received = result.getByRole("region", { name: /^Received within/ });
   const kept = received.getByText(/^\d+ of \d+ headlines?(, any lag| received within .+)$/);
   await expect(kept).toHaveText(/, any lag$/);

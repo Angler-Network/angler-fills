@@ -61,9 +61,9 @@ Speak at about 130 words per minute. If a shot runs long, say less. Do not speed
 ### 5. Five minutes late (1:15 - 1:35)
 
 - URL: tab 2, same page.
-- Do: scroll to the card "If the entry had been 5 minutes later". Click **+5 min**, then **At receipt** again.
+- Do: scroll to the card "If the entry had been 5 minutes later". Click **+5 min**, then **First eligible close** again.
 - Say: "Same headlines, same exit. Had we entered five minutes later, the median move drops from plus three to minus twenty-three basis points, and seven of twenty-nine headlines change sign. Gross moves from past candles; nothing traded."
-- On screen: "Gross · historical · 0 executed", "33 of 33 blocked by the rule", "JUP: 29 of 33 headlines compared", the large median "+0.03% (3.3 bps)" at receipt and "−0.23% (−23 bps)" at +5 min, "Difference of the medians: −0.26% (−26.3 bps)", "7 of 29 changed sign", "Exit unchanged: the same candle in both.", "4 headlines left out of both groups: 4 with no candle exactly 5 min after the entry." The candles are in the past: these figures change only when a new JUP headline joins the rule.
+- On screen: "Gross · historical · 0 executed", "33 of 33 blocked by the rule", "JUP: 29 of 33 headlines compared", the large median "+0.03% (3.3 bps)" at the first eligible close and "−0.23% (−23 bps)" at +5 min, "Difference of the medians: −0.26% (−26.3 bps)", "7 of 29 changed sign", "Angler read the news a median 105 s before the first eligible close (longest 278 s, 33 headlines).", "Exit unchanged: the same candle in both. Target hold 60 min: the exit is the close of the first candle that opens at or after the entry candle + 60 min.", "4 headlines left out of both groups: 4 with no candle exactly 5 min after the entry." The candles are in the past: these figures change only when a new JUP headline joins the rule.
 
 ### 6. One publisher out, and how fast it came (1:35 - 1:50)
 
