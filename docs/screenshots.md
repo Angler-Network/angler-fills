@@ -1,8 +1,8 @@
 # Screenshots
 
-All three are from the live build (<https://fills.angler.network>), 13 December 2026, with real CoinGecko reads and Jupiter quotes. Each figure has its source chip and read time. The animation and the landing page are at the top of the [README](../README.md).
+All three are from the live build (<https://fills.angler.network>), 14 December 2026, 08:12 to 08:14 UTC, with real CoinGecko reads and Jupiter quotes. Quotes move from one read to the next, so the round trip in each image is the one quoted on that page (for example 20.1 bps on the backtest, quoted 08:00 UTC). Each figure has its source chip and read time. The animation and the landing page are at the top of the [README](../README.md).
 
-Headline Orders backtest of the default rule on JUP: the sample and its window, the guard's verdict with what the blocked trades would have netted, the cost of each swap from live Jupiter quotes, and the move after a headline against the round-trip cost:
+Headline Orders backtest of the default rule on JUP: the sample and its window, the guard's verdict with what the blocked trades would have netted, the round trip from live Jupiter quotes split into each swap's size cost and the route's pool fees and spread, and the move after a headline against that round trip:
 
 ![Headline Orders backtest: the totals with the guard's verdict, the cost of each swap from Jupiter quotes, and how far the price moved after a headline](screenshots/headline-backtest.png)
 
