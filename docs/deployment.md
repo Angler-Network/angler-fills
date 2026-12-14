@@ -130,6 +130,7 @@ To pin a release, use `sha-<short commit>` instead of `main`.
 | `HEADLINE_SUGGESTED_RETRY_SECONDS`      | no                        | yes      | `300` (a chip whose count failed waits this long before it is read again)                                       |
 | `HEADLINE_STOCK_PROFILE_MIN_IMPORTANCE` | no                        | yes      | `20` (live: a tokenized stock's headline counts start here; the page says so)                                   |
 | `HEADLINE_CHIP_CONCURRENCY`             | no                        | yes      | `2` (chip counts read at the same time; Angler limits bursts)                                                   |
+| `HEADLINE_CHIP_WAIT_MS`                 | no                        | yes      | `1500` (ms a page load waits for chip counts not read yet; the reads go on for the next load)                   |
 | `RULE_LOCK_SIGNER_KEY`                  | no (blank: no lock)       | yes      | secret key of the memo wallet, the JSON array of 64 bytes `solana-keygen` writes. Secret.                       |
 | `RULE_LOCK_MEMO_PROGRAM`                | no                        | yes      | `MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr`                                                                   |
 | `RULE_LOCK_MAX_PER_DAY`                 | no                        | yes      | `200` (new memos a day; a rule locked before is reused)                                                         |

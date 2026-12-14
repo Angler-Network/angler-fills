@@ -7,7 +7,7 @@ import { stockOfMint } from "@/lib/headline/stocks";
 import { shortAddress } from "@/lib/solana/tokens";
 import { MS_PER_SECOND } from "@/lib/time";
 import { TtlCache } from "@/lib/ttl-cache";
-import { mapLimit } from "@/lib/map-limit";
+import { readsWithin } from "./reads-within";
 import { armCaches, getUnlessLimited, refreshUnlessLimited } from "./arm-cache";
 import { resolveToken } from "./arm-news";
 import { HeadlineDataError } from "./data-error";
@@ -116,15 +116,13 @@ export async function readNewsProfile(
   const selected = await (store.headlineChipCounts?.peek(address) ?? Promise.reject(new Error("not read"))).catch(() =>
     coreOf(address, config, now),
   );
-  // A few at a time: every chip is up to HEADLINE_NEWS_MAX_PAGES Angler calls, and Angler limits bursts.
-  const settled = await mapLimit(offered, config.headline.chipConcurrency, (token) =>
-    chipOf(token, config, now).then(
-      (value) => ({ status: "fulfilled" as const, value }),
-      () => ({ status: "rejected" as const }),
-    ),
+  // A few at a time: every chip is up to HEADLINE_NEWS_MAX_PAGES Angler calls, and Angler limits bursts. A chip Angler
+  // is slow to count does not hold the page: it is left out of this answer and shows on the next load.
+  const read = await readsWithin(offered, config.headline.chipConcurrency, config.headline.chipWaitMs, (token) =>
+    chipOf(token, config, now),
   );
-  const candidates = settled
-    .flatMap((read) => (read.status === "fulfilled" && read.value.total > 0 ? [read.value] : []))
+  const candidates = read
+    .filter((core) => core.total > 0)
     .map(({ token, total, floor }) => ({
       address: token.address,
       symbol: token.symbol,
