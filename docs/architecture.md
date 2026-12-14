@@ -327,6 +327,52 @@ The landing page (`app/page.tsx`, `components/landing/`) shows figures the serve
 - **One answer.** The card's medians and its main figure come from one `cachedBacktest` answer of the featured rule, and the card links to that rule (`rulePageUrl`): the Headline Orders page opens the same kept answer. `tests/integration/landing-feature.integration.test.ts` checks it.
 - **Tokens with headlines.** For each offered token: price, 24 hour change and liquidity of its main pool (`readTokenPools` and `mainPool`, the spot screen's read and rule, through the Coingecko cache; the change is Coingecko's, for the base side only), the headline count the chips keep (`keptChipCounts`, never a new read), and the newest article of the token's default-rule backtest when one is kept (`peekBacktest`). Demo mode reads the recordings.
 
+## Pages and routes
+
+Pages (`app/**/page.tsx`):
+
+| Path                     | What it shows                                                                                                                                                       | Query                                                                                                   |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `/`                      | The landing page. A link with a swap query (`?token=<mint>`, links of earlier versions) redirects to `/swap` with that query.                                       | `token`, `pool` (redirect only)                                                                         |
+| `/swap`                  | The spot screen and the swap card.                                                                                                                                  | `token` (mint), `pool` (pool address)                                                                   |
+| `/headline`              | Headline Orders: the rule form, the backtest, arm and replay.                                                                                                       | `token`, `side`, `minImportance`, `keyword`, `sizeUsd`, `holdingMinutes`, `maxCostBps`, `replay=newest` |
+| `/report`                | Demo mode: redirects to the demo wallet. Live mode: the address form and the example wallets (`REPORT_EXAMPLE_WALLETS`); a valid `address` redirects to its report. | `address`                                                                                               |
+| `/report/[wallet]`       | The execution-quality report of one wallet.                                                                                                                         |                                                                                                         |
+| `/report/tx`             | The form that checks one swap transaction. A valid `signature` opens its check.                                                                                     | `signature`                                                                                             |
+| `/report/tx/[signature]` | The check of one swap transaction.                                                                                                                                  |                                                                                                         |
+
+A `/headline` link with a rule fills the form and runs it. A field that is not valid gives the default rule and a line that names the field. `replay=newest` also replays the newest headline of the backtest that has both candles, and only on a valid rule. The fragment `#late-entry` opens the page on the "entry later" card.
+
+API routes (`app/api/`). "Limit" is the rate limit group of `lib/rate-limit/groups.ts` (see [Limits and errors](../README.md#limits-and-errors)):
+
+| Route                           | Method | What it answers                                                                                           | Limit    |
+| ------------------------------- | ------ | --------------------------------------------------------------------------------------------------------- | -------- |
+| `/api/headline/backtest`        | GET    | The backtest of a rule.                                                                                   | backtest |
+| `/api/headline/news-profile`    | GET    | How many headlines a token has in the backtest window, by importance, and the same for the form's tokens. | backtest |
+| `/api/headline/arm`             | GET    | One poll of an armed rule: the matching news since the cursor. Live mode only.                            | arm      |
+| `/api/headline/replay`          | GET    | The newest recorded headline that matches the rule. Demo mode only.                                       | arm      |
+| `/api/headline/guard`           | GET    | The pool and the prices the guard of an armed rule runs on.                                               | guard    |
+| `/api/headline/timeline`        | GET    | The moments of one triggered order, from the headline to its block, each with the pool's price then.      | guard    |
+| `/api/report/[wallet]`          | GET    | The execution-quality report of a wallet.                                                                 | report   |
+| `/api/report/tx/[signature]`    | GET    | The check of one swap transaction.                                                                        | report   |
+| `/api/report-progress/[wallet]` | GET    | Where a build of the wallet's report stands. It reads memory only.                                        | none     |
+| `/api/pretrade/pool`            | GET    | The main pool of a token and its liquidity: the pool the card measures the trade size against.            | pretrade |
+| `/api/pretrade/prices`          | GET    | USD prices of the two tokens of a swap and of SOL, with the pool of each.                                 | pretrade |
+| `/api/spot/search`              | GET    | Pools whose tokens match a name, symbol or mint.                                                          | spot     |
+| `/api/spot/pools`               | GET    | The pools of a token.                                                                                     | spot     |
+| `/api/spot/candles`             | GET    | The OHLCV candles of one pool.                                                                            | spot     |
+| `/api/gauge`                    | GET    | The "Am I late?" gauge of a token.                                                                        | gauge    |
+| `/api/swap/quote`               | GET    | The Jupiter quote of a swap, with its provenance.                                                         | swap     |
+| `/api/swap/balance`             | GET    | What a wallet holds of one token, read on the server's RPC.                                               | swap     |
+| `/api/swap/transaction`         | POST   | The swap transaction of a quote, with its compute limit and priority fee set and simulated.               | swap     |
+| `/api/swap/send`                | POST   | Sends a signed swap (the fallback for a wallet that only signs).                                          | swap     |
+| `/api/swap/confirm`             | POST   | Reads a signature until it is confirmed, failed or expired. It sends nothing.                             | swap     |
+| `/api/health`                   | GET    | `{ status, commit }`. It calls no upstream.                                                               | none     |
+
+Any other `/api` path answers 404 with the error envelope and the code `not_found` (`app/api/[...path]/route.ts`), not the HTML 404 page.
+
+Other routes: `/mcp` (the MCP endpoint, below), `/llms.txt` and `/openapi.json` (the read routes for agents, built from the zod schemas), `/robots.txt`, `/sitemap.xml`, `/og` (the link preview image, see "Page head and link previews") and `/.well-known/security.txt` (a file in `public/`).
+
 ## Status codes of the API routes
 
 The backtest and report answers, and the MCP tools, send each decimal with at most 12 significant digits, the digits the "Exact values" of a row show (`roundDecimals` in `lib/api/round-decimals.ts`, after the math). Integer strings such as base-unit amounts and lamports, addresses and signatures are sent as they are.

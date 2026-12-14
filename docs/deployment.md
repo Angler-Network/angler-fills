@@ -215,22 +215,22 @@ The app limits requests per IP itself (see below) and has no TLS. Add TLS in fro
 
 ### Rate limit per IP
 
-The app counts requests per client IP in a Next.js proxy (`proxy.ts`) and answers `429` with a `Retry-After` header and the JSON error envelope the routes already use (`{"error": "rate_limited", "message": "..."}`). The window is fixed: the first request of a client starts it, and the count starts again when `RATE_LIMIT_WINDOW_SECONDS` have passed. The counters are in memory, one set per instance, capped at `RATE_LIMIT_MAX_CLIENTS` keys. A key is one route group plus one client, so one client that uses four groups takes four keys. When the cap is full, the expired windows are dropped first, then the oldest live one (that key starts a fresh window). Run one instance: a second instance counts on its own and would need a shared store. `/api/health` is not limited.
+The app counts requests per client IP in a Next.js proxy (`proxy.ts`) and answers `429` with a `Retry-After` header and the JSON error envelope the routes already use (`{"error": "rate_limited", "message": "..."}`). The window is fixed: the first request of a client starts it, and the count starts again when `RATE_LIMIT_WINDOW_SECONDS` have passed. The counters are in memory, one set per instance, capped at `RATE_LIMIT_MAX_CLIENTS` keys. A key is one route group plus one client, so one client that uses four groups takes four keys. When the cap is full, the expired windows are dropped first, then the oldest live one (that key starts a fresh window). Run one instance: a second instance counts on its own and would need a shared store. `/api/health` and `/api/report-progress/*` (it reads memory only) are not limited.
 
 Each route group has its own budget, in requests per client per window:
 
-| Env key                           | Default | Paths                                                       |
-| --------------------------------- | ------- | ----------------------------------------------------------- |
-| `RATE_LIMIT_REPORT`               | 6       | `/api/report/*`, reports that are built                     |
-| `RATE_LIMIT_REPORT_CACHED`        | 60      | `/api/report/*`, reports served from the cache              |
-| `RATE_LIMIT_REPORT_BUILDS_GLOBAL` | 3       | reports that are built, all clients together                |
-| `RATE_LIMIT_SWAP`                 | 30      | `/api/swap/*`                                               |
-| `RATE_LIMIT_BACKTEST`             | 20      | `/api/headline/backtest` (most answers come from the cache) |
-| `RATE_LIMIT_GAUGE`                | 10      | `/api/gauge`                                                |
-| `RATE_LIMIT_ARM`                  | 12      | `/api/headline/arm`, `/api/headline/replay`                 |
-| `RATE_LIMIT_GUARD`                | 6       | `/api/headline/guard`                                       |
-| `RATE_LIMIT_SPOT`                 | 60      | `/api/spot/*` (search is typed, so it bursts)               |
-| `RATE_LIMIT_PRETRADE`             | 30      | `/api/pretrade/*`                                           |
+| Env key                           | Default | Paths                                                                                     |
+| --------------------------------- | ------- | ----------------------------------------------------------------------------------------- |
+| `RATE_LIMIT_REPORT`               | 6       | `/api/report/*`, reports that are built                                                   |
+| `RATE_LIMIT_REPORT_CACHED`        | 60      | `/api/report/*`, reports served from the cache                                            |
+| `RATE_LIMIT_REPORT_BUILDS_GLOBAL` | 3       | reports that are built, all clients together                                              |
+| `RATE_LIMIT_SWAP`                 | 30      | `/api/swap/*`                                                                             |
+| `RATE_LIMIT_BACKTEST`             | 20      | `/api/headline/backtest` (most answers come from the cache), `/api/headline/news-profile` |
+| `RATE_LIMIT_GAUGE`                | 10      | `/api/gauge`                                                                              |
+| `RATE_LIMIT_ARM`                  | 12      | `/api/headline/arm`, `/api/headline/replay`                                               |
+| `RATE_LIMIT_GUARD`                | 6       | `/api/headline/guard`, `/api/headline/timeline`                                           |
+| `RATE_LIMIT_SPOT`                 | 60      | `/api/spot/*` (search is typed, so it bursts)                                             |
+| `RATE_LIMIT_PRETRADE`             | 30      | `/api/pretrade/*`                                                                         |
 
 The first six defaults are the start values below. The spot and pretrade defaults are not from this document: each of their calls reads one pool list, one candle series or one price from Coingecko, kept in the server cache. Change all of them after you see real traffic.
 
