@@ -205,6 +205,15 @@ test("the result shows the move of the price after a headline with its sample si
   await later.click();
   await expect(later).toHaveAttribute("aria-pressed", "true");
   await expect(median).not.toHaveText(atReceipt);
+  const received = result.getByRole("region", { name: /^Received within/ });
+  const kept = received.getByText(/^\d+ of \d+ headlines?(, any lag| received within .+)$/);
+  await expect(kept).toHaveText(/, any lag$/);
+  const anyText = await kept.textContent();
+  await received.getByRole("button", { name: "60 s" }).click();
+  await expect(kept).toHaveText(/ received within 60 s$/);
+  const [within, all] = ((await kept.textContent()) ?? "").match(/\d+/g)?.map(Number) ?? [];
+  expect(within).toBeLessThan(all ?? 0);
+  expect(anyText).toContain(`of ${all}`);
 
   // Leaving the domain with the most headlines out leaves fewer of them than the whole sample.
   const publisher = result.getByRole("region", { name: "Remove one publisher" });

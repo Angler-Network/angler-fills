@@ -5,6 +5,7 @@ import { ruleQueryList, type UtcHours, utcHoursSchema } from "./keep-warm-env";
 import { ruleSchema } from "./rule";
 import { type TokenizedStock, tokenizedStocksSchema } from "./stocks";
 import { HOLDING_MINUTES_MAX, IMPORTANCE_MAX, IMPORTANCE_MIN, type Rule } from "./types";
+import { HOURS_PER_DAY, SECONDS_PER_HOUR } from "@/lib/time";
 
 const MAX_HEADLINE_NEWS_DAYS = 365;
 /** Each page is one Angler call of up to 200 items. */
@@ -25,6 +26,7 @@ const MAX_HEADLINE_CACHE_TOKENS = 2000;
 const MAX_HEADLINE_SUGGESTED_TOKENS = 20;
 const MAX_HEADLINE_SLOW_CACHE_SECONDS = 24 * 3600;
 const MAX_HEADLINE_BACKTEST_CACHE_ENTRIES = 500;
+const MAX_RECEIVED_WITHIN_SECONDS = HOURS_PER_DAY * SECONDS_PER_HOUR;
 
 export const headlineEnvShape = {
   HEADLINE_NEWS_DAYS: positiveIntMax(MAX_HEADLINE_NEWS_DAYS),
@@ -38,6 +40,7 @@ export const headlineEnvShape = {
   HEADLINE_STUDY_IMPORTANCE_BUCKETS: wholeNumberList(IMPORTANCE_MAX),
   HEADLINE_STUDY_PATH_STEP_MINUTES: positiveIntMax(HOLDING_MINUTES_MAX),
   HEADLINE_LATE_ENTRY_MINUTES: positiveIntMax(HOLDING_MINUTES_MAX),
+  HEADLINE_RECEIVED_WITHIN_SECONDS: wholeNumberList(MAX_RECEIVED_WITHIN_SECONDS),
   HEADLINE_MAX_TRADE_CHARTS: positiveIntMax(MAX_HEADLINE_TRADE_CHARTS),
   HEADLINE_TABLE_MAX_ROWS: positiveIntMax(MAX_HEADLINE_TABLE_ROWS),
   HEADLINE_DEFAULT_MIN_IMPORTANCE: wholeNumber.min(IMPORTANCE_MIN).max(IMPORTANCE_MAX),
@@ -85,6 +88,8 @@ export type HeadlineSettings = {
   studyPathStepMinutes: number;
   /** Minutes the "entry later" check moves every priced trade's entry, with the exit kept. */
   lateEntryMinutes: number;
+  /** Seconds from publication to Angler's ingest by which the "Received within" card keeps the rule's headlines, ascending. */
+  receivedWithinSeconds: readonly number[];
   /** Trades whose candles and timeline are sent to the page for an open row, the newest first. */
   maxTradeCharts: number;
   /** Trade rows the page renders before the reader asks for all of them. Totals, the funnel and the sort count every trade. */
@@ -151,6 +156,7 @@ export function headlineSettings(e: z.output<z.ZodObject<typeof headlineEnvShape
     studyImportanceBuckets: e.HEADLINE_STUDY_IMPORTANCE_BUCKETS,
     studyPathStepMinutes: e.HEADLINE_STUDY_PATH_STEP_MINUTES,
     lateEntryMinutes: e.HEADLINE_LATE_ENTRY_MINUTES,
+    receivedWithinSeconds: e.HEADLINE_RECEIVED_WITHIN_SECONDS,
     maxTradeCharts: e.HEADLINE_MAX_TRADE_CHARTS,
     tableMaxRows: e.HEADLINE_TABLE_MAX_ROWS,
     defaults: {

@@ -23,6 +23,7 @@ import { readTokenCoin, type TokenRead } from "./read-market";
 import { backtestCandles } from "./scaled-candles";
 import { timedGet } from "./timed-get";
 import { studyViews } from "./study-views";
+import { receivedWithin } from "@/lib/headline/study/received-within";
 import { backtestTimelines, timelineSummary } from "@/lib/headline/timeline/backtest-timelines";
 import { leaveOnePublisherOut } from "@/lib/headline/study/by-publisher";
 import { recording } from "./recording";
@@ -234,6 +235,7 @@ export async function buildBacktest(
     minTrades: config.headline.minTrades,
     suggestion,
     ...views,
+    receivedWithin: receivedWithin(result.trades, articles, config.headline.receivedWithinSeconds),
     articles,
     byPublisher: leaveOnePublisherOut(result.trades, articles),
     // A row shows its timeline only once it is opened: sent for the trades that get a chart, summed over every trade.
