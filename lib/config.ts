@@ -124,7 +124,7 @@ export type AppConfig = {
   jupiterApiKey: string | undefined;
   /** USD of the reference quote a swap's cost is measured against: small enough to move no pool. A decimal text. */
   quoteReferenceUsd: string;
-  /** How far two Jupiter quotes of the same pair a few seconds apart differ, in bps: shown next to a quoted cost. */
+  /** How far two Jupiter quotes of the same pair a few seconds apart differ, in bps: carried in the backtest answer as `cost.repeatBps`. */
   quoteRepeatBps: string;
   /** How long one Jupiter answer serves every identical quote request: the backtest, the swap card and an armed rule. 0 shares none. */
   quoteShareSeconds: number;

@@ -47,16 +47,16 @@ Speak at about 130 words per minute. If a shot runs long, say less. Do not speed
 ### 3. The cost: round trip, impact, pool fees (0:35 - 1:00)
 
 - URL: tab 2, <https://fills.angler.network/headline?token=JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN&side=buy&minImportance=20&keyword=&sizeUsd=1000&holdingMinutes=60&maxCostBps=100>
-- Do: show "Totals", then point at the line that starts "Cost at today's route".
+- Do: show "Totals", then point at the line that starts "Backtest quote".
 - Say: "Over thirty-three JUP headlines, the median move is three basis points. A round trip costs about twenty: buy, then sell straight back, from two live Jupiter quotes. Part is the size moving the price, part is the pool fee that any size pays. So the guard blocks every trade."
-- On screen: "The guard blocks every trade of this rule." "No edge. Cost 19.7 bps is above the median move of 3.3 bps after 60 min (n = 33)." "Cost at today's route, quoted 22:50 UTC: Buying $1,000 of JUP and selling it straight back costs 0.20% (19.7 bps) for the round trip, network fees included. Of that, the size moves the price 0.08% (8.3 bps) on the way in and 0.07% (6.7 bps) on the way out, against a 1 USD quote of the same pair; 0.05% (4.7 bps) is the route's pool fees and spread, which a quote of any size pays." The cost and its parts move with the quote.
+- On screen: "The guard blocks every trade of this rule." "No edge. Cost 19.7 bps is above the median move of 3.3 bps after 60 min (n = 33)." "Backtest quote (22:50 UTC) at today's route: Buying $1,000 of JUP and selling it straight back costs 0.20% (19.7 bps) for the round trip, network fees included. Of that, the size moves the price 0.08% (8.3 bps) on the way in and 0.07% (6.7 bps) on the way out, against a 1 USD quote of the same pair; 0.05% (4.7 bps) is the route's pool fees and spread, which a quote of any size pays." The cost and its parts move with the quote.
 
 ### 4. The same rule at $100, $1,000 and $5,000 (1:00 - 1:15)
 
 - URL: tab 2, same page.
 - Do: click **Price this rule at $100, $1,000 and $5,000** under the cost line. Wait for the table (a few seconds).
 - Say: "The same rule at three sizes, from twelve live quotes. The bigger the trade, the more it costs: size is part of the risk."
-- On screen: "The same rule at three sizes, quoted … UTC", a table with Round trip, Impact in, Impact out and Pool fees and spread. At 22:50 UTC: $100 0.08% (8.5 bps), $1,000 0.20% (20.3 bps), $5,000 0.31% (31.1 bps). The figures move with the quotes; the order stays.
+- On screen: "Fresh quote (… UTC) · does not change the backtest. The same rule at three sizes", a table with Round trip, Impact in, Impact out and Pool fees and spread. At 22:50 UTC: $100 0.08% (8.5 bps), $1,000 0.20% (20.3 bps), $5,000 0.31% (31.1 bps). The figures move with the quotes; the order stays. The table is read later than the backtest quote, so its $1,000 row can differ from the cost line above; only the backtest quote prices the trades.
 
 ### 5. Five minutes late (1:15 - 1:35)
 

@@ -2,10 +2,9 @@ import { SourceChip } from "@/components/ui/source-chip";
 import { SizeLadder } from "./size-ladder";
 import { formatRateParts, formatUsdWhole } from "@/lib/format";
 import type { BacktestResponse } from "@/lib/headline/api";
-import { formatUtcClock } from "@/lib/report/view/format-time";
-import { MS_PER_SECOND } from "@/lib/time";
 import type { QuoteCheck } from "@/lib/headline/quote-check-schema";
 import { quoteDetailText, quotedSwapText } from "@/lib/headline/view/quote-check-text";
+import { backtestQuoteLabel } from "@/lib/headline/view/quote-labels";
 import { PROVIDERS } from "@/lib/links";
 
 type QuoteCheckLineProps = {
@@ -13,12 +12,6 @@ type QuoteCheckLineProps = {
   costPool: BacktestResponse["costPool"];
   symbol: string;
 };
-
-/** When the quotes were read, to the minute: "07:31 UTC". */
-function quoteTimeText(iso: string): string {
-  const clock = formatUtcClock(Math.floor(Date.parse(iso) / MS_PER_SECOND));
-  return `${clock.slice(0, 5)} UTC`;
-}
 
 /** A rate with its percent set first and its bps beside it, as every cost of the page reads. */
 function Rate({ bps }: { bps: string }) {
@@ -55,8 +48,8 @@ export function QuoteCheckLine({ check, costPool, symbol }: QuoteCheckLineProps)
           <p className="text-control text-app-muted">
             {quote.cost.method === "sized_quotes" && quote.sized !== null ? (
               <>
-                Cost at today&apos;s route, quoted {quoteTimeText(quote.quoteProvenance.readAt)}:{" "}
-                {quotedSwapText(check, symbol)} and selling it straight back costs{" "}
+                <span className="text-app-ink">{backtestQuoteLabel(quote.quoteProvenance.readAt)}</span> at today&apos;s
+                route: {quotedSwapText(check, symbol)} and selling it straight back costs{" "}
                 <Rate bps={quote.cost.roundTripBps} /> for the round trip, network fees included.
                 {quote.cost.entryImpactBps !== null &&
                   quote.cost.exitImpactBps !== null &&
@@ -72,14 +65,15 @@ export function QuoteCheckLine({ check, costPool, symbol }: QuoteCheckLineProps)
               </>
             ) : (
               <>
-                <span className="text-app-warn">Fallback, no sized quote.</span> {quotedSwapText(check, symbol)} through
-                Jupiter, quoted {quoteTimeText(quote.quoteProvenance.readAt)}, costs <Rate bps={quote.cost.entryBps} />{" "}
-                one way against Coingecko&apos;s price, fees included, counted for the exit too. The round trip is{" "}
+                <span className="text-app-warn">Fallback, no sized quote.</span>{" "}
+                <span className="text-app-ink">{backtestQuoteLabel(quote.quoteProvenance.readAt)}</span>:{" "}
+                {quotedSwapText(check, symbol)} through Jupiter costs <Rate bps={quote.cost.entryBps} /> one way against
+                Coingecko&apos;s price, fees included, counted for the exit too. The round trip is{" "}
                 <Rate bps={quote.cost.roundTripBps} />.
               </>
             )}{" "}
-            Every trade pays this, and the cost limit is checked against it. Quotes of the same pair a few seconds apart
-            differ by about {formatRateParts(quote.cost.repeatBps).basis}.
+            Every trade pays this, and the cost limit is checked against it. Quotes of the same pair a few minutes apart
+            can differ by several bps.
           </p>
           <p className="text-caption text-app-muted">{quoteDetailText(quote, check.side, symbol)}</p>
           {quote.sized !== null && (

@@ -188,7 +188,7 @@ describe("the inputs of a priced row", () => {
       tradeRowView(quoted, article, { ...SOURCES, quoteRead: "read 13 Dec 2026, 05:00:00 UTC" }).money
         ?.estimatedInputsText,
     ).toBe(
-      "Live Jupiter quote at $1,000.00 (read 13 Dec 2026, 05:00:00 UTC) · impact 0.1% a swap, counted on the entry and the exit",
+      "Backtest quote at $1,000.00 from Jupiter (read 13 Dec 2026, 05:00:00 UTC) · impact 0.1% a swap, counted on the entry and the exit",
     );
     expect(row.money?.realisedInputsText).toBe(
       "Exit $1,100.00, impact 0.11% · fee 5,000 lamports x 2 at SOL $200, close so far of the candle opening 8 Dec 2026, 10:00:00 UTC (that minute may still be forming)",

@@ -146,9 +146,9 @@ test("a read quote shows one cost: each swap against a 1 USD quote of the same p
   await fakeReadQuote(page, SIZED);
   const check = await runBacktest(page);
   await expect(check).toContainText(
-    /Cost at today's route, quoted \d\d:\d\d UTC: Buying \$1,000 of JUP and selling it straight back costs 0\.63% \(63\.4 bps\) for the round trip, network fees included\. Of that, the size moves the price 0\.20% \(20 bps\) on the way in and 0\.30% \(30 bps\) on the way out, against a 1 USD quote of the same pair; 0\.13% \(13\.4 bps\) is the route's pool fees and spread, which a quote of any size pays\./,
+    /Backtest quote \(\d\d:\d\d UTC\) at today's route: Buying \$1,000 of JUP and selling it straight back costs 0\.63% \(63\.4 bps\) for the round trip, network fees included\. Of that, the size moves the price 0\.20% \(20 bps\) on the way in and 0\.30% \(30 bps\) on the way out, against a 1 USD quote of the same pair; 0\.13% \(13\.4 bps\) is the route's pool fees and spread, which a quote of any size pays\./,
   );
-  await expect(check).toContainText("Quotes of the same pair a few seconds apart differ by about 2 bps.");
+  await expect(check).toContainText("Quotes of the same pair a few minutes apart can differ by several bps.");
   await expect(check).not.toContainText("pool model");
   await expect(check).toContainText(
     "Entry at size: 1,001.35 USDC for 4,963.56 JUP; 1 USD reference: 1 USDC for 4.9668 JUP.",
@@ -164,7 +164,7 @@ test("a read quote without its sized quotes says it is the fallback, one way aga
   await fakeReadQuote(page, null);
   const check = await runBacktest(page);
   await expect(check).toContainText(
-    /Fallback, no sized quote\. Buying \$1,000 of JUP through Jupiter, quoted \d\d:\d\d UTC, costs 0\.14% \(13\.7 bps\) one way against Coingecko's price, fees included, counted for the exit too\. The round trip is 0\.27% \(27\.4 bps\)\./,
+    /Fallback, no sized quote\. Backtest quote \(\d\d:\d\d UTC\): Buying \$1,000 of JUP through Jupiter costs 0\.14% \(13\.7 bps\) one way against Coingecko's price, fees included, counted for the exit too\. The round trip is 0\.27% \(27\.4 bps\)\./,
   );
   await expect(check).toContainText("1,001.35 USDC for 4,963.56 JUP: $0.201468 per JUP");
 });
