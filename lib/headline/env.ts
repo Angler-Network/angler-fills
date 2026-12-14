@@ -37,6 +37,7 @@ export const headlineEnvShape = {
   HEADLINE_STUDY_HORIZONS_MINUTES: wholeNumberList(HOLDING_MINUTES_MAX),
   HEADLINE_STUDY_IMPORTANCE_BUCKETS: wholeNumberList(IMPORTANCE_MAX),
   HEADLINE_STUDY_PATH_STEP_MINUTES: positiveIntMax(HOLDING_MINUTES_MAX),
+  HEADLINE_LATE_ENTRY_MINUTES: positiveIntMax(HOLDING_MINUTES_MAX),
   HEADLINE_MAX_TRADE_CHARTS: positiveIntMax(MAX_HEADLINE_TRADE_CHARTS),
   HEADLINE_TABLE_MAX_ROWS: positiveIntMax(MAX_HEADLINE_TABLE_ROWS),
   HEADLINE_DEFAULT_MIN_IMPORTANCE: wholeNumber.min(IMPORTANCE_MIN).max(IMPORTANCE_MAX),
@@ -82,6 +83,8 @@ export type HeadlineSettings = {
   studyImportanceBuckets: readonly number[];
   /** Minutes between the points of the average path. */
   studyPathStepMinutes: number;
+  /** Minutes the "entry later" check moves every priced trade's entry, with the exit kept. */
+  lateEntryMinutes: number;
   /** Trades whose candles and timeline are sent to the page for an open row, the newest first. */
   maxTradeCharts: number;
   /** Trade rows the page renders before the reader asks for all of them. Totals, the funnel and the sort count every trade. */
@@ -147,6 +150,7 @@ export function headlineSettings(e: z.output<z.ZodObject<typeof headlineEnvShape
     studyHorizonsMinutes: e.HEADLINE_STUDY_HORIZONS_MINUTES,
     studyImportanceBuckets: e.HEADLINE_STUDY_IMPORTANCE_BUCKETS,
     studyPathStepMinutes: e.HEADLINE_STUDY_PATH_STEP_MINUTES,
+    lateEntryMinutes: e.HEADLINE_LATE_ENTRY_MINUTES,
     maxTradeCharts: e.HEADLINE_MAX_TRADE_CHARTS,
     tableMaxRows: e.HEADLINE_TABLE_MAX_ROWS,
     defaults: {
