@@ -108,6 +108,7 @@ export function LandingScreen({ landing, tokenRule }: LandingScreenProps) {
           feature={landing.feature}
           ruleHref={landing.ruleHref}
           replayHref={landing.replayHref}
+          lateEntry={landing.lateEntry}
           reading={landing.reading}
         />
         <WaysPanel ways={waysOf(landing)} />

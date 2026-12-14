@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readReplayLink, readRuleLink, replayPageUrl, rulePageUrl } from "./rule-link";
+import { lateEntryPageUrl, readReplayLink, readRuleLink, replayPageUrl, rulePageUrl } from "./rule-link";
 
 const MINT = "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN";
 const DEFAULTS = {
@@ -67,5 +67,17 @@ describe("readReplayLink", () => {
 
   it("opens the same rule as the rule's own link", () => {
     expect(readRuleLink(replayLink, DEFAULTS)).toEqual({ values: DEFAULTS, invalid: [] });
+  });
+});
+
+describe("lateEntryPageUrl", () => {
+  const rule = { ...DEFAULTS, side: "buy", minImportance: 20, holdingMinutes: 60 } as const;
+
+  it("opens the same rule as the rule's own link, on the late-entry card", () => {
+    const link = lateEntryPageUrl(rule);
+    expect(link).toBe(`${rulePageUrl(rule)}#late-entry`);
+    const url = new URL(link, "https://fills.example");
+    expect(url.hash).toBe("#late-entry");
+    expect(readRuleLink(Object.fromEntries(url.searchParams), DEFAULTS)).toEqual({ values: DEFAULTS, invalid: [] });
   });
 });

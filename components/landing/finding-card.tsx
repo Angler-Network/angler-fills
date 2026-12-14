@@ -2,7 +2,7 @@ import Link from "next/link";
 import { SourceChip } from "@/components/ui/source-chip";
 import type { Featured } from "@/lib/landing/featured-rule";
 import { type Finding, signedMoveOf } from "@/lib/landing/figures";
-import type { Feature } from "@/lib/landing/read";
+import type { Feature, LateEntryLink } from "@/lib/landing/read";
 import { PROVIDERS } from "@/lib/links";
 import { formatUtcClock, formatUtcDayMonth } from "@/lib/report/view/format-time";
 import { MS_PER_SECOND } from "@/lib/time";
@@ -15,6 +15,8 @@ type FindingCardProps = {
   ruleHref: string;
   /** The same rule's link that also replays one of its headlines step by step. */
   replayHref: string;
+  /** The same rule's link that opens on its "entry later" card. */
+  lateEntry: LateEntryLink;
   /** The server is still reading the figures after a start: the card says so instead of "no headline". */
   reading: boolean;
 };
@@ -109,7 +111,7 @@ function Sources({ finding }: { finding: Finding }) {
  * after cost or what its guard kept the reader out of, and why it is the one shown. Every figure comes from the backtest
  * its link opens.
  */
-export function FindingCard({ feature, ruleHref, replayHref, reading }: FindingCardProps) {
+export function FindingCard({ feature, ruleHref, replayHref, lateEntry, reading }: FindingCardProps) {
   const runLink = (
     <Link
       href={ruleHref}
@@ -118,11 +120,10 @@ export function FindingCard({ feature, ruleHref, replayHref, reading }: FindingC
       Run this backtest
     </Link>
   );
+  const textLink =
+    "accent-focus w-fit text-control font-medium text-app-ink underline underline-offset-2 hover:text-app-accent";
   const replayLink = (
-    <Link
-      href={replayHref}
-      className="accent-focus w-fit text-control font-medium text-app-ink underline underline-offset-2 hover:text-app-accent"
-    >
+    <Link href={replayHref} className={textLink}>
       Replay a headline step by step
     </Link>
   );
@@ -162,6 +163,9 @@ export function FindingCard({ feature, ruleHref, replayHref, reading }: FindingC
         <div className="flex flex-col items-end gap-2">
           {runLink}
           {replayLink}
+          <Link href={lateEntry.href} className={textLink}>
+            Test a {lateEntry.minutes}-minute delay
+          </Link>
         </div>
       </div>
       <Facts finding={finding} />
