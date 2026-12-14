@@ -160,7 +160,7 @@ function exactValues(trade: PricedTrade, sources: RowSources): ExactValue[] {
 function estimatedInputs(trade: PricedTrade, sources: RowSources): string {
   const { estimate } = trade;
   if (estimate.impactSource === "quote") {
-    return `Live Jupiter quote at ${usd(estimate.sizeUsd)} (${sources.quoteRead ?? "read now"}) · impact ${formatPercent(estimate.entry.impactFraction)} a swap, counted on the entry and the exit`;
+    return `Backtest quote at ${usd(estimate.sizeUsd)} from Jupiter (${sources.quoteRead ?? "read now"}) · impact ${formatPercent(estimate.entry.impactFraction)} a swap, counted on the entry and the exit`;
   }
   return `Pool ${sources.costPoolName}, ${formatUsdWhole(estimate.poolLiquidityUsd)} today (${sources.liquidityRead}) · size ${usd(estimate.sizeUsd)} · impact ${formatPercent(estimate.entry.impactFraction)} in, ${formatPercent(estimate.exit.impactFraction)} out`;
 }

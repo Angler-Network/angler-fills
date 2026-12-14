@@ -3,8 +3,7 @@
 import { type LadderSwap, useSizeLadder } from "@/hooks/use-size-ladder";
 import { Button } from "@/components/ui/button";
 import { formatRate, formatUsdSize } from "@/lib/format";
-import { formatUtcClock } from "@/lib/report/view/format-time";
-import { MS_PER_SECOND } from "@/lib/time";
+import { freshQuoteLabel } from "@/lib/headline/view/quote-labels";
 
 const HEAD = "px-3 py-2 text-[11px] font-normal text-app-muted";
 const CELL = "px-3 py-2 text-right tabular-nums";
@@ -33,12 +32,12 @@ export function SizeLadder({ swap }: { swap: LadderSwap }) {
       </p>
     );
   }
-  const clock = formatUtcClock(Math.floor(Date.parse(state.readAt) / MS_PER_SECOND)).slice(0, 5);
   return (
     <div className="flex flex-col gap-1">
       <table className="w-full text-control">
         <caption className="pb-1 text-left text-caption text-app-muted">
-          The same rule at three sizes, quoted {clock} UTC: the round trip, network fees included, and its parts.
+          <span className="text-app-ink">{freshQuoteLabel(state.readAt)}.</span> The same rule at three sizes: the round
+          trip, network fees included, and its parts.
         </caption>
         <thead>
           <tr className="border-b border-app-hairline">
