@@ -31,6 +31,8 @@ export const BACKTEST_FIELDS: FieldDocs = {
   suggestion: "Set when the rule listed no trade: the smallest minimum importance that gives trades. Null otherwise.",
   study:
     "The move of the price after the headlines of the rule, in basis points: median and quartiles by horizon and by importance, and the median path.",
+  lateEntry:
+    "Every trade with an entry and an exit price (any status) again with the entry `delayMinutes` later and the same exit, gross in the rule's direction, in bps. The late entry is the close of the CoinGecko minute candle that opens exactly `delayMinutes` after the entry candle; a headline without that candle, or whose late candle is not before the exit, is left out of both groups (`excluded`). Medians use the same quartile rule as `study`; `differenceOfMediansBps` is the late median minus the receipt median, not the median of each headline's change. `flipped` counts headlines whose gross is above zero in one scenario and below zero in the other; a zero flips nothing. `rows` gives each headline's three candles and both gross values.",
   tradeCharts: "The candles around each trade that has an entry price, by news id, for a chart.",
   articles:
     "The article behind each trade, by news id, with its ingest time (`ingestedAt`): the app could not have known the news before it.",

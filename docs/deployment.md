@@ -100,6 +100,7 @@ To pin a release, use `sha-<short commit>` instead of `main`.
 | `HEADLINE_STUDY_HORIZONS_MINUTES`       | no                        | yes      | `5,15,60` (minutes after the entry at which the event study reads the move)                                     |
 | `HEADLINE_STUDY_IMPORTANCE_BUCKETS`     | no                        | yes      | `45,60` (importance at which a new bucket of the event study starts)                                            |
 | `HEADLINE_STUDY_PATH_STEP_MINUTES`      | no                        | yes      | `5` (minutes between the points of the average path)                                                            |
+| `HEADLINE_LATE_ENTRY_MINUTES`           | no                        | yes      | `5` (at most 240; minutes the entry-later check moves each priced trade's entry, same exit)                     |
 | `HEADLINE_MAX_TRADE_CHARTS`             | no                        | yes      | `60` (at most 200; trades whose candles and timeline the page gets)                                             |
 | `HEADLINE_TABLE_MAX_ROWS`               | no                        | yes      | `100` (at most 1000; trade rows the page renders before "Show all")                                             |
 | `HEADLINE_MAX_TRADE_CHARTS`             | no                        | yes      | `60` (at most 200; trades whose candles the page gets, newest first)                                            |

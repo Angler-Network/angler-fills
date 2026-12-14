@@ -194,6 +194,18 @@ test("the result shows the move of the price after a headline with its sample si
   await expect(study.getByText(/Your round trip costs [\d.]+% \([\d.]+ bps\) at \$1,000\./)).toBeVisible();
   await expect(study.getByText(/n = \d+/).first()).toBeVisible();
 
+  // The same headlines with the entry later: the toggle switches the large median between the two entries.
+  const late = result.getByRole("region", { name: /^If the entry had been \d+ minutes later$/ });
+  await expect(late.getByText("Gross · historical · 0 executed", { exact: true })).toBeVisible();
+  await expect(late.getByText(/^\S+: \d+ of \d+ headlines compared$/)).toBeVisible();
+  const entry = late.getByRole("group", { name: "Entry" });
+  const later = entry.getByRole("button", { name: /^\+\d+ min$/ });
+  const median = late.locator("dd").first();
+  const atReceipt = (await median.textContent()) ?? "";
+  await later.click();
+  await expect(later).toHaveAttribute("aria-pressed", "true");
+  await expect(median).not.toHaveText(atReceipt);
+
   const row = await openTrade(page);
   await expect(row.getByRole("img", { name: /^Minute candles from \d\d:\d\d to \d\d:\d\d UTC/ })).toBeVisible();
 });

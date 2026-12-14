@@ -18,6 +18,7 @@ import { BacktestSources } from "./backtest-sources";
 import { BacktestTotals } from "./backtest-totals";
 import { EventStudyBlock } from "./event-study-block";
 import { FunnelBar } from "./funnel-bar";
+import { LateEntryCard } from "./late-entry-card";
 import type { RowReplay } from "./row-replay";
 import { StockNotice } from "./stock-notice";
 import { TradeChart } from "./trade-chart";
@@ -102,6 +103,15 @@ export function BacktestContent({ response, onChangeRule, replay, tableMaxRows }
           <BacktestTotals response={response} onChangeRule={onChangeRule} />
           <TimelineSummaryLine summary={response.timelineSummary} />
           <EventStudyBlock study={response.study} symbol={response.token.symbol} rule={response.result.rule} />
+          {response.lateEntry.priced > 0 && (
+            <LateEntryCard
+              late={response.lateEntry}
+              symbol={response.token.symbol}
+              pool={response.pool}
+              candles={response.provenance}
+              news={response.newsProvenance}
+            />
+          )}
           <FunnelBar funnel={funnel} selected={selected} onSelect={setSelected} />
           <TradeTable
             trades={trades}

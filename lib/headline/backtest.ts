@@ -76,11 +76,16 @@ function pricesOf(item: NewsInput, { candles, maxGapMinutes, rule }: Context): P
   const exitTime = entry.candleTime + rule.holdingMinutes * SECONDS_PER_MINUTE;
   const exit = firstCloseOpeningAtOrAfter(candles, exitTime, maxGapMinutes);
   if (exit === null) return { priced: false, missing: "exit", entry };
-  return { priced: true, entry, exit, priceMove: parseDecimal(exit.price).div(parseDecimal(entry.price)).minus(1) };
+  return { priced: true, entry, exit, priceMove: priceMoveOf(entry, exit) };
 }
 
+/** exit price / entry price - 1. */
+export const priceMoveOf = (entry: PricePoint, exit: PricePoint): Decimal =>
+  parseDecimal(exit.price).div(parseDecimal(entry.price)).minus(1);
+
 /** A sell gives the token up at the entry and takes the same amount back at the exit: it earns what a buy loses. */
-const directed = (rule: Rule, priceMove: Decimal): Decimal => (rule.side === "buy" ? priceMove : priceMove.neg());
+export const directed = (rule: Pick<Rule, "side">, priceMove: Decimal): Decimal =>
+  rule.side === "buy" ? priceMove : priceMove.neg();
 
 function edgeOf(prices: readonly Prices[], { rule, estimate }: Context, minSample: number): EdgeCheck {
   const moves = prices.flatMap((found) => (found.priced ? [directed(rule, found.priceMove).times(BPS_SCALE)] : []));

@@ -7,6 +7,7 @@ import { quoteCheckSchema } from "./quote-check-schema";
 import { ruleLockSchema } from "./lock/schema";
 import { backtestResultSchema } from "./result-schema";
 import { ruleSchema } from "./rule";
+import { lateEntrySchema } from "./study/late-entry-schema";
 import { studySchema, tradeChartsSchema } from "./study/schema";
 import { timelineStepSchema, timelineSummarySchema } from "./timeline/schema";
 import { HOLDING_MINUTES_MAX, IMPORTANCE_MAX, IMPORTANCE_MIN, KEYWORD_MAX_LENGTH, type Rule } from "./types";
@@ -155,6 +156,8 @@ export const backtestResponseSchema = z.object({
   suggestion: z.object({ minImportance: z.number().int(), trades: z.number().int().nullable() }).nullable(),
   /** The move of the price after the headlines of the rule, by importance, and its average path. */
   study: studySchema,
+  /** Every priced trade again with the entry `HEADLINE_LATE_ENTRY_MINUTES` later and the same exit: gross moves only. */
+  lateEntry: lateEntrySchema,
   /** The candles round each trade that has an entry price, by news id, for the chart of an open row. */
   tradeCharts: tradeChartsSchema,
   /** The article of each trade, by news id. */
