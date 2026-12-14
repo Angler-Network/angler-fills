@@ -1,11 +1,12 @@
-import { formatRate, formatUsdSize } from "@/lib/format";
+import { formatRate, formatRateParts, formatUsdSize } from "@/lib/format";
 import { parseDecimal } from "@/lib/money";
 import type { Rule } from "@/lib/headline/types";
 import type { Study } from "@/lib/headline/study/schema";
 
+/** A move in bps as "+0.03% (3.3 bps)". A move that rounds to zero gets no sign. */
 export function signedRate(value: string): string {
   const text = formatRate(value);
-  return parseDecimal(value).gt(0) ? `+${text}` : text;
+  return parseDecimal(value).gt(0) && formatRateParts(value).basis !== "0 bps" ? `+${text}` : text;
 }
 
 /** "45 to 59" or "60 and more": the importance a bucket holds. */

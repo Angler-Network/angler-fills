@@ -32,11 +32,11 @@ describe("lateEntryView", () => {
   it("names the counts, the medians and their difference with their signs", () => {
     const view = lateEntryView(late(), "JUP");
     expect(view.scenarios.map(({ label, median }) => [label, median])).toEqual([
-      ["At receipt", "+3.3 bps"],
-      ["+5 min", `${MINUS}23 bps`],
+      ["At receipt", "+0.03% (3.3 bps)"],
+      ["+5 min", `${MINUS}0.23% (${MINUS}23 bps)`],
     ]);
     expect(view.compared).toBe("JUP: 29 of 33 headlines compared");
-    expect(view.difference).toBe(`Difference of the medians: ${MINUS}26.3 bps`);
+    expect(view.difference).toBe(`Difference of the medians: ${MINUS}0.26% (${MINUS}26.3 bps)`);
     expect(view.flipped).toBe("7 of 29 changed sign");
     expect(view.excluded).toBe("4 headlines left out of both groups: 4 with no candle exactly 5 min after the entry.");
     expect(view.blocked).toBe("33 of 33 blocked by the rule");
@@ -72,10 +72,10 @@ describe("lateEntryView", () => {
 
 describe("signedBps", () => {
   it.each([
-    ["12.34", "+12.3 bps"],
-    ["-0.04", "0 bps"],
-    ["0.04", "0 bps"],
-    ["0", "0 bps"],
+    ["12.34", "+0.12% (12.3 bps)"],
+    ["-0.04", "0.00% (0 bps)"],
+    ["0.04", "0.00% (0 bps)"],
+    ["0", "0.00% (0 bps)"],
   ])("%s reads %s", (value, text) => {
     expect(signedBps(value)).toBe(text);
   });
@@ -96,8 +96,8 @@ describe("lateRowView", () => {
       entry: "8 Dec 2026, 12:00 UTC · 0.512345678901",
       late: "8 Dec 2026, 12:05 UTC · 0.5",
       exit: "8 Dec 2026, 13:00 UTC · 0.55",
-      grossAtReceipt: "+735 bps",
-      grossLate: "+1000 bps",
+      grossAtReceipt: "+7.35% (735 bps)",
+      grossLate: "+10.00% (1000 bps)",
     });
   });
 });
