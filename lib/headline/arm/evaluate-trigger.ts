@@ -107,14 +107,20 @@ export async function evaluateTrigger(
   if (amount === null) throw new Error("The size of the trade is too small to buy with USDC.");
   // Stamped before the request: the quote is at least this old when it arrives.
   const quotedAt = Date.now();
-  const { quote, provenance } = await loadQuote(
+  const { quote, provenance, networkFee } = await loadQuote(
     { inputMint: USDC.mint, outputMint: rule.token, amount, slippageBps: null },
     signal,
   );
   const measured = await measureShares(rule, quote, inputs.quoteReferenceUsd, signal);
   return {
     ...common,
-    guard: runGuard({ ...guardInput, quotePriceImpact: quote.priceImpactPct, measured }),
+    // The fee the swap of this quote is expected to pay, priority included, as the swap card counts it.
+    guard: runGuard({
+      ...guardInput,
+      networkFeeLamports: networkFee.lamports,
+      quotePriceImpact: quote.priceImpactPct,
+      measured,
+    }),
     quote,
     quoteProvenance: provenance,
     quotedAt,

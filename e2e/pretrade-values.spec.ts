@@ -13,10 +13,14 @@ const SIZE_LAMPORTS = 1_000_000_000n;
 /** The row labels whose values hold the longest text: rates, dollars with four places and bps, and the pool liquidity. */
 const ROW_LABELS: (string | RegExp)[] = [
   "Rate at your size (Jupiter)",
-  "Rate at about $1 (Jupiter, reference)",
+  "Rate at about $1, this way (Jupiter)",
+  "Rate at about $1, the other way (Jupiter)",
+  "Arrival mid (between the two $1 rates)",
   /^Value of the trade \(/,
-  "Size cost (the rate your size loses)",
-  "Total expected cost",
+  "Size impact (against the $1 rate)",
+  "Pool fees and spread (the $1 rate against the mid)",
+  "Network fee, base and priority",
+  "Total, all in",
   "Worst case, at the minimum received",
   "Main pool on Coingecko",
   "This trade, as a share of the pool",
@@ -44,7 +48,7 @@ test("every value of the pre-trade panel is shown in full inside the swap card",
   const card = page.getByRole("region", { name: "Swap" });
   await card.getByLabel("You pay").fill(SELL_AMOUNT);
   await openDetails(page);
-  await expect(card.getByText("Total expected cost")).toBeVisible();
+  await expect(card.getByText("Total, all in")).toBeVisible();
   await expect(card.getByText("Main pool on Coingecko")).toBeVisible();
   const cardBox = await card.boundingBox();
 

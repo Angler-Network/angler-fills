@@ -11,6 +11,8 @@ import { quoteProvenance } from "@/lib/jupiter/quote-answer";
 import type { JupiterQuote } from "@/lib/jupiter/schema";
 import type { Provenance } from "@/lib/provenance";
 import type { PoolPricing } from "@/lib/solana/scaled-unit";
+import { networkFeeEstimate } from "@/lib/swap/fee-estimate";
+import type { NetworkFeeEstimate } from "@/lib/swap/fee-estimate-schema";
 import { USDC } from "@/lib/solana/tokens";
 import { mainPool } from "@/lib/spot/main-pool";
 import { poolsHolding, tokenPriceUsd, tokenSide } from "@/lib/spot/pools";
@@ -48,6 +50,8 @@ export type QuoteLeg =
         exitReference: JupiterQuote;
       } | null;
       pricePool: { address: string; name: string };
+      /** The network fee the entry swap is expected to pay, base and priority (`networkFeeEstimate`); each swap of the trade pays it. */
+      networkFee: NetworkFeeEstimate;
       quoteProvenance: Provenance;
       pricesProvenance: Provenance;
     }
@@ -115,7 +119,10 @@ export async function readQuoteLeg(args: QuoteLegArgs): Promise<QuoteLeg> {
   } catch (error) {
     return notRead(`Jupiter gave no quote: ${toJupiterFailure(error).body.message}`);
   }
-  const sized = await readSizedQuotes(plan, quote, rule.sizeUsd, config.quoteReferenceUsd);
+  const [sized, networkFee] = await Promise.all([
+    readSizedQuotes(plan, quote, rule.sizeUsd, config.quoteReferenceUsd),
+    networkFeeEstimate(quote, config),
+  ]);
   const readAt = new Date();
   const read = times([args.poolsReadAt, usdc.readAt]);
   return {
@@ -125,6 +132,7 @@ export async function readQuoteLeg(args: QuoteLegArgs): Promise<QuoteLeg> {
     quote,
     sized,
     pricePool: { address: pool.address, name: pool.name },
+    networkFee,
     quoteProvenance: quoteProvenance(readAt),
     pricesProvenance: await coingeckoProvenance(
       config,

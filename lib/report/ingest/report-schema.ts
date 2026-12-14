@@ -43,6 +43,9 @@ const marketPrice = z.object({
   rule: z.enum(["prev_close", "own_open", "nearest"]),
   candleTimestamp: z.number().int(),
   ageSeconds: z.number().int().nullable(),
+  /** The candle's low and high. Absent in answers made before they were kept. */
+  low: decimal.optional(),
+  high: decimal.optional(),
 });
 
 const networkFee = z.discriminatedUnion("status", [

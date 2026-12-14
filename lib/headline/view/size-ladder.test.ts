@@ -29,13 +29,14 @@ describe("ladderPlans", () => {
 describe("ladderRow", () => {
   it.each([
     [
-      // $1,000 in, 997.9776 back: 20.22 bps, plus a $0.29 fee per swap on $1,000 (2.9 bps each).
-      "the direct round trip plus both fees",
+      // $1,000 in, 997.9776 back: 20.22 bps direct; against the arrival mid of the two $1 quotes each swap pays about
+      // half, 20.23 together, all of it pool fees and spread. Plus a $0.29 fee per swap on $1,000 (2.9 bps each).
+      "the round trip against the mid plus both fees",
       "1000",
       "0.29",
-      { roundTrip: 26.02, route: 20.22 },
+      { roundTrip: 26.03, route: 20.24 },
     ],
-    ["no fee without a SOL price", "1000", null, { roundTrip: 20.22, route: 20.22 }],
+    ["no fee without a SOL price", "1000", null, { roundTrip: 20.23, route: 20.24 }],
   ])("prices %s", (_name, sizeUsd, feeUsd, expected) => {
     const row = ladderRow(
       sizeUsd,

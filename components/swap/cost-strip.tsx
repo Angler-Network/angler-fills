@@ -23,8 +23,8 @@ type CostStripProps = {
 };
 
 /**
- * The cost of the swap as the first thing after the amount: how much, how bad, and the worst case, all from two Jupiter
- * quotes of the pair (at the trade's size and at about one dollar). The rows are under Details.
+ * The all-in cost of the swap as the first thing after the amount: how much, how bad, its three parts and the worst case,
+ * from Jupiter quotes of the pair (at the trade's size, and at about one dollar each way). The rows are under Details.
  */
 export function CostStrip({ cost, liquidity, levels }: CostStripProps) {
   const thin = liquidity?.flagged === true;
@@ -44,9 +44,11 @@ export function CostStrip({ cost, liquidity, levels }: CostStripProps) {
       <p className="text-caption tabular-nums text-app-muted">
         Worst case {amountText(cost.worstCase) ?? formatRate(cost.worstCase.totalBps)} if the price slips to your limit
       </p>
-      <p className="text-caption text-app-muted">
-        The price impact of this size against a $1 quote, plus the network fee. The route&apos;s pool fees, which a swap
-        of any size pays, are not in it.
+      <p className="text-caption tabular-nums text-app-muted">
+        All in: size impact {formatRate(cost.expected.impactBps)}, pool fees and spread{" "}
+        {formatRate(cost.expected.spreadBps)}, network fee {formatRate(cost.expected.networkFeeBps)} with its priority
+        fee. Measured against the arrival mid of two $1 quotes, one each way, as the guard and the backtest count a
+        swap.
       </p>
       {thin && liquidity.tradeShare !== null && (
         <p role="alert" className="text-caption text-app-danger">

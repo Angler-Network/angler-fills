@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { parseDecimal } from "@/lib/money";
-import { referenceAmount, roundTripShares, sizeCostBps, sizeImpact } from "./quoted-cost";
+import { midRate, referenceAmount, roundTripShares, sizeCostBps, sizeImpact, swapShares } from "./quoted-cost";
 
 describe("sizeCostBps", () => {
   it.each([
@@ -55,10 +55,11 @@ describe("roundTripShares", () => {
         size: { inAmount: "4935750000", outAmount: "998472000" },
         reference: { inAmount: "4900000", outAmount: "991240" },
       },
-      { total: 20.07, route: 20.07, entry: 10.04, exit: 10.04 },
+      // Against the arrival mid each swap pays about half of the 20.07 bps direct round trip.
+      { total: 20.08, route: 20.1, entry: 10.03, exit: 10.05 },
     ],
     [
-      "each swap's impact plus half the rest",
+      "each swap's impact plus its side of the spread",
       {
         size: { inAmount: "1000000000", outAmount: "4950000000" },
         reference: { inAmount: "1000000", outAmount: "5000000" },
@@ -67,19 +68,7 @@ describe("roundTripShares", () => {
         size: { inAmount: "4950000000", outAmount: "965000000" },
         reference: { inAmount: "5000000", outAmount: "980000" },
       },
-      { total: 350, route: 196.4, entry: 198.2, exit: 151.8 },
-    ],
-    [
-      "impacts larger than the round trip, scaled down to it",
-      {
-        size: { inAmount: "1000000000", outAmount: "4900000000" },
-        reference: { inAmount: "1000000", outAmount: "5000000" },
-      },
-      {
-        size: { inAmount: "4900000000", outAmount: "990000000" },
-        reference: { inAmount: "4900000", outAmount: "1030000" },
-      },
-      { total: 100, route: 0, entry: 33.99, exit: 66.01 },
+      { total: 353.06, route: 201.01, entry: 199.5, exit: 153.56 },
     ],
   ])("measures %s", (_name, entry, exit, expected) => {
     const trip = roundTripShares(entry, exit);
@@ -89,5 +78,35 @@ describe("roundTripShares", () => {
     expect(parseDecimal(trip.entry).plus(parseDecimal(trip.exit)).toFixed(12)).toBe(
       parseDecimal(trip.total).toFixed(12),
     );
+  });
+});
+
+describe("midRate and swapShares", () => {
+  // Live, 14 December 2026, 21:06 UTC: 1 USDC buys 5.225575 JUP; 5.2 JUP sell for 0.994677 USDC.
+  const buy = { inAmount: "1000000", outAmount: "5225575" };
+  const sell = { inAmount: "5200000", outAmount: "994677" };
+
+  it("puts the mid between the two $1 rates, at the pool's price", () => {
+    // The pool's own price then, from its sqrt price on chain, was 5.2257 JUP per USDC (0.191363 USDC per JUP).
+    // Coingecko priced the same pool at 0.190027 USDC per JUP, 70 bps lower.
+    expect(midRate(buy, sell).toNumber()).toBeCloseTo(5.2267, 4);
+  });
+
+  it.each([
+    ["the $1 swap itself pays only the pool fee and half the spread", buy, { total: 2.15, impact: 0, spread: 2.15 }],
+    [
+      "$3 pays its impact on top",
+      { inAmount: "3000000", outAmount: "15621900" },
+      { total: 37.12, impact: 34.97, spread: 2.15 },
+    ],
+    [
+      "a rate above the mid costs nothing, never less",
+      { inAmount: "1000000", outAmount: "5300000" },
+      { total: 0, impact: 0, spread: 2.15 },
+    ],
+  ])("%s", (_name, size, expected) => {
+    const shares = swapShares(size, buy, sell);
+    const bps = (share: string) => Number((Number(share) * 1e4).toFixed(2));
+    expect({ total: bps(shares.total), impact: bps(shares.impact), spread: bps(shares.spread) }).toEqual(expected);
   });
 });

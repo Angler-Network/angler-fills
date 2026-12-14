@@ -4,6 +4,7 @@ import { useCallback, useRef, useState } from "react";
 import { z } from "zod";
 import type { JupiterQuote } from "@/lib/jupiter/schema";
 import { fetchRoute, readApiJson } from "@/lib/api/read-json";
+import { saveExpected } from "@/lib/swap/expected-record";
 import { confirmSwap, relaySwap, SwapFailure } from "./relay-swap";
 import { useSolanaWallet } from "./use-solana-wallet";
 
@@ -74,6 +75,7 @@ export function useSwapSubmit() {
             return confirmSwap({ ...call, signature: sent });
           },
         });
+        saveExpected(quote, signature);
         if (attempt.current !== mine) return false;
         setState({ status: "sent", signature, sentAtMs });
         return true;

@@ -15,6 +15,9 @@ export type MarketPrice = {
    * read from an open can be that old. Null when no candle before the swap is in the candles given.
    */
   ageSeconds: number | null;
+  /** The low and the high of the candle the price was read from: the range its minute traded in. */
+  low?: string;
+  high?: string;
 };
 
 type CandlePrice = Omit<MarketPrice, "ageSeconds">;
@@ -31,7 +34,7 @@ function priceFrom(
   if (candle === undefined || !parseDecimal(candle[field]).gt(0)) {
     return null;
   }
-  return { price: candle[field], rule, candleTimestamp: candle.timestamp };
+  return { price: candle[field], rule, candleTimestamp: candle.timestamp, low: candle.low, high: candle.high };
 }
 
 /** The candles of one array, read once: the first candle of each minute, and every minute in order of time. */

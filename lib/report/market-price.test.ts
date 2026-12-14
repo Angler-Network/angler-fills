@@ -13,6 +13,9 @@ describe("marketPrice", () => {
       rule: "prev_close",
       candleTimestamp: MINUTE - 60,
       ageSeconds: 0,
+      // The test candle's low and high are its open.
+      low: "10",
+      high: "10",
     });
   });
 
@@ -23,6 +26,8 @@ describe("marketPrice", () => {
       rule: "own_open",
       candleTimestamp: MINUTE,
       ageSeconds: null,
+      low: "12",
+      high: "12",
     });
   });
 
@@ -34,6 +39,8 @@ describe("marketPrice", () => {
       rule: "nearest",
       candleTimestamp: MINUTE - 16 * 60,
       ageSeconds: 15 * 60,
+      low: "20",
+      high: "20",
     });
     const beyondLimit = [candle(MINUTE - 17 * 60, "20", "21")];
     expect(marketPrice(beyondLimit, SWAP_AT, MAX_GAP)).toBeNull();

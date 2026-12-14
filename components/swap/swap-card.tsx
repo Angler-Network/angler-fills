@@ -215,6 +215,7 @@ export function SwapCard({
       {amount !== null && quoteState.status !== "idle" && quoteNeedsAttention && quoteBlock}
       <PreTradePanel
         quote={quote}
+        networkFee={quote !== null && quoteState.status === "ready" ? quoteState.networkFee : null}
         quoteLoading={amount !== null && quoteState.status === "loading"}
         sellToken={payToken}
         buyToken={receiveToken}
