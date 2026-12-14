@@ -8,7 +8,7 @@ import type { NetworkFeeEstimate } from "./fee-estimate-schema";
 
 type FeeConfig = Pick<
   AppConfig,
-  "solanaRpcUrl" | "upstreamTimeoutMs" | "networkFeeEstimateLamports" | "swap" | "solanaRpc"
+  "solanaRpcUrl" | "upstreamTimeoutMs" | "networkFeeEstimateLamports" | "swap" | "quoteShareSeconds"
 >;
 
 const MICRO_LAMPORTS_PER_LAMPORT = 1_000_000n;
@@ -17,8 +17,12 @@ const MAX_KEPT = 200;
 
 let kept: TtlCache<number[]> | null = null;
 
+/**
+ * Recent fees change with every slot, so they are kept only as long as a quote is shared (`QUOTE_SHARE_SECONDS`): the
+ * quotes of one card read share one fee read, and the next quote reads the fees again.
+ */
 function feesOf(accounts: string[], config: FeeConfig): Promise<number[]> {
-  kept ??= new TtlCache(config.solanaRpc.feeCacheSeconds * MS_PER_SECOND, 0, MAX_KEPT);
+  kept ??= new TtlCache(config.quoteShareSeconds * MS_PER_SECOND, 0, MAX_KEPT);
   return kept.get([...accounts].sort().join(","), () => recentPriorityFees(accounts, config));
 }
 
