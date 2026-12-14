@@ -5,7 +5,7 @@ import { type AppConfig, getConfig } from "@/lib/config";
 import type { NetworkFeeRead } from "@/lib/solana/network-fee-read";
 import type { TransactionFacts } from "@/lib/solana/transaction-facts";
 import { type FeeReadBudget, readNetworkFee } from "@/lib/solana/transaction-fee";
-import { SOL_DECIMALS } from "@/lib/solana/tokens";
+import { getSellTokens, SOL_DECIMALS } from "@/lib/solana/tokens";
 import { tokenSymbols } from "../ingest/build-report";
 import { reportProvenance } from "../ingest/report-provenance";
 import { reportSources } from "../ingest/report-sources";
@@ -154,7 +154,11 @@ export async function buildTxReport(
       priorityLamports: parts?.priorityLamports ?? null,
     },
     costLevels: config.swap.costLevels,
-    tokenSymbols: value.symbols,
+    // The tokens the app itself trades (SOL, USDC) are named even when Coingecko lists no pool of the swap.
+    tokenSymbols: {
+      ...Object.fromEntries(getSellTokens(config.solMint).map((token) => [token.mint, token.symbol])),
+      ...value.symbols,
+    },
     provenance: { coingecko: provenance.coingecko, solana: provenance.solana },
     sources: {
       marketPrice: {
