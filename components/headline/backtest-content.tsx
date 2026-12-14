@@ -19,6 +19,7 @@ import { BacktestTotals } from "./backtest-totals";
 import { EventStudyBlock } from "./event-study-block";
 import { FunnelBar } from "./funnel-bar";
 import { LateEntryCard } from "./late-entry-card";
+import { PublisherOutCard } from "./publisher-out-card";
 import type { RowReplay } from "./row-replay";
 import { StockNotice } from "./stock-notice";
 import { TradeChart } from "./trade-chart";
@@ -112,6 +113,7 @@ export function BacktestContent({ response, onChangeRule, replay, tableMaxRows }
               news={response.newsProvenance}
             />
           )}
+          <PublisherOutCard response={response} />
           <FunnelBar funnel={funnel} selected={selected} onSelect={setSelected} />
           <TradeTable
             trades={trades}

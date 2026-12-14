@@ -33,6 +33,8 @@ export const BACKTEST_FIELDS: FieldDocs = {
     "The move of the price after the headlines of the rule, in basis points: median and quartiles by horizon and by importance, and the median path.",
   lateEntry:
     "Every trade with an entry and an exit price (any status) again with the entry `delayMinutes` later and the same exit, gross in the rule's direction, in bps. The late entry is the close of the CoinGecko minute candle that opens exactly `delayMinutes` after the entry candle; a headline without that candle, or whose late candle is not before the exit, is left out of both groups (`excluded`). Medians use the same quartile rule as `study`; `differenceOfMediansBps` is the late median minus the receipt median, not the median of each headline's change. `flipped` counts headlines whose gross is above zero in one scenario and below zero in the other; a zero flips nothing. `rows` gives each headline's three candles and both gross values.",
+  byPublisher:
+    "The median gross move (bps, the rule's direction) of the trades with an entry and an exit price, first of all of them (`baseline`), then with each article domain left out in turn: per domain the headlines left out, the headlines left, the median of the rest (null when none is left) and the news ids. A domain is the link's host without `www.`; `domain` null holds the headlines with no link. Historical only: it changes no trade, total or gate.",
   tradeCharts: "The candles around each trade that has an entry price, by news id, for a chart.",
   articles:
     "The article behind each trade, by news id, with its ingest time (`ingestedAt`): the app could not have known the news before it.",
