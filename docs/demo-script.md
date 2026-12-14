@@ -2,7 +2,7 @@
 
 A 2:40 walk through Angler Fills on the live site, <https://fills.angler.network>. Each shot names its exact URL. It needs no wallet and no key. Nothing is signed and no money moves.
 
-The shots were walked on the live build on 13 December 2026, between 22:40 and 22:55 UTC, and the figures below are what the screen showed then. Figures that come from a live quote or a live price move with every read: read the screen, not this page. Each shot says which figures move.
+Shots 1 to 4 and 7 were walked on the live build on 13 December 2026, between 22:40 and 22:55 UTC, and shots 5 and 6 on 14 December 2026 at 05:20 UTC; the figures below are what the screen showed then. Figures that come from a live quote or a live price move with every read: read the screen, not this page. Each shot says which figures move.
 
 ## Before you start
 
@@ -18,11 +18,13 @@ The shots were walked on the live build on 13 December 2026, between 22:40 and 2
 | Time        | Shot | Part                                     | URL                                              |
 | ----------- | ---- | ---------------------------------------- | ------------------------------------------------ |
 | 0:00 - 0:10 | 1    | A real JUP headline, blocked by cost     | Tab 1, `/headline?…&maxCostBps=10&replay=newest` |
-| 0:10 - 0:40 | 2    | The chain behind the decision            | Tab 1, same page                                 |
-| 0:40 - 1:10 | 3    | The cost: round trip, impact, pool fees  | Tab 2, `/headline?…&maxCostBps=100`              |
-| 1:10 - 1:35 | 4    | The same rule at $100, $1,000 and $5,000 | Tab 2, same page                                 |
-| 1:35 - 2:20 | 5    | Check one transaction                    | Tab 3, `/report/tx`, then the sample             |
-| 2:20 - 2:40 | 6    | Close                                    | Tab 3                                            |
+| 0:10 - 0:35 | 2    | The chain behind the decision            | Tab 1, same page                                 |
+| 0:35 - 1:00 | 3    | The cost: round trip, impact, pool fees  | Tab 2, `/headline?…&maxCostBps=100`              |
+| 1:00 - 1:15 | 4    | The same rule at $100, $1,000 and $5,000 | Tab 2, same page                                 |
+| 1:15 - 1:35 | 5    | Five minutes late                        | Tab 2, same page                                 |
+| 1:35 - 1:50 | 6    | One publisher out, and how fast it came  | Tab 2, same page                                 |
+| 1:50 - 2:25 | 7    | Check one transaction                    | Tab 3, `/report/tx`, then the sample             |
+| 2:25 - 2:40 | 8    | Close                                    | Tab 3                                            |
 
 Speak at about 130 words per minute. If a shot runs long, say less. Do not speed up.
 
@@ -35,35 +37,49 @@ Speak at about 130 words per minute. If a shot runs long, say less. Do not speed
 - Say: "A real Jupiter headline, replayed. The rule would buy a thousand dollars of JUP. The guard blocks it: the round trip costs more than the limit."
 - On screen: "Blocked: estimated cost 0.19% (19.3 bps) is above your 0.10% (10 bps) limit." and "No edge. Cost 19.3 bps is above the median move of 3.3 bps after 60 min (n = 33)." The cost moves with the quote; it stays above 10 bps.
 
-### 2. The chain behind the decision (0:10 - 0:40)
+### 2. The chain behind the decision (0:10 - 0:35)
 
 - URL: tab 1, same page.
 - Do: scroll up to "1. The headline", then down through steps 2, 3 and 4, slowly, and stop on "6. The JSON answers".
 - Say: "Every step is shown. The headline, and when Angler read it. Why it counts for JUP. The CoinGecko minute candles for the entry and the exit. The Jupiter quote read now. And the raw answers, as JSON."
 - On screen: "Published 11 Dec 2026, 16:08 UTC", "Jupiter launched the Adaptive Swap beta for large swaps on Solana…", importance 25; "This headline is one of the 33 linked items"; "Entry: the close of the candle that opens 11 Dec 2026, 16:09:00 UTC, $0.189704", "It opens 51 s after Angler read the news", "Exit … 17:09:00 UTC, $0.189919"; "4. The Jupiter quote, read now" with the time it was asked; two JSON links. The headline and candles are fixed; the quote time moves.
 
-### 3. The cost: round trip, impact, pool fees (0:40 - 1:10)
+### 3. The cost: round trip, impact, pool fees (0:35 - 1:00)
 
 - URL: tab 2, <https://fills.angler.network/headline?token=JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN&side=buy&minImportance=20&keyword=&sizeUsd=1000&holdingMinutes=60&maxCostBps=100>
 - Do: show "Totals", then point at the line that starts "Cost at today's route".
 - Say: "Over thirty-three JUP headlines, the median move is three basis points. A round trip costs about twenty: buy, then sell straight back, from two live Jupiter quotes. Part is the size moving the price, part is the pool fee that any size pays. So the guard blocks every trade."
 - On screen: "The guard blocks every trade of this rule." "No edge. Cost 19.7 bps is above the median move of 3.3 bps after 60 min (n = 33)." "Cost at today's route, quoted 22:50 UTC: Buying $1,000 of JUP and selling it straight back costs 0.20% (19.7 bps) for the round trip, network fees included. Of that, the size moves the price 0.08% (8.3 bps) on the way in and 0.07% (6.7 bps) on the way out, against a 1 USD quote of the same pair; 0.05% (4.7 bps) is the route's pool fees and spread, which a quote of any size pays." The cost and its parts move with the quote.
 
-### 4. The same rule at $100, $1,000 and $5,000 (1:10 - 1:35)
+### 4. The same rule at $100, $1,000 and $5,000 (1:00 - 1:15)
 
 - URL: tab 2, same page.
 - Do: click **Price this rule at $100, $1,000 and $5,000** under the cost line. Wait for the table (a few seconds).
 - Say: "The same rule at three sizes, from twelve live quotes. The bigger the trade, the more it costs: size is part of the risk."
 - On screen: "The same rule at three sizes, quoted … UTC", a table with Round trip, Impact in, Impact out and Pool fees and spread. At 22:50 UTC: $100 0.08% (8.5 bps), $1,000 0.20% (20.3 bps), $5,000 0.31% (31.1 bps). The figures move with the quotes; the order stays.
 
-### 5. Check one transaction (1:35 - 2:20)
+### 5. Five minutes late (1:15 - 1:35)
+
+- URL: tab 2, same page.
+- Do: scroll to the card "If the entry had been 5 minutes later". Click **+5 min**, then **At receipt** again.
+- Say: "Same headlines, same exit. Had we entered five minutes later, the median move drops from plus three to minus twenty-three basis points, and seven of twenty-nine headlines change sign. Gross moves from past candles; nothing traded."
+- On screen: "Gross · historical · 0 executed", "33 of 33 blocked by the rule", "JUP: 29 of 33 headlines compared", the large median "+0.03% (3.3 bps)" at receipt and "−0.23% (−23 bps)" at +5 min, "Difference of the medians: −0.26% (−26.3 bps)", "7 of 29 changed sign", "Exit unchanged: the same candle in both.", "4 headlines left out of both groups: 4 with no candle exactly 5 min after the entry." The candles are in the past: these figures change only when a new JUP headline joins the rule.
+
+### 6. One publisher out, and how fast it came (1:35 - 1:50)
+
+- URL: tab 2, same page.
+- Do: scroll to "Remove one publisher" and pick **cryptobriefing.com (12)**. Then scroll to "Received within" and click **60 s**.
+- Say: "Drop the biggest source: the median falls to half a basis point. Keep only news received within a minute: fifteen headlines, same median."
+- On screen: "Median gross move without cryptobriefing.com +0.01% (0.5 bps)", "21 of 33 headlines left", "Baseline +0.03% (3.3 bps)"; "15 of 33 headlines received within 60 s", "+0.03% (3.3 bps)", the rows 5 min 25 +0.11% (11.3 bps) and 1 h 32 +0.02% (1.9 bps), and the slowest headline "lag 6 h 49 min 26 s". These figures change only when a new JUP headline joins the rule.
+
+### 7. Check one transaction (1:50 - 2:25)
 
 - URL: tab 3, <https://fills.angler.network/report/tx>, then the sample, <https://fills.angler.network/report/tx/4kj4TfMcKqBteijPEth9d17WLMMGW7zEJbXNZppkVADLnnzRXewcCFBAD39Y2B7YRc39rkCYe4QS8eHaT3o3sxr9>
 - Do: point at the field, then click **Try a sample**. Wait for the report (a few seconds).
 - Say: "Paste any swap signature. This one is a real swap in JUP's main pool: six and a half SOL for about eighteen hundred JUP. What went in and out comes from the transaction itself. Both sides are priced at the CoinGecko minute before the swap. This one cost almost nothing: about a fifth of a basis point, and a base network fee with no priority fee."
 - On screen: "Block time 13 Dec 2026, 22:35:43 UTC", "Paid 6.45626 SOL", "Received 1,848.75 JUP"; "Total cost $0.006729", "Cost 0.00% (0.2 bps)", "Price cost $0.006442", "Network fee $0.0002872", "5,000 lamports: base 5,000, priority 0, at SOL $57.43"; the row with the Orca pool C1Mg…W8Wz and both market prices from the 22:34 UTC minute. These figures are fixed: the swap and its minute are in the past.
 
-### 6. Close (2:20 - 2:40)
+### 8. Close (2:25 - 2:40)
 
 - URL: tab 3, same page.
 - Do: open **Exact values** in the row, then stop.
