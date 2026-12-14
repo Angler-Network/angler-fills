@@ -206,6 +206,13 @@ test("the result shows the move of the price after a headline with its sample si
   await expect(later).toHaveAttribute("aria-pressed", "true");
   await expect(median).not.toHaveText(atReceipt);
 
+  // Leaving the domain with the most headlines out leaves fewer of them than the whole sample.
+  const publisher = result.getByRole("region", { name: "Remove one publisher" });
+  const left = publisher.getByText(/^\d+ of \d+ headlines? left$/);
+  await expect(left).toHaveText(/^(\d+) of \1 headlines? left$/);
+  await publisher.getByLabel("Leave out one domain").selectOption({ index: 1 });
+  await expect(left).not.toHaveText(/^(\d+) of \1 headlines? left$/);
+
   const row = await openTrade(page);
   await expect(row.getByRole("img", { name: /^Minute candles from \d\d:\d\d to \d\d:\d\d UTC/ })).toBeVisible();
 });

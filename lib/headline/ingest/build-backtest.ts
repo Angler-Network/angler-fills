@@ -24,6 +24,7 @@ import { backtestCandles } from "./scaled-candles";
 import { timedGet } from "./timed-get";
 import { studyViews } from "./study-views";
 import { backtestTimelines, timelineSummary } from "@/lib/headline/timeline/backtest-timelines";
+import { leaveOnePublisherOut } from "@/lib/headline/study/by-publisher";
 import { recording } from "./recording";
 import { quoteCheckOf, readQuoteLeg } from "./read-quote-check";
 import { quotedSharesOf } from "@/lib/headline/quote-check";
@@ -234,6 +235,7 @@ export async function buildBacktest(
     suggestion,
     ...views,
     articles,
+    byPublisher: leaveOnePublisherOut(result.trades, articles),
     // A row shows its timeline only once it is opened: sent for the trades that get a chart, summed over every trade.
     timelines: Object.fromEntries(Object.entries(timelines).filter(([newsId]) => newsId in views.tradeCharts)),
     timelineSummary: timelineSummary(timelines),
