@@ -104,7 +104,7 @@ Click **Connect wallet** and pick a Wallet Standard wallet on Solana mainnet. Ev
 
 - `pnpm fixtures:record` records `fixtures/` from live data. `pnpm fixtures:record --headline-only` adds only the Headline Orders backtest data. See [docs/deployment.md](docs/deployment.md#record-the-fixtures).
 - `pnpm simulate:swap [mint] [size]` proves a swap up to the signature and spends nothing. It needs `COINGECKO_API_KEY`. It takes a real Jupiter quote, builds the transaction with a public wallet as payer, and simulates it.
-- `pnpm check` runs lint, the format check, the typecheck and the unit tests.
+- `pnpm check` runs lint, the format check, the typecheck and the unit tests. Each also runs alone: `pnpm lint`, `pnpm format:check`, `pnpm typecheck`, `pnpm test`. `pnpm format` rewrites the files with Prettier.
 
 ## Features
 
@@ -191,18 +191,19 @@ Coingecko data is the core of the product. The server calls the onchain API of t
 
 ## Limits and errors
 
-- **Rate limits.** The app counts the requests of each client IP per route group in a fixed window (`RATE_LIMIT_WINDOW_SECONDS`, 60 by default). When a client is over its budget, the route answers `429` with a `Retry-After` header. `/api/health` has no limit. The counters are in memory, so run one instance. The defaults are in `.env.example`:
+- **Rate limits.** The app counts the requests of each client IP per route group in a fixed window (`RATE_LIMIT_WINDOW_SECONDS`, 60 by default). When a client is over its budget, the route answers `429` with a `Retry-After` header. `/api/health` and `/api/report-progress/*` have no limit. The MCP tools count against the same budgets. The counters are in memory, so run one instance. The defaults are in `.env.example`:
 
-  | Route group                                 | Setting               | Requests per window |
-  | ------------------------------------------- | --------------------- | ------------------- |
-  | `/api/report/*`                             | `RATE_LIMIT_REPORT`   | 6                   |
-  | `/api/swap/*`                               | `RATE_LIMIT_SWAP`     | 30                  |
-  | `/api/headline/backtest`                    | `RATE_LIMIT_BACKTEST` | 20                  |
-  | `/api/gauge`                                | `RATE_LIMIT_GAUGE`    | 10                  |
-  | `/api/headline/arm`, `/api/headline/replay` | `RATE_LIMIT_ARM`      | 12                  |
-  | `/api/headline/guard`                       | `RATE_LIMIT_GUARD`    | 6                   |
-  | `/api/spot/*`                               | `RATE_LIMIT_SPOT`     | 60                  |
-  | `/api/pretrade/*`                           | `RATE_LIMIT_PRETRADE` | 30                  |
+  | Route group                                            | Setting                    | Requests per window |
+  | ------------------------------------------------------ | -------------------------- | ------------------- |
+  | `/api/report/*`, a report that is built                | `RATE_LIMIT_REPORT`        | 6                   |
+  | `/api/report/*`, a report from the cache               | `RATE_LIMIT_REPORT_CACHED` | 60                  |
+  | `/api/swap/*`                                          | `RATE_LIMIT_SWAP`          | 30                  |
+  | `/api/headline/backtest`, `/api/headline/news-profile` | `RATE_LIMIT_BACKTEST`      | 20                  |
+  | `/api/gauge`                                           | `RATE_LIMIT_GAUGE`         | 10                  |
+  | `/api/headline/arm`, `/api/headline/replay`            | `RATE_LIMIT_ARM`           | 12                  |
+  | `/api/headline/guard`, `/api/headline/timeline`        | `RATE_LIMIT_GUARD`         | 6                   |
+  | `/api/spot/*`                                          | `RATE_LIMIT_SPOT`          | 60                  |
+  | `/api/pretrade/*`                                      | `RATE_LIMIT_PRETRADE`      | 30                  |
 
   Set `RATE_LIMIT_CLIENT_IP_HEADER` when the app is behind a proxy. See [docs/deployment.md](docs/deployment.md).
 
