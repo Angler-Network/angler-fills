@@ -59,8 +59,9 @@ for (const { name, impact, verdict } of [
     name: "is blocked",
     impact: LARGE_IMPACT,
     // The quote's impact is also the estimate's, so the cost of both swaps is the first reason.
-    // Both swaps at 5% impact and 10 bps of fees: the direct round trip keeps 0.95² x 0.999² of the size, 9.94%.
-    verdict: /^Blocked: estimated cost 9\.9\d% \(99\d(\.\d)? bps\) is above your 1\.00% \(100 bps\) limit\./,
+    // Both swaps at 5% impact and 10 bps of pool fees each way: against the arrival mid each keeps 0.95 x 0.999 of
+    // its size, 5.095%, so the two cost 10.19%.
+    verdict: /^Blocked: estimated cost 10\.1\d% \(1,?01\d(\.\d)? bps\) is above your 1\.00% \(100 bps\) limit\./,
   },
 ]) {
   test(`a past headline replayed with no wallet ${name}, with the numbers, and nothing is sent`, async ({ page }) => {
