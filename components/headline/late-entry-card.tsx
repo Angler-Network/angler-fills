@@ -39,7 +39,12 @@ export function LateEntryCard({ late, symbol, pool, candles, news }: LateEntryCa
           provenance={candles}
           detail={`${pool.name} pool, ${pool.address}`}
         />
-        <SourceChip subject="News" provider={PROVIDERS.angler} provenance={news} />
+        {/* Named apart from the result's own News chip above, which keeps the "News by Angler" label. */}
+        <SourceChip
+          subject="Headlines compared (news ids in the table)"
+          provider={{ ...PROVIDERS.angler, chipLabel: PROVIDERS.angler.name }}
+          provenance={news}
+        />
       </div>
       <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
         <dl className="flex flex-col gap-1">
