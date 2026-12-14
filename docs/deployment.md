@@ -175,7 +175,7 @@ Notes:
 
 Demo mode needs no key. It is on when `COINGECKO_API_KEY` is empty or `DEMO_MODE=true`. The server then reads `fixtures/` and calls no Coingecko endpoint. The swap button is disabled.
 
-Demo mode works only when `fixtures/` holds recorded data. Until the fixtures are committed to the repository, the report in demo mode answers with `no_demo_data` and the page says that the demo has no recorded wallet. Record them first (next section) and commit them. The next push to `main` builds an image that holds them.
+Demo mode reads the recorded data in `fixtures/` (`fixtures/manifest.json` names the demo wallet, tokens and pools). It is committed, so every image holds it. To refresh it, record again (next section) and commit `fixtures/`; the next push to `main` builds an image that holds the new recording. Without `fixtures/manifest.json` the report in demo mode answers with `no_demo_data`.
 
 ## Record the fixtures
 
@@ -207,7 +207,7 @@ Measured on 8 December 2026 with the image in demo mode, no limit on the contain
 - 195 requests to `/`, `/report` and `/api/report/<wallet>`, sent at the same time, used 2.0 s of CPU in 1.9 s of wall time. One vCPU is enough for a demo. The server was idle (0.02% CPU) between requests.
 - Recommended limit: **512 MB** of memory and **1 vCPU**. The measured peak is a third of that.
 
-Not measured: the report for a wallet with recorded data. The repository holds no `fixtures/manifest.json` yet, so `/api/report/<wallet>` answered with an error in this test. A live report keeps its result in memory for `COINGECKO_CACHE_SECONDS`, for at most `REPORT_CACHE_MAX_WALLETS` wallets. Measure the memory again after the fixtures are in the image, or after the first live report.
+Not measured: the memory of a report for the recorded demo wallet (this test ran before the fixtures were committed). A live report keeps its result in memory for `COINGECKO_CACHE_SECONDS`, for at most `REPORT_CACHE_MAX_WALLETS` wallets. Measure the memory again after the fixtures are in the image, or after the first live report.
 
 ## What the public instance must add
 
@@ -251,7 +251,7 @@ The paths below spend upstream calls, so they are limited. This is what one call
 - `/api/headline/guard`. One trigger makes 1 token pools read and 1 token price read on the Pro key (2 calls), kept per token for `COINGECKO_CACHE_SECONDS`; a caller who changes the token skips the cache.
 - `/` with `?token=<mint>`. A mint that is not a known sell token makes the server read the mint from the Solana RPC. The app does not limit this path (the limiter covers `/api/*` only), so a limit in front of the app should cover it.
 
-Start values (change them after you see real traffic): 6 builds and 60 cached answers per minute per IP for `/api/report/*` (and 3 builds a minute for all clients together), 6 requests per minute per IP for `/api/headline/backtest`, 10 requests per minute per IP for `/api/gauge` (the swap card asks once per token it shows; a cached token costs no upstream call, and `GAUGE_MAX_UNCACHED_PER_HOUR` bounds the uncached ones for all clients together), 12 requests per minute per IP for `/api/headline/arm` (one armed tab needs 2), 6 requests per minute per IP for `/api/headline/guard`, 30 requests per minute per IP for `/api/swap/*`. The app answers with `429`.
+Start values (change them after you see real traffic): 6 builds and 60 cached answers per minute per IP for `/api/report/*` (and 3 builds a minute for all clients together), 20 requests per minute per IP for `/api/headline/backtest` (most answers come from the cache), 10 requests per minute per IP for `/api/gauge` (the swap card asks once per token it shows; a cached token costs no upstream call, and `GAUGE_MAX_UNCACHED_PER_HOUR` bounds the uncached ones for all clients together), 12 requests per minute per IP for `/api/headline/arm` (one armed tab needs 2), 6 requests per minute per IP for `/api/headline/guard`, 30 requests per minute per IP for `/api/swap/*`. The app answers with `429`.
 
 Also:
 
