@@ -40,6 +40,8 @@ export function TxContent({ report }: { report: TxReport }) {
   return (
     <CostLevelsProvider levels={report.costLevels}>
       <TxLegs
+        signature={report.signature}
+        feeLamports={Number(report.networkFee.lamports)}
         outcome={outcome}
         symbols={report.tokenSymbols}
         feePayer={report.feePayer}

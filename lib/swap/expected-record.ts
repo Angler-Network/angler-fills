@@ -2,6 +2,7 @@ import type Decimal from "decimal.js";
 import { z } from "zod";
 import type { JupiterQuote } from "@/lib/jupiter/schema";
 import { BPS_SCALE, Money, parseDecimal, ratioToBps, toDecimalString } from "@/lib/money";
+import { LAMPORTS_PER_SOL } from "@/lib/report/swap-cost";
 
 /**
  * What the swap card expected of a swap made in this app, kept with its signature: the all-in cost it showed and the
@@ -23,6 +24,8 @@ export const expectedRecordSchema = z.object({
   expectedFeeLamports: z.number().int(),
   /** The input's Coingecko value when the card priced it: it turns the network fee into bps. Null without a price. */
   valueInUsd: z.string().nullable(),
+  /** The SOL price the card counted the fee at; both fees are priced with it. Null (or absent in older records): none. */
+  solPriceUsd: z.string().nullish(),
   quotedAt: z.string(),
 });
 
@@ -74,26 +77,26 @@ export type ExpectedVsRealized = {
  * The realized cost of a swap made in this app against the arrival mid the card measured it with:
  *   realized = 1 - (bought / sold) / mid, plus the fee paid in bps of the value.
  * The difference from the expected cost is the landing (bought against the quote's amount, at the mid) and the fee
- * paid against the fee counted. `soldAmount` and `boughtAmount` are whole tokens, as the transaction shows them.
+ * paid against the fee counted, both fees at the SOL price the card counted with. `soldAmount` and `boughtAmount` are
+ * whole tokens, as the transaction shows them. No market price of this swap is needed, so a swap Coingecko cannot
+ * price is compared too.
  */
 export function compareRealized(
   record: ExpectedRecord,
-  actual: { soldAmount: string; boughtAmount: string; feeUsd: string | null; feeLamports: number },
+  actual: { soldAmount: string; boughtAmount: string; feeLamports: number },
 ): ExpectedVsRealized {
   const mid = parseDecimal(record.midTokens);
   const sold = parseDecimal(actual.soldAmount);
-  const unit = (amount: string, decimals: number) => new Money(amount).div(new Money(10).pow(decimals));
   const share = (bought: Decimal) => new Money(1).minus(bought.div(sold).div(mid));
-  const quotedOut = unit(record.quotedOutAmount, record.outputDecimals);
+  const quotedOut = new Money(record.quotedOutAmount).div(new Money(10).pow(record.outputDecimals));
   const value = record.valueInUsd === null ? null : parseDecimal(record.valueInUsd);
-  const feeBps = (usd: Decimal): Decimal => (value === null ? new Money(0) : ratioToBps(usd, value));
-  const paidFee: Decimal = actual.feeUsd === null ? new Money(0) : parseDecimal(actual.feeUsd);
-  // The fee the card counted, in USD at the SOL price the paid fee is priced at.
-  const countedFee =
-    actual.feeUsd === null || actual.feeLamports === 0
+  const solPrice =
+    record.solPriceUsd === null || record.solPriceUsd === undefined ? null : parseDecimal(record.solPriceUsd);
+  const feeBps = (lamports: number): Decimal =>
+    value === null || solPrice === null
       ? new Money(0)
-      : paidFee.times(record.expectedFeeLamports).div(actual.feeLamports);
-  const realized = share(parseDecimal(actual.boughtAmount)).times(BPS_SCALE).plus(feeBps(paidFee));
+      : ratioToBps(new Money(lamports).div(LAMPORTS_PER_SOL).times(solPrice), value);
+  const realized = share(parseDecimal(actual.boughtAmount)).times(BPS_SCALE).plus(feeBps(actual.feeLamports));
   const expected = parseDecimal(record.expectedBps);
   const landing = share(parseDecimal(actual.boughtAmount)).minus(share(quotedOut)).times(BPS_SCALE);
   return {
@@ -101,6 +104,9 @@ export function compareRealized(
     realizedBps: toDecimalString(realized),
     differenceBps: toDecimalString(realized.minus(expected)),
     landingBps: toDecimalString(landing),
-    feeBps: value === null ? null : toDecimalString(feeBps(paidFee.minus(countedFee))),
+    feeBps:
+      value === null || solPrice === null
+        ? null
+        : toDecimalString(feeBps(actual.feeLamports).minus(feeBps(record.expectedFeeLamports))),
   };
 }

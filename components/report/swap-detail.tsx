@@ -26,10 +26,12 @@ type SwapDetailProps = {
   network: string;
   symbols: WalletReport["tokenSymbols"];
   label: string;
+  /** False where the page shows the comparison of a swap made in this app elsewhere (the transaction check). */
+  showExpected?: boolean;
 };
 
 /** Every input of the cost of one swap, or of each leg of a transaction, so a reader can redo the figure from the row. */
-export function SwapDetail({ legs, mostExpensive, network, symbols, label }: SwapDetailProps) {
+export function SwapDetail({ legs, mostExpensive, network, symbols, label, showExpected = true }: SwapDetailProps) {
   return (
     <DataTable scrollLabel="Swap inputs, scrolls sideways" label={label} headings={HEADINGS}>
       {legs.map((row, index) => (
@@ -49,7 +51,14 @@ export function SwapDetail({ legs, mostExpensive, network, symbols, label }: Swa
               <UnreliableReasons row={row} />
             </tr>
           )}
-          <ExpectedRealizedRow row={row} />
+          {showExpected && (
+            <ExpectedRealizedRow
+              signature={row.swap.txSignature}
+              sold={row.swap.sold}
+              bought={row.swap.bought}
+              feeLamports={Number(row.swap.networkFeeLamports ?? 0)}
+            />
+          )}
         </Fragment>
       ))}
     </DataTable>

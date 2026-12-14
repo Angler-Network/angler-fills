@@ -137,6 +137,7 @@ export function usePreTrade({
       expectedBps: cost.expected.totalBps,
       expectedFeeLamports: cost.networkFee.lamports,
       valueInUsd: cost.valueInUsd,
+      solPriceUsd: ready.prices.solPriceUsd,
       quotedAt: new Date().toISOString(),
     });
   } else if (reference.state.status === "error")

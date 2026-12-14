@@ -17,18 +17,21 @@ const RECORD: ExpectedRecord = {
   expectedBps: "41.2425",
   expectedFeeLamports: 21909,
   valueInUsd: "3",
+  solPriceUsd: "56.4886587404",
   quotedAt: "2026-12-14T20:35:58.000Z",
 };
-const FEE_USD = "0.00123761002434";
 
 describe("compareRealized", () => {
+  it("needs no market price of the swap: a swap Coingecko cannot price is compared too", () => {
+    // The live buy of 14 December 2026 (3RH4…fPni): 3 USDC for 15.774068 JUP, 9,000 lamports paid, as counted.
+    const record = { ...RECORD, quotedOutAmount: "15774068", expectedFeeLamports: 9000, expectedBps: "0" };
+    const result = compareRealized(record, { soldAmount: "3", boughtAmount: "15.774068", feeLamports: 9000 });
+    expect(Number(result.landingBps)).toBeCloseTo(0, 9);
+    expect(Number(result.feeBps)).toBeCloseTo(0, 9);
+  });
+
   it("differs from the expected cost by the landing alone when the fee paid is the fee counted", () => {
-    const result = compareRealized(RECORD, {
-      soldAmount: "3",
-      boughtAmount: "15.613879",
-      feeUsd: FEE_USD,
-      feeLamports: 21909,
-    });
+    const result = compareRealized(RECORD, { soldAmount: "3", boughtAmount: "15.613879", feeLamports: 21909 });
     // 15.6219 quoted, 15.613879 received: (15.6219 - 15.613879) / 3 / 5.2267 = 5.12 bps against the mid.
     expect(Number(result.landingBps)).toBeCloseTo(5.115, 2);
     expect(Number(result.feeBps)).toBeCloseTo(0, 9);
@@ -40,7 +43,7 @@ describe("compareRealized", () => {
     const result = compareRealized(
       // The base fee alone, 5,000 lamports: 0.9415 bps of $3.
       { ...RECORD, expectedFeeLamports: 5000, expectedBps: "38.0586" },
-      { soldAmount: "3", boughtAmount: "15.6219", feeUsd: FEE_USD, feeLamports: 21909 },
+      { soldAmount: "3", boughtAmount: "15.6219", feeLamports: 21909 },
     );
     // No landing; the priority fee the card did not count, 16,909 lamports, is 3.18 bps of $3.
     expect(Number(result.landingBps)).toBeCloseTo(0, 9);
