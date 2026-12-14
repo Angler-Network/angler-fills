@@ -143,7 +143,7 @@ describe("each swap's cost from its quotes at size and at a reference", () => {
     expect(bps(cost.entryBps)).toBeCloseTo(17.694 + 2.9, 2);
     expect(bps(cost.exitBps)).toBeCloseTo(31.361 + 2.9, 2);
     expect(bps(cost.roundTripBps)).toBeCloseTo(bps(cost.entryBps) + bps(cost.exitBps), 9);
-    expect(bps(cost.routeBps ?? "NaN")).toBeCloseTo(4.62, 2);
+    expect(bps(cost.routeBps ?? "NaN")).toBeCloseTo(4.61, 2);
     expect(cost.repeatBps).toBe("2");
   });
 

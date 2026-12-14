@@ -68,18 +68,21 @@ export function midRate(buyReference: QuoteAmounts, sellReference: QuoteAmounts)
 
 /**
  * What one swap costs against the arrival mid, as shares of its size: `total` = 1 - rate at size / mid, never below 0.
- * Its parts: `impact`, what the size loses against the buy reference (`sizeImpact`); `spread`, what even the reference
- * pays against the mid, the route's pool fees and half its spread. The network fee is added by the caller.
+ * Its two parts add up to it exactly: `impact`, what the size loses against the $1 quote of the same direction
+ * (`sizeImpact`, never below 0), and `spread`, the rest, which is the route's pool fees and half its spread. When the two
+ * $1 quotes disagree (one was read a moment later) the rest can be negative, and it is kept so: the parts must add up.
+ * The network fee is added by the caller.
  */
 export type SwapShares = { total: string; impact: string; spread: string };
 
 export function swapShares(size: QuoteAmounts, buyReference: QuoteAmounts, sellReference: QuoteAmounts): SwapShares {
-  const zero = new Money(0);
   const mid = midRate(buyReference, sellReference);
+  const total = Money.max(new Money(1).minus(rateOf(size).div(mid)), new Money(0));
+  const impact = parseDecimal(sizeCostShare(size, buyReference));
   return {
-    total: toDecimalString(Money.max(new Money(1).minus(rateOf(size).div(mid)), zero)),
-    impact: sizeCostShare(size, buyReference),
-    spread: toDecimalString(Money.max(new Money(1).minus(rateOf(buyReference).div(mid)), zero)),
+    total: toDecimalString(total),
+    impact: toDecimalString(impact),
+    spread: toDecimalString(total.minus(impact)),
   };
 }
 

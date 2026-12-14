@@ -43,7 +43,8 @@ test("the pre-trade panel shows the cost of the recorded pair, the trade's share
   const mid = rate(buyReference).div(rate(sellReference)).sqrt();
   const share = Dec.max(new Dec(1).minus(rate(size).div(mid)), 0);
   const impact = Dec.max(new Dec(1).minus(rate(size).div(rate(buyReference))), 0);
-  const spread = Dec.max(new Dec(1).minus(rate(buyReference).div(mid)), 0);
+  // The rest of the all-in share: the parts the card lists add up to its total.
+  const spread = share.minus(impact);
   const solPrice = recordedPrices([SOL_MINT])[SOL_MINT] ?? "";
   const pay = new Dec(AMOUNT_SOL).times(solPrice);
   const fee = new Dec(FAKE_NETWORK_FEE.lamports).div(LAMPORTS_PER_SOL).times(solPrice);

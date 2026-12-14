@@ -14,8 +14,8 @@ export function unpricedText(pricing: Pricing, symbols: TxReport["tokenSymbols"]
       return null;
     case "no_trade":
       return {
-        title: "CoinGecko lists no trade of this transaction",
-        text: "Its wallet trades for the signer hold none at this block, so there is no pool to read a market price from. The amounts above come from the transaction itself.",
+        title: "No independent market comparison for this swap",
+        text: "CoinGecko lists no trade of this transaction, so there is no pool candle to price it against. The amounts above come from the transaction itself; a swap made in this app is still compared with the $1 quotes its swap card read.",
       };
     case "no_block_time":
       return {

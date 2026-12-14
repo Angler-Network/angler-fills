@@ -6,6 +6,7 @@ import type { NetworkFeeRead } from "@/lib/solana/network-fee-read";
 import type { TransactionFacts } from "@/lib/solana/transaction-facts";
 import { type FeeReadBudget, readNetworkFee } from "@/lib/solana/transaction-fee";
 import { getSellTokens, SOL_DECIMALS } from "@/lib/solana/tokens";
+import { tokenPools } from "@/lib/coingecko/token-pools";
 import { tokenSymbols } from "../ingest/build-report";
 import { reportProvenance } from "../ingest/report-provenance";
 import { reportSources } from "../ingest/report-sources";
@@ -141,6 +142,11 @@ export async function buildTxReport(
   });
   const sources = reportSources(config, value.solPool === null ? [] : [value.solPool]);
   const parts = networkFeePartsOf(read);
+  // The tokens the app itself trades (SOL, USDC) are named even when Coingecko lists no pool of the swap.
+  const known: Record<string, string> = {
+    ...Object.fromEntries(getSellTokens(config.solMint).map((token) => [token.mint, token.symbol])),
+    ...value.symbols,
+  };
   return {
     signature,
     network: config.coingecko.network,
@@ -154,10 +160,12 @@ export async function buildTxReport(
       priorityLamports: parts?.priorityLamports ?? null,
     },
     costLevels: config.swap.costLevels,
-    // The tokens the app itself trades (SOL, USDC) are named even when Coingecko lists no pool of the swap.
     tokenSymbols: {
-      ...Object.fromEntries(getSellTokens(config.solMint).map((token) => [token.mint, token.symbol])),
-      ...value.symbols,
+      ...known,
+      ...(await symbolsOf(
+        sidesOf(value.outcome).filter((mint) => !(mint in known)),
+        config,
+      )),
     },
     provenance: { coingecko: provenance.coingecko, solana: provenance.solana },
     sources: {
@@ -171,4 +179,28 @@ export async function buildTxReport(
     },
     outcome: value.outcome,
   };
+}
+
+/** The two mints of a swap; none for any other outcome. */
+function sidesOf(outcome: TxReport["outcome"]): string[] {
+  return outcome.kind === "swap" ? [outcome.sold.address, outcome.bought.address] : [];
+}
+
+/**
+ * The symbol of a swap's token that no pool of its trades named: from the token's own pools on Coingecko, kept in the
+ * Coingecko cache. A token Coingecko does not list stays unnamed and the page shows its short address.
+ */
+async function symbolsOf(mints: string[], config: AppConfig): Promise<Record<string, string>> {
+  const named = await Promise.all(
+    mints.map(async (mint): Promise<[string, string][]> => {
+      try {
+        const pools = await tokenPools({ tokenAddress: mint }, config);
+        const token = pools.flatMap((pool) => [pool.baseToken, pool.quoteToken]).find((side) => side.address === mint);
+        return token !== undefined && token.symbol !== "" && token.symbol !== mint ? [[mint, token.symbol]] : [];
+      } catch {
+        return [];
+      }
+    }),
+  );
+  return Object.fromEntries(named.flat());
 }

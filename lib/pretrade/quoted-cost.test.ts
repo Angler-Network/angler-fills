@@ -34,27 +34,31 @@ describe("quotedCost", () => {
     {
       name: "a size that gets a worse rate than the mid pays its impact and the pool fees and spread, plus the fee",
       overrides: {},
-      // Impact 1 - 294 / 300 = 200 bps; spread 1 - 300 / 303.03 = 100 bps; all in 1 - 294 / 303.03 = 298 bps of $57,
-      // plus 5000 lamports at $57 ($0.000285, 0.05 bps).
-      expected: { totalBps: 298.05, totalUsd: 1.6989, impactBps: 200, spreadBps: 100, networkFeeBps: 0.05 },
+      // All in 1 - 294 / 303.03 = 298 bps of $57: impact 1 - 294 / 300 = 200 bps, and the rest, the pool fees and
+      // spread, 98 bps; plus 5000 lamports at $57 ($0.000285, 0.05 bps).
+      expected: { totalBps: 298.05, totalUsd: 1.6989, impactBps: 200, spreadBps: 98, networkFeeBps: 0.05 },
     },
     {
       name: "a size that gets a better rate than the mid costs only the fee",
       overrides: { quote: quote("1000000000", "310000000") },
-      expected: { totalBps: 0.05, totalUsd: 0.0003, impactBps: 0, spreadBps: 100, networkFeeBps: 0.05 },
+      expected: { totalBps: 0.05, totalUsd: 0.0003, impactBps: 0, spreadBps: 0, networkFeeBps: 0.05 },
     },
     {
       name: "without a USD value the share is the cost, and nothing is in dollars",
       overrides: { valueInUsd: null },
-      expected: { totalBps: 298, totalUsd: null, impactBps: 200, spreadBps: 100, networkFeeBps: 0 },
+      expected: { totalBps: 298, totalUsd: null, impactBps: 200, spreadBps: 98, networkFeeBps: 0 },
     },
     {
       name: "the priority fee is counted with the base fee",
       overrides: { networkFee: { ...FEE, priorityLamports: 16909, lamports: 21909 } },
-      expected: { totalBps: 298.2191, totalUsd: 1.6998, impactBps: 200, spreadBps: 100, networkFeeBps: 0.2191 },
+      expected: { totalBps: 298.2191, totalUsd: 1.6998, impactBps: 200, spreadBps: 98, networkFeeBps: 0.2191 },
     },
   ])("$name", ({ overrides, expected }) => {
-    expect(rounded(quotedCost(input(overrides)).expected)).toEqual(expected);
+    const figure = quotedCost(input(overrides)).expected;
+    expect(rounded(figure)).toEqual(expected);
+    // The parts the card lists add up to the total it shows.
+    const parts = Number(figure.impactBps) + Number(figure.spreadBps) + Number(figure.networkFeeBps);
+    expect(parts).toBeCloseTo(Number(figure.totalBps), 9);
   });
 
   it("measures the worst case at the minimum the slippage limit pays out", () => {

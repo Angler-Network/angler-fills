@@ -71,6 +71,9 @@ export type ExpectedVsRealized = {
   landingBps: string;
   /** Of the difference: the fee paid against the fee counted, in bps of the value. Null without a value in USD. */
   feeBps: string | null;
+  /** What the quote promised and what the swap received, in whole tokens of the output. */
+  quotedOut: string;
+  received: string;
 };
 
 /**
@@ -108,5 +111,7 @@ export function compareRealized(
       value === null || solPrice === null
         ? null
         : toDecimalString(feeBps(actual.feeLamports).minus(feeBps(record.expectedFeeLamports))),
+    quotedOut: toDecimalString(quotedOut),
+    received: actual.boughtAmount,
   };
 }
