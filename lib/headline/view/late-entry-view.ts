@@ -1,7 +1,7 @@
-import { formatCount, formatExact, formatRateParts } from "@/lib/format";
+import { formatCount, formatExact } from "@/lib/format";
 import type { LateEntry, LateEntryRow } from "@/lib/headline/study/late-entry-schema";
-import { parseDecimal } from "@/lib/money";
 import { formatUtcMinute } from "@/lib/report/view/format-time";
+import { signedRate } from "./study-view";
 import { type Tone, toneOf } from "./trade-row";
 
 export type LateScenario = "receipt" | "late";
@@ -30,11 +30,9 @@ export type LateEntryView = {
   limits: string;
 };
 
-/** Bps at one decimal with a sign: "+3.3 bps", "−23 bps". "none" when there is no figure. */
+/** As the other cards of the result: "+0.03% (3.3 bps)", "−0.23% (−23 bps)". "none" when there is no figure. */
 export function signedBps(value: string | null): string {
-  if (value === null) return "none";
-  const { basis } = formatRateParts(value);
-  return parseDecimal(value).gt(0) && basis !== "0 bps" ? `+${basis}` : basis;
+  return value === null ? "none" : signedRate(value);
 }
 
 const toneOrFlat = (value: string | null): Tone => (value === null ? "flat" : toneOf(value));
