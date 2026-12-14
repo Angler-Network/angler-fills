@@ -88,6 +88,7 @@ export function TxCost({ report, outcome, row }: TxCostProps) {
         network={report.network}
         symbols={report.tokenSymbols}
         label="Inputs of the cost"
+        showExpected={false}
       />
       <ul className="flex flex-col gap-1 text-caption text-app-muted">
         <PoolLink network={report.network} pool={outcome.pools.sold} side="Price of the token paid" />

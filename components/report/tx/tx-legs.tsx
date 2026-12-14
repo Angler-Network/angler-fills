@@ -4,9 +4,13 @@ import { formatTokenAmount } from "@/lib/format";
 import { shortAddress } from "@/lib/solana/tokens";
 import type { Provenance } from "@/lib/provenance";
 import type { TxReport, TxSwapOutcome } from "@/lib/report/tx/tx-report-schema";
+import { ExpectedRealizedLine } from "../expected-realized-row";
 import { StatTile } from "../stat-tile";
 
 type TxLegsProps = {
+  signature: string;
+  /** The fee the transaction paid, in lamports. */
+  feeLamports: number;
   outcome: TxSwapOutcome;
   symbols: TxReport["tokenSymbols"];
   feePayer: string;
@@ -16,7 +20,7 @@ type TxLegsProps = {
 const symbolOf = (address: string, symbols: TxReport["tokenSymbols"]) => symbols[address] ?? shortAddress(address);
 
 /** What the signer paid and received, from the balance changes of the transaction. */
-export function TxLegs({ outcome, symbols, feePayer, provenance }: TxLegsProps) {
+export function TxLegs({ signature, feeLamports, outcome, symbols, feePayer, provenance }: TxLegsProps) {
   return (
     <Card title="What the signer swapped" titleId="tx-legs-title">
       <dl className="grid gap-3 sm:grid-cols-2">
@@ -44,6 +48,12 @@ export function TxLegs({ outcome, symbols, feePayer, provenance }: TxLegsProps) 
         once, so wrapped and native SOL are not added twice, and the network fee is not in them. When SOL is a side, SOL
         the signer paid to others in the same transaction (a tip, a relayer) is in it, and so in the cost.
       </p>
+      <ExpectedRealizedLine
+        signature={signature}
+        sold={outcome.sold}
+        bought={outcome.bought}
+        feeLamports={feeLamports}
+      />
       {outcome.otherSol !== null && (
         <p className="text-caption text-app-muted">
           Beside the swap the signer&apos;s SOL changed by {outcome.otherSol} SOL (a tip or the rent of an account). It
