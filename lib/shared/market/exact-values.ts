@@ -1,4 +1,4 @@
-import { LAMPORTS_PER_SIGNATURE } from "@/lib/solana/fee-parts";
+import { LAMPORTS_PER_SIGNATURE } from "@/lib/solana/transaction/fee-parts";
 import { formatUtcMinute } from "../format-time";
 import { ruleLabel } from "../../report/view/swaps/labels";
 import { parseDecimal, toDecimalString } from "../money";

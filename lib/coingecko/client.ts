@@ -2,7 +2,7 @@ import "server-only";
 import { z } from "zod";
 import { type AppConfig, getConfig } from "@/lib/config/config";
 import { CoingeckoError } from "./errors";
-import { readFixture } from "./fixtures";
+import { readFixture } from "./recording/fixtures";
 import { recordReadAt } from "./read-time";
 import { type CoingeckoRequest, isOnchain, publicRequestUrl, requestUrl } from "./request";
 import { takeSiteCall } from "./site-limit";

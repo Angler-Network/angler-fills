@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type GuardResult, runGuard } from "@/lib/headline/arm/guard";
+import { type GuardResult, runGuard } from "@/lib/headline/arm/trigger/guard";
 import type { Rule } from "@/lib/headline/types";
 import { guardRows, reasonText, verdictSentence } from "./guard-view";
 

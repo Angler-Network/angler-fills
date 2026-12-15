@@ -2,17 +2,17 @@ import { getBase64Encoder } from "@solana/kit";
 import { poolRuleOf } from "@/lib/spot/env";
 import { z } from "zod";
 import { fromBaseUnits, toBaseUnits } from "@/lib/shared/base-units";
-import { getPoolTrades } from "@/lib/coingecko/pool-trades";
-import { tokenPools } from "@/lib/coingecko/token-pools";
+import { getPoolTrades } from "@/lib/coingecko/endpoints/pool-trades";
+import { tokenPools } from "@/lib/coingecko/endpoints/token-pools";
 import { getConfig } from "@/lib/config/config";
 import { fetchQuote, fetchSwapTransaction } from "@/lib/jupiter/client";
 import { transactionRequestSchema } from "@/lib/jupiter/requests";
 import { MAX_COMPUTE_UNITS } from "@/lib/swap/limits";
 import { rpcCall } from "@/lib/solana/rpc";
 import { shortAddress, USDC } from "@/lib/solana/tokens";
-import { mainPool } from "@/lib/spot/main-pool";
-import { topLevelPrograms, unlistedPrograms } from "@/lib/swap/programs";
-import { prepareSwap } from "@/lib/swap/prepare";
+import { mainPool } from "@/lib/spot/pools/main-pool";
+import { topLevelPrograms, unlistedPrograms } from "@/lib/swap/transaction/programs";
+import { prepareSwap } from "@/lib/swap/transaction/prepare";
 import { tokenAccountsSchema } from "@/lib/solana/balance";
 
 // Run with `COINGECKO_API_KEY=... pnpm simulate:swap [token mint] [size in USDC]`. It proves the swap of an armed rule

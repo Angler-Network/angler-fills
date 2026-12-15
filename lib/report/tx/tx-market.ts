@@ -1,9 +1,9 @@
 import "server-only";
-import { reportWalletTradesRequest, type WalletWindow } from "@/lib/coingecko/report-requests";
-import { type WalletTrade, walletTradesSchema } from "@/lib/coingecko/wallet-trades";
+import { reportWalletTradesRequest, type WalletWindow } from "@/lib/coingecko/endpoints/report-requests";
+import { type WalletTrade, walletTradesSchema } from "@/lib/coingecko/endpoints/wallet-trades";
 import type { AppConfig } from "@/lib/config/config";
 import { parseDecimal } from "@/lib/shared/money";
-import type { NetworkFeeRead } from "@/lib/solana/network-fee-read";
+import type { NetworkFeeRead } from "@/lib/solana/transaction/network-fee-read";
 import { MS_PER_SECOND, SECONDS_PER_MINUTE } from "@/lib/shared/time";
 import { marketPlan, type MarketPlan, readSwapMarketData } from "../ingest/market/market-data";
 import { readWalletTrades } from "../ingest/read-trades";

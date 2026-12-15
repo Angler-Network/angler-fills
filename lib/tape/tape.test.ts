@@ -4,10 +4,10 @@ import { reportEnv } from "@/tests/support/report-env";
 
 const mocks = vi.hoisted(() => ({ pools: vi.fn() }));
 vi.mock("server-only", () => ({}));
-vi.mock("@/lib/coingecko/token-pools", () => ({ tokenPools: mocks.pools }));
+vi.mock("@/lib/coingecko/endpoints/token-pools", () => ({ tokenPools: mocks.pools }));
 vi.mock("@/lib/headline/ingest/news-profile", () => ({ offeredTokens: () => Promise.resolve([]) }));
-vi.mock("@/lib/spot/main-pool", () => ({ mainPool: (pools: { price: string }[]) => ({ pool: pools[0] }) }));
-vi.mock("@/lib/spot/pools", () => ({
+vi.mock("@/lib/spot/pools/main-pool", () => ({ mainPool: (pools: { price: string }[]) => ({ pool: pools[0] }) }));
+vi.mock("@/lib/spot/pools/pools", () => ({
   tokenPriceUsd: (pool: { price: string }) => pool.price,
   tokenSide: () => "base",
 }));

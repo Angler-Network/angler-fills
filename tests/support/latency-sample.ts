@@ -1,4 +1,4 @@
-import type { NewsItem } from "@/lib/angler/news";
+import type { NewsItem } from "@/lib/angler/news/news";
 import { type EntryInput, latencyEntry as entryWith, type TradedToken } from "@/lib/report/math/latency";
 import { computeLatencyTotals } from "@/lib/report/math/latency-totals";
 import type { Latency } from "@/lib/report/schema/latency-schema";

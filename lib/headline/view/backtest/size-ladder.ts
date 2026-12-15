@@ -1,7 +1,7 @@
 import { referenceAmount, type RoundTrip, roundTripShares } from "@/lib/jupiter/quoted-cost";
 import type { QuoteAmounts } from "@/lib/jupiter/quoted-cost";
 import { BPS_SCALE, parseDecimal, toDecimalString } from "@/lib/shared/money";
-import { sizeToBaseUnits } from "@/lib/headline/arm/size";
+import { sizeToBaseUnits } from "@/lib/headline/arm/trigger/size";
 
 /** The sizes the rule is priced at side by side: a small, the default and a large trade, in USD. */
 const LADDER_SIZES_USD = ["100", "1000", "5000"] as const;

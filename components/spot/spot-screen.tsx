@@ -7,9 +7,9 @@ import { SwapCard } from "@/components/swap/swap-card";
 import type { QueryState } from "@/hooks/use-api-query";
 import { useLiveQuery } from "@/hooks/use-live-query";
 import { useTokenSearch } from "@/hooks/spot/use-token-search";
-import type { RecordedToken } from "@/lib/coingecko/manifest";
-import { NO_RECORDING_TEXT } from "@/lib/coingecko/no-recording";
-import type { OhlcvTimeframe } from "@/lib/coingecko/ohlcv";
+import type { RecordedToken } from "@/lib/coingecko/recording/manifest";
+import { NO_RECORDING_TEXT } from "@/lib/coingecko/recording/no-recording";
+import type { OhlcvTimeframe } from "@/lib/coingecko/endpoints/ohlcv";
 import type { ReportScope } from "@/lib/pretrade/own-cost";
 import type { Provenance } from "@/lib/shared/provenance";
 import {
@@ -23,8 +23,8 @@ import {
   poolRuleOfAnswer,
 } from "@/lib/spot/api";
 import { newestRead } from "@/lib/shared/async/stale-read";
-import { DEFAULT_TIMEFRAME } from "@/lib/spot/intervals";
-import { poolHasToken, selectPool, tokenSide, tokenSymbol } from "@/lib/spot/pools";
+import { DEFAULT_TIMEFRAME } from "@/lib/spot/chart/intervals";
+import { poolHasToken, selectPool, tokenSide, tokenSymbol } from "@/lib/spot/pools/pools";
 import type { SwapToken } from "@/lib/solana/tokens";
 import { ChartPanel } from "./chart-panel";
 import { PoolsPanel } from "./pools-panel";

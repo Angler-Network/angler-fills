@@ -1,5 +1,5 @@
-import { failureResponse, invalidInput } from "@/lib/api/api-error";
-import { describeError } from "@/lib/api/describe-error";
+import { failureResponse, invalidInput } from "@/lib/api/errors/api-error";
+import { describeError } from "@/lib/api/errors/describe-error";
 import { json } from "@/lib/api/json";
 import { retryOnTimeout } from "@/lib/api/retry-timeout";
 import { roundDecimals } from "@/lib/api/round-decimals";

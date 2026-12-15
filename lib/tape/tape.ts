@@ -1,13 +1,13 @@
 import "server-only";
 import { coingeckoProvenance } from "@/lib/coingecko/provenance";
 import { collectReadTime } from "@/lib/coingecko/read-time";
-import { tokenPools } from "@/lib/coingecko/token-pools";
+import { tokenPools } from "@/lib/coingecko/endpoints/token-pools";
 import { type AppConfig, getConfig } from "@/lib/config/config";
 import { offeredTokens } from "@/lib/headline/ingest/news-profile";
 import type { Provenance } from "@/lib/shared/provenance";
 import { poolRuleOf } from "@/lib/spot/env";
-import { mainPool } from "@/lib/spot/main-pool";
-import { tokenPriceUsd, tokenSide } from "@/lib/spot/pools";
+import { mainPool } from "@/lib/spot/pools/main-pool";
+import { tokenPriceUsd, tokenSide } from "@/lib/spot/pools/pools";
 import { POOLS_SOURCE } from "@/lib/spot/read";
 import { MS_PER_SECOND } from "@/lib/shared/time";
 import { TtlCache } from "@/lib/shared/async/ttl-cache";

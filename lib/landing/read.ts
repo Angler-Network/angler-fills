@@ -1,5 +1,5 @@
 import "server-only";
-import { readDemoWallet, readExampleResults } from "@/lib/coingecko/manifest";
+import { readDemoWallet, readExampleResults } from "@/lib/coingecko/recording/manifest";
 import { type AppConfig, getConfig } from "@/lib/config/config";
 import { cachedBacktest } from "@/lib/headline/ingest/backtest/backtest-cache";
 import type { Study } from "@/lib/headline/study/schema";

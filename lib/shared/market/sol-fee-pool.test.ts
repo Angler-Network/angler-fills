@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { poolListSchema } from "@/lib/coingecko/pool";
+import { poolListSchema } from "@/lib/coingecko/endpoints/pool";
 import { REPORT_SOL, REPORT_USDC } from "@/tests/support/report-env";
 import { sampleAddress } from "@/tests/support/solana-samples";
 import { rankSolFeePools } from "./sol-fee-pool";

@@ -1,5 +1,5 @@
-import type { TokenChange } from "@/lib/solana/network-fee-read";
-import type { TransactionFacts } from "@/lib/solana/transaction-facts";
+import type { TokenChange } from "@/lib/solana/transaction/network-fee-read";
+import type { TransactionFacts } from "@/lib/solana/transaction/transaction-facts";
 import { SOL_DECIMALS } from "@/lib/solana/tokens";
 
 /** One side of a swap, in base units, always positive. */

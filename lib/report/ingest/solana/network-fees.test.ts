@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import type { NetworkFeeRead } from "@/lib/solana/network-fee-read";
+import type { NetworkFeeRead } from "@/lib/solana/transaction/network-fee-read";
 import { sampleSignature } from "@/tests/support/solana-samples";
 import { networkFeesByTrade } from "./network-fees";
 import { walletTrade } from "@/tests/support/report-fixtures";

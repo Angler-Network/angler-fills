@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { NewsItem } from "@/lib/angler/news";
+import type { NewsItem } from "@/lib/angler/news/news";
 import { articlesById, splitByCandleSpan } from "./news-span";
 
 function item(id: number, ingestedAt: string, title = `Headline ${id}`): NewsItem {

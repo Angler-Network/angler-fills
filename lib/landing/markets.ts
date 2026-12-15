@@ -1,5 +1,5 @@
 import "server-only";
-import { describeError } from "@/lib/api/describe-error";
+import { describeError } from "@/lib/api/errors/describe-error";
 import type { AppConfig } from "@/lib/config/config";
 import { cachedBacktest, peekBacktest } from "@/lib/headline/ingest/backtest/backtest-cache";
 import { keptChipCounts, offeredTokens, readNewsProfile } from "@/lib/headline/ingest/news-profile";

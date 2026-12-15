@@ -1,12 +1,12 @@
 import "server-only";
 import { anglerGet } from "@/lib/angler/client";
-import { type NewsItem, newsPageSchema } from "@/lib/angler/news";
+import { type NewsItem, newsPageSchema } from "@/lib/angler/news/news";
 import { coingeckoGet } from "@/lib/coingecko/client";
 import { CoingeckoError } from "@/lib/coingecko/errors";
-import { type Ohlcv, ohlcvSchema } from "@/lib/coingecko/ohlcv";
-import { type Pool, poolListSchema } from "@/lib/coingecko/pool";
+import { type Ohlcv, ohlcvSchema } from "@/lib/coingecko/endpoints/ohlcv";
+import { type Pool, poolListSchema } from "@/lib/coingecko/endpoints/pool";
 import type { CoingeckoRequest } from "@/lib/coingecko/request";
-import { tokenPools } from "@/lib/coingecko/token-pools";
+import { tokenPools } from "@/lib/coingecko/endpoints/token-pools";
 import type { AppConfig } from "@/lib/config/config";
 import { getOrNull } from "@/lib/coingecko/get-or-null";
 import { gaugeNewsRequest, gaugeTopPoolsRequest, gaugeTrendingRequest } from "./requests";

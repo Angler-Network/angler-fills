@@ -1,4 +1,4 @@
-import { type ApiFailure, apiFailure } from "@/lib/api/api-error";
+import { type ApiFailure, apiFailure } from "@/lib/api/errors/api-error";
 import { CoingeckoError } from "@/lib/coingecko/errors";
 import { toReportFailure } from "../ingest/report-error";
 import { TxReadError } from "./build-tx-report";

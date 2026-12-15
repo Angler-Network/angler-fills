@@ -7,7 +7,7 @@ import { reportEnv } from "@/tests/support/report-env";
 import { anglerGet } from "./client";
 import { AnglerError } from "./errors";
 import { writeFixture } from "./fixtures";
-import { getNews, newsPageSchema, newsRequest } from "./news";
+import { getNews, newsPageSchema, newsRequest } from "./news/news";
 
 const KEY = "fakefakefakefakefake";
 const from = new Date("2026-11-09T00:00:00.000Z");

@@ -3,8 +3,8 @@ import { BPS_SCALE, Money, parseDecimal, ratioToBps, toDecimalString } from "@/l
 import { computeExpectedCost } from "@/lib/pretrade/expected-cost";
 import { priceGap } from "@/lib/pretrade/price-gap";
 import { priceForCost } from "@/lib/pretrade/scaled-price";
-import type { PoolPricing } from "@/lib/solana/scaled-unit";
-import { sizeToBaseUnits } from "../arm/size";
+import type { PoolPricing } from "@/lib/solana/scaled-ui/scaled-unit";
+import { sizeToBaseUnits } from "../arm/trigger/size";
 import type { OneWay, QuoteRead, QuotedToken, SizedSwap, TradeCost } from "./quote-check-schema";
 import { type RoundTrip, roundTripShares, sizeCostBps, sizeImpact } from "@/lib/jupiter/quoted-cost";
 import type { CostEstimate, FeeParams, Side } from "../types";

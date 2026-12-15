@@ -1,11 +1,11 @@
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { z } from "zod";
-import { type Pool, poolListSchema } from "@/lib/coingecko/pool";
-import { mainPool } from "@/lib/spot/main-pool";
+import { type Pool, poolListSchema } from "@/lib/coingecko/endpoints/pool";
+import { mainPool } from "@/lib/spot/pools/main-pool";
 import { formatUtcSecond } from "@/lib/shared/format-time";
 import { MS_PER_SECOND } from "@/lib/shared/time";
-import { tokenPriceUsd } from "@/lib/spot/pools";
+import { tokenPriceUsd } from "@/lib/spot/pools/pools";
 
 export const SOL_MINT = "So11111111111111111111111111111111111111112";
 export const USDC_MINT = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";

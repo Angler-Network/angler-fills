@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import type { BacktestResponse } from "@/lib/headline/schema/api";
-import { tooFewTradesPlan } from "@/lib/headline/view/backtest/too-few";
+import { tooFewTradesPlan } from "@/lib/headline/view/backtest/news/too-few";
 import type { Rule, RulePatch } from "@/lib/headline/types";
 
 const TOKEN_FIELD = "#rule-token-search";

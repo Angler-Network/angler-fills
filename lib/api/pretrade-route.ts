@@ -1,8 +1,8 @@
 import "server-only";
 import type { z } from "zod";
-import { apiFailure, failureResponse } from "@/lib/api/api-error";
-import { describeError } from "@/lib/api/describe-error";
-import { BusyError } from "@/lib/api/busy-error";
+import { apiFailure, failureResponse } from "@/lib/api/errors/api-error";
+import { describeError } from "@/lib/api/errors/describe-error";
+import { BusyError } from "@/lib/api/errors/busy-error";
 import { queryRoute } from "@/lib/api/query-route";
 import { errorResponse, NOT_FOUND, type NotFound } from "@/lib/coingecko/http";
 

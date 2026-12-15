@@ -1,4 +1,4 @@
-import { type MinuteWindow, planMinuteWindows, windowCovering } from "@/lib/coingecko/ohlcv";
+import { type MinuteWindow, planMinuteWindows, windowCovering } from "@/lib/coingecko/endpoints/ohlcv";
 
 // One call reads many swaps: the windows of a series are the fewest that cover every timestamp asked of it, so a pool
 // traded 40 times in a day is one candle request, not 40. The report and the fixture recorder plan with these

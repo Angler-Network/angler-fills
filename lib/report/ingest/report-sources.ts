@@ -4,7 +4,7 @@ import type { WalletReport } from "../schema/report-schema";
 
 type Sources = WalletReport["sources"];
 
-/** The endpoints are templates for the reader. The calls are built by `lib/coingecko/report-requests.ts`. */
+/** The endpoints are templates for the reader. The calls are built by `lib/coingecko/endpoints/report-requests.ts`. */
 export function reportSources(config: AppConfig, solPools: readonly SolPool[]): Sources {
   const onchain = `/onchain/networks/${config.coingecko.network}`;
   const qualifying =

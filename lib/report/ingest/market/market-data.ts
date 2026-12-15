@@ -1,10 +1,10 @@
 import type { MinuteCandle } from "@/lib/shared/market/candle";
 import "server-only";
 import type { z } from "zod";
-import { ohlcvSchema } from "@/lib/coingecko/ohlcv";
-import { type Pool, poolListSchema, poolSchema } from "@/lib/coingecko/pool";
-import { poolRequest } from "@/lib/coingecko/pool-details";
-import { poolCandlesRequest, solPoolsRequest } from "@/lib/coingecko/report-requests";
+import { ohlcvSchema } from "@/lib/coingecko/endpoints/ohlcv";
+import { type Pool, poolListSchema, poolSchema } from "@/lib/coingecko/endpoints/pool";
+import { poolRequest } from "@/lib/coingecko/endpoints/pool-details";
+import { poolCandlesRequest, solPoolsRequest } from "@/lib/coingecko/endpoints/report-requests";
 import type { CoingeckoRequest } from "@/lib/coingecko/request";
 import type { AppConfig } from "@/lib/config/config";
 import type { SolPool, Swap, SwapMarketData } from "../../types";

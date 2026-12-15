@@ -1,4 +1,4 @@
-import type { ScaledUi } from "./scaled-ui";
+import type { ScaledUi } from "./scaled-ui/scaled-ui";
 
 export const SOLANA_CHAIN = "solana:mainnet";
 

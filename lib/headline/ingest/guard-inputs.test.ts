@@ -6,8 +6,8 @@ import { reportEnv } from "@/tests/support/report-env";
 import { sampleAddress } from "@/tests/support/solana-samples";
 
 const mocks = vi.hoisted(() => ({ prices: vi.fn(), pool: vi.fn(), pools: vi.fn() }));
-vi.mock("@/lib/coingecko/token-price", () => ({ getTokenPrices: mocks.prices }));
-vi.mock("@/lib/coingecko/token-pools", () => ({ tokenPools: mocks.pools }));
+vi.mock("@/lib/coingecko/endpoints/token-price", () => ({ getTokenPrices: mocks.prices }));
+vi.mock("@/lib/coingecko/endpoints/token-pools", () => ({ tokenPools: mocks.pools }));
 vi.mock("@/lib/pretrade/market", () => ({ readMainPool: mocks.pool }));
 
 import { readGuardInputs } from "./guard-inputs";

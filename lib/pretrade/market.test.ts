@@ -5,7 +5,7 @@ import { sampleAddress } from "@/tests/support/solana-samples";
 import { readMainPool, readTradePrices } from "./market";
 
 // The mint reads of scaled tokens have their own tests: these count the calls to Coingecko.
-vi.mock("@/lib/spot/scaled-pricing", () => ({ readScaledPricing: async () => null }));
+vi.mock("@/lib/spot/pools/scaled-pricing", () => ({ readScaledPricing: async () => null }));
 
 // Bodies shaped like the documented Coingecko onchain responses (docs.coingecko.com).
 const TOKEN = sampleAddress(30);

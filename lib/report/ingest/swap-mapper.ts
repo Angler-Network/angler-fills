@@ -1,6 +1,6 @@
-import type { WalletTrade } from "@/lib/coingecko/wallet-trades";
-import { feeParts } from "@/lib/solana/fee-parts";
-import type { NetworkFeeRead } from "@/lib/solana/network-fee-read";
+import type { WalletTrade } from "@/lib/coingecko/endpoints/wallet-trades";
+import { feeParts } from "@/lib/solana/transaction/fee-parts";
+import type { NetworkFeeRead } from "@/lib/solana/transaction/network-fee-read";
 import type { NetworkFeeParts, Swap } from "../types";
 
 /** The base and priority parts of a fee that was read, in lamports; null when its signatures were not read. */

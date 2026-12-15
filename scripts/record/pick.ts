@@ -1,10 +1,10 @@
 import { parseDecimal } from "@/lib/shared/money";
-import { networkPoolsRequest, networkPoolsSchema } from "@/lib/coingecko/network-pools";
-import type { Pool } from "@/lib/coingecko/pool";
-import { poolTradesRequest, poolTradesSchema } from "@/lib/coingecko/pool-trades";
-import { trendingPoolsRequest, trendingPoolsSchema } from "@/lib/coingecko/trending-pools";
-import { reportWalletTradesRequest, walletWindow, type WalletWindow } from "@/lib/coingecko/report-requests";
-import { type WalletTrade, walletTradesSchema } from "@/lib/coingecko/wallet-trades";
+import { networkPoolsRequest, networkPoolsSchema } from "@/lib/coingecko/endpoints/network-pools";
+import type { Pool } from "@/lib/coingecko/endpoints/pool";
+import { poolTradesRequest, poolTradesSchema } from "@/lib/coingecko/endpoints/pool-trades";
+import { trendingPoolsRequest, trendingPoolsSchema } from "@/lib/coingecko/endpoints/trending-pools";
+import { reportWalletTradesRequest, walletWindow, type WalletWindow } from "@/lib/coingecko/endpoints/report-requests";
+import { type WalletTrade, walletTradesSchema } from "@/lib/coingecko/endpoints/wallet-trades";
 import type { CoingeckoRequest } from "@/lib/coingecko/request";
 import type { AppConfig } from "@/lib/config/config";
 import {
@@ -29,7 +29,7 @@ import {
   summarizeWallet,
   uniquePools,
   type WalletSummary,
-} from "./wallet";
+} from "./stages/wallet";
 
 export type PickedWallet = {
   address: string;

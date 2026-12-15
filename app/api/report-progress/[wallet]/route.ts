@@ -1,5 +1,5 @@
 import { isAddress } from "@solana/kit";
-import { failureResponse } from "@/lib/api/api-error";
+import { failureResponse } from "@/lib/api/errors/api-error";
 import { invalidWallet } from "@/lib/report/ingest/report-error";
 import { readProgress } from "@/lib/report/ingest/report-progress";
 import { reportProgressSchema } from "@/lib/report/schema/progress";

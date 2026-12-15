@@ -3,7 +3,7 @@ import { StatTile } from "@/components/ui/stat-tile";
 import type { BacktestResponse } from "@/lib/headline/schema/api";
 import type { RulePatch } from "@/lib/headline/types";
 import { highestBlockedCostBps } from "@/lib/headline/view/backtest/blocked-cost";
-import { newsCounts, tradeCounts } from "@/lib/headline/view/backtest/news-counts";
+import { newsCounts, tradeCounts } from "@/lib/headline/view/backtest/news/news-counts";
 import { averageRoundTripBps } from "@/lib/headline/view/backtest/tiles";
 import { toneOf } from "@/lib/headline/view/trades/trade-row";
 import { toneClass } from "../trades/tone";

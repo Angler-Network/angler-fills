@@ -1,7 +1,7 @@
-import { describeError } from "@/lib/api/describe-error";
-import { failureResponse } from "@/lib/api/api-error";
+import { describeError } from "@/lib/api/errors/describe-error";
+import { failureResponse } from "@/lib/api/errors/api-error";
 import { queryRoute } from "@/lib/api/query-route";
-import { toArmFailure } from "@/lib/headline/arm/arm-failure";
+import { toArmFailure } from "@/lib/headline/arm/poll/arm-failure";
 import { readNewsProfile } from "@/lib/headline/ingest/news-profile";
 import { profileQuerySchema } from "@/lib/headline/schema/profile";
 

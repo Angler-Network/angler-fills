@@ -4,8 +4,8 @@ import { GET as newsProfile } from "@/app/api/headline/news-profile/route";
 import { GET as report } from "@/app/api/report/[wallet]/route";
 import { GET as quote } from "@/app/api/swap/quote/route";
 import { REPORT_SOL, REPORT_USDC } from "@/tests/support/report-env";
-import { API_ERRORS } from "./error-codes";
-import { apiErrorSchema } from "./error-body";
+import { API_ERRORS } from "./errors/error-codes";
+import { apiErrorSchema } from "./errors/error-body";
 
 const request = (path: string) => new Request(`http://localhost${path}`);
 const reportContext = (wallet: string) => ({ params: Promise.resolve({ wallet }) });

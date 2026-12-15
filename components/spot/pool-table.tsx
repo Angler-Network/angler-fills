@@ -6,8 +6,8 @@ import { Badge } from "@/components/ui/badge";
 import { ScrollTable } from "@/components/ui/scroll-table";
 import type { PoolView } from "@/lib/spot/api";
 import { formatUsdCompact } from "@/lib/shared/format";
-import { liquidityNotCredible } from "@/lib/spot/main-pool";
-import { isThinPool, tokenPriceUsd } from "@/lib/spot/pools";
+import { liquidityNotCredible } from "@/lib/spot/pools/main-pool";
+import { isThinPool, tokenPriceUsd } from "@/lib/spot/pools/pools";
 
 type PoolTableProps = {
   pools: readonly PoolView[];

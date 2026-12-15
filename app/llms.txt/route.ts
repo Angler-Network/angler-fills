@@ -1,6 +1,6 @@
 import { getConfig } from "@/lib/config/config";
 import { buildLlmsTxt } from "@/lib/seo/llms-txt";
-import { readApiRoutes, siteOrigin } from "@/lib/seo/read-docs";
+import { readApiRoutes, siteOrigin } from "@/lib/seo/api-docs/read-docs";
 
 export const dynamic = "force-dynamic";
 

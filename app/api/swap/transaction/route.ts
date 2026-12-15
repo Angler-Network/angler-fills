@@ -1,10 +1,10 @@
 import type { NextRequest } from "next/server";
 import { fetchSwapTransaction } from "@/lib/jupiter/client";
-import { apiFailure, failureResponse, invalidInput } from "@/lib/api/api-error";
+import { apiFailure, failureResponse, invalidInput } from "@/lib/api/errors/api-error";
 import { json } from "@/lib/api/json";
 import { getConfig } from "@/lib/config/config";
-import { swapErrorResponse } from "@/lib/swap/http";
-import { prepareSwap } from "@/lib/swap/prepare";
+import { swapErrorResponse } from "@/lib/swap/transaction/http";
+import { prepareSwap } from "@/lib/swap/transaction/prepare";
 import { transactionRequestSchema } from "@/lib/jupiter/requests";
 
 export const dynamic = "force-dynamic";

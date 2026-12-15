@@ -1,6 +1,6 @@
 import "server-only";
 import { ZodError } from "zod";
-import { type ApiFailure, apiFailure, failureResponse } from "@/lib/api/api-error";
+import { type ApiFailure, apiFailure, failureResponse } from "@/lib/api/errors/api-error";
 import { JupiterError } from "./client";
 import {
   HTTP_FORBIDDEN,

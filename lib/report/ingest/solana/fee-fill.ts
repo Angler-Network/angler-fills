@@ -1,5 +1,5 @@
 import "server-only";
-import { describeError } from "@/lib/api/describe-error";
+import { describeError } from "@/lib/api/errors/describe-error";
 import type { WalletReport } from "../../schema/report-schema";
 
 /** Rounds in a row that read nothing new before the server stops: the RPC is down or has blocked the address. */

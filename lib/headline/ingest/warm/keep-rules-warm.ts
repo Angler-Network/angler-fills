@@ -1,5 +1,5 @@
 import "server-only";
-import { describeError } from "@/lib/api/describe-error";
+import { describeError } from "@/lib/api/errors/describe-error";
 import { type AppConfig, getConfig } from "@/lib/config/config";
 import { ruleQuery } from "@/lib/headline/schema/api";
 import type { UtcHours } from "@/lib/headline/keep-warm-env";

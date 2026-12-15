@@ -1,4 +1,4 @@
-import { WALLET_WINDOW_DAYS } from "@/lib/coingecko/report-requests";
+import { WALLET_WINDOW_DAYS } from "@/lib/coingecko/endpoints/report-requests";
 import {
   LONG_TAIL_POOL_LIQUIDITY_USD,
   MAJORS_MAX_SAMPLED,

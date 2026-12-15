@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { readManifest } from "@/lib/coingecko/manifest";
+import { readManifest } from "@/lib/coingecko/recording/manifest";
 import { backtestResponseSchema } from "@/lib/headline/schema/api";
 import { backtestResult } from "@/lib/mcp/backtest-tool";
 import { roundFigures } from "@/lib/mcp/round-figures";

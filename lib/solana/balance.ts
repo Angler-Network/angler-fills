@@ -2,7 +2,7 @@ import "server-only";
 import { z } from "zod";
 import type { AppConfig } from "@/lib/config/config";
 import { RpcError, rpcCall } from "./rpc";
-import { rpcGate } from "./transaction-fee";
+import { rpcGate } from "./transaction/transaction-fee";
 
 /** The RPC did not serve the read within its tries. The RPC's own text never reaches the browser. */
 export class BalanceUnavailableError extends Error {

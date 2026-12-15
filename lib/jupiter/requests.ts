@@ -2,7 +2,7 @@ import { z } from "zod";
 import { solanaAddress } from "@/lib/config/address-list";
 import { fitsU64 } from "@/lib/shared/base-units";
 import { BPS_SCALE } from "@/lib/shared/money";
-import { MAX_SLIPPAGE_BPS, MIN_SLIPPAGE_BPS } from "@/lib/swap/slippage";
+import { MAX_SLIPPAGE_BPS, MIN_SLIPPAGE_BPS } from "@/lib/swap/quote/slippage";
 import { quoteSchema } from "./schema";
 
 /** Query of our own GET /api/swap/quote. A missing slippageBps is Auto: Jupiter picks its default. */

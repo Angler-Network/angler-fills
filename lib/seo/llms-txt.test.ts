@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { API_ERRORS } from "@/lib/api/error-codes";
+import { API_ERRORS } from "@/lib/api/errors/error-codes";
 import { mcpToolDocs } from "@/lib/mcp/tool-docs";
 import { REPORT_SOL, REPORT_USDC } from "@/tests/support/report-env";
-import { apiRouteDocs } from "./api-docs";
+import { apiRouteDocs } from "./api-docs/api-docs";
 import { buildLlmsTxt } from "./llms-txt";
 import { buildRobotsTxt } from "./robots-txt";
 

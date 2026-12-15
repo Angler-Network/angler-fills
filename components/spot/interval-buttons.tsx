@@ -1,6 +1,6 @@
 import { SEGMENT_TRACK, segmentClass } from "@/components/ui/segmented";
-import type { OhlcvTimeframe } from "@/lib/coingecko/ohlcv";
-import type { SpotInterval } from "@/lib/spot/intervals";
+import type { OhlcvTimeframe } from "@/lib/coingecko/endpoints/ohlcv";
+import type { SpotInterval } from "@/lib/spot/chart/intervals";
 
 type IntervalButtonsProps = {
   intervals: readonly SpotInterval[];

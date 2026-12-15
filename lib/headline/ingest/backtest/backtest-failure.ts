@@ -1,6 +1,6 @@
 import { AnglerError } from "@/lib/angler/errors";
-import { type ApiFailure, apiFailure, invalidQueryLines } from "@/lib/api/api-error";
-import { isUpstreamFailure } from "@/lib/api/upstream-failure";
+import { type ApiFailure, apiFailure, invalidQueryLines } from "@/lib/api/errors/api-error";
+import { isUpstreamFailure } from "@/lib/api/errors/upstream-failure";
 import { CoingeckoError } from "@/lib/coingecko/errors";
 import { retryAfterHeaders } from "@/lib/coingecko/site-limit";
 import { isCoingeckoNotFound } from "@/lib/coingecko/get-or-null";

@@ -1,10 +1,10 @@
 import "server-only";
-import { type ApiFailure, apiFailure, failureResponse } from "@/lib/api/api-error";
-import type { ApiErrorCode } from "@/lib/api/error-codes";
-import { isUpstreamFailure } from "@/lib/api/upstream-failure";
+import { type ApiFailure, apiFailure, failureResponse } from "@/lib/api/errors/api-error";
+import type { ApiErrorCode } from "@/lib/api/errors/error-codes";
+import { isUpstreamFailure } from "@/lib/api/errors/upstream-failure";
 import { CoingeckoError } from "./errors";
 import { isCoingeckoNotFound } from "./get-or-null";
-import { NO_RECORDING_TEXT } from "./no-recording";
+import { NO_RECORDING_TEXT } from "./recording/no-recording";
 import { retryAfterHeaders } from "./site-limit";
 
 export type NotFound = { code: ApiErrorCode; message: string };

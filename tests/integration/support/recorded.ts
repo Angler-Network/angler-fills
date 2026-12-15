@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
-import { type NewsItem, newsPageSchema } from "@/lib/angler/news";
-import { ohlcvSchema } from "@/lib/coingecko/ohlcv";
+import { type NewsItem, newsPageSchema } from "@/lib/angler/news/news";
+import { ohlcvSchema } from "@/lib/coingecko/endpoints/ohlcv";
 import { envelopeSchema } from "@/lib/upstream/fixtures";
 import { fixtureBodies } from "./fake-upstream";
 import { JUP_BACKTEST_POOL } from "./addresses";

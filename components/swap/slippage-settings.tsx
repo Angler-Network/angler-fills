@@ -2,7 +2,7 @@
 
 import { chipClass } from "@/components/ui/segmented";
 import { useState } from "react";
-import { SLIPPAGE_PRESETS_BPS, bpsToPercent, percentToBps, slippageWarning } from "@/lib/swap/slippage";
+import { SLIPPAGE_PRESETS_BPS, bpsToPercent, percentToBps, slippageWarning } from "@/lib/swap/quote/slippage";
 
 type SlippageSettingsProps = {
   /** Null is Auto: Jupiter's default tolerance. */

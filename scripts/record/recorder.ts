@@ -1,8 +1,8 @@
 import type { z } from "zod";
 import { fetchLive, fetchPublic, parseResponse } from "@/lib/coingecko/client";
 import { CoingeckoError } from "@/lib/coingecko/errors";
-import { writeFixture } from "@/lib/coingecko/fixtures";
-import type { RecordingSource } from "@/lib/coingecko/manifest";
+import { writeFixture } from "@/lib/coingecko/recording/fixtures";
+import type { RecordingSource } from "@/lib/coingecko/recording/manifest";
 import { type CoingeckoRequest, requestKey } from "@/lib/coingecko/request";
 import type { AppConfig } from "@/lib/config/config";
 import { PUBLIC_REQUEST_INTERVAL_MS, REQUEST_INTERVAL_MS } from "./criteria";

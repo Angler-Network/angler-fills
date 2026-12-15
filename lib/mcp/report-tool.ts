@@ -2,7 +2,7 @@ import "server-only";
 import { isAddress } from "@solana/kit";
 import type { CallToolResult } from "@modelcontextprotocol/server";
 import type { z } from "zod";
-import { describeError } from "@/lib/api/describe-error";
+import { describeError } from "@/lib/api/errors/describe-error";
 import { explorerTxUrl } from "@/lib/shared/links";
 import { cachedWalletReport, hasCachedReport } from "@/lib/report/ingest/cache/report-cache";
 import { invalidWallet, toReportFailure } from "@/lib/report/ingest/report-error";

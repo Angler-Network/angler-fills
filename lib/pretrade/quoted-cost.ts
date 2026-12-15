@@ -1,6 +1,6 @@
 import type Decimal from "decimal.js";
 import { midRate, type QuoteAmounts, type SwapShares, swapShares } from "@/lib/jupiter/quoted-cost";
-import type { NetworkFeeEstimate } from "@/lib/swap/fee-estimate-schema";
+import type { NetworkFeeEstimate } from "@/lib/swap/quote/fee-estimate-schema";
 import { BPS_SCALE, Money, parseDecimal, ratioToBps, toDecimalString } from "@/lib/shared/money";
 import { LAMPORTS_PER_SOL } from "@/lib/shared/market/swap-cost";
 

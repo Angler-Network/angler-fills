@@ -1,4 +1,4 @@
-import type { WalletTrade, WalletTradesPage } from "@/lib/coingecko/wallet-trades";
+import type { WalletTrade, WalletTradesPage } from "@/lib/coingecko/endpoints/wallet-trades";
 
 export type WalletTradesRead = {
   /** Trades that are not anomalous, newest first as Coingecko sends them. */

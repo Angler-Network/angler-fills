@@ -1,4 +1,4 @@
-import type { RecordedToken } from "@/lib/coingecko/manifest";
+import type { RecordedToken } from "@/lib/coingecko/recording/manifest";
 
 type RecordedTokensProps = {
   tokens: readonly RecordedToken[];

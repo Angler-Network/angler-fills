@@ -1,21 +1,21 @@
 import "server-only";
 import { poolRuleOf } from "@/lib/spot/env";
-import type { Pool } from "@/lib/coingecko/pool";
+import type { Pool } from "@/lib/coingecko/endpoints/pool";
 import { coingeckoProvenance } from "@/lib/coingecko/provenance";
 import { collectReadTime } from "@/lib/coingecko/read-time";
-import { tokenPools } from "@/lib/coingecko/token-pools";
+import { tokenPools } from "@/lib/coingecko/endpoints/token-pools";
 import type { AppConfig } from "@/lib/config/config";
 import { fetchQuote } from "@/lib/jupiter/client";
 import { toJupiterFailure } from "@/lib/jupiter/http";
 import { quoteProvenance } from "@/lib/jupiter/quote-answer";
 import type { JupiterQuote } from "@/lib/jupiter/schema";
 import type { Provenance } from "@/lib/shared/provenance";
-import type { PoolPricing } from "@/lib/solana/scaled-unit";
-import { networkFeeEstimate } from "@/lib/swap/fee-estimate";
-import type { NetworkFeeEstimate } from "@/lib/swap/fee-estimate-schema";
+import type { PoolPricing } from "@/lib/solana/scaled-ui/scaled-unit";
+import { networkFeeEstimate } from "@/lib/swap/quote/fee-estimate";
+import type { NetworkFeeEstimate } from "@/lib/swap/quote/fee-estimate-schema";
 import { USDC } from "@/lib/solana/tokens";
-import { mainPool } from "@/lib/spot/main-pool";
-import { poolsHolding, tokenPriceUsd, tokenSide } from "@/lib/spot/pools";
+import { mainPool } from "@/lib/spot/pools/main-pool";
+import { poolsHolding, tokenPriceUsd, tokenSide } from "@/lib/spot/pools/pools";
 import { MS_PER_SECOND } from "@/lib/shared/time";
 import {
   estimatePerLegBps,

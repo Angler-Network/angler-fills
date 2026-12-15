@@ -3,8 +3,8 @@
 import { NewsRow } from "@/components/headline/arm/news-row";
 import { formatUtcIso } from "@/lib/shared/format-time";
 import { useNow } from "@/hooks/use-now";
-import { rejectionReason } from "@/lib/headline/arm/matcher";
-import type { NewsPollState } from "@/lib/headline/arm/poll-state";
+import { rejectionReason } from "@/lib/headline/arm/poll/matcher";
+import type { NewsPollState } from "@/lib/headline/arm/poll/poll-state";
 import { formatRelativeTime } from "@/lib/shared/format";
 import { MS_PER_SECOND } from "@/lib/shared/time";
 

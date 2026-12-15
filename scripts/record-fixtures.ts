@@ -1,22 +1,22 @@
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { ANGLER_SUBDIR } from "@/lib/angler/fixtures";
-import { MANIFEST_FILE, type FixtureManifest, readManifest } from "@/lib/coingecko/manifest";
-import type { Pool } from "@/lib/coingecko/pool";
-import type { WalletTrade } from "@/lib/coingecko/wallet-trades";
+import { MANIFEST_FILE, type FixtureManifest, readManifest } from "@/lib/coingecko/recording/manifest";
+import type { Pool } from "@/lib/coingecko/endpoints/pool";
+import type { WalletTrade } from "@/lib/coingecko/endpoints/wallet-trades";
 import { type AppConfig, getConfig } from "@/lib/config/config";
 import { FIXTURES_DIR } from "@/lib/config/fixtures-dir";
-import { recordHeadlineBacktests } from "./record/headline";
+import { recordHeadlineBacktests } from "./record/stages/headline";
 import { recordExamples } from "./record/examples";
-import { recordGauge } from "./record/gauge";
-import { latencySymbols, recordPublicationCandles } from "./record/latency";
-import { recordNews } from "./record/news";
+import { recordGauge } from "./record/stages/gauge";
+import { latencySymbols, recordPublicationCandles } from "./record/stages/latency";
+import { recordNews } from "./record/stages/news";
 import { type PickedWallet, pickPools, pickTrendingPools, pickWallet, recordAnomalousVariant } from "./record/pick";
 import { poolPickedBy, walletPickedBy } from "./record/picked-by";
 import { createRecorder, type Recorder } from "./record/recorder";
-import { pickScreenTokens, recordSpotScreen } from "./record/spot";
+import { pickScreenTokens, recordSpotScreen } from "./record/stages/spot";
 import { publishStaged, stagingDir } from "./record/stage";
-import { recordSwapData } from "./record/swaps";
+import { recordSwapData } from "./record/stages/swaps";
 
 // Run with `pnpm fixtures:record`. With COINGECKO_API_KEY (Analyst plan) in the environment of that one command it records
 // everything. Without a key it records the spot screen only, from the keyless GeckoTerminal API (Coingecko's own).

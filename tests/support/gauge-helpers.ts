@@ -1,5 +1,5 @@
-import type { NewsItem } from "@/lib/angler/news";
-import type { Pool, PoolToken } from "@/lib/coingecko/pool";
+import type { NewsItem } from "@/lib/angler/news/news";
+import type { Pool, PoolToken } from "@/lib/coingecko/endpoints/pool";
 import type { OpenCandle } from "@/lib/shared/market/entry-exit";
 import type { GaugeParams, SampleItem } from "@/lib/late-gauge/types";
 

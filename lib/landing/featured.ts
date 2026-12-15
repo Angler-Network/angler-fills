@@ -1,6 +1,6 @@
 import { inBackground } from "@/lib/shared/async/warm-queue";
 import "server-only";
-import { describeError } from "@/lib/api/describe-error";
+import { describeError } from "@/lib/api/errors/describe-error";
 import type { AppConfig } from "@/lib/config/config";
 import { cachedBacktest } from "@/lib/headline/ingest/backtest/backtest-cache";
 import { offeredTokens } from "@/lib/headline/ingest/news-profile";

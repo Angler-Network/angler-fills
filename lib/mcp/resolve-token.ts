@@ -1,7 +1,7 @@
 import "server-only";
 import { poolRuleOf } from "@/lib/spot/env";
 import { isAddress } from "@solana/kit";
-import { apiFailure, type ApiFailure } from "@/lib/api/api-error";
+import { apiFailure, type ApiFailure } from "@/lib/api/errors/api-error";
 import type { AppConfig } from "@/lib/config/config";
 import { readSearch } from "@/lib/spot/read";
 import { searchTokens } from "@/lib/spot/search-tokens";

@@ -3,7 +3,7 @@
 import { useSyncExternalStore } from "react";
 import { formatRate, formatTokenAmount } from "@/lib/shared/format";
 import { StatTile } from "../../ui/stat-tile";
-import { compareRealized, readExpected } from "@/lib/swap/expected-record";
+import { compareRealized, readExpected } from "@/lib/swap/quote/expected-record";
 
 const COLUMNS = 8;
 const noSubscription = () => () => undefined;

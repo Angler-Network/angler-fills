@@ -1,18 +1,18 @@
 import type { z } from "zod";
 import { poolRuleOf } from "@/lib/spot/env";
-import { coinRequest, coinSchema, type Coin } from "@/lib/coingecko/coin";
-import { ohlcvSchema } from "@/lib/coingecko/ohlcv";
-import type { Pool } from "@/lib/coingecko/pool";
-import { solPoolsRequest } from "@/lib/coingecko/report-requests";
+import { coinRequest, coinSchema, type Coin } from "@/lib/coingecko/endpoints/coin";
+import { ohlcvSchema } from "@/lib/coingecko/endpoints/ohlcv";
+import type { Pool } from "@/lib/coingecko/endpoints/pool";
+import { solPoolsRequest } from "@/lib/coingecko/endpoints/report-requests";
 import type { CoingeckoRequest } from "@/lib/coingecko/request";
-import { tokenPoolsRequest, tokenPoolsSchema } from "@/lib/coingecko/token-pools";
+import { tokenPoolsRequest, tokenPoolsSchema } from "@/lib/coingecko/endpoints/token-pools";
 import type { AppConfig } from "@/lib/config/config";
 import { getOrNull } from "@/lib/coingecko/get-or-null";
 import { rankSolFeePools } from "@/lib/shared/market/sol-fee-pool";
 import { parseDecimal } from "@/lib/shared/money";
-import { deepestPool, mainPool } from "@/lib/spot/main-pool";
+import { deepestPool, mainPool } from "@/lib/spot/pools/main-pool";
 import { stockOfMint, type TokenizedStock } from "@/lib/headline/stocks";
-import { tokenSide } from "@/lib/spot/pools";
+import { tokenSide } from "@/lib/spot/pools/pools";
 import { candlePageRequest } from "./requests";
 
 /** One Coingecko read. The route passes the client, the recorder a function that also writes the fixture. */

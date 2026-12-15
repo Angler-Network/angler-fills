@@ -1,10 +1,10 @@
 import "server-only";
 import { AnglerError } from "@/lib/angler/errors";
-import { getNews, normalizeSymbol } from "@/lib/angler/news";
-import { NEWS_MAX_PAGES } from "@/lib/angler/news-pages";
-import { collectNews, type NewsWindow } from "@/lib/angler/news-window";
-import { readRecordedManifest } from "@/lib/coingecko/manifest";
-import type { WalletWindow } from "@/lib/coingecko/report-requests";
+import { getNews, normalizeSymbol } from "@/lib/angler/news/news";
+import { NEWS_MAX_PAGES } from "@/lib/angler/news/news-pages";
+import { collectNews, type NewsWindow } from "@/lib/angler/news/news-window";
+import { readRecordedManifest } from "@/lib/coingecko/recording/manifest";
+import type { WalletWindow } from "@/lib/coingecko/endpoints/report-requests";
 import type { AppConfig } from "@/lib/config/config";
 import { mapLimit } from "@/lib/shared/async/map-limit";
 import type { Latency, UnreadReason } from "../../schema/latency-schema";

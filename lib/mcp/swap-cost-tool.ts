@@ -1,8 +1,8 @@
 import "server-only";
 import type { CallToolResult } from "@modelcontextprotocol/server";
 import type { z } from "zod";
-import { apiFailure } from "@/lib/api/api-error";
-import { describeError } from "@/lib/api/describe-error";
+import { apiFailure } from "@/lib/api/errors/api-error";
+import { describeError } from "@/lib/api/errors/describe-error";
 import { toCoingeckoFailure } from "@/lib/coingecko/http";
 import type { AppConfig } from "@/lib/config/config";
 import { estimateSwapCost } from "@/lib/headline/engine/cost";

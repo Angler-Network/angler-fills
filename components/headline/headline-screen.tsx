@@ -18,7 +18,7 @@ import { ArmPanel } from "./arm/arm-panel";
 import { ArmSheet } from "./arm/arm-sheet";
 import { BacktestPanel } from "./backtest/backtest-panel";
 import { RuleForm } from "./rule/rule-form";
-import type { RecordedToken } from "@/lib/coingecko/manifest";
+import type { RecordedToken } from "@/lib/coingecko/recording/manifest";
 import { PageIntro } from "@/components/ui/page-intro";
 import { Notice } from "@/components/ui/notice";
 import { invalidLinkText, rulePageUrl } from "@/lib/headline/view/rule/rule-link";

@@ -1,7 +1,7 @@
 import "server-only";
-import type { NewsArgs, NewsPage } from "@/lib/angler/news";
+import type { NewsArgs, NewsPage } from "@/lib/angler/news/news";
 import type { AppConfig } from "@/lib/config/config";
-import { tokenSide } from "@/lib/spot/pools";
+import { tokenSide } from "@/lib/spot/pools/pools";
 import { MS_PER_SECOND } from "@/lib/shared/time";
 import { type CandleRead, planHeadlineWindows, readCandleWindows } from "../candle-windows";
 import { toNewsInput } from "./news-input";

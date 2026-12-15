@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import type { WalletTradesPage } from "@/lib/coingecko/wallet-trades";
+import type { WalletTradesPage } from "@/lib/coingecko/endpoints/wallet-trades";
 import { readWalletTrades } from "./read-trades";
 import { walletTrade } from "@/tests/support/report-fixtures";
 

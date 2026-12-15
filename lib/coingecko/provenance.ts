@@ -1,7 +1,7 @@
 import "server-only";
 import type { AppConfig } from "@/lib/config/config";
 import type { Provenance } from "@/lib/shared/provenance";
-import { readRecordedManifest } from "./manifest";
+import { readRecordedManifest } from "./recording/manifest";
 
 /**
  * When the data was read. Live: when Coingecko produced it (`upstreamReadAt`, see `collectReadTime`), or `now` when the

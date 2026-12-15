@@ -1,5 +1,5 @@
-import type { TokenChange } from "@/lib/solana/network-fee-read";
-import { multiplierAt, multiplierBasis, toUiAmount, toUiPrice } from "@/lib/solana/scaled-ui";
+import type { TokenChange } from "@/lib/solana/transaction/network-fee-read";
+import { multiplierAt, multiplierBasis, toUiAmount, toUiPrice } from "@/lib/solana/scaled-ui/scaled-ui";
 import type { ScaledMints } from "./scaled-mints";
 import type Decimal from "decimal.js";
 import { Money, parseDecimal } from "@/lib/shared/money";

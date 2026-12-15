@@ -1,6 +1,6 @@
 import { NextRequest } from "next/server";
 import { describe, expect, it, vi } from "vitest";
-import { apiErrorSchema } from "@/lib/api/error-body";
+import { apiErrorSchema } from "@/lib/api/errors/error-body";
 import { useDemoEnv } from "./support/env";
 import { installUpstreams } from "./support/fake-upstream";
 import { answerOf, loadRoute } from "./support/routes";

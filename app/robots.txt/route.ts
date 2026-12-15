@@ -1,6 +1,6 @@
 import { getConfig } from "@/lib/config/config";
 import { buildRobotsTxt } from "@/lib/seo/robots-txt";
-import { siteOrigin } from "@/lib/seo/read-docs";
+import { siteOrigin } from "@/lib/seo/api-docs/read-docs";
 
 export const dynamic = "force-dynamic";
 

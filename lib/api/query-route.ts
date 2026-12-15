@@ -1,6 +1,6 @@
 import "server-only";
 import type { z } from "zod";
-import { failureResponse, invalidInput } from "./api-error";
+import { failureResponse, invalidInput } from "./errors/api-error";
 import { json } from "./json";
 
 export function queryParams(request: Request): Record<string, string> {

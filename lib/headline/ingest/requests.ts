@@ -1,5 +1,5 @@
-import { OHLCV_MAX_LIMIT } from "@/lib/coingecko/ohlcv";
-import { poolOhlcvRequest } from "@/lib/coingecko/pool-ohlcv";
+import { OHLCV_MAX_LIMIT } from "@/lib/coingecko/endpoints/ohlcv";
+import { poolOhlcvRequest } from "@/lib/coingecko/endpoints/pool-ohlcv";
 import type { CoingeckoRequest } from "@/lib/coingecko/request";
 import type { TokenSide } from "@/lib/spot/api";
 

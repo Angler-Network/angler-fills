@@ -1,4 +1,4 @@
-import type { Evaluation } from "@/lib/headline/arm/evaluate-trigger";
+import type { Evaluation } from "@/lib/headline/arm/trigger/evaluate-trigger";
 import { guardRows } from "@/lib/headline/view/arm/guard-view";
 import { fromBaseUnits } from "@/lib/shared/base-units";
 import { formatUsd } from "@/lib/shared/format";

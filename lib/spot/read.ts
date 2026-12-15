@@ -1,15 +1,15 @@
 import "server-only";
 import { coingeckoProvenance } from "@/lib/coingecko/provenance";
-import { readRecordedTokens } from "@/lib/coingecko/manifest";
+import { readRecordedTokens } from "@/lib/coingecko/recording/manifest";
 import { collectReadTime } from "@/lib/coingecko/read-time";
-import { getPoolOhlcv, type PoolOhlcvArgs } from "@/lib/coingecko/pool-ohlcv";
-import { searchPools } from "@/lib/coingecko/search-pools";
-import { tokenPools } from "@/lib/coingecko/token-pools";
+import { getPoolOhlcv, type PoolOhlcvArgs } from "@/lib/coingecko/endpoints/pool-ohlcv";
+import { searchPools } from "@/lib/coingecko/endpoints/search-pools";
+import { tokenPools } from "@/lib/coingecko/endpoints/token-pools";
 import { type AppConfig, getConfig } from "@/lib/config/config";
 import { MS_PER_SECOND, SECONDS_PER_MINUTE } from "@/lib/shared/time";
 import type { CandlesAnswer, PoolsAnswer } from "./api";
-import { withScaledUnits } from "./scaled-pools";
-import { readScaledPricing } from "./scaled-pricing";
+import { withScaledUnits } from "./pools/scaled-pools";
+import { readScaledPricing } from "./pools/scaled-pricing";
 
 export const POOLS_SOURCE = { source: "token pools", endpoint: "/onchain/networks/{network}/tokens/{token}/pools" };
 const SEARCH_SOURCE = { source: "pool search", endpoint: "/onchain/search/pools" };

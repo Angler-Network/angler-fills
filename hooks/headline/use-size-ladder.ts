@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { referenceAmount } from "@/lib/jupiter/quoted-cost";
 import { type LadderRow, ladderPlans, ladderRow } from "@/lib/headline/view/backtest/size-ladder";
-import { loadQuote } from "@/lib/swap/load-quote";
+import { loadQuote } from "@/lib/swap/quote/load-quote";
 
 export type LadderSwap = {
   inputMint: string;
