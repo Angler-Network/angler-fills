@@ -267,7 +267,7 @@ lib/                  everything that is not UI
   spot/               spot screen: chart/ candles and intervals, pools/ the main pool and scaled prices
   pretrade/ late-gauge/ landing/ tape/               pre-trade cost, the "Am I late?" gauge, landing data, ticker tape
   mcp/ seo/ rate-limit/ github/                      MCP tools, page heads and API docs, rate limits, star count
-scripts/              fixture recorder (record/, stages/ per data source) and image checks (system-test/)
+scripts/              fixture recorder (record/, with stages/ per data source) and image checks (system-test/)
 tests/                integration tests (integration/) and the helpers of every test layer (support/)
 e2e/                  Playwright specs by feature (headline/, report/, swap/, spot/), site/ for the whole site, support/
 fixtures/             recorded responses for demo mode: coingecko/, angler/, solana/, manifest.json
@@ -275,7 +275,7 @@ docs/                 architecture, deployment, roadmap, demo script, screenshot
 ```
 
 Unit tests sit next to the file they test (`*.test.ts`). No folder holds more than about 15 source files at one level,
-except three that hold one kind of file each: `tests/integration`, `tests/support` and `components/ui`.
+except four that hold one kind of file each: `tests/integration`, `tests/support`, `e2e/support` and `components/ui`.
 
 ## Tests
 
