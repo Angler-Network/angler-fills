@@ -9,9 +9,10 @@ import { balanceAnswerSchema, balanceUrl } from "@/lib/swap/balance-api";
 import type { CostLevels } from "@/lib/pretrade/cost-level";
 import type { ReportScope } from "@/lib/pretrade/own-cost";
 import type { SwapToken } from "@/lib/solana/tokens";
-import { balanceText, maxAmountText, shortfallText, typedAmountUnits, type Holding } from "@/lib/swap/balance";
+import { shortfallText, typedAmountUnits, type Holding } from "@/lib/swap/balance";
 import { isQuoteFresh, quoteMatchesForm } from "@/lib/swap/quote-guard";
-import { PayField, type BalanceView } from "./pay-field";
+import { balanceViewOf, PayField } from "./pay-field";
+import { PayTokenControl } from "./pay-token-control";
 import { PreTradePanel } from "./pre-trade-panel";
 import { QuoteBlock } from "./quote-block";
 import { SlippageSettings } from "./slippage-settings";
@@ -96,20 +97,7 @@ export function SwapCard({
         }
       : null;
   const shortfall = holding && shortfallText(holding, amount);
-  const balanceView: BalanceView =
-    address === null
-      ? { status: "none" }
-      : holding && balance.status === "ready"
-        ? {
-            status: "ready",
-            text: `${balanceText(holding)} ${payToken.symbol}`,
-            provenance: balance.data.provenance,
-            onMax: () => changeAmount(maxAmountText(holding)),
-            maxDisabled: maxAmountText(holding) === "0",
-          }
-        : balance.status === "error"
-          ? { status: "unavailable", message: balance.message }
-          : { status: "loading" };
+  const balanceView = balanceViewOf(address, balance, holding, payToken.symbol, changeAmount);
 
   function changeAmount(text: string) {
     setAmountText(text);
@@ -163,27 +151,18 @@ export function SwapCard({
       }}
     />
   );
-  const tokenControl =
-    direction === "buy" ? (
-      <select
-        aria-label="Token to sell"
-        disabled={busy}
-        value={payToken.mint}
-        onChange={(event) => {
-          setCounterMint(event.target.value);
-          reset();
-        }}
-        className="h-8 rounded-control bg-app-chip px-2 text-control text-app-ink"
-      >
-        {counters.map((option) => (
-          <option key={option.mint} value={option.mint}>
-            {option.symbol}
-          </option>
-        ))}
-      </select>
-    ) : (
-      <span className="text-control font-semibold text-app-ink">{payToken.symbol}</span>
-    );
+  const tokenControl = (
+    <PayTokenControl
+      direction={direction}
+      counters={counters}
+      payToken={payToken}
+      disabled={busy}
+      onCounterChange={(mint) => {
+        setCounterMint(mint);
+        reset();
+      }}
+    />
+  );
   return (
     <Card label="Swap" title="Swap" className="w-full">
       <div className="flex flex-col gap-1.5">

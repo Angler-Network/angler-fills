@@ -2,7 +2,7 @@
 
 import { useCallback, useRef, useState } from "react";
 import { type ArmNews, replayUrl } from "@/lib/headline/arm/api";
-import { edgeArmBlock, edgeGateOf } from "@/lib/headline/arm/edge-gate";
+import { armBlockOf } from "@/lib/headline/arm/arm-block";
 import { type Evaluation, evaluateTrigger } from "@/lib/headline/arm/evaluate-trigger";
 import { announceMatch, askNotificationPermission } from "@/lib/headline/arm/match-alert";
 import { matchNews } from "@/lib/headline/arm/matcher";
@@ -62,9 +62,6 @@ export type HeadlineArm = {
   retry: () => void;
 };
 
-const SELL_NOT_ARMED =
-  "A sell rule is tested here, not armed: arming would sell from your wallet, which this version does not do. Set the side to buy to arm or replay.";
-const CONNECT_WALLET = "Connect a wallet to arm the rule: it asks that wallet to sign.";
 const GUARD_FAILED = "The guard could not run, so nothing was traded.";
 const NOT_CONNECTED = "wallet not connected";
 const BUSY = "A headline matched while another check was running, so it was not sent. Try again.";
@@ -202,18 +199,7 @@ export function useHeadlineArm({
 
   const edgeConfirmed = rule !== null && edgeConfirmedFor === rule;
 
-  const armBlock =
-    rule?.side === "sell"
-      ? SELL_NOT_ARMED
-      : demoMode
-        ? "Demo mode does not poll live news."
-        : rule === null
-          ? "Run the backtest first: the rule that was run is the one that is armed."
-          : edge === null
-            ? "Wait for the backtest to finish: the guard needs its median move."
-            : address === null
-              ? CONNECT_WALLET
-              : edgeArmBlock(edgeGateOf(edge), edgeConfirmed);
+  const armBlock = armBlockOf(rule, edge, demoMode, address !== null, edgeConfirmed);
 
   return {
     armed: isArmed,
