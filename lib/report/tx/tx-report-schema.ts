@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { provenanceSchema } from "@/lib/shared/provenance";
-import { reportRowSchema, reportSourceSchema } from "../ingest/report-schema";
+import { reportRowSchema, reportSourceSchema } from "../report-schema";
 
 // The JSON of GET /api/report/tx/[signature]. The page parses it with this schema and takes its types from here.
 // Every amount, price and sum is a decimal string, never a JSON number.

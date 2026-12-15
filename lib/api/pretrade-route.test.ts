@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { CoingeckoError } from "@/lib/coingecko/errors";
 import { REPORT_SOL, REPORT_USDC } from "@/tests/support/report-env";
-import { poolQuerySchema, pricesQuerySchema } from "./api";
-import { pretradeResponse } from "./route";
+import { poolQuerySchema, pricesQuerySchema } from "../pretrade/api";
+import { pretradeResponse } from "./pretrade-route";
 
 const url = (query: string) => new Request(`http://localhost/api/pretrade/prices?${query}`);
 const valid = `inputMint=${REPORT_SOL}&outputMint=${REPORT_USDC}`;

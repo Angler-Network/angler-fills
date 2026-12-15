@@ -1,6 +1,6 @@
 "use client";
 
-import { NewsRow } from "@/components/ui/news-row";
+import { NewsRow } from "@/components/headline/news-row";
 import { formatUtcIso } from "@/lib/shared/format-time";
 import { useNow } from "@/hooks/use-now";
 import { rejectionReason } from "@/lib/headline/arm/matcher";

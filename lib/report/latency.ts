@@ -5,7 +5,7 @@ import { isPastNewsAge } from "@/lib/angler/news-age";
 import { newsForToken, type TokenRef } from "@/lib/angler/token-match";
 import type { Pool, PoolToken } from "@/lib/coingecko/pool";
 import { parseDecimal, toDecimalString } from "../shared/money";
-import type { LatencyArticle, LatencyEntry, LatencyToken, UnreadReason } from "./ingest/latency-schema";
+import type { LatencyArticle, LatencyEntry, LatencyToken, UnreadReason } from "./latency-schema";
 import type { SwapCost } from "../shared/market/swap-cost";
 import { tokenOf } from "./totals";
 import type { Swap } from "./types";

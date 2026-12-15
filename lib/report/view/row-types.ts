@@ -1,4 +1,4 @@
-import type { ReportRow } from "../ingest/report-schema";
+import type { ReportRow } from "../report-schema";
 
 export type PricedRow = Extract<ReportRow, { status: "priced" }>;
 export type UnpricedRow = Extract<ReportRow, { status: "no_market_price" }>;

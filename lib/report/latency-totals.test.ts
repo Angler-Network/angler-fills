@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { LatencyEntry } from "./ingest/latency-schema";
+import type { LatencyEntry } from "./latency-schema";
 import { computeLatencyTotals, medianDelay } from "./latency-totals";
 
 describe("medianDelay", () => {

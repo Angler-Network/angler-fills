@@ -1,7 +1,7 @@
 import { ButtonLink } from "@/components/ui/button";
 import { SourceChip } from "@/components/ui/source-chip";
 import { explorerTxUrl, PROVIDERS } from "@/lib/shared/links";
-import type { WalletReport } from "@/lib/report/ingest/report-schema";
+import type { WalletReport } from "@/lib/report/report-schema";
 import { rpcLimitedText } from "@/lib/report/view/source-notes";
 import type { PricedRow } from "@/lib/report/view/row-types";
 import { partialSummary } from "@/lib/report/view/partial";

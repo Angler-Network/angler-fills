@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { WalletReport } from "@/lib/report/ingest/report-schema";
+import type { WalletReport } from "@/lib/report/report-schema";
 import { hasReport, ownCostFromReport, ownTokenCost } from "./own-cost";
 
 const totals = {

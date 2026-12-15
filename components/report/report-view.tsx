@@ -1,8 +1,8 @@
 "use client";
 
 import { type ComponentProps, useState } from "react";
-import { useReportProgress } from "@/hooks/use-report-progress";
-import { useWalletReport } from "@/hooks/use-wallet-report";
+import { useReportProgress } from "@/hooks/report/use-report-progress";
+import { useWalletReport } from "@/hooks/report/use-wallet-report";
 import { ReportContent } from "./report-content";
 import { ReportError } from "./report-error";
 import { ReportLoading } from "./report-loading";

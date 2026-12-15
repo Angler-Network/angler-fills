@@ -1,6 +1,6 @@
 import { SourceChip } from "@/components/ui/source-chip";
 import { Notice } from "@/components/ui/notice";
-import type { TriggerState } from "@/hooks/use-headline-arm";
+import type { TriggerState } from "@/hooks/headline/use-headline-arm";
 import { reasonText, verdictSentence } from "@/lib/headline/view/guard-view";
 import { PROVIDERS } from "@/lib/shared/links";
 import { formatUtcSecond } from "@/lib/shared/format-time";

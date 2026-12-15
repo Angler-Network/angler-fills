@@ -1,5 +1,5 @@
 import { Badge } from "@/components/ui/badge";
-import type { RuleLock } from "@/lib/headline/lock/schema";
+import type { RuleLock } from "@/lib/headline/rule-lock/schema";
 import { explorerTxUrl } from "@/lib/shared/links";
 import { formatUtcSecond } from "@/lib/shared/format-time";
 import { MS_PER_SECOND } from "@/lib/shared/time";

@@ -2,11 +2,11 @@
 
 import { guardEvidenceOf } from "@/lib/headline/view/guard-evidence";
 import { useMemo, useState } from "react";
-import { useHeadlineArm } from "@/hooks/use-headline-arm";
-import { useHeadlineBacktest } from "@/hooks/use-headline-backtest";
-import { useMainPool } from "@/hooks/use-main-pool";
-import { useNewsProfile } from "@/hooks/use-news-profile";
-import { useReplayOnLoad } from "@/hooks/use-replay-on-load";
+import { useHeadlineArm } from "@/hooks/headline/use-headline-arm";
+import { useHeadlineBacktest } from "@/hooks/headline/use-headline-backtest";
+import { useMainPool } from "@/hooks/swap/use-main-pool";
+import { useNewsProfile } from "@/hooks/headline/use-news-profile";
+import { useReplayOnLoad } from "@/hooks/headline/use-replay-on-load";
 import { replayHeadlines } from "@/lib/headline/arm/replay-items";
 import { blockingSizeOn } from "@/lib/headline/view/blocking-size";
 import { stepReplay } from "@/lib/headline/view/replay-chain";

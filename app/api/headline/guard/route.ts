@@ -1,6 +1,6 @@
 import { readGuardInputs } from "@/lib/headline/ingest/guard-inputs";
 import { poolQuerySchema } from "@/lib/pretrade/api";
-import { pretradeResponse } from "@/lib/pretrade/route";
+import { pretradeResponse } from "@/lib/api/pretrade-route";
 
 export const dynamic = "force-dynamic";
 

@@ -1,6 +1,6 @@
 import { TriangleAlert } from "lucide-react";
-import { Button } from "./button";
-import { StateFrame } from "./state-frame";
+import { Button } from "../ui/button";
+import { StateFrame } from "../ui/state-frame";
 
 type RetryNoticeProps = {
   message: string;

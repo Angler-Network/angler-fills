@@ -1,6 +1,6 @@
 "use client";
 
-import { type RoundTripSwap, useRoundTripCheck } from "@/hooks/use-round-trip-check";
+import { type RoundTripSwap, useRoundTripCheck } from "@/hooks/swap/use-round-trip-check";
 import { formatRate } from "@/lib/shared/format";
 import { formatUtcSecond } from "@/lib/shared/format-time";
 import { MS_PER_SECOND } from "@/lib/shared/time";

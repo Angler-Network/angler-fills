@@ -1,4 +1,4 @@
-import { type OrderMoments, useOrderTimeline } from "@/hooks/use-order-timeline";
+import { type OrderMoments, useOrderTimeline } from "@/hooks/headline/use-order-timeline";
 import { PROVIDERS } from "@/lib/shared/links";
 import { Notice } from "@/components/ui/notice";
 import { SourceChip } from "@/components/ui/source-chip";

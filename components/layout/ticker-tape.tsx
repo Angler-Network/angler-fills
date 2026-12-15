@@ -3,7 +3,7 @@ import { connection } from "next/server";
 import { CompactPrice } from "@/components/ui/compact-price";
 import { SourceChip } from "@/components/ui/source-chip";
 import { formatSignedPercent } from "@/lib/shared/format";
-import { readTape, type TapeItem } from "@/lib/layout/tape";
+import { readTape, type TapeItem } from "@/lib/tape/tape";
 import { PROVIDERS } from "@/lib/shared/links";
 import { parseDecimal } from "@/lib/shared/money";
 

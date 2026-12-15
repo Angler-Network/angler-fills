@@ -2,8 +2,8 @@
 
 import type { OhlcvTimeframe } from "@/lib/coingecko/ohlcv";
 import { type CandlesAnswer, candlesResponseSchema, candlesUrl, type TokenSide } from "@/lib/spot/api";
-import type { QueryState } from "./use-api-query";
-import { useLiveQuery } from "./use-live-query";
+import type { QueryState } from "../use-api-query";
+import { useLiveQuery } from "../use-live-query";
 
 type PoolCandlesArgs = {
   /** `undefined` means no pool is selected yet. */

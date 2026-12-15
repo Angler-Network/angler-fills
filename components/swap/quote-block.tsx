@@ -3,7 +3,7 @@
 import { Badge } from "@/components/ui/badge";
 import { SourceChip } from "@/components/ui/source-chip";
 import { useNow } from "@/hooks/use-now";
-import type { QuoteState } from "@/hooks/use-swap-quote";
+import type { QuoteState } from "@/hooks/swap/use-swap-quote";
 import type { JupiterQuote } from "@/lib/jupiter/schema";
 import type { SwapToken } from "@/lib/solana/tokens";
 import { quoteBadge } from "@/lib/swap/quote-badge";

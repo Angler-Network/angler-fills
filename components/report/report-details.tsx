@@ -1,5 +1,5 @@
 import { formatUtcDay } from "@/lib/shared/format-time";
-import type { WalletReport } from "@/lib/report/ingest/report-schema";
+import type { WalletReport } from "@/lib/report/report-schema";
 import { TOP_TOKENS } from "@/lib/report/view/paging";
 import { tokenLabel } from "@/lib/report/view/token-label";
 import { ReportSummary } from "./report-summary";

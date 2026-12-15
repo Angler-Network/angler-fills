@@ -2,9 +2,9 @@
 
 import { useState } from "react";
 import { useSolanaWallet } from "@/hooks/use-solana-wallet";
-import { useSwapQuote } from "@/hooks/use-swap-quote";
-import { useSwapSubmit } from "@/hooks/use-swap-submit";
-import { useWalletBalance } from "@/hooks/use-wallet-balance";
+import { useSwapQuote } from "@/hooks/swap/use-swap-quote";
+import { useSwapSubmit } from "@/hooks/swap/use-swap-submit";
+import { useWalletBalance } from "@/hooks/swap/use-wallet-balance";
 import type { CostLevels } from "@/lib/pretrade/cost-level";
 import type { ReportScope } from "@/lib/pretrade/own-cost";
 import type { SwapToken } from "@/lib/solana/tokens";

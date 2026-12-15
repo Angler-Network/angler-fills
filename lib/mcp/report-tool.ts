@@ -7,7 +7,7 @@ import { explorerTxUrl } from "@/lib/shared/links";
 import { cachedWalletReport, hasCachedReport } from "@/lib/report/ingest/report-cache";
 import { invalidWallet, toReportFailure } from "@/lib/report/ingest/report-error";
 import { isFillingFees } from "@/lib/report/ingest/fee-fill";
-import type { WalletReport } from "@/lib/report/ingest/report-schema";
+import type { WalletReport } from "@/lib/report/report-schema";
 import { sortRows } from "@/lib/report/view/sort-rows";
 import { limitReportCall } from "./limits";
 import type { reportInput, reportOutput } from "./schemas";

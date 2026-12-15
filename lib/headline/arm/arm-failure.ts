@@ -1,5 +1,5 @@
 import { type ApiFailure, apiFailure } from "@/lib/api/api-error";
-import { toBacktestFailure } from "./backtest-failure";
+import { toBacktestFailure } from "../ingest/backtest-failure";
 
 /** The failures of the backtest, with a text that fits an armed rule: the same codes and fixed texts. */
 export function toArmFailure(error: unknown): ApiFailure {

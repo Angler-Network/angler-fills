@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { CoingeckoAttribution } from "@/components/ui/attribution";
-import { usePreTrade } from "@/hooks/use-pre-trade";
+import { usePreTrade } from "@/hooks/swap/use-pre-trade";
 import type { JupiterQuote } from "@/lib/jupiter/schema";
 import type { NetworkFeeEstimate } from "@/lib/swap/fee-estimate-schema";
 import type { CostLevels } from "@/lib/pretrade/cost-level";

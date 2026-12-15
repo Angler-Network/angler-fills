@@ -1,7 +1,7 @@
 import { Inbox } from "lucide-react";
 import { StateFrame } from "@/components/ui/state-frame";
 import type { ComponentProps } from "react";
-import type { WalletReport } from "@/lib/report/ingest/report-schema";
+import type { WalletReport } from "@/lib/report/report-schema";
 import { emptyReportText } from "@/lib/report/view/empty-report";
 import { mostExpensiveRow, sortRows } from "@/lib/report/view/sort-rows";
 import { SourceChip } from "@/components/ui/source-chip";

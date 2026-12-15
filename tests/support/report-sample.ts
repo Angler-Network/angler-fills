@@ -3,7 +3,7 @@ import { computeTotals } from "@/lib/report/totals";
 import { PARAMS, SOL_POOL, TOKEN_A, TOKEN_B, USDC, candle, swap } from "./report-helpers";
 import type { Swap, SwapMarketData } from "@/lib/report/types";
 import { minuteStart } from "@/lib/shared/market/market-price";
-import type { WalletReport } from "@/lib/report/ingest/report-schema";
+import type { WalletReport } from "@/lib/report/report-schema";
 import { sampleLatency } from "./latency-sample";
 
 const SAMPLE_WALLET = "9xQeWvG816bUx9EPjHmaT23yvVM2ZWbrrpZb9PusVFin";

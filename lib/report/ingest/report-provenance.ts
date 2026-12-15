@@ -2,7 +2,7 @@ import "server-only";
 import { coingeckoProvenance, readTime } from "@/lib/coingecko/provenance";
 import type { AppConfig } from "@/lib/config/config";
 import type { Provenance } from "@/lib/shared/provenance";
-import type { WalletReport } from "./report-schema";
+import type { WalletReport } from "../report-schema";
 
 /**
  * Where the three kinds of figure of a report were read and when. Coingecko is read through the Next fetch cache, so its

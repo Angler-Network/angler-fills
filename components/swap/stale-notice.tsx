@@ -4,7 +4,7 @@ import { useNow } from "@/hooks/use-now";
 import { formatDuration } from "@/lib/shared/format";
 import { type SeenRead, staleAgeSeconds } from "@/lib/shared/async/stale-read";
 import { MS_PER_SECOND } from "@/lib/shared/time";
-import { Notice } from "./notice";
+import { Notice } from "../ui/notice";
 
 const AGE_TICK_MS = 5 * MS_PER_SECOND;
 

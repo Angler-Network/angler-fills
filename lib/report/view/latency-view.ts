@@ -1,6 +1,6 @@
 import { formatCount, formatDuration, formatUsd } from "@/lib/shared/format";
 import { parseDecimal } from "../../shared/money";
-import type { Latency, LatencyEntry, UnreadReason } from "../ingest/latency-schema";
+import type { Latency, LatencyEntry, UnreadReason } from "../latency-schema";
 
 const STATUS_ORDER: Record<LatencyEntry["status"], number> = {
   matched: 0,

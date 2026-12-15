@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { WalletReport } from "../ingest/report-schema";
+import type { WalletReport } from "../report-schema";
 import { poolSentence, verdictBasis, verdictHeadline, worstSwapSentence } from "./verdict";
 import { mostExpensiveRow, sortRows } from "./sort-rows";
 import { sampleReport } from "@/tests/support/report-sample";

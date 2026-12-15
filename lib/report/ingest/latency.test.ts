@@ -3,7 +3,7 @@ import { SiteLimitError, resetSiteLimit } from "@/lib/coingecko/site-limit";
 import { parseConfig } from "@/lib/config/config";
 import { reportEnv } from "@/tests/support/report-env";
 import { buildLatency } from "./latency";
-import { latencySchema } from "./latency-schema";
+import { latencySchema } from "../latency-schema";
 import {
   article,
   buy,

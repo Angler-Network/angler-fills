@@ -1,6 +1,6 @@
 import type { AppConfig } from "@/lib/config/config";
 import type { SolPool } from "../types";
-import type { WalletReport } from "./report-schema";
+import type { WalletReport } from "../report-schema";
 
 type Sources = WalletReport["sources"];
 

@@ -4,7 +4,7 @@ import { newsArticleSchema } from "@/lib/angler/article";
 import { provenanceSchema } from "@/lib/shared/provenance";
 import { priceScaledUiSchema } from "@/lib/solana/scaled-unit";
 import { quoteCheckSchema } from "./quote-check-schema";
-import { ruleLockSchema } from "./lock/schema";
+import { ruleLockSchema } from "./rule-lock/schema";
 import { backtestResultSchema } from "./result-schema";
 import { ruleSchema } from "./rule";
 import { lateEntrySchema } from "./study/late-entry-schema";

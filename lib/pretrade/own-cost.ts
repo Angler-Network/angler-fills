@@ -1,5 +1,5 @@
 import type { Provenance } from "@/lib/shared/provenance";
-import type { WalletReport } from "@/lib/report/ingest/report-schema";
+import type { WalletReport } from "@/lib/report/report-schema";
 import { tokenOf } from "@/lib/report/totals";
 
 export type OwnTokenCost = {

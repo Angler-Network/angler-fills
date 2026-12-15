@@ -1,7 +1,7 @@
 import type { LabelledAddress } from "@/lib/config/address-list";
 import type { ExampleResult } from "@/lib/coingecko/manifest";
 import { formatCount, formatRate, formatUsd } from "@/lib/shared/format";
-import type { WalletReport } from "@/lib/report/ingest/report-schema";
+import type { WalletReport } from "@/lib/report/report-schema";
 import { shortAddress } from "@/lib/solana/tokens";
 import { formatUtcIso } from "../../shared/format-time";
 

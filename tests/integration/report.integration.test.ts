@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { readManifest } from "@/lib/coingecko/manifest";
-import { walletReportSchema } from "@/lib/report/ingest/report-schema";
+import { walletReportSchema } from "@/lib/report/report-schema";
 import { NOW, route, WALLET } from "@/tests/support/report-stub";
 import { reportEnv } from "@/tests/support/report-env";
 import { sampleAddress } from "@/tests/support/solana-samples";

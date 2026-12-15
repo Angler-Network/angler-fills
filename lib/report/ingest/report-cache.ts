@@ -8,7 +8,7 @@ import { isFillingFees, startFeeFill } from "./fee-fill";
 import { REPORT_CACHE_KEY } from "./report-cache-key";
 import { createReadCache, forgetFailedReads } from "./request-cache";
 import { finishProgress, NO_PROGRESS, trackProgress, type ProgressSink } from "./report-progress";
-import type { WalletReport } from "./report-schema";
+import type { WalletReport } from "../report-schema";
 
 /** The report lacks fees or Token-2022 mints the Solana RPC limited, or the news of coins that were not read: a later build may have them. */
 function isIncomplete(report: WalletReport): boolean {

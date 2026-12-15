@@ -2,12 +2,12 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { RecordedTokens } from "@/components/ui/recorded-tokens";
+import { RecordedTokens } from "@/components/spot/recorded-tokens";
 import { SwapCard } from "@/components/swap/swap-card";
 import type { QueryState } from "@/hooks/use-api-query";
-import { usePoolCandles } from "@/hooks/use-pool-candles";
-import { useTokenPools } from "@/hooks/use-token-pools";
-import { useTokenSearch } from "@/hooks/use-token-search";
+import { usePoolCandles } from "@/hooks/spot/use-pool-candles";
+import { useTokenPools } from "@/hooks/spot/use-token-pools";
+import { useTokenSearch } from "@/hooks/spot/use-token-search";
 import type { RecordedToken } from "@/lib/coingecko/manifest";
 import { NO_RECORDING_TEXT } from "@/lib/coingecko/no-recording";
 import type { OhlcvTimeframe } from "@/lib/coingecko/ohlcv";

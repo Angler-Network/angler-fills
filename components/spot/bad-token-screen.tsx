@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
-import { useTokenSearch } from "@/hooks/use-token-search";
+import { useTokenSearch } from "@/hooks/spot/use-token-search";
 import type { PoolView } from "@/lib/spot/api";
 import { SpotIntro } from "./spot-intro";
 import { TokenSearch } from "./token-search";

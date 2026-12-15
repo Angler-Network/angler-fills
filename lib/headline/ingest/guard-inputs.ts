@@ -9,7 +9,7 @@ import { readMainPool } from "@/lib/pretrade/market";
 import { deepestPool } from "@/lib/spot/main-pool";
 import type { Provenance } from "@/lib/shared/provenance";
 import { USDC } from "@/lib/solana/tokens";
-import { armCaches, getUnlessLimited, refreshUnlessLimited } from "./arm-cache";
+import { armCaches, getUnlessLimited, refreshUnlessLimited } from "../arm/arm-cache";
 
 /**
  * The pool and the prices are two reads, and the prices may not have been read (demo mode has no recording of them, or

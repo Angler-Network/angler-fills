@@ -20,7 +20,7 @@ import { IntervalButtons } from "./interval-buttons";
 import { Notice } from "@/components/ui/notice";
 import { StateFrame } from "@/components/ui/state-frame";
 import { ChartCandlestick } from "lucide-react";
-import { RetryNotice } from "@/components/ui/retry-notice";
+import { RetryNotice } from "@/components/spot/retry-notice";
 import { Card } from "@/components/ui/card";
 
 type ChartPanelProps = {

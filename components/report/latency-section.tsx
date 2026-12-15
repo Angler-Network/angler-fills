@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { SourceChip } from "@/components/ui/source-chip";
 import { PROVIDERS } from "@/lib/shared/links";
-import type { Latency } from "@/lib/report/ingest/latency-schema";
-import type { WalletReport } from "@/lib/report/ingest/report-schema";
+import type { Latency } from "@/lib/report/latency-schema";
+import type { WalletReport } from "@/lib/report/report-schema";
 import { unreadNewsText } from "@/lib/report/view/source-notes";
 import { formatUtcIso } from "@/lib/shared/format-time";
 import { newsOverview, otherSwapsNote, UNAVAILABLE_TEXT, UNREAD_TEXT } from "@/lib/report/view/latency-view";

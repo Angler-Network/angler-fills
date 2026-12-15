@@ -18,7 +18,7 @@ import { mapLimit } from "@/lib/shared/async/map-limit";
 import { networkFeesByTrade } from "./network-fees";
 import { readWalletTrades } from "./read-trades";
 import { cachedGet, createReadCache, isBudgetReached, type ReadCache } from "./request-cache";
-import type { WalletReport } from "./report-schema";
+import type { WalletReport } from "../report-schema";
 import { NO_PROGRESS, type ProgressSink } from "./report-progress";
 import { reportProvenance } from "./report-provenance";
 import { reportSources } from "./report-sources";

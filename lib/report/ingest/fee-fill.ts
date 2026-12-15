@@ -1,6 +1,6 @@
 import "server-only";
 import { describeError } from "@/lib/api/describe-error";
-import type { WalletReport } from "./report-schema";
+import type { WalletReport } from "../report-schema";
 
 /** Rounds in a row that read nothing new before the server stops: the RPC is down or has blocked the address. */
 const IDLE_ROUNDS_LIMIT = 2;
