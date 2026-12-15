@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { solanaAddress } from "@/lib/address-list";
-import { optionalText, positiveIntMax } from "@/lib/env-parsers";
+import { solanaAddress } from "@/lib/config/address-list";
+import { optionalText, positiveIntMax } from "@/lib/config/env-parsers";
 
 const SECRET_KEY_BYTES = 64;
 const MAX_LOCKS_PER_DAY = 10_000;

@@ -1,4 +1,4 @@
-import { formatCount, formatInteger } from "@/lib/format";
+import { formatCount, formatInteger } from "@/lib/shared/format";
 import { isPricedTrade } from "@/lib/headline/priced-trade";
 import type { ByPublisher, PublisherGroup } from "@/lib/headline/study/publisher-schema";
 import type { TradeResult } from "@/lib/headline/types";

@@ -1,8 +1,8 @@
 import "server-only";
 import { describeError } from "@/lib/api/describe-error";
-import { type AppConfig, getConfig } from "@/lib/config";
+import { type AppConfig, getConfig } from "@/lib/config/config";
 import type { Rule } from "@/lib/headline/types";
-import { inBackground } from "@/lib/warm-queue";
+import { inBackground } from "@/lib/shared/async/warm-queue";
 import { cachedBacktest } from "./backtest-cache";
 import { offeredTokens, readNewsProfile } from "./news-profile";
 

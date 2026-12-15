@@ -1,8 +1,8 @@
-import { computeSwapCost } from "@/lib/report/swap-cost";
+import { computeSwapCost } from "@/lib/shared/market/swap-cost";
 import { computeTotals } from "@/lib/report/totals";
 import { PARAMS, SOL_POOL, TOKEN_A, TOKEN_B, USDC, candle, swap } from "./report-helpers";
 import type { Swap, SwapMarketData } from "@/lib/report/types";
-import { minuteStart } from "@/lib/report/market-price";
+import { minuteStart } from "@/lib/shared/market/market-price";
 import type { WalletReport } from "@/lib/report/ingest/report-schema";
 import { sampleLatency } from "./latency-sample";
 

@@ -1,5 +1,5 @@
 import type Decimal from "decimal.js";
-import { toDecimalString } from "@/lib/money";
+import { toDecimalString } from "@/lib/shared/money";
 import { shareDoneAt } from "./share";
 import type { GaugeParams, SampleItem } from "./types";
 

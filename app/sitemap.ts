@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { getConfig } from "@/lib/config";
+import { getConfig } from "@/lib/config/config";
 import { exampleWallet, siteOrigin } from "@/lib/seo/read-docs";
 
 export const dynamic = "force-dynamic";

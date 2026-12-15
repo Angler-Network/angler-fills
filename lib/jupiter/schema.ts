@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { fitsU64 } from "@/lib/base-units";
+import { fitsU64 } from "@/lib/shared/base-units";
 
 const baseUnits = z.string().refine(fitsU64, "integer base units that fit in a u64");
 

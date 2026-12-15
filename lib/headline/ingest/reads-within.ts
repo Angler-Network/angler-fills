@@ -1,4 +1,4 @@
-import { mapLimit } from "@/lib/map-limit";
+import { mapLimit } from "@/lib/shared/async/map-limit";
 
 /**
  * Starts `read` for every item, `limit` at a time, and gives the values that are in after `waitMs`, in the input order.

@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { Money, parsePositiveDecimal, toDecimalString } from "@/lib/money";
-import { fromBaseUnits } from "@/lib/base-units";
+import { Money, parsePositiveDecimal, toDecimalString } from "@/lib/shared/money";
+import { fromBaseUnits } from "@/lib/shared/base-units";
 
 const multiplierText = z.string().refine((value) => {
   try {

@@ -1,5 +1,5 @@
 import { CoingeckoError } from "@/lib/coingecko/errors";
-import { HTTP_NOT_FOUND } from "@/lib/http-status";
+import { HTTP_NOT_FOUND } from "@/lib/shared/http-status";
 
 /** True when Coingecko answered 404: it has no such token, pool or series. */
 export function isCoingeckoNotFound(error: unknown): boolean {

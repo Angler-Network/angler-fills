@@ -5,7 +5,7 @@ import { Fragment, useMemo, useState } from "react";
 import { Card } from "@/components/ui/card";
 import { DataTable } from "@/components/ui/data-table";
 import { SourceChip } from "@/components/ui/source-chip";
-import { PROVIDERS } from "@/lib/links";
+import { PROVIDERS } from "@/lib/shared/links";
 import type { ReportRow, WalletReport } from "@/lib/report/ingest/report-schema";
 import { pageSwapRows, SWAP_LINES_PAGE_SIZE } from "@/lib/report/view/paging";
 import { rpcLimitedText } from "@/lib/report/view/source-notes";

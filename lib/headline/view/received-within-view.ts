@@ -1,8 +1,8 @@
-import { formatCount } from "@/lib/format";
-import { parseDecimal } from "@/lib/money";
+import { formatCount } from "@/lib/shared/format";
+import { parseDecimal } from "@/lib/shared/money";
 import type { ReceivedWithin } from "@/lib/headline/study/received-within";
-import { formatUtcSecond } from "@/lib/report/view/format-time";
-import { MS_PER_SECOND, SECONDS_PER_HOUR, SECONDS_PER_MINUTE } from "@/lib/time";
+import { formatUtcSecond } from "@/lib/shared/format-time";
+import { MS_PER_SECOND, SECONDS_PER_HOUR, SECONDS_PER_MINUTE } from "@/lib/shared/time";
 import { signedRate } from "./study-view";
 
 type Row = ReceivedWithin["rows"][number];

@@ -1,5 +1,5 @@
 import "server-only";
-import type { AppConfig } from "@/lib/config";
+import type { AppConfig } from "@/lib/config/config";
 import { fetchLookupTables } from "./lookup-tables";
 import { MAX_COMPUTE_UNITS, MAX_LOADED_BYTES, computeUnitLimit, loadedBytesLimit, priorityPrice } from "./limits";
 import { recentPriorityFees } from "./priority-fees";

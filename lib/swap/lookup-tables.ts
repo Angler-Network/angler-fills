@@ -1,7 +1,7 @@
 import "server-only";
 import { type AddressesByLookupTableAddress, address } from "@solana/kit";
 import { z } from "zod";
-import type { AppConfig } from "@/lib/config";
+import type { AppConfig } from "@/lib/config/config";
 import { rpcCall } from "@/lib/solana/rpc";
 import { SwapRefusal } from "./rebuild";
 

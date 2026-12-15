@@ -1,6 +1,6 @@
 import "server-only";
 import { z } from "zod";
-import type { AppConfig } from "@/lib/config";
+import type { AppConfig } from "@/lib/config/config";
 import { rpcCall } from "@/lib/solana/rpc";
 import { describeTransactionError, transactionErrorSchema } from "./transaction-error";
 

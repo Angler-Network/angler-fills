@@ -1,7 +1,7 @@
 import { z } from "zod";
-import { solanaAddress } from "@/lib/address-list";
+import { solanaAddress } from "@/lib/config/address-list";
 import { newsArticleSchema } from "@/lib/angler/article";
-import { provenanceSchema } from "@/lib/provenance";
+import { provenanceSchema } from "@/lib/shared/provenance";
 import { priceScaledUiSchema } from "@/lib/solana/scaled-unit";
 import { quoteCheckSchema } from "./quote-check-schema";
 import { ruleLockSchema } from "./lock/schema";

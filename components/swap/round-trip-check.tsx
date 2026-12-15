@@ -1,9 +1,9 @@
 "use client";
 
 import { type RoundTripSwap, useRoundTripCheck } from "@/hooks/use-round-trip-check";
-import { formatRate } from "@/lib/format";
-import { formatUtcSecond } from "@/lib/report/view/format-time";
-import { MS_PER_SECOND } from "@/lib/time";
+import { formatRate } from "@/lib/shared/format";
+import { formatUtcSecond } from "@/lib/shared/format-time";
+import { MS_PER_SECOND } from "@/lib/shared/time";
 
 /**
  * The swap's round trip on request, the figure a headline backtest charges a trade: buy at this size, sell what it

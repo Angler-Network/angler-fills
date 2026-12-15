@@ -1,6 +1,6 @@
-import { formatCount, formatPercent } from "@/lib/format";
+import { formatCount, formatPercent } from "@/lib/shared/format";
 import type { BacktestResponse } from "@/lib/headline/api";
-import { Money } from "@/lib/money";
+import { Money } from "@/lib/shared/money";
 
 export type StockNotice = {
   label: string;

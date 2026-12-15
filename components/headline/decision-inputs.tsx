@@ -1,7 +1,7 @@
 import type { Evaluation } from "@/lib/headline/arm/evaluate-trigger";
 import { guardRows } from "@/lib/headline/view/guard-view";
-import { fromBaseUnits } from "@/lib/base-units";
-import { formatUsd } from "@/lib/format";
+import { fromBaseUnits } from "@/lib/shared/base-units";
+import { formatUsd } from "@/lib/shared/format";
 import { routeLabels } from "@/lib/jupiter/schema";
 import { USDC } from "@/lib/solana/tokens";
 

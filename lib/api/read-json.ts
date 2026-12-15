@@ -1,5 +1,5 @@
 import type { z } from "zod";
-import { HTTP_TOO_MANY_REQUESTS } from "@/lib/http-status";
+import { HTTP_TOO_MANY_REQUESTS } from "@/lib/shared/http-status";
 import { readErrorMessage } from "./error-body";
 
 const NO_CONNECTION = "No connection. Try again.";

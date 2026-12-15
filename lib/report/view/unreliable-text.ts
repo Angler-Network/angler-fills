@@ -1,5 +1,5 @@
-import { formatRate } from "@/lib/format";
-import { SECONDS_PER_MINUTE } from "../../time";
+import { formatRate } from "@/lib/shared/format";
+import { SECONDS_PER_MINUTE } from "../../shared/time";
 import type { UnreliableRow } from "./row-types";
 
 type Reason = UnreliableRow["reasons"][number];

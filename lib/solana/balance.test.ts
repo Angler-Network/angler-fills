@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { type AppConfig, parseConfig } from "@/lib/config";
+import { type AppConfig, parseConfig } from "@/lib/config/config";
 import { reportEnv } from "@/tests/support/report-env";
 import { BalanceUnavailableError, readBalance } from "./balance";
 

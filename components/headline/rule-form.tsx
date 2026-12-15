@@ -3,7 +3,7 @@
 import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
 import { SourceChip } from "@/components/ui/source-chip";
-import { PROVIDERS } from "@/lib/links";
+import { PROVIDERS } from "@/lib/shared/links";
 import type { NewsProfileRead } from "@/hooks/use-news-profile";
 import type { RecordedToken } from "@/lib/coingecko/manifest";
 import { readRuleForm, type RuleFormValues, tokenHint } from "@/lib/headline/view/rule-form";

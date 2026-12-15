@@ -1,12 +1,12 @@
 import "server-only";
 import { describeError } from "@/lib/api/describe-error";
-import { type AppConfig, getConfig } from "@/lib/config";
+import { type AppConfig, getConfig } from "@/lib/config/config";
 import { cachedBacktest } from "@/lib/headline/ingest/backtest-cache";
 import { refreshEveryMs } from "@/lib/headline/ingest/keep-warm-schedule";
 import { defaultRule } from "./default-rule";
 import { refreshFeatured } from "./featured";
 import { readNewsProfile } from "@/lib/headline/ingest/news-profile";
-import { inBackground } from "@/lib/warm-queue";
+import { inBackground } from "@/lib/shared/async/warm-queue";
 import { buildLanding } from "./read";
 
 async function renew(config: AppConfig): Promise<void> {

@@ -7,8 +7,8 @@ import { SourceChip } from "@/components/ui/source-chip";
 import type { LateEntry } from "@/lib/headline/study/late-entry-schema";
 import { type LateScenario, lateEntryView } from "@/lib/headline/view/late-entry-view";
 import { LATE_ENTRY_ANCHOR } from "@/lib/headline/view/rule-link";
-import { PROVIDERS } from "@/lib/links";
-import type { Provenance } from "@/lib/provenance";
+import { PROVIDERS } from "@/lib/shared/links";
+import type { Provenance } from "@/lib/shared/provenance";
 import { LateEntryTable } from "./late-entry-table";
 import { toneClass } from "./tone";
 

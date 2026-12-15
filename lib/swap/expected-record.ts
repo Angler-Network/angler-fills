@@ -1,8 +1,8 @@
 import type Decimal from "decimal.js";
 import { z } from "zod";
 import type { JupiterQuote } from "@/lib/jupiter/schema";
-import { BPS_SCALE, Money, parseDecimal, ratioToBps, toDecimalString } from "@/lib/money";
-import { LAMPORTS_PER_SOL } from "@/lib/report/swap-cost";
+import { BPS_SCALE, Money, parseDecimal, ratioToBps, toDecimalString } from "@/lib/shared/money";
+import { LAMPORTS_PER_SOL } from "@/lib/shared/market/swap-cost";
 
 /**
  * What the swap card expected of a swap made in this app, kept with its signature: the all-in cost it showed and the

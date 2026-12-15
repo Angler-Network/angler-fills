@@ -1,5 +1,5 @@
 import type { WalletReport } from "@/lib/report/ingest/report-schema";
-import { formatUtcIso } from "./format-time";
+import { formatUtcIso } from "../../shared/format-time";
 
 /** The one sentence for a report with no swap: zero tiles and empty tables would read as a result. Null when there are swaps. */
 export function emptyReportText(report: Pick<WalletReport, "rows" | "window" | "totals">): string | null {

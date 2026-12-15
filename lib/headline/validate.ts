@@ -1,4 +1,4 @@
-import { parseDecimal } from "@/lib/money";
+import { parseDecimal } from "@/lib/shared/money";
 import { HeadlineInputError } from "./errors";
 import { ruleSchema } from "./rule";
 import type { CostParams, Pool, Rule } from "./types";

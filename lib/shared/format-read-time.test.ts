@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { cacheText, chipTimeText, readTimeText } from "./format-read-time";
-import { readAgeSeconds } from "./stale-read";
+import { readAgeSeconds } from "./async/stale-read";
 
 const READ_AT = "2026-12-08T15:03:15.000Z";
 const at = (seconds: number) => Date.parse(READ_AT) + seconds * 1000;

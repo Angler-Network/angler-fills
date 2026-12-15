@@ -1,6 +1,6 @@
 import { HeadlineScreen } from "@/components/headline/headline-screen";
 import { readRecordedBacktestTokens } from "@/lib/coingecko/manifest";
-import { getConfig } from "@/lib/config";
+import { getConfig } from "@/lib/config/config";
 import { readReplayLink, readRuleLink } from "@/lib/headline/view/rule-link";
 import { pageMetadata } from "@/lib/seo/page-metadata";
 

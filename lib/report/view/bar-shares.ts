@@ -1,5 +1,5 @@
 import type Decimal from "decimal.js";
-import { parseDecimal } from "../../money";
+import { parseDecimal } from "../../shared/money";
 
 const FULL_BAR_PERCENT = 100;
 const PERCENT_PLACES = 1;

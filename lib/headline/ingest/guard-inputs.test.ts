@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { CoingeckoError } from "@/lib/coingecko/errors";
 import { SiteLimitError } from "@/lib/coingecko/site-limit";
-import { parseConfig } from "@/lib/config";
+import { parseConfig } from "@/lib/config/config";
 import { reportEnv } from "@/tests/support/report-env";
 import { sampleAddress } from "@/tests/support/solana-samples";
 

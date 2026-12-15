@@ -1,7 +1,7 @@
 import "server-only";
 import { z } from "zod";
-import { type AppConfig, getConfig } from "@/lib/config";
-import { plainSymbol } from "@/lib/token-symbol";
+import { type AppConfig, getConfig } from "@/lib/config/config";
+import { plainSymbol } from "@/lib/shared/token-symbol";
 import { anglerGet } from "./client";
 import { AnglerError } from "./errors";
 import type { AnglerRequest } from "./request";

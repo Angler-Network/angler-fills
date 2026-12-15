@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { HTTP_TOO_MANY_REQUESTS } from "@/lib/http-status";
+import { HTTP_TOO_MANY_REQUESTS } from "@/lib/shared/http-status";
 import { writeTransactionFixture } from "@/lib/solana/transaction-fixtures";
 import { REQUEST_INTERVAL_MS } from "./criteria";
 import { retryOnRateLimit, sleep } from "./retry";

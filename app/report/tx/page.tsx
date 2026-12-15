@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { TxCheckForm } from "@/components/report/tx/tx-check-form";
 import { Card } from "@/components/ui/card";
-import { getConfig } from "@/lib/config";
+import { getConfig } from "@/lib/config/config";
 import { txSampleOf } from "@/lib/report/env";
 import { readSignatureInput } from "@/lib/report/tx/signature-input";
 

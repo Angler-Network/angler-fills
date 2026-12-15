@@ -1,6 +1,6 @@
 import type { NewsItem } from "@/lib/angler/news";
 import type { Pool, PoolToken } from "@/lib/coingecko/pool";
-import type { OpenCandle } from "@/lib/headline/entry-exit";
+import type { OpenCandle } from "@/lib/shared/market/entry-exit";
 import type { GaugeParams, SampleItem } from "@/lib/gauge/types";
 
 export const PARAMS: GaugeParams = {

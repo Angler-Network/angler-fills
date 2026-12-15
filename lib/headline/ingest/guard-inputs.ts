@@ -2,12 +2,12 @@ import "server-only";
 import { CoingeckoError } from "@/lib/coingecko/errors";
 import { collectReadTime } from "@/lib/coingecko/read-time";
 import { getTokenPrices } from "@/lib/coingecko/token-price";
-import { type AppConfig, getConfig } from "@/lib/config";
+import { type AppConfig, getConfig } from "@/lib/config/config";
 import type { GuardInputs } from "@/lib/headline/arm/api";
 import { tokenPools } from "@/lib/coingecko/token-pools";
 import { readMainPool } from "@/lib/pretrade/market";
 import { deepestPool } from "@/lib/spot/main-pool";
-import type { Provenance } from "@/lib/provenance";
+import type { Provenance } from "@/lib/shared/provenance";
 import { USDC } from "@/lib/solana/tokens";
 import { armCaches, getUnlessLimited, refreshUnlessLimited } from "./arm-cache";
 

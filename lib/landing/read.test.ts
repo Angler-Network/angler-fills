@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { parseConfig } from "@/lib/config";
+import { parseConfig } from "@/lib/config/config";
 import { reportEnv } from "@/tests/support/report-env";
 
 const mocks = vi.hoisted(() => ({ backtest: vi.fn(), prices: vi.fn(), pool: vi.fn() }));

@@ -1,4 +1,4 @@
-import { toDecimalString } from "@/lib/money";
+import { toDecimalString } from "@/lib/shared/money";
 import type Decimal from "decimal.js";
 
 const MOVE_PLACES = 4;

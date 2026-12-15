@@ -1,7 +1,7 @@
 import type Decimal from "decimal.js";
 import { z } from "zod";
-import { Money, parseDecimal, parsePositiveDecimal } from "@/lib/money";
-import { MS_PER_SECOND } from "@/lib/time";
+import { Money, parseDecimal, parsePositiveDecimal } from "@/lib/shared/money";
+import { MS_PER_SECOND } from "@/lib/shared/time";
 import { multiplierAt, scaledUiViewSchema, toUiPrice } from "./scaled-ui";
 
 /** The unit of a Coingecko price of a scaled token, decided against the price per raw token of a Jupiter quote. */

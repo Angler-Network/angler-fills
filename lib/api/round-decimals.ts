@@ -1,4 +1,4 @@
-import { EXACT_SIGNIFICANT_DIGITS, formatExact } from "@/lib/format";
+import { EXACT_SIGNIFICANT_DIGITS, formatExact } from "@/lib/shared/format";
 
 /** A decimal with a fraction: "-12.5", "0.000123". An integer (base units, lamports), an address or a signature never matches. */
 const FRACTION = /^-?\d+\.\d+$/;

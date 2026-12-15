@@ -1,7 +1,7 @@
-import { parseDecimal, toDecimalString } from "@/lib/money";
+import { parseDecimal, toDecimalString } from "@/lib/shared/money";
 import type { MinuteCandle } from "@/lib/report/types";
-import type { PricePoint } from "./types";
-import { SECONDS_PER_MINUTE } from "@/lib/time";
+import type { PricePoint } from "../../headline/types";
+import { SECONDS_PER_MINUTE } from "@/lib/shared/time";
 
 type PriceField = "open" | "close";
 type PricedCandle<K extends PriceField> = { timestamp: number } & Record<K, string>;

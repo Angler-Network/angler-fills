@@ -18,7 +18,7 @@ import { trendingPoolsSchema } from "@/lib/coingecko/trending-pools";
 import { walletTradesSchema } from "@/lib/coingecko/wallet-trades";
 import { readNetworkFee } from "@/lib/solana/transaction-fee";
 import { isSolanaSignature } from "@/lib/solana/signature";
-import { parseConfig } from "@/lib/config";
+import { parseConfig } from "@/lib/config/config";
 import { EXAMPLE } from "./support/env";
 
 const FIXTURES = path.join(process.cwd(), "fixtures");

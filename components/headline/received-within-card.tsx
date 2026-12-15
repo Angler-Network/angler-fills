@@ -14,7 +14,7 @@ import {
   statusText,
   withinLabel,
 } from "@/lib/headline/view/received-within-view";
-import { PROVIDERS } from "@/lib/links";
+import { PROVIDERS } from "@/lib/shared/links";
 
 type ReceivedWithinCardProps = {
   response: Pick<BacktestResponse, "receivedWithin" | "articles" | "provenance" | "newsProvenance">;

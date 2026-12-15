@@ -2,16 +2,16 @@ import "server-only";
 import { coingeckoProvenance } from "@/lib/coingecko/provenance";
 import { collectReadTime } from "@/lib/coingecko/read-time";
 import { tokenPools } from "@/lib/coingecko/token-pools";
-import { type AppConfig, getConfig } from "@/lib/config";
+import { type AppConfig, getConfig } from "@/lib/config/config";
 import { offeredTokens } from "@/lib/headline/ingest/news-profile";
-import type { Provenance } from "@/lib/provenance";
+import type { Provenance } from "@/lib/shared/provenance";
 import { poolRuleOf } from "@/lib/spot/env";
 import { mainPool } from "@/lib/spot/main-pool";
 import { tokenPriceUsd, tokenSide } from "@/lib/spot/pools";
 import { POOLS_SOURCE } from "@/lib/spot/read";
-import { MS_PER_SECOND } from "@/lib/time";
-import { TtlCache } from "@/lib/ttl-cache";
-import { inBackground } from "@/lib/warm-queue";
+import { MS_PER_SECOND } from "@/lib/shared/time";
+import { TtlCache } from "@/lib/shared/async/ttl-cache";
+import { inBackground } from "@/lib/shared/async/warm-queue";
 
 /** One token of the ticker tape: its price in its main pool and that pool's 24 hour change. */
 export type TapeItem = {

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { positiveInt, positiveIntMax } from "@/lib/env-parsers";
+import { positiveInt, positiveIntMax } from "@/lib/config/env-parsers";
 import type { RateLimitSettings } from "./request-limit";
 
 const MAX_WINDOW_SECONDS = 3600;

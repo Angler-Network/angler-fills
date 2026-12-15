@@ -1,10 +1,10 @@
 import { getBase64Encoder } from "@solana/kit";
 import { poolRuleOf } from "@/lib/spot/env";
 import { z } from "zod";
-import { fromBaseUnits, toBaseUnits } from "@/lib/base-units";
+import { fromBaseUnits, toBaseUnits } from "@/lib/shared/base-units";
 import { getPoolTrades } from "@/lib/coingecko/pool-trades";
 import { tokenPools } from "@/lib/coingecko/token-pools";
-import { getConfig } from "@/lib/config";
+import { getConfig } from "@/lib/config/config";
 import { fetchQuote, fetchSwapTransaction } from "@/lib/jupiter/client";
 import { transactionRequestSchema } from "@/lib/jupiter/requests";
 import { MAX_COMPUTE_UNITS } from "@/lib/swap/limits";

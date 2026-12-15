@@ -1,5 +1,5 @@
-import { formatUsd } from "@/lib/format";
-import { Money, parseDecimal, toDecimalString } from "@/lib/money";
+import { formatUsd } from "@/lib/shared/format";
+import { Money, parseDecimal, toDecimalString } from "@/lib/shared/money";
 import type { TradeResult } from "@/lib/headline/types";
 
 /** What the trades the edge check blocked would have netted, as text. Null when it blocked none. */

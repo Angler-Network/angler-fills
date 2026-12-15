@@ -1,5 +1,5 @@
 import { BusyError } from "@/lib/api/busy-error";
-import { MS_PER_MINUTE, MS_PER_SECOND } from "@/lib/time";
+import { MS_PER_MINUTE, MS_PER_SECOND } from "@/lib/shared/time";
 
 const WINDOW_MS = 60 * MS_PER_MINUTE;
 

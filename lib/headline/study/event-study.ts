@@ -1,7 +1,7 @@
 import type Decimal from "decimal.js";
-import { BPS_SCALE, parseDecimal } from "@/lib/money";
-import { SECONDS_PER_MINUTE } from "@/lib/time";
-import { type CloseCandle, firstCloseOpeningAtOrAfter } from "../entry-exit";
+import { BPS_SCALE, parseDecimal } from "@/lib/shared/money";
+import { SECONDS_PER_MINUTE } from "@/lib/shared/time";
+import { type CloseCandle, firstCloseOpeningAtOrAfter } from "../../shared/market/entry-exit";
 import type { NewsInput } from "../types";
 import type { Study } from "./schema";
 import { spreadOf } from "./stats";

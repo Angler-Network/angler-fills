@@ -1,7 +1,7 @@
 import "server-only";
-import { fromBaseUnits } from "@/lib/base-units";
+import { fromBaseUnits } from "@/lib/shared/base-units";
 import { collectReadTime } from "@/lib/coingecko/read-time";
-import { type AppConfig, getConfig } from "@/lib/config";
+import { type AppConfig, getConfig } from "@/lib/config/config";
 import type { NetworkFeeRead } from "@/lib/solana/network-fee-read";
 import type { TransactionFacts } from "@/lib/solana/transaction-facts";
 import { type FeeReadBudget, readNetworkFee } from "@/lib/solana/transaction-fee";
@@ -13,7 +13,7 @@ import { reportSources } from "../ingest/report-sources";
 import { networkFeePartsOf } from "../ingest/swap-mapper";
 import { createReadCache, type ReadCache } from "../ingest/request-cache";
 import { readScaledMints } from "../ingest/scaled-mints";
-import { computeSwapCost } from "../swap-cost";
+import { computeSwapCost } from "../../shared/market/swap-cost";
 import type { SolPool, Swap } from "../types";
 import { type Leg, signerSwap } from "./signer-swap";
 import { readTxMarket } from "./tx-market";

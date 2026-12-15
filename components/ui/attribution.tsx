@@ -1,4 +1,4 @@
-import { PROVIDERS } from "@/lib/links";
+import { PROVIDERS } from "@/lib/shared/links";
 
 type AttributionProps = {
   /** What the data is, for example "Prices" or "News". */

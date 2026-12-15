@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { solanaAddress } from "@/lib/address-list";
+import { solanaAddress } from "@/lib/config/address-list";
 
 /** Angler's text search needs at least this many characters (a shorter `q` answers 400). */
 const MIN_COMPANY_CHARS = 3;

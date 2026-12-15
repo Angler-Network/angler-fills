@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { parseConfig } from "@/lib/config";
+import { parseConfig } from "@/lib/config/config";
 import { RULE } from "@/tests/support/headline-helpers";
 import { reportEnv } from "@/tests/support/report-env";
 import { lockRule } from "./lock-rule";

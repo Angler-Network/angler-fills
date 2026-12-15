@@ -1,8 +1,8 @@
 import { Badge } from "@/components/ui/badge";
 import { DATA_ROW, PHONE_CARD, PHONE_LABEL } from "@/components/ui/data-table";
-import { formatRate, formatUsd } from "@/lib/format";
+import { formatRate, formatUsd } from "@/lib/shared/format";
 import type { WalletReport } from "@/lib/report/ingest/report-schema";
-import { formatUtcMinute } from "@/lib/report/view/format-time";
+import { formatUtcMinute } from "@/lib/shared/format-time";
 import { FEE_NOT_READ_LABEL, groupFeeNote, groupState } from "@/lib/report/view/swap-state";
 import { groupFigures, type SwapGroup, venuesOf } from "@/lib/report/view/swap-groups";
 import { shortAddress } from "@/lib/solana/tokens";

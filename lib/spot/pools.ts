@@ -1,4 +1,4 @@
-import { parseDecimal } from "@/lib/money";
+import { parseDecimal } from "@/lib/shared/money";
 import type { PoolView, TokenSide } from "./api";
 import { type MainPoolChoice, mainPool, type PoolRule } from "./main-pool";
 

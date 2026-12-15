@@ -1,7 +1,7 @@
-import { formatCount, formatDuration, formatUsd } from "@/lib/format";
-import { parseDecimal } from "../../money";
+import { formatCount, formatDuration, formatUsd } from "@/lib/shared/format";
+import { parseDecimal } from "../../shared/money";
 import type { Latency, LatencyEntry, UnreadReason } from "../ingest/latency-schema";
-import { HOURS_PER_DAY, MINUTES_PER_HOUR, SECONDS_PER_MINUTE } from "@/lib/time";
+import { HOURS_PER_DAY, MINUTES_PER_HOUR, SECONDS_PER_MINUTE } from "@/lib/shared/time";
 
 /** Whole seconds as the two largest units: `2 d 3 h`, `5 min 12 s`, `42 s`. The exact seconds belong in a tooltip. */
 export function formatDelay(seconds: string): string {

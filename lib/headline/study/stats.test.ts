@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseDecimal } from "@/lib/money";
+import { parseDecimal } from "@/lib/shared/money";
 import { spreadOf } from "./stats";
 
 const spread = (...values: string[]) => spreadOf(values.map(parseDecimal));

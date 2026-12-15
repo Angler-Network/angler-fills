@@ -1,7 +1,7 @@
 import { Card } from "@/components/ui/card";
 import { SourceChip } from "@/components/ui/source-chip";
-import { formatInteger, formatRate, formatUsd } from "@/lib/format";
-import { PROVIDERS, poolPageUrl } from "@/lib/links";
+import { formatInteger, formatRate, formatUsd } from "@/lib/shared/format";
+import { PROVIDERS, poolPageUrl } from "@/lib/shared/links";
 import type { TxReport, TxSwapOutcome } from "@/lib/report/tx/tx-report-schema";
 import { costBand } from "@/lib/report/view/cost-band";
 import type { CostRow } from "@/lib/report/view/row-types";

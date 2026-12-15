@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { solanaAddress } from "@/lib/address-list";
+import { solanaAddress } from "@/lib/config/address-list";
 import { type NewsProfile, newsProfileSchema, profileUrl } from "@/lib/headline/profile";
 import { type QueryState, useApiQuery } from "./use-api-query";
 

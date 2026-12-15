@@ -1,6 +1,6 @@
 import Decimal from "decimal.js";
 import { describe, expect, it, vi } from "vitest";
-import { formatRate } from "@/lib/format";
+import { formatRate } from "@/lib/shared/format";
 import { backtestQuerySchema, backtestResponseSchema } from "@/lib/headline/api";
 import { featureOf } from "@/lib/landing/featured-rule";
 import { findingOf } from "@/lib/landing/figures";

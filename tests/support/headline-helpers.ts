@@ -1,5 +1,5 @@
 import { expect } from "vitest";
-import { Money, parseDecimal, toDecimalString } from "@/lib/money";
+import { Money, parseDecimal, toDecimalString } from "@/lib/shared/money";
 import { candle, MINUTE } from "@/tests/support/report-helpers";
 import type { MinuteCandle } from "@/lib/report/types";
 import type { BacktestInput, NewsInput, Rule, TradeResult } from "@/lib/headline/types";

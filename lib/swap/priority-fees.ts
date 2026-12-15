@@ -1,6 +1,6 @@
 import "server-only";
 import { z } from "zod";
-import type { AppConfig } from "@/lib/config";
+import type { AppConfig } from "@/lib/config/config";
 import { rpcCall } from "@/lib/solana/rpc";
 import { MAX_FEE_ACCOUNTS } from "./limits";
 

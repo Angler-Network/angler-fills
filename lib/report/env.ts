@@ -1,8 +1,14 @@
 import { NEWS_MAX_PAGES } from "@/lib/angler/news-window";
 import { z } from "zod";
-import { type LabelledAddress, labelledAddressList } from "@/lib/address-list";
+import { type LabelledAddress, labelledAddressList } from "@/lib/config/address-list";
 import { solanaSignatureSchema } from "@/lib/solana/signature";
-import { nonNegativeInt, optionalText, positiveDecimalText, positiveInt, positiveIntMax } from "@/lib/env-parsers";
+import {
+  nonNegativeInt,
+  optionalText,
+  positiveDecimalText,
+  positiveInt,
+  positiveIntMax,
+} from "@/lib/config/env-parsers";
 
 /** Upper bounds: a typo in the env must not turn one report into thousands of Coingecko calls. */
 const MAX_REPORT_TRADES = 2000;

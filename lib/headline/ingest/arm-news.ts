@@ -6,7 +6,7 @@ import { getNews, type NewsItem } from "@/lib/angler/news";
 import { collectNews, NEWS_MAX_PAGES } from "@/lib/angler/news-window";
 import { coingeckoGet } from "@/lib/coingecko/client";
 import { readRecordedManifest } from "@/lib/coingecko/manifest";
-import { type AppConfig, getConfig } from "@/lib/config";
+import { type AppConfig, getConfig } from "@/lib/config/config";
 import { type ArmAnswer, type ArmNews, type ArmQuery, RECENT_HEADLINES } from "@/lib/headline/arm/api";
 import { advanceCursor, matchNews } from "@/lib/headline/arm/matcher";
 import { armCaches, getUnlessLimited } from "./arm-cache";
@@ -15,7 +15,7 @@ import { missingCoin, newsFilter, newsOfToken, readHeadlineNews } from "./read-n
 import { demoStockUnrecorded } from "./stock-demo";
 import { readTokenCoin, type TokenRead } from "./read-market";
 import { headlineWindow } from "./window";
-import { MS_PER_MINUTE } from "@/lib/time";
+import { MS_PER_MINUTE } from "@/lib/shared/time";
 
 const NO_SEEN: ReadonlySet<number> = new Set();
 

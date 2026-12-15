@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { barPercents } from "./bar-shares";
-import { formatUtcIso, formatUtcMinute, formatUtcSecond } from "./format-time";
+import { formatUtcIso, formatUtcMinute, formatUtcSecond } from "../../shared/format-time";
 
 describe("barPercents", () => {
   it("scales by the largest absolute cost, so a gain gets a bar as long as its size", () => {

@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import { SourceChip } from "@/components/ui/source-chip";
-import type { Provenance } from "@/lib/provenance";
+import type { Provenance } from "@/lib/shared/provenance";
 
 /** What the pay field says about the wallet's holding of the token it sells. */
 export type BalanceView =

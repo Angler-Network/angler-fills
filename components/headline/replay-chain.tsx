@@ -10,8 +10,8 @@ import { type ArmNews, guardUrl } from "@/lib/headline/arm/api";
 import { coinMatchText, type StepReplay, tradeOf } from "@/lib/headline/view/replay-chain";
 import { rowSources } from "@/lib/headline/view/row-sources";
 import { tradeRowView } from "@/lib/headline/view/trade-row";
-import { PROVIDERS } from "@/lib/links";
-import { formatUtcIso } from "@/lib/report/view/format-time";
+import { PROVIDERS } from "@/lib/shared/links";
+import { formatUtcIso } from "@/lib/shared/format-time";
 import { ChainStep } from "./chain-step";
 import { ReplayChainDecision } from "./replay-chain-decision";
 

@@ -2,7 +2,7 @@ import { isAddress } from "@solana/kit";
 import { redirect } from "next/navigation";
 import { ReportEntry } from "@/components/report/report-entry";
 import { readDemoWallet } from "@/lib/coingecko/manifest";
-import { getConfig } from "@/lib/config";
+import { getConfig } from "@/lib/config/config";
 import { txSampleOf } from "@/lib/report/env";
 import { Notice } from "@/components/ui/notice";
 import { readExampleCards } from "@/lib/report/ingest/read-example-cards";

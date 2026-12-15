@@ -2,9 +2,9 @@
 
 import type { ReactNode } from "react";
 import { useNow } from "@/hooks/use-now";
-import { cacheText, readTimeText } from "@/lib/format-read-time";
-import type { Provenance } from "@/lib/provenance";
-import { MS_PER_SECOND } from "@/lib/time";
+import { cacheText, readTimeText } from "@/lib/shared/format-read-time";
+import type { Provenance } from "@/lib/shared/provenance";
+import { MS_PER_SECOND } from "@/lib/shared/time";
 
 const AGE_TICK_MS = 5 * MS_PER_SECOND;
 

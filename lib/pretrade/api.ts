@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { solanaAddress } from "@/lib/address-list";
-import { provenanceSchema } from "@/lib/provenance";
+import { solanaAddress } from "@/lib/config/address-list";
+import { provenanceSchema } from "@/lib/shared/provenance";
 import { priceScaledUiSchema } from "@/lib/solana/scaled-unit";
 
 // Query and answer of our own /api/pretrade routes. The server builds the answer, the browser parses it with the same schema.

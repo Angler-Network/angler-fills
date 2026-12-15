@@ -1,4 +1,4 @@
-import { parseDecimal } from "@/lib/money";
+import { parseDecimal } from "@/lib/shared/money";
 import type { PoolTrade } from "@/lib/coingecko/pool-trades";
 import type { WalletTrade } from "@/lib/coingecko/wallet-trades";
 import {

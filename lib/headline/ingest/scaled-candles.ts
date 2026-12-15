@@ -1,5 +1,5 @@
 import "server-only";
-import type { AppConfig } from "@/lib/config";
+import type { AppConfig } from "@/lib/config/config";
 import { candlesInUiUnits } from "@/lib/report/ingest/scaled-ui-swaps";
 import type { MinuteCandle } from "@/lib/report/types";
 import { multiplierAt } from "@/lib/solana/scaled-ui";

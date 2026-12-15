@@ -1,5 +1,5 @@
-import { formatUtcClock } from "@/lib/report/view/format-time";
-import { MS_PER_SECOND } from "@/lib/time";
+import { formatUtcClock } from "@/lib/shared/format-time";
+import { MS_PER_SECOND } from "@/lib/shared/time";
 
 /** When a quote was read, to the minute: "07:31 UTC". */
 function quoteClockText(iso: string): string {

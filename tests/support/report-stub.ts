@@ -1,5 +1,5 @@
 import { vi } from "vitest";
-import { parseConfig } from "@/lib/config";
+import { parseConfig } from "@/lib/config/config";
 import { REPORT_SOL, REPORT_USDC, reportEnv } from "@/tests/support/report-env";
 import { sampleAddress, sampleSignature } from "@/tests/support/solana-samples";
 import {

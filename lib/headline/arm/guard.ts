@@ -1,8 +1,8 @@
 import { estimateTradeCost, isAboveLimit } from "@/lib/headline/cost";
 import { type EdgeCheck, type EdgeEvidence, edgeCheck } from "@/lib/headline/edge";
 import type { CostEstimate, Rule } from "@/lib/headline/types";
-import { BPS_SCALE, parseDecimal, toDecimalString } from "@/lib/money";
-import { flagThinLiquidity, type ThinLiquidity } from "@/lib/report/thin-liquidity";
+import { BPS_SCALE, parseDecimal, toDecimalString } from "@/lib/shared/money";
+import { flagThinLiquidity, type ThinLiquidity } from "@/lib/shared/market/thin-liquidity";
 
 export type GuardInput = {
   rule: Rule;

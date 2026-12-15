@@ -1,4 +1,4 @@
-import { Money, parseDecimal, toDecimalString } from "@/lib/money";
+import { Money, parseDecimal, toDecimalString } from "@/lib/shared/money";
 import type { TradeResult } from "@/lib/headline/types";
 
 /** The highest estimated cost in bps among the trades the cost limit blocked. Null with none. */

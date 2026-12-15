@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { plainSymbol } from "@/lib/token-symbol";
+import { plainSymbol } from "@/lib/shared/token-symbol";
 import { decimalString } from "./decimal-string";
 
 const tokenIncluded = z.object({

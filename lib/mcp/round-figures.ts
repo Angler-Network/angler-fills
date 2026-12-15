@@ -1,4 +1,4 @@
-import { Money, parseDecimal, toDecimalString } from "@/lib/money";
+import { Money, parseDecimal, toDecimalString } from "@/lib/shared/money";
 
 const BPS_PLACES = 4;
 const USD_PLACES = 6;

@@ -1,5 +1,5 @@
-import { fromBaseUnits } from "@/lib/base-units";
-import { formatRateParts, formatTokenAmount, formatTokenPrice, formatUsd, formatUsdSize } from "@/lib/format";
+import { fromBaseUnits } from "@/lib/shared/base-units";
+import { formatRateParts, formatTokenAmount, formatTokenPrice, formatUsd, formatUsdSize } from "@/lib/shared/format";
 import { tradePriceUnitText } from "@/lib/solana/scaled-unit";
 import type { QuoteCheck, QuoteRead } from "@/lib/headline/quote-check-schema";
 

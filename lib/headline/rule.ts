@@ -1,6 +1,6 @@
 import type Decimal from "decimal.js";
 import { z } from "zod";
-import { parseDecimal } from "@/lib/money";
+import { parseDecimal } from "@/lib/shared/money";
 import { HOLDING_MINUTES_MAX, IMPORTANCE_MAX, IMPORTANCE_MIN, KEYWORD_MAX_LENGTH, type Rule } from "./types";
 
 function decimalString(accepts: (value: Decimal) => boolean, message: string) {

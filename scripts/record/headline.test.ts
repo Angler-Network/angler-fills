@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import { parseConfig } from "@/lib/config";
+import { parseConfig } from "@/lib/config/config";
 import { buildBacktest } from "@/lib/headline/ingest/build-backtest";
 import { backtestWindow } from "@/lib/headline/ingest/window";
 import type { Rule } from "@/lib/headline/types";
@@ -14,7 +14,7 @@ import { createRecorder } from "./recorder";
 
 const fixtures = vi.hoisted(() => ({ dir: "" }));
 
-vi.mock("@/lib/fixtures-dir", () => ({
+vi.mock("@/lib/config/fixtures-dir", () => ({
   get FIXTURES_DIR() {
     return fixtures.dir;
   },

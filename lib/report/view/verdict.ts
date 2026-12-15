@@ -1,9 +1,9 @@
-import { formatCount, formatRate, formatUsd } from "@/lib/format";
-import { parseDecimal } from "@/lib/money";
+import { formatCount, formatRate, formatUsd } from "@/lib/shared/format";
+import { parseDecimal } from "@/lib/shared/money";
 import { shortAddress } from "@/lib/solana/tokens";
-import { MS_PER_DAY } from "@/lib/time";
+import { MS_PER_DAY } from "@/lib/shared/time";
 import type { WalletReport } from "../ingest/report-schema";
-import { formatUtcMinute } from "./format-time";
+import { formatUtcMinute } from "../../shared/format-time";
 import { tokenLabel } from "./token-label";
 import type { PricedRow } from "./row-types";
 

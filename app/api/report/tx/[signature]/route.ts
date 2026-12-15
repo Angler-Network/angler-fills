@@ -1,7 +1,7 @@
 import { failureResponse } from "@/lib/api/api-error";
 import { describeError } from "@/lib/api/describe-error";
 import { roundDecimals } from "@/lib/api/round-decimals";
-import { getConfig } from "@/lib/config";
+import { getConfig } from "@/lib/config/config";
 import { limitReportRequest } from "@/lib/rate-limit/report-limit";
 import { cachedTxReport, hasCachedTxReport } from "@/lib/report/tx/tx-cache";
 import { invalidSignature, toTxFailure } from "@/lib/report/tx/tx-error";

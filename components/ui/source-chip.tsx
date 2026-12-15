@@ -4,10 +4,10 @@ import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useNow } from "@/hooks/use-now";
 import { useReceivedAt } from "@/hooks/use-received-at";
-import { cacheText, chipTimeText, readTimeText, readStampText } from "@/lib/format-read-time";
-import type { Provenance } from "@/lib/provenance";
-import { readAgeSeconds } from "@/lib/stale-read";
-import { MS_PER_SECOND } from "@/lib/time";
+import { cacheText, chipTimeText, readTimeText, readStampText } from "@/lib/shared/format-read-time";
+import type { Provenance } from "@/lib/shared/provenance";
+import { readAgeSeconds } from "@/lib/shared/async/stale-read";
+import { MS_PER_SECOND } from "@/lib/shared/time";
 
 const AGE_TICK_MS = 5 * MS_PER_SECOND;
 /** The gap the open text keeps to the edge of the screen, and the width it has when there is room. */

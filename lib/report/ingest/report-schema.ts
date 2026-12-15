@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { provenanceSchema } from "@/lib/provenance";
+import { provenanceSchema } from "@/lib/shared/provenance";
 import { latencySchema } from "./latency-schema";
 
 // The JSON of GET /api/report/[wallet]. The page parses it with this schema and takes its types from here.

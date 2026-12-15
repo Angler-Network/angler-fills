@@ -1,7 +1,7 @@
-import { formatPercent, formatRate, formatTokenAmount, formatUsd, formatInteger } from "@/lib/format";
+import { formatPercent, formatRate, formatTokenAmount, formatUsd, formatInteger } from "@/lib/shared/format";
 import type { PreTrade } from "@/hooks/use-pre-trade";
 import type { QuoteAmounts } from "@/lib/jupiter/quoted-cost";
-import { Money } from "@/lib/money";
+import { Money } from "@/lib/shared/money";
 import { tradePriceUnitText } from "@/lib/solana/scaled-unit";
 import type { SwapToken } from "@/lib/solana/tokens";
 import { Row } from "./row";

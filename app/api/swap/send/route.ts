@@ -1,7 +1,7 @@
 import type { NextRequest } from "next/server";
 import { failureResponse, invalidInput } from "@/lib/api/api-error";
 import { json } from "@/lib/api/json";
-import { getConfig } from "@/lib/config";
+import { getConfig } from "@/lib/config/config";
 import { sendErrorResponse } from "@/lib/swap/http";
 import { sendSignedSwap } from "@/lib/swap/send";
 import { sendRequestSchema } from "@/lib/swap/requests";

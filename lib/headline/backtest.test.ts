@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { Money } from "@/lib/money";
+import { Money } from "@/lib/shared/money";
 import { candle } from "@/tests/support/report-helpers";
 import { runBacktest } from "./backtest";
 import {

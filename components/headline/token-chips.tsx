@@ -1,5 +1,5 @@
 import type { RecordedToken } from "@/lib/coingecko/manifest";
-import { formatInteger } from "@/lib/format";
+import { formatInteger } from "@/lib/shared/format";
 import type { NewsProfile } from "@/lib/headline/profile";
 import { TokenChip } from "./token-chip";
 

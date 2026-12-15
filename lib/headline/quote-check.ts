@@ -1,5 +1,5 @@
 import { type JupiterQuote, routeLabels } from "@/lib/jupiter/schema";
-import { BPS_SCALE, Money, parseDecimal, ratioToBps, toDecimalString } from "@/lib/money";
+import { BPS_SCALE, Money, parseDecimal, ratioToBps, toDecimalString } from "@/lib/shared/money";
 import { computeExpectedCost } from "@/lib/pretrade/expected-cost";
 import { priceGap } from "@/lib/pretrade/price-gap";
 import { priceForCost } from "@/lib/pretrade/scaled-price";

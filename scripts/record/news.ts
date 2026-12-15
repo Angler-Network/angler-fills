@@ -12,7 +12,7 @@ import {
 } from "@/lib/angler/news";
 import { collectNews, NEWS_MAX_PAGES } from "@/lib/angler/news-window";
 import type { FixtureManifest } from "@/lib/coingecko/manifest";
-import type { AppConfig } from "@/lib/config";
+import type { AppConfig } from "@/lib/config/config";
 import { headlineWindow } from "@/lib/headline/ingest/window";
 import { NEWS_REQUEST_INTERVAL_MS } from "./criteria";
 import { retryOnRateLimit, sleep } from "./retry";

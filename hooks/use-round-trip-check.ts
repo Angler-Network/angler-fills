@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { type QuoteAmounts, referenceAmount, roundTripShares } from "@/lib/jupiter/quoted-cost";
-import { BPS_SCALE, parseDecimal, toDecimalString } from "@/lib/money";
+import { BPS_SCALE, parseDecimal, toDecimalString } from "@/lib/shared/money";
 import { loadQuote } from "@/lib/swap/load-quote";
 
 export type RoundTripSwap = {

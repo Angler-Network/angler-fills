@@ -14,9 +14,9 @@ import {
   signTransactionMessageWithSigners,
 } from "@solana/kit";
 import { z } from "zod";
-import type { AppConfig } from "@/lib/config";
+import type { AppConfig } from "@/lib/config/config";
 import { RpcError, rpcCall } from "@/lib/solana/rpc";
-import { MS_PER_SECOND } from "@/lib/time";
+import { MS_PER_SECOND } from "@/lib/shared/time";
 
 type MemoConfig = Pick<AppConfig, "solanaRpcUrl" | "upstreamTimeoutMs" | "swap"> & {
   lock: { signerKey: readonly number[]; memoProgram: string; confirmSeconds: number };

@@ -1,7 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { formatRate, formatTokenAmount } from "@/lib/format";
+import { formatRate, formatTokenAmount } from "@/lib/shared/format";
 import { StatTile } from "./stat-tile";
 import { compareRealized, readExpected } from "@/lib/swap/expected-record";
 

@@ -2,10 +2,10 @@ import { mkdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { MANIFEST_FILE } from "@/lib/coingecko/manifest";
-import { parseConfig } from "@/lib/config";
+import { parseConfig } from "@/lib/config/config";
 import { readGauge } from "@/lib/gauge/read";
 import { reportEnv } from "@/tests/support/report-env";
-import { MS_PER_MINUTE } from "@/lib/time";
+import { MS_PER_MINUTE } from "@/lib/shared/time";
 import { recordGauge } from "./gauge";
 import { createRecorder } from "./recorder";
 
@@ -13,7 +13,7 @@ const { fixturesDir } = vi.hoisted(() => ({
   fixturesDir: `${process.env["TMPDIR"] ?? "/tmp"}/fills-record-gauge-${process.pid}`,
 }));
 
-vi.mock("@/lib/fixtures-dir", () => ({ FIXTURES_DIR: fixturesDir }));
+vi.mock("@/lib/config/fixtures-dir", () => ({ FIXTURES_DIR: fixturesDir }));
 vi.mock("./criteria", async (importOriginal) => ({
   ...(await importOriginal<typeof import("./criteria")>()),
   REQUEST_INTERVAL_MS: 0,

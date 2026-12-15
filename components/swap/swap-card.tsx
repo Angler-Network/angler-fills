@@ -17,7 +17,7 @@ import { SlippageSettings } from "./slippage-settings";
 import { ReceiveLine } from "./receive-line";
 import { SwapResult } from "./swap-result";
 import { TradeDirection, type Direction } from "./trade-direction";
-import { MS_PER_SECOND } from "@/lib/time";
+import { MS_PER_SECOND } from "@/lib/shared/time";
 import { Notice } from "@/components/ui/notice";
 import { Card } from "@/components/ui/card";
 

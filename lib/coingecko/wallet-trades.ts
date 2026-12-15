@@ -4,7 +4,7 @@ import { solanaSignatureSchema } from "@/lib/solana/signature";
 import { decimalString } from "./decimal-string";
 import { addressSegment, networkSegment } from "./path";
 import type { CoingeckoRequest } from "./request";
-import { MS_PER_SECOND } from "@/lib/time";
+import { MS_PER_SECOND } from "@/lib/shared/time";
 
 export type WalletTradesArgs = {
   address: string;

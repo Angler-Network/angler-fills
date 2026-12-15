@@ -4,8 +4,8 @@ import { getNews, normalizeSymbol } from "@/lib/angler/news";
 import { collectNews, NEWS_MAX_PAGES, type NewsWindow } from "@/lib/angler/news-window";
 import { readRecordedManifest } from "@/lib/coingecko/manifest";
 import type { WalletWindow } from "@/lib/coingecko/report-requests";
-import type { AppConfig } from "@/lib/config";
-import { mapLimit } from "@/lib/map-limit";
+import type { AppConfig } from "@/lib/config/config";
+import { mapLimit } from "@/lib/shared/async/map-limit";
 import type { Latency, UnreadReason } from "./latency-schema";
 
 type NewsRange = { from: Date; to: Date };

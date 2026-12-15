@@ -11,7 +11,7 @@ import { replayHeadlines } from "@/lib/headline/arm/replay-items";
 import { blockingSizeOn } from "@/lib/headline/view/blocking-size";
 import { stepReplay } from "@/lib/headline/view/replay-chain";
 import type { RuleFormValues } from "@/lib/headline/view/rule-form";
-import { formatUtcClock } from "@/lib/report/view/format-time";
+import { formatUtcClock } from "@/lib/shared/format-time";
 import { ModeBadge } from "@/components/ui/mode-badge";
 import { ArmPanel } from "./arm-panel";
 import { ArmSheet } from "./arm-sheet";
@@ -23,7 +23,7 @@ import { Notice } from "@/components/ui/notice";
 import { invalidLinkText, rulePageUrl } from "@/lib/headline/view/rule-link";
 import { ReplayChain } from "./replay-chain";
 import { TriggerResult } from "./trigger-result";
-import { MS_PER_SECOND } from "@/lib/time";
+import { MS_PER_SECOND } from "@/lib/shared/time";
 
 type HeadlineScreenProps = {
   /** The form's start values, from configuration. The page runs them once. */

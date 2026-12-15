@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Dialog } from "@/components/ui/dialog";
-import { WALLET_DOWNLOADS } from "@/lib/links";
+import { WALLET_DOWNLOADS } from "@/lib/shared/links";
 
 type WalletChoice = {
   name: string;

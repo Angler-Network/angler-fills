@@ -1,9 +1,9 @@
 "use client";
 
 import { useNow } from "@/hooks/use-now";
-import { formatDuration } from "@/lib/format";
-import { type SeenRead, staleAgeSeconds } from "@/lib/stale-read";
-import { MS_PER_SECOND } from "@/lib/time";
+import { formatDuration } from "@/lib/shared/format";
+import { type SeenRead, staleAgeSeconds } from "@/lib/shared/async/stale-read";
+import { MS_PER_SECOND } from "@/lib/shared/time";
 import { Badge } from "./badge";
 
 const AGE_TICK_MS = 5 * MS_PER_SECOND;

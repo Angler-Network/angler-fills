@@ -1,5 +1,5 @@
-import { toBaseUnits } from "@/lib/base-units";
-import { parseDecimal, toDecimalString } from "@/lib/money";
+import { toBaseUnits } from "@/lib/shared/base-units";
+import { parseDecimal, toDecimalString } from "@/lib/shared/money";
 
 /**
  * What a USDC is counted at when Coingecko gives no price for it: one US dollar. The guard says so when it uses it, and

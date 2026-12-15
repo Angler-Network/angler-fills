@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { usableCloses } from "../entry-exit";
+import { usableCloses } from "../../shared/market/entry-exit";
 import { at, minuteCandles, news } from "@/tests/support/headline-helpers";
 import { eventStudy, pathMinutes, type StudyInput } from "./event-study";
 

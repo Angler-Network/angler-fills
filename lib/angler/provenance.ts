@@ -1,6 +1,6 @@
 import "server-only";
-import type { AppConfig } from "@/lib/config";
-import type { Provenance } from "@/lib/provenance";
+import type { AppConfig } from "@/lib/config/config";
+import type { Provenance } from "@/lib/shared/provenance";
 
 /** The provenance of Angler news read at `readAt`: now in live mode, the time of the recording in demo mode. */
 export function anglerProvenance(config: AppConfig, readAt: Date): Provenance {

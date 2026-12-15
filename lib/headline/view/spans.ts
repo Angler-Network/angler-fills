@@ -1,6 +1,6 @@
 import type { BacktestResponse } from "@/lib/headline/api";
-import { formatUtcDay, formatUtcIso, formatUtcSecond } from "@/lib/report/view/format-time";
-import { MS_PER_SECOND } from "@/lib/time";
+import { formatUtcDay, formatUtcIso, formatUtcSecond } from "@/lib/shared/format-time";
+import { MS_PER_SECOND } from "@/lib/shared/time";
 
 function plural(count: number, noun: string): string {
   return `${count} ${noun}${count === 1 ? "" : "s"}`;

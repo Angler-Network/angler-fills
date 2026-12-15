@@ -1,4 +1,4 @@
-import { Money, parseDecimal, parsePositiveDecimal } from "@/lib/money";
+import { Money, parseDecimal, parsePositiveDecimal } from "@/lib/shared/money";
 
 type Side = { address: string; coingeckoCoinId?: string | undefined };
 

@@ -1,8 +1,8 @@
 import type { Study } from "@/lib/headline/study/schema";
 import type { Rule } from "@/lib/headline/types";
 import { bucketLabel, studySentence } from "@/lib/headline/view/study-view";
-import { formatCount, formatRate, MINUS } from "@/lib/format";
-import { parseDecimal } from "@/lib/money";
+import { formatCount, formatRate, MINUS } from "@/lib/shared/format";
+import { parseDecimal } from "@/lib/shared/money";
 import { Card } from "@/components/ui/card";
 import { AveragePathChart } from "./average-path-chart";
 import { signedRate } from "@/lib/headline/view/study-view";

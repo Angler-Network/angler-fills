@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { Money } from "@/lib/money";
+import { Money } from "@/lib/shared/money";
 import { amountOfUnits, multiplierAt, multiplierBasis, type ScaledUi, toUiAmount, toUiPrice } from "./scaled-ui";
 
 const EFFECTIVE = 1_800_000_000;

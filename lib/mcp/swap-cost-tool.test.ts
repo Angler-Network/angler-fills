@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseConfig } from "@/lib/config";
+import { parseConfig } from "@/lib/config/config";
 import type { GuardInputs } from "@/lib/headline/arm/api";
 import { REPORT_USDC, reportEnv } from "@/tests/support/report-env";
 import { roundFigures } from "./round-figures";

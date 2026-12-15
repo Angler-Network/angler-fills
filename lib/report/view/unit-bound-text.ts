@@ -1,5 +1,5 @@
-import { formatUsd } from "@/lib/format";
-import { toDecimalString } from "../../money";
+import { formatUsd } from "@/lib/shared/format";
+import { toDecimalString } from "../../shared/money";
 import { assumedUnitBoundUsd } from "../unit-bound";
 
 type BoundRow = Parameters<typeof assumedUnitBoundUsd>[0];

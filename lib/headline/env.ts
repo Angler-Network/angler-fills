@@ -1,11 +1,11 @@
 import { z } from "zod";
-import { addressList } from "@/lib/address-list";
-import { booleanFromEnv, positiveInt, positiveIntMax, wholeNumber, wholeNumberList } from "@/lib/env-parsers";
+import { addressList } from "@/lib/config/address-list";
+import { booleanFromEnv, positiveInt, positiveIntMax, wholeNumber, wholeNumberList } from "@/lib/config/env-parsers";
 import { ruleQueryList, type UtcHours, utcHoursSchema } from "./keep-warm-env";
 import { ruleSchema } from "./rule";
 import { type TokenizedStock, tokenizedStocksSchema } from "./stocks";
 import { HOLDING_MINUTES_MAX, IMPORTANCE_MAX, IMPORTANCE_MIN, type Rule } from "./types";
-import { HOURS_PER_DAY, SECONDS_PER_HOUR } from "@/lib/time";
+import { HOURS_PER_DAY, SECONDS_PER_HOUR } from "@/lib/shared/time";
 
 const MAX_HEADLINE_NEWS_DAYS = 365;
 /** Each page is one Angler call of up to 200 items. */

@@ -2,9 +2,9 @@ import { SourceChip } from "@/components/ui/source-chip";
 import { Notice } from "@/components/ui/notice";
 import type { TriggerState } from "@/hooks/use-headline-arm";
 import { reasonText, verdictSentence } from "@/lib/headline/view/guard-view";
-import { PROVIDERS } from "@/lib/links";
-import { formatUtcSecond } from "@/lib/report/view/format-time";
-import { MS_PER_SECOND } from "@/lib/time";
+import { PROVIDERS } from "@/lib/shared/links";
+import { formatUtcSecond } from "@/lib/shared/format-time";
+import { MS_PER_SECOND } from "@/lib/shared/time";
 import { ChainStep } from "./chain-step";
 import { GuardRows, QuoteRows } from "./decision-inputs";
 

@@ -3,7 +3,7 @@ import type { z } from "zod";
 import { coingeckoGet } from "@/lib/coingecko/client";
 import { CALL_BUDGET_REACHED, CoingeckoError } from "@/lib/coingecko/errors";
 import { type CoingeckoRequest, requestKey } from "@/lib/coingecko/request";
-import type { AppConfig } from "@/lib/config";
+import type { AppConfig } from "@/lib/config/config";
 
 /**
  * What one report has read. Each distinct Coingecko request is sent once, so swaps in the same pool or minute share

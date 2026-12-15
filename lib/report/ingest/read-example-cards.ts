@@ -1,5 +1,5 @@
 import "server-only";
-import type { LabelledAddress } from "@/lib/address-list";
+import type { LabelledAddress } from "@/lib/config/address-list";
 import { readExampleResults } from "@/lib/coingecko/manifest";
 import { type ExampleCard, exampleCards } from "@/lib/report/view/example-cards";
 import { peekCachedReport } from "./report-cache";

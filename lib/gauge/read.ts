@@ -1,7 +1,7 @@
 import "server-only";
 import { readRecordedManifest } from "@/lib/coingecko/manifest";
-import { type AppConfig, getConfig } from "@/lib/config";
-import { MS_PER_DAY } from "@/lib/time";
+import { type AppConfig, getConfig } from "@/lib/config/config";
+import { MS_PER_DAY } from "@/lib/shared/time";
 import type { Gauge } from "./api";
 import { computeGauge, createGaugeCache, type GaugeCache } from "./compute";
 import { createUncachedLimit } from "./uncached-limit";

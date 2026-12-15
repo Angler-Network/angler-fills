@@ -1,6 +1,6 @@
 import "server-only";
 import { readDemoWallet, readRecordedTokens } from "@/lib/coingecko/manifest";
-import { type AppConfig } from "@/lib/config";
+import { type AppConfig } from "@/lib/config/config";
 import { type ApiRouteDoc, apiRouteDocs } from "./api-docs";
 
 /** The address of this deployment, without a trailing slash: the base of every link the documents give. */

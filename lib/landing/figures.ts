@@ -2,12 +2,12 @@ import type Decimal from "decimal.js";
 import type { BuiltBacktest } from "@/lib/headline/api";
 import type { EdgeVerdict } from "@/lib/headline/edge";
 import { isPricedTrade } from "@/lib/headline/priced-trade";
-import { formatRateParts } from "@/lib/format";
-import { BPS_SCALE, Money, parseDecimal, ratioToBps, toDecimalString } from "@/lib/money";
+import { formatRateParts } from "@/lib/shared/format";
+import { BPS_SCALE, Money, parseDecimal, ratioToBps, toDecimalString } from "@/lib/shared/money";
 import type { ExampleResult } from "@/lib/coingecko/manifest";
 import type { WalletReport } from "@/lib/report/ingest/report-schema";
-import type { Provenance } from "@/lib/provenance";
-import { MS_PER_DAY } from "@/lib/time";
+import type { Provenance } from "@/lib/shared/provenance";
+import { MS_PER_DAY } from "@/lib/shared/time";
 
 /** What the landing page says about the backtest: the median of the priced trades, not a claim about the future. */
 export type Finding = {

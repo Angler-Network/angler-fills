@@ -1,6 +1,6 @@
 import type { BacktestResponse } from "@/lib/headline/api";
-import { readStampText } from "@/lib/format-read-time";
-import { formatUtcSecond } from "@/lib/report/view/format-time";
+import { readStampText } from "@/lib/shared/format-read-time";
+import { formatUtcSecond } from "@/lib/shared/format-time";
 import type { RowSources } from "./trade-row";
 
 /** Where the inputs that every row of a backtest shares were read: the pool liquidity and the SOL price. */

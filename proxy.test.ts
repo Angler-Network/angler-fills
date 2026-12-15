@@ -4,7 +4,7 @@ import { rateLimitEnvShape, rateLimitSettings } from "@/lib/rate-limit/env";
 import { rateLimitEnv } from "@/tests/support/rate-limit-env";
 import { z } from "zod";
 
-vi.mock("@/lib/config", () => ({
+vi.mock("@/lib/config/config", () => ({
   getConfig: () => ({
     rateLimit: rateLimitSettings(z.object(rateLimitEnvShape).parse({ ...rateLimitEnv, RATE_LIMIT_GAUGE: "2" })),
   }),

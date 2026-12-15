@@ -1,5 +1,5 @@
-import { formatPercent, formatUsdSize, formatUsdWhole } from "@/lib/format";
-import { Money, parseDecimal, parsePositiveDecimal, toDecimalString } from "@/lib/money";
+import { formatPercent, formatUsdSize, formatUsdWhole } from "@/lib/shared/format";
+import { Money, parseDecimal, parsePositiveDecimal, toDecimalString } from "@/lib/shared/money";
 import { poolLabel } from "./pool-label";
 
 /**

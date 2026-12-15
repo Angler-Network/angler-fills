@@ -1,8 +1,8 @@
-import { formatRate, formatUsd } from "@/lib/format";
-import { parseDecimal } from "@/lib/money";
+import { formatRate, formatUsd } from "@/lib/shared/format";
+import { parseDecimal } from "@/lib/shared/money";
 import type { WalletReport } from "@/lib/report/ingest/report-schema";
 import { SourceChip } from "@/components/ui/source-chip";
-import { PROVIDERS } from "@/lib/links";
+import { PROVIDERS } from "@/lib/shared/links";
 import { barPercents } from "@/lib/report/view/bar-shares";
 import { useCostTone } from "./cost-levels";
 import { Notice } from "@/components/ui/notice";

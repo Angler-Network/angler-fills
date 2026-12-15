@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { Money } from "@/lib/money";
+import { Money } from "@/lib/shared/money";
 import { estimateTradeCost, isAboveLimit, legCost, realisedCost } from "./cost";
 import { HeadlineInputError } from "./errors";
 import {

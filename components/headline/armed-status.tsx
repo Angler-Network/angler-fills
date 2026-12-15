@@ -1,12 +1,12 @@
 "use client";
 
 import { NewsRow } from "@/components/ui/news-row";
-import { formatUtcIso } from "@/lib/report/view/format-time";
+import { formatUtcIso } from "@/lib/shared/format-time";
 import { useNow } from "@/hooks/use-now";
 import { rejectionReason } from "@/lib/headline/arm/matcher";
 import type { NewsPollState } from "@/lib/headline/arm/poll-state";
-import { formatRelativeTime } from "@/lib/format";
-import { MS_PER_SECOND } from "@/lib/time";
+import { formatRelativeTime } from "@/lib/shared/format";
+import { MS_PER_SECOND } from "@/lib/shared/time";
 
 const TICK_MS = MS_PER_SECOND;
 const RING_RADIUS = 14;

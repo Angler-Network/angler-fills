@@ -4,12 +4,12 @@ import { isPastNewsAge } from "@/lib/angler/news-age";
 import { newsForToken, type TokenRef } from "@/lib/angler/token-match";
 import type { Pool, PoolToken } from "@/lib/coingecko/pool";
 import type { PricePoint } from "@/lib/headline/types";
-import { parseDecimal, toDecimalString } from "../money";
+import { parseDecimal, toDecimalString } from "../shared/money";
 import type { LatencyArticle, LatencyEntry, LatencyToken, UnreadReason } from "./ingest/latency-schema";
-import type { SwapCost } from "./swap-cost";
+import type { SwapCost } from "../shared/market/swap-cost";
 import { tokenOf } from "./totals";
 import type { Swap } from "./types";
-import { MS_PER_SECOND } from "@/lib/time";
+import { MS_PER_SECOND } from "@/lib/shared/time";
 
 /**
  * The item a trader could have acted on: not `late`, and ingested strictly before the swap (an item ingested in the

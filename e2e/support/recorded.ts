@@ -3,8 +3,8 @@ import path from "node:path";
 import { z } from "zod";
 import { type Pool, poolListSchema } from "@/lib/coingecko/pool";
 import { mainPool } from "@/lib/spot/main-pool";
-import { formatUtcSecond } from "@/lib/report/view/format-time";
-import { MS_PER_SECOND } from "@/lib/time";
+import { formatUtcSecond } from "@/lib/shared/format-time";
+import { MS_PER_SECOND } from "@/lib/shared/time";
 import { tokenPriceUsd } from "@/lib/spot/pools";
 
 export const SOL_MINT = "So11111111111111111111111111111111111111112";

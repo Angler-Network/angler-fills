@@ -1,5 +1,5 @@
 import { type Health } from "@/lib/api/health-schema";
-import { getConfig } from "@/lib/config";
+import { getConfig } from "@/lib/config/config";
 
 export const dynamic = "force-dynamic";
 

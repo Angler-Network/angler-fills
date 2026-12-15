@@ -2,10 +2,10 @@ import { ArrowDownRight, ArrowUpRight } from "lucide-react";
 import { connection } from "next/server";
 import { CompactPrice } from "@/components/ui/compact-price";
 import { SourceChip } from "@/components/ui/source-chip";
-import { formatSignedPercent } from "@/lib/format";
+import { formatSignedPercent } from "@/lib/shared/format";
 import { readTape, type TapeItem } from "@/lib/layout/tape";
-import { PROVIDERS } from "@/lib/links";
-import { parseDecimal } from "@/lib/money";
+import { PROVIDERS } from "@/lib/shared/links";
+import { parseDecimal } from "@/lib/shared/money";
 
 /** Pixels the tape moves a second, slow enough to read a price as it passes. */
 const TAPE_PIXELS_PER_SECOND = 40;

@@ -1,9 +1,9 @@
 import type Decimal from "decimal.js";
 import { z } from "zod";
-import { BPS_SCALE, parseDecimal, toDecimalString } from "@/lib/money";
+import { BPS_SCALE, parseDecimal, toDecimalString } from "@/lib/shared/money";
 import { isPricedTrade } from "@/lib/headline/priced-trade";
 import type { PricedTrade, TradeResult } from "@/lib/headline/types";
-import { MS_PER_SECOND } from "@/lib/time";
+import { MS_PER_SECOND } from "@/lib/shared/time";
 import { spreadOf } from "./stats";
 
 const rowSchema = z.object({

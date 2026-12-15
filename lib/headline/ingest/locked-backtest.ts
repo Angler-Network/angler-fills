@@ -1,5 +1,5 @@
 import "server-only";
-import { type AppConfig, getConfig } from "@/lib/config";
+import { type AppConfig, getConfig } from "@/lib/config/config";
 import type { BacktestResponse } from "@/lib/headline/api";
 import { lockRule } from "@/lib/headline/lock/lock-rule";
 import type { Rule } from "@/lib/headline/types";

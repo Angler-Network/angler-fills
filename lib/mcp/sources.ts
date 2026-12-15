@@ -1,6 +1,6 @@
 import { backtestUrl } from "@/lib/headline/api";
 import type { Rule } from "@/lib/headline/types";
-import type { Provenance } from "@/lib/provenance";
+import type { Provenance } from "@/lib/shared/provenance";
 
 /** A source as the tool outputs name it: the provider, the endpoint and the read time of the figures. */
 export function sourceOf(provider: string, provenance: Provenance) {

@@ -1,5 +1,5 @@
 import "server-only";
-import { getConfig } from "@/lib/config";
+import { getConfig } from "@/lib/config/config";
 import type { Decision } from "./limiter";
 import { createReportLimits } from "./report-limits";
 import { tooManyRequests } from "./too-many-requests";

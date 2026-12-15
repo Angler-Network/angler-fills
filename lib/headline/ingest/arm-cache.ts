@@ -1,11 +1,11 @@
 import "server-only";
-import { TtlCache } from "@/lib/ttl-cache";
-import type { AppConfig } from "@/lib/config";
+import { TtlCache } from "@/lib/shared/async/ttl-cache";
+import type { AppConfig } from "@/lib/config/config";
 import { SiteLimitError } from "@/lib/coingecko/site-limit";
 import type { GuardInputs } from "@/lib/headline/arm/api";
 import type { NewsProfile } from "@/lib/headline/profile";
 import type { TokenRead } from "./read-market";
-import { MS_PER_SECOND } from "@/lib/time";
+import { MS_PER_SECOND } from "@/lib/shared/time";
 
 type ArmCaches = {
   tokens: TtlCache<TokenRead | null>;

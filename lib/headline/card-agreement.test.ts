@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { JupiterQuote } from "@/lib/jupiter/schema";
 import { roundTripShares } from "@/lib/jupiter/quoted-cost";
-import { parseDecimal } from "@/lib/money";
+import { parseDecimal } from "@/lib/shared/money";
 import { quotedCost } from "@/lib/pretrade/quoted-cost";
 import { runGuard } from "./arm/guard";
 import { estimatePerLegBps, sizedSwapOf, tradeCostOf } from "./quote-check";

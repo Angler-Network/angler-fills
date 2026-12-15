@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { solanaSignatureSchema } from "@/lib/solana/signature";
-import { MS_PER_SECOND } from "@/lib/time";
+import { MS_PER_SECOND } from "@/lib/shared/time";
 
 /** The swap did not land, or it is not known whether it did. `signature` is the one to look up in an explorer. */
 export class SwapFailure extends Error {

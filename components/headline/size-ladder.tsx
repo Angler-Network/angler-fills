@@ -2,7 +2,7 @@
 
 import { type LadderSwap, useSizeLadder } from "@/hooks/use-size-ladder";
 import { Button } from "@/components/ui/button";
-import { formatRate, formatUsdSize } from "@/lib/format";
+import { formatRate, formatUsdSize } from "@/lib/shared/format";
 import { freshQuoteLabel } from "@/lib/headline/view/quote-labels";
 
 const HEAD = "px-3 py-2 text-[11px] font-normal text-app-muted";

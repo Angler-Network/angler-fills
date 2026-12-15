@@ -1,5 +1,5 @@
 import { type NextRequest, NextResponse } from "next/server";
-import { getConfig } from "@/lib/config";
+import { getConfig } from "@/lib/config/config";
 import { createRequestLimit } from "@/lib/rate-limit/request-limit";
 import { tooManyRequests } from "@/lib/rate-limit/too-many-requests";
 

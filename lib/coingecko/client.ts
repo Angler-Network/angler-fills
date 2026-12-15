@@ -1,14 +1,14 @@
 import "server-only";
 import { z } from "zod";
-import { type AppConfig, getConfig } from "@/lib/config";
+import { type AppConfig, getConfig } from "@/lib/config/config";
 import { CoingeckoError } from "./errors";
 import { readFixture } from "./fixtures";
 import { recordReadAt } from "./read-time";
 import { type CoingeckoRequest, isOnchain, publicRequestUrl, requestUrl } from "./request";
 import { takeSiteCall } from "./site-limit";
 import { type Fail, httpFailureKind, parseBody, readJsonBody, transportFailure } from "@/lib/upstream/http";
-import { TtlCache } from "@/lib/ttl-cache";
-import { MS_PER_SECOND } from "@/lib/time";
+import { TtlCache } from "@/lib/shared/async/ttl-cache";
+import { MS_PER_SECOND } from "@/lib/shared/time";
 
 const API_KEY_HEADER = "x-cg-pro-api-key";
 

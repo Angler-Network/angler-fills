@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { computeSwapCost } from "../swap-cost";
+import { computeSwapCost } from "../../shared/market/swap-cost";
 import { afterIdle, marketData, PARAMS, swap } from "@/tests/support/report-helpers";
 import { computeTotals } from "../totals";
 import { assignFeeCarriers } from "./fee-carrier";

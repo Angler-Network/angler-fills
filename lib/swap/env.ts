@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { addressList } from "@/lib/address-list";
-import { nonNegativeInt, positiveInt, positiveIntMax } from "@/lib/env-parsers";
+import { addressList } from "@/lib/config/address-list";
+import { nonNegativeInt, positiveInt, positiveIntMax } from "@/lib/config/env-parsers";
 
 /** A blockhash lives about 90 seconds: waiting longer for a signature than that only hides an expired transaction. */
 const MAX_CONFIRM_SECONDS = 90;

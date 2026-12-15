@@ -7,9 +7,9 @@ import {
   type ReliabilityParams,
   type UnreliableReason,
   unreliableReasons,
-} from "./reliability";
+} from "../../report/reliability";
 import { flagThinLiquidity, type ThinLiquidity } from "./thin-liquidity";
-import type { SolPool, Swap, SwapMarketData } from "./types";
+import type { SolPool, Swap, SwapMarketData } from "../../report/types";
 
 export const LAMPORTS_PER_SOL = 1_000_000_000;
 

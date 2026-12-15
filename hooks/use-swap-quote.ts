@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import type { JupiterQuote } from "@/lib/jupiter/schema";
-import type { Provenance } from "@/lib/provenance";
+import type { Provenance } from "@/lib/shared/provenance";
 import type { NetworkFeeEstimate } from "@/lib/swap/fee-estimate-schema";
 import { loadQuote, QUOTE_FAILED, quoteQuery } from "@/lib/swap/load-quote";
 import type { SwapForm } from "@/lib/swap/quote-guard";

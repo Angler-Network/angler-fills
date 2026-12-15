@@ -1,4 +1,4 @@
-import type { Provenance } from "@/lib/provenance";
+import type { Provenance } from "@/lib/shared/provenance";
 import type { WalletReport } from "@/lib/report/ingest/report-schema";
 import { tokenOf } from "@/lib/report/totals";
 

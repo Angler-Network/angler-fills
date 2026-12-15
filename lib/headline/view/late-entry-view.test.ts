@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { LateEntry } from "@/lib/headline/study/late-entry-schema";
-import { MINUS } from "@/lib/format";
+import { MINUS } from "@/lib/shared/format";
 import { lateEntryView, lateRowView, signedBps } from "./late-entry-view";
 
 const T = Date.UTC(2026, 11, 8, 12, 0, 0) / 1000;

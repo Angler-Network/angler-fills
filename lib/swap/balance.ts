@@ -1,6 +1,6 @@
-import { fromBaseUnits, toBaseUnits } from "@/lib/base-units";
-import { formatTokenAmount } from "@/lib/format";
-import { parseDecimal, toDecimalString } from "@/lib/money";
+import { fromBaseUnits, toBaseUnits } from "@/lib/shared/base-units";
+import { formatTokenAmount } from "@/lib/shared/format";
+import { parseDecimal, toDecimalString } from "@/lib/shared/money";
 import { amountOfUnits, multiplierAt } from "@/lib/solana/scaled-ui";
 import type { SwapToken } from "@/lib/solana/tokens";
 

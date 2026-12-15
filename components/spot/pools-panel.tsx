@@ -1,6 +1,6 @@
 import type { QueryState } from "@/hooks/use-api-query";
 import { SourceChip } from "@/components/ui/source-chip";
-import { PROVIDERS } from "@/lib/links";
+import { PROVIDERS } from "@/lib/shared/links";
 import { type PoolsAnswer, type PoolView, poolRuleOfAnswer } from "@/lib/spot/api";
 import { isQuoteSide, rankPools, tableOrder } from "@/lib/spot/main-pool";
 import { PoolTable } from "./pool-table";

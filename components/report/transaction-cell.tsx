@@ -1,5 +1,5 @@
-import { explorerTxUrl, poolPageUrl } from "@/lib/links";
-import { formatUtcSecond } from "@/lib/report/view/format-time";
+import { explorerTxUrl, poolPageUrl } from "@/lib/shared/links";
+import { formatUtcSecond } from "@/lib/shared/format-time";
 import type { RowSwap } from "@/lib/report/view/row-types";
 import { shortAddress } from "@/lib/solana/tokens";
 

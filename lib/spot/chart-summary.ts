@@ -1,6 +1,6 @@
-import { formatSignedPercent } from "@/lib/format";
-import { formatUtcMinute } from "@/lib/report/view/format-time";
-import { MS_PER_SECOND } from "@/lib/time";
+import { formatSignedPercent } from "@/lib/shared/format";
+import { formatUtcMinute } from "@/lib/shared/format-time";
+import { MS_PER_SECOND } from "@/lib/shared/time";
 import type { ChartCandle } from "./chart-data";
 
 /** What the summary needs of the chart's own description (`chart.describe()`): times in ms, prices as numbers. */

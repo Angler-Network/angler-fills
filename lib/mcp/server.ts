@@ -1,6 +1,6 @@
 import "server-only";
 import { McpServer } from "@modelcontextprotocol/server";
-import { getConfig } from "@/lib/config";
+import { getConfig } from "@/lib/config/config";
 import { siteOrigin } from "@/lib/seo/read-docs";
 import { backtestTool } from "./backtest-tool";
 import { reportTool } from "./report-tool";

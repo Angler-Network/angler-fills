@@ -1,4 +1,4 @@
-import { NOT_AVAILABLE } from "@/lib/format";
+import { NOT_AVAILABLE } from "@/lib/shared/format";
 import type { LatestHeadline } from "@/lib/landing/market-row";
 import { RelativeAge } from "./relative-age";
 

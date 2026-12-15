@@ -1,7 +1,7 @@
 import type Decimal from "decimal.js";
-import { Money, parseDecimal, ratioToBps, toDecimalString } from "../money";
-import { MS_PER_SECOND } from "@/lib/time";
-import type { PricedSwap, SwapCost } from "./swap-cost";
+import { Money, parseDecimal, ratioToBps, toDecimalString } from "../shared/money";
+import { MS_PER_SECOND } from "@/lib/shared/time";
+import type { PricedSwap, SwapCost } from "../shared/market/swap-cost";
 import type { Swap } from "./types";
 import { assumedUnitBoundUsd } from "./unit-bound";
 

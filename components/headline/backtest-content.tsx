@@ -6,7 +6,7 @@ import { StateFrame } from "@/components/ui/state-frame";
 import { Newspaper } from "lucide-react";
 import type { BacktestResponse } from "@/lib/headline/api";
 import type { RulePatch } from "@/lib/headline/types";
-import { SECONDS_PER_MINUTE } from "@/lib/time";
+import { SECONDS_PER_MINUTE } from "@/lib/shared/time";
 import { emptyNotices } from "@/lib/headline/view/empty-state";
 import { type FunnelSegment, funnelOf } from "@/lib/headline/view/funnel";
 import { stockNotice } from "@/lib/headline/view/stock-notice";

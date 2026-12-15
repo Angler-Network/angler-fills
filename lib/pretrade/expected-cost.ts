@@ -1,7 +1,7 @@
 import type Decimal from "decimal.js";
 import type { JupiterQuote } from "@/lib/jupiter/schema";
-import { LAMPORTS_PER_SOL } from "@/lib/report/swap-cost";
-import { Money, parseDecimal, ratioToBps, toDecimalString } from "@/lib/money";
+import { LAMPORTS_PER_SOL } from "@/lib/shared/market/swap-cost";
+import { Money, parseDecimal, ratioToBps, toDecimalString } from "@/lib/shared/money";
 
 /** A token of the trade: its decimals, and its USD price in its default Coingecko pool or null when it has none. */
 type PricedToken = { decimals: number; priceUsd: string | null };

@@ -3,10 +3,10 @@ import { SourceChip } from "@/components/ui/source-chip";
 import type { Featured } from "@/lib/landing/featured-rule";
 import { type Finding, signedMoveOf } from "@/lib/landing/figures";
 import type { Feature, LateEntryLink } from "@/lib/landing/read";
-import { PROVIDERS } from "@/lib/links";
-import { formatUtcClock, formatUtcDayMonth } from "@/lib/report/view/format-time";
-import { MS_PER_SECOND } from "@/lib/time";
-import { formatCount, formatPercent, formatRate, formatUsd, formatUsdSize } from "@/lib/format";
+import { PROVIDERS } from "@/lib/shared/links";
+import { formatUtcClock, formatUtcDayMonth } from "@/lib/shared/format-time";
+import { MS_PER_SECOND } from "@/lib/shared/time";
+import { formatCount, formatPercent, formatRate, formatUsd, formatUsdSize } from "@/lib/shared/format";
 import { PathSparkline } from "./path-sparkline";
 
 type FindingCardProps = {

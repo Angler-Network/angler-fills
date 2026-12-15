@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { TxReportView } from "@/components/report/tx/tx-report-view";
-import { getConfig } from "@/lib/config";
+import { getConfig } from "@/lib/config/config";
 import { isSolanaSignature } from "@/lib/solana/signature";
 
 // The mode comes from the environment of the running server, never from the build.

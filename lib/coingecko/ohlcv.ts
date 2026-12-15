@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { SECONDS_PER_MINUTE } from "@/lib/time";
+import { SECONDS_PER_MINUTE } from "@/lib/shared/time";
 
 /** Documented maximum of `limit`: https://docs.coingecko.com/reference/pool-ohlcv-contract-address */
 export const OHLCV_MAX_LIMIT = 1000;

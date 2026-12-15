@@ -2,7 +2,7 @@ import type Decimal from "decimal.js";
 import { type BuiltBacktest, backtestUrl } from "@/lib/headline/api";
 import { isPricedTrade } from "@/lib/headline/priced-trade";
 import type { Rule } from "@/lib/headline/types";
-import { Money, parseDecimal, toDecimalString } from "@/lib/money";
+import { Money, parseDecimal, toDecimalString } from "@/lib/shared/money";
 
 /** One rule of the landing's grid and its backtest, as the Headline Orders page shows it for the rule's link. */
 export type RuleRun = { rule: Rule; response: BuiltBacktest };

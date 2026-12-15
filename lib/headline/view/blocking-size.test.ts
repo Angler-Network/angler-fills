@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { flagThinLiquidity } from "@/lib/report/thin-liquidity";
-import { Money } from "@/lib/money";
+import { flagThinLiquidity } from "@/lib/shared/market/thin-liquidity";
+import { Money } from "@/lib/shared/money";
 import { blockingSizeOn, blockingSizeText, blockingSizeUsd } from "./blocking-size";
 
 describe("blockingSizeUsd", () => {

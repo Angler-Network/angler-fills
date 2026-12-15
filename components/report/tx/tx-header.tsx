@@ -1,8 +1,8 @@
 import { JsonLink } from "@/components/ui/json-link";
 import { ModeBadge } from "@/components/ui/mode-badge";
-import { explorerTxUrl } from "@/lib/links";
+import { explorerTxUrl } from "@/lib/shared/links";
 import { type TxReport, txReportUrl } from "@/lib/report/tx/tx-report-schema";
-import { formatUtcSecond } from "@/lib/report/view/format-time";
+import { formatUtcSecond } from "@/lib/shared/format-time";
 
 type TxHeaderProps = {
   signature: string;

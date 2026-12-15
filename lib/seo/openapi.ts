@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { apiErrorSchema } from "@/lib/api/error-body";
 import { API_ERRORS } from "@/lib/api/error-codes";
-import { HTTP_SERVICE_UNAVAILABLE, HTTP_TOO_MANY_REQUESTS } from "@/lib/http-status";
+import { HTTP_SERVICE_UNAVAILABLE, HTTP_TOO_MANY_REQUESTS } from "@/lib/shared/http-status";
 import type { ApiRouteDoc } from "./api-docs";
 import { PROVENANCE_FIELDS } from "./field-docs";
 

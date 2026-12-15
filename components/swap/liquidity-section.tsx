@@ -1,4 +1,4 @@
-import { formatPercent, formatUsdWhole } from "@/lib/format";
+import { formatPercent, formatUsdWhole } from "@/lib/shared/format";
 import type { PreTrade } from "@/hooks/use-pre-trade";
 import { shortAddress, type SwapToken } from "@/lib/solana/tokens";
 import { Row } from "./row";

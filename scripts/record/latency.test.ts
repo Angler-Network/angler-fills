@@ -4,7 +4,7 @@ import type { CoingeckoRequest } from "@/lib/coingecko/request";
 import { minuteWindowAround } from "@/lib/coingecko/ohlcv";
 import { poolCandlesRequest } from "@/lib/coingecko/report-requests";
 import { requestKey } from "@/lib/coingecko/request";
-import { parseConfig } from "@/lib/config";
+import { parseConfig } from "@/lib/config/config";
 import { ohlcvBody, poolBody, walletTrade } from "@/tests/support/report-fixtures";
 import { REPORT_USDC, reportEnv } from "@/tests/support/report-env";
 import { sampleAddress } from "@/tests/support/solana-samples";

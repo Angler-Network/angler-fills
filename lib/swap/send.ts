@@ -2,13 +2,13 @@ import "server-only";
 import { setTimeout as sleep } from "node:timers/promises";
 import { getBase64Encoder } from "@solana/kit";
 import { z } from "zod";
-import type { AppConfig } from "@/lib/config";
+import type { AppConfig } from "@/lib/config/config";
 import { RpcError, rpcCall } from "@/lib/solana/rpc";
 import { signatureOfTransaction } from "@/lib/solana/signature";
 import { topLevelPrograms, unlistedPrograms } from "./programs";
 import { PREFLIGHT_COMMITMENT } from "./simulate";
 import { describeTransactionError, transactionErrorSchema } from "./transaction-error";
-import { MS_PER_SECOND } from "@/lib/time";
+import { MS_PER_SECOND } from "@/lib/shared/time";
 
 type SendConfig = Pick<AppConfig, "solanaRpcUrl" | "upstreamTimeoutMs" | "swap">;
 

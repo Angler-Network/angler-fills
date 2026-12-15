@@ -7,7 +7,7 @@ import type { QuoteState } from "@/hooks/use-swap-quote";
 import type { JupiterQuote } from "@/lib/jupiter/schema";
 import type { SwapToken } from "@/lib/solana/tokens";
 import { quoteBadge } from "@/lib/swap/quote-badge";
-import { MS_PER_SECOND } from "@/lib/time";
+import { MS_PER_SECOND } from "@/lib/shared/time";
 import { QuoteDetails } from "./quote-details";
 import { Notice } from "@/components/ui/notice";
 

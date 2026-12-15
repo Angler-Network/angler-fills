@@ -1,7 +1,7 @@
 import { BadTokenScreen } from "@/components/spot/bad-token-screen";
 import { SpotScreen } from "@/components/spot/spot-screen";
 import { readDemoWallet, readRecordedTokens } from "@/lib/coingecko/manifest";
-import { getConfig } from "@/lib/config";
+import { getConfig } from "@/lib/config/config";
 import { resolveBuyToken } from "@/lib/solana/buy-token";
 import { isMintAddress } from "@/lib/solana/mint";
 import { readTokenParam } from "@/lib/solana/token-param";

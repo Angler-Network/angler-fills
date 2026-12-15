@@ -5,7 +5,7 @@ import type { WalletReport } from "@/lib/report/ingest/report-schema";
 import { emptyReportText } from "@/lib/report/view/empty-report";
 import { mostExpensiveRow, sortRows } from "@/lib/report/view/sort-rows";
 import { SourceChip } from "@/components/ui/source-chip";
-import { PROVIDERS } from "@/lib/links";
+import { PROVIDERS } from "@/lib/shared/links";
 import { LatencySection } from "./latency-section";
 import { ReportHeader } from "./report-header";
 import { ReportSources } from "./report-sources";

@@ -1,5 +1,5 @@
 import { SEGMENT_TRACK, segmentClass } from "@/components/ui/segmented";
-import { formatRate } from "@/lib/format";
+import { formatRate } from "@/lib/shared/format";
 import type { FieldIssues, RuleFormValues } from "@/lib/headline/view/rule-form";
 import { TokenChip } from "./token-chip";
 

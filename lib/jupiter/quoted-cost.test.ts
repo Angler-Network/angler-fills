@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseDecimal } from "@/lib/money";
+import { parseDecimal } from "@/lib/shared/money";
 import { midRate, referenceAmount, roundTripShares, sizeCostBps, sizeImpact, swapShares } from "./quoted-cost";
 
 describe("sizeCostBps", () => {
