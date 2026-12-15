@@ -1,4 +1,3 @@
-import { headlineFields } from "@/lib/angler/article";
 import "server-only";
 import { anglerProvenance } from "@/lib/angler/provenance";
 import { coingeckoGet } from "@/lib/coingecko/client";
@@ -15,7 +14,8 @@ import { highestImportance, suggestMinImportance } from "@/lib/headline/suggest"
 import type { BacktestInput, Rule } from "@/lib/headline/types";
 import { HeadlineDataError } from "./data-error";
 import { toNewsInput } from "./news-input";
-import { articlesById, splitByCandleSpan } from "./news-span";
+import { splitByCandleSpan } from "./news-span";
+import { articlesOf, marketAnswer } from "./backtest-answer";
 import { readBacktest } from "./read-backtest";
 import { highestImportanceAvailable } from "./read-news";
 import { demoStockUnrecorded } from "./stock-demo";
@@ -52,13 +52,6 @@ function quotedCost(check: BacktestResponse["quoteCheck"]): {
   return { quotedImpact: entry, quotedExitImpact: exit };
 }
 
-/** How the pool the cost is estimated on was chosen, in words, for the answer and the page. */
-function costPoolMethod(chosenAs: "deepest" | "main", symbol: string, maxRatio: string): string {
-  return chosenAs === "deepest"
-    ? `The pool with the most reserve_in_usd among the pools where ${symbol} is the base side, the liquidity is at most ${maxRatio} times the 24 hour volume and the other side is a listed coin. A router reaches this pool at least; the busiest pool, which gives the candles, can be a small one.`
-    : `No pool of ${symbol} is the base side with credible liquidity and a listed coin on the other side, so the main pool is used.`;
-}
-
 /** Live only: the demo's news is recorded for one importance. Asks Angler once when the rule's minimum found nothing. */
 async function offerLowerMinimum(
   news: { fetched: number; unavailable: string | null },
@@ -93,7 +86,7 @@ export async function buildBacktest(
   );
   const found = await readTokenCoin(rule.token, config, read.get);
   if (found === null) throw new HeadlineDataError("no_pool", "Coingecko lists no pool for this token.");
-  const { pool, poolNotice, token, coin, costPool, costPoolIs } = found;
+  const { pool, token, costPool } = found;
   if (costPool.reserveInUsd === null) {
     throw new HeadlineDataError(
       "no_liquidity",
@@ -158,20 +151,7 @@ export async function buildBacktest(
 
   const suggestion =
     suggestMinImportance(engineInput, result) ?? (await offerLowerMinimum(news, rule, found, window, config));
-  const byId = articlesById(inside);
-  const articles: BacktestResponse["articles"] = {};
-  for (const trade of result.trades) {
-    const item = byId.get(trade.newsId);
-    if (item === undefined) continue;
-    const { url, publishedAt, ingestedAt, importanceScore } = item;
-    articles[trade.newsId] = {
-      ...headlineFields(item, token.symbol),
-      url: url ?? null,
-      publishedAt,
-      ingestedAt,
-      importanceScore,
-    };
-  }
+  const articles = articlesOf(result.trades, inside, token.symbol);
   const views = studyViews(engineInput, result, config);
   const timelines = backtestTimelines({
     trades: result.trades,
@@ -184,28 +164,7 @@ export async function buildBacktest(
     provenance: await recordedAtAsOf(await coingeckoProvenance(config, BACKTEST_SOURCE, asOf, readTimes.oldest)),
     poolProvenance: await recordedAtAsOf(await coingeckoProvenance(config, POOL_SOURCE, asOf, readTimes.pools)),
     newsProvenance: anglerProvenance(config, asOf),
-    token: {
-      address: token.address,
-      symbol: token.symbol,
-      coinName: coin?.name ?? null,
-      stock: token.stock ? { ticker: token.stock.ticker, company: token.stock.company } : null,
-    },
-    pool: {
-      address: pool.address,
-      name: pool.name,
-      dex: pool.dex?.name ?? null,
-      notice: poolNotice ?? null,
-      transactionsH24: pool.transactionsH24,
-      ...(scaled.scaledUi && { scaledUi: scaled.scaledUi }),
-    },
-    costPool: {
-      address: costPool.address,
-      name: costPool.name,
-      dex: costPool.dex?.name ?? null,
-      reserveInUsd: costInput.liquidityUsd,
-      chosenAs: costPoolIs,
-      method: costPoolMethod(costPoolIs, token.symbol, config.spot.maxLiquidityToVolume),
-    },
+    ...marketAnswer(found, scaled.scaledUi, costInput.liquidityUsd, config.spot.maxLiquidityToVolume),
     news: {
       from: window.from.toISOString(),
       to: window.to.toISOString(),
