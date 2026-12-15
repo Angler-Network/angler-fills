@@ -227,6 +227,37 @@ The rules are in [docs/architecture.md](docs/architecture.md). All money math us
 
 What the numbers do not cover: the pool liquidity is today's, not the liquidity at the time of the swap. The report reads the last 29 days and at most `REPORT_MAX_TRADES` trades, and says when a wallet has more. It sends at most `REPORT_MAX_COINGECKO_CALLS` calls to Coingecko; the swaps it has no calls left for are listed as not read and left out of the totals. The swap card counts the base network fee only, not the priority fee.
 
+## Project structure
+
+```
+app/                  Next.js pages and route handlers; api/ holds the JSON routes, each one call into lib/
+components/           React components with typed props; they fetch nothing
+  ui/                 shared parts: card, badge, data table, chips, source chip, stat tile
+  headline/           Headline Orders screen: rule/, backtest/, trades/, study/, arm/
+  report/             wallet report: summary/, swaps/, latency/, and tx/ for one transaction
+  swap/ spot/ landing/ layout/ chart/ wallet/ seo/   one folder per screen or page part
+hooks/                client data access through our own /api routes; the generic hooks at the root
+  headline/ swap/ report/ spot/                      the hooks of one feature
+lib/                  everything that is not UI
+  config/             typed env: the only reader of process.env, and its parsers
+  shared/             code that two or more features use: money, formatting, time, async helpers
+    market/           market price, swap cost, thin liquidity, entry and exit candles
+  api/                route helpers and the error envelope of the /api routes
+  upstream/           HTTP failures and the fixture envelope that the provider clients share
+  coingecko/ angler/ jupiter/ solana/                provider clients and their zod schemas
+  headline/           Headline Orders: rule, backtest, cost; arm/, ingest/, view/, study/, timeline/, rule-lock/
+  report/             execution-quality report: cost rows and totals; ingest/, view/, tx/
+  spot/ swap/ pretrade/ gauge/ landing/ tape/         the other features
+  mcp/ seo/ rate-limit/ github/                      MCP tools, page heads and API docs, rate limits, star count
+scripts/              fixture recorder (record/) and black-box checks of the built image (system-test/)
+tests/                integration tests (integration/) and the helpers of every test layer (support/)
+e2e/                  Playwright specs by feature (headline/, report/, swap/, spot/) and support/
+fixtures/             recorded responses for demo mode: coingecko/, angler/, solana/, manifest.json
+docs/                 architecture, deployment, roadmap, demo script, screenshots
+```
+
+Unit tests sit next to the file they test (`*.test.ts`).
+
 ## Tests
 
 - **Unit** (`pnpm test`): the cost math, the matching of a swap to its market price, the limits of a swap transaction, the schemas of the external answers. Vitest.
