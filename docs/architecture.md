@@ -25,35 +25,7 @@ Versions checked on 8 December 2026. We use the newest release that is older tha
 
 ## Directory layout
 
-```
-app/                    pages and server route handlers
-  page.tsx              landing page (the featured rule, the swap pool share, the audit total and the offered tokens, read by lib/landing)
-  swap/page.tsx         spot screen and swap card
-  report/page.tsx       execution-quality report
-  headline/page.tsx     Headline Orders backtest
-  api/                  route handlers, the only place that calls outside services
-components/             UI only, typed props, no data fetching
-  layout/ attribution/ spot/ chart/ wallet/ swap/ report/
-hooks/                  client data access (fetch our own /api routes)
-lib/
-  config/               typed env (config.ts, the only reader of process.env) and its parsers
-  coingecko/            server client, zod schemas, one module per endpoint
-  angler/               server client for the Angler news API, zod schemas, fixture reader
-  spot/                 spot screen contract shared by routes and hooks (zod schemas, URLs), chart data, formatting
-  solana/               RPC client, transaction fee reader, wallet standard helpers
-  jupiter/              quote and swap (server)
-  report/               pure functions: matching, cost, totals, flags
-  headline/             pure functions: Headline Order rule, backtest, trade cost estimate
-    arm/                matcher, guard and the paying size of an armed rule, and the schemas of the arm routes
-    ingest/             server read path of the backtest page: Coingecko and Angler reads, the route's result
-    view/               display text of a trade row, the spans, the empty states
-  gauge/                the "Am I late?" gauge: pure share math, sample selection, server computation
-  shared/               code two or more features use: money, base units, formatting, time, async helpers
-    market/             market price, swap cost, thin liquidity, entry and exit candles
-fixtures/               recorded responses for demo mode
-  coingecko/ solana/ angler/   one folder per source, plus manifest.json
-scripts/                fixture recorder
-```
+The tree, with one line per directory, is in the README under "Project structure".
 
 ## Data sources
 
