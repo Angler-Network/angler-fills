@@ -230,33 +230,52 @@ What the numbers do not cover: the pool liquidity is today's, not the liquidity 
 ## Project structure
 
 ```
-app/                  Next.js pages and route handlers; api/ holds the JSON routes, each one call into lib/
+app/                  Next.js pages and route handlers; api/ holds the JSON routes, each a thin call into lib/
 components/           React components with typed props; they fetch nothing
   ui/                 shared parts: card, badge, data table, chips, source chip, stat tile
   headline/           Headline Orders screen: rule/, backtest/, trades/, study/, arm/
-  report/             wallet report: summary/, swaps/, latency/, and tx/ for one transaction
-  swap/ spot/ landing/ layout/ chart/ wallet/ seo/   one folder per screen or page part
+  report/             wallet report: page/ shells, summary/, swaps/, latency/, and tx/ for one transaction
+  swap/               the swap form; pre-trade/ holds the cost panel and its sections
+  spot/ landing/ layout/ chart/ wallet/ seo/         one folder per screen or page part
 hooks/                client data access through our own /api routes; the generic hooks at the root
   headline/ swap/ report/ spot/                      the hooks of one feature
 lib/                  everything that is not UI
   config/             typed env: the only reader of process.env, and its parsers
   shared/             code that two or more features use: money, formatting, time, async helpers
     market/           market price, swap cost, thin liquidity, entry and exit candles
-  api/                route helpers and the error envelope of the /api routes
+  api/                route helpers; errors/ holds the error envelope of the /api routes
   upstream/           HTTP failures and the fixture envelope that the provider clients share
-  coingecko/ angler/ jupiter/ solana/                provider clients and their zod schemas
-  headline/           Headline Orders: rule, backtest, cost; arm/, ingest/, view/, study/, timeline/, rule-lock/
-  report/             execution-quality report: cost rows and totals; ingest/, view/, tx/
-  spot/ swap/ pretrade/ late-gauge/ landing/ tape/    the other features
+  coingecko/          Coingecko client; endpoints/ one module per endpoint, recording/ the demo fixtures
+  angler/             Angler client; news/ the news read, window and coin match
+  solana/             RPC reads and wallet send; transaction/ fees and facts, scaled-ui/ Token-2022 amounts
+  jupiter/            quote and swap requests
+  headline/           Headline Orders
+    engine/           backtest, trade cost, edge, totals, validation
+    schema/           the wire contracts: rule, request and answer schemas
+    quote-check/      the cost from live quotes, checked against the pool model
+    ingest/           server reads of the backtest; backtest/ builds the answer, warm/ keeps rules warm
+    arm/              an armed rule: poll/ reads the news, trigger/ runs the guard and sizes the swap
+    view/             display text, by topic: rule/, backtest/, trades/, study/, arm/
+    study/ timeline/ rule-lock/                      post-trade studies, order timelines, the rule hash memo
+  report/             execution-quality report
+    math/             totals, reliability, unit bounds, latency
+    schema/           the wire contracts of the report, its latency and its progress
+    ingest/           server reads: solana/ fees and mints, market/ candles, latency/, cache/
+    view/             display text, by topic: summary/, swaps/, latency/, tx/
+    tx/               the report of one transaction
+  swap/               swap requests: quote/ reads and guards a quote, transaction/ builds, simulates and sends
+  spot/               spot screen: chart/ candles and intervals, pools/ the main pool and scaled prices
+  pretrade/ late-gauge/ landing/ tape/               pre-trade cost, the "Am I late?" gauge, landing data, ticker tape
   mcp/ seo/ rate-limit/ github/                      MCP tools, page heads and API docs, rate limits, star count
-scripts/              fixture recorder (record/) and black-box checks of the built image (system-test/)
+scripts/              fixture recorder (record/, stages/ per data source) and image checks (system-test/)
 tests/                integration tests (integration/) and the helpers of every test layer (support/)
-e2e/                  Playwright specs by feature (headline/, report/, swap/, spot/) and support/
+e2e/                  Playwright specs by feature (headline/, report/, swap/, spot/), site/ for the whole site, support/
 fixtures/             recorded responses for demo mode: coingecko/, angler/, solana/, manifest.json
 docs/                 architecture, deployment, roadmap, demo script, screenshots
 ```
 
-Unit tests sit next to the file they test (`*.test.ts`).
+Unit tests sit next to the file they test (`*.test.ts`). No folder holds more than about 15 source files at one level,
+except three that hold one kind of file each: `tests/integration`, `tests/support` and `components/ui`.
 
 ## Tests
 
