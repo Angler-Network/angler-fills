@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { backtestResponseSchema } from "@/lib/headline/api";
+import { backtestResponseSchema } from "@/lib/headline/schema/api";
 import { JUP } from "./support/addresses";
 import { EXAMPLE, useDemoEnv } from "./support/env";
 import { installUpstreams } from "./support/fake-upstream";

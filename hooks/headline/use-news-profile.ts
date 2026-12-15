@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { solanaAddress } from "@/lib/config/address-list";
-import { type NewsProfile, newsProfileSchema, profileUrl } from "@/lib/headline/profile";
+import { type NewsProfile, newsProfileSchema, profileUrl } from "@/lib/headline/schema/profile";
 import { type QueryState, useApiQuery } from "../use-api-query";
 
 export type NewsProfileRead = {

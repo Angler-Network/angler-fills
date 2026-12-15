@@ -4,7 +4,7 @@ import { Fragment, useId, useState } from "react";
 import { StatTile } from "@/components/ui/stat-tile";
 import { Card } from "@/components/ui/card";
 import { SourceChip } from "@/components/ui/source-chip";
-import type { BacktestResponse } from "@/lib/headline/api";
+import type { BacktestResponse } from "@/lib/headline/schema/api";
 import {
   domainLabel,
   medianText,

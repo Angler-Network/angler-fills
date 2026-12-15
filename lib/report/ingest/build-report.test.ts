@@ -3,7 +3,7 @@ import { parseConfig } from "@/lib/config/config";
 import { Money } from "@/lib/shared/money";
 import { REPORT_SOL, REPORT_USDC, reportEnv } from "@/tests/support/report-env";
 import { buildWalletReport } from "./build-report";
-import { walletReportSchema } from "../report-schema";
+import { walletReportSchema } from "../schema/report-schema";
 import { config, NOW, POOLS, route, SOL_POOLS, stubNetwork, TOKEN, WALLET } from "@/tests/support/report-stub";
 import { ohlcvBody, poolListBody } from "@/tests/support/report-fixtures";
 

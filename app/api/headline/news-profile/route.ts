@@ -3,7 +3,7 @@ import { failureResponse } from "@/lib/api/api-error";
 import { queryRoute } from "@/lib/api/query-route";
 import { toArmFailure } from "@/lib/headline/arm/arm-failure";
 import { readNewsProfile } from "@/lib/headline/ingest/news-profile";
-import { profileQuerySchema } from "@/lib/headline/profile";
+import { profileQuerySchema } from "@/lib/headline/schema/profile";
 
 export const dynamic = "force-dynamic";
 

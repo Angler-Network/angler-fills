@@ -1,6 +1,6 @@
 import { isAddress } from "@solana/kit";
 import { redirect } from "next/navigation";
-import { ReportEntry } from "@/components/report/report-entry";
+import { ReportEntry } from "@/components/report/page/report-entry";
 import { readDemoWallet } from "@/lib/coingecko/manifest";
 import { getConfig } from "@/lib/config/config";
 import { txSampleOf } from "@/lib/report/env";

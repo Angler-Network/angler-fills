@@ -1,5 +1,5 @@
 import { Badge } from "@/components/ui/badge";
-import type { PartialSummary } from "@/lib/report/view/partial";
+import type { PartialSummary } from "@/lib/report/view/summary/partial";
 
 type PartialChipProps = {
   summary: PartialSummary;

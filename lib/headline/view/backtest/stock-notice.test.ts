@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { BacktestResponse } from "@/lib/headline/api";
+import type { BacktestResponse } from "@/lib/headline/schema/api";
 import { stockNotice } from "./stock-notice";
 
 function response(stock: BacktestResponse["token"]["stock"], trades: number, noPrice: number, blocked: number) {

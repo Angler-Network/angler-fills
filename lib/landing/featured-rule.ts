@@ -1,6 +1,6 @@
 import type Decimal from "decimal.js";
-import { type BuiltBacktest, backtestUrl } from "@/lib/headline/api";
-import { isPricedTrade } from "@/lib/headline/priced-trade";
+import { type BuiltBacktest, backtestUrl } from "@/lib/headline/schema/api";
+import { isPricedTrade } from "@/lib/headline/engine/priced-trade";
 import type { Rule } from "@/lib/headline/types";
 import { Money, parseDecimal, toDecimalString } from "@/lib/shared/money";
 

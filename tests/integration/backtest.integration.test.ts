@@ -2,7 +2,7 @@ import { USDC } from "@/lib/solana/tokens";
 import Decimal from "decimal.js";
 import { roundDecimals } from "@/lib/api/round-decimals";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { backtestResponseSchema } from "@/lib/headline/api";
+import { backtestResponseSchema } from "@/lib/headline/schema/api";
 import { sampleAddress } from "@/tests/support/solana-samples";
 import { headlineRecordedAt, JUP, JUP_BACKTEST_POOL } from "./support/addresses";
 import {

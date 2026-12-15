@@ -1,7 +1,7 @@
 import { fromBaseUnits } from "@/lib/shared/base-units";
 import { formatRateParts, formatTokenAmount, formatTokenPrice, formatUsd, formatUsdSize } from "@/lib/shared/format";
 import { tradePriceUnitText } from "@/lib/solana/scaled-unit";
-import type { QuoteCheck, QuoteRead } from "@/lib/headline/quote-check-schema";
+import type { QuoteCheck, QuoteRead } from "@/lib/headline/quote-check/quote-check-schema";
 
 /** "Buying $1,000 of JUP": the one swap the quote is for. */
 export function quotedSwapText(check: Pick<QuoteCheck, "side" | "sizeUsd">, symbol: string): string {

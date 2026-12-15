@@ -1,4 +1,4 @@
-import { tokenLabel } from "../view/token-label";
+import { tokenLabel } from "../view/summary/token-label";
 import { shortAddress } from "@/lib/solana/tokens";
 import type { TxReport, TxSwapOutcome } from "./tx-report-schema";
 

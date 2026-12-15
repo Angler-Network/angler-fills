@@ -1,11 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { readManifest } from "@/lib/coingecko/manifest";
-import { backtestResponseSchema } from "@/lib/headline/api";
+import { backtestResponseSchema } from "@/lib/headline/schema/api";
 import { backtestResult } from "@/lib/mcp/backtest-tool";
 import { roundFigures } from "@/lib/mcp/round-figures";
 import { reportResult } from "@/lib/mcp/report-tool";
 import { guardInputsSchema } from "@/lib/headline/arm/api";
-import { walletReportSchema } from "@/lib/report/report-schema";
+import { walletReportSchema } from "@/lib/report/schema/report-schema";
 import { sampleAddress } from "@/tests/support/solana-samples";
 import { JUP } from "./support/addresses";
 import { EXAMPLE, HOSTS, useDemoEnv, useLiveEnv } from "./support/env";

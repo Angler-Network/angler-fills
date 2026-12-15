@@ -1,6 +1,6 @@
 import { CoingeckoAttribution } from "@/components/ui/attribution";
-import type { WalletReport } from "@/lib/report/report-schema";
-import { PROVIDER_LABELS, SOURCE_LABELS } from "@/lib/report/view/labels";
+import type { WalletReport } from "@/lib/report/schema/report-schema";
+import { PROVIDER_LABELS, SOURCE_LABELS } from "@/lib/report/view/swaps/labels";
 import { Card } from "@/components/ui/card";
 
 type ReportSourcesProps = {

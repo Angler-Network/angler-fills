@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Card } from "@/components/ui/card";
 import { SourceChip } from "@/components/ui/source-chip";
 import { SEGMENT_TRACK, segmentClass } from "@/components/ui/segmented";
-import type { BacktestResponse } from "@/lib/headline/api";
+import type { BacktestResponse } from "@/lib/headline/schema/api";
 import {
   apartText,
   keptText,

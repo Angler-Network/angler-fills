@@ -1,6 +1,6 @@
 import { Fragment } from "react";
 import { DataTable, DATA_ROW } from "@/components/ui/data-table";
-import type { ReportRow, WalletReport } from "@/lib/report/report-schema";
+import type { ReportRow, WalletReport } from "@/lib/report/schema/report-schema";
 import { AmountCell } from "./amount-cell";
 import { ExpectedRealizedRow } from "./expected-realized-row";
 import { PricedCells } from "./priced-cells";

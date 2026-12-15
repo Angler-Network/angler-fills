@@ -1,4 +1,4 @@
-import type { WalletReport } from "@/lib/report/report-schema";
+import type { WalletReport } from "@/lib/report/schema/report-schema";
 import { formatUtcIso } from "../../shared/format-time";
 
 /** The one sentence for a report with no swap: zero tiles and empty tables would read as a result. Null when there are swaps. */

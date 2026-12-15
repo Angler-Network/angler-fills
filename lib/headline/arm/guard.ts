@@ -1,5 +1,5 @@
-import { estimateTradeCost, isAboveLimit } from "@/lib/headline/cost";
-import { type EdgeCheck, type EdgeEvidence, edgeCheck } from "@/lib/headline/edge";
+import { estimateTradeCost, isAboveLimit } from "@/lib/headline/engine/cost";
+import { type EdgeCheck, type EdgeEvidence, edgeCheck } from "@/lib/headline/engine/edge";
 import type { CostEstimate, Rule } from "@/lib/headline/types";
 import { BPS_SCALE, parseDecimal, toDecimalString } from "@/lib/shared/money";
 import { flagThinLiquidity, type ThinLiquidity } from "@/lib/shared/market/thin-liquidity";

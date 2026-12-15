@@ -1,4 +1,4 @@
-import type { Article } from "@/lib/headline/api";
+import type { Article } from "@/lib/headline/schema/api";
 import type { PoolView } from "@/lib/spot/api";
 import { mainPool, type PoolRule } from "@/lib/spot/main-pool";
 

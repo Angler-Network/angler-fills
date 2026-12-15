@@ -1,5 +1,5 @@
 import type { MinuteCandle, PricePoint } from "@/lib/shared/market/candle";
-import type { EdgeCheck } from "./edge";
+import type { EdgeCheck } from "./engine/edge";
 
 export const IMPORTANCE_MIN = 0;
 export const IMPORTANCE_MAX = 100;

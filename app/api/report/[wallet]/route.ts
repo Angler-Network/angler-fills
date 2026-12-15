@@ -3,10 +3,10 @@ import { failureResponse } from "@/lib/api/api-error";
 import { describeError } from "@/lib/api/describe-error";
 import { roundDecimals } from "@/lib/api/round-decimals";
 import { limitReportRequest } from "@/lib/rate-limit/report-limit";
-import { isFillingFees } from "@/lib/report/ingest/fee-fill";
-import { cachedWalletReport, hasCachedReport } from "@/lib/report/ingest/report-cache";
+import { isFillingFees } from "@/lib/report/ingest/solana/fee-fill";
+import { cachedWalletReport, hasCachedReport } from "@/lib/report/ingest/cache/report-cache";
 import { invalidWallet, toReportFailure } from "@/lib/report/ingest/report-error";
-import { walletReportSchema } from "@/lib/report/report-schema";
+import { walletReportSchema } from "@/lib/report/schema/report-schema";
 
 export const dynamic = "force-dynamic";
 

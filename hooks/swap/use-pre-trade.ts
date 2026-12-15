@@ -4,7 +4,7 @@ import { useState } from "react";
 import type { JupiterQuote } from "@/lib/jupiter/schema";
 import { quoteAnswerSchema } from "@/lib/jupiter/quote-answer";
 import { Money } from "@/lib/shared/money";
-import { type Gauge, gaugeSchema, gaugeUrl } from "@/lib/gauge/api";
+import { type Gauge, gaugeSchema, gaugeUrl } from "@/lib/late-gauge/api";
 import {
   type MainPool,
   mainPoolSchema,

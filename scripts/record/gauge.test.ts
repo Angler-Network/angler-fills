@@ -3,7 +3,7 @@ import path from "node:path";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { MANIFEST_FILE } from "@/lib/coingecko/manifest";
 import { parseConfig } from "@/lib/config/config";
-import { readGauge } from "@/lib/gauge/read";
+import { readGauge } from "@/lib/late-gauge/read";
 import { reportEnv } from "@/tests/support/report-env";
 import { MS_PER_MINUTE } from "@/lib/shared/time";
 import { recordGauge } from "./gauge";

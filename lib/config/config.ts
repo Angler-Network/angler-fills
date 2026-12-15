@@ -2,7 +2,7 @@ import "server-only";
 import { z } from "zod";
 import { addressList, solanaAddress } from "@/lib/config/address-list";
 import { MAX_WINDOW_GAP_MINUTES } from "@/lib/coingecko/ohlcv";
-import { gaugeEnvShape, type GaugeSettings, gaugeSettings } from "@/lib/gauge/env";
+import { gaugeEnvShape, type GaugeSettings, gaugeSettings } from "@/lib/late-gauge/env";
 import { headlineEnvShape, type HeadlineSettings, headlineSettings } from "@/lib/headline/env";
 import { landingEnvShape, type LandingSettings, landingSettings } from "@/lib/landing/env";
 import { ruleLockEnvShape, type RuleLockSettings, ruleLockSettings } from "@/lib/headline/rule-lock/env";

@@ -7,7 +7,7 @@ import {
   type ReliabilityParams,
   type UnreliableReason,
   unreliableReasons,
-} from "../../report/reliability";
+} from "../../report/math/reliability";
 import { flagThinLiquidity, type ThinLiquidity } from "./thin-liquidity";
 import type { SolPool, Swap, SwapMarketData } from "../../report/types";
 

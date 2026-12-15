@@ -2,7 +2,7 @@ import "server-only";
 import { anglerProvenance } from "@/lib/angler/provenance";
 import { readRecordedBacktestTokens } from "@/lib/coingecko/manifest";
 import { type AppConfig, getConfig } from "@/lib/config/config";
-import { bucketCounts, importanceCounts, type NewsProfile } from "@/lib/headline/profile";
+import { bucketCounts, importanceCounts, type NewsProfile } from "@/lib/headline/schema/profile";
 import { stockOfMint } from "@/lib/headline/stocks";
 import { shortAddress } from "@/lib/solana/tokens";
 import { MS_PER_SECOND } from "@/lib/shared/time";
@@ -12,7 +12,7 @@ import { armCaches, getUnlessLimited, refreshUnlessLimited } from "../arm/arm-ca
 import { resolveToken } from "../arm/arm-news";
 import { HeadlineDataError } from "./data-error";
 import { readHeadlineNews } from "./read-news";
-import { profileRecording } from "./recording";
+import { profileRecording } from "./backtest/recording";
 import { backtestWindow } from "./window";
 
 type Core = Omit<NewsProfile, "candidates">;

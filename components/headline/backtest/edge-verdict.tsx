@@ -1,4 +1,4 @@
-import type { EdgeCheck } from "@/lib/headline/edge";
+import type { EdgeCheck } from "@/lib/headline/engine/edge";
 import { edgeBlockedSummary } from "@/lib/headline/view/backtest/edge-blocked";
 import { edgeSentence } from "@/lib/headline/view/backtest/edge-text";
 import type { TradeResult } from "@/lib/headline/types";

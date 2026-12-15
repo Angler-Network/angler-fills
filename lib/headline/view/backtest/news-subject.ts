@@ -1,4 +1,4 @@
-import type { BacktestResponse } from "@/lib/headline/api";
+import type { BacktestResponse } from "@/lib/headline/schema/api";
 
 /** How the page words the link between a token and its news: a coin by its name, a tokenized stock by its company's equity tag. */
 export type NewsSubject = {

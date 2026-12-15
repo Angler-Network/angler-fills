@@ -5,7 +5,7 @@ import { apiFailure } from "@/lib/api/api-error";
 import { describeError } from "@/lib/api/describe-error";
 import { toCoingeckoFailure } from "@/lib/coingecko/http";
 import type { AppConfig } from "@/lib/config/config";
-import { estimateSwapCost } from "@/lib/headline/cost";
+import { estimateSwapCost } from "@/lib/headline/engine/cost";
 import type { GuardInputs } from "@/lib/headline/arm/api";
 import { readGuardInputs } from "@/lib/headline/ingest/guard-inputs";
 import { BPS_SCALE, parseDecimal, ratioToBps, toDecimalString } from "@/lib/shared/money";

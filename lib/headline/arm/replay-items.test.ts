@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import type { BacktestResponse } from "@/lib/headline/api";
+import type { BacktestResponse } from "@/lib/headline/schema/api";
 import { replayHeadlines } from "./replay-items";
 
 const article = (title: string, ingestedAt: string) => ({

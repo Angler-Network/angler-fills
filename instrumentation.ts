@@ -5,8 +5,8 @@ export async function register(): Promise<void> {
   const { getConfig } = await import("@/lib/config/config");
   const { MS_PER_SECOND } = await import("@/lib/shared/time");
   const { keepLandingWarm } = await import("@/lib/landing/keep-warm");
-  const { warmHeadlineCaches } = await import("@/lib/headline/ingest/warm");
-  const { keepRulesWarm } = await import("@/lib/headline/ingest/keep-rules-warm");
+  const { warmHeadlineCaches } = await import("@/lib/headline/ingest/warm/warm");
+  const { keepRulesWarm } = await import("@/lib/headline/ingest/warm/keep-rules-warm");
   const config = getConfig();
   const start = () => {
     // The landing page and the default rule first: they are what a visitor opens first.

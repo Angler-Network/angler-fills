@@ -1,6 +1,6 @@
 import { shortAddress } from "@/lib/solana/tokens";
-import { formatAmount } from "@/lib/report/view/display";
-import type { RowSwap } from "@/lib/report/view/row-types";
+import { formatAmount } from "@/lib/report/view/swaps/display";
+import type { RowSwap } from "@/lib/report/view/swaps/row-types";
 
 type AmountCellProps = {
   side: RowSwap["sold"];

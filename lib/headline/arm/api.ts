@@ -1,8 +1,8 @@
 import { z } from "zod";
 import { solanaAddress } from "@/lib/config/address-list";
 import { newsArticleSchema } from "@/lib/angler/article";
-import { digits } from "@/lib/headline/api";
-import { ruleSchema } from "@/lib/headline/rule";
+import { digits } from "@/lib/headline/schema/api";
+import { ruleSchema } from "@/lib/headline/schema/rule";
 import type { Rule } from "@/lib/headline/types";
 import { provenanceSchema } from "@/lib/shared/provenance";
 import { mainPoolSchema } from "@/lib/pretrade/api";

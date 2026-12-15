@@ -7,7 +7,7 @@ import { minuteStart } from "@/lib/shared/market/market-price";
 import { candle, marketData, PARAMS, swap } from "./report-helpers";
 import type { Swap } from "@/lib/report/types";
 import { ohlcvBody, poolBody } from "./report-fixtures";
-import { createReadCache, type ReadCache } from "@/lib/report/ingest/request-cache";
+import { createReadCache, type ReadCache } from "@/lib/report/ingest/cache/request-cache";
 
 // What the latency tests share: a wallet's swaps on three listed coins and a fake Coingecko and Angler.
 

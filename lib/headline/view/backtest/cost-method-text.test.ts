@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { QuoteCheck } from "@/lib/headline/quote-check-schema";
+import type { QuoteCheck } from "@/lib/headline/quote-check/quote-check-schema";
 import { costMethodText } from "./cost-method-text";
 
 type Quote = QuoteCheck["quote"];

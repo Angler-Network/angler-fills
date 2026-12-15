@@ -1,6 +1,6 @@
 import { USDC } from "@/lib/solana/tokens";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { backtestResponseSchema } from "@/lib/headline/api";
+import { backtestResponseSchema } from "@/lib/headline/schema/api";
 import { guardInputsSchema } from "@/lib/headline/arm/api";
 import { runGuard } from "@/lib/headline/arm/guard";
 import { stockNotice } from "@/lib/headline/view/backtest/stock-notice";

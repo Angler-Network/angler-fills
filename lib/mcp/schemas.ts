@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { ruleSchema } from "@/lib/headline/rule";
+import { ruleSchema } from "@/lib/headline/schema/rule";
 import { HOLDING_MINUTES_MAX, IMPORTANCE_MAX, IMPORTANCE_MIN } from "@/lib/headline/types";
 
 // The inputs and outputs of the three tools. Every amount is a decimal string with its unit in the field name

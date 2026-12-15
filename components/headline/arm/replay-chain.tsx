@@ -5,7 +5,7 @@ import { NewsRow } from "@/components/headline/arm/news-row";
 import { Notice } from "@/components/ui/notice";
 import { SourceChip } from "@/components/ui/source-chip";
 import type { TriggerState } from "@/hooks/headline/use-headline-arm";
-import { backtestUrl, type BacktestResponse } from "@/lib/headline/api";
+import { backtestUrl, type BacktestResponse } from "@/lib/headline/schema/api";
 import { type ArmNews, guardUrl } from "@/lib/headline/arm/api";
 import { coinMatchText, type StepReplay, tradeOf } from "@/lib/headline/view/arm/replay-chain";
 import { rowSources } from "@/lib/headline/view/backtest/row-sources";

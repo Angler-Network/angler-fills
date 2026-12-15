@@ -1,11 +1,11 @@
 import { ButtonLink } from "@/components/ui/button";
 import { SourceChip } from "@/components/ui/source-chip";
 import { explorerTxUrl, PROVIDERS } from "@/lib/shared/links";
-import type { WalletReport } from "@/lib/report/report-schema";
-import { rpcLimitedText } from "@/lib/report/view/source-notes";
-import type { PricedRow } from "@/lib/report/view/row-types";
-import { partialSummary } from "@/lib/report/view/partial";
-import { poolSentence, verdictBasis, verdictHeadline, worstSwapSentence } from "@/lib/report/view/verdict";
+import type { WalletReport } from "@/lib/report/schema/report-schema";
+import { rpcLimitedText } from "@/lib/report/view/summary/source-notes";
+import type { PricedRow } from "@/lib/report/view/swaps/row-types";
+import { partialSummary } from "@/lib/report/view/summary/partial";
+import { poolSentence, verdictBasis, verdictHeadline, worstSwapSentence } from "@/lib/report/view/summary/verdict";
 import { shortAddress } from "@/lib/solana/tokens";
 import { PartialChip } from "./partial-chip";
 

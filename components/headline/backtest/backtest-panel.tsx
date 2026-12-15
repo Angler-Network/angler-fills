@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import type { QueryState } from "@/hooks/use-api-query";
-import type { BacktestResponse } from "@/lib/headline/api";
+import type { BacktestResponse } from "@/lib/headline/schema/api";
 import type { RulePatch } from "@/lib/headline/types";
 import { BacktestContent } from "./backtest-content";
 import type { RowReplay } from "../trades/row-replay";

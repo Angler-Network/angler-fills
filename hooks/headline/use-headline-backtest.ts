@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { backtestResponseSchema, backtestUrl } from "@/lib/headline/api";
-import type { BacktestResponse } from "@/lib/headline/api";
+import { backtestResponseSchema, backtestUrl } from "@/lib/headline/schema/api";
+import type { BacktestResponse } from "@/lib/headline/schema/api";
 import type { Rule, RulePatch } from "@/lib/headline/types";
 import { readRuleForm, type RuleFormValues } from "@/lib/headline/view/rule/rule-form";
 import { rulePageUrl } from "@/lib/headline/view/rule/rule-link";

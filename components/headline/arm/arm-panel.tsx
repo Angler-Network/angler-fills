@@ -6,7 +6,7 @@ import type { NewsPollState } from "@/lib/headline/arm/poll-state";
 import { PROVIDERS } from "@/lib/shared/links";
 import { formatUtcIso } from "@/lib/shared/format-time";
 import { Notice } from "@/components/ui/notice";
-import type { EdgeCheck } from "@/lib/headline/edge";
+import type { EdgeCheck } from "@/lib/headline/engine/edge";
 import { edgeSentence } from "@/lib/headline/view/backtest/edge-text";
 import type { Rule } from "@/lib/headline/types";
 import type { Provenance } from "@/lib/shared/provenance";

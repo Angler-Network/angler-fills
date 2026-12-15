@@ -1,11 +1,11 @@
 import type Decimal from "decimal.js";
-import type { BuiltBacktest } from "@/lib/headline/api";
-import type { EdgeVerdict } from "@/lib/headline/edge";
-import { isPricedTrade } from "@/lib/headline/priced-trade";
+import type { BuiltBacktest } from "@/lib/headline/schema/api";
+import type { EdgeVerdict } from "@/lib/headline/engine/edge";
+import { isPricedTrade } from "@/lib/headline/engine/priced-trade";
 import { formatRateParts } from "@/lib/shared/format";
 import { BPS_SCALE, Money, parseDecimal, ratioToBps, toDecimalString } from "@/lib/shared/money";
 import type { ExampleResult } from "@/lib/coingecko/manifest";
-import type { WalletReport } from "@/lib/report/report-schema";
+import type { WalletReport } from "@/lib/report/schema/report-schema";
 import type { Provenance } from "@/lib/shared/provenance";
 import { MS_PER_DAY } from "@/lib/shared/time";
 

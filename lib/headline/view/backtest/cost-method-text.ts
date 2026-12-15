@@ -1,5 +1,5 @@
 import { formatUsdSize } from "@/lib/shared/format";
-import type { QuoteCheck } from "@/lib/headline/quote-check-schema";
+import type { QuoteCheck } from "@/lib/headline/quote-check/quote-check-schema";
 
 /** How the backtest's cost was measured, by its real source: the pool model is named only on the fallback with no quote. */
 export function costMethodText(quote: QuoteCheck["quote"]): string {

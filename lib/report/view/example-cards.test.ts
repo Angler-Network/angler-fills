@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { ExampleResult } from "@/lib/coingecko/manifest";
-import type { WalletReport } from "@/lib/report/report-schema";
+import type { WalletReport } from "@/lib/report/schema/report-schema";
 import { exampleBasisText, exampleCards, exampleResultText, exampleTimeText, newsExample } from "./example-cards";
 import { sampleReport } from "@/tests/support/report-sample";
 

@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { SourceChip } from "@/components/ui/source-chip";
 import { PROVIDERS } from "@/lib/shared/links";
-import type { Latency } from "@/lib/report/latency-schema";
-import type { WalletReport } from "@/lib/report/report-schema";
-import { unreadNewsText } from "@/lib/report/view/source-notes";
+import type { Latency } from "@/lib/report/schema/latency-schema";
+import type { WalletReport } from "@/lib/report/schema/report-schema";
+import { unreadNewsText } from "@/lib/report/view/summary/source-notes";
 import { formatUtcIso } from "@/lib/shared/format-time";
-import { newsOverview, otherSwapsNote, UNAVAILABLE_TEXT, UNREAD_TEXT } from "@/lib/report/view/latency-view";
+import { newsOverview, otherSwapsNote, UNAVAILABLE_TEXT, UNREAD_TEXT } from "@/lib/report/view/latency/latency-view";
 import { LatencyTable } from "./latency-table";
 import { Notice } from "@/components/ui/notice";
 import { Card } from "@/components/ui/card";

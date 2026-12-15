@@ -2,7 +2,7 @@ import { z } from "zod";
 import { addressList } from "@/lib/config/address-list";
 import { booleanFromEnv, positiveInt, positiveIntMax, wholeNumber, wholeNumberList } from "@/lib/config/env-parsers";
 import { ruleQueryList, type UtcHours, utcHoursSchema } from "./keep-warm-env";
-import { ruleSchema } from "./rule";
+import { ruleSchema } from "./schema/rule";
 import { type TokenizedStock, tokenizedStocksSchema } from "./stocks";
 import { HOLDING_MINUTES_MAX, IMPORTANCE_MAX, IMPORTANCE_MIN, type Rule } from "./types";
 import { HOURS_PER_DAY, SECONDS_PER_HOUR } from "@/lib/shared/time";

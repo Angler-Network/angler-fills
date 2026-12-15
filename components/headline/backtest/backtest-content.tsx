@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { StateFrame } from "@/components/ui/state-frame";
 import { Newspaper } from "lucide-react";
-import type { BacktestResponse } from "@/lib/headline/api";
+import type { BacktestResponse } from "@/lib/headline/schema/api";
 import type { RulePatch } from "@/lib/headline/types";
 import { SECONDS_PER_MINUTE } from "@/lib/shared/time";
 import { emptyNotices } from "@/lib/headline/view/backtest/empty-state";

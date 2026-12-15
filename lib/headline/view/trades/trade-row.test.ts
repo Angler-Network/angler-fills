@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { Article } from "@/lib/headline/api";
+import type { Article } from "@/lib/headline/schema/api";
 import type { PricedTrade, SkippedOverlapTrade } from "@/lib/headline/types";
 import { COST_NAME, tradeRowView } from "./trade-row";
 

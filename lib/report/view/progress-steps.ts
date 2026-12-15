@@ -1,5 +1,5 @@
 import { formatCount } from "@/lib/shared/format";
-import type { ReportProgress } from "../progress";
+import type { ReportProgress } from "../schema/progress";
 
 export type ProgressStep = {
   id: "trades" | "fees" | "market" | "news";

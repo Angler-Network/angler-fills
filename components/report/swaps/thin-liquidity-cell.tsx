@@ -1,6 +1,6 @@
 import { formatPercent, formatUsdWhole } from "@/lib/shared/format";
 import { Badge } from "@/components/ui/badge";
-import type { CostRow } from "@/lib/report/view/row-types";
+import type { CostRow } from "@/lib/report/view/swaps/row-types";
 
 type ThinLiquidityCellProps = {
   thin: CostRow["thinLiquidity"];

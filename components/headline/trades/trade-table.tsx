@@ -4,7 +4,7 @@ import { SortChips } from "@/components/ui/sort-chips";
 import { type ReactNode, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import type { Article } from "@/lib/headline/api";
+import type { Article } from "@/lib/headline/schema/api";
 import type { TradeResult } from "@/lib/headline/types";
 import { tableRows, type TradeOrder, tradeLineView } from "@/lib/headline/view/trades/trade-line";
 import { type RowSources, tradeRowView } from "@/lib/headline/view/trades/trade-row";

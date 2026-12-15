@@ -1,5 +1,5 @@
 import { afterEach, expect, vi } from "vitest";
-import { REPORT_CACHE_KEY } from "@/lib/report/ingest/report-cache-key";
+import { REPORT_CACHE_KEY } from "@/lib/report/ingest/cache/report-cache-key";
 import { takeStrayCalls } from "./fake-upstream";
 
 afterEach(() => {

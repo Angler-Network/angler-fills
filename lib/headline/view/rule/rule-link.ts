@@ -1,4 +1,4 @@
-import { ruleQuery } from "@/lib/headline/api";
+import { ruleQuery } from "@/lib/headline/schema/api";
 import type { Rule } from "@/lib/headline/types";
 import { readRuleForm, type RuleFormValues } from "./rule-form";
 

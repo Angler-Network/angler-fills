@@ -1,7 +1,7 @@
 "use client";
 
 import { hasReport, type OwnCostState, ownCostFromReport, type ReportScope } from "@/lib/pretrade/own-cost";
-import { reportUrl, walletReportSchema } from "@/lib/report/report-schema";
+import { reportUrl, walletReportSchema } from "@/lib/report/schema/report-schema";
 import { useApiQuery } from "../use-api-query";
 
 /**
