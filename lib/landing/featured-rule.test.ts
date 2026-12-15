@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { BuiltBacktest } from "@/lib/headline/api";
 import type { Rule } from "@/lib/headline/types";
-import { sampleAddress } from "@/lib/test/solana-samples";
+import { sampleAddress } from "@/tests/support/solana-samples";
 import { featureGrid, type RuleRun, selectFeatured } from "./featured-rule";
 
 const MIN_TRADES = 10;

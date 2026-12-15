@@ -1,11 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { parseConfig } from "@/lib/config";
 import { Money } from "@/lib/money";
-import { REPORT_SOL, REPORT_USDC, reportEnv } from "@/lib/test/report-env";
+import { REPORT_SOL, REPORT_USDC, reportEnv } from "@/tests/support/report-env";
 import { buildWalletReport } from "./build-report";
 import { walletReportSchema } from "./report-schema";
-import { config, NOW, POOLS, route, SOL_POOLS, stubNetwork, TOKEN, WALLET } from "./report-stub";
-import { ohlcvBody, poolListBody } from "./test-fixtures";
+import { config, NOW, POOLS, route, SOL_POOLS, stubNetwork, TOKEN, WALLET } from "@/tests/support/report-stub";
+import { ohlcvBody, poolListBody } from "@/tests/support/report-fixtures";
 
 afterEach(() => vi.unstubAllGlobals());
 // The fee cache lives in the module of the fee reader: a test of unreadable fees needs a module that has read none.

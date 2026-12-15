@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { assertWithinCandleReach, pickGaugeTime } from "./demo-time";
-import { at, news } from "./test-helpers";
+import { assertWithinCandleReach, pickGaugeTime } from "./gauge-time";
+import { at, news } from "../../tests/support/gauge-helpers";
 
 const iso = (minutes: number) => new Date(at(minutes) * 1000);
 const params = { demoAgeMinutes: 15, horizonMinutes: 60 };

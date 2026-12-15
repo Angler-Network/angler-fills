@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import quoteExample from "@/lib/jupiter/quote.example.json";
+import quoteExample from "@/tests/support/jupiter-quote.example.json";
 import { poolsResponseSchema } from "@/lib/spot/api";
 import { Money } from "@/lib/money";
 import { JUP } from "./support/addresses";

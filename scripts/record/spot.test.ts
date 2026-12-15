@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { Pool, PoolToken } from "@/lib/coingecko/pool";
 import { type AppConfig, parseConfig } from "@/lib/config";
-import { reportEnv } from "@/lib/test/report-env";
-import { sampleAddress } from "@/lib/test/solana-samples";
+import { reportEnv } from "@/tests/support/report-env";
+import { sampleAddress } from "@/tests/support/solana-samples";
 import type { Recorder } from "./recorder";
 import { pickScreenTokens, pickSpotTokens } from "./spot";
 

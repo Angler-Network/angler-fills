@@ -3,8 +3,8 @@ import { describe, expect, it } from "vitest";
 import { type z, ZodDiscriminatedUnion } from "zod";
 import { API_ERRORS } from "@/lib/api/error-codes";
 import type { TradeResult } from "@/lib/headline/types";
-import { REPORT_SOL, REPORT_USDC } from "@/lib/test/report-env";
-import { sampleAddress } from "@/lib/test/solana-samples";
+import { REPORT_SOL, REPORT_USDC } from "@/tests/support/report-env";
+import { sampleAddress } from "@/tests/support/solana-samples";
 import { apiRouteDocs } from "./api-docs";
 import { buildOpenApi } from "./openapi";
 

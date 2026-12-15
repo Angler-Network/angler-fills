@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { walletReportSchema } from "@/lib/report/ingest/report-schema";
-import { NOW, route, WALLET } from "@/lib/report/ingest/report-stub";
-import { reportEnv } from "@/lib/test/report-env";
+import { NOW, route, WALLET } from "@/tests/support/report-stub";
+import { reportEnv } from "@/tests/support/report-env";
 import { FAKE_COINGECKO_KEY } from "./support/env";
 import { installUpstreams, jsonResponse, type UpstreamCall } from "./support/fake-upstream";
 import { answerOf, getRequest, loadRoute } from "./support/routes";

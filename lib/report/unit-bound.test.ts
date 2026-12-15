@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { assumedUnitBoundUsd } from "./unit-bound";
-import { TOKEN_A, USDC } from "./test-helpers";
+import { TOKEN_A, USDC } from "@/tests/support/report-helpers";
 import type { SwapScaledUi } from "./types";
 
 // The NVDAx swap of issue #191: sold worth 5.02281, bought worth 5.01755, multiplier 1.0028200945446666.

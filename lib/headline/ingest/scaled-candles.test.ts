@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { parseConfig } from "@/lib/config";
 import type { MinuteCandle } from "@/lib/report/types";
-import { reportEnv } from "@/lib/test/report-env";
-import { sampleAddress } from "@/lib/test/solana-samples";
+import { reportEnv } from "@/tests/support/report-env";
+import { sampleAddress } from "@/tests/support/solana-samples";
 import { backtestCandles } from "./scaled-candles";
 
 const MINT = sampleAddress(1);

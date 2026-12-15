@@ -3,7 +3,7 @@ import Decimal from "decimal.js";
 import { roundDecimals } from "@/lib/api/round-decimals";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { backtestResponseSchema } from "@/lib/headline/api";
-import { sampleAddress } from "@/lib/test/solana-samples";
+import { sampleAddress } from "@/tests/support/solana-samples";
 import { headlineRecordedAt, JUP, JUP_BACKTEST_POOL } from "./support/addresses";
 import {
   COINGECKO_BASE_PATH,

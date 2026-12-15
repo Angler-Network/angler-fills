@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { NewsItem } from "@/lib/angler/news";
 import { parseConfig } from "@/lib/config";
-import { reportEnv } from "@/lib/test/report-env";
+import { reportEnv } from "@/tests/support/report-env";
 import { pollNews } from "./arm-news";
 
 const getNews = vi.hoisted(() => vi.fn());

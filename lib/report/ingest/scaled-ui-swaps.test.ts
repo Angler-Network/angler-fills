@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { ScaledUi } from "@/lib/solana/scaled-ui";
 import type { TokenChange } from "@/lib/solana/network-fee-read";
 import { computeSwapCost } from "../swap-cost";
-import { candle, marketData, MINUTE, PARAMS, swap, TOKEN_A, TOKEN_B, USDC } from "../test-helpers";
+import { candle, marketData, MINUTE, PARAMS, swap, TOKEN_A, TOKEN_B, USDC } from "@/tests/support/report-helpers";
 import type { ScaledMints } from "./scaled-mints";
 import { candlesInUiUnits, reportedUnit, withScaledUi } from "./scaled-ui-swaps";
 

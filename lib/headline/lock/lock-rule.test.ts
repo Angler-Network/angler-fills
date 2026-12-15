@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { parseConfig } from "@/lib/config";
-import { RULE } from "@/lib/headline/test-helpers";
-import { reportEnv } from "@/lib/test/report-env";
+import { RULE } from "@/tests/support/headline-helpers";
+import { reportEnv } from "@/tests/support/report-env";
 import { lockRule } from "./lock-rule";
 import { MemoWriteError, writeMemo } from "./write-memo";
 

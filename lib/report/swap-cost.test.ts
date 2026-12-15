@@ -2,7 +2,18 @@ import { describe, expect, it } from "vitest";
 import { Money } from "../money";
 import { computeSwapCost, type PricedSwap } from "./swap-cost";
 import { flagThinLiquidity } from "./thin-liquidity";
-import { candle, marketData, MINUTE, PARAMS, prevCandle, SOL_POOL, swap, TOKEN_A, TOKEN_B, USDC } from "./test-helpers";
+import {
+  candle,
+  marketData,
+  MINUTE,
+  PARAMS,
+  prevCandle,
+  SOL_POOL,
+  swap,
+  TOKEN_A,
+  TOKEN_B,
+  USDC,
+} from "@/tests/support/report-helpers";
 
 function priced(result: ReturnType<typeof computeSwapCost>): PricedSwap {
   if (result.status !== "priced") {

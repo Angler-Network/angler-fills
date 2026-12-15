@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { Money } from "@/lib/money";
 import { median, summarize } from "./summary";
-import { candle, PARAMS, sampleItem } from "./test-helpers";
+import { candle, PARAMS, sampleItem } from "@/tests/support/gauge-helpers";
 
 describe("median", () => {
   it.each([

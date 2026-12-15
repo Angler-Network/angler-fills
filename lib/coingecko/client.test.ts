@@ -5,7 +5,7 @@ import { CoingeckoError } from "./errors";
 import { collectReadTime } from "./read-time";
 import { resetSiteLimit, SiteLimitError } from "./site-limit";
 import { z } from "zod";
-import { reportEnv } from "@/lib/test/report-env";
+import { reportEnv } from "@/tests/support/report-env";
 
 const KEY = "fakefakefakefakefake";
 const env = { ...reportEnv, COINGECKO_API_KEY: KEY, COINGECKO_TIMEOUT_MS: "2500" };

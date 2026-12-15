@@ -2,7 +2,17 @@ import Decimal from "decimal.js";
 import { describe, expect, it } from "vitest";
 import { minuteStart } from "./market-price";
 import { computeSwapCost, type SwapCost } from "./swap-cost";
-import { afterIdle, candle, marketData, MINUTE, PARAMS, swap, TOKEN_A, TOKEN_B, USDC } from "./test-helpers";
+import {
+  afterIdle,
+  candle,
+  marketData,
+  MINUTE,
+  PARAMS,
+  swap,
+  TOKEN_A,
+  TOKEN_B,
+  USDC,
+} from "@/tests/support/report-helpers";
 import { computeTotals, tokenOf } from "./totals";
 
 const TOKEN_C = "TokenC11111111111111111111111111111111111111";

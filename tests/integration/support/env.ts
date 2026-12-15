@@ -1,5 +1,5 @@
 import { vi } from "vitest";
-import { readEnvExample } from "@/lib/test/env-example";
+import { readEnvExample } from "@/tests/support/env-example";
 
 export const FAKE_COINGECKO_KEY = "coingecko-fake-key-coingecko-fake-key";
 export const FAKE_ANGLER_KEY = "angler-fake-key-angler-fake-key";

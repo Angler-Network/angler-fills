@@ -11,7 +11,7 @@ import {
   withinNewsAge,
 } from "./latency";
 import { computeSwapCost } from "./swap-cost";
-import { marketData, PARAMS, swap, TOKEN_A, USDC } from "./test-helpers";
+import { marketData, PARAMS, swap, TOKEN_A, USDC } from "@/tests/support/report-helpers";
 
 const SWAP_TIMESTAMP = Date.UTC(2026, 11, 8, 12, 0, 30) / 1000;
 const iso = (offsetSeconds: number) => new Date((SWAP_TIMESTAMP + offsetSeconds) * 1000).toISOString();

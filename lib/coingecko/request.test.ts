@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { minuteWindowAround, planMinuteWindows, windowCovering } from "./ohlcv";
 import { poolOhlcvRequest } from "./pool-ohlcv";
 import { fixtureName, requestKey } from "./request";
-import { sampleAddress } from "@/lib/test/solana-samples";
+import { sampleAddress } from "@/tests/support/solana-samples";
 import { CoingeckoError } from "./errors";
 import { poolRequest } from "./pool-details";
 import { tokenPriceRequest, tokenPriceRequests } from "./token-price";

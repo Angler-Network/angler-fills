@@ -8,7 +8,7 @@ import { tokenPoolsRequest, tokenPoolsSchema } from "@/lib/coingecko/token-pools
 import type { FixtureManifest } from "@/lib/coingecko/manifest";
 import type { AppConfig } from "@/lib/config";
 import { computeGauge, prepare } from "@/lib/gauge/compute";
-import { assertWithinCandleReach, type DemoToken, pickGaugeTime } from "@/lib/gauge/demo-time";
+import { assertWithinCandleReach, type DemoToken, pickGaugeTime } from "@/scripts/record/gauge-time";
 import type { GaugeReads, NewsWindow } from "@/lib/gauge/reads";
 import { gaugeNewsRequest, gaugeTopPoolsRequest, gaugeTrendingRequest } from "@/lib/gauge/requests";
 import { MS_PER_DAY } from "@/lib/time";

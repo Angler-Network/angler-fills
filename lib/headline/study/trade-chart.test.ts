@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { at, minuteCandles } from "../test-helpers";
+import { at, minuteCandles } from "@/tests/support/headline-helpers";
 import type { TradeResult } from "../types";
 import { tradeCharts } from "./trade-chart";
 

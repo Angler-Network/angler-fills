@@ -5,9 +5,9 @@ import { minuteWindowAround } from "@/lib/coingecko/ohlcv";
 import { poolCandlesRequest } from "@/lib/coingecko/report-requests";
 import { requestKey } from "@/lib/coingecko/request";
 import { parseConfig } from "@/lib/config";
-import { ohlcvBody, poolBody, walletTrade } from "@/lib/report/ingest/test-fixtures";
-import { REPORT_USDC, reportEnv } from "@/lib/test/report-env";
-import { sampleAddress } from "@/lib/test/solana-samples";
+import { ohlcvBody, poolBody, walletTrade } from "@/tests/support/report-fixtures";
+import { REPORT_USDC, reportEnv } from "@/tests/support/report-env";
+import { sampleAddress } from "@/tests/support/solana-samples";
 import { latencySymbols, recordPublicationCandles } from "./latency";
 import type { Recorder } from "./recorder";
 

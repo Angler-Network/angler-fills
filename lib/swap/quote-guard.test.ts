@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import example from "@/lib/jupiter/quote.example.json";
+import example from "@/tests/support/jupiter-quote.example.json";
 import { quoteSchema } from "@/lib/jupiter/schema";
 import { isQuoteFresh, quoteMatchesForm, type SwapForm } from "./quote-guard";
 

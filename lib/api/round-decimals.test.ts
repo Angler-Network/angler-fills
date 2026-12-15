@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { sampleAddress, sampleSignature } from "@/lib/test/solana-samples";
+import { sampleAddress, sampleSignature } from "@/tests/support/solana-samples";
 import { roundDecimals } from "./round-decimals";
 
 describe("roundDecimals", () => {

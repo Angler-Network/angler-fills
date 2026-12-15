@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { partialSummary } from "./partial";
-import { sampleReport } from "./test-sample";
+import { sampleReport } from "@/tests/support/report-sample";
 
 const base = sampleReport();
 const withTotals = (totals: Partial<(typeof base)["totals"]>, extra: Partial<typeof base> = {}) => ({

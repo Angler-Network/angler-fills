@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { pastMove, shareDoneAt } from "./share";
-import { at, candle, PARAMS, sampleItem } from "./test-helpers";
+import { at, candle, PARAMS, sampleItem } from "@/tests/support/gauge-helpers";
 
 describe("pastMove", () => {
   const priced = (p0: string, pH: string) => ({ status: "priced", item: { p0, pH } });

@@ -6,7 +6,7 @@ import { USDC } from "@/lib/solana/tokens";
 import { estimateTradeCost } from "./cost";
 import { estimatePerLegBps, planQuote, quoteFigures, type TokenAsRead } from "./quote-check";
 import type { Side } from "./types";
-import { POOL, RULE } from "./test-helpers";
+import { POOL, RULE } from "@/tests/support/headline-helpers";
 
 const TOKEN = "TokenA11111111111111111111111111111111111111";
 const UNIT = { tolerancePercent: 20, nowSeconds: 1_800_000_000 };

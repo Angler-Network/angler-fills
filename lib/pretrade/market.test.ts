@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { parseConfig } from "@/lib/config";
-import { REPORT_SOL, REPORT_USDC, reportEnv } from "@/lib/test/report-env";
-import { sampleAddress } from "@/lib/test/solana-samples";
+import { REPORT_SOL, REPORT_USDC, reportEnv } from "@/tests/support/report-env";
+import { sampleAddress } from "@/tests/support/solana-samples";
 import { readMainPool, readTradePrices } from "./market";
 
 // The mint reads of scaled tokens have their own tests: these count the calls to Coingecko.

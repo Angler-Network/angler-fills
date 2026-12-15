@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { parseConfig } from "@/lib/config";
-import { reportEnv } from "@/lib/test/report-env";
+import { reportEnv } from "@/tests/support/report-env";
 import { offeredTokens, readNewsProfile } from "./news-profile";
 import { profileRecording } from "./recording";
 

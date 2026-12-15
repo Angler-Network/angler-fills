@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 import { requestKey } from "@/lib/coingecko/request";
 import { gaugeCandlesRequest } from "./requests";
-import { at } from "./test-helpers";
+import { at } from "@/tests/support/gauge-helpers";
 
 // A recorded fixture is found by its request: one item must always be the same request, whatever second it is read.
 it("names one request for every second of the publication minute, and another for the next minute", () => {

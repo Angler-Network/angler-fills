@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { runBacktest } from "@/lib/headline/backtest";
 import { usableCloses } from "@/lib/headline/entry-exit";
-import { input, MINUTE, minuteCandles, news, RULE } from "@/lib/headline/test-helpers";
+import { input, MINUTE, minuteCandles, news, RULE } from "@/tests/support/headline-helpers";
 import type { Rule } from "@/lib/headline/types";
 import { BPS_SCALE, parseDecimal } from "@/lib/money";
 import { lateEntry, readToFirstCloseSpread } from "./late-entry";

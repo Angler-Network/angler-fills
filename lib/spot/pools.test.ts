@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { sampleAddress } from "@/lib/test/solana-samples";
+import { sampleAddress } from "@/tests/support/solana-samples";
 import type { PoolView } from "./api";
 import { isThinPool, poolHasToken, poolsHolding, selectPool, tokenPriceUsd, tokenSide } from "./pools";
 

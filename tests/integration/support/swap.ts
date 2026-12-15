@@ -1,7 +1,7 @@
 import Decimal from "decimal.js";
-import quoteExample from "@/lib/jupiter/quote.example.json";
-import { sampleAddress } from "@/lib/test/solana-samples";
-import { LOOKUP_TABLES, jupiterTransaction } from "@/lib/test/swap-transaction";
+import quoteExample from "@/tests/support/jupiter-quote.example.json";
+import { sampleAddress } from "@/tests/support/solana-samples";
+import { LOOKUP_TABLES, jupiterTransaction } from "@/tests/support/swap-transaction";
 import { fakeRpc, simulation, type RpcAnswer } from "./fake-rpc";
 import { type UpstreamHandler, jsonResponse, timeout } from "./fake-upstream";
 

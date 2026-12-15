@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { parseConfig } from "@/lib/config";
-import { reportEnv } from "@/lib/test/report-env";
-import { sampleAddress } from "@/lib/test/solana-samples";
+import { reportEnv } from "@/tests/support/report-env";
+import { sampleAddress } from "@/tests/support/solana-samples";
 import { getMintInfo, NotAMintError } from "@/lib/solana/mint";
 import { readScaledMints } from "./scaled-mints";
 

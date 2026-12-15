@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { candle } from "@/lib/report/test-helpers";
+import { candle } from "@/tests/support/report-helpers";
 import { runBacktest } from "./backtest";
 import { HeadlineInputError } from "./errors";
-import { at, input, minuteCandles, news, only, RULE } from "./test-helpers";
+import { at, input, minuteCandles, news, only, RULE } from "@/tests/support/headline-helpers";
 
 describe("runBacktest candles and news order", () => {
   it("prices the same from the same candles in any order", () => {

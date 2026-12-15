@@ -2,8 +2,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { CoingeckoError } from "@/lib/coingecko/errors";
 import { SiteLimitError } from "@/lib/coingecko/site-limit";
 import { parseConfig } from "@/lib/config";
-import { reportEnv } from "@/lib/test/report-env";
-import { sampleAddress } from "@/lib/test/solana-samples";
+import { reportEnv } from "@/tests/support/report-env";
+import { sampleAddress } from "@/tests/support/solana-samples";
 
 const mocks = vi.hoisted(() => ({ prices: vi.fn(), pool: vi.fn(), pools: vi.fn() }));
 vi.mock("@/lib/coingecko/token-price", () => ({ getTokenPrices: mocks.prices }));

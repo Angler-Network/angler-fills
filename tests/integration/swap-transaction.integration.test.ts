@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import quoteExample from "@/lib/jupiter/quote.example.json";
-import { sampleAddress } from "@/lib/test/solana-samples";
-import { jupiterTransaction, readBack } from "@/lib/test/swap-transaction";
+import quoteExample from "@/tests/support/jupiter-quote.example.json";
+import { sampleAddress } from "@/tests/support/solana-samples";
+import { jupiterTransaction, readBack } from "@/tests/support/swap-transaction";
 import { HOSTS, useLiveEnv } from "./support/env";
 import { simulation } from "./support/fake-rpc";
 import { installUpstreams, jsonResponse, timeout } from "./support/fake-upstream";

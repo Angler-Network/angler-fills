@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { runBacktest } from "./backtest";
 import { suggestMinImportance } from "./suggest";
-import { at, input, minuteCandles, news, RULE } from "./test-helpers";
+import { at, input, minuteCandles, news, RULE } from "@/tests/support/headline-helpers";
 
 const CANDLES = minuteCandles(120);
 

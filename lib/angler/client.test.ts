@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { type AppConfig, parseConfig } from "@/lib/config";
-import { reportEnv } from "@/lib/test/report-env";
+import { reportEnv } from "@/tests/support/report-env";
 import { anglerGet } from "./client";
 import { AnglerError } from "./errors";
 import { writeFixture } from "./fixtures";

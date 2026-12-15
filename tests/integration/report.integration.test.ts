@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { readManifest } from "@/lib/coingecko/manifest";
 import { walletReportSchema } from "@/lib/report/ingest/report-schema";
-import { NOW, route, WALLET } from "@/lib/report/ingest/report-stub";
-import { reportEnv } from "@/lib/test/report-env";
-import { sampleAddress } from "@/lib/test/solana-samples";
+import { NOW, route, WALLET } from "@/tests/support/report-stub";
+import { reportEnv } from "@/tests/support/report-env";
+import { sampleAddress } from "@/tests/support/solana-samples";
 import { FAKE_COINGECKO_KEY, useDemoEnv } from "./support/env";
 import {
   type UpstreamHandler,

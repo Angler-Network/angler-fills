@@ -3,8 +3,8 @@ import { GET } from "@/app/api/swap/quote/route";
 import { POST } from "@/app/api/swap/transaction/route";
 import { NextRequest } from "next/server";
 import { buildQuoteUrl } from "./client";
-import example from "./quote.example.json";
-import { reportEnv } from "@/lib/test/report-env";
+import example from "@/tests/support/jupiter-quote.example.json";
+import { reportEnv } from "@/tests/support/report-env";
 
 const SOL = "So11111111111111111111111111111111111111112";
 const USDC = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";

@@ -1,6 +1,6 @@
 import { getBase58Decoder } from "@solana/kit";
 import { expect, test, type Page, type Request, type Route } from "@playwright/test";
-import { unsignedTransaction } from "@/lib/test/signed-transaction";
+import { unsignedTransaction } from "@/tests/support/signed-transaction";
 import { fakeBalances } from "./support/balance";
 import { quoteAnswer, quoteAtCost } from "./support/jupiter";
 import {

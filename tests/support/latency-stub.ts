@@ -1,13 +1,13 @@
 import { vi } from "vitest";
 import { parseConfig } from "@/lib/config";
-import { REPORT_USDC, reportEnv } from "@/lib/test/report-env";
-import { sampleAddress } from "@/lib/test/solana-samples";
-import { computeSwapCost } from "../swap-cost";
-import { minuteStart } from "../market-price";
-import { candle, marketData, PARAMS, swap } from "../test-helpers";
-import type { Swap } from "../types";
-import { ohlcvBody, poolBody } from "./test-fixtures";
-import { createReadCache, type ReadCache } from "./request-cache";
+import { REPORT_USDC, reportEnv } from "@/tests/support/report-env";
+import { sampleAddress } from "@/tests/support/solana-samples";
+import { computeSwapCost } from "@/lib/report/swap-cost";
+import { minuteStart } from "@/lib/report/market-price";
+import { candle, marketData, PARAMS, swap } from "./report-helpers";
+import type { Swap } from "@/lib/report/types";
+import { ohlcvBody, poolBody } from "./report-fixtures";
+import { createReadCache, type ReadCache } from "@/lib/report/ingest/request-cache";
 
 // What the latency tests share: a wallet's swaps on three listed coins and a fake Coingecko and Angler.
 

@@ -1,9 +1,9 @@
-import { computeSwapCost } from "../swap-cost";
-import { computeTotals } from "../totals";
-import { PARAMS, SOL_POOL, TOKEN_A, TOKEN_B, USDC, candle, swap } from "../test-helpers";
-import type { Swap, SwapMarketData } from "../types";
-import { minuteStart } from "../market-price";
-import type { WalletReport } from "../ingest/report-schema";
+import { computeSwapCost } from "@/lib/report/swap-cost";
+import { computeTotals } from "@/lib/report/totals";
+import { PARAMS, SOL_POOL, TOKEN_A, TOKEN_B, USDC, candle, swap } from "./report-helpers";
+import type { Swap, SwapMarketData } from "@/lib/report/types";
+import { minuteStart } from "@/lib/report/market-price";
+import type { WalletReport } from "@/lib/report/ingest/report-schema";
 import { sampleLatency } from "./latency-sample";
 
 const SAMPLE_WALLET = "9xQeWvG816bUx9EPjHmaT23yvVM2ZWbrrpZb9PusVFin";

@@ -4,7 +4,7 @@ import { deepestPool, mainPool, type RankablePool } from "@/lib/spot/main-pool";
 import { estimateTradeCost, realisedCost } from "./cost";
 import { estimatePerLegBps, quotedSharesOf, sizedSwapOf, tradeCostOf } from "./quote-check";
 import type { JupiterQuote } from "@/lib/jupiter/schema";
-import { RULE } from "./test-helpers";
+import { RULE } from "@/tests/support/headline-helpers";
 
 const JUP = "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN";
 const LIMIT = "100";

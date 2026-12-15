@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { usableCloses } from "../entry-exit";
-import { at, minuteCandles, news } from "../test-helpers";
+import { at, minuteCandles, news } from "@/tests/support/headline-helpers";
 import { eventStudy, pathMinutes, type StudyInput } from "./event-study";
 
 // Every minute closes at 1, except 1.01 at minute 6 and 0.99 at minute 16: from an entry at minute 1, +100 bps after 5 minutes and -100 after 15.

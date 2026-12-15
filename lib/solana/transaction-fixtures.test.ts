@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { sampleSignature } from "@/lib/test/solana-samples";
+import { sampleSignature } from "@/tests/support/solana-samples";
 import { transactionFixturePath } from "./transaction-fixtures";
 
 describe("transactionFixturePath", () => {

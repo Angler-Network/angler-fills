@@ -1,5 +1,5 @@
 import type { WalletTrade } from "@/lib/coingecko/wallet-trades";
-import { sampleAddress, sampleSignature } from "@/lib/test/solana-samples";
+import { sampleAddress, sampleSignature } from "@/tests/support/solana-samples";
 
 // Small bodies shaped like the documented Coingecko onchain responses (docs.coingecko.com).
 

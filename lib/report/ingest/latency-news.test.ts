@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { AnglerError } from "@/lib/angler/errors";
 import { readRecordedManifest } from "@/lib/coingecko/manifest";
 import { parseConfig } from "@/lib/config";
-import { reportEnv } from "@/lib/test/report-env";
+import { reportEnv } from "@/tests/support/report-env";
 import { readNews, unavailableReason } from "./latency-news";
 
 vi.mock("@/lib/coingecko/manifest", () => ({ readRecordedManifest: vi.fn() }));

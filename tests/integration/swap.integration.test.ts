@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import quoteExample from "@/lib/jupiter/quote.example.json";
+import quoteExample from "@/tests/support/jupiter-quote.example.json";
 import { SOL, USDC } from "./support/addresses";
 import { FAKE_JUPITER_KEY, HOSTS, useLiveEnv } from "./support/env";
 import { installUpstreams } from "./support/fake-upstream";

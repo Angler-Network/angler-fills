@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { exactValues, marketRatio } from "./exact-values";
 import { ruleLabel } from "./labels";
 import type { PricedRow } from "./row-types";
-import { sampleReport } from "./test-sample";
+import { sampleReport } from "@/tests/support/report-sample";
 
 function pricedRow(signature: string): PricedRow {
   const row = sampleReport().rows.find((candidate) => candidate.swap.txSignature === signature);

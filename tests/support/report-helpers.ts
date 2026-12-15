@@ -1,5 +1,5 @@
-import type { SwapCostParams } from "./swap-cost";
-import type { MinuteCandle, Swap, SwapMarketData } from "./types";
+import type { SwapCostParams } from "@/lib/report/swap-cost";
+import type { MinuteCandle, Swap, SwapMarketData } from "@/lib/report/types";
 
 export const MINUTE = Date.UTC(2026, 11, 8, 12, 0, 0) / 1000;
 

@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { poolListSchema } from "@/lib/coingecko/pool";
-import { REPORT_SOL, REPORT_USDC } from "@/lib/test/report-env";
-import { sampleAddress } from "@/lib/test/solana-samples";
+import { REPORT_SOL, REPORT_USDC } from "@/tests/support/report-env";
+import { sampleAddress } from "@/tests/support/solana-samples";
 import { rankSolFeePools } from "./sol-fee-pool";
-import { poolListBody } from "./test-fixtures";
+import { poolListBody } from "@/tests/support/report-fixtures";
 
 const USDT = sampleAddress(30);
 const LOOK_ALIKE = sampleAddress(31);

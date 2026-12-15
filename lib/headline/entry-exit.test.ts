@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { candle } from "@/lib/report/test-helpers";
+import { candle } from "@/tests/support/report-helpers";
 import { firstCandleOpeningAtOrAfter, firstCloseOpeningAtOrAfter, usableCandles, usableCloses } from "./entry-exit";
-import { MINUTE, minuteCandles } from "./test-helpers";
+import { MINUTE, minuteCandles } from "@/tests/support/headline-helpers";
 
 const sorted = usableCandles(minuteCandles(10, { 0: "1", 1: "2", 2: "3" }));
 

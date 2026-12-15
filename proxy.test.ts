@@ -1,7 +1,7 @@
 import { NextRequest } from "next/server";
 import { describe, expect, it, vi } from "vitest";
 import { rateLimitEnvShape, rateLimitSettings } from "@/lib/rate-limit/env";
-import { rateLimitEnv } from "@/lib/test/rate-limit-env";
+import { rateLimitEnv } from "@/tests/support/rate-limit-env";
 import { z } from "zod";
 
 vi.mock("@/lib/config", () => ({

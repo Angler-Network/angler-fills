@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import example from "@/lib/jupiter/quote.example.json";
+import example from "@/tests/support/jupiter-quote.example.json";
 import { quoteSchema } from "@/lib/jupiter/schema";
-import { REPORT_SOL, REPORT_USDC } from "@/lib/test/report-env";
+import { REPORT_SOL, REPORT_USDC } from "@/tests/support/report-env";
 import { computeExpectedCost } from "./expected-cost";
 import { gapToken, priceGap } from "./price-gap";
 
