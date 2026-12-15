@@ -1,7 +1,5 @@
 import { Badge } from "../../ui/badge";
-
-/** More coin tags than this on one headline are folded into "+n". */
-const COIN_TAGS_SHOWN = 5;
+import { CoinTags } from "@/components/ui/coin-tags";
 
 type HeadlineTitleProps = {
   title: string;
@@ -16,22 +14,6 @@ type HeadlineTitleProps = {
   /** Classes of the title text. */
   className?: string;
 };
-
-function CoinTags({ coins }: { coins: readonly string[] }) {
-  const distinct = [...new Set(coins)];
-  const shown = distinct.slice(0, COIN_TAGS_SHOWN);
-  const folded = distinct.length - shown.length;
-  return (
-    <span className="mt-0.5 flex flex-wrap items-center gap-1" aria-label="Coins in the headline">
-      {shown.map((coin) => (
-        <Badge key={coin} tone="neutral">
-          {coin}
-        </Badge>
-      ))}
-      {folded > 0 && <span className="text-caption text-app-faint">+{folded}</span>}
-    </span>
-  );
-}
 
 /** A headline in English, with the language of the original as a tag and the original on hover, and its coin tags. */
 export function HeadlineTitle({
@@ -68,7 +50,9 @@ export function HeadlineTitle({
           </Badge>
         </>
       )}
-      {coins !== undefined && coins.length > 0 && <CoinTags coins={coins} />}
+      {coins !== undefined && coins.length > 0 && (
+        <CoinTags coins={coins} className="mt-0.5" foldClassName="text-caption text-app-faint" />
+      )}
     </>
   );
 }

@@ -4,7 +4,8 @@ import type { TokenChange } from "@/lib/solana/network-fee-read";
 import { computeSwapCost } from "../../shared/market/swap-cost";
 import { candle, marketData, MINUTE, PARAMS, swap, TOKEN_A, TOKEN_B, USDC } from "@/tests/support/report-helpers";
 import type { ScaledMints } from "./scaled-mints";
-import { candlesInUiUnits, reportedUnit, withScaledUi } from "./scaled-ui-swaps";
+import { candlesInUiUnits } from "@/lib/solana/scaled-ui";
+import { reportedUnit, withScaledUi } from "./scaled-ui-swaps";
 
 const WALLET = "Wallet1111111111111111111111111111111111111";
 const EFFECTIVE = MINUTE - 3_600;

@@ -1,6 +1,6 @@
 "use client";
 
-import { chipClass } from "@/components/ui/segmented";
+import { SortChips } from "@/components/ui/sort-chips";
 import { type ReactNode, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -65,22 +65,7 @@ export function TradeTable({
           little around the cost at the rule&apos;s size. Open a line for its article, its candles and the inputs of
           every figure.
         </p>
-        <div className="flex items-center gap-1.5 text-caption text-app-muted">
-          <span id="trade-order-label">Sort by</span>
-          <div role="group" aria-labelledby="trade-order-label" className="flex gap-1">
-            {ORDERS.map((item) => (
-              <button
-                key={item.order}
-                type="button"
-                aria-pressed={order === item.order}
-                onClick={() => setOrder(item.order)}
-                className={chipClass(order === item.order)}
-              >
-                {item.label}
-              </button>
-            ))}
-          </div>
-        </div>
+        <SortChips labelId="trade-order-label" orders={ORDERS} order={order} onChange={setOrder} />
       </div>
       <div className="overflow-x-auto">
         <table aria-labelledby="trades-title" className="w-full text-left text-[12px] tabular-nums max-md:block">

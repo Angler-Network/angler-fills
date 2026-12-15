@@ -13,7 +13,8 @@ export class BalanceUnavailableError extends Error {
 
 const lamportsSchema = z.object({ value: z.number().int().nonnegative() });
 
-const tokenAccountsSchema = z.object({
+/** The parsed token accounts of `getTokenAccountsByOwner`: only the integer amount of each. */
+export const tokenAccountsSchema = z.object({
   value: z.array(
     z.object({
       account: z.object({

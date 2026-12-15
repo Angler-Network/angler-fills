@@ -1,6 +1,5 @@
-import type { MinuteCandle } from "@/lib/shared/market/candle";
 import type { TokenChange } from "@/lib/solana/network-fee-read";
-import { multiplierAt, multiplierBasis, type ScaledUi, toUiAmount, toUiPrice } from "@/lib/solana/scaled-ui";
+import { multiplierAt, multiplierBasis, toUiAmount, toUiPrice } from "@/lib/solana/scaled-ui";
 import type { ScaledMints } from "./scaled-mints";
 import type Decimal from "decimal.js";
 import { Money, parseDecimal } from "@/lib/shared/money";
@@ -105,22 +104,5 @@ export function withScaledUi(
     if (found.length === 0) return swap;
     const converted = found.reduce((current, { side, entry }) => convertSide(current, side, entry), swap);
     return { ...converted, scaledUi: found.map(({ entry }) => entry) };
-  });
-}
-
-/**
- * The candles of a converted swap's scaled token in the wallet's units: each candle's prices divided by the multiplier
- * in force in its own minute, so the market price stays the price of the same token the amount counts.
- */
-export function candlesInUiUnits(candles: readonly MinuteCandle[], config: ScaledUi): MinuteCandle[] {
-  return candles.map((candle) => {
-    const multiplier = multiplierAt(config, candle.timestamp);
-    return {
-      timestamp: candle.timestamp,
-      open: toUiPrice(candle.open, multiplier),
-      high: toUiPrice(candle.high, multiplier),
-      low: toUiPrice(candle.low, multiplier),
-      close: toUiPrice(candle.close, multiplier),
-    };
   });
 }

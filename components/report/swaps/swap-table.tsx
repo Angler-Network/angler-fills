@@ -1,6 +1,6 @@
 "use client";
 
-import { chipClass } from "@/components/ui/segmented";
+import { SortChips } from "@/components/ui/sort-chips";
 import { Fragment, useMemo, useState } from "react";
 import { Card } from "@/components/ui/card";
 import { DataTable } from "@/components/ui/data-table";
@@ -81,22 +81,7 @@ export function SwapTable({
   return (
     <Card gap="none" titleId="swaps-title" title="Swaps">
       <div className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-2">
-        <div className="flex items-center gap-1.5 text-caption text-app-muted">
-          <span id="swap-order-label">Sort by</span>
-          <div role="group" aria-labelledby="swap-order-label" className="flex gap-1">
-            {ORDERS.map((item) => (
-              <button
-                key={item.order}
-                type="button"
-                aria-pressed={order === item.order}
-                onClick={() => setOrder(item.order)}
-                className={chipClass(order === item.order)}
-              >
-                {item.label}
-              </button>
-            ))}
-          </div>
-        </div>
+        <SortChips labelId="swap-order-label" orders={ORDERS} order={order} onChange={setOrder} />
         <SourceChip
           subject="Fill, market price and pool liquidity"
           provider={PROVIDERS.coingecko}

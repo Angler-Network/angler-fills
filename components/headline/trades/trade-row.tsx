@@ -7,6 +7,7 @@ import type { RowReplay } from "./row-replay";
 import { toneClass } from "./tone";
 import { TradeDetail } from "./trade-detail";
 import type { TimelineStep } from "@/lib/headline/timeline/timeline";
+import { Chevron } from "@/components/ui/chevron";
 
 type TradeRowProps = {
   row: TradeRowView;
@@ -23,23 +24,6 @@ type TradeRowProps = {
 
 const CELL = "px-3 py-1.5 max-md:hidden";
 const NONE = <span className="text-app-faint">—</span>;
-
-function Chevron({ expanded }: { expanded: boolean }) {
-  return (
-    <svg
-      aria-hidden
-      viewBox="0 0 12 12"
-      className={`size-3 shrink-0 text-app-muted transition-transform ${expanded ? "rotate-90" : ""}`}
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.6"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M4.5 2.5 8 6l-3.5 3.5" />
-    </svg>
-  );
-}
 
 /** A taken trade stands out; the others are muted, so a table of blocked rows is not a wall of warnings (the verdict above says why once). */
 function StatusBadge({ label }: { label: string }) {
