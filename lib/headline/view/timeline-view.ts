@@ -32,7 +32,7 @@ export function formatStepSeconds(seconds: string): string {
 }
 
 /** A move in bps with its sign: "+12.95 bps", "−6.40 bps", "0.00 bps". */
-export function formatMoveBps(bps: string): string {
+function formatMoveBps(bps: string): string {
   const value = parseDecimal(bps);
   const fixed = value.toFixed(2);
   const sign = value.gt(0) ? "+" : "";

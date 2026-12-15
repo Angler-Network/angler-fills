@@ -4,8 +4,8 @@ import type { ByPublisher, PublisherGroup } from "@/lib/headline/study/publisher
 import type { TradeResult } from "@/lib/headline/types";
 import { signedRate } from "./study-view";
 
-export const NO_URL_LABEL = "no URL";
-export const NONE_LEFT_TEXT = "no headlines left";
+const NO_URL_LABEL = "no URL";
+const NONE_LEFT_TEXT = "no headlines left";
 
 export const domainLabel = (domain: string | null): string => domain ?? NO_URL_LABEL;
 

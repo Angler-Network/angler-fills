@@ -4,7 +4,7 @@ import { BPS_SCALE, parseDecimal, toDecimalString } from "@/lib/money";
 import { sizeToBaseUnits } from "@/lib/headline/arm/size";
 
 /** The sizes the rule is priced at side by side: a small, the default and a large trade, in USD. */
-export const LADDER_SIZES_USD = ["100", "1000", "5000"] as const;
+const LADDER_SIZES_USD = ["100", "1000", "5000"] as const;
 
 /** The swap a size asks Jupiter for: the input at size and at the reference, and the reference size in USD. */
 export type LadderPlan = { sizeUsd: string; amount: string; referenceAmount: string };

@@ -16,11 +16,7 @@ import { recordTransaction } from "./solana";
  * prices the swap). The candles are read in the windows the report plans from the same swaps, one request for all the
  * swaps of a pool that a window covers.
  */
-export async function recordSwapMarket(
-  recorder: Recorder,
-  config: AppConfig,
-  trades: readonly WalletTrade[],
-): Promise<void> {
+async function recordSwapMarket(recorder: Recorder, config: AppConfig, trades: readonly WalletTrade[]): Promise<void> {
   const network = config.coingecko.network;
   const gapMinutes = config.marketPriceMaxGapMinutes;
   const poolWindow = poolCandlePlan(trades, gapMinutes);

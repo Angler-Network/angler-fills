@@ -12,14 +12,14 @@ import { readWalletPages, samplePoolTrades } from "./pick";
 import type { Recorder } from "./recorder";
 import { isHighFrequency, isMajorsTrader, rankBusiest, rankRegulars } from "./wallet";
 
-export const MEMECOIN_SELLER = "Memecoin seller";
-export const MAJORS_SWING_TRADER = "Majors swing trader";
-export const HIGH_FREQUENCY_BOT = "High-frequency bot";
+const MEMECOIN_SELLER = "Memecoin seller";
+const MAJORS_SWING_TRADER = "Majors swing trader";
+const HIGH_FREQUENCY_BOT = "High-frequency bot";
 
 type Picked = { label: string; address: string; pickedBy: string };
 
 /** What a card shows: the totals of the report, as the app computed them from the wallet's trades and the market prices. */
-export function exampleResult(picked: Picked, report: WalletReport, recordedAt: Date): ExampleResult {
+function exampleResult(picked: Picked, report: WalletReport, recordedAt: Date): ExampleResult {
   return {
     label: picked.label,
     address: picked.address,

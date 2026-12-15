@@ -23,7 +23,7 @@ export function sizeImpact(size: QuoteAmounts, reference: QuoteAmounts): Decimal
  * The share a swap costs, never below 0: a size that gets a better rate than the reference (a route that splits a
  * large swap well) costs nothing, it does not earn.
  */
-export function sizeCostShare(size: QuoteAmounts, reference: QuoteAmounts): string {
+function sizeCostShare(size: QuoteAmounts, reference: QuoteAmounts): string {
   return toDecimalString(Money.max(sizeImpact(size, reference), new Money(0)));
 }
 

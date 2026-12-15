@@ -8,7 +8,7 @@ const IDLE_ROUNDS_LIMIT = 2;
 const filling = new Set<string>();
 
 /** The network fees and Token-2022 mints of the report that the Solana RPC limited: what another read may fill in. */
-export function missingReads(report: WalletReport): number {
+function missingReads(report: WalletReport): number {
   return report.totals.transactionsNetworkFeeRpcLimited + report.totals.mintsMultiplierNotRead;
 }
 

@@ -29,7 +29,7 @@ export const studySchema = z.object({
 export type Study = z.infer<typeof studySchema>;
 
 /** One minute candle as the page draws it: time (unix seconds), open, high, low, close. For a picture, not for a sum. */
-export const chartCandleSchema = z.tuple([z.number(), z.number(), z.number(), z.number(), z.number()]);
+const chartCandleSchema = z.tuple([z.number(), z.number(), z.number(), z.number(), z.number()]);
 
 export const tradeChartsSchema = z.record(z.string(), z.array(chartCandleSchema));
 

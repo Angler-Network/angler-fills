@@ -63,7 +63,7 @@ async function orNull<T>(
 }
 
 /** The featured rule's card. The same cache as the Headline Orders page: the card and the rule's link are one read. */
-export async function readFeature(config: AppConfig): Promise<Feature | null> {
+async function readFeature(config: AppConfig): Promise<Feature | null> {
   const rule = featuredRule(config);
   const response = await cachedBacktest(rule, config);
   const finding = findingOf(response, rule);
