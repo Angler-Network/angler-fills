@@ -1,7 +1,7 @@
 # Angler Fills
 
 - **Live:** <https://fills.angler.network>
-- **Video:** coming soon. Until it is out, the animation below and the [2:40 click path](docs/demo-script.md) show the flow.
+- **Video:** <https://youtu.be/NXURGM5yym4>, the demo video (under 3 minutes). The [2:40 click path](docs/demo-script.md) walks the same live site step by step.
 - **Quickstart (2 minutes):** demo mode, with no key and no wallet. In a clone, with Node 24 and pnpm (`corepack enable`):
 
   ```sh
@@ -16,7 +16,7 @@
 
 News-triggered orders for Solana that refuse to fire when the cost eats the edge: tested on CoinGecko minute candles, guarded before you sign, audited after.
 
-[Live app](https://fills.angler.network) · [2:40 click path](docs/demo-script.md) · Data by the [CoinGecko API](https://www.coingecko.com/en/api). Built for the [Long Tail hackathon](https://superteam.fun/earn/hackathon/long-tail) (Coingecko API x Superteam), Trading & Financial Markets track.
+[Live app](https://fills.angler.network) · [Demo video](https://youtu.be/NXURGM5yym4) · [2:40 click path](docs/demo-script.md) · Data by the [CoinGecko API](https://www.coingecko.com/en/api). Built for the [Long Tail hackathon](https://superteam.fun/earn/hackathon/long-tail) (Coingecko API x Superteam), Trading & Financial Markets track.
 
 **The finding on the live app: a dated snapshot of 14 December 2026, quotes read 07:45 UTC.** Over 180 days, 33 JUP headlines of importance 20 or more had a price. The median move 60 minutes after the news was +0.03% (3.3 bps). Getting in and out with $1,000 cost 0.17% (16.5 bps) for the full round trip: a Jupiter quote buys JUP with $1,000, a second quote sells that JUP straight back, and the cost is what does not come back, pool fees and spread included, plus the network fee of each swap. The move is inside the cost, so the guard blocks all 33 trades: no edge, no trade. Taken anyway, the 33 trades would have netted −$75.58 after fees (14 of 33 gained). All of this is hypothetical and in-sample: past headlines and candles, priced at the day's route, not a realised result. JUP is featured because no rule the landing tests (each offered token at a few importance levels and holding times) beat its cost, so the landing shows the default rule of Headline orders. The numbers change with the data and the quotes (quotes a few minutes apart can differ by several bps); the page shows its sample, its window, the quote time and its sources.
 

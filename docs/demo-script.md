@@ -2,6 +2,8 @@
 
 A 2:40 walk through Angler Fills on the live site, <https://fills.angler.network>. Each shot names its exact URL. It needs no wallet and no key. Nothing is signed and no money moves.
 
+The demo video (under 3 minutes) is at <https://youtu.be/NXURGM5yym4>.
+
 Shots 1, 2 and 7 were walked on the live build on 13 December 2026, between 22:40 and 22:55 UTC, shot 6 on 14 December 2026 at 05:20 UTC, and shots 3 to 5 on 14 December 2026 between 11:25 and 11:29 UTC; the figures below are what the screen showed then. Figures that come from a live quote or a live price move with every read: read the screen, not this page. Each shot says which figures move.
 
 ## Before you start
