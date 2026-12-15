@@ -13,7 +13,7 @@ const INSET_PX = 12;
 
 /**
  * Scrolls once the pools and the candles have drawn, and fails if a middle or bottom spot did not move. The candles are
- * read only after the pools, and their source line adds to the chart's height: a scroll made before it lands moves.
+ * read only after the pools, and their source line adds to the chart's height: a scroll made before it lands is shifted.
  */
 async function scrollTo(page: Page, spot: Spot): Promise<number> {
   await expect(page.getByRole("region", { name: "Pools" }).locator("tbody tr").first()).toBeVisible();
