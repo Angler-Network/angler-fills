@@ -22,7 +22,7 @@ import {
   type SwapFacts,
   SITE_NAME,
   swapMeta,
-} from "./page-meta";
+} from "./page-texts";
 
 /**
  * The token's symbol and the pool the swap card prices it against: the pools list the card reads, from the server's

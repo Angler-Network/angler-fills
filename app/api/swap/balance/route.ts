@@ -1,7 +1,7 @@
 import { apiFailure, failureResponse } from "@/lib/api/errors/api-error";
 import { queryRoute } from "@/lib/api/query-route";
 import { getConfig } from "@/lib/config/config";
-import { balanceQuerySchema, type BalanceAnswer } from "@/lib/swap/balance-api";
+import { balanceQuerySchema, type BalanceAnswer } from "@/lib/swap/api";
 import { BalanceUnavailableError, readBalance } from "@/lib/solana/balance";
 
 export const dynamic = "force-dynamic";

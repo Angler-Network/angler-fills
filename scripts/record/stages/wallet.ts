@@ -1,5 +1,5 @@
 import { parseDecimal } from "@/lib/shared/money";
-import type { PoolTrade } from "@/lib/coingecko/endpoints/pool-trades";
+import type { PoolTrade } from "@/scripts/record/pool-trades";
 import type { WalletTrade } from "@/lib/coingecko/endpoints/wallet-trades";
 import {
   LONG_TAIL_POOL_LIQUIDITY_USD,

@@ -11,7 +11,7 @@ import { timedGet } from "@/lib/headline/ingest/timed-get";
 import { rpcCall } from "@/lib/solana/rpc";
 import { tokenSide } from "@/lib/spot/pools/pools";
 import { MS_PER_SECOND } from "@/lib/shared/time";
-import type { OrderTimeline } from "./order-api";
+import type { OrderTimeline } from "./api";
 import { buildTimeline, type StepTime } from "./timeline";
 
 const SOURCE = {

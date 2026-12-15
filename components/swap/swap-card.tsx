@@ -5,7 +5,7 @@ import { useSolanaWallet } from "@/hooks/use-solana-wallet";
 import { useSwapQuote } from "@/hooks/swap/use-swap-quote";
 import { useSwapSubmit } from "@/hooks/swap/use-swap-submit";
 import { useApiQuery } from "@/hooks/use-api-query";
-import { balanceAnswerSchema, balanceUrl } from "@/lib/swap/balance-api";
+import { balanceAnswerSchema, balanceUrl } from "@/lib/swap/api";
 import type { CostLevels } from "@/lib/pretrade/cost-level";
 import type { ReportScope } from "@/lib/pretrade/own-cost";
 import type { SwapToken } from "@/lib/solana/tokens";

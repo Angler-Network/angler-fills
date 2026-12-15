@@ -4,11 +4,11 @@ import type { Pool, PoolToken } from "@/lib/coingecko/endpoints/pool";
 import type { AppConfig } from "@/lib/config/config";
 import { usableCandles } from "@/lib/shared/market/entry-exit";
 import { mapLimit } from "@/lib/shared/async/map-limit";
-import type { GaugeReads, NewsWindow } from "./reads";
-import { gaugeCandlesRequest } from "./requests";
+import type { GaugeReads, NewsWindow } from "../reads";
+import { gaugeCandlesRequest } from "../requests";
 import { pastMove } from "./share";
 import { type Candidate, pastItems, pickCandidates, seconds, withinCandleBudget } from "./select";
-import type { GaugeParams, SampleItem } from "./types";
+import type { GaugeParams, SampleItem } from "../types";
 
 /** The past items one computation priced, and how many candle calls it made. */
 export type Sample = { items: SampleItem[]; candleCalls: number };

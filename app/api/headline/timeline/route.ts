@@ -1,4 +1,4 @@
-import { orderTimelineQuerySchema } from "@/lib/headline/timeline/order-api";
+import { orderTimelineQuerySchema } from "@/lib/headline/timeline/api";
 import { readOrderTimeline } from "@/lib/headline/timeline/read-order-timeline";
 import { pretradeResponse } from "@/lib/api/pretrade-route";
 

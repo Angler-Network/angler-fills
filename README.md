@@ -244,7 +244,7 @@ lib/                  everything that is not UI
   shared/             code that two or more features use: money, formatting, time, async helpers
     market/           market price, swap cost, thin liquidity, entry and exit candles
   api/                route helpers; errors/ holds the error envelope of the /api routes
-  upstream/           HTTP failures and the fixture envelope that the provider clients share
+  provider-read/      how a provider answer is read, live (HTTP failures) or recorded (the fixture envelope)
   coingecko/          Coingecko client; endpoints/ one module per endpoint, recording/ the demo fixtures
   angler/             Angler client; news/ the news read, window and coin match
   solana/             RPC reads and wallet send; transaction/ fees and facts, scaled-ui/ Token-2022 amounts

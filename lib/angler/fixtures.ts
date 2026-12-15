@@ -1,6 +1,6 @@
 import "server-only";
 import { FIXTURES_DIR } from "@/lib/config/fixtures-dir";
-import { readFixtureIn, writeFixtureIn } from "@/lib/upstream/fixtures";
+import { readFixtureIn, writeFixtureIn } from "@/lib/provider-read/fixtures";
 import { AnglerError } from "./errors";
 import type { AnglerRequest } from "./request";
 

@@ -5,7 +5,7 @@ import { SourceChip } from "@/components/ui/source-chip";
 import type { Provenance } from "@/lib/shared/provenance";
 import type { QueryState } from "@/hooks/use-api-query";
 import { balanceText, maxAmountText, type Holding } from "@/lib/swap/balance";
-import type { BalanceAnswer } from "@/lib/swap/balance-api";
+import type { BalanceAnswer } from "@/lib/swap/api";
 
 /** What the pay field says about the wallet's holding of the token it sells. */
 export type BalanceView =

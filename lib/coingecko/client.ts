@@ -6,7 +6,7 @@ import { readFixture } from "./recording/fixtures";
 import { recordReadAt } from "./read-time";
 import { type CoingeckoRequest, isOnchain, publicRequestUrl, requestUrl } from "./request";
 import { takeSiteCall } from "./site-limit";
-import { type Fail, httpFailureKind, parseBody, readJsonBody, transportFailure } from "@/lib/upstream/http";
+import { type Fail, httpFailureKind, parseBody, readJsonBody, transportFailure } from "@/lib/provider-read/http";
 import { TtlCache } from "@/lib/shared/async/ttl-cache";
 import { MS_PER_SECOND } from "@/lib/shared/time";
 

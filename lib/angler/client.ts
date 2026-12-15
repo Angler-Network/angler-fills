@@ -6,7 +6,7 @@ import { AnglerError } from "./errors";
 import { FIXTURES_DIR } from "@/lib/config/fixtures-dir";
 import { readFixture } from "./fixtures";
 import type { AnglerRequest } from "./request";
-import { type Fail, httpFailureKind, parseBody, readJsonBody, transportFailure } from "@/lib/upstream/http";
+import { type Fail, httpFailureKind, parseBody, readJsonBody, transportFailure } from "@/lib/provider-read/http";
 
 const failure =
   (request: AnglerRequest): Fail =>
