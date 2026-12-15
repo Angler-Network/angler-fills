@@ -6,7 +6,7 @@ import { useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
 import { useSolanaWallet } from "@/hooks/use-solana-wallet";
-import { PROVIDERS } from "@/lib/links";
+import { PROVIDERS } from "@/lib/shared/links";
 import {
   type ExampleCard,
   exampleBasisText,

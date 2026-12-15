@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ModeBadge } from "@/components/ui/mode-badge";
 import { PageIntro } from "@/components/ui/page-intro";
-import type { SeenRead } from "@/lib/stale-read";
+import type { SeenRead } from "@/lib/shared/async/stale-read";
 
 /** The title of the spot screen, its mode badge and what the app is. Shown over a token and over a link that names none. */
 export function SpotIntro({

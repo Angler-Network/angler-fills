@@ -1,6 +1,6 @@
 import "server-only";
 import { describeError } from "@/lib/api/describe-error";
-import type { AppConfig } from "@/lib/config";
+import type { AppConfig } from "@/lib/config/config";
 import type { Rule } from "@/lib/headline/types";
 import { lockDocument, lockHash, memoText } from "./document";
 import type { RuleLock } from "./schema";

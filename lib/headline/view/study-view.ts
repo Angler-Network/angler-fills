@@ -1,5 +1,5 @@
-import { formatRate, formatRateParts, formatUsdSize } from "@/lib/format";
-import { parseDecimal } from "@/lib/money";
+import { formatRate, formatRateParts, formatUsdSize } from "@/lib/shared/format";
+import { parseDecimal } from "@/lib/shared/money";
 import type { Rule } from "@/lib/headline/types";
 import type { Study } from "@/lib/headline/study/schema";
 

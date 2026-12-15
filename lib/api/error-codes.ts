@@ -6,7 +6,7 @@ import {
   HTTP_SERVICE_UNAVAILABLE,
   HTTP_TOO_MANY_REQUESTS,
   HTTP_UNPROCESSABLE_ENTITY,
-} from "@/lib/http-status";
+} from "@/lib/shared/http-status";
 
 type ErrorCodeSpec = { status: number; meaning: string };
 

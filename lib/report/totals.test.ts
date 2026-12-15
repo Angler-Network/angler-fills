@@ -1,7 +1,7 @@
 import Decimal from "decimal.js";
 import { describe, expect, it } from "vitest";
-import { minuteStart } from "./market-price";
-import { computeSwapCost, type SwapCost } from "./swap-cost";
+import { minuteStart } from "../shared/market/market-price";
+import { computeSwapCost, type SwapCost } from "../shared/market/swap-cost";
 import {
   afterIdle,
   candle,

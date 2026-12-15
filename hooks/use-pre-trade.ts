@@ -3,13 +3,13 @@
 import { useState } from "react";
 import type { JupiterQuote } from "@/lib/jupiter/schema";
 import { quoteAnswerSchema } from "@/lib/jupiter/quote-answer";
-import { Money } from "@/lib/money";
+import { Money } from "@/lib/shared/money";
 import type { Gauge } from "@/lib/gauge/api";
 import type { MainPool, TradePrices } from "@/lib/pretrade/api";
 import type { OwnCostState, ReportScope } from "@/lib/pretrade/own-cost";
 import { referenceAmount } from "@/lib/jupiter/quoted-cost";
 import { inputValueUsd, quotedCost, type QuotedCost } from "@/lib/pretrade/quoted-cost";
-import { flagThinLiquidity, type ThinLiquidity } from "@/lib/report/thin-liquidity";
+import { flagThinLiquidity, type ThinLiquidity } from "@/lib/shared/market/thin-liquidity";
 import type { SwapToken } from "@/lib/solana/tokens";
 import type { NetworkFeeEstimate } from "@/lib/swap/fee-estimate-schema";
 import { noteExpected } from "@/lib/swap/expected-record";

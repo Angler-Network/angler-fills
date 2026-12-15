@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { Money } from "@/lib/money";
+import { Money } from "@/lib/shared/money";
 import type { ScaledUi } from "./scaled-ui";
 import { classifyPriceUnit, decidePriceUnit, tradePriceUnitText, unitGapPercent } from "./scaled-unit";
 

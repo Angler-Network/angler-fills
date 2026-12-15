@@ -3,7 +3,7 @@ import { isAddress } from "@solana/kit";
 import type { CallToolResult } from "@modelcontextprotocol/server";
 import type { z } from "zod";
 import { describeError } from "@/lib/api/describe-error";
-import { explorerTxUrl } from "@/lib/links";
+import { explorerTxUrl } from "@/lib/shared/links";
 import { cachedWalletReport, hasCachedReport } from "@/lib/report/ingest/report-cache";
 import { invalidWallet, toReportFailure } from "@/lib/report/ingest/report-error";
 import { isFillingFees } from "@/lib/report/ingest/fee-fill";

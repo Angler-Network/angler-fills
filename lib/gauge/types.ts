@@ -1,4 +1,4 @@
-import type { OpenCandle } from "@/lib/headline/entry-exit";
+import type { OpenCandle } from "@/lib/shared/market/entry-exit";
 
 /** The settings the gauge math reads: `config.gauge` and the report's candle gap. */
 export type GaugeParams = {

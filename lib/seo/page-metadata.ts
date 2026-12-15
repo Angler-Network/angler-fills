@@ -1,6 +1,6 @@
 import "server-only";
 import type { Metadata } from "next";
-import { getConfig } from "@/lib/config";
+import { getConfig } from "@/lib/config/config";
 import { canonicalPath, ogImagePath, type PageTarget } from "./page-target";
 import { SITE_NAME } from "./page-meta";
 import { readPageMeta } from "./read-page-meta";

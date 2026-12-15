@@ -5,7 +5,7 @@ import type { GuardEvidence } from "@/lib/headline/edge";
 import { sizeToBaseUnits, USD_PAR } from "@/lib/headline/arm/size";
 import type { Rule } from "@/lib/headline/types";
 import type { JupiterQuote } from "@/lib/jupiter/schema";
-import type { Provenance } from "@/lib/provenance";
+import type { Provenance } from "@/lib/shared/provenance";
 import { USDC } from "@/lib/solana/tokens";
 import { loadQuote } from "@/lib/swap/load-quote";
 import { referenceAmount, roundTripShares } from "@/lib/jupiter/quoted-cost";

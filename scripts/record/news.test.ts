@@ -6,7 +6,7 @@ import { readFixture } from "@/lib/angler/fixtures";
 import { newsRequest } from "@/lib/angler/news";
 import { NEWS_MAX_PAGES } from "@/lib/angler/news-window";
 import { manifestSchema } from "@/lib/coingecko/manifest";
-import { parseConfig } from "@/lib/config";
+import { parseConfig } from "@/lib/config/config";
 import { reportEnv } from "@/tests/support/report-env";
 import { recordNews } from "./news";
 

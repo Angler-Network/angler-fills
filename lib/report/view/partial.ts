@@ -1,4 +1,4 @@
-import { formatCount } from "@/lib/format";
+import { formatCount } from "@/lib/shared/format";
 import { CALL_BUDGET_REACHED } from "@/lib/coingecko/errors";
 import type { WalletReport } from "../ingest/report-schema";
 

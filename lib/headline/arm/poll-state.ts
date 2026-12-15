@@ -1,4 +1,4 @@
-import type { Provenance } from "@/lib/provenance";
+import type { Provenance } from "@/lib/shared/provenance";
 import type { ArmAnswer, ArmNews } from "./api";
 
 export type NewsPollState = {

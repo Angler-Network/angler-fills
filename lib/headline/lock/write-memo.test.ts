@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { describeError } from "@/lib/api/describe-error";
-import { parseConfig } from "@/lib/config";
+import { parseConfig } from "@/lib/config/config";
 import { RpcError } from "@/lib/solana/rpc";
 import { reportEnv } from "@/tests/support/report-env";
 import { confirmMemo, MemoWriteError } from "./write-memo";

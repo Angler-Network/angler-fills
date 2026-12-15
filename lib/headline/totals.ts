@@ -1,4 +1,4 @@
-import { Money, parseDecimal, toDecimalString } from "@/lib/money";
+import { Money, parseDecimal, toDecimalString } from "@/lib/shared/money";
 import type { PricedTrade, Totals, TradeResult } from "./types";
 
 function count(trades: readonly TradeResult[], status: TradeResult["status"]): number {

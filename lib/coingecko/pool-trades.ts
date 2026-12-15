@@ -1,6 +1,6 @@
 import "server-only";
 import { z } from "zod";
-import { type AppConfig, getConfig } from "@/lib/config";
+import { type AppConfig, getConfig } from "@/lib/config/config";
 import { coingeckoGet } from "./client";
 import { decimalString } from "./decimal-string";
 import { addressSegment, networkSegment } from "./path";

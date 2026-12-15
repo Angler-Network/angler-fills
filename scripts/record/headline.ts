@@ -1,5 +1,5 @@
 import type { FixtureManifest } from "@/lib/coingecko/manifest";
-import type { AppConfig } from "@/lib/config";
+import type { AppConfig } from "@/lib/config/config";
 import { isCoinRequest } from "@/lib/coingecko/coin";
 import { planHeadlineWindows } from "@/lib/headline/ingest/candle-windows";
 import { toNewsInput } from "@/lib/headline/ingest/news-input";

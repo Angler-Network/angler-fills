@@ -1,4 +1,4 @@
-import { SECONDS_PER_MINUTE } from "@/lib/time";
+import { SECONDS_PER_MINUTE } from "@/lib/shared/time";
 
 /** Seconds from the start of the newest candle to the time the figures were read. */
 function ageSeconds(newestCandleTime: number, readAt: string): number {

@@ -1,5 +1,5 @@
 import type Decimal from "decimal.js";
-import { parseDecimal, ratioToBps, toDecimalString } from "@/lib/money";
+import { parseDecimal, ratioToBps, toDecimalString } from "@/lib/shared/money";
 import type { CostRow } from "./row-types";
 
 /**

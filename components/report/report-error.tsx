@@ -4,7 +4,7 @@ import { TriangleAlert } from "lucide-react";
 import Link from "next/link";
 import { StateFrame } from "@/components/ui/state-frame";
 import { useNow } from "@/hooks/use-now";
-import { MS_PER_SECOND } from "@/lib/time";
+import { MS_PER_SECOND } from "@/lib/shared/time";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ModeBadge } from "@/components/ui/mode-badge";

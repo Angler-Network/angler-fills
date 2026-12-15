@@ -1,8 +1,8 @@
 import "server-only";
-import { getConfig } from "@/lib/config";
-import { HTTP_BAD_REQUEST } from "@/lib/http-status";
-import { MS_PER_SECOND } from "@/lib/time";
-import { TtlCache } from "@/lib/ttl-cache";
+import { getConfig } from "@/lib/config/config";
+import { HTTP_BAD_REQUEST } from "@/lib/shared/http-status";
+import { MS_PER_SECOND } from "@/lib/shared/time";
+import { TtlCache } from "@/lib/shared/async/ttl-cache";
 import type { QuoteRequest } from "./requests";
 import { jupiterErrorSchema, quoteSchema, swapResponseSchema, type JupiterQuote } from "./schema";
 

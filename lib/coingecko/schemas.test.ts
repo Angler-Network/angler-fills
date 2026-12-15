@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseDecimal, toDecimalString } from "@/lib/money";
+import { parseDecimal, toDecimalString } from "@/lib/shared/money";
 import { sampleAddress, sampleSignature } from "@/tests/support/solana-samples";
 import { networkPoolsSchema } from "./network-pools";
 import { trendingPoolsSchema } from "./trending-pools";

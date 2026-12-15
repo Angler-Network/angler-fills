@@ -1,5 +1,5 @@
-import { formatTokenPrice } from "@/lib/format";
-import { formatUtcMinute } from "@/lib/report/view/format-time";
+import { formatTokenPrice } from "@/lib/shared/format";
+import { formatUtcMinute } from "@/lib/shared/format-time";
 import { ruleLabel } from "@/lib/report/view/labels";
 import { ageText } from "@/lib/report/view/unreliable-text";
 import type { CostRow } from "@/lib/report/view/row-types";

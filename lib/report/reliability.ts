@@ -1,7 +1,7 @@
 import type Decimal from "decimal.js";
-import { BPS_SCALE, toDecimalString } from "../money";
-import { SECONDS_PER_MINUTE } from "@/lib/time";
-import type { MarketPrice } from "./market-price";
+import { BPS_SCALE, toDecimalString } from "../shared/money";
+import { SECONDS_PER_MINUTE } from "@/lib/shared/time";
+import type { MarketPrice } from "../shared/market/market-price";
 
 /** How far the fill is from the fill the two benchmarks imply. A large deviation makes the market price unreliable. */
 export type PriceDeviation = {

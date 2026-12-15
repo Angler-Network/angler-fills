@@ -1,4 +1,4 @@
-import { computeSwapCost, type SwapCost, type SwapCostParams } from "../swap-cost";
+import { computeSwapCost, type SwapCost, type SwapCostParams } from "../../shared/market/swap-cost";
 import type { SwapMarketData } from "../types";
 
 /**

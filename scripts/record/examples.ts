@@ -1,12 +1,12 @@
 import type { ExampleResult } from "@/lib/coingecko/manifest";
 import type { Pool } from "@/lib/coingecko/pool";
 import { walletWindow } from "@/lib/coingecko/report-requests";
-import type { AppConfig } from "@/lib/config";
+import type { AppConfig } from "@/lib/config/config";
 import { buildWalletReport } from "@/lib/report/ingest/build-report";
 import type { WalletReport } from "@/lib/report/ingest/report-schema";
 import { reportFigures } from "@/lib/report/view/example-cards";
 import { BOT_MAX_PAGES, EXAMPLE_MIN_PRICED_SHARE } from "./criteria";
-import { parseDecimal } from "@/lib/money";
+import { parseDecimal } from "@/lib/shared/money";
 import { highFrequencyPickedBy, majorsPickedBy } from "./picked-by";
 import { readWalletPages, samplePoolTrades } from "./pick";
 import type { Recorder } from "./recorder";

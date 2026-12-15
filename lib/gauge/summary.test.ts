@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { Money } from "@/lib/money";
+import { Money } from "@/lib/shared/money";
 import { median, summarize } from "./summary";
 import { candle, PARAMS, sampleItem } from "@/tests/support/gauge-helpers";
 

@@ -1,4 +1,4 @@
-import { MS_PER_SECOND } from "@/lib/time";
+import { MS_PER_SECOND } from "@/lib/shared/time";
 
 export type Decision = { allowed: true } | { allowed: false; retryAfterSeconds: number };
 

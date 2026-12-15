@@ -1,7 +1,7 @@
-import { formatDuration, formatPercent, formatRate, formatRelativeTime } from "@/lib/format";
+import { formatDuration, formatPercent, formatRate, formatRelativeTime } from "@/lib/shared/format";
 import type { PreTrade } from "@/hooks/use-pre-trade";
 import type { GaugeReady } from "@/lib/gauge/api";
-import { formatUtcIso } from "@/lib/report/view/format-time";
+import { formatUtcIso } from "@/lib/shared/format-time";
 import type { SwapToken } from "@/lib/solana/tokens";
 import { Row } from "./row";
 import { Section } from "./section";

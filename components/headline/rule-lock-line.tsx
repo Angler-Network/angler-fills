@@ -1,8 +1,8 @@
 import { Badge } from "@/components/ui/badge";
 import type { RuleLock } from "@/lib/headline/lock/schema";
-import { explorerTxUrl } from "@/lib/links";
-import { formatUtcSecond } from "@/lib/report/view/format-time";
-import { MS_PER_SECOND } from "@/lib/time";
+import { explorerTxUrl } from "@/lib/shared/links";
+import { formatUtcSecond } from "@/lib/shared/format-time";
+import { MS_PER_SECOND } from "@/lib/shared/time";
 
 type RuleLockLineProps = {
   lock: RuleLock;

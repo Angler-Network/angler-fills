@@ -1,9 +1,9 @@
 import "server-only";
-import { type AppConfig, getConfig } from "@/lib/config";
+import { type AppConfig, getConfig } from "@/lib/config/config";
 import { backtestUrl, type BacktestResponse } from "@/lib/headline/api";
 import type { Rule } from "@/lib/headline/types";
-import { MS_PER_SECOND } from "@/lib/time";
-import { TtlCache } from "@/lib/ttl-cache";
+import { MS_PER_SECOND } from "@/lib/shared/time";
+import { TtlCache } from "@/lib/shared/async/ttl-cache";
 import { lockedBacktest } from "./locked-backtest";
 
 // On `globalThis`: the start-up warm-up (instrumentation.ts) runs in its own bundle, with its own copy of this module.

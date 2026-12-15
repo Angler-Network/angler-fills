@@ -1,4 +1,4 @@
-import { MS_PER_SECOND } from "@/lib/time";
+import { MS_PER_SECOND } from "@/lib/shared/time";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"] as const;
 const TWO_DIGITS = 2;

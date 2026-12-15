@@ -1,4 +1,4 @@
-import { parseDecimal } from "@/lib/money";
+import { parseDecimal } from "@/lib/shared/money";
 
 export type CostLevels = { mediumBps: number; highBps: number };
 

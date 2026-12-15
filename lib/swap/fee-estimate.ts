@@ -1,7 +1,7 @@
 import "server-only";
-import type { AppConfig } from "@/lib/config";
+import type { AppConfig } from "@/lib/config/config";
 import type { JupiterQuote } from "@/lib/jupiter/schema";
-import { TtlCache } from "@/lib/ttl-cache";
+import { TtlCache } from "@/lib/shared/async/ttl-cache";
 import { priorityPrice } from "./limits";
 import { recentPriorityFees } from "./priority-fees";
 import type { NetworkFeeEstimate } from "./fee-estimate-schema";

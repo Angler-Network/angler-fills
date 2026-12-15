@@ -1,6 +1,6 @@
 import "server-only";
 import { apiFailure, type ApiFailure } from "@/lib/api/api-error";
-import { getConfig } from "@/lib/config";
+import { getConfig } from "@/lib/config/config";
 import type { Decision } from "@/lib/rate-limit/limiter";
 import { reportDecision } from "@/lib/rate-limit/report-limit";
 import { createRequestLimit } from "@/lib/rate-limit/request-limit";

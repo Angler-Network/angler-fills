@@ -12,7 +12,7 @@ import {
   publisherOutFigures,
   publisherScopeLine,
 } from "@/lib/headline/view/publisher-out";
-import { PROVIDERS } from "@/lib/links";
+import { PROVIDERS } from "@/lib/shared/links";
 
 type PublisherOutCardProps = {
   response: Pick<BacktestResponse, "byPublisher" | "result" | "newsProvenance" | "provenance">;

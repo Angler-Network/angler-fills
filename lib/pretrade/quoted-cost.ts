@@ -1,8 +1,8 @@
 import type Decimal from "decimal.js";
 import { midRate, type QuoteAmounts, type SwapShares, swapShares } from "@/lib/jupiter/quoted-cost";
 import type { NetworkFeeEstimate } from "@/lib/swap/fee-estimate-schema";
-import { BPS_SCALE, Money, parseDecimal, ratioToBps, toDecimalString } from "@/lib/money";
-import { LAMPORTS_PER_SOL } from "@/lib/report/swap-cost";
+import { BPS_SCALE, Money, parseDecimal, ratioToBps, toDecimalString } from "@/lib/shared/money";
+import { LAMPORTS_PER_SOL } from "@/lib/shared/market/swap-cost";
 
 /** A positive decimal price, or null. */
 function positive(price: string | null): Decimal | null {

@@ -2,9 +2,9 @@ import "server-only";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { z } from "zod";
-import type { AppConfig } from "@/lib/config";
+import type { AppConfig } from "@/lib/config/config";
 import { CoingeckoError } from "./errors";
-import { FIXTURES_DIR } from "@/lib/fixtures-dir";
+import { FIXTURES_DIR } from "@/lib/config/fixtures-dir";
 
 export const MANIFEST_FILE = "manifest.json";
 

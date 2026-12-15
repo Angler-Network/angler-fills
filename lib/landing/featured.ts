@@ -1,7 +1,7 @@
-import { inBackground } from "@/lib/warm-queue";
+import { inBackground } from "@/lib/shared/async/warm-queue";
 import "server-only";
 import { describeError } from "@/lib/api/describe-error";
-import type { AppConfig } from "@/lib/config";
+import type { AppConfig } from "@/lib/config/config";
 import { cachedBacktest } from "@/lib/headline/ingest/backtest-cache";
 import { offeredTokens } from "@/lib/headline/ingest/news-profile";
 import type { Rule } from "@/lib/headline/types";

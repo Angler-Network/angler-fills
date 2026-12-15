@@ -1,4 +1,4 @@
-import { parseDecimal } from "../../money";
+import { parseDecimal } from "../../shared/money";
 import type { ReportRow } from "../ingest/report-schema";
 import type { PricedRow } from "./row-types";
 

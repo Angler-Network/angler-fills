@@ -1,9 +1,9 @@
 import "server-only";
 import { describeError } from "@/lib/api/describe-error";
-import { type AppConfig, getConfig } from "@/lib/config";
+import { type AppConfig, getConfig } from "@/lib/config/config";
 import { ruleQuery } from "@/lib/headline/api";
 import type { UtcHours } from "@/lib/headline/keep-warm-env";
-import { inBackground } from "@/lib/warm-queue";
+import { inBackground } from "@/lib/shared/async/warm-queue";
 import { refreshBacktest } from "./backtest-cache";
 import { refreshGuardInputs } from "./guard-inputs";
 import { inUtcHours, nextRefreshDelayMs, refreshEveryMs } from "./keep-warm-schedule";

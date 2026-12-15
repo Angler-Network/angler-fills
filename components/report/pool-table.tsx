@@ -1,8 +1,8 @@
 import { Card } from "@/components/ui/card";
 import { DATA_ROW, DataTable, PHONE_CARD, PHONE_LABEL } from "@/components/ui/data-table";
 import { SourceChip } from "@/components/ui/source-chip";
-import { formatRate, formatUsd, formatUsdCompact } from "@/lib/format";
-import { PROVIDERS, poolPageUrl } from "@/lib/links";
+import { formatRate, formatUsd, formatUsdCompact } from "@/lib/shared/format";
+import { PROVIDERS, poolPageUrl } from "@/lib/shared/links";
 import type { WalletReport } from "@/lib/report/ingest/report-schema";
 import { shortAddress } from "@/lib/solana/tokens";
 import { useCostTone } from "./cost-levels";

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { Provenance } from "@/lib/provenance";
+import type { Provenance } from "@/lib/shared/provenance";
 import { NOT_POLLED, pollAnswered, pollFailed } from "./poll-state";
 
 const read = (readAt: string): Provenance => ({

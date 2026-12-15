@@ -1,4 +1,4 @@
-import type { AppConfig } from "@/lib/config";
+import type { AppConfig } from "@/lib/config/config";
 import type { SolPool } from "../types";
 import type { WalletReport } from "./report-schema";
 

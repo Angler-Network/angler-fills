@@ -1,4 +1,4 @@
-import { formatHitRate, formatRate, formatUsd } from "@/lib/format";
+import { formatHitRate, formatRate, formatUsd } from "@/lib/shared/format";
 import { StatTile } from "@/components/report/stat-tile";
 import type { BacktestResponse } from "@/lib/headline/api";
 import type { RulePatch } from "@/lib/headline/types";

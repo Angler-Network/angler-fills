@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { computeSwapCost } from "../swap-cost";
+import { computeSwapCost } from "../../shared/market/swap-cost";
 import { marketData, PARAMS, swap } from "@/tests/support/report-helpers";
 import { groupLegs } from "./swap-groups";
 import { groupFeeNote, groupState } from "./swap-state";

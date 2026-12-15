@@ -5,7 +5,7 @@ import { isCoingeckoNotFound } from "@/lib/coingecko/get-or-null";
 import { collectReadTime } from "@/lib/coingecko/read-time";
 import { readTime } from "@/lib/coingecko/provenance";
 import { tokenPools } from "@/lib/coingecko/token-pools";
-import { type AppConfig, getConfig } from "@/lib/config";
+import { type AppConfig, getConfig } from "@/lib/config/config";
 import { readLanding } from "@/lib/landing/read";
 import { peekCachedReport } from "@/lib/report/ingest/report-cache";
 import { mainPool } from "@/lib/spot/main-pool";

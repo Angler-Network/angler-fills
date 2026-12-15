@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BPS_SCALE, parseDecimal } from "@/lib/money";
+import { BPS_SCALE, parseDecimal } from "@/lib/shared/money";
 import type { TradeResult } from "@/lib/headline/types";
 import { lagSecondsOf, receivedWithin } from "./received-within";
 import { spreadOf } from "./stats";

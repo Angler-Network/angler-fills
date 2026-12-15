@@ -1,6 +1,6 @@
-import { formatPercent, formatRate, formatRateParts, formatUsd, formatUsdWhole } from "@/lib/format";
+import { formatPercent, formatRate, formatRateParts, formatUsd, formatUsdWhole } from "@/lib/shared/format";
 import type { GuardReason, GuardResult, ImpactFrom } from "@/lib/headline/arm/guard";
-import { parseDecimal } from "@/lib/money";
+import { parseDecimal } from "@/lib/shared/money";
 import { edgeSentence, noEdgeComparison } from "./edge-text";
 
 /** A rate with its bps to two places, for the boundary where the usual rounding prints one number for both sides. */

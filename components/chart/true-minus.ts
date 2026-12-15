@@ -1,4 +1,4 @@
-import { MINUS } from "@/lib/format";
+import { MINUS } from "@/lib/shared/format";
 
 /**
  * A hyphen standing for a minus: at the start of the text or after a space or "(", right before a digit ("-0.11%",

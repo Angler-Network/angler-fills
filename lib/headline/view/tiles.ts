@@ -1,4 +1,4 @@
-import { Money, parseDecimal, toDecimalString } from "@/lib/money";
+import { Money, parseDecimal, toDecimalString } from "@/lib/shared/money";
 import type { TradeResult } from "@/lib/headline/types";
 
 /** The mean round-trip cost in bps of the taken trades, at their realised size. Null with none. */

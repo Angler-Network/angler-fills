@@ -1,6 +1,6 @@
-import { formatCount, formatExact } from "@/lib/format";
+import { formatCount, formatExact } from "@/lib/shared/format";
 import type { LateEntry, LateEntryRow } from "@/lib/headline/study/late-entry-schema";
-import { formatUtcMinute } from "@/lib/report/view/format-time";
+import { formatUtcMinute } from "@/lib/shared/format-time";
 import { signedRate } from "./study-view";
 import { type Tone, toneOf } from "./trade-row";
 

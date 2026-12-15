@@ -1,4 +1,4 @@
-import { formatRate, formatUsdSize } from "@/lib/format";
+import { formatRate, formatUsdSize } from "@/lib/shared/format";
 import type { Rule } from "@/lib/headline/types";
 
 /** The rule in one line: what the armed rule watches and trades, so the form can change without hiding it. */

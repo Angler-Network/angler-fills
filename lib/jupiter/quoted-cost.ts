@@ -1,5 +1,5 @@
 import type Decimal from "decimal.js";
-import { BPS_SCALE, Money, parseDecimal, toDecimalString } from "@/lib/money";
+import { BPS_SCALE, Money, parseDecimal, toDecimalString } from "@/lib/shared/money";
 
 /** The amounts of a quote, in base units of its input and its output. */
 export type QuoteAmounts = { inAmount: string; outAmount: string };

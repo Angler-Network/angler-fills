@@ -1,6 +1,6 @@
 import type Decimal from "decimal.js";
-import { LAMPORTS_PER_SOL } from "@/lib/report/swap-cost";
-import { Money, parseDecimal, ratioToBps, toDecimalString } from "@/lib/money";
+import { LAMPORTS_PER_SOL } from "@/lib/shared/market/swap-cost";
+import { Money, parseDecimal, ratioToBps, toDecimalString } from "@/lib/shared/money";
 import { validateInput } from "./validate";
 import type { CostEstimate, CostParams, FeeParams, LegCost, NetworkFee, Pool, RealisedCost, Rule } from "./types";
 

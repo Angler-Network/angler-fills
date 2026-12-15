@@ -3,10 +3,10 @@ import { poolListSchema, poolSchema } from "@/lib/coingecko/pool";
 import { poolRequest } from "@/lib/coingecko/pool-details";
 import { poolCandlesRequest, solPoolsRequest } from "@/lib/coingecko/report-requests";
 import type { WalletTrade } from "@/lib/coingecko/wallet-trades";
-import type { AppConfig } from "@/lib/config";
+import type { AppConfig } from "@/lib/config/config";
 import { poolCandlePlan, solCandlePlan } from "@/lib/report/ingest/candle-plan";
 import { readSolFeeCandles } from "@/lib/report/ingest/sol-fee-candles";
-import { rankSolFeePools } from "@/lib/report/ingest/sol-fee-pool";
+import { rankSolFeePools } from "@/lib/shared/market/sol-fee-pool";
 import type { Recorder } from "./recorder";
 import { recordTransaction } from "./solana";
 

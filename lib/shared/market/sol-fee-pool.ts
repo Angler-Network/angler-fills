@@ -1,7 +1,7 @@
 import type Decimal from "decimal.js";
 import type { Pool, PoolToken } from "@/lib/coingecko/pool";
-import { parseDecimal } from "../../money";
-import type { SolPool } from "../types";
+import { parseDecimal } from "../money";
+import type { SolPool } from "../../report/types";
 
 type Candidate = { pool: Pool; reserve: Decimal };
 

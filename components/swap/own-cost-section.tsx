@@ -1,4 +1,4 @@
-import { formatRate } from "@/lib/format";
+import { formatRate } from "@/lib/shared/format";
 import Link from "next/link";
 import type { OwnCostState } from "@/lib/pretrade/own-cost";
 import type { SwapToken } from "@/lib/solana/tokens";

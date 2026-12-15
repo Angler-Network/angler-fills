@@ -1,5 +1,5 @@
 import type { z } from "zod";
-import { positiveIntMax, wholeNumberList } from "@/lib/env-parsers";
+import { positiveIntMax, wholeNumberList } from "@/lib/config/env-parsers";
 import { HOLDING_MINUTES_MAX, IMPORTANCE_MAX } from "@/lib/headline/types";
 
 /** A cold backtest spends up to `HEADLINE_MAX_COINGECKO_CALLS` calls on a shared key: the grid stays small. */

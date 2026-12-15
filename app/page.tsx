@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { LandingScreen } from "@/components/landing/landing-screen";
-import { getConfig } from "@/lib/config";
+import { getConfig } from "@/lib/config/config";
 import { defaultRule } from "@/lib/landing/default-rule";
 import { readLanding } from "@/lib/landing/read";
 import { pageMetadata } from "@/lib/seo/page-metadata";

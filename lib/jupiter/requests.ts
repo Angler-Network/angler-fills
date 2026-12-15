@@ -1,7 +1,7 @@
 import { z } from "zod";
-import { solanaAddress } from "@/lib/address-list";
-import { fitsU64 } from "@/lib/base-units";
-import { BPS_SCALE } from "@/lib/money";
+import { solanaAddress } from "@/lib/config/address-list";
+import { fitsU64 } from "@/lib/shared/base-units";
+import { BPS_SCALE } from "@/lib/shared/money";
 import { MAX_SLIPPAGE_BPS, MIN_SLIPPAGE_BPS } from "@/lib/swap/slippage";
 import { quoteSchema } from "./schema";
 

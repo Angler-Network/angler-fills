@@ -1,5 +1,5 @@
 import type { NewsItem } from "@/lib/angler/news";
-import { MS_PER_DAY, MS_PER_MINUTE, MS_PER_SECOND, SECONDS_PER_MINUTE } from "@/lib/time";
+import { MS_PER_DAY, MS_PER_MINUTE, MS_PER_SECOND, SECONDS_PER_MINUTE } from "@/lib/shared/time";
 
 export type DemoToken = { address: string; symbol: string; newest: NewsItem | null };
 

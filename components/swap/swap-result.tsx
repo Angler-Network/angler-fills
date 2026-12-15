@@ -1,4 +1,4 @@
-import { explorerTxUrl } from "@/lib/links";
+import { explorerTxUrl } from "@/lib/shared/links";
 import { shortAddress } from "@/lib/solana/tokens";
 import type { SubmitState } from "@/hooks/use-swap-submit";
 import { Notice } from "@/components/ui/notice";

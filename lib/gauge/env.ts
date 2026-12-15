@@ -1,7 +1,7 @@
 import type { z } from "zod";
 import { MAX_WINDOW_GAP_MINUTES, OHLCV_MAX_LIMIT } from "@/lib/coingecko/ohlcv";
-import { decimalAbove } from "@/lib/decimal-above";
-import { nonNegativeInt, positiveInt, positiveIntMax } from "@/lib/env-parsers";
+import { decimalAbove } from "@/lib/shared/decimal-above";
+import { nonNegativeInt, positiveInt, positiveIntMax } from "@/lib/config/env-parsers";
 
 /** The gauge's candle window is the horizon plus the gap plus two candles, and one OHLCV call returns at most OHLCV_MAX_LIMIT. */
 const MAX_GAUGE_HORIZON_MINUTES = OHLCV_MAX_LIMIT - MAX_WINDOW_GAP_MINUTES - 2;

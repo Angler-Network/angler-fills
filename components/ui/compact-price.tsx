@@ -1,4 +1,4 @@
-import { compactPriceParts, compactPriceText, NOT_AVAILABLE } from "@/lib/format";
+import { compactPriceParts, compactPriceText, NOT_AVAILABLE } from "@/lib/shared/format";
 
 /**
  * A price for a glance, as Angler Trade prints it: four significant digits, and a run of zeros after the point as a

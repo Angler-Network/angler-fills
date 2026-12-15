@@ -1,4 +1,4 @@
-import { formatUtcDay } from "@/lib/report/view/format-time";
+import { formatUtcDay } from "@/lib/shared/format-time";
 import type { WalletReport } from "@/lib/report/ingest/report-schema";
 import { TOP_TOKENS } from "@/lib/report/view/paging";
 import { tokenLabel } from "@/lib/report/view/token-label";

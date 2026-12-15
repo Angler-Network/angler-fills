@@ -3,7 +3,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { usePathname } from "next/navigation";
-import { PROVIDERS } from "@/lib/links";
+import { PROVIDERS } from "@/lib/shared/links";
 import { WalletButton } from "@/components/wallet/wallet-button";
 import { BrandMark } from "./brand-mark";
 import { isActive, NAV } from "./nav-items";

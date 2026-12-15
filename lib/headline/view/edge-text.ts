@@ -1,4 +1,4 @@
-import { formatRateParts } from "@/lib/format";
+import { formatRateParts } from "@/lib/shared/format";
 import type { EdgeCheck } from "@/lib/headline/edge";
 
 const bps = (value: string) => formatRateParts(value).basis;

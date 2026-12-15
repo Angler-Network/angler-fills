@@ -1,9 +1,9 @@
 import "server-only";
 import type { z } from "zod";
 import { requestUrl } from "@/lib/coingecko/request";
-import { type AppConfig, getConfig } from "@/lib/config";
+import { type AppConfig, getConfig } from "@/lib/config/config";
 import { AnglerError } from "./errors";
-import { FIXTURES_DIR } from "@/lib/fixtures-dir";
+import { FIXTURES_DIR } from "@/lib/config/fixtures-dir";
 import { readFixture } from "./fixtures";
 import type { AnglerRequest } from "./request";
 import { type Fail, httpFailureKind, parseBody, readJsonBody, transportFailure } from "@/lib/upstream/http";

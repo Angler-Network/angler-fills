@@ -1,6 +1,6 @@
 import "server-only";
 import { z } from "zod";
-import type { AppConfig } from "@/lib/config";
+import type { AppConfig } from "@/lib/config/config";
 
 /**
  * The Solana RPC refused or failed a call. The RPC url can carry a provider key, so the message of this error never

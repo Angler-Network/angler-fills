@@ -5,7 +5,7 @@ import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { ScrollTable } from "@/components/ui/scroll-table";
 import type { PoolView } from "@/lib/spot/api";
-import { formatUsdCompact } from "@/lib/format";
+import { formatUsdCompact } from "@/lib/shared/format";
 import { liquidityNotCredible } from "@/lib/spot/main-pool";
 import { isThinPool, tokenPriceUsd } from "@/lib/spot/pools";
 

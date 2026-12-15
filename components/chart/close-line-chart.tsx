@@ -1,6 +1,6 @@
 import { type ChartCandle, pricePrecision } from "@/lib/spot/chart-data";
 import { closeLine } from "@/lib/spot/close-line";
-import { formatUtcMinute } from "@/lib/report/view/format-time";
+import { formatUtcMinute } from "@/lib/shared/format-time";
 import { trueMinus } from "./true-minus";
 
 type CloseLineChartProps = {

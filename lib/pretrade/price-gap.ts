@@ -1,5 +1,5 @@
 import type { ExpectedCost } from "./expected-cost";
-import { parseDecimal, ratioToBps, toDecimalString } from "@/lib/money";
+import { parseDecimal, ratioToBps, toDecimalString } from "@/lib/shared/money";
 
 /** Below this many bps the gap is rounding between two prices of the same thing, not a difference worth a number. */
 const SAME_PRICE_BPS = "0.01";

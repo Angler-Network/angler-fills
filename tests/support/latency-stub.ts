@@ -1,9 +1,9 @@
 import { vi } from "vitest";
-import { parseConfig } from "@/lib/config";
+import { parseConfig } from "@/lib/config/config";
 import { REPORT_USDC, reportEnv } from "@/tests/support/report-env";
 import { sampleAddress } from "@/tests/support/solana-samples";
-import { computeSwapCost } from "@/lib/report/swap-cost";
-import { minuteStart } from "@/lib/report/market-price";
+import { computeSwapCost } from "@/lib/shared/market/swap-cost";
+import { minuteStart } from "@/lib/shared/market/market-price";
 import { candle, marketData, PARAMS, swap } from "./report-helpers";
 import type { Swap } from "@/lib/report/types";
 import { ohlcvBody, poolBody } from "./report-fixtures";

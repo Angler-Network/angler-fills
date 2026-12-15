@@ -1,5 +1,5 @@
 import "server-only";
-import { type AppConfig, getConfig } from "@/lib/config";
+import { type AppConfig, getConfig } from "@/lib/config/config";
 import { coingeckoGet } from "./client";
 import { type Ohlcv, type OhlcvTimeframe, ohlcvSchema } from "./ohlcv";
 import { addressSegment, networkSegment } from "./path";

@@ -1,7 +1,7 @@
 import { JsonLink } from "@/components/ui/json-link";
 import { SourceChip } from "@/components/ui/source-chip";
 import { backtestUrl, type BacktestResponse } from "@/lib/headline/api";
-import { PROVIDERS } from "@/lib/links";
+import { PROVIDERS } from "@/lib/shared/links";
 import { RuleLockLine } from "./rule-lock-line";
 
 type BacktestProvenanceProps = {

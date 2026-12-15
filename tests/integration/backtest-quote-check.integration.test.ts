@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { backtestResponseSchema } from "@/lib/headline/api";
 import { sizeToBaseUnits } from "@/lib/headline/arm/size";
-import { Money } from "@/lib/money";
+import { Money } from "@/lib/shared/money";
 import { headlineRecordedAt, JUP, USDC } from "./support/addresses";
 import { COINGECKO_BASE_PATH, HOSTS, useDemoEnv, useLiveEnv } from "./support/env";
 import { plainMintRpc } from "./support/fake-rpc";

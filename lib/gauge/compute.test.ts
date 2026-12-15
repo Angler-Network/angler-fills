@@ -4,7 +4,7 @@ import type { NewsItem } from "@/lib/angler/news";
 import { CoingeckoError } from "@/lib/coingecko/errors";
 import type { Ohlcv } from "@/lib/coingecko/ohlcv";
 import type { PoolToken } from "@/lib/coingecko/pool";
-import { type AppConfig, parseConfig } from "@/lib/config";
+import { type AppConfig, parseConfig } from "@/lib/config/config";
 import { reportEnv } from "@/tests/support/report-env";
 import { computeGauge, createGaugeCache } from "./compute";
 import type { GaugeReads } from "./reads";

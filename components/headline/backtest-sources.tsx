@@ -1,12 +1,12 @@
-import { formatTokenPrice, formatUsdWhole, formatInteger } from "@/lib/format";
+import { formatTokenPrice, formatUsdWhole, formatInteger } from "@/lib/shared/format";
 import type { BacktestResponse } from "@/lib/headline/api";
 import { linkRuleText } from "@/lib/headline/view/news-counts";
 import { poolLabel } from "@/lib/headline/view/pool-label";
 import { costMethodText } from "@/lib/headline/view/cost-method-text";
 import { candleSpanText, newsSpanText } from "@/lib/headline/view/spans";
 import { priceUnitText } from "@/lib/solana/scaled-unit";
-import { readStampText } from "@/lib/format-read-time";
-import { formatUtcSecond } from "@/lib/report/view/format-time";
+import { readStampText } from "@/lib/shared/format-read-time";
+import { formatUtcSecond } from "@/lib/shared/format-time";
 import { Card } from "@/components/ui/card";
 
 type BacktestSourcesProps = {

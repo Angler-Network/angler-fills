@@ -4,7 +4,7 @@ import { CoingeckoError } from "@/lib/coingecko/errors";
 import { writeFixture } from "@/lib/coingecko/fixtures";
 import type { RecordingSource } from "@/lib/coingecko/manifest";
 import { type CoingeckoRequest, requestKey } from "@/lib/coingecko/request";
-import type { AppConfig } from "@/lib/config";
+import type { AppConfig } from "@/lib/config/config";
 import { PUBLIC_REQUEST_INTERVAL_MS, REQUEST_INTERVAL_MS } from "./criteria";
 import { retryOnRateLimit, sleep } from "./retry";
 

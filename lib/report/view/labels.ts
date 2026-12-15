@@ -1,5 +1,5 @@
 import type { WalletReport } from "../ingest/report-schema";
-import { minuteStart } from "../market-price";
+import { minuteStart } from "../../shared/market/market-price";
 import type { CostRow, UnpricedRow } from "./row-types";
 
 /** The rule that chose a benchmark. A nearest candle before the swap gives its close, one after it gives its open. */

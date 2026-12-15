@@ -2,7 +2,7 @@ import "server-only";
 import { CoingeckoError } from "@/lib/coingecko/errors";
 import { NO_RECORDED_WALLET, readRecordedManifest } from "@/lib/coingecko/manifest";
 import { type WalletWindow, walletWindow } from "@/lib/coingecko/report-requests";
-import type { AppConfig } from "@/lib/config";
+import type { AppConfig } from "@/lib/config/config";
 
 /** Demo mode reads the window the fixtures were recorded for, because the window is part of the request that names a fixture. */
 export async function reportWindow(config: AppConfig, now: Date): Promise<WalletWindow> {

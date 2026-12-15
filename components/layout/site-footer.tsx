@@ -1,9 +1,9 @@
 import { connection } from "next/server";
-import { getConfig } from "@/lib/config";
-import { formatInteger } from "@/lib/format";
+import { getConfig } from "@/lib/config/config";
+import { formatInteger } from "@/lib/shared/format";
 import { readRepoStars } from "@/lib/github/stars";
 import { shownStars } from "@/lib/github/shown-stars";
-import { ANGLER_LINKS, PROVIDERS, REPOSITORY_URL } from "@/lib/links";
+import { ANGLER_LINKS, PROVIDERS, REPOSITORY_URL } from "@/lib/shared/links";
 import { BrandMark } from "./brand-mark";
 
 const LINK_CLASS = "accent-focus inline-flex items-center gap-1.5 rounded-chip hover:text-app-ink";

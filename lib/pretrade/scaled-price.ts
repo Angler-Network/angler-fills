@@ -1,4 +1,4 @@
-import { Money } from "@/lib/money";
+import { Money } from "@/lib/shared/money";
 import { multiplierAt } from "@/lib/solana/scaled-ui";
 import { decidePriceUnit, type PoolPricing, type PriceScaledUi } from "@/lib/solana/scaled-unit";
 

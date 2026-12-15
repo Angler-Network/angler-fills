@@ -1,6 +1,6 @@
 import "server-only";
-import type { AppConfig } from "@/lib/config";
-import type { Provenance } from "@/lib/provenance";
+import type { AppConfig } from "@/lib/config/config";
+import type { Provenance } from "@/lib/shared/provenance";
 import { readRecordedManifest } from "./manifest";
 
 /**

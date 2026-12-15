@@ -1,5 +1,5 @@
 import type { MinuteCandle } from "@/lib/report/types";
-import { SECONDS_PER_MINUTE } from "@/lib/time";
+import { SECONDS_PER_MINUTE } from "@/lib/shared/time";
 import type { TradeResult } from "../types";
 import type { TradeCharts } from "./schema";
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseDecimal } from "@/lib/money";
+import { parseDecimal } from "@/lib/shared/money";
 import { deepestPool, mainPool, type RankablePool } from "@/lib/spot/main-pool";
 import { estimateTradeCost, realisedCost } from "./cost";
 import { estimatePerLegBps, quotedSharesOf, sizedSwapOf, tradeCostOf } from "./quote-check";

@@ -1,5 +1,5 @@
-import { formatExact } from "@/lib/format";
-import type { ExactValue } from "@/lib/report/view/exact-values";
+import { formatExact } from "@/lib/shared/format";
+import type { ExactValue } from "@/lib/shared/market/exact-values";
 
 type ExactValuesProps = {
   entries: readonly ExactValue[];

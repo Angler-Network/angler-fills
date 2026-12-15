@@ -1,6 +1,6 @@
 import { API_ERRORS } from "@/lib/api/error-codes";
-import { formatPercent } from "@/lib/format";
-import { PROVIDERS, REPOSITORY_URL } from "@/lib/links";
+import { formatPercent } from "@/lib/shared/format";
+import { PROVIDERS, REPOSITORY_URL } from "@/lib/shared/links";
 import type { RateLimitSettings } from "@/lib/rate-limit/request-limit";
 import { mcpToolDocs } from "@/lib/mcp/tool-docs";
 import type { ApiRouteDoc } from "./api-docs";

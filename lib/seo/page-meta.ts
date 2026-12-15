@@ -1,4 +1,4 @@
-import { formatCount, formatRateParts, formatUsd, formatUsdCompact } from "@/lib/format";
+import { formatCount, formatRateParts, formatUsd, formatUsdCompact } from "@/lib/shared/format";
 import type { Finding } from "@/lib/landing/figures";
 import { signedMoveOf } from "@/lib/landing/figures";
 import type { WalletReport } from "@/lib/report/ingest/report-schema";

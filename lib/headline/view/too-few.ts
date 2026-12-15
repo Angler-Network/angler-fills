@@ -1,6 +1,6 @@
-import { formatRate } from "@/lib/format";
+import { formatRate } from "@/lib/shared/format";
 import type { BacktestResponse } from "@/lib/headline/api";
-import { parseDecimal } from "@/lib/money";
+import { parseDecimal } from "@/lib/shared/money";
 import type { Rule, RulePatch } from "@/lib/headline/types";
 
 const LOWER_BY = 10;

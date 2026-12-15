@@ -1,5 +1,5 @@
 import type { z } from "zod";
-import { nonNegativeInt, positiveInt, positiveIntMax } from "@/lib/env-parsers";
+import { nonNegativeInt, positiveInt, positiveIntMax } from "@/lib/config/env-parsers";
 
 /** Upper bounds: a typo in the env must not turn one report into minutes of waiting or a flood on the RPC. */
 const MAX_RPC_CONCURRENCY = 10;

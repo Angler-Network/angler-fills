@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { MS_PER_SECOND } from "@/lib/time";
+import { MS_PER_SECOND } from "@/lib/shared/time";
 
 /**
  * A count that goes up every `everySeconds` while the tab is visible, and when the tab comes back or gets focus after

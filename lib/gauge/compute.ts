@@ -4,16 +4,16 @@ import { isPastNewsAge } from "@/lib/angler/news-age";
 import type { NewsItem } from "@/lib/angler/news";
 import { newsForToken } from "@/lib/angler/token-match";
 import type { Pool, PoolToken } from "@/lib/coingecko/pool";
-import type { AppConfig } from "@/lib/config";
-import { parseDecimal } from "@/lib/money";
-import { MS_PER_MINUTE, MS_PER_SECOND } from "@/lib/time";
+import type { AppConfig } from "@/lib/config/config";
+import { parseDecimal } from "@/lib/shared/money";
+import { MS_PER_MINUTE, MS_PER_SECOND } from "@/lib/shared/time";
 import { unavailableReason } from "@/lib/report/ingest/latency-news";
 import type { Gauge, GaugeReady } from "./api";
 import type { GaugeReads, NewsWindow } from "./reads";
 import { buildSample, gaugeParams, type Sample } from "./sample";
 import { newestNews } from "./select";
 import { summarize } from "./summary";
-import { TtlCache } from "@/lib/ttl-cache";
+import { TtlCache } from "@/lib/shared/async/ttl-cache";
 
 /** What is read for the card's own token before any sample: its pool, its news and the newest item. */
 export type Prepared =

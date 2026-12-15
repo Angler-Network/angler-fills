@@ -1,6 +1,6 @@
-import { formatRate, formatTokenAmount, formatTokenPrice, formatUsd, formatInteger } from "@/lib/format";
+import { formatRate, formatTokenAmount, formatTokenPrice, formatUsd, formatInteger } from "@/lib/shared/format";
 import { Badge } from "@/components/ui/badge";
-import { exactValues, marketRatio } from "@/lib/report/view/exact-values";
+import { exactValues, marketRatio } from "@/lib/shared/market/exact-values";
 import { FEE_NOT_READ_LABEL } from "@/lib/report/view/swap-state";
 import { assumedUnitText } from "@/lib/report/view/unit-bound-text";
 import { shortAddress } from "@/lib/solana/tokens";

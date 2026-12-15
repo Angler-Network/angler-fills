@@ -1,5 +1,5 @@
-import type { Provenance } from "./provenance";
-import { MS_PER_SECOND } from "./time";
+import type { Provenance } from "../provenance";
+import { MS_PER_SECOND } from "../time";
 
 /** How many cache times old a live read may be before the page calls it stale. */
 const STALE_AFTER_CACHE_TIMES = 2;

@@ -5,11 +5,11 @@ import { ListedMark } from "@/components/ui/listed-mark";
 import { TokenLogo } from "@/components/ui/token-logo";
 import { SourceChip } from "@/components/ui/source-chip";
 import { Notice } from "@/components/ui/notice";
-import { PROVIDERS } from "@/lib/links";
+import { PROVIDERS } from "@/lib/shared/links";
 import { useTokenSearch } from "@/hooks/use-token-search";
 import { shortAddress } from "@/lib/solana/tokens";
 import { SEARCH_MIN_LENGTH } from "@/lib/spot/api";
-import { formatTokenPrice, formatUsdCompact } from "@/lib/format";
+import { formatTokenPrice, formatUsdCompact } from "@/lib/shared/format";
 import { searchTokens } from "@/lib/spot/search-tokens";
 
 type TokenPickerProps = {

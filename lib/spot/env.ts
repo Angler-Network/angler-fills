@@ -1,4 +1,4 @@
-import { positiveDecimalText, positiveInt } from "@/lib/env-parsers";
+import { positiveDecimalText, positiveInt } from "@/lib/config/env-parsers";
 import type { PoolRule } from "./main-pool";
 import type { OhlcvTimeframe } from "@/lib/coingecko/ohlcv";
 

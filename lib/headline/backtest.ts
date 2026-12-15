@@ -1,13 +1,13 @@
 import type Decimal from "decimal.js";
-import { BPS_SCALE, parseDecimal, parsePositiveDecimal, toDecimalString } from "@/lib/money";
+import { BPS_SCALE, parseDecimal, parsePositiveDecimal, toDecimalString } from "@/lib/shared/money";
 import { estimateTradeCost, isAboveLimit, realisedCost } from "./cost";
 import { type EdgeCheck, edgeCheck, edgeEvidence } from "./edge";
-import { type CloseCandle, firstCloseOpeningAtOrAfter, usableCloses } from "./entry-exit";
+import { type CloseCandle, firstCloseOpeningAtOrAfter, usableCloses } from "../shared/market/entry-exit";
 import { distinctNews } from "./news";
 import { summarize } from "./totals";
 import { validateInput } from "./validate";
 import type { BacktestInput, BacktestResult, CostEstimate, NewsInput, PricePoint, Rule, TradeResult } from "./types";
-import { SECONDS_PER_MINUTE } from "@/lib/time";
+import { SECONDS_PER_MINUTE } from "@/lib/shared/time";
 
 type OpenTrade = { newsId: string; until: number };
 

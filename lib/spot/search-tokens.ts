@@ -1,5 +1,5 @@
 import type Decimal from "decimal.js";
-import { Money, parseDecimal, toDecimalString } from "@/lib/money";
+import { Money, parseDecimal, toDecimalString } from "@/lib/shared/money";
 import type { PoolView } from "./api";
 import { liquidityNotCredible, mainPool, type PoolRule } from "./main-pool";
 import { tokenPriceUsd } from "./pools";

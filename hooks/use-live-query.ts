@@ -2,10 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { z } from "zod";
-import type { Provenance } from "@/lib/provenance";
+import type { Provenance } from "@/lib/shared/provenance";
 import { type QueryState, useApiQuery } from "./use-api-query";
 import { useRefreshTick } from "./use-refresh-tick";
-import { MS_PER_SECOND } from "@/lib/time";
+import { MS_PER_SECOND } from "@/lib/shared/time";
 
 /** A first read that fails is tried once more after this long. The reader can press the button sooner. */
 const AUTO_RETRY_SECONDS = 10;

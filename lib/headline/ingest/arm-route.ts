@@ -5,7 +5,7 @@ import { json } from "@/lib/api/json";
 import { queryParams } from "@/lib/api/query-route";
 import { type ArmAnswer, type ArmQuery, armQuerySchema } from "@/lib/headline/arm/api";
 import { toArmFailure, wrongMode } from "./arm-failure";
-import { getConfig } from "@/lib/config";
+import { getConfig } from "@/lib/config/config";
 
 type Read = (query: ArmQuery) => Promise<ArmAnswer>;
 

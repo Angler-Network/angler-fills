@@ -1,5 +1,5 @@
-import { formatUsd } from "@/lib/format";
-import { parseDecimal } from "@/lib/money";
+import { formatUsd } from "@/lib/shared/format";
+import { parseDecimal } from "@/lib/shared/money";
 import type { WalletReport } from "@/lib/report/ingest/report-schema";
 import { StatTile } from "./stat-tile";
 

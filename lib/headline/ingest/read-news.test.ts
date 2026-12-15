@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { AnglerError } from "@/lib/angler/errors";
 import type { NewsArgs, NewsCoin, NewsEquity, NewsItem, NewsPage } from "@/lib/angler/news";
-import { parseConfig } from "@/lib/config";
+import { parseConfig } from "@/lib/config/config";
 import { reportEnv, REPORT_SOL } from "@/tests/support/report-env";
 import { sampleAddress } from "@/tests/support/solana-samples";
 import { readHeadlineNews } from "./read-news";

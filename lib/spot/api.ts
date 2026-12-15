@@ -1,7 +1,7 @@
 import { z } from "zod";
-import { solanaAddress } from "@/lib/address-list";
+import { solanaAddress } from "@/lib/config/address-list";
 import type { Candle, OhlcvTimeframe } from "@/lib/coingecko/ohlcv";
-import { provenanceSchema } from "@/lib/provenance";
+import { provenanceSchema } from "@/lib/shared/provenance";
 import { priceScaledUiSchema } from "@/lib/solana/scaled-unit";
 import { timeframeSchema } from "./intervals";
 

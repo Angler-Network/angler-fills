@@ -1,7 +1,7 @@
 import { clientIp } from "./client-ip";
 import { type Decision, createLimiter } from "./limiter";
 import { createRequestLimit, type RateLimitSettings } from "./request-limit";
-import { MS_PER_SECOND } from "@/lib/time";
+import { MS_PER_SECOND } from "@/lib/shared/time";
 
 /**
  * The three budgets of the report route, which counts its own requests after it has looked in the cache:

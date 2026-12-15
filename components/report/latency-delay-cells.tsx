@@ -1,5 +1,5 @@
-import { formatPercent, formatTokenPrice, formatUsd } from "@/lib/format";
-import { formatUtcMinute } from "@/lib/report/view/format-time";
+import { formatPercent, formatTokenPrice, formatUsd } from "@/lib/shared/format";
+import { formatUtcMinute } from "@/lib/shared/format-time";
 import { formatDelay } from "@/lib/report/view/latency-view";
 import { useCostTone } from "./cost-levels";
 import type { LatencyEntry } from "@/lib/report/ingest/latency-schema";

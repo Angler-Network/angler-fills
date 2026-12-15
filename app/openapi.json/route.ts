@@ -1,4 +1,4 @@
-import { getConfig } from "@/lib/config";
+import { getConfig } from "@/lib/config/config";
 import { buildOpenApi } from "@/lib/seo/openapi";
 import { readApiRoutes, siteOrigin } from "@/lib/seo/read-docs";
 

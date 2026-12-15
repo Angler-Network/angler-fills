@@ -1,9 +1,9 @@
-import { parseDecimal } from "@/lib/money";
+import { parseDecimal } from "@/lib/shared/money";
 import type { MinuteCandle } from "@/lib/report/types";
 import { spreadOf } from "@/lib/headline/study/stats";
 import { isPricedTrade } from "@/lib/headline/priced-trade";
 import type { Side, TradeResult } from "@/lib/headline/types";
-import { MS_PER_SECOND, SECONDS_PER_MINUTE } from "@/lib/time";
+import { MS_PER_SECOND, SECONDS_PER_MINUTE } from "@/lib/shared/time";
 import type { TimelineSummary } from "./schema";
 import { buildTimeline, type TimelineStep, type TimelineStepKey } from "./timeline";
 

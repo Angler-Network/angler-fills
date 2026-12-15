@@ -1,4 +1,4 @@
-import { parseDecimal } from "@/lib/money";
+import { parseDecimal } from "@/lib/shared/money";
 import { networkPoolsRequest, networkPoolsSchema } from "@/lib/coingecko/network-pools";
 import type { Pool } from "@/lib/coingecko/pool";
 import { poolTradesRequest, poolTradesSchema } from "@/lib/coingecko/pool-trades";
@@ -6,7 +6,7 @@ import { trendingPoolsRequest, trendingPoolsSchema } from "@/lib/coingecko/trend
 import { reportWalletTradesRequest, walletWindow, type WalletWindow } from "@/lib/coingecko/report-requests";
 import { type WalletTrade, walletTradesSchema } from "@/lib/coingecko/wallet-trades";
 import type { CoingeckoRequest } from "@/lib/coingecko/request";
-import type { AppConfig } from "@/lib/config";
+import type { AppConfig } from "@/lib/config/config";
 import {
   MIN_LONG_TAIL_POOL_LIQUIDITY_USD,
   MIN_POOL_LIQUIDITY_USD,

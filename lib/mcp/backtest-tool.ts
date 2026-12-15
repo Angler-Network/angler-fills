@@ -3,7 +3,7 @@ import type { CallToolResult } from "@modelcontextprotocol/server";
 import type { z } from "zod";
 import { describeError } from "@/lib/api/describe-error";
 import { retryOnTimeout } from "@/lib/api/retry-timeout";
-import { type AppConfig } from "@/lib/config";
+import { type AppConfig } from "@/lib/config/config";
 import type { BacktestResponse } from "@/lib/headline/api";
 import { toBacktestFailure } from "@/lib/headline/ingest/backtest-failure";
 import { cachedBacktest } from "@/lib/headline/ingest/backtest-cache";

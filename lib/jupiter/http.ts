@@ -7,7 +7,7 @@ import {
   HTTP_INTERNAL_SERVER_ERROR,
   HTTP_TOO_MANY_REQUESTS,
   HTTP_UNAUTHORIZED,
-} from "@/lib/http-status";
+} from "@/lib/shared/http-status";
 
 const UNAVAILABLE = "The swap service is unavailable.";
 

@@ -1,10 +1,10 @@
 import { z } from "zod";
-import { solanaAddress } from "@/lib/address-list";
+import { solanaAddress } from "@/lib/config/address-list";
 import { newsArticleSchema } from "@/lib/angler/article";
 import { digits } from "@/lib/headline/api";
 import { ruleSchema } from "@/lib/headline/rule";
 import type { Rule } from "@/lib/headline/types";
-import { provenanceSchema } from "@/lib/provenance";
+import { provenanceSchema } from "@/lib/shared/provenance";
 import { mainPoolSchema } from "@/lib/pretrade/api";
 
 // Query and answer of our own /api/headline/arm and /api/headline/replay routes. The server builds the answer, the browser parses it with the same schema.

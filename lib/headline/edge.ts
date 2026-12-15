@@ -1,5 +1,5 @@
 import type Decimal from "decimal.js";
-import { parseDecimal } from "@/lib/money";
+import { parseDecimal } from "@/lib/shared/money";
 import { spreadOf } from "./study/stats";
 
 /** What the edge check reads: the median move of the rule's headlines after its holding time, and how many headlines it rests on. */

@@ -1,4 +1,4 @@
-import { formatCount } from "@/lib/format";
+import { formatCount } from "@/lib/shared/format";
 import type { ReportProgress } from "../progress";
 
 export type ProgressStep = {

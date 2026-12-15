@@ -1,7 +1,7 @@
 import { type Decision, createLimiter } from "./limiter";
 import { clientIp } from "./client-ip";
 import { type LimitPlace, type RateLimitGroup, groupOf, placeOf } from "./groups";
-import { MS_PER_SECOND } from "@/lib/time";
+import { MS_PER_SECOND } from "@/lib/shared/time";
 
 export type RateLimitSettings = {
   windowSeconds: number;

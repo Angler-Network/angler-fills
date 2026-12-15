@@ -1,6 +1,6 @@
 import { Badge } from "@/components/ui/badge";
 import type { PreTrade } from "@/hooks/use-pre-trade";
-import { formatPercent, formatRate, formatUsd } from "@/lib/format";
+import { formatPercent, formatRate, formatUsd } from "@/lib/shared/format";
 import { costLevel, type CostLevel, type CostLevels } from "@/lib/pretrade/cost-level";
 
 type PricedCost = Extract<NonNullable<PreTrade["cost"]>, { status: "priced" }>;

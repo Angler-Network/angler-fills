@@ -1,9 +1,9 @@
 import "server-only";
 import { z } from "zod";
-import { type AppConfig, getConfig } from "@/lib/config";
-import { GITHUB_API_BASE_URL, REPOSITORY_SLUG } from "@/lib/links";
-import { MS_PER_SECOND } from "@/lib/time";
-import { TtlCache } from "@/lib/ttl-cache";
+import { type AppConfig, getConfig } from "@/lib/config/config";
+import { GITHUB_API_BASE_URL, REPOSITORY_SLUG } from "@/lib/shared/links";
+import { MS_PER_SECOND } from "@/lib/shared/time";
+import { TtlCache } from "@/lib/shared/async/ttl-cache";
 
 const repositorySchema = z.object({ stargazers_count: z.number().int().nonnegative() });
 

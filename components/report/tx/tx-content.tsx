@@ -1,4 +1,4 @@
-import { formatInteger } from "@/lib/format";
+import { formatInteger } from "@/lib/shared/format";
 import { CircleSlash, Repeat, SearchX } from "lucide-react";
 import Link from "next/link";
 import { StateFrame } from "@/components/ui/state-frame";

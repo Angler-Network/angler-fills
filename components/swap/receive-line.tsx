@@ -1,9 +1,9 @@
-import { formatTokenAmount } from "@/lib/format";
+import { formatTokenAmount } from "@/lib/shared/format";
 import type { JupiterQuote } from "@/lib/jupiter/schema";
 import { amountOfUnits } from "@/lib/solana/scaled-ui";
 import type { SwapToken } from "@/lib/solana/tokens";
 import { bpsToPercent } from "@/lib/swap/slippage";
-import { MS_PER_SECOND } from "@/lib/time";
+import { MS_PER_SECOND } from "@/lib/shared/time";
 
 type ReceiveLineProps = {
   quote: JupiterQuote;

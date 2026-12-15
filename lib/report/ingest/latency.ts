@@ -5,8 +5,8 @@ import { type MinuteWindow, ohlcvSchema } from "@/lib/coingecko/ohlcv";
 import { type Pool, poolSchema } from "@/lib/coingecko/pool";
 import { poolRequest } from "@/lib/coingecko/pool-details";
 import { poolCandlesRequest, type WalletWindow } from "@/lib/coingecko/report-requests";
-import type { AppConfig } from "@/lib/config";
-import { firstCandleOpeningAtOrAfter, usableCandles } from "@/lib/headline/entry-exit";
+import type { AppConfig } from "@/lib/config/config";
+import { firstCandleOpeningAtOrAfter, usableCandles } from "@/lib/shared/market/entry-exit";
 import type { PricePoint } from "@/lib/headline/types";
 import { CoingeckoError } from "@/lib/coingecko/errors";
 import { SiteLimitError } from "@/lib/coingecko/site-limit";
@@ -21,15 +21,15 @@ import {
   withinNewsAge,
 } from "../latency";
 import { computeLatencyTotals } from "../latency-totals";
-import type { SwapCost } from "../swap-cost";
+import type { SwapCost } from "../../shared/market/swap-cost";
 import { getOrNull } from "@/lib/coingecko/get-or-null";
 import type { Latency, LatencyEntry } from "./latency-schema";
 import { type NewsRead, readNews, unavailableReason } from "./latency-news";
-import { mapLimit } from "@/lib/map-limit";
+import { mapLimit } from "@/lib/shared/async/map-limit";
 import { type Publication, publicationCandlePlan } from "./candle-plan";
 import { cachedGet, type ReadCache } from "./request-cache";
 import { toMinuteCandles } from "./sol-fee-candles";
-import { MS_PER_SECOND } from "@/lib/time";
+import { MS_PER_SECOND } from "@/lib/shared/time";
 
 type Planned = { row: SwapCost; traded: TradedToken | null };
 

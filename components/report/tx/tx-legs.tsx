@@ -1,8 +1,8 @@
 import { Card } from "@/components/ui/card";
 import { SourceChip } from "@/components/ui/source-chip";
-import { formatTokenAmount } from "@/lib/format";
+import { formatTokenAmount } from "@/lib/shared/format";
 import { shortAddress } from "@/lib/solana/tokens";
-import type { Provenance } from "@/lib/provenance";
+import type { Provenance } from "@/lib/shared/provenance";
 import type { TxReport, TxSwapOutcome } from "@/lib/report/tx/tx-report-schema";
 import { ExpectedRealizedLine } from "../expected-realized-row";
 import { StatTile } from "../stat-tile";

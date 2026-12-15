@@ -1,7 +1,7 @@
 import "server-only";
 import { coingeckoProvenance, readTime } from "@/lib/coingecko/provenance";
-import type { AppConfig } from "@/lib/config";
-import type { Provenance } from "@/lib/provenance";
+import type { AppConfig } from "@/lib/config/config";
+import type { Provenance } from "@/lib/shared/provenance";
 import type { WalletReport } from "./report-schema";
 
 /**

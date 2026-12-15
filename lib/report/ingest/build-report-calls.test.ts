@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { parseConfig } from "@/lib/config";
+import { parseConfig } from "@/lib/config/config";
 import { REPORT_USDC, reportEnv } from "@/tests/support/report-env";
 import { sampleSignature } from "@/tests/support/solana-samples";
 import { buildWalletReport } from "./build-report";

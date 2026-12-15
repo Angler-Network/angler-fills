@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { getApiJson, RateLimitedError } from "@/lib/api/read-json";
-import { MS_PER_SECOND } from "@/lib/time";
+import { MS_PER_SECOND } from "@/lib/shared/time";
 import { reportUrl, walletReportSchema, type WalletReport } from "@/lib/report/ingest/report-schema";
 
 export type ReportState =

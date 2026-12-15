@@ -1,4 +1,4 @@
-import { nonNegativeInt, positiveInt, positiveIntMax } from "@/lib/env-parsers";
+import { nonNegativeInt, positiveInt, positiveIntMax } from "@/lib/config/env-parsers";
 
 const MAX_PERCENT = 99;
 

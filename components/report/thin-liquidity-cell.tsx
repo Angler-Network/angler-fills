@@ -1,4 +1,4 @@
-import { formatPercent, formatUsdWhole } from "@/lib/format";
+import { formatPercent, formatUsdWhole } from "@/lib/shared/format";
 import { Badge } from "@/components/ui/badge";
 import type { CostRow } from "@/lib/report/view/row-types";
 

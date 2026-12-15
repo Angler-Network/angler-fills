@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MS_PER_MINUTE } from "@/lib/time";
+import { MS_PER_MINUTE } from "@/lib/shared/time";
 import { inUtcHours, nextRefreshDelayMs, refreshEveryMs } from "./keep-warm-schedule";
 
 const HOURS = { from: 5, to: 10 };

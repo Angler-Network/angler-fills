@@ -1,5 +1,5 @@
 import type Decimal from "decimal.js";
-import { Money, parseDecimal } from "../money";
+import { Money, parseDecimal } from "../shared/money";
 import type { Swap } from "./types";
 
 type BoundInput = {

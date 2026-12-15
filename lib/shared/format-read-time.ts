@@ -1,6 +1,6 @@
 import { formatDuration, formatRelativeTime } from "./format";
 import type { Provenance } from "./provenance";
-import { formatUtcClock, formatUtcMinute, formatUtcSecond } from "./report/view/format-time";
+import { formatUtcClock, formatUtcMinute, formatUtcSecond } from "./format-time";
 import { MS_PER_SECOND } from "./time";
 
 type ReadTime = Pick<Provenance, "readAt" | "newestReadAt" | "mode">;

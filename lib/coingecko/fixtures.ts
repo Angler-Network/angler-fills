@@ -1,5 +1,5 @@
 import "server-only";
-import { FIXTURES_DIR } from "@/lib/fixtures-dir";
+import { FIXTURES_DIR } from "@/lib/config/fixtures-dir";
 import { readFixtureIn, writeFixtureIn } from "@/lib/upstream/fixtures";
 import { CoingeckoError } from "./errors";
 import type { CoingeckoRequest } from "./request";

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { provenanceSchema } from "@/lib/provenance";
+import { provenanceSchema } from "@/lib/shared/provenance";
 import { reportRowSchema, reportSourceSchema } from "../ingest/report-schema";
 
 // The JSON of GET /api/report/tx/[signature]. The page parses it with this schema and takes its types from here.

@@ -1,4 +1,4 @@
-import { formatTokenAmount } from "@/lib/format";
+import { formatTokenAmount } from "@/lib/shared/format";
 import type { LatencyToken } from "@/lib/report/ingest/latency-schema";
 import { shortAddress } from "@/lib/solana/tokens";
 

@@ -3,7 +3,7 @@ import { poolOhlcvRequest } from "./pool-ohlcv";
 import type { CoingeckoRequest } from "./request";
 import { tokenPoolsRequest } from "./token-pools";
 import { walletTradesRequest } from "./wallet-trades";
-import { MS_PER_DAY } from "@/lib/time";
+import { MS_PER_DAY } from "@/lib/shared/time";
 
 // The report reads these requests in demo mode and the fixture recorder writes them. Both must build them
 // with the functions in this file, because the request decides the fixture file name.

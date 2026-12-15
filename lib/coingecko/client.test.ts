@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { type AppConfig, parseConfig } from "@/lib/config";
+import { type AppConfig, parseConfig } from "@/lib/config/config";
 import { coingeckoGet, fetchPublic } from "./client";
 import { CoingeckoError } from "./errors";
 import { collectReadTime } from "./read-time";

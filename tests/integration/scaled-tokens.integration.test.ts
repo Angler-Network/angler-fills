@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import quoteExample from "@/tests/support/jupiter-quote.example.json";
 import { poolsResponseSchema } from "@/lib/spot/api";
-import { Money } from "@/lib/money";
+import { Money } from "@/lib/shared/money";
 import { JUP } from "./support/addresses";
 import { COINGECKO_BASE_PATH, HOSTS, useDemoEnv, useLiveEnv } from "./support/env";
 import { fakeRpc } from "./support/fake-rpc";

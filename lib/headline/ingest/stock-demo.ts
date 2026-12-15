@@ -1,5 +1,5 @@
 import { readRecordedBacktestTokens } from "@/lib/coingecko/manifest";
-import type { AppConfig } from "@/lib/config";
+import type { AppConfig } from "@/lib/config/config";
 import { stockOfMint } from "@/lib/headline/stocks";
 import { HeadlineDataError } from "./data-error";
 

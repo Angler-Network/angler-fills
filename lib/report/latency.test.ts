@@ -10,7 +10,7 @@ import {
   type TradedToken,
   withinNewsAge,
 } from "./latency";
-import { computeSwapCost } from "./swap-cost";
+import { computeSwapCost } from "../shared/market/swap-cost";
 import { marketData, PARAMS, swap, TOKEN_A, USDC } from "@/tests/support/report-helpers";
 
 const SWAP_TIMESTAMP = Date.UTC(2026, 11, 8, 12, 0, 30) / 1000;

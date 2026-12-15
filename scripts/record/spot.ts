@@ -5,7 +5,7 @@ import { poolOhlcvRequest } from "@/lib/coingecko/pool-ohlcv";
 import { searchPoolsRequest, searchPoolsSchema } from "@/lib/coingecko/search-pools";
 import { tokenPoolsRequest, tokenPoolsSchema } from "@/lib/coingecko/token-pools";
 import { tokenPriceRequests, tokenPriceSchema } from "@/lib/coingecko/token-price";
-import type { AppConfig } from "@/lib/config";
+import type { AppConfig } from "@/lib/config/config";
 import { getSellTokens } from "@/lib/solana/tokens";
 import { rankPools } from "@/lib/spot/main-pool";
 import { tokenSide } from "@/lib/spot/pools";

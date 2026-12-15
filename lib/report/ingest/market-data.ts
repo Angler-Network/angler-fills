@@ -5,13 +5,13 @@ import { type Pool, poolListSchema, poolSchema } from "@/lib/coingecko/pool";
 import { poolRequest } from "@/lib/coingecko/pool-details";
 import { poolCandlesRequest, solPoolsRequest } from "@/lib/coingecko/report-requests";
 import type { CoingeckoRequest } from "@/lib/coingecko/request";
-import type { AppConfig } from "@/lib/config";
+import type { AppConfig } from "@/lib/config/config";
 import type { MinuteCandle, SolPool, Swap, SwapMarketData } from "../types";
 import { getOrNull } from "@/lib/coingecko/get-or-null";
 import { poolCandlePlan, solCandlePlan } from "./candle-plan";
 import { cachedGet, type ReadCache } from "./request-cache";
 import { readSolFeeCandles, type SolFeeCandles, toMinuteCandles } from "./sol-fee-candles";
-import { rankSolFeePools } from "./sol-fee-pool";
+import { rankSolFeePools } from "../../shared/market/sol-fee-pool";
 
 /** The pool's base and quote candles are USD prices of its two tokens: pick the series of the token the wallet traded. */
 function seriesOf(pool: Pool | null, token: string, base: MinuteCandle[], quote: MinuteCandle[]): MinuteCandle[] {

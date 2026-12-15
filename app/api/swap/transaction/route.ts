@@ -2,7 +2,7 @@ import type { NextRequest } from "next/server";
 import { fetchSwapTransaction } from "@/lib/jupiter/client";
 import { apiFailure, failureResponse, invalidInput } from "@/lib/api/api-error";
 import { json } from "@/lib/api/json";
-import { getConfig } from "@/lib/config";
+import { getConfig } from "@/lib/config/config";
 import { swapErrorResponse } from "@/lib/swap/http";
 import { prepareSwap } from "@/lib/swap/prepare";
 import { transactionRequestSchema } from "@/lib/jupiter/requests";

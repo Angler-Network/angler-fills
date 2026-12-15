@@ -1,7 +1,7 @@
 import "server-only";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { FIXTURES_DIR } from "@/lib/fixtures-dir";
+import { FIXTURES_DIR } from "@/lib/config/fixtures-dir";
 import { isSolanaSignature } from "./signature";
 
 export const SOLANA_SUBDIR = "solana";

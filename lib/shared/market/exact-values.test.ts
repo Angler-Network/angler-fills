@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { exactValues, marketRatio } from "./exact-values";
-import { ruleLabel } from "./labels";
-import type { PricedRow } from "./row-types";
+import { ruleLabel } from "../../report/view/labels";
+import type { PricedRow } from "../../report/view/row-types";
 import { sampleReport } from "@/tests/support/report-sample";
 
 function pricedRow(signature: string): PricedRow {

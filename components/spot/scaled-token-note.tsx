@@ -1,4 +1,4 @@
-import { MS_PER_SECOND } from "@/lib/time";
+import { MS_PER_SECOND } from "@/lib/shared/time";
 import { multiplierAt, type ScaledUi } from "@/lib/solana/scaled-ui";
 
 type ScaledTokenNoteProps = {

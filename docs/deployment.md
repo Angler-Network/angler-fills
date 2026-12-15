@@ -24,7 +24,7 @@ To pin a release, use `sha-<short commit>` instead of `main`.
 
 ## Environment
 
-"Required" means the app does not start without the value. In the image every required key has its default from `.env.example`, so you set only what you want to change. The check is in `lib/config.ts`.
+"Required" means the app does not start without the value. In the image every required key has its default from `.env.example`, so you set only what you want to change. The check is in `lib/config/config.ts`.
 
 | Key                                     | Secret                    | Required | Default                                                                                                         |
 | --------------------------------------- | ------------------------- | -------- | --------------------------------------------------------------------------------------------------------------- |

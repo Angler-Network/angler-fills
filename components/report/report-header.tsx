@@ -3,7 +3,7 @@ import { JsonLink } from "@/components/ui/json-link";
 import { ModeBadge } from "@/components/ui/mode-badge";
 import type { WalletReport } from "@/lib/report/ingest/report-schema";
 import { reportUrl } from "@/lib/report/ingest/report-schema";
-import { formatUtcIso } from "@/lib/report/view/format-time";
+import { formatUtcIso } from "@/lib/shared/format-time";
 
 type ReportHeaderProps = {
   report: WalletReport;

@@ -1,5 +1,5 @@
 import type { UtcHours } from "@/lib/headline/keep-warm-env";
-import { MS_PER_DAY, MS_PER_SECOND, SECONDS_PER_HOUR } from "@/lib/time";
+import { MS_PER_DAY, MS_PER_SECOND, SECONDS_PER_HOUR } from "@/lib/shared/time";
 
 const MS_PER_HOUR = SECONDS_PER_HOUR * MS_PER_SECOND;
 

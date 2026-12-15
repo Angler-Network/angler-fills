@@ -3,7 +3,7 @@ import { fetchQuote } from "@/lib/jupiter/client";
 import { errorResponse } from "@/lib/jupiter/http";
 import { type QuoteAnswer, quoteProvenance } from "@/lib/jupiter/quote-answer";
 import { quoteRequestSchema } from "@/lib/jupiter/requests";
-import { getConfig } from "@/lib/config";
+import { getConfig } from "@/lib/config/config";
 import { networkFeeEstimate } from "@/lib/swap/fee-estimate";
 
 export const dynamic = "force-dynamic";

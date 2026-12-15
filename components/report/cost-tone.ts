@@ -1,5 +1,5 @@
 import type { CostLevels } from "@/lib/pretrade/cost-level";
-import { BPS_SCALE, parseDecimal } from "@/lib/money";
+import { BPS_SCALE, parseDecimal } from "@/lib/shared/money";
 
 /**
  * The colour of a cost by its level, with the swap card's levels (`SWAP_COST_MEDIUM_BPS`, `SWAP_COST_HIGH_BPS`): plain

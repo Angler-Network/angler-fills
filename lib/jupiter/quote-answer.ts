@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { type Provenance, provenanceSchema } from "@/lib/provenance";
+import { type Provenance, provenanceSchema } from "@/lib/shared/provenance";
 import { networkFeeEstimateSchema } from "@/lib/swap/fee-estimate-schema";
 import { quoteSchema } from "./schema";
 

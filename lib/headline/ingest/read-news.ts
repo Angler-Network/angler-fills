@@ -5,7 +5,7 @@ import { getNews, type NewsArgs, type NewsItem, type NewsPage } from "@/lib/angl
 import { collectNews, NEWS_MAX_PAGES } from "@/lib/angler/news-window";
 import { newsForEquity, newsForSymbol, newsForToken } from "@/lib/angler/token-match";
 import type { Coin } from "@/lib/coingecko/coin";
-import type { AppConfig } from "@/lib/config";
+import type { AppConfig } from "@/lib/config/config";
 import type { TokenizedStock } from "@/lib/headline/stocks";
 import type { HeadlineWindow } from "./window";
 

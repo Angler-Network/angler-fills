@@ -1,8 +1,8 @@
 import { connection } from "next/server";
-import { formatInteger } from "@/lib/format";
+import { formatInteger } from "@/lib/shared/format";
 import { readRepoStars } from "@/lib/github/stars";
 import { shownStars } from "@/lib/github/shown-stars";
-import { REPOSITORY_URL } from "@/lib/links";
+import { REPOSITORY_URL } from "@/lib/shared/links";
 
 /** The GitHub mark (Octicons `mark-github`, MIT). */
 function GithubMark() {

@@ -1,4 +1,4 @@
-import { getConfig } from "@/lib/config";
+import { getConfig } from "@/lib/config/config";
 import { buildRobotsTxt } from "@/lib/seo/robots-txt";
 import { siteOrigin } from "@/lib/seo/read-docs";
 

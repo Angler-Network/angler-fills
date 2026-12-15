@@ -1,5 +1,5 @@
 import type { Ohlcv } from "@/lib/coingecko/ohlcv";
-import { marketPrice } from "../market-price";
+import { marketPrice } from "../../shared/market/market-price";
 import type { MinuteCandle, SolPool } from "../types";
 
 export function toMinuteCandles(ohlcv: Ohlcv | null): MinuteCandle[] {
