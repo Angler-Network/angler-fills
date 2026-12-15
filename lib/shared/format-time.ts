@@ -1,4 +1,5 @@
-import { MS_PER_SECOND } from "@/lib/shared/time";
+import { parseDecimal } from "@/lib/shared/money";
+import { HOURS_PER_DAY, MINUTES_PER_HOUR, MS_PER_SECOND, SECONDS_PER_MINUTE } from "@/lib/shared/time";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"] as const;
 const TWO_DIGITS = 2;
@@ -49,4 +50,16 @@ export function formatUtcDayMonth(iso: string): string {
 /** A day, "14 Jun 2026". */
 export function formatUtcDay(iso: string): string {
   return parts(new Date(iso)).day;
+}
+
+/** Whole seconds as the two largest units: `2 d 3 h`, `5 min 12 s`, `42 s`. The exact seconds belong in a tooltip. */
+export function formatDelay(seconds: string): string {
+  const total = parseDecimal(seconds).toDecimalPlaces(0).toNumber();
+  const minutes = Math.floor(total / SECONDS_PER_MINUTE);
+  const hours = Math.floor(minutes / MINUTES_PER_HOUR);
+  const days = Math.floor(hours / HOURS_PER_DAY);
+  if (days > 0) return `${days} d ${hours % HOURS_PER_DAY} h`;
+  if (hours > 0) return `${hours} h ${minutes % MINUTES_PER_HOUR} min`;
+  if (minutes > 0) return `${minutes} min ${total % SECONDS_PER_MINUTE} s`;
+  return `${total} s`;
 }

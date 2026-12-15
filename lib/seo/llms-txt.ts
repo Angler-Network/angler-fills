@@ -3,7 +3,7 @@ import { formatPercent } from "@/lib/shared/format";
 import { PROVIDERS, REPOSITORY_URL } from "@/lib/shared/links";
 import type { RateLimitSettings } from "@/lib/rate-limit/request-limit";
 import { mcpToolDocs } from "@/lib/mcp/tool-docs";
-import type { ApiRouteDoc } from "./api-docs";
+import type { ApiRouteDoc } from "./api-docs-types";
 import { parametersOf } from "./openapi";
 
 type Json = Record<string, unknown>;

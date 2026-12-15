@@ -1,4 +1,4 @@
-import { NEWS_MAX_PAGES } from "@/lib/angler/news-window";
+import { NEWS_MAX_PAGES } from "@/lib/angler/news-pages";
 import { z } from "zod";
 import { type LabelledAddress, labelledAddressList } from "@/lib/config/address-list";
 import { solanaSignatureSchema } from "@/lib/solana/signature";

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { sampleReport } from "@/tests/support/report-sample";
-import { formatDelay, newsOverview, otherSwapsNote, sortLatency } from "./latency-view";
+import { formatDelay } from "@/lib/shared/format-time";
+import { newsOverview, otherSwapsNote, sortLatency } from "./latency-view";
 
 describe("formatDelay", () => {
   it("shows the two largest units of the whole seconds", () => {

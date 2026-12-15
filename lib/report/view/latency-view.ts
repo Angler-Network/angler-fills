@@ -1,19 +1,6 @@
 import { formatCount, formatDuration, formatUsd } from "@/lib/shared/format";
 import { parseDecimal } from "../../shared/money";
 import type { Latency, LatencyEntry, UnreadReason } from "../ingest/latency-schema";
-import { HOURS_PER_DAY, MINUTES_PER_HOUR, SECONDS_PER_MINUTE } from "@/lib/shared/time";
-
-/** Whole seconds as the two largest units: `2 d 3 h`, `5 min 12 s`, `42 s`. The exact seconds belong in a tooltip. */
-export function formatDelay(seconds: string): string {
-  const total = parseDecimal(seconds).toDecimalPlaces(0).toNumber();
-  const minutes = Math.floor(total / SECONDS_PER_MINUTE);
-  const hours = Math.floor(minutes / MINUTES_PER_HOUR);
-  const days = Math.floor(hours / HOURS_PER_DAY);
-  if (days > 0) return `${days} d ${hours % HOURS_PER_DAY} h`;
-  if (hours > 0) return `${hours} h ${minutes % MINUTES_PER_HOUR} min`;
-  if (minutes > 0) return `${minutes} min ${total % SECONDS_PER_MINUTE} s`;
-  return `${total} s`;
-}
 
 const STATUS_ORDER: Record<LatencyEntry["status"], number> = {
   matched: 0,

@@ -1,5 +1,6 @@
+import type { MinuteCandle } from "@/lib/shared/market/candle";
 import type { SwapCostParams } from "@/lib/shared/market/swap-cost";
-import type { MinuteCandle, Swap, SwapMarketData } from "@/lib/report/types";
+import type { Swap, SwapMarketData } from "@/lib/report/types";
 
 export const MINUTE = Date.UTC(2026, 11, 8, 12, 0, 0) / 1000;
 

@@ -4,7 +4,7 @@ import type { TimelineSummary } from "@/lib/headline/timeline/schema";
 import type { TimelineStep, TimelineStepKey } from "@/lib/headline/timeline/timeline";
 import { parseDecimal } from "@/lib/shared/money";
 import { formatUtcSecond } from "@/lib/shared/format-time";
-import { formatDelay } from "@/lib/report/view/latency-view";
+import { formatDelay } from "@/lib/shared/format-time";
 import { MS_PER_SECOND, SECONDS_PER_MINUTE } from "@/lib/shared/time";
 import type { Tone } from "./trade-row";
 

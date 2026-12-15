@@ -1,9 +1,9 @@
+import type { PricePoint } from "@/lib/shared/market/candle";
 import { headlineFields } from "@/lib/angler/article";
 import type { NewsItem } from "@/lib/angler/news";
 import { isPastNewsAge } from "@/lib/angler/news-age";
 import { newsForToken, type TokenRef } from "@/lib/angler/token-match";
 import type { Pool, PoolToken } from "@/lib/coingecko/pool";
-import type { PricePoint } from "@/lib/headline/types";
 import { parseDecimal, toDecimalString } from "../shared/money";
 import type { LatencyArticle, LatencyEntry, LatencyToken, UnreadReason } from "./ingest/latency-schema";
 import type { SwapCost } from "../shared/market/swap-cost";

@@ -1,6 +1,7 @@
+import type { MinuteCandle } from "@/lib/shared/market/candle";
 import type { Ohlcv } from "@/lib/coingecko/ohlcv";
 import { marketPrice } from "../../shared/market/market-price";
-import type { MinuteCandle, SolPool } from "../types";
+import type { SolPool } from "../types";
 
 export function toMinuteCandles(ohlcv: Ohlcv | null): MinuteCandle[] {
   return (ohlcv?.candles ?? []).map(({ time, open, high, low, close }) => ({

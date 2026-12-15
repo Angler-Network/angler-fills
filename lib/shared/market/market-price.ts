@@ -1,5 +1,5 @@
+import type { MinuteCandle } from "@/lib/shared/market/candle";
 import { parseDecimal } from "../money";
-import type { MinuteCandle } from "../../report/types";
 import { SECONDS_PER_MINUTE } from "@/lib/shared/time";
 
 type MarketPriceRule = "prev_close" | "own_open" | "nearest";

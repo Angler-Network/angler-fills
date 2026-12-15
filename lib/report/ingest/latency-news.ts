@@ -1,7 +1,8 @@
 import "server-only";
 import { AnglerError } from "@/lib/angler/errors";
 import { getNews, normalizeSymbol } from "@/lib/angler/news";
-import { collectNews, NEWS_MAX_PAGES, type NewsWindow } from "@/lib/angler/news-window";
+import { NEWS_MAX_PAGES } from "@/lib/angler/news-pages";
+import { collectNews, type NewsWindow } from "@/lib/angler/news-window";
 import { readRecordedManifest } from "@/lib/coingecko/manifest";
 import type { WalletWindow } from "@/lib/coingecko/report-requests";
 import type { AppConfig } from "@/lib/config/config";

@@ -1,3 +1,5 @@
+import type { MinuteCandle } from "@/lib/shared/market/candle";
+
 // Input types of the report math. They do not depend on Coingecko schemas: a mapper converts responses to them.
 // Every amount and price is a decimal string. Amounts are in token units (decimals applied), not base units.
 
@@ -61,15 +63,6 @@ export type SwapScaledUi = { mint: string } & (
   /** The mint could not be read, so the swap keeps Coingecko's units whatever they are. */
   | { unit: "not_read" }
 );
-
-/** One minute OHLCV candle in USD. `timestamp` is unix seconds of the minute's start. */
-export type MinuteCandle = {
-  timestamp: number;
-  open: string;
-  high: string;
-  low: string;
-  close: string;
-};
 
 /** The pool whose minute candles price SOL for the network fee. */
 export type SolPool = {

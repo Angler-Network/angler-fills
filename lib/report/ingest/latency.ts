@@ -1,3 +1,4 @@
+import type { PricePoint } from "@/lib/shared/market/candle";
 import "server-only";
 import { normalizeSymbol } from "@/lib/angler/news";
 import type { NewsWindow } from "@/lib/angler/news-window";
@@ -7,7 +8,6 @@ import { poolRequest } from "@/lib/coingecko/pool-details";
 import { poolCandlesRequest, type WalletWindow } from "@/lib/coingecko/report-requests";
 import type { AppConfig } from "@/lib/config/config";
 import { firstCandleOpeningAtOrAfter, usableCandles } from "@/lib/shared/market/entry-exit";
-import type { PricePoint } from "@/lib/headline/types";
 import { CoingeckoError } from "@/lib/coingecko/errors";
 import { SiteLimitError } from "@/lib/coingecko/site-limit";
 import {
