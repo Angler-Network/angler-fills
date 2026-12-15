@@ -1,13 +1,20 @@
 import "server-only";
 import { type AppConfig, getConfig } from "@/lib/config/config";
 import { backtestUrl, type BacktestResponse } from "@/lib/headline/schema/api";
+import { lockRule } from "@/lib/headline/rule-lock/lock-rule";
 import type { Rule } from "@/lib/headline/types";
 import { MS_PER_SECOND } from "@/lib/shared/time";
 import { TtlCache } from "@/lib/shared/async/ttl-cache";
-import { lockedBacktest } from "./locked-backtest";
+import { buildBacktest } from "./build-backtest";
 
 // On `globalThis`: the start-up warm-up (instrumentation.ts) runs in its own bundle, with its own copy of this module.
 const store = globalThis as { headlineBacktestCache?: TtlCache<BacktestResponse> };
+
+/** Locks the rule first and then builds its result, so the memo is older than every read of the result. */
+async function lockedBacktest(rule: Rule, config: AppConfig = getConfig()): Promise<BacktestResponse> {
+  const lock = await lockRule(rule, config);
+  return { ...(await buildBacktest(rule, config)), lock };
+}
 
 /**
  * The backtest of a rule with its lock, kept for `HEADLINE_BACKTEST_CACHE_SECONDS`: a token with many headlines reads up to

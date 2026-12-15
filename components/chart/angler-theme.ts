@@ -1,11 +1,16 @@
 import type { Theme } from "@angler-network/charts";
-import { themeColor } from "./theme-color";
 
 const GRID_ALPHA = 0.045;
 const SURFACE_ALPHA = 0.94;
 const CROSSHAIR_ALPHA = 0.55;
 const VOLUME_ALPHA = 0.28;
 const CHART_FONT_SIZE_PX = 11;
+
+/** A theme token (`--app-up`) as a CSS color for the chart canvas, which cannot read Tailwind classes. */
+function themeColor(token: string, alpha = 1): string {
+  const channels = getComputedStyle(document.documentElement).getPropertyValue(token).trim().split(/\s+/).join(", ");
+  return alpha === 1 ? `rgb(${channels})` : `rgba(${channels}, ${alpha})`;
+}
 
 /** The chart's colors from the page's design tokens, which the canvas cannot read from Tailwind classes. */
 export function anglerTheme(): Theme {

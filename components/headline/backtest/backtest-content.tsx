@@ -9,10 +9,13 @@ import type { RulePatch } from "@/lib/headline/types";
 import { SECONDS_PER_MINUTE } from "@/lib/shared/time";
 import { emptyNotices } from "@/lib/headline/view/backtest/news/empty-state";
 import { type FunnelSegment, funnelOf } from "@/lib/headline/view/backtest/news/funnel";
-import { stockNotice } from "@/lib/headline/view/backtest/news/stock-notice";
+import { type StockNotice as StockNoticeView, stockNotice } from "@/lib/headline/view/backtest/news/stock-notice";
 import { rowSources } from "@/lib/headline/view/backtest/news/row-sources";
 import { testedLine } from "@/lib/headline/view/backtest/news/spans";
 import { replayPageUrl } from "@/lib/headline/view/rule/rule-link";
+import type { TimelineSummary } from "@/lib/headline/timeline/schema";
+import { summaryText } from "@/lib/headline/view/trades/timeline-view";
+import { Card } from "@/components/ui/card";
 import { BacktestProvenance } from "./backtest-provenance";
 import { BacktestSources } from "./backtest-sources";
 import { BacktestTotals } from "./backtest-totals";
@@ -22,10 +25,48 @@ import { LateEntryCard } from "../study/late-entry-card";
 import { PublisherOutCard } from "../study/publisher-out-card";
 import { ReceivedWithinCard } from "../study/received-within-card";
 import type { RowReplay } from "../trades/row-replay";
-import { StockNotice } from "./stock-notice";
 import { TradeChart } from "./trade-chart";
 import { TradeTable } from "../trades/trade-table";
-import { TimelineSummaryLine } from "./timeline-summary";
+
+type StockNoticeProps = {
+  notice: StockNoticeView;
+};
+
+/** The label and the three things to know about a tokenized stock's result, above the rest of it. */
+function StockNotice({ notice }: StockNoticeProps) {
+  return (
+    <div
+      role="note"
+      className="flex flex-col gap-1.5 rounded-card border border-app-hairline bg-app-card shadow-card p-4 text-control text-app-muted"
+    >
+      <p className="flex items-center gap-2 text-app-ink">
+        <span className="rounded-control bg-app-chip px-2 py-0.5 text-caption font-semibold">{notice.label}</span>
+        Tokenized stock
+      </p>
+      {notice.lines.map((line) => (
+        <p key={line}>{line}</p>
+      ))}
+    </div>
+  );
+}
+
+type TimelineSummaryLineProps = {
+  summary: TimelineSummary;
+};
+
+/** How fast the rule's trades came after the headline, and how much of the move the price held by then. */
+function TimelineSummaryLine({ summary }: TimelineSummaryLineProps) {
+  const text = summaryText(summary);
+  if (text === null) return null;
+  return (
+    <Card titleId="speed-title" title="From the headline to the entry">
+      <p className="text-control text-app-ink">{text}</p>
+      <p className="text-caption text-app-muted">
+        Open a trade below for its own timeline: each moment, its seconds and the price then.
+      </p>
+    </Card>
+  );
+}
 
 type BacktestContentProps = {
   response: BacktestResponse;

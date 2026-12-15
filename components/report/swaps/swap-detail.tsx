@@ -1,12 +1,13 @@
 import { Fragment } from "react";
 import { DataTable, DATA_ROW } from "@/components/ui/data-table";
 import type { ReportRow, WalletReport } from "@/lib/report/schema/report-schema";
+import { reasonText } from "@/lib/report/view/swaps/unreliable-text";
+import type { UnreliableRow } from "@/lib/report/view/swaps/row-types";
 import { AmountCell } from "./amount-cell";
 import { ExpectedRealizedRow } from "./expected-realized-row";
-import { PricedCells } from "./priced-cells";
+import { PricedCells, TABLE_COLUMNS } from "./priced-cells";
 import { TransactionCell } from "./transaction-cell";
 import { UnpricedCell } from "./unpriced-cell";
-import { UnreliableReasons } from "./unreliable-reasons";
 
 const HEADINGS = [
   "Transaction (UTC)",
@@ -18,6 +19,26 @@ const HEADINGS = [
   "Cost (USD, bps)",
   "Thin liquidity (share of pool)",
 ] as const;
+
+type UnreliableReasonsProps = {
+  row: UnreliableRow;
+};
+
+/** The rules the swap's market price failed, under the row that shows its figures. */
+function UnreliableReasons({ row }: UnreliableReasonsProps) {
+  return (
+    <td colSpan={TABLE_COLUMNS} className="px-3 pb-2">
+      <div className="text-app-warn">Market price unreliable. The cost above is not in the totals.</div>
+      <ul className="mt-1 list-disc pl-5 text-app-muted">
+        {row.reasons.map((reason) => (
+          <li key={reason.rule === "stale_price" ? `${reason.rule}-${reason.side}` : reason.rule}>
+            {reasonText(reason)}
+          </li>
+        ))}
+      </ul>
+    </td>
+  );
+}
 
 type SwapDetailProps = {
   legs: readonly ReportRow[];
