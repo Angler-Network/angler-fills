@@ -7,7 +7,6 @@ import { type ChartCandle, pricePrecision } from "@/lib/spot/chart/chart-data";
 import { type ChartFacts, chartSummary, summaryFacts } from "@/lib/spot/chart/chart-summary";
 import { anglerTheme } from "./angler-theme";
 import { CloseLineChart } from "./close-line-chart";
-import { SORA_FONT_URL } from "./sora-font";
 
 type PoolChartProps = {
   candles: readonly ChartCandle[];
@@ -23,6 +22,12 @@ type ChartState = "loading" | "ready" | "error";
 const MS_PER_SECOND = 1000;
 /** The library refreshes its own summary at most once a second; this one follows a pan or a zoom about as fast. */
 const SUMMARY_REFRESH_MS = 2000;
+
+/**
+ * The Sora file the chart engine loads in its worker, which has its own font set. `app/globals.css` names the same
+ * file in its `@font-face` rule: CSS cannot import this constant, so a renamed file needs both changed.
+ */
+const SORA_FONT_URL = "/fonts/sora-latin.3dc379dc.woff2";
 
 function toBars(candles: readonly ChartCandle[]): Bar[] {
   return candles.map((candle) => ({ ...candle, time: candle.time * MS_PER_SECOND }));
