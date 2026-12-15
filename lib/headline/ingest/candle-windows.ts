@@ -1,7 +1,7 @@
+import type { MinuteCandle } from "@/lib/shared/market/candle";
 import { type MinuteWindow, ohlcvSchema, planMinuteWindows } from "@/lib/coingecko/ohlcv";
 import { getOrNull } from "@/lib/coingecko/get-or-null";
 import { mapLimit } from "@/lib/shared/async/map-limit";
-import type { MinuteCandle } from "@/lib/report/types";
 import type { TokenSide } from "@/lib/spot/api";
 import { HOLDING_MINUTES_MAX } from "@/lib/headline/types";
 import { candlePageRequest } from "./requests";

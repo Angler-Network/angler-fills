@@ -1,9 +1,10 @@
+import type { MinuteCandle } from "@/lib/shared/market/candle";
 import type { TokenChange } from "@/lib/solana/network-fee-read";
 import { multiplierAt, multiplierBasis, type ScaledUi, toUiAmount, toUiPrice } from "@/lib/solana/scaled-ui";
 import type { ScaledMints } from "./scaled-mints";
 import type Decimal from "decimal.js";
 import { Money, parseDecimal } from "@/lib/shared/money";
-import type { MinuteCandle, Swap, SwapScaledUi } from "../types";
+import type { Swap, SwapScaledUi } from "../types";
 
 type ReportedUnit = "raw" | "ui" | "unknown";
 

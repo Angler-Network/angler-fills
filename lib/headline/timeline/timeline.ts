@@ -1,6 +1,6 @@
+import type { MinuteCandle } from "@/lib/shared/market/candle";
 import { BPS_SCALE, parseDecimal, toDecimalString } from "@/lib/shared/money";
 import { type MarketPrice, marketPrice } from "@/lib/shared/market/market-price";
-import type { MinuteCandle } from "@/lib/report/types";
 import type { Side } from "@/lib/headline/types";
 import { MS_PER_SECOND } from "@/lib/shared/time";
 

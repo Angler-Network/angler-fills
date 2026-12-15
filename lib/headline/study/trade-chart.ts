@@ -1,4 +1,4 @@
-import type { MinuteCandle } from "@/lib/report/types";
+import type { MinuteCandle } from "@/lib/shared/market/candle";
 import { SECONDS_PER_MINUTE } from "@/lib/shared/time";
 import type { TradeResult } from "../types";
 import type { TradeCharts } from "./schema";

@@ -1,3 +1,4 @@
+import type { PricePoint } from "@/lib/shared/market/candle";
 import {
   formatPercent,
   formatRate,
@@ -7,14 +8,14 @@ import {
   formatInteger,
 } from "@/lib/shared/format";
 import type { Article } from "@/lib/headline/api";
-import type { PricedTrade, PricePoint, TradeResult } from "@/lib/headline/types";
+import type { PricedTrade, TradeResult } from "@/lib/headline/types";
 import { parseDecimal } from "@/lib/shared/money";
 import type { ExactValue } from "@/lib/shared/market/exact-values";
 import { formatUtcSecond } from "@/lib/shared/format-time";
 import type { EdgeCheck } from "@/lib/headline/edge";
 import { isPricedTrade } from "@/lib/headline/priced-trade";
 import { noEdgeComparison } from "./edge-text";
-import { formatDelay } from "@/lib/report/view/latency-view";
+import { formatDelay } from "@/lib/shared/format-time";
 import { MS_PER_SECOND } from "@/lib/shared/time";
 
 /** The name of the cost column and of its lines in the exact values: only the exit leg grows with the gross, the entry stays at the rule's size. */

@@ -10,7 +10,8 @@ import {
   newsRequest,
   normalizeSymbol,
 } from "@/lib/angler/news";
-import { collectNews, NEWS_MAX_PAGES } from "@/lib/angler/news-window";
+import { NEWS_MAX_PAGES } from "@/lib/angler/news-pages";
+import { collectNews } from "@/lib/angler/news-window";
 import type { FixtureManifest } from "@/lib/coingecko/manifest";
 import type { AppConfig } from "@/lib/config/config";
 import { headlineWindow } from "@/lib/headline/ingest/window";

@@ -1,5 +1,5 @@
+import type { MinuteCandle } from "@/lib/shared/market/candle";
 import { parseDecimal } from "@/lib/shared/money";
-import type { MinuteCandle } from "@/lib/report/types";
 import { spreadOf } from "@/lib/headline/study/stats";
 import { isPricedTrade } from "@/lib/headline/priced-trade";
 import type { Side, TradeResult } from "@/lib/headline/types";

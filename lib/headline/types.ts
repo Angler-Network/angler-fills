@@ -1,4 +1,4 @@
-import type { MinuteCandle } from "@/lib/report/types";
+import type { MinuteCandle, PricePoint } from "@/lib/shared/market/candle";
 import type { EdgeCheck } from "./edge";
 
 export const IMPORTANCE_MIN = 0;
@@ -129,13 +129,6 @@ export type RealisedCost = {
   totalUsd: string;
   /** total / the rule's size x 10000. */
   totalBps: string;
-};
-
-export type PricePoint = {
-  /** Unix seconds of the candle start. */
-  candleTime: number;
-  /** Close of that candle: the last price traded in its minute. */
-  price: string;
 };
 
 type TradeStatus = "taken" | "blocked_by_cost" | "blocked_no_edge";

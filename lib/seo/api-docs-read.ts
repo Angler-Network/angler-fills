@@ -13,7 +13,7 @@ import {
   poolsResponseSchema,
   searchQuerySchema,
 } from "@/lib/spot/api";
-import type { ApiRouteDoc, ExampleInputs } from "./api-docs";
+import type { ApiRouteDoc, ExampleInputs } from "./api-docs-types";
 import {
   CANDLES_FIELDS,
   GAUGE_FIELDS,

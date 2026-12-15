@@ -1,8 +1,9 @@
+import type { PricePoint } from "@/lib/shared/market/candle";
 import type Decimal from "decimal.js";
 import { directed, priceMoveOf } from "@/lib/headline/backtest";
 import type { CloseCandle } from "@/lib/shared/market/entry-exit";
 import { isPricedTrade } from "@/lib/headline/priced-trade";
-import type { PricedTrade, PricePoint, Rule, TradeResult } from "@/lib/headline/types";
+import type { PricedTrade, Rule, TradeResult } from "@/lib/headline/types";
 import { BPS_SCALE, Money, parseDecimal, toDecimalString } from "@/lib/shared/money";
 import { SECONDS_PER_MINUTE } from "@/lib/shared/time";
 import type { LateEntry, LateEntryRow } from "./late-entry-schema";
