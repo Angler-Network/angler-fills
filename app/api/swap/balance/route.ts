@@ -1,4 +1,4 @@
-import { apiFailure, failureResponse } from "@/lib/api/api-error";
+import { apiFailure, failureResponse } from "@/lib/api/errors/api-error";
 import { queryRoute } from "@/lib/api/query-route";
 import { getConfig } from "@/lib/config/config";
 import { balanceQuerySchema, type BalanceAnswer } from "@/lib/swap/balance-api";

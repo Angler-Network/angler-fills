@@ -1,4 +1,4 @@
-import type { StockNotice as StockNoticeView } from "@/lib/headline/view/backtest/stock-notice";
+import type { StockNotice as StockNoticeView } from "@/lib/headline/view/backtest/news/stock-notice";
 
 type StockNoticeProps = {
   notice: StockNoticeView;

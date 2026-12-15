@@ -1,6 +1,6 @@
 import type { Article } from "@/lib/headline/schema/api";
 import type { PoolView } from "@/lib/spot/api";
-import { mainPool, type PoolRule } from "@/lib/spot/main-pool";
+import { mainPool, type PoolRule } from "@/lib/spot/pools/main-pool";
 
 /** The latest headline of a token the landing lists: its article, and the site that published it. */
 export type LatestHeadline = Pick<Article, "title" | "url" | "importanceScore" | "ingestedAt"> & {

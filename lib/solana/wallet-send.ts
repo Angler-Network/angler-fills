@@ -6,7 +6,7 @@ import {
   type SolanaSignTransactionFeature,
 } from "@solana/wallet-standard-features";
 import type { Wallet, WalletAccount } from "@wallet-standard/base";
-import { signatureOfTransaction } from "./signature";
+import { signatureOfTransaction } from "./transaction/signature";
 import { SOLANA_CHAIN } from "./tokens";
 
 // Jupiter returns version 0 transactions (address lookup tables), which a legacy-only wallet cannot sign.

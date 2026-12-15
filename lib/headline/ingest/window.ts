@@ -1,4 +1,4 @@
-import { WALLET_WINDOW_DAYS } from "@/lib/coingecko/report-requests";
+import { WALLET_WINDOW_DAYS } from "@/lib/coingecko/endpoints/report-requests";
 import { MS_PER_DAY, MS_PER_MINUTE } from "@/lib/shared/time";
 
 export type HeadlineWindow = { from: Date; to: Date };

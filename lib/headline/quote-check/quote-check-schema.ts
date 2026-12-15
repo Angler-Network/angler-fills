@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { provenanceSchema } from "@/lib/shared/provenance";
-import { priceScaledUiSchema } from "@/lib/solana/scaled-unit";
+import { priceScaledUiSchema } from "@/lib/solana/scaled-ui/scaled-unit";
 
 const decimal = z.string();
 

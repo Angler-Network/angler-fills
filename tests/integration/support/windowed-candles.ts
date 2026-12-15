@@ -1,4 +1,4 @@
-import { OHLCV_MAX_LIMIT } from "@/lib/coingecko/ohlcv";
+import { OHLCV_MAX_LIMIT } from "@/lib/coingecko/endpoints/ohlcv";
 import { JUP_BACKTEST_POOL } from "./addresses";
 import { type UpstreamHandler, jsonResponse } from "./fake-upstream";
 import { recordedCandles } from "./recorded";

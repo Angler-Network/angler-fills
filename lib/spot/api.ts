@@ -1,9 +1,9 @@
 import { z } from "zod";
 import { solanaAddress } from "@/lib/config/address-list";
-import type { Candle, OhlcvTimeframe } from "@/lib/coingecko/ohlcv";
+import type { Candle, OhlcvTimeframe } from "@/lib/coingecko/endpoints/ohlcv";
 import { provenanceSchema } from "@/lib/shared/provenance";
-import { priceScaledUiSchema } from "@/lib/solana/scaled-unit";
-import { timeframeSchema } from "./intervals";
+import { priceScaledUiSchema } from "@/lib/solana/scaled-ui/scaled-unit";
+import { timeframeSchema } from "./chart/intervals";
 
 /** The contract between the /api/spot routes and the hooks that call them. Imported on both sides. */
 
@@ -46,7 +46,7 @@ const tokenView = z.object({
   imageUrl: z.string().optional(),
 });
 
-/** What the pools and search routes send: the `Pool` of lib/coingecko/pool.ts as JSON (undefined fields are left out). */
+/** What the pools and search routes send: the `Pool` of lib/coingecko/endpoints/pool.ts as JSON (undefined fields are left out). */
 const poolViewSchema = z.object({
   address: z.string(),
   name: z.string(),

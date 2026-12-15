@@ -1,9 +1,9 @@
-import { headlineFields } from "@/lib/angler/article";
+import { headlineFields } from "@/lib/angler/news/article";
 import { AnglerError } from "@/lib/angler/errors";
-import { isPastNewsAge } from "@/lib/angler/news-age";
-import type { NewsItem } from "@/lib/angler/news";
-import { newsForToken } from "@/lib/angler/token-match";
-import type { Pool, PoolToken } from "@/lib/coingecko/pool";
+import { isPastNewsAge } from "@/lib/angler/news/news-age";
+import type { NewsItem } from "@/lib/angler/news/news";
+import { newsForToken } from "@/lib/angler/news/token-match";
+import type { Pool, PoolToken } from "@/lib/coingecko/endpoints/pool";
 import type { AppConfig } from "@/lib/config/config";
 import { parseDecimal } from "@/lib/shared/money";
 import { MS_PER_MINUTE, MS_PER_SECOND } from "@/lib/shared/time";

@@ -1,4 +1,4 @@
-import { WALLET_WINDOW_DAYS } from "@/lib/coingecko/report-requests";
+import { WALLET_WINDOW_DAYS } from "@/lib/coingecko/endpoints/report-requests";
 import { backtestInput, reportInput, swapCostInput } from "./schemas";
 
 /** One tool of the MCP endpoint, as the server lists it and `llms.txt` describes it. */

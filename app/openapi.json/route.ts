@@ -1,6 +1,6 @@
 import { getConfig } from "@/lib/config/config";
-import { buildOpenApi } from "@/lib/seo/openapi";
-import { readApiRoutes, siteOrigin } from "@/lib/seo/read-docs";
+import { buildOpenApi } from "@/lib/seo/api-docs/openapi";
+import { readApiRoutes, siteOrigin } from "@/lib/seo/api-docs/read-docs";
 
 export const dynamic = "force-dynamic";
 

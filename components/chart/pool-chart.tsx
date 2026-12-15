@@ -3,8 +3,8 @@
 import type { Bar, ChartWidget } from "@angler-network/charts";
 import { keepTrueMinus } from "./true-minus";
 import { useEffect, useRef, useState } from "react";
-import { type ChartCandle, pricePrecision } from "@/lib/spot/chart-data";
-import { type ChartFacts, chartSummary, summaryFacts } from "@/lib/spot/chart-summary";
+import { type ChartCandle, pricePrecision } from "@/lib/spot/chart/chart-data";
+import { type ChartFacts, chartSummary, summaryFacts } from "@/lib/spot/chart/chart-summary";
 import { anglerTheme } from "./angler-theme";
 import { CloseLineChart } from "./close-line-chart";
 import { SORA_FONT_URL } from "./sora-font";

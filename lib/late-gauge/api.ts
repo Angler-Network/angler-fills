@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { solanaAddress } from "@/lib/config/address-list";
-import { newsArticleSchema } from "@/lib/angler/article";
+import { newsArticleSchema } from "@/lib/angler/news/article";
 
 // Query and answer of our own /api/gauge route. The server builds the answer, the browser parses it with the same schema.
 

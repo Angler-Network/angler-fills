@@ -1,6 +1,6 @@
-import type { NewsItem } from "@/lib/angler/news";
-import { newsForToken } from "@/lib/angler/token-match";
-import type { Pool, PoolToken } from "@/lib/coingecko/pool";
+import type { NewsItem } from "@/lib/angler/news/news";
+import { newsForToken } from "@/lib/angler/news/token-match";
+import type { Pool, PoolToken } from "@/lib/coingecko/endpoints/pool";
 import type { AppConfig } from "@/lib/config/config";
 import { usableCandles } from "@/lib/shared/market/entry-exit";
 import { mapLimit } from "@/lib/shared/async/map-limit";

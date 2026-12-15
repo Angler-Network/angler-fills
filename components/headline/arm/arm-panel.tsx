@@ -2,7 +2,7 @@ import { Badge } from "@/components/ui/badge";
 import { ArmedStatus } from "./armed-status";
 import { Button } from "@/components/ui/button";
 import { SourceChip } from "@/components/ui/source-chip";
-import type { NewsPollState } from "@/lib/headline/arm/poll-state";
+import type { NewsPollState } from "@/lib/headline/arm/poll/poll-state";
 import { PROVIDERS } from "@/lib/shared/links";
 import { formatUtcIso } from "@/lib/shared/format-time";
 import { Notice } from "@/components/ui/notice";

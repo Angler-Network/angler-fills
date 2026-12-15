@@ -2,9 +2,9 @@
 
 import { useEffect, useEffectEvent, useState } from "react";
 import { armPollUrl, type ArmNews, type PollCursor } from "@/lib/headline/arm/api";
-import { matchNews } from "@/lib/headline/arm/matcher";
-import { NOT_POLLED, type NewsPollState, pollAnswered, pollFailed } from "@/lib/headline/arm/poll-state";
-import { readArmAnswer } from "@/lib/headline/arm/read-arm-answer";
+import { matchNews } from "@/lib/headline/arm/poll/matcher";
+import { NOT_POLLED, type NewsPollState, pollAnswered, pollFailed } from "@/lib/headline/arm/poll/poll-state";
+import { readArmAnswer } from "@/lib/headline/arm/poll/read-arm-answer";
 import type { Rule } from "@/lib/headline/types";
 
 /** One arming of a rule. Arming the same rule again is a new one, with a new state. */

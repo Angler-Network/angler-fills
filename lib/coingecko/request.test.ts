@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { minuteWindowAround, planMinuteWindows, windowCovering } from "./ohlcv";
-import { poolOhlcvRequest } from "./pool-ohlcv";
+import { minuteWindowAround, planMinuteWindows, windowCovering } from "./endpoints/ohlcv";
+import { poolOhlcvRequest } from "./endpoints/pool-ohlcv";
 import { fixtureName, requestKey } from "./request";
 import { sampleAddress } from "@/tests/support/solana-samples";
 import { CoingeckoError } from "./errors";
-import { poolRequest } from "./pool-details";
-import { tokenPriceRequest, tokenPriceRequests } from "./token-price";
-import { walletTradesRequest } from "./wallet-trades";
+import { poolRequest } from "./endpoints/pool-details";
+import { tokenPriceRequest, tokenPriceRequests } from "./endpoints/token-price";
+import { walletTradesRequest } from "./endpoints/wallet-trades";
 
 describe("fixtureName", () => {
   it("does not depend on the order of query params", () => {

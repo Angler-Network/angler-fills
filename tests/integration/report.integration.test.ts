@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { readManifest } from "@/lib/coingecko/manifest";
+import { readManifest } from "@/lib/coingecko/recording/manifest";
 import { walletReportSchema } from "@/lib/report/schema/report-schema";
 import { NOW, route, WALLET } from "@/tests/support/report-stub";
 import { reportEnv } from "@/tests/support/report-env";

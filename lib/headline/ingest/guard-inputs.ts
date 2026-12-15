@@ -1,15 +1,15 @@
 import "server-only";
 import { CoingeckoError } from "@/lib/coingecko/errors";
 import { collectReadTime } from "@/lib/coingecko/read-time";
-import { getTokenPrices } from "@/lib/coingecko/token-price";
+import { getTokenPrices } from "@/lib/coingecko/endpoints/token-price";
 import { type AppConfig, getConfig } from "@/lib/config/config";
 import type { GuardInputs } from "@/lib/headline/arm/api";
-import { tokenPools } from "@/lib/coingecko/token-pools";
+import { tokenPools } from "@/lib/coingecko/endpoints/token-pools";
 import { readMainPool } from "@/lib/pretrade/market";
-import { deepestPool } from "@/lib/spot/main-pool";
+import { deepestPool } from "@/lib/spot/pools/main-pool";
 import type { Provenance } from "@/lib/shared/provenance";
 import { USDC } from "@/lib/solana/tokens";
-import { armCaches, getUnlessLimited, refreshUnlessLimited } from "../arm/arm-cache";
+import { armCaches, getUnlessLimited, refreshUnlessLimited } from "../arm/poll/arm-cache";
 
 /**
  * The pool and the prices are two reads, and the prices may not have been read (demo mode has no recording of them, or

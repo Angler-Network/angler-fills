@@ -4,8 +4,8 @@ import { mapLimit } from "@/lib/shared/async/map-limit";
 import { MS_PER_SECOND } from "@/lib/shared/time";
 import { TtlCache } from "@/lib/shared/async/ttl-cache";
 import { getMintInfo, NotAMintError } from "@/lib/solana/mint";
-import type { ScaledUi } from "@/lib/solana/scaled-ui";
-import { type FeeReadBudget, noteRpcRead, rpcGate } from "@/lib/solana/transaction-fee";
+import type { ScaledUi } from "@/lib/solana/scaled-ui/scaled-ui";
+import { type FeeReadBudget, noteRpcRead, rpcGate } from "@/lib/solana/transaction/transaction-fee";
 
 export type ScaledMints = {
   /** The traded tokens that carry the scaled UI amount extension. */

@@ -1,8 +1,8 @@
-import { headlineFields } from "@/lib/angler/article";
-import type { NewsItem } from "@/lib/angler/news";
+import { headlineFields } from "@/lib/angler/news/article";
+import type { NewsItem } from "@/lib/angler/news/news";
 import type { BacktestResponse } from "@/lib/headline/schema/api";
 import type { BacktestResult } from "@/lib/headline/types";
-import type { PriceScaledUi } from "@/lib/solana/scaled-unit";
+import type { PriceScaledUi } from "@/lib/solana/scaled-ui/scaled-unit";
 import { articlesById } from "./news-span";
 import type { TokenRead } from "../read-market";
 

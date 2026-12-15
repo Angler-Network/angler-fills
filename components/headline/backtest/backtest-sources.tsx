@@ -1,10 +1,10 @@
 import { formatTokenPrice, formatUsdWhole, formatInteger } from "@/lib/shared/format";
 import type { BacktestResponse } from "@/lib/headline/schema/api";
-import { linkRuleText } from "@/lib/headline/view/backtest/news-counts";
+import { linkRuleText } from "@/lib/headline/view/backtest/news/news-counts";
 import { poolLabel } from "@/lib/headline/view/backtest/pool-label";
 import { costMethodText } from "@/lib/headline/view/backtest/cost-method-text";
-import { candleSpanText, newsSpanText } from "@/lib/headline/view/backtest/spans";
-import { priceUnitText } from "@/lib/solana/scaled-unit";
+import { candleSpanText, newsSpanText } from "@/lib/headline/view/backtest/news/spans";
+import { priceUnitText } from "@/lib/solana/scaled-ui/scaled-unit";
 import { readStampText } from "@/lib/shared/format-read-time";
 import { formatUtcSecond } from "@/lib/shared/format-time";
 import { Card } from "@/components/ui/card";

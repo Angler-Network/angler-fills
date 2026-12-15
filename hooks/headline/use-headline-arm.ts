@@ -2,15 +2,15 @@
 
 import { useCallback, useRef, useState } from "react";
 import { type ArmNews, replayUrl } from "@/lib/headline/arm/api";
-import { armBlockOf } from "@/lib/headline/arm/arm-block";
-import { type Evaluation, evaluateTrigger } from "@/lib/headline/arm/evaluate-trigger";
-import { announceMatch, askNotificationPermission } from "@/lib/headline/arm/match-alert";
-import { matchNews } from "@/lib/headline/arm/matcher";
-import { readArmAnswer } from "@/lib/headline/arm/read-arm-answer";
-import { shownTrigger } from "@/lib/headline/arm/shown-trigger";
+import { armBlockOf } from "@/lib/headline/arm/trigger/arm-block";
+import { type Evaluation, evaluateTrigger } from "@/lib/headline/arm/trigger/evaluate-trigger";
+import { announceMatch, askNotificationPermission } from "@/lib/headline/arm/poll/match-alert";
+import { matchNews } from "@/lib/headline/arm/poll/matcher";
+import { readArmAnswer } from "@/lib/headline/arm/poll/read-arm-answer";
+import { shownTrigger } from "@/lib/headline/arm/trigger/shown-trigger";
 import type { GuardEvidence } from "@/lib/headline/engine/edge";
 import type { Rule } from "@/lib/headline/types";
-import type { NewsPollState } from "@/lib/headline/arm/poll-state";
+import type { NewsPollState } from "@/lib/headline/arm/poll/poll-state";
 import { type Armed, useNewsPoll } from "./use-news-poll";
 import { useSolanaWallet } from "../use-solana-wallet";
 import { type SubmitState, useSwapSubmit } from "../swap/use-swap-submit";

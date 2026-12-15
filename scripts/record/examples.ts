@@ -1,6 +1,6 @@
-import type { ExampleResult } from "@/lib/coingecko/manifest";
-import type { Pool } from "@/lib/coingecko/pool";
-import { walletWindow } from "@/lib/coingecko/report-requests";
+import type { ExampleResult } from "@/lib/coingecko/recording/manifest";
+import type { Pool } from "@/lib/coingecko/endpoints/pool";
+import { walletWindow } from "@/lib/coingecko/endpoints/report-requests";
 import type { AppConfig } from "@/lib/config/config";
 import { buildWalletReport } from "@/lib/report/ingest/build-report";
 import type { WalletReport } from "@/lib/report/schema/report-schema";
@@ -10,7 +10,7 @@ import { parseDecimal } from "@/lib/shared/money";
 import { highFrequencyPickedBy, majorsPickedBy } from "./picked-by";
 import { readWalletPages, samplePoolTrades } from "./pick";
 import type { Recorder } from "./recorder";
-import { isHighFrequency, isMajorsTrader, rankBusiest, rankRegulars } from "./wallet";
+import { isHighFrequency, isMajorsTrader, rankBusiest, rankRegulars } from "./stages/wallet";
 
 const MEMECOIN_SELLER = "Memecoin seller";
 const MAJORS_SWING_TRADER = "Majors swing trader";

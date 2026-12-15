@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BusyError } from "@/lib/api/busy-error";
+import { BusyError } from "@/lib/api/errors/busy-error";
 import { createUncachedLimit } from "./uncached-limit";
 
 const MINUTE = 60_000;

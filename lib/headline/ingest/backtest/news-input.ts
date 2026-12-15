@@ -1,4 +1,4 @@
-import type { NewsItem } from "@/lib/angler/news";
+import type { NewsItem } from "@/lib/angler/news/news";
 import type { NewsInput } from "@/lib/headline/types";
 import { MS_PER_SECOND } from "@/lib/shared/time";
 

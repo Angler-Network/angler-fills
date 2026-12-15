@@ -1,6 +1,6 @@
 import { isAddress } from "@solana/kit";
-import { failureResponse } from "@/lib/api/api-error";
-import { describeError } from "@/lib/api/describe-error";
+import { failureResponse } from "@/lib/api/errors/api-error";
+import { describeError } from "@/lib/api/errors/describe-error";
 import { roundDecimals } from "@/lib/api/round-decimals";
 import { limitReportRequest } from "@/lib/rate-limit/report-limit";
 import { isFillingFees } from "@/lib/report/ingest/solana/fee-fill";

@@ -12,7 +12,7 @@ import { type PoolsAnswer, type PoolView, poolRuleOfAnswer, SEARCH_MIN_LENGTH } 
 import { shortAddress } from "@/lib/solana/tokens";
 import { formatUsdCompact } from "@/lib/shared/format";
 import { type SearchToken, searchTokens } from "@/lib/spot/search-tokens";
-import { isThinPool } from "@/lib/spot/pools";
+import { isThinPool } from "@/lib/spot/pools/pools";
 import { Notice } from "@/components/ui/notice";
 import { StateFrame } from "@/components/ui/state-frame";
 import { SearchX, TriangleAlert } from "lucide-react";

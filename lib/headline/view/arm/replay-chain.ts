@@ -2,7 +2,7 @@ import type { BacktestResponse } from "@/lib/headline/schema/api";
 import { replayHeadlines } from "@/lib/headline/arm/replay-items";
 import { isPricedTrade } from "@/lib/headline/engine/priced-trade";
 import type { Side, TradeResult } from "@/lib/headline/types";
-import { linkRuleText } from "../backtest/news-counts";
+import { linkRuleText } from "../backtest/news/news-counts";
 
 type Picked = Pick<BacktestResponse, "result" | "articles">;
 

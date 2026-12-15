@@ -1,5 +1,5 @@
 import "server-only";
-import { describeError } from "@/lib/api/describe-error";
+import { describeError } from "@/lib/api/errors/describe-error";
 import { type AppConfig, getConfig } from "@/lib/config/config";
 import { cachedBacktest } from "@/lib/headline/ingest/backtest/backtest-cache";
 import { refreshEveryMs } from "@/lib/headline/ingest/warm/keep-warm-schedule";

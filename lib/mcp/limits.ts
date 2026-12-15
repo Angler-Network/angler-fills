@@ -1,5 +1,5 @@
 import "server-only";
-import { apiFailure, type ApiFailure } from "@/lib/api/api-error";
+import { apiFailure, type ApiFailure } from "@/lib/api/errors/api-error";
 import { getConfig } from "@/lib/config/config";
 import type { Decision } from "@/lib/rate-limit/limiter";
 import { reportDecision } from "@/lib/rate-limit/report-limit";

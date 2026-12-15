@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { JupiterQuote } from "@/lib/jupiter/schema";
 import { Money } from "@/lib/shared/money";
-import type { PoolPricing } from "@/lib/solana/scaled-unit";
+import type { PoolPricing } from "@/lib/solana/scaled-ui/scaled-unit";
 import { USDC } from "@/lib/solana/tokens";
 import { estimateTradeCost } from "../engine/cost";
 import { estimatePerLegBps, planQuote, quoteFigures, type TokenAsRead } from "./quote-check";

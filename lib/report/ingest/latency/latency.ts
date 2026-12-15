@@ -1,11 +1,11 @@
 import type { PricePoint } from "@/lib/shared/market/candle";
 import "server-only";
-import { normalizeSymbol } from "@/lib/angler/news";
-import type { NewsWindow } from "@/lib/angler/news-window";
-import { type MinuteWindow, ohlcvSchema } from "@/lib/coingecko/ohlcv";
-import { type Pool, poolSchema } from "@/lib/coingecko/pool";
-import { poolRequest } from "@/lib/coingecko/pool-details";
-import { poolCandlesRequest, type WalletWindow } from "@/lib/coingecko/report-requests";
+import { normalizeSymbol } from "@/lib/angler/news/news";
+import type { NewsWindow } from "@/lib/angler/news/news-window";
+import { type MinuteWindow, ohlcvSchema } from "@/lib/coingecko/endpoints/ohlcv";
+import { type Pool, poolSchema } from "@/lib/coingecko/endpoints/pool";
+import { poolRequest } from "@/lib/coingecko/endpoints/pool-details";
+import { poolCandlesRequest, type WalletWindow } from "@/lib/coingecko/endpoints/report-requests";
 import type { AppConfig } from "@/lib/config/config";
 import { firstCandleOpeningAtOrAfter, usableCandles } from "@/lib/shared/market/entry-exit";
 import { CoingeckoError } from "@/lib/coingecko/errors";

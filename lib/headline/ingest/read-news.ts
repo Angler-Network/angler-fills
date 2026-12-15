@@ -1,11 +1,11 @@
 import "server-only";
 import { AnglerError } from "@/lib/angler/errors";
-import { newsWithKeyword } from "@/lib/angler/keyword";
-import { getNews, type NewsArgs, type NewsItem, type NewsPage } from "@/lib/angler/news";
-import { NEWS_MAX_PAGES } from "@/lib/angler/news-pages";
-import { collectNews } from "@/lib/angler/news-window";
-import { newsForEquity, newsForSymbol, newsForToken } from "@/lib/angler/token-match";
-import type { Coin } from "@/lib/coingecko/coin";
+import { newsWithKeyword } from "@/lib/angler/news/keyword";
+import { getNews, type NewsArgs, type NewsItem, type NewsPage } from "@/lib/angler/news/news";
+import { NEWS_MAX_PAGES } from "@/lib/angler/news/news-pages";
+import { collectNews } from "@/lib/angler/news/news-window";
+import { newsForEquity, newsForSymbol, newsForToken } from "@/lib/angler/news/token-match";
+import type { Coin } from "@/lib/coingecko/endpoints/coin";
 import type { AppConfig } from "@/lib/config/config";
 import type { TokenizedStock } from "@/lib/headline/stocks";
 import type { HeadlineWindow } from "./window";

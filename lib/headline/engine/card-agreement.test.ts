@@ -3,7 +3,7 @@ import type { JupiterQuote } from "@/lib/jupiter/schema";
 import { roundTripShares } from "@/lib/jupiter/quoted-cost";
 import { parseDecimal } from "@/lib/shared/money";
 import { quotedCost } from "@/lib/pretrade/quoted-cost";
-import { runGuard } from "../arm/guard";
+import { runGuard } from "../arm/trigger/guard";
 import { estimatePerLegBps, sizedSwapOf, tradeCostOf } from "../quote-check/quote-check";
 
 /** A Jupiter quote as every screen receives it: the same answer for the same request. */

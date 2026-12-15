@@ -6,7 +6,7 @@ const mocks = vi.hoisted(() => ({ backtest: vi.fn(), prices: vi.fn(), pool: vi.f
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/headline/ingest/backtest/backtest-cache", () => ({ cachedBacktest: mocks.backtest }));
 vi.mock("@/lib/pretrade/market", () => ({ readTradePrices: mocks.prices, readMainPool: mocks.pool }));
-vi.mock("@/lib/coingecko/manifest", () => ({
+vi.mock("@/lib/coingecko/recording/manifest", () => ({
   readDemoWallet: () => Promise.resolve(null),
   readExampleResults: () => Promise.resolve([]),
 }));

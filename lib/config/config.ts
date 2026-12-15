@@ -1,7 +1,7 @@
 import "server-only";
 import { z } from "zod";
 import { addressList, solanaAddress } from "@/lib/config/address-list";
-import { MAX_WINDOW_GAP_MINUTES } from "@/lib/coingecko/ohlcv";
+import { MAX_WINDOW_GAP_MINUTES } from "@/lib/coingecko/endpoints/ohlcv";
 import { gaugeEnvShape, type GaugeSettings, gaugeSettings } from "@/lib/late-gauge/env";
 import { headlineEnvShape, type HeadlineSettings, headlineSettings } from "@/lib/headline/env";
 import { landingEnvShape, type LandingSettings, landingSettings } from "@/lib/landing/env";
@@ -18,7 +18,7 @@ import {
 } from "@/lib/config/env-parsers";
 import { reportEnvShape, type ReportSettings, reportSettings } from "@/lib/report/env";
 import { type SolanaRpcSettings, solanaRpcEnvShape, solanaRpcSettings } from "@/lib/solana/env";
-import { type ScaledUiSettings, scaledUiEnvShape, scaledUiSettings } from "@/lib/solana/scaled-ui-env";
+import { type ScaledUiSettings, scaledUiEnvShape, scaledUiSettings } from "@/lib/solana/scaled-ui/scaled-ui-env";
 import { type SpotSettings, spotEnvShape, spotSettings } from "@/lib/spot/env";
 import { type SwapSettings, swapEnvShape, swapSettings } from "@/lib/swap/env";
 import { priorityCap } from "@/lib/swap/limits";

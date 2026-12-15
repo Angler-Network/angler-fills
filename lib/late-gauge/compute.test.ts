@@ -1,9 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
 import { AnglerError } from "@/lib/angler/errors";
-import type { NewsItem } from "@/lib/angler/news";
+import type { NewsItem } from "@/lib/angler/news/news";
 import { CoingeckoError } from "@/lib/coingecko/errors";
-import type { Ohlcv } from "@/lib/coingecko/ohlcv";
-import type { PoolToken } from "@/lib/coingecko/pool";
+import type { Ohlcv } from "@/lib/coingecko/endpoints/ohlcv";
+import type { PoolToken } from "@/lib/coingecko/endpoints/pool";
 import { type AppConfig, parseConfig } from "@/lib/config/config";
 import { reportEnv } from "@/tests/support/report-env";
 import { computeGauge, createGaugeCache } from "./compute";

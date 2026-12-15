@@ -1,6 +1,6 @@
-import type { WalletTrade } from "@/lib/coingecko/wallet-trades";
+import type { WalletTrade } from "@/lib/coingecko/endpoints/wallet-trades";
 import { mapLimit } from "@/lib/shared/async/map-limit";
-import type { NetworkFeeRead } from "@/lib/solana/network-fee-read";
+import type { NetworkFeeRead } from "@/lib/solana/transaction/network-fee-read";
 
 /** The fee read of each trade's transaction, in the order of `trades`. A transaction shared by several trades is read once. */
 export async function networkFeesByTrade(

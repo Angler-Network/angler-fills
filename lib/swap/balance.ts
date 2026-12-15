@@ -1,7 +1,7 @@
 import { fromBaseUnits, toBaseUnits } from "@/lib/shared/base-units";
 import { formatTokenAmount } from "@/lib/shared/format";
 import { parseDecimal, toDecimalString } from "@/lib/shared/money";
-import { amountOfUnits, multiplierAt } from "@/lib/solana/scaled-ui";
+import { amountOfUnits, multiplierAt } from "@/lib/solana/scaled-ui/scaled-ui";
 import type { SwapToken } from "@/lib/solana/tokens";
 
 /** The wallet's holding of the token the card sells, and what the card must keep back from it. */

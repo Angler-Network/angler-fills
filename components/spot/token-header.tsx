@@ -9,7 +9,7 @@ import { parseDecimal } from "@/lib/shared/money";
 import type { Provenance } from "@/lib/shared/provenance";
 import type { SwapToken } from "@/lib/solana/tokens";
 import type { PoolView } from "@/lib/spot/api";
-import { tokenPriceUsd, tokenSide } from "@/lib/spot/pools";
+import { tokenPriceUsd, tokenSide } from "@/lib/spot/pools/pools";
 
 type TokenHeaderProps = {
   token: SwapToken;

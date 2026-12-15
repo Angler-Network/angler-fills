@@ -1,4 +1,4 @@
-import { apiFailure, failureResponse } from "@/lib/api/api-error";
+import { apiFailure, failureResponse } from "@/lib/api/errors/api-error";
 import type { Decision } from "./limiter";
 
 /** The 429 answer of a request over its budget, with the seconds to wait in `retry-after`. */

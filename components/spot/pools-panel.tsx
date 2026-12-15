@@ -2,7 +2,7 @@ import type { QueryState } from "@/hooks/use-api-query";
 import { SourceChip } from "@/components/ui/source-chip";
 import { PROVIDERS } from "@/lib/shared/links";
 import { type PoolsAnswer, type PoolView, poolRuleOfAnswer } from "@/lib/spot/api";
-import { isQuoteSide, rankPools, tableOrder } from "@/lib/spot/main-pool";
+import { isQuoteSide, rankPools, tableOrder } from "@/lib/spot/pools/main-pool";
 import { PoolTable } from "./pool-table";
 import { Notice } from "@/components/ui/notice";
 import { RetryNotice } from "@/components/spot/retry-notice";

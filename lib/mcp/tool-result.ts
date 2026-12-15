@@ -1,5 +1,5 @@
 import type { CallToolResult } from "@modelcontextprotocol/server";
-import type { ApiFailure } from "@/lib/api/api-error";
+import type { ApiFailure } from "@/lib/api/errors/api-error";
 import { roundDecimals } from "@/lib/api/round-decimals";
 import { roundFigures } from "./round-figures";
 

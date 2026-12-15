@@ -1,6 +1,6 @@
 import { Money } from "@/lib/shared/money";
-import { multiplierAt } from "@/lib/solana/scaled-ui";
-import { decidePriceUnit, type PoolPricing, type PriceScaledUi } from "@/lib/solana/scaled-unit";
+import { multiplierAt } from "@/lib/solana/scaled-ui/scaled-ui";
+import { decidePriceUnit, type PoolPricing, type PriceScaledUi } from "@/lib/solana/scaled-ui/scaled-unit";
 
 type CostPrice = { priceUsd: string | null; scaledUi?: PriceScaledUi };
 

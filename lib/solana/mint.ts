@@ -2,7 +2,7 @@ import "server-only";
 import { address, createSolanaRpc, isAddress } from "@solana/kit";
 import { z } from "zod";
 import { type AppConfig, getConfig } from "@/lib/config/config";
-import { type ScaledUi, scaledUiConfigSchema } from "./scaled-ui";
+import { type ScaledUi, scaledUiConfigSchema } from "./scaled-ui/scaled-ui";
 
 const SCALED_UI_EXTENSION = "scaledUiAmountConfig";
 

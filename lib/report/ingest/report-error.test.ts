@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { CoingeckoError } from "@/lib/coingecko/errors";
-import { apiErrorSchema } from "@/lib/api/error-body";
+import { apiErrorSchema } from "@/lib/api/errors/error-body";
 import { toReportFailure } from "./report-error";
 
 const failure = (kind: ConstructorParameters<typeof CoingeckoError>[0]) =>

@@ -1,7 +1,7 @@
 import "server-only";
 import { McpServer } from "@modelcontextprotocol/server";
 import { getConfig } from "@/lib/config/config";
-import { siteOrigin } from "@/lib/seo/read-docs";
+import { siteOrigin } from "@/lib/seo/api-docs/read-docs";
 import { backtestTool } from "./backtest-tool";
 import { reportTool } from "./report-tool";
 import { backtestInput, backtestOutput, reportInput, reportOutput, swapCostInput, swapCostOutput } from "./schemas";

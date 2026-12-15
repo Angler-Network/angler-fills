@@ -1,14 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { parseResponse } from "@/lib/coingecko/client";
-import { readFixture } from "@/lib/coingecko/fixtures";
-import { readManifest } from "@/lib/coingecko/manifest";
-import { OHLCV_TIMEFRAMES, ohlcvSchema } from "@/lib/coingecko/ohlcv";
-import { poolOhlcvRequest } from "@/lib/coingecko/pool-ohlcv";
-import { searchPoolsRequest, searchPoolsSchema } from "@/lib/coingecko/search-pools";
-import { tokenPoolsRequest, tokenPoolsSchema } from "@/lib/coingecko/token-pools";
+import { readFixture } from "@/lib/coingecko/recording/fixtures";
+import { readManifest } from "@/lib/coingecko/recording/manifest";
+import { OHLCV_TIMEFRAMES, ohlcvSchema } from "@/lib/coingecko/endpoints/ohlcv";
+import { poolOhlcvRequest } from "@/lib/coingecko/endpoints/pool-ohlcv";
+import { searchPoolsRequest, searchPoolsSchema } from "@/lib/coingecko/endpoints/search-pools";
+import { tokenPoolsRequest, tokenPoolsSchema } from "@/lib/coingecko/endpoints/token-pools";
 import { readEnvExample } from "@/tests/support/env-example";
 import { candleListSchema, poolListSchema } from "./api";
-import { tokenSide } from "./pools";
+import { tokenSide } from "./pools/pools";
 
 const { DEFAULT_TOKEN_MINT: DEFAULT_TOKEN = "" } = readEnvExample();
 

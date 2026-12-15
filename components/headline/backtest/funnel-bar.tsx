@@ -1,5 +1,5 @@
 import { chipClass } from "@/components/ui/segmented";
-import { type Funnel, type FunnelSegment } from "@/lib/headline/view/backtest/funnel";
+import { type Funnel, type FunnelSegment } from "@/lib/headline/view/backtest/news/funnel";
 
 type FunnelBarProps = {
   funnel: Funnel;

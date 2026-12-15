@@ -1,5 +1,5 @@
-import { replayNews } from "@/lib/headline/arm/arm-news";
-import { armResponse } from "@/lib/headline/arm/arm-route";
+import { replayNews } from "@/lib/headline/arm/poll/arm-news";
+import { armResponse } from "@/lib/headline/arm/poll/arm-route";
 
 export const dynamic = "force-dynamic";
 

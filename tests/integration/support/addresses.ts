@@ -1,4 +1,4 @@
-import { readManifest } from "@/lib/coingecko/manifest";
+import { readManifest } from "@/lib/coingecko/recording/manifest";
 
 /** Tokens and the pool the committed fixtures were recorded for. */
 export const JUP = "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN";

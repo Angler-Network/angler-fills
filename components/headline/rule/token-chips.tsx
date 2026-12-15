@@ -1,4 +1,4 @@
-import type { RecordedToken } from "@/lib/coingecko/manifest";
+import type { RecordedToken } from "@/lib/coingecko/recording/manifest";
 import { formatInteger } from "@/lib/shared/format";
 import type { NewsProfile } from "@/lib/headline/schema/profile";
 import { TokenChip } from "./token-chip";

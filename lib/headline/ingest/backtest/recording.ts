@@ -1,6 +1,6 @@
 import "server-only";
 import { stockOfMint } from "@/lib/headline/stocks";
-import { readRecordedManifest } from "@/lib/coingecko/manifest";
+import { readRecordedManifest } from "@/lib/coingecko/recording/manifest";
 import type { AppConfig } from "@/lib/config/config";
 import type { Rule } from "@/lib/headline/types";
 

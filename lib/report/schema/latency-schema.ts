@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { newsArticleSchema } from "@/lib/angler/article";
+import { newsArticleSchema } from "@/lib/angler/news/article";
 
 // The `latency` block of GET /api/report/[wallet]. Every amount, price and sum is a decimal string.
 

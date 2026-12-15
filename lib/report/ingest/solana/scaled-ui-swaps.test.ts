@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import type { ScaledUi } from "@/lib/solana/scaled-ui";
-import type { TokenChange } from "@/lib/solana/network-fee-read";
+import type { ScaledUi } from "@/lib/solana/scaled-ui/scaled-ui";
+import type { TokenChange } from "@/lib/solana/transaction/network-fee-read";
 import { computeSwapCost } from "../../../shared/market/swap-cost";
 import { candle, marketData, MINUTE, PARAMS, swap, TOKEN_A, TOKEN_B, USDC } from "@/tests/support/report-helpers";
 import type { ScaledMints } from "./scaled-mints";
-import { candlesInUiUnits } from "@/lib/solana/scaled-ui";
+import { candlesInUiUnits } from "@/lib/solana/scaled-ui/scaled-ui";
 import { reportedUnit, withScaledUi } from "./scaled-ui-swaps";
 
 const WALLET = "Wallet1111111111111111111111111111111111111";

@@ -1,5 +1,5 @@
 import { formatPercent, formatRate, formatRateParts, formatUsd, formatUsdWhole } from "@/lib/shared/format";
-import type { GuardReason, GuardResult, ImpactFrom } from "@/lib/headline/arm/guard";
+import type { GuardReason, GuardResult, ImpactFrom } from "@/lib/headline/arm/trigger/guard";
 import { parseDecimal } from "@/lib/shared/money";
 import { edgeSentence, noEdgeComparison } from "../backtest/edge-text";
 

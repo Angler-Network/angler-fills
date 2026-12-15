@@ -1,7 +1,7 @@
-import { NEWS_MAX_PAGES } from "@/lib/angler/news-pages";
+import { NEWS_MAX_PAGES } from "@/lib/angler/news/news-pages";
 import { z } from "zod";
 import { type LabelledAddress, labelledAddressList } from "@/lib/config/address-list";
-import { solanaSignatureSchema } from "@/lib/solana/signature";
+import { solanaSignatureSchema } from "@/lib/solana/transaction/signature";
 import {
   nonNegativeInt,
   optionalText,

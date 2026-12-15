@@ -1,5 +1,5 @@
-import { type ChartCandle, pricePrecision } from "@/lib/spot/chart-data";
-import { closeLine } from "@/lib/spot/close-line";
+import { type ChartCandle, pricePrecision } from "@/lib/spot/chart/chart-data";
+import { closeLine } from "@/lib/spot/chart/close-line";
 import { formatUtcMinute } from "@/lib/shared/format-time";
 import { trueMinus } from "./true-minus";
 

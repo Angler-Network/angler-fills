@@ -1,4 +1,4 @@
-import type { NewsItem } from "@/lib/angler/news";
+import type { NewsItem } from "@/lib/angler/news/news";
 import { compareNews } from "@/lib/headline/engine/news";
 import { toNewsInput } from "./news-input";
 

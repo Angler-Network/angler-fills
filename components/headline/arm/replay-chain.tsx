@@ -8,7 +8,7 @@ import type { TriggerState } from "@/hooks/headline/use-headline-arm";
 import { backtestUrl, type BacktestResponse } from "@/lib/headline/schema/api";
 import { type ArmNews, guardUrl } from "@/lib/headline/arm/api";
 import { coinMatchText, type StepReplay, tradeOf } from "@/lib/headline/view/arm/replay-chain";
-import { rowSources } from "@/lib/headline/view/backtest/row-sources";
+import { rowSources } from "@/lib/headline/view/backtest/news/row-sources";
 import { tradeRowView } from "@/lib/headline/view/trades/trade-row";
 import { PROVIDERS } from "@/lib/shared/links";
 import { formatUtcIso } from "@/lib/shared/format-time";

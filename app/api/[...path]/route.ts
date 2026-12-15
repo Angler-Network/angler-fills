@@ -1,5 +1,5 @@
 import type { NextRequest } from "next/server";
-import { apiFailure, failureResponse } from "@/lib/api/api-error";
+import { apiFailure, failureResponse } from "@/lib/api/errors/api-error";
 
 export const dynamic = "force-dynamic";
 

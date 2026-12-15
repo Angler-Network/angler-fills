@@ -1,9 +1,9 @@
 import { access, mkdir, rename, rm } from "node:fs/promises";
 import path from "node:path";
 import { ANGLER_SUBDIR } from "@/lib/angler/fixtures";
-import { COINGECKO_SUBDIR } from "@/lib/coingecko/fixtures";
-import { MANIFEST_FILE } from "@/lib/coingecko/manifest";
-import { SOLANA_SUBDIR } from "@/lib/solana/transaction-fixtures";
+import { COINGECKO_SUBDIR } from "@/lib/coingecko/recording/fixtures";
+import { MANIFEST_FILE } from "@/lib/coingecko/recording/manifest";
+import { SOLANA_SUBDIR } from "@/lib/solana/transaction/transaction-fixtures";
 
 const STAGING_SUFFIX = ".recording";
 const RECORDED_ENTRIES = [COINGECKO_SUBDIR, SOLANA_SUBDIR, ANGLER_SUBDIR, MANIFEST_FILE];

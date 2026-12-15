@@ -1,6 +1,6 @@
 import { positiveDecimalText, positiveInt } from "@/lib/config/env-parsers";
-import type { PoolRule } from "./main-pool";
-import type { OhlcvTimeframe } from "@/lib/coingecko/ohlcv";
+import type { PoolRule } from "./pools/main-pool";
+import type { OhlcvTimeframe } from "@/lib/coingecko/endpoints/ohlcv";
 
 export const spotEnvShape = {
   CANDLE_STALE_MINUTES_1M: positiveInt,

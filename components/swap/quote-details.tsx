@@ -1,10 +1,10 @@
 import { routeLabels, type JupiterQuote } from "@/lib/jupiter/schema";
 import { formatPercent } from "@/lib/shared/format";
-import { amountOfUnits } from "@/lib/solana/scaled-ui";
+import { amountOfUnits } from "@/lib/solana/scaled-ui/scaled-ui";
 import type { SwapToken } from "@/lib/solana/tokens";
-import { bpsToPercent } from "@/lib/swap/slippage";
+import { bpsToPercent } from "@/lib/swap/quote/slippage";
 import { MS_PER_SECOND } from "@/lib/shared/time";
-import { Row } from "./row";
+import { Row } from "./pre-trade/row";
 
 type QuoteDetailsProps = {
   quote: JupiterQuote;

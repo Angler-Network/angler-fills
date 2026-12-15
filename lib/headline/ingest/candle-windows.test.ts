@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { OHLCV_MAX_LIMIT, windowMinutes } from "@/lib/coingecko/ohlcv";
+import { OHLCV_MAX_LIMIT, windowMinutes } from "@/lib/coingecko/endpoints/ohlcv";
 import { HOLDING_MINUTES_MAX } from "@/lib/headline/types";
 import { SECONDS_PER_MINUTE } from "@/lib/shared/time";
 import { newestWindows, planHeadlineWindows } from "./candle-windows";

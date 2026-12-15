@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { TokenChange } from "@/lib/solana/network-fee-read";
-import type { TransactionFacts } from "@/lib/solana/transaction-facts";
+import type { TokenChange } from "@/lib/solana/transaction/network-fee-read";
+import type { TransactionFacts } from "@/lib/solana/transaction/transaction-facts";
 import { REPORT_SOL, REPORT_USDC } from "@/tests/support/report-env";
 import { sampleAddress } from "@/tests/support/solana-samples";
 import { signerSwap } from "./signer-swap";

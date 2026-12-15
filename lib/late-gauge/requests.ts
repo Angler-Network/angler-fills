@@ -1,9 +1,9 @@
-import { newsRequest } from "@/lib/angler/news";
+import { newsRequest } from "@/lib/angler/news/news";
 import type { AnglerRequest } from "@/lib/angler/request";
-import { networkPoolsRequest } from "@/lib/coingecko/network-pools";
-import { poolOhlcvRequest } from "@/lib/coingecko/pool-ohlcv";
+import { networkPoolsRequest } from "@/lib/coingecko/endpoints/network-pools";
+import { poolOhlcvRequest } from "@/lib/coingecko/endpoints/pool-ohlcv";
 import type { CoingeckoRequest } from "@/lib/coingecko/request";
-import { trendingPoolsRequest } from "@/lib/coingecko/trending-pools";
+import { trendingPoolsRequest } from "@/lib/coingecko/endpoints/trending-pools";
 import { SECONDS_PER_MINUTE } from "@/lib/shared/time";
 
 /** The pools the gauge draws its other tokens from: what is trending now and what trades most. */

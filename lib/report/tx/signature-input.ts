@@ -1,4 +1,4 @@
-import { isSolanaSignature } from "@/lib/solana/signature";
+import { isSolanaSignature } from "@/lib/solana/transaction/signature";
 
 export type SignatureInput =
   /** Nothing was typed. */

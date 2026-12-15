@@ -1,5 +1,5 @@
 import "server-only";
-import { readRecordedManifest } from "@/lib/coingecko/manifest";
+import { readRecordedManifest } from "@/lib/coingecko/recording/manifest";
 import { type AppConfig, getConfig } from "@/lib/config/config";
 import { MS_PER_DAY } from "@/lib/shared/time";
 import type { Gauge } from "./api";

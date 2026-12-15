@@ -1,15 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { parseDecimal, toDecimalString } from "@/lib/shared/money";
 import { sampleAddress, sampleSignature } from "@/tests/support/solana-samples";
-import { networkPoolsSchema } from "./network-pools";
-import { trendingPoolsSchema } from "./trending-pools";
-import { poolOhlcvSchema } from "./pool-ohlcv";
-import { poolListSchema, poolSchema } from "./pool";
-import { poolTradesSchema } from "./pool-trades";
-import { searchPoolsSchema } from "./search-pools";
-import { tokenPriceSchema } from "./token-price";
-import { tokenPoolsSchema } from "./token-pools";
-import { walletTradesSchema } from "./wallet-trades";
+import { networkPoolsSchema } from "./endpoints/network-pools";
+import { trendingPoolsSchema } from "./endpoints/trending-pools";
+import { poolOhlcvSchema } from "./endpoints/pool-ohlcv";
+import { poolListSchema, poolSchema } from "./endpoints/pool";
+import { poolTradesSchema } from "./endpoints/pool-trades";
+import { searchPoolsSchema } from "./endpoints/search-pools";
+import { tokenPriceSchema } from "./endpoints/token-price";
+import { tokenPoolsSchema } from "./endpoints/token-pools";
+import { walletTradesSchema } from "./endpoints/wallet-trades";
 
 // Shapes below are the examples in https://docs.coingecko.com/reference/, trimmed to the fields we read.
 const tokenA = {
