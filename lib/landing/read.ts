@@ -3,7 +3,7 @@ import { readDemoWallet, readExampleResults } from "@/lib/coingecko/manifest";
 import { type AppConfig, getConfig } from "@/lib/config/config";
 import { cachedBacktest } from "@/lib/headline/ingest/backtest-cache";
 import type { Study } from "@/lib/headline/study/schema";
-import { lateEntryPageUrl, replayPageUrl, rulePageUrl } from "@/lib/headline/view/rule-link";
+import { lateEntryPageUrl, replayPageUrl, rulePageUrl } from "@/lib/headline/view/rule/rule-link";
 import type { Rule } from "@/lib/headline/types";
 import { readMainPool, readTradePrices } from "@/lib/pretrade/market";
 import { cachedWalletReport, hasCachedReport } from "@/lib/report/ingest/report-cache";

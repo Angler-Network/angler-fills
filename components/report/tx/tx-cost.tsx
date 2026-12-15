@@ -6,8 +6,8 @@ import type { TxReport, TxSwapOutcome } from "@/lib/report/tx/tx-report-schema";
 import { costBand } from "@/lib/report/view/cost-band";
 import type { CostRow } from "@/lib/report/view/row-types";
 import { useCostTone } from "../cost-levels";
-import { StatTile } from "../stat-tile";
-import { SwapDetail } from "../swap-detail";
+import { StatTile } from "../../ui/stat-tile";
+import { SwapDetail } from "../swaps/swap-detail";
 
 type TxCostProps = {
   report: TxReport;

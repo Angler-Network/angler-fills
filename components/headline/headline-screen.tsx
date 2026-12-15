@@ -1,6 +1,6 @@
 "use client";
 
-import { guardEvidenceOf } from "@/lib/headline/view/guard-evidence";
+import { guardEvidenceOf } from "@/lib/headline/view/arm/guard-evidence";
 import { useMemo, useState } from "react";
 import { useHeadlineArm } from "@/hooks/headline/use-headline-arm";
 import { useHeadlineBacktest } from "@/hooks/headline/use-headline-backtest";
@@ -8,21 +8,21 @@ import { useMainPool } from "@/hooks/swap/use-main-pool";
 import { useNewsProfile } from "@/hooks/headline/use-news-profile";
 import { useReplayOnLoad } from "@/hooks/headline/use-replay-on-load";
 import { replayHeadlines } from "@/lib/headline/arm/replay-items";
-import { blockingSizeOn } from "@/lib/headline/view/blocking-size";
-import { stepReplay } from "@/lib/headline/view/replay-chain";
-import type { RuleFormValues } from "@/lib/headline/view/rule-form";
+import { blockingSizeOn } from "@/lib/headline/view/arm/blocking-size";
+import { stepReplay } from "@/lib/headline/view/arm/replay-chain";
+import type { RuleFormValues } from "@/lib/headline/view/rule/rule-form";
 import { formatUtcClock } from "@/lib/shared/format-time";
 import { ModeBadge } from "@/components/ui/mode-badge";
-import { ArmPanel } from "./arm-panel";
-import { ArmSheet } from "./arm-sheet";
-import { BacktestPanel } from "./backtest-panel";
-import { RuleForm } from "./rule-form";
+import { ArmPanel } from "./arm/arm-panel";
+import { ArmSheet } from "./arm/arm-sheet";
+import { BacktestPanel } from "./backtest/backtest-panel";
+import { RuleForm } from "./rule/rule-form";
 import type { RecordedToken } from "@/lib/coingecko/manifest";
 import { PageIntro } from "@/components/ui/page-intro";
 import { Notice } from "@/components/ui/notice";
-import { invalidLinkText, rulePageUrl } from "@/lib/headline/view/rule-link";
-import { ReplayChain } from "./replay-chain";
-import { TriggerResult } from "./trigger-result";
+import { invalidLinkText, rulePageUrl } from "@/lib/headline/view/rule/rule-link";
+import { ReplayChain } from "./arm/replay-chain";
+import { TriggerResult } from "./arm/trigger-result";
 import { MS_PER_SECOND } from "@/lib/shared/time";
 
 type HeadlineScreenProps = {

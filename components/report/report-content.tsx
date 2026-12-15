@@ -6,13 +6,13 @@ import { emptyReportText } from "@/lib/report/view/empty-report";
 import { mostExpensiveRow, sortRows } from "@/lib/report/view/sort-rows";
 import { SourceChip } from "@/components/ui/source-chip";
 import { PROVIDERS } from "@/lib/shared/links";
-import { LatencySection } from "./latency-section";
-import { ReportHeader } from "./report-header";
-import { ReportSources } from "./report-sources";
-import { ReportDetails } from "./report-details";
-import { SwapTable } from "./swap-table";
-import { VerdictBlock } from "./verdict-block";
-import { PoolTable } from "./pool-table";
+import { LatencySection } from "./latency/latency-section";
+import { ReportHeader } from "./summary/report-header";
+import { ReportSources } from "./summary/report-sources";
+import { ReportDetails } from "./summary/report-details";
+import { SwapTable } from "./swaps/swap-table";
+import { VerdictBlock } from "./summary/verdict-block";
+import { PoolTable } from "./summary/pool-table";
 import { CostLevelsProvider } from "./cost-levels";
 
 type ReportContentProps = {
