@@ -4,8 +4,15 @@ import { useState } from "react";
 import type { JupiterQuote } from "@/lib/jupiter/schema";
 import { quoteAnswerSchema } from "@/lib/jupiter/quote-answer";
 import { Money } from "@/lib/shared/money";
-import type { Gauge } from "@/lib/gauge/api";
-import type { MainPool, TradePrices } from "@/lib/pretrade/api";
+import { type Gauge, gaugeSchema, gaugeUrl } from "@/lib/gauge/api";
+import {
+  type MainPool,
+  mainPoolSchema,
+  poolUrl,
+  pricesUrl,
+  type TradePrices,
+  tradePricesSchema,
+} from "@/lib/pretrade/api";
 import type { OwnCostState, ReportScope } from "@/lib/pretrade/own-cost";
 import { referenceAmount } from "@/lib/jupiter/quoted-cost";
 import { inputValueUsd, quotedCost, type QuotedCost } from "@/lib/pretrade/quoted-cost";
@@ -15,10 +22,8 @@ import type { NetworkFeeEstimate } from "@/lib/swap/fee-estimate-schema";
 import { noteExpected } from "@/lib/swap/expected-record";
 import { quoteQuery } from "@/lib/swap/load-quote";
 import { type QueryState, useApiQuery } from "../use-api-query";
-import { useGauge } from "./use-gauge";
-import { useMainPool } from "./use-main-pool";
 import { useOwnTokenCost } from "./use-own-token-cost";
-import { useTradePrices } from "./use-trade-prices";
+import { useLiveQuery } from "../use-live-query";
 
 export type PreTradeCost =
   | QuotedCost
@@ -97,11 +102,11 @@ export function usePreTrade({
   referenceUsd,
 }: PreTradeArgs): PreTrade {
   // Each read is keyed on what it is about, not on the quote: a new amount or slippage reads nothing again.
-  const prices = useTradePrices({ inputMint: sellToken.mint, outputMint: buyToken.mint });
-  const pool = useMainPool(token.mint);
+  const prices = useLiveQuery(pricesUrl(sellToken.mint, buyToken.mint), tradePricesSchema);
+  const pool = useLiveQuery(poolUrl(token.mint), mainPoolSchema);
   const isQuoteAsset = quoteAssets.includes(token.mint);
   const own = useOwnTokenCost(wallet, token.mint, quoteAssets, !isQuoteAsset, reportScope);
-  const gauge = useGauge(isQuoteAsset ? null : token.mint);
+  const gauge = useApiQuery(isQuoteAsset ? null : gaugeUrl(token.mint), gaugeSchema);
 
   const ready = quote !== null && prices.status === "ready" ? { quote, prices: prices.data } : null;
   const valueUsd =

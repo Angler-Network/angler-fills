@@ -4,7 +4,8 @@ import { useState } from "react";
 import { useSolanaWallet } from "@/hooks/use-solana-wallet";
 import { useSwapQuote } from "@/hooks/swap/use-swap-quote";
 import { useSwapSubmit } from "@/hooks/swap/use-swap-submit";
-import { useWalletBalance } from "@/hooks/swap/use-wallet-balance";
+import { useApiQuery } from "@/hooks/use-api-query";
+import { balanceAnswerSchema, balanceUrl } from "@/lib/swap/balance-api";
 import type { CostLevels } from "@/lib/pretrade/cost-level";
 import type { ReportScope } from "@/lib/pretrade/own-cost";
 import type { SwapToken } from "@/lib/solana/tokens";
@@ -67,7 +68,11 @@ export function SwapCard({
   const counter = counters.find((option) => option.mint === counterMint) ?? counters[0];
   const payToken = direction === "buy" ? counter : token;
   const receiveToken = direction === "buy" ? token : counter;
-  const balance = useWalletBalance(address, payToken?.mint ?? "", balanceReads);
+  const balance = useApiQuery(
+    address === null ? null : balanceUrl(address, payToken?.mint ?? ""),
+    balanceAnswerSchema,
+    balanceReads,
+  );
   const amount = payToken ? typedAmountUnits(amountText, payToken, openedAtSeconds) : null;
   const quoteMaxAgeMs = quoteMaxAgeSeconds * MS_PER_SECOND;
   const form = {

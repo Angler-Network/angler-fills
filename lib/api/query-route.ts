@@ -9,7 +9,8 @@ export function queryParams(request: Request): Record<string, string> {
 
 type QueryRoute<Q, A> = {
   read: (query: Q) => Promise<A>;
-  onError: (error: unknown) => Response;
+  /** The answer to a failed read of the parsed query. */
+  onError: (error: unknown, query: Q) => Response;
 };
 
 /** Parses the query, runs one read and answers with it as JSON. A failure is the route's own `onError`. */
@@ -24,6 +25,6 @@ export async function queryRoute<Q, A>(
   try {
     return json(await read(parsed.data));
   } catch (error) {
-    return onError(error);
+    return onError(error, parsed.data);
   }
 }

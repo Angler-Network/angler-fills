@@ -29,16 +29,8 @@ export function pretradeResponse<Q, A>(
   read: (query: Q) => Promise<A>,
   notFound: NotFound | ((query: Q) => NotFound) = NOT_FOUND.pool,
 ): Promise<Response> {
-  let asked: Q | undefined;
-  const notFoundOf = (): NotFound => {
-    if (typeof notFound !== "function") return notFound;
-    return asked === undefined ? NOT_FOUND.pool : notFound(asked);
-  };
   return queryRoute(request, query, {
-    read: (parsed) => {
-      asked = parsed;
-      return read(parsed);
-    },
-    onError: (error) => onErrorWith(notFoundOf())(error),
+    read,
+    onError: (error, asked) => onErrorWith(typeof notFound === "function" ? notFound(asked) : notFound)(error),
   });
 }

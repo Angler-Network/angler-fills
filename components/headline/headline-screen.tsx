@@ -4,7 +4,8 @@ import { guardEvidenceOf } from "@/lib/headline/view/arm/guard-evidence";
 import { useMemo, useState } from "react";
 import { useHeadlineArm } from "@/hooks/headline/use-headline-arm";
 import { useHeadlineBacktest } from "@/hooks/headline/use-headline-backtest";
-import { useMainPool } from "@/hooks/swap/use-main-pool";
+import { useLiveQuery } from "@/hooks/use-live-query";
+import { mainPoolSchema, poolUrl } from "@/lib/pretrade/api";
 import { useNewsProfile } from "@/hooks/headline/use-news-profile";
 import { useReplayOnLoad } from "@/hooks/headline/use-replay-on-load";
 import { replayHeadlines } from "@/lib/headline/arm/replay-items";
@@ -62,7 +63,7 @@ export function HeadlineScreen({
   const headlines = useMemo(() => (result === null ? [] : replayHeadlines(result)), [result]);
   const edge = useMemo(() => (result === null ? null : guardEvidenceOf(result)), [result]);
   const arm = useHeadlineArm({ rule, edge, headlines, demoMode, pollSeconds, quoteMaxAgeSeconds });
-  const pool = useMainPool(rule?.token ?? backtest.values.token);
+  const pool = useLiveQuery(poolUrl(rule?.token ?? backtest.values.token), mainPoolSchema);
   // The guard measures the share on the backtest's cost pool, so the size is a share of that pool and of no other.
   const blockingSize =
     rule !== null && pool.status === "ready" && result !== null
