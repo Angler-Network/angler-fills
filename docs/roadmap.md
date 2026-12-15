@@ -2,7 +2,7 @@
 
 Deadline: 15 December 2026, 23:59 UTC. The demo path comes first; polish comes after it works end to end.
 
-This is the original plan of 8 December 2026, kept as it was written. Two parts changed while it was built: the cost of a swap and of a backtest trade now comes from Jupiter quotes (a full round trip, pool fees and spread included; the pool-liquidity model is only the labelled fallback), and the demo is a 2:40 walk on the live site ([demo-script.md](demo-script.md)). The README and [architecture.md](architecture.md) describe what the app does now.
+This is the original plan of 8 December 2026, kept as it was written. Two parts changed while it was built: the cost of a swap and of a backtest trade now comes from Jupiter quotes (a full round trip, pool fees and spread included; the pool-liquidity model is only the labelled fallback), and the demo is a 2:40 walk on the live site ([demo-script.md](demo-script.md)). The demo video (under 3 minutes) is at <https://youtu.be/NXURGM5yym4>. The README and [architecture.md](architecture.md) describe what the app does now.
 
 ## Phase 1: foundation (8 to 9 December)
 
