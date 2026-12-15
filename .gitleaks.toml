@@ -11,9 +11,9 @@ regexTarget = "match"
 regexes = ['''^DEFAULT_TOKEN_MINT=''']
 
 [[allowlists]]
-description = "The recorded Jupiter quote holds public AMM account addresses."
+description = "The recorded Jupiter quote holds public AMM account addresses. The second path is where it sat in older commits, which a full-history scan reads."
 condition = "AND"
-paths = ['''^tests/support/jupiter-quote\.example\.json$''']
+paths = ['''^tests/support/jupiter-quote\.example\.json$''', '''^lib/jupiter/quote\.example\.json$''']
 regexTarget = "match"
 regexes = ['''^ammKey"''']
 
