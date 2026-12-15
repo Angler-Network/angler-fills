@@ -59,6 +59,18 @@ export type GuardResult = {
   impactFrom: ImpactFrom;
 };
 
+/** The quote's price impact without its sign, as a share of the size. */
+function ownImpact(priceImpact: string | null): string | null {
+  return priceImpact === null ? null : toDecimalString(parseDecimal(priceImpact).abs());
+}
+
+/** Where the estimate's impact comes from: the sized quotes, the quote's own impact, or the pool model. */
+function impactFromOf(input: GuardInput): ImpactFrom {
+  if (input.measured !== null) return "sized_quotes";
+  if (input.quotePriceImpact !== null) return "quote_impact";
+  return "pool_model";
+}
+
 /**
  * Decides whether an armed rule may ask the wallet to sign. Four checks, and any one blocks:
  *  1. the engine's `estimateTradeCost` on the pool's current liquidity, against the rule's limit: the one estimate the
@@ -73,10 +85,6 @@ export type GuardResult = {
  * No liquidity figure blocks too: the risk cannot be checked. So does a missing USD price of USDC or SOL outside demo
  * mode: with it the size and the network fee would be guesses, and a guess can let a trade above the limit through. Throws `HeadlineInputError` for input the engine refuses.
  */
-function ownImpact(priceImpact: string | null): string | null {
-  return priceImpact === null ? null : toDecimalString(parseDecimal(priceImpact).abs());
-}
-
 export function runGuard(input: GuardInput): GuardResult {
   const { rule, thinShare } = input;
   const liquidityUsd = input.pool?.liquidityUsd ?? null;
@@ -142,7 +150,6 @@ export function runGuard(input: GuardInput): GuardResult {
     thin,
     edge,
     quoteImpactBps: quoteImpactBps === null ? null : toDecimalString(quoteImpactBps),
-    impactFrom:
-      input.measured !== null ? "sized_quotes" : input.quotePriceImpact !== null ? "quote_impact" : "pool_model",
+    impactFrom: impactFromOf(input),
   };
 }

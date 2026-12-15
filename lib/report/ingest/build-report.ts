@@ -12,12 +12,12 @@ import type { SolPool, Swap, SwapMarketData } from "../types";
 import { assignFeeCarriers } from "./fee-carrier";
 import { buildLatency } from "./latency";
 import { marketPlan, readSwapMarketData } from "./market-data";
-import { readScaledMints } from "./scaled-mints";
+import { readScaledMints, type ScaledMints } from "./scaled-mints";
 import { candlesInUiUnits } from "@/lib/solana/scaled-ui";
 import { withScaledUi } from "./scaled-ui-swaps";
 import { mapLimit } from "@/lib/shared/async/map-limit";
 import { networkFeesByTrade } from "./network-fees";
-import { readWalletTrades } from "./read-trades";
+import { readWalletTrades, type WalletTradesRead } from "./read-trades";
 import { cachedGet, createReadCache, isBudgetReached, type ReadCache } from "./request-cache";
 import type { WalletReport } from "../report-schema";
 import { NO_PROGRESS, type ProgressSink } from "./report-progress";
@@ -92,6 +92,87 @@ function oldestFeeRead(fees: readonly NetworkFeeRead[]): Date | null {
   return times.length === 0 ? null : new Date(Math.min(...times));
 }
 
+/** The scaled mints of the trades, then the network fee of each trade, then the trades as swaps in the wallet's units. */
+async function readFeesAndSwaps(
+  trades: WalletTradesRead["trades"],
+  address: string,
+  config: AppConfig,
+  progress: ProgressSink,
+): Promise<{ mints: ScaledMints; fees: NetworkFeeRead[]; swaps: Swap[] }> {
+  progress.set({
+    step: "fees",
+    tradesRead: trades.length,
+    feesRead: 0,
+    feesTotal: new Set(trades.map((trade) => trade.txHash)).size,
+    swapsPriced: 0,
+  });
+  const budget = { deadlineMs: Date.now() + config.solanaRpc.readBudgetMs, exhausted: false };
+  // The mints come first: they are few, and a swap of a mint that was not read is left out of the totals.
+  const mints = await readScaledMints(
+    trades.flatMap((trade) => [trade.fromTokenAddress, trade.toTokenAddress]),
+    config,
+    budget,
+  );
+  const fees = await networkFeesByTrade(
+    trades,
+    async (signature) => {
+      const fee = await readNetworkFee(signature, config, { budget });
+      progress.increment("feesRead");
+      return fee;
+    },
+    config.solanaRpc.concurrency,
+  );
+  const unscaled = trades.map((trade, index) => toSwap(trade, fees[index] ?? { status: "not_read" }));
+  const swaps = withScaledUi(
+    unscaled,
+    new Map(
+      trades.map((trade, index) => {
+        const fee = fees[index];
+        return [trade.txHash, fee?.status === "read" ? fee.tokenChanges : []] as const;
+      }),
+    ),
+    address,
+    mints,
+  );
+  return { mints, fees, swaps };
+}
+
+/** The market data of each swap within the call budget, and its cost row. */
+async function priceSwaps(
+  swaps: Swap[],
+  mints: ScaledMints,
+  config: AppConfig,
+  cache: ReadCache,
+  progress: ProgressSink,
+) {
+  const costParams = {
+    marketPriceMaxGapMinutes: config.marketPriceMaxGapMinutes,
+    thinLiquidityTradeShare: config.thinLiquidityTradeShare,
+    maxPriceDeviationBps: config.report.maxPriceDeviationBps,
+  };
+  const plan = marketPlan(swaps, config.marketPriceMaxGapMinutes);
+  progress.set({ step: "market" });
+  const market = await mapLimit(swaps, config.report.concurrency, async (swap) => {
+    try {
+      return inUiUnits(swap, await readSwapMarketData(swap, plan, config, cache), mints.scaled);
+    } catch (error) {
+      if (isBudgetReached(error)) return null;
+      throw error;
+    } finally {
+      progress.increment("swapsPriced");
+    }
+  });
+  const rows = assignFeeCarriers(
+    swaps.map((swap, index) => {
+      const data = market[index];
+      return data === null || data === undefined ? budgetExhausted(swap) : computeSwapCost(swap, data, costParams);
+    }),
+    market,
+    costParams,
+  );
+  return { market, rows };
+}
+
 async function readReport(
   address: string,
   window: WalletWindow,
@@ -110,68 +191,8 @@ async function readReport(
     config.report.maxTrades,
   );
 
-  progress.set({
-    step: "fees",
-    tradesRead: read.trades.length,
-    feesRead: 0,
-    feesTotal: new Set(read.trades.map((trade) => trade.txHash)).size,
-    swapsPriced: 0,
-  });
-  const concurrency = config.report.concurrency;
-  const budget = { deadlineMs: Date.now() + config.solanaRpc.readBudgetMs, exhausted: false };
-  // The mints come first: they are few, and a swap of a mint that was not read is left out of the totals.
-  const mints = await readScaledMints(
-    read.trades.flatMap((trade) => [trade.fromTokenAddress, trade.toTokenAddress]),
-    config,
-    budget,
-  );
-  const fees = await networkFeesByTrade(
-    read.trades,
-    async (signature) => {
-      const fee = await readNetworkFee(signature, config, { budget });
-      progress.increment("feesRead");
-      return fee;
-    },
-    config.solanaRpc.concurrency,
-  );
-  const unscaled = read.trades.map((trade, index) => toSwap(trade, fees[index] ?? { status: "not_read" }));
-  const swaps = withScaledUi(
-    unscaled,
-    new Map(
-      read.trades.map((trade, index) => {
-        const fee = fees[index];
-        return [trade.txHash, fee?.status === "read" ? fee.tokenChanges : []] as const;
-      }),
-    ),
-    address,
-    mints,
-  );
-
-  const costParams = {
-    marketPriceMaxGapMinutes: config.marketPriceMaxGapMinutes,
-    thinLiquidityTradeShare: config.thinLiquidityTradeShare,
-    maxPriceDeviationBps: config.report.maxPriceDeviationBps,
-  };
-  const plan = marketPlan(swaps, config.marketPriceMaxGapMinutes);
-  progress.set({ step: "market" });
-  const market = await mapLimit(swaps, concurrency, async (swap) => {
-    try {
-      return inUiUnits(swap, await readSwapMarketData(swap, plan, config, cache), mints.scaled);
-    } catch (error) {
-      if (isBudgetReached(error)) return null;
-      throw error;
-    } finally {
-      progress.increment("swapsPriced");
-    }
-  });
-  const rows = assignFeeCarriers(
-    swaps.map((swap, index) => {
-      const data = market[index];
-      return data === null || data === undefined ? budgetExhausted(swap) : computeSwapCost(swap, data, costParams);
-    }),
-    market,
-    costParams,
-  );
+  const { mints, fees, swaps } = await readFeesAndSwaps(read.trades, address, config, progress);
+  const { market, rows } = await priceSwaps(swaps, mints, config, cache, progress);
   progress.set({ step: "news" });
   const latency = await buildLatency(rows, config, cache, window);
 
