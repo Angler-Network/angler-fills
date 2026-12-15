@@ -1,11 +1,11 @@
-import { sampleAddress } from "@/lib/test/solana-samples";
+import { sampleAddress } from "@/tests/support/solana-samples";
 import { describe, expect, it } from "vitest";
-import { readEnvExample } from "@/lib/test/env-example";
-import { gaugeEnv } from "@/lib/test/gauge-env";
-import { scaledUiEnv } from "@/lib/test/scaled-ui-env";
-import { spotEnv } from "@/lib/test/spot-env";
-import { swapEnv } from "@/lib/test/swap-env";
-import { rateLimitEnv } from "@/lib/test/rate-limit-env";
+import { readEnvExample } from "@/tests/support/env-example";
+import { gaugeEnv } from "@/tests/support/gauge-env";
+import { scaledUiEnv } from "@/tests/support/scaled-ui-env";
+import { spotEnv } from "@/tests/support/spot-env";
+import { swapEnv } from "@/tests/support/swap-env";
+import { rateLimitEnv } from "@/tests/support/rate-limit-env";
 import { envSchema, parseConfig } from "./config";
 
 const base = {

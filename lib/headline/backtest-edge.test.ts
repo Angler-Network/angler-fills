@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { runBacktest } from "./backtest";
-import { at, closeTo, COST_TOTAL_BPS, input, minuteCandles, news, RULE } from "./test-helpers";
+import { at, closeTo, COST_TOTAL_BPS, input, minuteCandles, news, RULE } from "@/tests/support/headline-helpers";
 
 describe("runBacktest edge check", () => {
   // Ten headlines a minute apart, each followed by a price move of `move` over the 10 minute hold; the round trip costs 20.02 bps.

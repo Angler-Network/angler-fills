@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { WalletReport } from "../ingest/report-schema";
 import { poolSentence, verdictBasis, verdictHeadline, worstSwapSentence } from "./verdict";
 import { mostExpensiveRow, sortRows } from "./sort-rows";
-import { sampleReport } from "./test-sample";
+import { sampleReport } from "@/tests/support/report-sample";
 
 type Pool = WalletReport["totals"]["byPool"][number];
 

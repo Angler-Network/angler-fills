@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { sampleAddress } from "@/lib/test/solana-samples";
+import { sampleAddress } from "@/tests/support/solana-samples";
 import { readAddressInput } from "./address-input";
 
 const ADDRESS = sampleAddress(9);

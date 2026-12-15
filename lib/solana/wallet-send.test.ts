@@ -2,7 +2,7 @@ import { SolanaSignAndSendTransaction, SolanaSignTransaction } from "@solana/wal
 import type { Wallet, WalletAccount } from "@wallet-standard/base";
 import { getBase58Decoder, getBase64Encoder } from "@solana/kit";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { signedTransaction } from "@/lib/test/signed-transaction";
+import { signedTransaction } from "@/tests/support/signed-transaction";
 import { chooseSendPath, signAndSendSwap } from "./wallet-send";
 
 let signed: { base64: string; signature: string; bytes: Uint8Array };

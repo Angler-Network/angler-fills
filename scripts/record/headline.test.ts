@@ -6,9 +6,9 @@ import { parseConfig } from "@/lib/config";
 import { buildBacktest } from "@/lib/headline/ingest/build-backtest";
 import { backtestWindow } from "@/lib/headline/ingest/window";
 import type { Rule } from "@/lib/headline/types";
-import { ohlcvBody, poolListBody } from "@/lib/report/ingest/test-fixtures";
-import { reportEnv, REPORT_SOL, REPORT_USDC } from "@/lib/test/report-env";
-import { sampleAddress } from "@/lib/test/solana-samples";
+import { ohlcvBody, poolListBody } from "@/tests/support/report-fixtures";
+import { reportEnv, REPORT_SOL, REPORT_USDC } from "@/tests/support/report-env";
+import { sampleAddress } from "@/tests/support/solana-samples";
 import { backtestTokens, recordHeadlineBacktest, recordHeadlineBacktests } from "./headline";
 import { createRecorder } from "./recorder";
 

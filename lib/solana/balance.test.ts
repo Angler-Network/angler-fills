@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { type AppConfig, parseConfig } from "@/lib/config";
-import { reportEnv } from "@/lib/test/report-env";
+import { reportEnv } from "@/tests/support/report-env";
 import { BalanceUnavailableError, readBalance } from "./balance";
 
 const config: AppConfig = parseConfig({ ...reportEnv, COINGECKO_API_KEY: "fakefakefakefake" });

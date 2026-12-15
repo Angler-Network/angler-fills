@@ -3,9 +3,9 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { type AppConfig, parseConfig } from "@/lib/config";
-import { rpcTransactionBody } from "@/lib/report/ingest/test-fixtures";
-import { reportEnv } from "@/lib/test/report-env";
-import { sampleSignature } from "@/lib/test/solana-samples";
+import { rpcTransactionBody } from "@/tests/support/report-fixtures";
+import { reportEnv } from "@/tests/support/report-env";
+import { sampleSignature } from "@/tests/support/solana-samples";
 import { readNetworkFee } from "./transaction-fee";
 import { writeTransactionFixture } from "./transaction-fixtures";
 

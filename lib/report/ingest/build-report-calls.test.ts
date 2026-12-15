@@ -1,11 +1,11 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { parseConfig } from "@/lib/config";
-import { REPORT_USDC, reportEnv } from "@/lib/test/report-env";
-import { sampleSignature } from "@/lib/test/solana-samples";
+import { REPORT_USDC, reportEnv } from "@/tests/support/report-env";
+import { sampleSignature } from "@/tests/support/solana-samples";
 import { buildWalletReport } from "./build-report";
 import { walletReportSchema } from "./report-schema";
-import { config, NOW, POOLS, stubNetwork, TOKEN, WALLET } from "./report-stub";
-import { walletTradesBody } from "./test-fixtures";
+import { config, NOW, POOLS, stubNetwork, TOKEN, WALLET } from "@/tests/support/report-stub";
+import { walletTradesBody } from "@/tests/support/report-fixtures";
 
 afterEach(() => vi.unstubAllGlobals());
 

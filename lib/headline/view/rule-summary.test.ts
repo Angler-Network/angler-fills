@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { RULE } from "@/lib/headline/test-helpers";
+import { RULE } from "@/tests/support/headline-helpers";
 import { ruleSummary } from "./rule-summary";
 
 describe("ruleSummary", () => {

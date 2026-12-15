@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { sampleReport } from "@/lib/report/view/test-sample";
+import { sampleReport } from "@/tests/support/report-sample";
 import { headlineMeta, landingMeta, reportMeta, swapMeta } from "./page-meta";
 
 const WALLET = "FapKH9zrVMQzwA4zGkXEuj5z3BGpTCbfSfHXcbmFpBxS";

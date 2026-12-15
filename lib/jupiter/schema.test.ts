@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import example from "./quote.example.json";
+import example from "@/tests/support/jupiter-quote.example.json";
 import { quoteSchema, routeLabels } from "./schema";
 
 describe("quoteSchema", () => {

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { sampleAddress, sampleSignature } from "@/lib/test/solana-samples";
+import { sampleAddress, sampleSignature } from "@/tests/support/solana-samples";
 import { toSwap } from "./swap-mapper";
-import { SWAP_TIMESTAMP, walletTrade } from "./test-fixtures";
+import { SWAP_TIMESTAMP, walletTrade } from "@/tests/support/report-fixtures";
 
 describe("toSwap", () => {
   it("sells the from token and buys the to token, with the amounts as Coingecko sent them", () => {

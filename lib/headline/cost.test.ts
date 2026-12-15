@@ -2,7 +2,14 @@ import { describe, expect, it } from "vitest";
 import { Money } from "@/lib/money";
 import { estimateTradeCost, isAboveLimit, legCost, realisedCost } from "./cost";
 import { HeadlineInputError } from "./errors";
-import { closeTo, COST_TOTAL_BPS, COST_TOTAL_USD, impactUsdFromReserves, POOL, RULE } from "./test-helpers";
+import {
+  closeTo,
+  COST_TOTAL_BPS,
+  COST_TOTAL_USD,
+  impactUsdFromReserves,
+  POOL,
+  RULE,
+} from "@/tests/support/headline-helpers";
 
 const FEE = { networkFeeLamports: 5000, solPriceUsd: "200", quotedImpact: null };
 

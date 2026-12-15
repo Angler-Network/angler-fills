@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { sampleSignature } from "@/lib/test/solana-samples";
+import { sampleSignature } from "@/tests/support/solana-samples";
 import { HOSTS, useLiveEnv } from "./support/env";
 import { fakeRpc, type RpcAnswer } from "./support/fake-rpc";
 import { installUpstreams } from "./support/fake-upstream";

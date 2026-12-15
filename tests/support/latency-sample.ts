@@ -1,10 +1,10 @@
 import type { NewsItem } from "@/lib/angler/news";
-import { type EntryInput, latencyEntry as entryWith, type TradedToken } from "../latency";
-import { computeLatencyTotals } from "../latency-totals";
-import type { Latency } from "../ingest/latency-schema";
-import type { SwapCost } from "../swap-cost";
+import { type EntryInput, latencyEntry as entryWith, type TradedToken } from "@/lib/report/latency";
+import { computeLatencyTotals } from "@/lib/report/latency-totals";
+import type { Latency } from "@/lib/report/ingest/latency-schema";
+import type { SwapCost } from "@/lib/report/swap-cost";
 import { MS_PER_SECOND } from "@/lib/time";
-import { TOKEN_A, TOKEN_B } from "../test-helpers";
+import { TOKEN_A, TOKEN_B } from "./report-helpers";
 
 const MAX_AGE_MINUTES = 60;
 const MINUTE = 60;

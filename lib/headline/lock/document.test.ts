@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { describe, expect, it } from "vitest";
-import { RULE } from "@/lib/headline/test-helpers";
+import { RULE } from "@/tests/support/headline-helpers";
 import { lockDocument, lockHash, memoText } from "./document";
 
 const input = { rule: RULE, windowDays: 180, commit: "76e1a62" };

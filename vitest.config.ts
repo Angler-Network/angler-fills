@@ -12,7 +12,7 @@ export default defineConfig({
     coverage: {
       provider: "v8",
       include: ["lib/**/*.ts", "hooks/**/*.ts", "proxy.ts"],
-      exclude: ["**/*.test.ts", "lib/test/**"],
+      exclude: ["**/*.test.ts"],
       reporter: ["text-summary", "json-summary", "html"],
     },
   },

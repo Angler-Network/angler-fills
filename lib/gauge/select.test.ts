@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { inImportanceBand, inLiquidityBand, newestNews, pastItems, pickCandidates, withinCandleBudget } from "./select";
-import { at, news, PARAMS, pool, token } from "./test-helpers";
+import { at, news, PARAMS, pool, token } from "@/tests/support/gauge-helpers";
 
 const iso = (minutes: number) => new Date(at(minutes) * 1000).toISOString();
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { REPORT_SOL } from "@/lib/test/report-env";
-import { sampleAddress } from "@/lib/test/solana-samples";
+import { REPORT_SOL } from "@/tests/support/report-env";
+import { sampleAddress } from "@/tests/support/solana-samples";
 import { transactionFacts } from "./transaction-facts";
 
 const PAYER = sampleAddress(1);

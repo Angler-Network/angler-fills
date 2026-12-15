@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { candlesResponseSchema, poolsResponseSchema } from "@/lib/spot/api";
 import { guardInputsSchema } from "@/lib/headline/arm/api";
 import { mainPoolSchema, tradePricesSchema } from "@/lib/pretrade/api";
-import { sampleAddress } from "@/lib/test/solana-samples";
+import { sampleAddress } from "@/tests/support/solana-samples";
 import { JUP, JUP_POOL, SOL, USDT } from "./support/addresses";
 import { COINGECKO_BASE_PATH, EXAMPLE, FAKE_COINGECKO_KEY, HOSTS, useDemoEnv, useLiveEnv } from "./support/env";
 import {

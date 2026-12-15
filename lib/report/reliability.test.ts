@@ -1,6 +1,16 @@
 import { describe, expect, it } from "vitest";
 import { computeSwapCost } from "./swap-cost";
-import { afterIdle, candle, marketData, MINUTE, PARAMS, prevCandle, swap, TOKEN_A, USDC } from "./test-helpers";
+import {
+  afterIdle,
+  candle,
+  marketData,
+  MINUTE,
+  PARAMS,
+  prevCandle,
+  swap,
+  TOKEN_A,
+  USDC,
+} from "@/tests/support/report-helpers";
 import type { SwapMarketData } from "./types";
 
 // The limits of PARAMS: a price at most 15 minutes old, a fill at most 1000 bps off.

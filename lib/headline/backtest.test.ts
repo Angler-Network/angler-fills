@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { Money } from "@/lib/money";
-import { candle } from "@/lib/report/test-helpers";
+import { candle } from "@/tests/support/report-helpers";
 import { runBacktest } from "./backtest";
 import {
   at,
@@ -13,7 +13,7 @@ import {
   only,
   realisedUsd,
   RULE,
-} from "./test-helpers";
+} from "@/tests/support/headline-helpers";
 import type { PricedTrade } from "./types";
 
 describe("runBacktest entry and exit", () => {

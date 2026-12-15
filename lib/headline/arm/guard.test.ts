@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { COST_TOTAL_BPS, COST_TOTAL_USD, POOL, RULE, closeTo } from "@/lib/headline/test-helpers";
+import { COST_TOTAL_BPS, COST_TOTAL_USD, POOL, RULE, closeTo } from "@/tests/support/headline-helpers";
 import { type GuardInput, runGuard } from "./guard";
 
 // RULE: size 1000, limit 25 bps. POOL: 1998000 of liquidity, so each leg costs 1 USD and the round trip 20.02 bps.

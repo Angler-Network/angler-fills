@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { JUPITER_PROGRAM, signedTransaction, unsignedTransaction } from "@/lib/test/signed-transaction";
-import { sampleAddress } from "@/lib/test/solana-samples";
+import { JUPITER_PROGRAM, signedTransaction, unsignedTransaction } from "@/tests/support/signed-transaction";
+import { sampleAddress } from "@/tests/support/solana-samples";
 import { HOSTS, useLiveEnv } from "./support/env";
 import { fakeRpc, type RpcAnswer } from "./support/fake-rpc";
 import { installUpstreams, jsonResponse, type UpstreamHandler } from "./support/fake-upstream";

@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import type { WalletTradesPage } from "@/lib/coingecko/wallet-trades";
 import { readWalletTrades } from "./read-trades";
-import { walletTrade } from "./test-fixtures";
+import { walletTrade } from "@/tests/support/report-fixtures";
 
 function pages(...list: WalletTradesPage[]) {
   return vi.fn(async (cursor: string | undefined) => {

@@ -6,7 +6,7 @@ import { roundFigures } from "@/lib/mcp/round-figures";
 import { reportResult } from "@/lib/mcp/report-tool";
 import { guardInputsSchema } from "@/lib/headline/arm/api";
 import { walletReportSchema } from "@/lib/report/ingest/report-schema";
-import { sampleAddress } from "@/lib/test/solana-samples";
+import { sampleAddress } from "@/tests/support/solana-samples";
 import { JUP } from "./support/addresses";
 import { EXAMPLE, HOSTS, useDemoEnv, useLiveEnv } from "./support/env";
 import { plainMintRpc } from "./support/fake-rpc";

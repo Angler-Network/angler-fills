@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 import type { NetworkFeeRead } from "@/lib/solana/network-fee-read";
-import { sampleSignature } from "@/lib/test/solana-samples";
+import { sampleSignature } from "@/tests/support/solana-samples";
 import { networkFeesByTrade } from "./network-fees";
-import { walletTrade } from "./test-fixtures";
+import { walletTrade } from "@/tests/support/report-fixtures";
 
 describe("networkFeesByTrade", () => {
   it("reads each transaction once and gives its read to every trade of it, limited ones included", async () => {

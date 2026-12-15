@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { computeSwapCost } from "../swap-cost";
-import { marketData, PARAMS, swap } from "../test-helpers";
+import { marketData, PARAMS, swap } from "@/tests/support/report-helpers";
 import { groupLegs } from "./swap-groups";
 import { groupFeeNote, groupState } from "./swap-state";
-import { sampleReport } from "./test-sample";
+import { sampleReport } from "@/tests/support/report-sample";
 
 const unpricedNoFee = computeSwapCost(
   swap({ txSignature: "sig-unpriced-no-fee", networkFeeLamports: null, networkFeeRpcLimited: true }),

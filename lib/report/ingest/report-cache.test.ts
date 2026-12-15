@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { parseConfig } from "@/lib/config";
-import { reportEnv } from "@/lib/test/report-env";
+import { reportEnv } from "@/tests/support/report-env";
 import { REPORT_CACHE_KEY } from "./report-cache-key";
 import type { WalletReport } from "./report-schema";
 

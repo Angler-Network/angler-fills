@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { CoingeckoError } from "@/lib/coingecko/errors";
-import { REPORT_SOL, REPORT_USDC } from "@/lib/test/report-env";
+import { REPORT_SOL, REPORT_USDC } from "@/tests/support/report-env";
 import { poolQuerySchema, pricesQuerySchema } from "./api";
 import { pretradeResponse } from "./route";
 

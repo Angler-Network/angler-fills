@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { sampleReport } from "./test-sample";
+import { sampleReport } from "@/tests/support/report-sample";
 import { formatDelay, newsOverview, otherSwapsNote, sortLatency } from "./latency-view";
 
 describe("formatDelay", () => {

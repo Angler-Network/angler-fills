@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Candle } from "@/lib/coingecko/ohlcv";
 import type { PoolPricing, PriceScaledUi } from "@/lib/solana/scaled-unit";
-import { sampleAddress } from "@/lib/test/solana-samples";
+import { sampleAddress } from "@/tests/support/solana-samples";
 import type { PoolView } from "./api";
 import { candlesInWalletUnits, withScaledUnits } from "./scaled-pools";
 

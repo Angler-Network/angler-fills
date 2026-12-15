@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { marketPrice } from "./market-price";
-import { candle, MINUTE } from "./test-helpers";
+import { candle, MINUTE } from "@/tests/support/report-helpers";
 
 const SWAP_AT = MINUTE + 30;
 const MAX_GAP = 15;

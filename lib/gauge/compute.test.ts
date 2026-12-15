@@ -5,10 +5,10 @@ import { CoingeckoError } from "@/lib/coingecko/errors";
 import type { Ohlcv } from "@/lib/coingecko/ohlcv";
 import type { PoolToken } from "@/lib/coingecko/pool";
 import { type AppConfig, parseConfig } from "@/lib/config";
-import { reportEnv } from "@/lib/test/report-env";
+import { reportEnv } from "@/tests/support/report-env";
 import { computeGauge, createGaugeCache } from "./compute";
 import type { GaugeReads } from "./reads";
-import { at, news, pool, token } from "./test-helpers";
+import { at, news, pool, token } from "@/tests/support/gauge-helpers";
 
 const iso = (minutes: number) => new Date(at(minutes) * 1000).toISOString();
 const OWN = token("JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN");

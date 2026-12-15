@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import quoteExample from "@/lib/jupiter/quote.example.json";
+import quoteExample from "@/tests/support/jupiter-quote.example.json";
 import { parseConfig } from "@/lib/config";
 import { fetchQuote } from "@/lib/jupiter/client";
 import { getMintInfo } from "@/lib/solana/mint";
-import { reportEnv } from "@/lib/test/report-env";
+import { reportEnv } from "@/tests/support/report-env";
 
 vi.mock("@/lib/solana/mint", async (original) => ({
   ...(await original<typeof import("@/lib/solana/mint")>()),

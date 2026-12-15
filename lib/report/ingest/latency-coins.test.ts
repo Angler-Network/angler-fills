@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { parseConfig } from "@/lib/config";
-import { reportEnv } from "@/lib/test/report-env";
+import { reportEnv } from "@/tests/support/report-env";
 import { buildLatency } from "./latency";
 import { latencySchema } from "./latency-schema";
 import {
@@ -20,7 +20,7 @@ import {
   SYMBOL_C,
   urlsOf,
   WINDOW,
-} from "./latency-test-stub";
+} from "@/tests/support/latency-stub";
 
 afterEach(() => vi.unstubAllGlobals());
 

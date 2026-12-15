@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { mostExpensiveRow, sortRows } from "./sort-rows";
-import { sampleReport } from "./test-sample";
+import { sampleReport } from "@/tests/support/report-sample";
 
 describe("sortRows", () => {
   it("puts priced rows first by total cost, a gain last of them, then the rows without a price", () => {

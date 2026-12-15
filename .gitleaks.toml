@@ -13,7 +13,7 @@ regexes = ['''^DEFAULT_TOKEN_MINT=''']
 [[allowlists]]
 description = "The recorded Jupiter quote holds public AMM account addresses."
 condition = "AND"
-paths = ['''^lib/jupiter/quote\.example\.json$''']
+paths = ['''^tests/support/jupiter-quote\.example\.json$''']
 regexTarget = "match"
 regexes = ['''^ammKey"''']
 

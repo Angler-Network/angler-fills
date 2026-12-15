@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { parseConfig } from "@/lib/config";
-import { reportEnv } from "@/lib/test/report-env";
+import { reportEnv } from "@/tests/support/report-env";
 import { buildWalletReport } from "./build-report";
 import { walletReportSchema } from "./report-schema";
-import { config, NOW, stubNetwork, WALLET } from "./report-stub";
+import { config, NOW, stubNetwork, WALLET } from "@/tests/support/report-stub";
 
 afterEach(() => vi.unstubAllGlobals());
 

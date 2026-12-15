@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ruleSchema } from "./rule";
-import { RULE } from "./test-helpers";
+import { RULE } from "@/tests/support/headline-helpers";
 
 describe("ruleSchema", () => {
   it.each([

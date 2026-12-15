@@ -3,7 +3,7 @@ import { GET as backtest } from "@/app/api/headline/backtest/route";
 import { GET as newsProfile } from "@/app/api/headline/news-profile/route";
 import { GET as report } from "@/app/api/report/[wallet]/route";
 import { GET as quote } from "@/app/api/swap/quote/route";
-import { REPORT_SOL, REPORT_USDC } from "@/lib/test/report-env";
+import { REPORT_SOL, REPORT_USDC } from "@/tests/support/report-env";
 import { API_ERRORS } from "./error-codes";
 import { apiErrorSchema } from "./error-body";
 

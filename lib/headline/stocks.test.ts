@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { sampleAddress } from "@/lib/test/solana-samples";
+import { sampleAddress } from "@/tests/support/solana-samples";
 import { stockOfMint, tokenizedStocksSchema } from "./stocks";
 
 const MINT = sampleAddress(1);

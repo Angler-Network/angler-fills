@@ -21,8 +21,8 @@ import {
   setTransactionMessageFeePayer,
   setTransactionMessageLifetimeUsingBlockhash,
 } from "@solana/kit";
-import { JUPITER_PROGRAM } from "@/lib/test/signed-transaction";
-import { sampleAddress } from "@/lib/test/solana-samples";
+import { JUPITER_PROGRAM } from "@/tests/support/signed-transaction";
+import { sampleAddress } from "@/tests/support/solana-samples";
 
 export const LOOKUP_TABLE = sampleAddress(40);
 const TABLE_ACCOUNTS = [sampleAddress(41), sampleAddress(42), sampleAddress(43)];

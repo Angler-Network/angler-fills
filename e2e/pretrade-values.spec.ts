@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import Decimal from "decimal.js";
-import example from "../lib/jupiter/quote.example.json";
+import example from "../tests/support/jupiter-quote.example.json";
 import { openDetails } from "./support/details";
 import { quoteAnswer } from "./support/jupiter";
 

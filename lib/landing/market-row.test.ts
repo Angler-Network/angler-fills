@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { PoolView } from "@/lib/spot/api";
-import { sampleAddress } from "@/lib/test/solana-samples";
+import { sampleAddress } from "@/tests/support/solana-samples";
 import { latestHeadline, marketRowOf } from "./market-row";
 
 const TOKEN = sampleAddress(1);

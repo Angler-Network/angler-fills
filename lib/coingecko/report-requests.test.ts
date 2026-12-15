@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { sampleAddress } from "@/lib/test/solana-samples";
+import { sampleAddress } from "@/tests/support/solana-samples";
 import { fixtureName, requestKey } from "./request";
 import { minuteWindowAround } from "./ohlcv";
 import { poolCandlesRequest, reportWalletTradesRequest, solPoolsRequest, walletWindow } from "./report-requests";

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { ExampleResult } from "@/lib/coingecko/manifest";
 import type { WalletReport } from "@/lib/report/ingest/report-schema";
 import { exampleBasisText, exampleCards, exampleResultText, exampleTimeText, newsExample } from "./example-cards";
-import { sampleReport } from "./test-sample";
+import { sampleReport } from "@/tests/support/report-sample";
 
 const A = "9xQeWvG816bUx9EPjHmaT23yvVM2ZWbrrpZb9PusVFin";
 const B = "FapKH9zrVMQzwA4zGkXEuj5z3BGpTCbfSfHXcbmFpBxS";

@@ -6,8 +6,8 @@ import {
   LOOKUP_TABLES,
   jupiterTransaction,
   readBack,
-} from "@/lib/test/swap-transaction";
-import { sampleAddress } from "@/lib/test/solana-samples";
+} from "@/tests/support/swap-transaction";
+import { sampleAddress } from "@/tests/support/solana-samples";
 import { MAX_COMPUTE_UNITS, MAX_LOADED_BYTES, MAX_TRANSACTION_BYTES } from "./limits";
 import {
   SwapRefusal,

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { groupFigures, groupLegs, sortGroups, venuesOf } from "./swap-groups";
-import { sampleReport } from "./test-sample";
+import { sampleReport } from "@/tests/support/report-sample";
 
 describe("swap groups", () => {
   const groups = groupLegs(sampleReport().rows);

@@ -6,7 +6,7 @@ import { runGuard } from "@/lib/headline/arm/guard";
 import { stockNotice } from "@/lib/headline/view/stock-notice";
 import { emptyNotices } from "@/lib/headline/view/empty-state";
 import { headlineRecordedAt, JUP } from "./support/addresses";
-import { sampleAddress } from "@/lib/test/solana-samples";
+import { sampleAddress } from "@/tests/support/solana-samples";
 import { COINGECKO_BASE_PATH, FAKE_ANGLER_KEY, HOSTS, useDemoEnv, useLiveEnv } from "./support/env";
 import { plainMintRpc } from "./support/fake-rpc";
 import { sizedQuoting } from "./support/swap";

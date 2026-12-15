@@ -1,7 +1,7 @@
 import { vi } from "vitest";
 import { parseConfig } from "@/lib/config";
-import { REPORT_SOL, REPORT_USDC, reportEnv } from "@/lib/test/report-env";
-import { sampleAddress, sampleSignature } from "@/lib/test/solana-samples";
+import { REPORT_SOL, REPORT_USDC, reportEnv } from "@/tests/support/report-env";
+import { sampleAddress, sampleSignature } from "@/tests/support/solana-samples";
 import {
   ohlcvBody,
   poolBody,
@@ -10,7 +10,7 @@ import {
   rpcTransactionBody,
   type TradeBody,
   walletTradesBody,
-} from "./test-fixtures";
+} from "./report-fixtures";
 
 /** The cache is off: each test stubs the network its own way, and an answer kept from the test before would be served to it. */
 export const config = parseConfig({

@@ -6,7 +6,7 @@ import { OHLCV_TIMEFRAMES, ohlcvSchema } from "@/lib/coingecko/ohlcv";
 import { poolOhlcvRequest } from "@/lib/coingecko/pool-ohlcv";
 import { searchPoolsRequest, searchPoolsSchema } from "@/lib/coingecko/search-pools";
 import { tokenPoolsRequest, tokenPoolsSchema } from "@/lib/coingecko/token-pools";
-import { readEnvExample } from "@/lib/test/env-example";
+import { readEnvExample } from "@/tests/support/env-example";
 import { candleListSchema, poolListSchema } from "./api";
 import { tokenSide } from "./pools";
 

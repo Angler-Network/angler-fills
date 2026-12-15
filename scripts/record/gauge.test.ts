@@ -4,7 +4,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { MANIFEST_FILE } from "@/lib/coingecko/manifest";
 import { parseConfig } from "@/lib/config";
 import { readGauge } from "@/lib/gauge/read";
-import { reportEnv } from "@/lib/test/report-env";
+import { reportEnv } from "@/tests/support/report-env";
 import { MS_PER_MINUTE } from "@/lib/time";
 import { recordGauge } from "./gauge";
 import { createRecorder } from "./recorder";

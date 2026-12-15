@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { candle } from "@/lib/report/test-helpers";
+import { candle } from "@/tests/support/report-helpers";
 import { buildTimeline } from "./timeline";
 
 // Minute candles from 12:00 to 12:09 UTC; the close of minute m is 1 + m / 100: 1.00, 1.01, ... 1.09.
