@@ -36,7 +36,7 @@ components/             UI only, typed props, no data fetching
   layout/ attribution/ spot/ chart/ wallet/ swap/ report/
 hooks/                  client data access (fetch our own /api routes)
 lib/
-  config.ts             typed env, the only reader of process.env
+  config/               typed env (config.ts, the only reader of process.env) and its parsers
   coingecko/            server client, zod schemas, one module per endpoint
   angler/               server client for the Angler news API, zod schemas, fixture reader
   spot/                 spot screen contract shared by routes and hooks (zod schemas, URLs), chart data, formatting
@@ -48,8 +48,8 @@ lib/
     ingest/             server read path of the backtest page: Coingecko and Angler reads, the route's result
     view/               display text of a trade row, the spans, the empty states
   gauge/                the "Am I late?" gauge: pure share math, sample selection, server computation
-  money.ts              decimal helpers
-  base-units.ts         typed amount to integer base units and back, u64 bound
+  shared/               code two or more features use: money, base units, formatting, time, async helpers
+    market/             market price, swap cost, thin liquidity, entry and exit candles
 fixtures/               recorded responses for demo mode
   coingecko/ solana/ angler/   one folder per source, plus manifest.json
 scripts/                fixture recorder
