@@ -1,10 +1,10 @@
 import "server-only";
 import { z } from "zod";
 import { type AppConfig, getConfig } from "@/lib/config/config";
-import { coingeckoGet } from "../../lib/coingecko/client";
-import { decimalString } from "../../lib/coingecko/decimal-string";
-import { addressSegment, networkSegment } from "../../lib/coingecko/path";
-import type { CoingeckoRequest } from "../../lib/coingecko/request";
+import { coingeckoGet } from "@/lib/coingecko/client";
+import { decimalString } from "@/lib/coingecko/decimal-string";
+import { addressSegment, networkSegment } from "@/lib/coingecko/path";
+import type { CoingeckoRequest } from "@/lib/coingecko/request";
 
 export type PoolTradesArgs = {
   poolAddress: string;
