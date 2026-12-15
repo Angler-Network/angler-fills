@@ -1,16 +1,9 @@
 "use client";
 
-import { useState } from "react";
-import { useSolanaWallet } from "@/hooks/use-solana-wallet";
-import { useSwapQuote } from "@/hooks/swap/use-swap-quote";
-import { useSwapSubmit } from "@/hooks/swap/use-swap-submit";
-import { useApiQuery } from "@/hooks/use-api-query";
-import { balanceAnswerSchema, balanceUrl } from "@/lib/swap/api";
+import { useSwapCardState } from "@/hooks/swap/use-swap-card-state";
 import type { CostLevels } from "@/lib/pretrade/cost-level";
 import type { ReportScope } from "@/lib/pretrade/own-cost";
 import type { SwapToken } from "@/lib/solana/tokens";
-import { shortfallText, typedAmountUnits, type Holding } from "@/lib/swap/balance";
-import { isQuoteFresh, quoteMatchesForm } from "@/lib/swap/quote/quote-guard";
 import { balanceViewOf, PayField } from "./pay-field";
 import { PayTokenControl } from "./pay-token-control";
 import { PreTradePanel } from "./pre-trade/pre-trade-panel";
@@ -18,8 +11,7 @@ import { QuoteBlock } from "./quote-block";
 import { SlippageSettings } from "./slippage-settings";
 import { ReceiveLine } from "./receive-line";
 import { SwapResult } from "./swap-result";
-import { TradeDirection, type Direction } from "./trade-direction";
-import { MS_PER_SECOND } from "@/lib/shared/time";
+import { TradeDirection } from "./trade-direction";
 import { Notice } from "@/components/ui/notice";
 import { Card } from "@/components/ui/card";
 
@@ -55,177 +47,78 @@ export function SwapCard({
   quoteReferenceUsd,
   solReserve,
 }: SwapCardProps) {
-  const counters = sellTokens.filter((option) => option.mint !== token.mint);
-  const [direction, setDirection] = useState<Direction>("buy");
-  const [counterMint, setCounterMint] = useState(counters[0]?.mint);
-  const [amountText, setAmountText] = useState("");
-  const [slippageBps, setSlippageBps] = useState<number | null>(null);
-  const [balanceReads, setBalanceReads] = useState(0);
-  // A scaled token's amount is converted with the multiplier of the time the page opened.
-  const [openedAtSeconds] = useState(() => Math.floor(Date.now() / MS_PER_SECOND));
-  const { address } = useSolanaWallet();
-  const { state: submitState, submit, reset } = useSwapSubmit();
+  const card = useSwapCardState({ token, sellTokens, demoMode, quoteMaxAgeSeconds, solReserve });
+  if (card === null) return null;
+  const { amount, quote, quoteState, quoteNeedsAttention, receiveToken, busy } = card;
 
-  const counter = counters.find((option) => option.mint === counterMint) ?? counters[0];
-  const payToken = direction === "buy" ? counter : token;
-  const receiveToken = direction === "buy" ? token : counter;
-  const balance = useApiQuery(
-    address === null ? null : balanceUrl(address, payToken?.mint ?? ""),
-    balanceAnswerSchema,
-    balanceReads,
-  );
-  const amount = payToken ? typedAmountUnits(amountText, payToken, openedAtSeconds) : null;
-  const quoteMaxAgeMs = quoteMaxAgeSeconds * MS_PER_SECOND;
-  const form = {
-    inputMint: payToken?.mint ?? "",
-    outputMint: receiveToken?.mint ?? "",
-    amount: payToken ? amount : null,
-    slippageBps,
-  };
-  const { state: quoteState, refresh: refreshQuote } = useSwapQuote(form, quoteMaxAgeMs);
-
-  if (!counter || !payToken || !receiveToken) return null;
-
-  const holding: Holding | null =
-    balance.status === "ready"
-      ? {
-          token: payToken,
-          units: balance.data.amount,
-          isNative: payToken.mint === solReserve.mint,
-          reserveLamports: solReserve.lamports,
-          seconds: openedAtSeconds,
-        }
-      : null;
-  const shortfall = holding && shortfallText(holding, amount);
-  const balanceView = balanceViewOf(address, balance, holding, payToken.symbol, changeAmount);
-
-  function changeAmount(text: string) {
-    setAmountText(text);
-    reset();
-  }
-
-  // A quote that no longer matches the form must not be signed: the effect that refetches runs after the render.
-  const quote = quoteState.status === "ready" && quoteMatchesForm(quoteState.quote, form) ? quoteState.quote : null;
-
-  const note = demoMode
-    ? "Swapping is disabled in demo mode. Quotes are live."
-    : !address
-      ? "Connect a wallet to swap."
-      : null;
-  const busy = submitState.status === "signing";
-  const expired = quoteState.status === "expired";
-
-  async function handleSwap() {
-    if (quoteState.status !== "ready" || !quote) return;
-    if (!isQuoteFresh(quoteState.fetchedAt, Date.now(), quoteMaxAgeMs)) {
-      refreshQuote();
-      return;
-    }
-    // One quote, one swap: after a send the form is emptied and the loaded quote is dropped, so a second click has nothing to sign.
-    if (await submit(quote)) {
-      setAmountText("");
-      setBalanceReads((count) => count + 1);
-      refreshQuote();
-    }
-  }
-
-  const quoteReadAt = quoteState.status === "ready" ? quoteState.fetchedAt : 0;
-  // A quote that failed or aged out says so above the button; a loaded one is a row under Details.
-  const quoteNeedsAttention = quoteState.status === "error" || quoteState.status === "expired";
+  const balanceView = balanceViewOf(card.address, card.balance, card.holding, card.payToken.symbol, card.changeAmount);
   const quoteBlock = (
     <QuoteBlock
       state={quoteState}
       quote={quote}
       buyToken={receiveToken}
-      auto={slippageBps === null}
+      auto={card.slippageBps === null}
       maxAgeSeconds={quoteMaxAgeSeconds}
-    />
-  );
-  const slippage = (
-    <SlippageSettings
-      disabled={busy}
-      value={slippageBps}
-      onChange={(bps) => {
-        setSlippageBps(bps);
-        reset();
-      }}
     />
   );
   const tokenControl = (
     <PayTokenControl
-      direction={direction}
-      counters={counters}
-      payToken={payToken}
+      direction={card.direction}
+      counters={card.counters}
+      payToken={card.payToken}
       disabled={busy}
-      onCounterChange={(mint) => {
-        setCounterMint(mint);
-        reset();
-      }}
+      onCounterChange={card.changeCounter}
     />
   );
   return (
     <Card label="Swap" title="Swap" className="w-full">
       <div className="flex flex-col gap-1.5">
         <PayField
-          amountText={amountText}
+          amountText={card.amountText}
           disabled={busy}
-          onAmountChange={changeAmount}
+          onAmountChange={card.changeAmount}
           tokenControl={tokenControl}
           balance={balanceView}
         />
         <TradeDirection
-          direction={direction}
+          direction={card.direction}
           token={token}
-          counters={counters}
-          counter={counter}
+          counters={card.counters}
+          counter={card.counter}
           disabled={busy}
-          onFlip={() => {
-            setDirection(direction === "buy" ? "sell" : "buy");
-            changeAmount("");
-          }}
-          onCounterChange={(mint) => {
-            setCounterMint(mint);
-            reset();
-          }}
+          onFlip={card.flip}
+          onCounterChange={card.changeCounter}
         />
       </div>
 
-      {amountText !== "" && amount === null && (
+      {card.amountText !== "" && amount === null && (
         <Notice tone="error" size="caption" announce={false}>
           Enter an amount above zero.
         </Notice>
       )}
-      {quote !== null && <ReceiveLine quote={quote} buyToken={receiveToken} at={quoteReadAt} />}
+      {quote !== null && <ReceiveLine quote={quote} buyToken={receiveToken} at={card.quoteReadAt} />}
       {amount !== null && quoteState.status !== "idle" && quoteNeedsAttention && quoteBlock}
       <PreTradePanel
         quote={quote}
-        networkFee={quote !== null && quoteState.status === "ready" ? quoteState.networkFee : null}
+        networkFee={card.networkFee}
         quoteLoading={amount !== null && quoteState.status === "loading"}
-        sellToken={payToken}
+        sellToken={card.payToken}
         buyToken={receiveToken}
         token={token}
-        wallet={address}
+        wallet={card.address}
         quoteAssets={quoteAssets}
         reportScope={reportScope}
         costLevels={costLevels}
         quoteReferenceUsd={quoteReferenceUsd}
-        action={{
-          busy,
-          expired,
-          disabled: shortfall !== null || (expired ? busy : demoMode || !address || !quote || busy),
-          sticky: quote !== null,
-          note,
-          blocked: shortfall,
-          onClick: () => (expired ? refreshQuote() : void handleSwap()),
-        }}
+        action={card.action}
         quoteDetails={
           <>
             {amount !== null && quoteState.status !== "idle" && !quoteNeedsAttention && quoteBlock}
-            {slippage}
+            <SlippageSettings disabled={busy} value={card.slippageBps} onChange={card.changeSlippage} />
           </>
         }
       />
-      <SwapResult state={submitState} />
+      <SwapResult state={card.submitState} />
     </Card>
   );
 }
