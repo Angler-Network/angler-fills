@@ -6,6 +6,7 @@ export const wholeNumber = z.coerce.number().int();
 export const positiveInt = wholeNumber.positive();
 export const nonNegativeInt = wholeNumber.nonnegative();
 export const positiveIntMax = (max: number) => positiveInt.max(max);
+export const httpsUrl = z.url({ protocol: /^https$/ });
 
 /** A comma list of whole numbers such as "5,15,60": each at least 1 and at most `max`, sorted, each once. */
 export const wholeNumberList = (max: number) =>

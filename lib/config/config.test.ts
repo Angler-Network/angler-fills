@@ -2,6 +2,7 @@ import { sampleAddress } from "@/tests/support/solana-samples";
 import { describe, expect, it } from "vitest";
 import { readEnvExample } from "@/tests/support/env-example";
 import { reportEnv } from "@/tests/support/report-env";
+import { parseRecorderEnv, recorderEnvSchema } from "@/scripts/record/env";
 import { envSchema, parseConfig } from "./config";
 
 const base = {
@@ -67,12 +68,9 @@ describe("parseConfig", () => {
     expect(() => parseConfig({ ...base, SOLANA_RPC_URL: "secret-not-a-url" })).not.toThrowError(/secret/);
   });
 
-  it.each(["COINGECKO_PRO_BASE_URL", "COINGECKO_PUBLIC_BASE_URL", "SOLANA_RPC_URL", "JUPITER_API_BASE_URL"])(
-    "requires https for %s",
-    (key) => {
-      expect(() => parseConfig({ ...base, [key]: "http://plain.example.test" })).toThrowError(new RegExp(key));
-    },
-  );
+  it.each(["COINGECKO_PRO_BASE_URL", "SOLANA_RPC_URL", "JUPITER_API_BASE_URL"])("requires https for %s", (key) => {
+    expect(() => parseConfig({ ...base, [key]: "http://plain.example.test" })).toThrowError(new RegExp(key));
+  });
 
   it.each(["0.01", "0.5", "1", "1.0", ".5"])("accepts the thin-liquidity share %s", (share) => {
     expect(parseConfig({ ...base, THIN_LIQUIDITY_TRADE_SHARE: share }).thinLiquidityTradeShare).toBe(share);
@@ -172,11 +170,13 @@ describe("rate limit settings", () => {
 });
 
 describe(".env.example", () => {
-  it("parses with the config schema", () => {
+  it("parses with the config schema and the recorder's", () => {
     expect(() => parseConfig(readEnvExample())).not.toThrow();
+    expect(() => parseRecorderEnv(readEnvExample())).not.toThrow();
   });
 
-  it("holds exactly the keys of the config schema", () => {
-    expect(Object.keys(readEnvExample()).sort()).toEqual(Object.keys(envSchema.shape).sort());
+  it("holds exactly the keys of the config schema and the recorder's", () => {
+    const keys = [...Object.keys(envSchema.shape), ...Object.keys(recorderEnvSchema.shape)];
+    expect(Object.keys(readEnvExample()).sort()).toEqual(keys.sort());
   });
 });

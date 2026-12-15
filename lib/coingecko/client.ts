@@ -37,13 +37,15 @@ export async function fetchLive(request: CoingeckoRequest, config: AppConfig): P
   return fetchJson(request, requestUrl(config.coingecko.proBaseUrl, request), config, apiKey);
 }
 
+/** The bases of the keyless APIs: GeckoTerminal for the onchain endpoints, Coingecko's public API for the rest. */
+export type PublicBaseUrls = { publicBaseUrl: string; publicApiBaseUrl: string };
+
 /**
  * The keyless APIs: GeckoTerminal for the onchain endpoints (same payloads as the pro ones), Coingecko's public API for
- * the rest (the name of a listed coin). Only the fixture recorder calls it.
+ * the rest (the name of a listed coin). Only the fixture recorder calls it, with the bases of its own environment.
  */
-export function fetchPublic(request: CoingeckoRequest, config: AppConfig): Promise<unknown> {
-  const { publicBaseUrl, publicApiBaseUrl } = config.coingecko;
-  const baseUrl = isOnchain(request) ? publicBaseUrl : publicApiBaseUrl;
+export function fetchPublic(request: CoingeckoRequest, urls: PublicBaseUrls, config: AppConfig): Promise<unknown> {
+  const baseUrl = isOnchain(request) ? urls.publicBaseUrl : urls.publicApiBaseUrl;
   return fetchJson(request, publicRequestUrl(baseUrl, request), config, undefined);
 }
 

@@ -7,6 +7,7 @@ import { readGauge } from "@/lib/late-gauge/read";
 import { reportEnv } from "@/tests/support/report-env";
 import { MS_PER_MINUTE } from "@/lib/shared/time";
 import { recordGauge } from "./gauge";
+import { parseRecorderEnv } from "../env";
 import { createRecorder } from "../recorder";
 
 const { fixturesDir } = vi.hoisted(() => ({
@@ -119,6 +120,7 @@ const recording = parseConfig({
   ANGLER_API_KEY: "angler-fake-key",
 });
 const demo = parseConfig(reportEnv);
+const recorderEnv = parseRecorderEnv(reportEnv);
 
 let anglerStatus = 200;
 
@@ -138,7 +140,7 @@ afterEach(async () => {
 describe("recordGauge", () => {
   it("records the reads that the demo-mode gauge makes, so the demo card answers ready", async () => {
     await mkdir(fixturesDir, { recursive: true });
-    const recorder = createRecorder(recording, fixturesDir);
+    const recorder = createRecorder(recording, recorderEnv, fixturesDir);
     const gauge = await recordGauge(recorder, recording, fixturesDir, [OWN, QUOTE], RECORDED_AT);
     expect(gauge?.tokens).toEqual([{ address: OWN.address, symbol: "JUP", status: "ready" }]);
     await writeFile(
@@ -172,7 +174,7 @@ describe("recordGauge", () => {
     async (_name, status) => {
       anglerStatus = status;
       await mkdir(fixturesDir, { recursive: true });
-      const recorder = createRecorder(recording, fixturesDir);
+      const recorder = createRecorder(recording, recorderEnv, fixturesDir);
       await expect(recordGauge(recorder, recording, fixturesDir, [OWN], RECORDED_AT)).rejects.toThrow(
         new RegExp(`The news of JUP was not read.*\\(${status}\\)`),
       );

@@ -26,6 +26,8 @@ To pin a release, use `sha-<short commit>` instead of `main`.
 
 "Required" means the app does not start without the value. In the image every required key has its default from `.env.example`, so you set only what you want to change. The check is in `lib/config/config.ts`.
 
+Three keys are for the fixture recorder (`pnpm fixtures:record`) only: `COINGECKO_PUBLIC_BASE_URL`, `COINGECKO_PUBLIC_API_BASE_URL` and `HEADLINE_RECORD_MAX_WINDOWS`. The app does not read them and starts without them. The recorder checks them when it starts, in `scripts/record/env.ts`, and takes their defaults from `.env.example`.
+
 | Key                                     | Secret                    | Required | Default                                                                                                         |
 | --------------------------------------- | ------------------------- | -------- | --------------------------------------------------------------------------------------------------------------- |
 | `COINGECKO_API_KEY`                     | yes                       | no       | empty (demo mode)                                                                                               |
@@ -95,7 +97,7 @@ To pin a release, use `sha-<short commit>` instead of `main`.
 | `HEADLINE_MAX_COINGECKO_CALLS`          | no                        | yes      | `100` (at most 300; candle windows one backtest reads)                                                          |
 | `HEADLINE_CANDLE_CONCURRENCY`           | no                        | yes      | `5` (at most 20; windows read at the same time)                                                                 |
 | `HEADLINE_CHART_MARGIN_MINUTES`         | no                        | yes      | `30` (at most 120; candles read around a trade)                                                                 |
-| `HEADLINE_RECORD_MAX_WINDOWS`           | no                        | yes      | `60` (at most 300; candle windows the recorder reads for one token)                                             |
+| `HEADLINE_RECORD_MAX_WINDOWS`           | no                        | no       | `60` (at most 300; candle windows the recorder reads for one token; recorder only)                              |
 | `HEADLINE_MIN_TRADES`                   | no                        | yes      | `10` (under this many taken trades the page shows no PnL or hit rate)                                           |
 | `HEADLINE_STUDY_HORIZONS_MINUTES`       | no                        | yes      | `5,15,60` (minutes after the entry at which the event study reads the move)                                     |
 | `HEADLINE_STUDY_IMPORTANCE_BUCKETS`     | no                        | yes      | `45,60` (importance at which a new bucket of the event study starts)                                            |
@@ -135,7 +137,8 @@ To pin a release, use `sha-<short commit>` instead of `main`.
 | `RULE_LOCK_MEMO_PROGRAM`                | no                        | yes      | `MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr`                                                                   |
 | `RULE_LOCK_MAX_PER_DAY`                 | no                        | yes      | `200` (new memos a day; a rule locked before is reused)                                                         |
 | `RULE_LOCK_CONFIRM_SECONDS`             | no                        | yes      | `20` (at most 90; past it the result shows as not locked)                                                       |
-| `COINGECKO_PUBLIC_API_BASE_URL`         | no                        | yes      | `https://api.coingecko.com/api/v3` (recorder only)                                                              |
+| `COINGECKO_PUBLIC_BASE_URL`             | no                        | no       | `https://api.geckoterminal.com/api/v2` (recorder only)                                                          |
+| `COINGECKO_PUBLIC_API_BASE_URL`         | no                        | no       | `https://api.coingecko.com/api/v3` (recorder only)                                                              |
 | `LATENCY_NEWS_CONCURRENCY`              | no                        | yes      | `2` (at most 10; coins whose news is read from Angler at the same time)                                         |
 | `LATENCY_NEWS_MAX_CALLS`                | no                        | yes      | `120` (3 to 1000; Angler calls one report may spend on the news of its coins)                                   |
 | `GAUGE_HORIZON_MINUTES`                 | no                        | yes      | `60` (at most 499)                                                                                              |

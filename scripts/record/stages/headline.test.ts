@@ -10,6 +10,7 @@ import { ohlcvBody, poolListBody } from "@/tests/support/report-fixtures";
 import { reportEnv, REPORT_SOL, REPORT_USDC } from "@/tests/support/report-env";
 import { sampleAddress } from "@/tests/support/solana-samples";
 import { backtestTokens, recordHeadlineBacktest, recordHeadlineBacktests } from "./headline";
+import { parseRecorderEnv } from "../env";
 import { createRecorder } from "../recorder";
 
 const fixtures = vi.hoisted(() => ({ dir: "" }));
@@ -41,6 +42,7 @@ const OLD_NEWS_AGE_SECONDS = 5 * 24 * SECONDS_PER_HOUR;
 const OLD_NEWS_IMPORTANCE = 75;
 
 const config = parseConfig({ ...reportEnv, ANGLER_API_KEY: "fakefakefake" });
+const recorderEnv = parseRecorderEnv(reportEnv);
 
 const RULE: Rule = {
   token: TOKEN,
@@ -139,11 +141,12 @@ function writeManifest(headline: unknown) {
 
 describe("the backtest route and the recorder", () => {
   it("build the same requests: demo mode finds every fixture the recorder wrote and calls nothing", async () => {
-    const recorder = createRecorder(config, fixtures.dir);
+    const recorder = createRecorder(config, recorderEnv, fixtures.dir);
     const token = { address: TOKEN, symbol: SYMBOL };
     const headline = await recordHeadlineBacktests(
       recorder,
       config,
+      recorderEnv.headlineMaxWindows,
       fixtures.dir,
       [token, { address: REPORT_SOL, symbol: SOL_SYMBOL }],
       [],
@@ -201,10 +204,10 @@ describe("the backtest route and the recorder", () => {
 
 describe("what the recorder records a backtest for", () => {
   it("records a busy token at the importance where its windows fit, and says which", async () => {
-    const tight = parseConfig({ ...reportEnv, ANGLER_API_KEY: "fakefakefake", HEADLINE_RECORD_MAX_WINDOWS: "1" });
     const entry = await recordHeadlineBacktest(
-      createRecorder(tight, fixtures.dir),
-      tight,
+      createRecorder(config, recorderEnv, fixtures.dir),
+      config,
+      1,
       fixtures.dir,
       { address: TOKEN, symbol: SYMBOL },
       NOW,

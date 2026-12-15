@@ -11,7 +11,7 @@ const MAX_HEADLINE_NEWS_DAYS = 365;
 /** Each page is one Angler call of up to 200 items. */
 const MAX_HEADLINE_NEWS_PAGES = 30;
 /** Each window is one Pro call, and one anonymous backtest reads up to this many. */
-const MAX_HEADLINE_COINGECKO_CALLS = 300;
+export const MAX_HEADLINE_COINGECKO_CALLS = 300;
 const MAX_HEADLINE_CANDLE_CONCURRENCY = 20;
 const MAX_WARM_CONCURRENCY = 4;
 const MAX_WARM_DELAY_SECONDS = 600;
@@ -36,7 +36,6 @@ export const headlineEnvShape = {
   HEADLINE_CANDLE_CONCURRENCY: positiveIntMax(MAX_HEADLINE_CANDLE_CONCURRENCY),
   HEADLINE_CHART_MARGIN_MINUTES: wholeNumber.min(0).max(MAX_HEADLINE_CHART_MARGIN_MINUTES),
   HEADLINE_MIN_TRADES: positiveInt,
-  HEADLINE_RECORD_MAX_WINDOWS: positiveIntMax(MAX_HEADLINE_COINGECKO_CALLS),
   HEADLINE_STUDY_HORIZONS_MINUTES: wholeNumberList(HOLDING_MINUTES_MAX),
   HEADLINE_STUDY_IMPORTANCE_BUCKETS: wholeNumberList(IMPORTANCE_MAX),
   HEADLINE_STUDY_PATH_STEP_MINUTES: positiveIntMax(HOLDING_MINUTES_MAX),
@@ -80,8 +79,6 @@ export type HeadlineSettings = {
   candleConcurrency: number;
   /** Minutes of candles read before a headline and after the last exit, so a trade can be drawn with its surroundings. */
   chartMarginMinutes: number;
-  /** Candle windows the recorder reads for one token. A token with more headlines is recorded at a higher importance, so the recording stays small. */
-  recordMaxWindows: number;
   /** Minutes after the entry at which the event study measures the move, ascending. */
   studyHorizonsMinutes: readonly number[];
   /** Importance at which the event study starts a new bucket (the rule's minimum starts the first one). */
@@ -155,7 +152,6 @@ export function headlineSettings(e: z.output<z.ZodObject<typeof headlineEnvShape
     candleConcurrency: e.HEADLINE_CANDLE_CONCURRENCY,
     chartMarginMinutes: e.HEADLINE_CHART_MARGIN_MINUTES,
     minTrades: e.HEADLINE_MIN_TRADES,
-    recordMaxWindows: e.HEADLINE_RECORD_MAX_WINDOWS,
     studyHorizonsMinutes: e.HEADLINE_STUDY_HORIZONS_MINUTES,
     studyImportanceBuckets: e.HEADLINE_STUDY_IMPORTANCE_BUCKETS,
     studyPathStepMinutes: e.HEADLINE_STUDY_PATH_STEP_MINUTES,
