@@ -10,6 +10,7 @@ import { rateLimitEnvShape, rateLimitSettings } from "@/lib/rate-limit/env";
 import type { RateLimitSettings } from "@/lib/rate-limit/request-limit";
 import {
   booleanFromEnv,
+  httpsUrl,
   nonNegativeInt,
   optionalText,
   positiveDecimalText,
@@ -31,15 +32,12 @@ const MAX_COINGECKO_CALLS_PER_MINUTE = 500;
 const MAX_GITHUB_STARS_CACHE_SECONDS = 86_400;
 /** A quote older than a minute is no longer one a swap should go out on. */
 const MAX_QUOTE_SHARE_SECONDS = 60;
-const httpsUrl = z.url({ protocol: /^https$/ });
 const webUrl = z.url({ protocol: /^https?$/ });
 
 export const envSchema = z
   .object({
     COINGECKO_API_KEY: optionalText,
     COINGECKO_PRO_BASE_URL: httpsUrl,
-    COINGECKO_PUBLIC_BASE_URL: httpsUrl,
-    COINGECKO_PUBLIC_API_BASE_URL: httpsUrl,
     COINGECKO_NETWORK: z.string().min(1),
     COINGECKO_CACHE_SECONDS: nonNegativeInt,
     COINGECKO_CACHE_MAX_ENTRIES: positiveInt.default(DEFAULT_CACHE_MAX_ENTRIES),
@@ -100,10 +98,6 @@ export type AppConfig = {
   coingecko: {
     apiKey: string | undefined;
     proBaseUrl: string;
-    /** Keyless GeckoTerminal API. Only the fixture recorder uses it, and only when there is no key. */
-    publicBaseUrl: string;
-    /** Keyless Coingecko API for the endpoints outside `/onchain` (coin names). Only the fixture recorder uses it, and only when there is no key. */
-    publicApiBaseUrl: string;
     network: string;
     cacheSeconds: number;
     /** Answers kept in the server cache; the oldest goes first when full. */
@@ -178,8 +172,6 @@ export function parseConfig(env: Record<string, string | undefined>): AppConfig 
     coingecko: {
       apiKey: e.COINGECKO_API_KEY,
       proBaseUrl: e.COINGECKO_PRO_BASE_URL,
-      publicBaseUrl: e.COINGECKO_PUBLIC_BASE_URL,
-      publicApiBaseUrl: e.COINGECKO_PUBLIC_API_BASE_URL,
       network: e.COINGECKO_NETWORK,
       cacheSeconds: e.COINGECKO_CACHE_SECONDS,
       cacheMaxEntries: e.COINGECKO_CACHE_MAX_ENTRIES,

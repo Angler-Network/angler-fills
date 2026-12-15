@@ -7,6 +7,7 @@ import type { WalletTrade } from "@/lib/coingecko/endpoints/wallet-trades";
 import { type AppConfig, getConfig } from "@/lib/config/config";
 import { FIXTURES_DIR } from "@/lib/config/fixtures-dir";
 import { recordHeadlineBacktests } from "./record/stages/headline";
+import { readRecorderEnv, type RecorderEnv } from "./record/env";
 import { recordExamples } from "./record/examples";
 import { recordGauge } from "./record/stages/gauge";
 import { latencySymbols, recordPublicationCandles } from "./record/stages/latency";
@@ -44,10 +45,11 @@ const EXAMPLES_ONLY = process.argv.includes("--examples-only");
 
 async function main(): Promise<void> {
   const config = getConfig();
+  const env = readRecorderEnv();
   const fixturesDir = outputDir();
-  if (GAUGE_ONLY) return addGauge(config, fixturesDir);
-  if (HEADLINE_ONLY) return addHeadline(config, fixturesDir);
-  if (EXAMPLES_ONLY) return addExamples(config, fixturesDir);
+  if (GAUGE_ONLY) return addGauge(config, env, fixturesDir);
+  if (HEADLINE_ONLY) return addHeadline(config, env, fixturesDir);
+  if (EXAMPLES_ONLY) return addExamples(config, env, fixturesDir);
   const staging = stagingDir(fixturesDir);
   await rm(staging, { recursive: true, force: true });
   await mkdir(staging, { recursive: true });
@@ -55,7 +57,7 @@ async function main(): Promise<void> {
     if (NEWS_ONLY) {
       await recordNewsOnly(config, fixturesDir, staging);
     } else {
-      await record(config, staging);
+      await record(config, env, staging);
       if (!PICK_ONLY) await publishStaged(staging, fixturesDir);
     }
   } finally {
@@ -71,8 +73,8 @@ async function writeManifestField(fixturesDir: string, field: Record<string, unk
 }
 
 /** Hash-named files never collide, and the manifest is written last, so a failed run leaves the recording as it was. */
-async function addGauge(config: AppConfig, fixturesDir: string): Promise<void> {
-  const recorder = createRecorder(config, fixturesDir);
+async function addGauge(config: AppConfig, env: RecorderEnv, fixturesDir: string): Promise<void> {
+  const recorder = createRecorder(config, env, fixturesDir);
   const manifest = await readManifest(fixturesDir);
   const gauge = await recordGauge(recorder, config, fixturesDir, manifest.tokens, new Date());
   if (gauge === null) throw new Error("--gauge-only needs ANGLER_API_KEY.");
@@ -85,12 +87,12 @@ async function addGauge(config: AppConfig, fixturesDir: string): Promise<void> {
  * the demo wallet, the other two are picked from pool trades. It records no fixture: the reports are read live and only
  * their totals are kept. It needs COINGECKO_API_KEY; with ANGLER_API_KEY the news section of each is read too.
  */
-async function addExamples(config: AppConfig, fixturesDir: string): Promise<void> {
+async function addExamples(config: AppConfig, env: RecorderEnv, fixturesDir: string): Promise<void> {
   const staging = stagingDir(fixturesDir);
   await rm(staging, { recursive: true, force: true });
   await mkdir(staging, { recursive: true });
   try {
-    const recorder = createRecorder(config, staging);
+    const recorder = createRecorder(config, env, staging);
     if (recorder.source !== "coingecko-pro") throw new Error("--examples-only needs COINGECKO_API_KEY.");
     const manifest = await readManifest(fixturesDir);
     const pools = [...(await pickTrendingPools(recorder, config)), ...(await pickPools(recorder, config))];
@@ -105,12 +107,13 @@ async function addExamples(config: AppConfig, fixturesDir: string): Promise<void
 }
 
 /** Records the headline backtest of each demo token that has none in the recording already in the target directory, then sets the manifest field. */
-async function addHeadline(config: AppConfig, fixturesDir: string): Promise<void> {
-  const recorder = createRecorder(config, fixturesDir);
+async function addHeadline(config: AppConfig, env: RecorderEnv, fixturesDir: string): Promise<void> {
+  const recorder = createRecorder(config, env, fixturesDir);
   const manifest = await readManifest(fixturesDir);
   const headline = await recordHeadlineBacktests(
     recorder,
     config,
+    env.headlineMaxWindows,
     fixturesDir,
     manifest.tokens,
     manifest.headline,
@@ -183,8 +186,8 @@ async function recordReport(
   return { wallet: picked, swapTxHashes, trades: wallet.trades };
 }
 
-async function record(config: AppConfig, fixturesDir: string): Promise<void> {
-  const recorder = createRecorder(config, fixturesDir);
+async function record(config: AppConfig, env: RecorderEnv, fixturesDir: string): Promise<void> {
+  const recorder = createRecorder(config, env, fixturesDir);
   const now = new Date();
   const withReport = recorder.source === "coingecko-pro";
   if (PICK_ONLY && !withReport) throw new Error("--pick-only needs COINGECKO_API_KEY.");
@@ -213,6 +216,7 @@ async function record(config: AppConfig, fixturesDir: string): Promise<void> {
   const headline = await recordHeadlineBacktests(
     recorder,
     config,
+    env.headlineMaxWindows,
     fixturesDir,
     screenTokens.map((entry) => entry.token),
     [],

@@ -126,9 +126,14 @@ describe("the answer cache", () => {
 });
 
 describe("fetchPublic", () => {
+  const urls = {
+    publicBaseUrl: reportEnv.COINGECKO_PUBLIC_BASE_URL,
+    publicApiBaseUrl: reportEnv.COINGECKO_PUBLIC_API_BASE_URL,
+  };
+
   it("calls the public base url without the onchain prefix and sends no key", async () => {
     respond(200, JSON.stringify({ ok: true }));
-    await expect(fetchPublic(request, config)).resolves.toEqual({ ok: true });
+    await expect(fetchPublic(request, urls, config)).resolves.toEqual({ ok: true });
     const [url, init] = vi.mocked(fetch).mock.calls[0] ?? [];
     expect(String(url)).toBe(`https://public.example.test/api/v2/networks/solana/pools/${POOL}?include=dex`);
     expect(init?.headers).toEqual({ accept: "application/json" });
@@ -136,7 +141,7 @@ describe("fetchPublic", () => {
 
   it("gives a 429 its own error kind", async () => {
     respond(429, "{}");
-    expect(await failure(() => fetchPublic(request, config))).toMatchObject({ kind: "rate_limit", status: 429 });
+    expect(await failure(() => fetchPublic(request, urls, config))).toMatchObject({ kind: "rate_limit", status: 429 });
   });
 });
 

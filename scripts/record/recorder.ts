@@ -1,5 +1,5 @@
 import type { z } from "zod";
-import { fetchLive, fetchPublic, parseResponse } from "@/lib/coingecko/client";
+import { fetchLive, fetchPublic, parseResponse, type PublicBaseUrls } from "@/lib/coingecko/client";
 import { CoingeckoError } from "@/lib/coingecko/errors";
 import { writeFixture } from "@/lib/coingecko/recording/fixtures";
 import type { RecordingSource } from "@/lib/coingecko/recording/manifest";
@@ -23,7 +23,7 @@ export type Recorder = {
   readonly requestCount: () => number;
 };
 
-export function createRecorder(config: AppConfig, fixturesDir: string): Recorder {
+export function createRecorder(config: AppConfig, publicUrls: PublicBaseUrls, fixturesDir: string): Recorder {
   const keyless = config.coingecko.apiKey === undefined;
   const intervalMs = keyless ? PUBLIC_REQUEST_INTERVAL_MS : REQUEST_INTERVAL_MS;
   const recorded = new Map<string, unknown>();
@@ -36,7 +36,7 @@ export function createRecorder(config: AppConfig, fixturesDir: string): Recorder
       if (wait > 0) await sleep(wait);
       lastCallAt = Date.now();
       calls += 1;
-      return keyless ? fetchPublic(request, config) : fetchLive(request, config);
+      return keyless ? fetchPublic(request, publicUrls, config) : fetchLive(request, config);
     }, isRateLimited);
   }
 

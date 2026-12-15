@@ -34,6 +34,7 @@ function recordReader(recorder: Recorder): Get {
 async function fittingImportance(
   found: TokenRead,
   config: AppConfig,
+  maxWindows: number,
   window: ReturnType<typeof backtestWindow>,
 ): Promise<number> {
   const { headline } = config;
@@ -45,7 +46,7 @@ async function fittingImportance(
     });
     const times = news.items.filter((item) => !item.late).map((item) => toNewsInput(item).ingestedAt);
     const needed = planHeadlineWindows(times, config.marketPriceMaxGapMinutes, headline.chartMarginMinutes).length;
-    if (needed <= headline.recordMaxWindows || floor >= IMPORTANCE_MAX) return Math.min(floor, IMPORTANCE_MAX);
+    if (needed <= maxWindows || floor >= IMPORTANCE_MAX) return Math.min(floor, IMPORTANCE_MAX);
   }
 }
 
@@ -58,6 +59,7 @@ async function fittingImportance(
 export async function recordHeadlineBacktest(
   recorder: Recorder,
   config: AppConfig,
+  maxWindows: number,
   fixturesDir: string,
   token: { address: string; symbol: string },
   now: Date,
@@ -69,7 +71,7 @@ export async function recordHeadlineBacktest(
     return null;
   }
   const window = backtestWindow(now, config.headline.newsDays);
-  const minImportance = await fittingImportance(found, config, window);
+  const minImportance = await fittingImportance(found, config, maxWindows, window);
   const { news, candles } = await readBacktest(found, config, {
     window,
     newsMinImportance: minImportance,
@@ -94,6 +96,7 @@ export function backtestTokens<T extends { address: string }>(config: AppConfig,
 export async function recordHeadlineBacktests(
   recorder: Recorder,
   config: AppConfig,
+  maxWindows: number,
   fixturesDir: string,
   tokens: readonly { address: string; symbol: string }[],
   existing: FixtureManifest["headline"],
@@ -106,7 +109,7 @@ export async function recordHeadlineBacktests(
   const entries = [...existing];
   for (const token of backtestTokens(config, tokens)) {
     if (entries.some(({ mint }) => mint === token.address)) continue;
-    const entry = await recordHeadlineBacktest(recorder, config, fixturesDir, token, now);
+    const entry = await recordHeadlineBacktest(recorder, config, maxWindows, fixturesDir, token, now);
     if (entry !== null) entries.push(entry);
   }
   return entries;
