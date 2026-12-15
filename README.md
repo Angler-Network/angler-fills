@@ -1,7 +1,7 @@
 # Angler Fills
 
 - **Live:** <https://fills.angler.network>
-- **Video:** <https://youtu.be/NXURGM5yym4>, the demo video (under 3 minutes). The [2:40 click path](docs/demo-script.md) walks the same live site step by step.
+- **Video:** <https://youtu.be/NXURGM5yym4>, the demo video (under 3 minutes). The [2:40 click path](docs/demo-script.md) walks the live site step by step.
 - **Quickstart (2 minutes):** demo mode, with no key and no wallet. In a clone, with Node 24 and pnpm (`corepack enable`):
 
   ```sh

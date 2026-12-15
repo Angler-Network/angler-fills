@@ -16,7 +16,7 @@ Shots 1, 2 and 7 were walked on the live build on 13 December 2026, between 22:4
 3. Read the guard's decision on tab 1 before you record. The cost comes from a live quote, so it can be above or under the 10 bps limit. Shot 1 has one line for each case:
    - **A, above the limit**: the decision starts "Blocked: estimated cost … is above your 0.10% (10 bps) limit". Use line A.
    - **B, under the limit**: the decision starts "Blocked: no edge." The cost is under 10 bps but above the median move. Use line B.
-   - If the decision says "Allowed", the cost is under the limit and under the median move. Do not use this replay: say so in the video or record later.
+   - If the decision says "Allowed", the cost is under the limit and under the median move. Do not use this replay: record later.
 4. Do not click **Arm**, **Swap**, **Swap anyway** or **Connect wallet**. A swap on mainnet spends real money. Quotes, replays and reports cost nothing.
 
 ## Timeline
