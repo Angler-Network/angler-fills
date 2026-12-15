@@ -1,5 +1,5 @@
 import type { Study } from "@/lib/headline/study/schema";
-import { pathGeometry } from "@/lib/headline/view/study-view";
+import { pathGeometry } from "@/lib/headline/view/study/study-view";
 import { formatRate } from "@/lib/shared/format";
 
 const WIDTH = 560;

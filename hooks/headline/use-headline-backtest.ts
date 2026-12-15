@@ -4,8 +4,8 @@ import { useState } from "react";
 import { backtestResponseSchema, backtestUrl } from "@/lib/headline/api";
 import type { BacktestResponse } from "@/lib/headline/api";
 import type { Rule, RulePatch } from "@/lib/headline/types";
-import { readRuleForm, type RuleFormValues } from "@/lib/headline/view/rule-form";
-import { rulePageUrl } from "@/lib/headline/view/rule-link";
+import { readRuleForm, type RuleFormValues } from "@/lib/headline/view/rule/rule-form";
+import { rulePageUrl } from "@/lib/headline/view/rule/rule-link";
 import { type QueryState, useApiQuery } from "../use-api-query";
 
 type Run = {

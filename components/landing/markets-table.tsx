@@ -4,7 +4,7 @@ import { SourceChip } from "@/components/ui/source-chip";
 import { TokenLogo } from "@/components/ui/token-logo";
 import { formatInteger, formatSignedPercent, formatUsdCompact, NOT_AVAILABLE } from "@/lib/shared/format";
 import type { Rule } from "@/lib/headline/types";
-import { rulePageUrl } from "@/lib/headline/view/rule-link";
+import { rulePageUrl } from "@/lib/headline/view/rule/rule-link";
 import type { MarketRow } from "@/lib/landing/market-row";
 import type { Markets } from "@/lib/landing/markets";
 import { PROVIDERS } from "@/lib/shared/links";

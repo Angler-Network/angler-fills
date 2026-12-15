@@ -1,7 +1,7 @@
 import { HeadlineScreen } from "@/components/headline/headline-screen";
 import { readRecordedBacktestTokens } from "@/lib/coingecko/manifest";
 import { getConfig } from "@/lib/config/config";
-import { readReplayLink, readRuleLink } from "@/lib/headline/view/rule-link";
+import { readReplayLink, readRuleLink } from "@/lib/headline/view/rule/rule-link";
 import { pageMetadata } from "@/lib/seo/page-metadata";
 
 // The mode comes from the environment of the running server, never from the build.

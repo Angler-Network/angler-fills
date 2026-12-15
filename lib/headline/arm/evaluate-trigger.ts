@@ -9,7 +9,7 @@ import type { Provenance } from "@/lib/shared/provenance";
 import { USDC } from "@/lib/solana/tokens";
 import { loadQuote } from "@/lib/swap/load-quote";
 import { referenceAmount, roundTripShares } from "@/lib/jupiter/quoted-cost";
-import { poolLabel } from "@/lib/headline/view/pool-label";
+import { poolLabel } from "@/lib/headline/view/backtest/pool-label";
 
 export type Evaluation = {
   guard: GuardResult;
