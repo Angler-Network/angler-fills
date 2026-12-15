@@ -39,7 +39,7 @@ export type ApiRouteDoc = {
   errors: readonly ApiErrorCode[];
 };
 
-export const WALLET_PARAM_DOC = "Base58 address of the Solana wallet to audit.";
+const WALLET_PARAM_DOC = "Base58 address of the Solana wallet to audit.";
 
 export function apiRouteDocs(inputs: ExampleInputs): ApiRouteDoc[] {
   const { token, wallet, rule } = inputs;

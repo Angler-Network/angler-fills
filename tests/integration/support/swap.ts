@@ -86,23 +86,6 @@ export function jupiter(quote: unknown = quoteExample): UpstreamHandler {
   return ({ url }) => (url.pathname.endsWith("/quote") ? jsonResponse(quote) : jsonResponse(SWAP_TRANSACTION));
 }
 
-/** A quote of whatever the app asks: its mints and amount in, and `outPerIn` times that amount out, rounded down. */
-export function quotingAt(outPerIn: string): UpstreamHandler {
-  return ({ url }) => {
-    const inAmount = url.searchParams.get("amount") ?? "";
-    const outAmount = new Decimal(inAmount).times(outPerIn).floor().toFixed();
-    return jsonResponse({
-      ...quoteExample,
-      inputMint: url.searchParams.get("inputMint"),
-      outputMint: url.searchParams.get("outputMint"),
-      inAmount,
-      outAmount,
-      otherAmountThreshold: outAmount,
-      routePlan: [{ swapInfo: { label: "Fake DEX" } }],
-    });
-  };
-}
-
 /**
  * A quote that knows its direction and its size: USDC in buys `outPerUsdcUnit` base units of the token per base unit,
  * the token in sells back at the inverse rate, and an amount above `sizeFromUsdcUnits` (in USDC base units, or the

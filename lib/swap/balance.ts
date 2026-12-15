@@ -17,7 +17,7 @@ export type Holding = {
 };
 
 /** The most the card lets the wallet sell, in base units. */
-export function spendableUnits({ units, isNative, reserveLamports }: Holding): bigint {
+function spendableUnits({ units, isNative, reserveLamports }: Holding): bigint {
   const held = BigInt(units);
   const kept = isNative ? BigInt(reserveLamports) : 0n;
   return held > kept ? held - kept : 0n;

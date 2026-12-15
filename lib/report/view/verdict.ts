@@ -11,7 +11,7 @@ type Pool = WalletReport["totals"]["byPool"][number];
 type Symbols = WalletReport["tokenSymbols"];
 
 /** The venue and the pool's short address: two pools of one venue stay apart. */
-export function poolName(pool: Pick<Pool, "dex" | "key">): string {
+function poolName(pool: Pick<Pool, "dex" | "key">): string {
   return `${pool.dex} ${shortAddress(pool.key)}`;
 }
 
