@@ -1,5 +1,5 @@
 import { Badge } from "@/components/ui/badge";
-import { MISSING_LABELS } from "@/lib/report/view/labels";
+import { MISSING_LABELS } from "@/lib/report/view/swaps/labels";
 import { shortAddress } from "@/lib/solana/tokens";
 import { CALL_BUDGET_REACHED } from "@/lib/coingecko/errors";
 import type {
@@ -7,7 +7,7 @@ import type {
   InvalidAmountRow,
   UnpricedRow,
   UnreadMultiplierRow,
-} from "@/lib/report/view/row-types";
+} from "@/lib/report/view/swaps/row-types";
 import { PRICED_COLUMNS } from "./priced-cells";
 
 type UnpricedRows = UnpricedRow | InvalidAmountRow | UnreadMultiplierRow | BudgetExhaustedRow;

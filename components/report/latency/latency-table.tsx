@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { SWAP_PAGE_SIZE } from "@/lib/report/view/paging";
-import { type NewsMatch, PUBLICATION_TEXT } from "@/lib/report/view/latency-view";
+import { type NewsMatch, PUBLICATION_TEXT } from "@/lib/report/view/latency/latency-view";
 import { DelayCell, DelayCostCells } from "./latency-delay-cells";
 import { LatencyNewsCell } from "./latency-news-cell";
 import { LatencyTokenCell } from "./latency-token-cell";

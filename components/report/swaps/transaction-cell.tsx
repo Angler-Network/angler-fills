@@ -1,6 +1,6 @@
 import { explorerTxUrl, poolPageUrl } from "@/lib/shared/links";
 import { formatUtcSecond } from "@/lib/shared/format-time";
-import type { RowSwap } from "@/lib/report/view/row-types";
+import type { RowSwap } from "@/lib/report/view/swaps/row-types";
 import { shortAddress } from "@/lib/solana/tokens";
 
 type TransactionCellProps = {

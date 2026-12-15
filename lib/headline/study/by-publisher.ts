@@ -1,5 +1,5 @@
 import { BPS_SCALE, parseDecimal } from "@/lib/shared/money";
-import { isPricedTrade } from "@/lib/headline/priced-trade";
+import { isPricedTrade } from "@/lib/headline/engine/priced-trade";
 import type { TradeResult } from "@/lib/headline/types";
 import type { ByPublisher, PublisherGroup } from "./publisher-schema";
 import { spreadOf } from "./stats";

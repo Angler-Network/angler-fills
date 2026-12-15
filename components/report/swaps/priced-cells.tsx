@@ -1,10 +1,10 @@
 import { formatRate, formatTokenAmount, formatTokenPrice, formatUsd, formatInteger } from "@/lib/shared/format";
 import { Badge } from "@/components/ui/badge";
 import { exactValues, marketRatio } from "@/lib/shared/market/exact-values";
-import { FEE_NOT_READ_LABEL } from "@/lib/report/view/swap-state";
-import { assumedUnitText } from "@/lib/report/view/unit-bound-text";
+import { FEE_NOT_READ_LABEL } from "@/lib/report/view/swaps/swap-state";
+import { assumedUnitText } from "@/lib/report/view/swaps/unit-bound-text";
 import { shortAddress } from "@/lib/solana/tokens";
-import type { CostRow } from "@/lib/report/view/row-types";
+import type { CostRow } from "@/lib/report/view/swaps/row-types";
 import { BenchmarkLine } from "./benchmark-line";
 import { useCostTone } from "../cost-levels";
 import { ThinLiquidityCell } from "./thin-liquidity-cell";

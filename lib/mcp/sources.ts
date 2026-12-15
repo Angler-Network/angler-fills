@@ -1,4 +1,4 @@
-import { backtestUrl } from "@/lib/headline/api";
+import { backtestUrl } from "@/lib/headline/schema/api";
 import type { Rule } from "@/lib/headline/types";
 import type { Provenance } from "@/lib/shared/provenance";
 

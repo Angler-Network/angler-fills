@@ -1,9 +1,9 @@
 import { formatRate, formatUsd } from "@/lib/shared/format";
 import { parseDecimal } from "@/lib/shared/money";
-import type { WalletReport } from "@/lib/report/report-schema";
+import type { WalletReport } from "@/lib/report/schema/report-schema";
 import { SourceChip } from "@/components/ui/source-chip";
 import { PROVIDERS } from "@/lib/shared/links";
-import { rpcLimitedText } from "@/lib/report/view/source-notes";
+import { rpcLimitedText } from "@/lib/report/view/summary/source-notes";
 import { useCostTone } from "../cost-levels";
 import { LeftOutTiles, leftOutCounters } from "./left-out-tiles";
 import { StatTile } from "../../ui/stat-tile";

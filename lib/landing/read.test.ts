@@ -4,13 +4,16 @@ import { reportEnv } from "@/tests/support/report-env";
 
 const mocks = vi.hoisted(() => ({ backtest: vi.fn(), prices: vi.fn(), pool: vi.fn() }));
 vi.mock("server-only", () => ({}));
-vi.mock("@/lib/headline/ingest/backtest-cache", () => ({ cachedBacktest: mocks.backtest }));
+vi.mock("@/lib/headline/ingest/backtest/backtest-cache", () => ({ cachedBacktest: mocks.backtest }));
 vi.mock("@/lib/pretrade/market", () => ({ readTradePrices: mocks.prices, readMainPool: mocks.pool }));
 vi.mock("@/lib/coingecko/manifest", () => ({
   readDemoWallet: () => Promise.resolve(null),
   readExampleResults: () => Promise.resolve([]),
 }));
-vi.mock("@/lib/report/ingest/report-cache", () => ({ cachedWalletReport: vi.fn(), hasCachedReport: () => false }));
+vi.mock("@/lib/report/ingest/cache/report-cache", () => ({
+  cachedWalletReport: vi.fn(),
+  hasCachedReport: () => false,
+}));
 vi.mock("./markets", () => ({ readMarkets: () => Promise.resolve({ rows: [], provenance: null }) }));
 vi.mock("./featured", async () => ({
   featuredRule: (await import("./default-rule")).defaultRule,

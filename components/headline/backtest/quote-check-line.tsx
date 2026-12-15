@@ -1,8 +1,8 @@
 import { SourceChip } from "@/components/ui/source-chip";
 import { SizeLadder } from "./size-ladder";
 import { formatRateParts, formatUsdWhole } from "@/lib/shared/format";
-import type { BacktestResponse } from "@/lib/headline/api";
-import type { QuoteCheck } from "@/lib/headline/quote-check-schema";
+import type { BacktestResponse } from "@/lib/headline/schema/api";
+import type { QuoteCheck } from "@/lib/headline/quote-check/quote-check-schema";
 import { quoteDetailText, quotedSwapText } from "@/lib/headline/view/backtest/quote-check-text";
 import { backtestQuoteLabel } from "@/lib/headline/view/backtest/quote-labels";
 import { PROVIDERS } from "@/lib/shared/links";

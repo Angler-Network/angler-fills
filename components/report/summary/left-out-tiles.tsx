@@ -1,6 +1,6 @@
 import { formatUsd } from "@/lib/shared/format";
 import { parseDecimal } from "@/lib/shared/money";
-import type { WalletReport } from "@/lib/report/report-schema";
+import type { WalletReport } from "@/lib/report/schema/report-schema";
 import { StatTile } from "../../ui/stat-tile";
 
 type LeftOutTilesProps = {

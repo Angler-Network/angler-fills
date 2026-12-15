@@ -1,9 +1,9 @@
 import { formatRate, formatUsd } from "@/lib/shared/format";
 import { parseDecimal } from "@/lib/shared/money";
-import type { WalletReport } from "@/lib/report/report-schema";
+import type { WalletReport } from "@/lib/report/schema/report-schema";
 import { SourceChip } from "@/components/ui/source-chip";
 import { PROVIDERS } from "@/lib/shared/links";
-import { barPercents } from "@/lib/report/view/bar-shares";
+import { barPercents } from "@/lib/report/view/summary/bar-shares";
 import { useCostTone } from "../cost-levels";
 import { Notice } from "@/components/ui/notice";
 import { Card } from "@/components/ui/card";

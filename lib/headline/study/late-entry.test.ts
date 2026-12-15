@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { runBacktest } from "@/lib/headline/backtest";
+import { runBacktest } from "@/lib/headline/engine/backtest";
 import { usableCloses } from "@/lib/shared/market/entry-exit";
 import { input, MINUTE, minuteCandles, news, RULE } from "@/tests/support/headline-helpers";
 import type { Rule } from "@/lib/headline/types";

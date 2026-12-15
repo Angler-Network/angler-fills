@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { getApiJson } from "@/lib/api/read-json";
-import { reportProgressSchema, reportProgressUrl, type ReportProgress } from "@/lib/report/progress";
+import { reportProgressSchema, reportProgressUrl, type ReportProgress } from "@/lib/report/schema/progress";
 import { MS_PER_SECOND } from "@/lib/shared/time";
 
 /** How often a waiting page asks how far the build is. The answer is a lookup in memory. */

@@ -1,4 +1,4 @@
-import type { BacktestResponse } from "@/lib/headline/api";
+import type { BacktestResponse } from "@/lib/headline/schema/api";
 import { readStampText } from "@/lib/shared/format-read-time";
 import { formatUtcSecond } from "@/lib/shared/format-time";
 import type { RowSources } from "../trades/trade-row";

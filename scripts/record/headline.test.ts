@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { parseConfig } from "@/lib/config/config";
-import { buildBacktest } from "@/lib/headline/ingest/build-backtest";
+import { buildBacktest } from "@/lib/headline/ingest/backtest/build-backtest";
 import { backtestWindow } from "@/lib/headline/ingest/window";
 import type { Rule } from "@/lib/headline/types";
 import { ohlcvBody, poolListBody } from "@/tests/support/report-fixtures";

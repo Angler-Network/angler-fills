@@ -1,7 +1,7 @@
 import type { NewsItem } from "@/lib/angler/news";
 import type { Pool, PoolToken } from "@/lib/coingecko/pool";
 import type { OpenCandle } from "@/lib/shared/market/entry-exit";
-import type { GaugeParams, SampleItem } from "@/lib/gauge/types";
+import type { GaugeParams, SampleItem } from "@/lib/late-gauge/types";
 
 export const PARAMS: GaugeParams = {
   horizonMinutes: 60,

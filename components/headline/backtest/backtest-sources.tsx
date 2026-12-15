@@ -1,5 +1,5 @@
 import { formatTokenPrice, formatUsdWhole, formatInteger } from "@/lib/shared/format";
-import type { BacktestResponse } from "@/lib/headline/api";
+import type { BacktestResponse } from "@/lib/headline/schema/api";
 import { linkRuleText } from "@/lib/headline/view/backtest/news-counts";
 import { poolLabel } from "@/lib/headline/view/backtest/pool-label";
 import { costMethodText } from "@/lib/headline/view/backtest/cost-method-text";

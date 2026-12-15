@@ -1,7 +1,7 @@
 import { Notice } from "@/components/ui/notice";
 import type { QueryState } from "@/hooks/use-api-query";
 import { formatCount } from "@/lib/shared/format";
-import { countAtOrAbove, HISTOGRAM_BUCKETS, type NewsProfile } from "@/lib/headline/profile";
+import { countAtOrAbove, HISTOGRAM_BUCKETS, type NewsProfile } from "@/lib/headline/schema/profile";
 import { IMPORTANCE_MAX, IMPORTANCE_MIN } from "@/lib/headline/types";
 import { MS_PER_DAY } from "@/lib/shared/time";
 

@@ -1,7 +1,7 @@
 import { getApiJson } from "@/lib/api/read-json";
 import { guardInputsSchema, guardUrl } from "@/lib/headline/arm/api";
 import { runGuard, type GuardResult } from "@/lib/headline/arm/guard";
-import type { GuardEvidence } from "@/lib/headline/edge";
+import type { GuardEvidence } from "@/lib/headline/engine/edge";
 import { sizeToBaseUnits, USD_PAR } from "@/lib/headline/arm/size";
 import type { Rule } from "@/lib/headline/types";
 import type { JupiterQuote } from "@/lib/jupiter/schema";

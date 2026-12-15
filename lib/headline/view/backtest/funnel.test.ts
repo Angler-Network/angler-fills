@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { BacktestResponse } from "@/lib/headline/api";
+import type { BacktestResponse } from "@/lib/headline/schema/api";
 import { funnelOf } from "./funnel";
 
 const response = {

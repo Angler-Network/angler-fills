@@ -1,8 +1,8 @@
 import { healthSchema } from "@/lib/api/health-schema";
 import type { ApiErrorCode } from "@/lib/api/error-codes";
-import { gaugeQuerySchema, gaugeSchema } from "@/lib/gauge/api";
+import { gaugeQuerySchema, gaugeSchema } from "@/lib/late-gauge/api";
 import { guardInputsSchema } from "@/lib/headline/arm/api";
-import { newsProfileSchema, profileQuerySchema } from "@/lib/headline/profile";
+import { newsProfileSchema, profileQuerySchema } from "@/lib/headline/schema/profile";
 import { orderTimelineQuerySchema, orderTimelineSchema } from "@/lib/headline/timeline/order-api";
 import { poolQuerySchema, pricesQuerySchema, tradePricesSchema } from "@/lib/pretrade/api";
 import { DEFAULT_TIMEFRAME } from "@/lib/spot/intervals";

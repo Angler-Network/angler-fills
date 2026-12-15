@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { walletReportSchema } from "@/lib/report/report-schema";
+import { walletReportSchema } from "@/lib/report/schema/report-schema";
 import { NOW, route, WALLET } from "@/tests/support/report-stub";
 import { reportEnv } from "@/tests/support/report-env";
 import { FAKE_COINGECKO_KEY } from "./support/env";

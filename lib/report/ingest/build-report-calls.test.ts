@@ -3,7 +3,7 @@ import { parseConfig } from "@/lib/config/config";
 import { REPORT_USDC, reportEnv } from "@/tests/support/report-env";
 import { sampleSignature } from "@/tests/support/solana-samples";
 import { buildWalletReport } from "./build-report";
-import { walletReportSchema } from "../report-schema";
+import { walletReportSchema } from "../schema/report-schema";
 import { config, NOW, POOLS, stubNetwork, TOKEN, WALLET } from "@/tests/support/report-stub";
 import { walletTradesBody } from "@/tests/support/report-fixtures";
 

@@ -1,5 +1,5 @@
-import { reasonText } from "@/lib/report/view/unreliable-text";
-import type { UnreliableRow } from "@/lib/report/view/row-types";
+import { reasonText } from "@/lib/report/view/swaps/unreliable-text";
+import type { UnreliableRow } from "@/lib/report/view/swaps/row-types";
 import { TABLE_COLUMNS } from "./priced-cells";
 
 type UnreliableReasonsProps = {

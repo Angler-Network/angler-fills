@@ -1,4 +1,4 @@
-import type { GuardEvidence } from "@/lib/headline/edge";
+import type { GuardEvidence } from "@/lib/headline/engine/edge";
 import type { Rule } from "@/lib/headline/types";
 import { edgeArmBlock, edgeGateOf } from "./edge-gate";
 

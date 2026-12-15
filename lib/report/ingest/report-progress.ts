@@ -1,5 +1,5 @@
 import "server-only";
-import { IDLE_PROGRESS, type ReportProgress } from "../progress";
+import { IDLE_PROGRESS, type ReportProgress } from "../schema/progress";
 
 /** What `buildWalletReport` tells while it works. Nothing reads it back: the page asks the progress route. */
 export type ProgressSink = {

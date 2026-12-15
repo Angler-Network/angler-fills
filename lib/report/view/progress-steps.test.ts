@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { ReportProgress } from "../progress";
+import type { ReportProgress } from "../schema/progress";
 import { progressLine, progressSteps } from "./progress-steps";
 
 const base: ReportProgress = { step: "idle", tradesRead: null, feesRead: 0, feesTotal: null, swapsPriced: 0 };

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { BacktestResponse } from "@/lib/headline/api";
+import type { BacktestResponse } from "@/lib/headline/schema/api";
 import { emptyNotices } from "./empty-state";
 
 /** The parts of a response `emptyNotices` reads, the rest left out. */

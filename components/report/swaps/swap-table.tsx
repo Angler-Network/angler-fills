@@ -6,10 +6,10 @@ import { Card } from "@/components/ui/card";
 import { DataTable } from "@/components/ui/data-table";
 import { SourceChip } from "@/components/ui/source-chip";
 import { PROVIDERS } from "@/lib/shared/links";
-import type { ReportRow, WalletReport } from "@/lib/report/report-schema";
+import type { ReportRow, WalletReport } from "@/lib/report/schema/report-schema";
 import { pageSwapRows, SWAP_LINES_PAGE_SIZE } from "@/lib/report/view/paging";
-import { rpcLimitedText } from "@/lib/report/view/source-notes";
-import { groupLegs, sortGroups, type SwapOrder } from "@/lib/report/view/swap-groups";
+import { rpcLimitedText } from "@/lib/report/view/summary/source-notes";
+import { groupLegs, sortGroups, type SwapOrder } from "@/lib/report/view/swaps/swap-groups";
 import { LINE_COLUMNS, LINE_HEADINGS, LINE_NUMERIC, SwapLine } from "./swap-line";
 import { SwapDetail } from "./swap-detail";
 

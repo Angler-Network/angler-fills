@@ -1,9 +1,9 @@
 import { LAMPORTS_PER_SIGNATURE } from "@/lib/solana/fee-parts";
 import { formatUtcMinute } from "../format-time";
-import { ruleLabel } from "../../report/view/labels";
+import { ruleLabel } from "../../report/view/swaps/labels";
 import { parseDecimal, toDecimalString } from "../money";
-import { ageText } from "../../report/view/unreliable-text";
-import type { CostRow } from "../../report/view/row-types";
+import { ageText } from "../../report/view/swaps/unreliable-text";
+import type { CostRow } from "../../report/view/swaps/row-types";
 
 export type ExactValue = { label: string; value: string };
 

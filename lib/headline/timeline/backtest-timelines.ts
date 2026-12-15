@@ -1,7 +1,7 @@
 import type { MinuteCandle } from "@/lib/shared/market/candle";
 import { parseDecimal } from "@/lib/shared/money";
 import { spreadOf } from "@/lib/headline/study/stats";
-import { isPricedTrade } from "@/lib/headline/priced-trade";
+import { isPricedTrade } from "@/lib/headline/engine/priced-trade";
 import type { Side, TradeResult } from "@/lib/headline/types";
 import { MS_PER_SECOND, SECONDS_PER_MINUTE } from "@/lib/shared/time";
 import type { TimelineSummary } from "./schema";

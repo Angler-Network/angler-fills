@@ -1,5 +1,5 @@
 import { formatTokenAmount } from "@/lib/shared/format";
-import type { LatencyToken } from "@/lib/report/latency-schema";
+import type { LatencyToken } from "@/lib/report/schema/latency-schema";
 import { shortAddress } from "@/lib/solana/tokens";
 
 type LatencyTokenCellProps = {

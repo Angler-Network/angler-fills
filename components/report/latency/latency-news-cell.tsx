@@ -1,5 +1,5 @@
 import { HeadlineTitle } from "@/components/report/latency/headline-title";
-import type { LatencyArticle } from "@/lib/report/latency-schema";
+import type { LatencyArticle } from "@/lib/report/schema/latency-schema";
 import { formatUtcIso } from "@/lib/shared/format-time";
 import { formatDelay } from "@/lib/shared/format-time";
 

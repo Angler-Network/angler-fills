@@ -1,7 +1,7 @@
 import Decimal from "decimal.js";
 import { roundDecimals } from "@/lib/api/round-decimals";
 import { describe, expect, it } from "vitest";
-import { backtestResponseSchema } from "@/lib/headline/api";
+import { backtestResponseSchema } from "@/lib/headline/schema/api";
 import { JUP } from "./support/addresses";
 import { useDemoEnv } from "./support/env";
 import { installUpstreams } from "./support/fake-upstream";

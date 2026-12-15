@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { parseConfig } from "@/lib/config/config";
 import { reportEnv } from "@/tests/support/report-env";
 import { offeredTokens, readNewsProfile } from "./news-profile";
-import { profileRecording } from "./recording";
+import { profileRecording } from "./backtest/recording";
 
 const demo = parseConfig(reportEnv);
 const JUP = "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN";

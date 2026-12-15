@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { BacktestResponse } from "@/lib/headline/api";
+import type { BacktestResponse } from "@/lib/headline/schema/api";
 import { testedLine } from "./spans";
 
 const FIRST_CANDLE = Date.parse("2026-07-01T00:00:00Z") / 1000;

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { gaugeSchema } from "@/lib/gauge/api";
+import { gaugeSchema } from "@/lib/late-gauge/api";
 import { readManifest } from "@/lib/coingecko/manifest";
 import { SECONDS_PER_MINUTE } from "@/lib/shared/time";
 import { JUP } from "./support/addresses";

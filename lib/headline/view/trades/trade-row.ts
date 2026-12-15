@@ -7,13 +7,13 @@ import {
   formatUsdWhole,
   formatInteger,
 } from "@/lib/shared/format";
-import type { Article } from "@/lib/headline/api";
+import type { Article } from "@/lib/headline/schema/api";
 import type { PricedTrade, TradeResult } from "@/lib/headline/types";
 import { parseDecimal } from "@/lib/shared/money";
 import type { ExactValue } from "@/lib/shared/market/exact-values";
 import { formatUtcSecond } from "@/lib/shared/format-time";
-import type { EdgeCheck } from "@/lib/headline/edge";
-import { isPricedTrade } from "@/lib/headline/priced-trade";
+import type { EdgeCheck } from "@/lib/headline/engine/edge";
+import { isPricedTrade } from "@/lib/headline/engine/priced-trade";
 import { noEdgeComparison } from "../backtest/edge-text";
 import { formatDelay } from "@/lib/shared/format-time";
 import { MS_PER_SECOND } from "@/lib/shared/time";

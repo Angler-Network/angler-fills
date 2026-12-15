@@ -1,4 +1,4 @@
-import { REPORT_CACHE_KEY } from "@/lib/report/ingest/report-cache-key";
+import { REPORT_CACHE_KEY } from "@/lib/report/ingest/cache/report-cache-key";
 import { NextRequest } from "next/server";
 import { vi } from "vitest";
 

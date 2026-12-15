@@ -1,4 +1,4 @@
-import { backtestQuerySchema } from "@/lib/headline/api";
+import { backtestQuerySchema } from "@/lib/headline/schema/api";
 import {
   HOLDING_MINUTES_MAX,
   IMPORTANCE_MAX,

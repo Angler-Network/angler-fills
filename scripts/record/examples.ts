@@ -3,7 +3,7 @@ import type { Pool } from "@/lib/coingecko/pool";
 import { walletWindow } from "@/lib/coingecko/report-requests";
 import type { AppConfig } from "@/lib/config/config";
 import { buildWalletReport } from "@/lib/report/ingest/build-report";
-import type { WalletReport } from "@/lib/report/report-schema";
+import type { WalletReport } from "@/lib/report/schema/report-schema";
 import { reportFigures } from "@/lib/report/view/example-cards";
 import { BOT_MAX_PAGES, EXAMPLE_MIN_PRICED_SHARE } from "./criteria";
 import { parseDecimal } from "@/lib/shared/money";

@@ -13,7 +13,7 @@ import { advanceCursor, matchNews } from "@/lib/headline/arm/matcher";
 import { armCaches, getUnlessLimited } from "./arm-cache";
 import { HeadlineDataError } from "../ingest/data-error";
 import { missingCoin, newsFilter, newsOfToken, readHeadlineNews } from "../ingest/read-news";
-import { demoStockUnrecorded } from "../ingest/stock-demo";
+import { demoStockUnrecorded } from "../ingest/backtest/stock-demo";
 import { readTokenCoin, type TokenRead } from "../ingest/read-market";
 import { headlineWindow } from "../ingest/window";
 import { MS_PER_MINUTE } from "@/lib/shared/time";

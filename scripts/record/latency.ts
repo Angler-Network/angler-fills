@@ -6,9 +6,9 @@ import { poolRequest } from "@/lib/coingecko/pool-details";
 import { poolCandlesRequest } from "@/lib/coingecko/report-requests";
 import type { WalletTrade } from "@/lib/coingecko/wallet-trades";
 import type { AppConfig } from "@/lib/config/config";
-import { type Publication, publicationCandlePlan } from "@/lib/report/ingest/candle-plan";
+import { type Publication, publicationCandlePlan } from "@/lib/report/ingest/market/candle-plan";
 import { toSwap } from "@/lib/report/ingest/swap-mapper";
-import { isListed, type ListedToken, newsBeforeSwap, tradedToken, withinNewsAge } from "@/lib/report/latency";
+import { isListed, type ListedToken, newsBeforeSwap, tradedToken, withinNewsAge } from "@/lib/report/math/latency";
 import type { Recorder } from "./recorder";
 import { MS_PER_SECOND } from "@/lib/shared/time";
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { BacktestResponse } from "@/lib/headline/api";
-import type { WalletReport } from "@/lib/report/report-schema";
+import type { BacktestResponse } from "@/lib/headline/schema/api";
+import type { WalletReport } from "@/lib/report/schema/report-schema";
 import { auditOf, findingOf, poolShareOf, signedMoveOf } from "./figures";
 
 const PROVENANCE = {

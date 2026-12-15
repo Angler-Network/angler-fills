@@ -1,5 +1,5 @@
 import { formatRate } from "@/lib/shared/format";
-import type { BacktestResponse } from "@/lib/headline/api";
+import type { BacktestResponse } from "@/lib/headline/schema/api";
 import { newsSubject } from "./news-subject";
 
 /**

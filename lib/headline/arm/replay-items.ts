@@ -1,4 +1,4 @@
-import type { BacktestResponse } from "@/lib/headline/api";
+import type { BacktestResponse } from "@/lib/headline/schema/api";
 import type { ArmNews } from "./api";
 
 /**

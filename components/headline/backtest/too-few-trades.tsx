@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import type { BacktestResponse } from "@/lib/headline/api";
+import type { BacktestResponse } from "@/lib/headline/schema/api";
 import { tooFewTradesPlan } from "@/lib/headline/view/backtest/too-few";
 import type { Rule, RulePatch } from "@/lib/headline/types";
 

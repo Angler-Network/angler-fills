@@ -1,7 +1,7 @@
 import { isAddress } from "@solana/kit";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { ReportView } from "@/components/report/report-view";
+import { ReportView } from "@/components/report/page/report-view";
 import { getConfig } from "@/lib/config/config";
 import { readExampleCards } from "@/lib/report/ingest/read-example-cards";
 import { newsExample } from "@/lib/report/view/example-cards";

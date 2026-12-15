@@ -1,6 +1,6 @@
 import { ExternalLink } from "lucide-react";
 import type { ReactNode } from "react";
-import { type Severity, severityOf } from "@/lib/headline/severity";
+import { type Severity, severityOf } from "@/lib/headline/view/arm/severity";
 import { Badge } from "../../ui/badge";
 import { CoinTags } from "@/components/ui/coin-tags";
 

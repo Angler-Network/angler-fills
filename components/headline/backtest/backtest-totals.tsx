@@ -1,6 +1,6 @@
 import { formatHitRate, formatRate, formatUsd } from "@/lib/shared/format";
 import { StatTile } from "@/components/ui/stat-tile";
-import type { BacktestResponse } from "@/lib/headline/api";
+import type { BacktestResponse } from "@/lib/headline/schema/api";
 import type { RulePatch } from "@/lib/headline/types";
 import { highestBlockedCostBps } from "@/lib/headline/view/backtest/blocked-cost";
 import { newsCounts, tradeCounts } from "@/lib/headline/view/backtest/news-counts";

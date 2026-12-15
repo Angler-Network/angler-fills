@@ -8,7 +8,7 @@ import { announceMatch, askNotificationPermission } from "@/lib/headline/arm/mat
 import { matchNews } from "@/lib/headline/arm/matcher";
 import { readArmAnswer } from "@/lib/headline/arm/read-arm-answer";
 import { shownTrigger } from "@/lib/headline/arm/shown-trigger";
-import type { GuardEvidence } from "@/lib/headline/edge";
+import type { GuardEvidence } from "@/lib/headline/engine/edge";
 import type { Rule } from "@/lib/headline/types";
 import type { NewsPollState } from "@/lib/headline/arm/poll-state";
 import { type Armed, useNewsPoll } from "./use-news-poll";

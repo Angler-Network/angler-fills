@@ -1,7 +1,7 @@
 import Decimal from "decimal.js";
 import { describe, expect, it, vi } from "vitest";
 import { formatRate } from "@/lib/shared/format";
-import { backtestQuerySchema, backtestResponseSchema } from "@/lib/headline/api";
+import { backtestQuerySchema, backtestResponseSchema } from "@/lib/headline/schema/api";
 import { featureOf } from "@/lib/landing/featured-rule";
 import { findingOf } from "@/lib/landing/figures";
 import { EXAMPLE, useDemoEnv } from "./support/env";

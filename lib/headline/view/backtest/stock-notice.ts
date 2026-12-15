@@ -1,5 +1,5 @@
 import { formatCount, formatPercent } from "@/lib/shared/format";
-import type { BacktestResponse } from "@/lib/headline/api";
+import type { BacktestResponse } from "@/lib/headline/schema/api";
 import { Money } from "@/lib/shared/money";
 
 export type StockNotice = {

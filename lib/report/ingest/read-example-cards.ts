@@ -2,8 +2,8 @@ import "server-only";
 import type { LabelledAddress } from "@/lib/config/address-list";
 import { readExampleResults } from "@/lib/coingecko/manifest";
 import { type ExampleCard, exampleCards } from "@/lib/report/view/example-cards";
-import { peekCachedReport } from "./report-cache";
-import type { WalletReport } from "../report-schema";
+import { peekCachedReport } from "./cache/report-cache";
+import type { WalletReport } from "../schema/report-schema";
 
 /** The example wallets' cards: a report this server still keeps wins over the recorded result. It starts no build. */
 export async function readExampleCards(wallets: readonly LabelledAddress[]): Promise<ExampleCard[]> {

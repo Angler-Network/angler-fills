@@ -1,5 +1,5 @@
 import { formatRateParts, formatSignedPercent, formatTokenPrice } from "@/lib/shared/format";
-import { isPricedTrade } from "@/lib/headline/priced-trade";
+import { isPricedTrade } from "@/lib/headline/engine/priced-trade";
 import type { TradeResult } from "@/lib/headline/types";
 import { BPS_SCALE, parseDecimal } from "@/lib/shared/money";
 import { MS_PER_SECOND } from "@/lib/shared/time";

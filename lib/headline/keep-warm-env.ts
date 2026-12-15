@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { HOURS_PER_DAY } from "@/lib/shared/time";
-import { backtestQuerySchema } from "./api";
+import { backtestQuerySchema } from "./schema/api";
 
 /** Whole UTC hours, `from` included and `to` not: 6-10 is 06:00 to 09:59. */
 export type UtcHours = { from: number; to: number };

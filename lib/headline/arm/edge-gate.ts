@@ -1,4 +1,4 @@
-import { type EdgeEvidence, edgeIsChecked } from "@/lib/headline/edge";
+import { type EdgeEvidence, edgeIsChecked } from "@/lib/headline/engine/edge";
 
 /**
  * Whether the guard of an armed rule can check its edge. Unchecked when the backtest has fewer priced headlines than the

@@ -1,6 +1,6 @@
 import type { Provenance } from "@/lib/shared/provenance";
-import type { WalletReport } from "@/lib/report/report-schema";
-import { tokenOf } from "@/lib/report/totals";
+import type { WalletReport } from "@/lib/report/schema/report-schema";
+import { tokenOf } from "@/lib/report/math/totals";
 
 export type OwnTokenCost = {
   /** Total cost over total value in of the wallet's swaps in this token, as in the report's totals by token. */
