@@ -11,9 +11,13 @@ const SPOTS: readonly Spot[] = ["top", "middle", "bottom"];
 /** Points inside the box, in from each corner past the rounding of a sheet's corners, that must belong to the overlay. */
 const INSET_PX = 12;
 
-/** Scrolls once the pools have drawn (the page is at its full height), and fails if a middle or bottom spot did not move. */
+/**
+ * Scrolls once the pools and the candles have drawn, and fails if a middle or bottom spot did not move. The candles are
+ * read only after the pools, and their source line adds to the chart's height: a scroll made before it lands moves.
+ */
 async function scrollTo(page: Page, spot: Spot): Promise<number> {
   await expect(page.getByRole("region", { name: "Pools" }).locator("tbody tr").first()).toBeVisible();
+  await expect(page.getByRole("group", { name: "Source: Candles" })).toBeVisible();
   const scrolled = await page.evaluate((where) => {
     const end = document.documentElement.scrollHeight - window.innerHeight;
     window.scrollTo(0, where === "top" ? 0 : where === "middle" ? end / 2 : end);
