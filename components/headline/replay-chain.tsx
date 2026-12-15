@@ -1,10 +1,10 @@
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { JsonLink } from "@/components/ui/json-link";
-import { NewsRow } from "@/components/ui/news-row";
+import { NewsRow } from "@/components/headline/news-row";
 import { Notice } from "@/components/ui/notice";
 import { SourceChip } from "@/components/ui/source-chip";
-import type { TriggerState } from "@/hooks/use-headline-arm";
+import type { TriggerState } from "@/hooks/headline/use-headline-arm";
 import { backtestUrl, type BacktestResponse } from "@/lib/headline/api";
 import { type ArmNews, guardUrl } from "@/lib/headline/arm/api";
 import { coinMatchText, type StepReplay, tradeOf } from "@/lib/headline/view/replay-chain";

@@ -1,4 +1,4 @@
-import { Badge } from "./badge";
+import { Badge } from "../ui/badge";
 
 /** More coin tags than this on one headline are folded into "+n". */
 const COIN_TAGS_SHOWN = 5;

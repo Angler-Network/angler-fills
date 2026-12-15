@@ -5,7 +5,7 @@ import { type PoolsAnswer, type PoolView, poolRuleOfAnswer } from "@/lib/spot/ap
 import { isQuoteSide, rankPools, tableOrder } from "@/lib/spot/main-pool";
 import { PoolTable } from "./pool-table";
 import { Notice } from "@/components/ui/notice";
-import { RetryNotice } from "@/components/ui/retry-notice";
+import { RetryNotice } from "@/components/spot/retry-notice";
 import { Card } from "@/components/ui/card";
 
 type PoolsPanelProps = {

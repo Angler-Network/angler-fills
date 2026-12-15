@@ -1,6 +1,6 @@
 import { explorerTxUrl } from "@/lib/shared/links";
 import { shortAddress } from "@/lib/solana/tokens";
-import type { SubmitState } from "@/hooks/use-swap-submit";
+import type { SubmitState } from "@/hooks/swap/use-swap-submit";
 import { Notice } from "@/components/ui/notice";
 
 type SwapResultProps = {

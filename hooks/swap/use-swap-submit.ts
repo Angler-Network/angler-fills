@@ -6,7 +6,7 @@ import type { JupiterQuote } from "@/lib/jupiter/schema";
 import { fetchRoute, readApiJson } from "@/lib/api/read-json";
 import { saveExpected } from "@/lib/swap/expected-record";
 import { confirmSwap, relaySwap, SwapFailure } from "./relay-swap";
-import { useSolanaWallet } from "./use-solana-wallet";
+import { useSolanaWallet } from "../use-solana-wallet";
 
 export type SubmitState =
   | { status: "idle" }

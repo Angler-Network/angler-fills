@@ -5,7 +5,7 @@ import { backtestResult } from "@/lib/mcp/backtest-tool";
 import { roundFigures } from "@/lib/mcp/round-figures";
 import { reportResult } from "@/lib/mcp/report-tool";
 import { guardInputsSchema } from "@/lib/headline/arm/api";
-import { walletReportSchema } from "@/lib/report/ingest/report-schema";
+import { walletReportSchema } from "@/lib/report/report-schema";
 import { sampleAddress } from "@/tests/support/solana-samples";
 import { JUP } from "./support/addresses";
 import { EXAMPLE, HOSTS, useDemoEnv, useLiveEnv } from "./support/env";

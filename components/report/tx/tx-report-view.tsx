@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { StateFrame } from "@/components/ui/state-frame";
-import { useTxReport } from "@/hooks/use-tx-report";
+import { useTxReport } from "@/hooks/report/use-tx-report";
 import { TxContent } from "./tx-content";
 import { TxHeader } from "./tx-header";
 

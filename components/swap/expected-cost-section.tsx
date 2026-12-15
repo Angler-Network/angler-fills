@@ -1,5 +1,5 @@
 import { formatPercent, formatRate, formatTokenAmount, formatUsd, formatInteger } from "@/lib/shared/format";
-import type { PreTrade } from "@/hooks/use-pre-trade";
+import type { PreTrade } from "@/hooks/swap/use-pre-trade";
 import type { QuoteAmounts } from "@/lib/jupiter/quoted-cost";
 import { Money } from "@/lib/shared/money";
 import { tradePriceUnitText } from "@/lib/solana/scaled-unit";
@@ -8,7 +8,7 @@ import { Row } from "./row";
 import { Section } from "./section";
 import { SourceNote } from "./source-note";
 import { Notice } from "@/components/ui/notice";
-import { StaleNotice } from "@/components/ui/stale-notice";
+import { StaleNotice } from "@/components/swap/stale-notice";
 
 type ExpectedCostSectionProps = {
   prices: PreTrade["prices"];

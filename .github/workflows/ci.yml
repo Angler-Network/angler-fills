@@ -89,7 +89,7 @@ jobs:
           build-args: APP_COMMIT=${{ github.sha }}
           cache-from: type=gha
       # Demo mode, no keys. The script prints every check and writes them to the job summary.
-      - run: scripts/system/system.sh image angler-fills:system
+      - run: scripts/system-test/system.sh image angler-fills:system
 
   e2e:
     runs-on: ubuntu-latest

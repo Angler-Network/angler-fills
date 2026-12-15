@@ -1,5 +1,5 @@
 import { Money, parseDecimal, toDecimalString } from "../shared/money";
-import type { LatencyEntry, LatencyTotals } from "./ingest/latency-schema";
+import type { LatencyEntry, LatencyTotals } from "./latency-schema";
 
 const HALF = 2;
 

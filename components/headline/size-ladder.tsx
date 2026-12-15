@@ -1,6 +1,6 @@
 "use client";
 
-import { type LadderSwap, useSizeLadder } from "@/hooks/use-size-ladder";
+import { type LadderSwap, useSizeLadder } from "@/hooks/headline/use-size-ladder";
 import { Button } from "@/components/ui/button";
 import { formatRate, formatUsdSize } from "@/lib/shared/format";
 import { freshQuoteLabel } from "@/lib/headline/view/quote-labels";

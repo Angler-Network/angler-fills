@@ -1,5 +1,5 @@
 import { Badge } from "@/components/ui/badge";
-import type { PreTrade } from "@/hooks/use-pre-trade";
+import type { PreTrade } from "@/hooks/swap/use-pre-trade";
 
 type GuardBadgesProps = {
   cost: PreTrade["cost"];

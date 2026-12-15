@@ -1,5 +1,5 @@
 import { parseDecimal, ratioToBps, toDecimalString } from "@/lib/shared/money";
-import type { ReportRow } from "../ingest/report-schema";
+import type { ReportRow } from "../report-schema";
 import type { PricedRow } from "./row-types";
 import { compareText, STATUS_ORDER } from "./sort-rows";
 

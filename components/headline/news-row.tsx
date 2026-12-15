@@ -1,7 +1,7 @@
 import { ExternalLink } from "lucide-react";
 import type { ReactNode } from "react";
 import { type Severity, severityOf } from "@/lib/headline/severity";
-import { Badge } from "./badge";
+import { Badge } from "../ui/badge";
 
 /** More coin tags than this on one headline are folded into "+n". */
 const COIN_TAGS_SHOWN = 5;

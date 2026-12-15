@@ -1,8 +1,8 @@
 "use client";
 
 import { hasReport, type OwnCostState, ownCostFromReport, type ReportScope } from "@/lib/pretrade/own-cost";
-import { reportUrl, walletReportSchema } from "@/lib/report/ingest/report-schema";
-import { useApiQuery } from "./use-api-query";
+import { reportUrl, walletReportSchema } from "@/lib/report/report-schema";
+import { useApiQuery } from "../use-api-query";
 
 /**
  * The connected wallet's own average cost on a token, from its execution report. The report is read once per wallet

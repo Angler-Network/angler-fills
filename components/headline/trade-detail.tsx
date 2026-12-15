@@ -1,4 +1,4 @@
-import { NewsRow } from "@/components/ui/news-row";
+import { NewsRow } from "@/components/headline/news-row";
 import type { ReactNode } from "react";
 import { ExactValues } from "@/components/ui/exact-values";
 import { COST_AT_SIZE_LABEL, COST_OF_TRADE_LABEL, type TradeRowView } from "@/lib/headline/view/trade-row";

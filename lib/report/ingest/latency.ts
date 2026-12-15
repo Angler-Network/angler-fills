@@ -23,7 +23,7 @@ import {
 import { computeLatencyTotals } from "../latency-totals";
 import type { SwapCost } from "../../shared/market/swap-cost";
 import { getOrNull } from "@/lib/coingecko/get-or-null";
-import type { Latency, LatencyEntry } from "./latency-schema";
+import type { Latency, LatencyEntry } from "../latency-schema";
 import { type NewsRead, readNews, unavailableReason } from "./latency-news";
 import { mapLimit } from "@/lib/shared/async/map-limit";
 import { type Publication, publicationCandlePlan } from "./candle-plan";

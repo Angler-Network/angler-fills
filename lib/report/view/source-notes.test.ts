@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { Latency } from "@/lib/report/ingest/latency-schema";
+import type { Latency } from "@/lib/report/latency-schema";
 import { rpcLimitedText, unreadNewsText } from "./source-notes";
 
 const ready = (unread: string[]) =>

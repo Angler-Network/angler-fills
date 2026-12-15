@@ -1,4 +1,4 @@
-import type { ReportRow } from "../ingest/report-schema";
+import type { ReportRow } from "../report-schema";
 import type { SwapGroup } from "./swap-groups";
 
 type Tone = "neutral" | "warn" | "bad";

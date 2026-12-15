@@ -14,7 +14,7 @@ import type { SwapToken } from "@/lib/solana/tokens";
 import type { NetworkFeeEstimate } from "@/lib/swap/fee-estimate-schema";
 import { noteExpected } from "@/lib/swap/expected-record";
 import { quoteQuery } from "@/lib/swap/load-quote";
-import { type QueryState, useApiQuery } from "./use-api-query";
+import { type QueryState, useApiQuery } from "../use-api-query";
 import { useGauge } from "./use-gauge";
 import { useMainPool } from "./use-main-pool";
 import { useOwnTokenCost } from "./use-own-token-cost";

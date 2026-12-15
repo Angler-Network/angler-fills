@@ -5,7 +5,7 @@ import { MAX_WINDOW_GAP_MINUTES } from "@/lib/coingecko/ohlcv";
 import { gaugeEnvShape, type GaugeSettings, gaugeSettings } from "@/lib/gauge/env";
 import { headlineEnvShape, type HeadlineSettings, headlineSettings } from "@/lib/headline/env";
 import { landingEnvShape, type LandingSettings, landingSettings } from "@/lib/landing/env";
-import { ruleLockEnvShape, type RuleLockSettings, ruleLockSettings } from "@/lib/headline/lock/env";
+import { ruleLockEnvShape, type RuleLockSettings, ruleLockSettings } from "@/lib/headline/rule-lock/env";
 import { rateLimitEnvShape, rateLimitSettings } from "@/lib/rate-limit/env";
 import type { RateLimitSettings } from "@/lib/rate-limit/request-limit";
 import {

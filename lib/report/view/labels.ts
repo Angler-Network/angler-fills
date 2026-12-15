@@ -1,4 +1,4 @@
-import type { WalletReport } from "../ingest/report-schema";
+import type { WalletReport } from "../report-schema";
 import { minuteStart } from "../../shared/market/market-price";
 import type { CostRow, UnpricedRow } from "./row-types";
 

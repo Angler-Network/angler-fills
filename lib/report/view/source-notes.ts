@@ -1,4 +1,4 @@
-import type { Latency } from "@/lib/report/ingest/latency-schema";
+import type { Latency } from "@/lib/report/latency-schema";
 
 /** What a source line adds when part of its figures were not read: a clean line would claim the whole read worked. */
 export function rpcLimitedText(transactionsRpcLimited: number): string | undefined {

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { type PoolsAnswer, poolsResponseSchema, SEARCH_MIN_LENGTH, searchUrl } from "@/lib/spot/api";
-import { type QueryState, useApiQuery } from "./use-api-query";
+import { type QueryState, useApiQuery } from "../use-api-query";
 
 const SEARCH_DEBOUNCE_MS = 300;
 

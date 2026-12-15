@@ -1,12 +1,12 @@
-import { NewsRow } from "@/components/ui/news-row";
+import { NewsRow } from "@/components/headline/news-row";
 import { useEffect, useRef } from "react";
 import { SwapResult } from "@/components/swap/swap-result";
 import { Button } from "@/components/ui/button";
 import { SourceChip } from "@/components/ui/source-chip";
 import { PROVIDERS } from "@/lib/shared/links";
 import type { Evaluation } from "@/lib/headline/arm/evaluate-trigger";
-import type { TriggerState } from "@/hooks/use-headline-arm";
-import type { SubmitState } from "@/hooks/use-swap-submit";
+import type { TriggerState } from "@/hooks/headline/use-headline-arm";
+import type { SubmitState } from "@/hooks/swap/use-swap-submit";
 import type { ArmNews } from "@/lib/headline/arm/api";
 import { reasonText, verdictSentence } from "@/lib/headline/view/guard-view";
 import { formatUsdSize } from "@/lib/shared/format";

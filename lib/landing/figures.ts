@@ -5,7 +5,7 @@ import { isPricedTrade } from "@/lib/headline/priced-trade";
 import { formatRateParts } from "@/lib/shared/format";
 import { BPS_SCALE, Money, parseDecimal, ratioToBps, toDecimalString } from "@/lib/shared/money";
 import type { ExampleResult } from "@/lib/coingecko/manifest";
-import type { WalletReport } from "@/lib/report/ingest/report-schema";
+import type { WalletReport } from "@/lib/report/report-schema";
 import type { Provenance } from "@/lib/shared/provenance";
 import { MS_PER_DAY } from "@/lib/shared/time";
 

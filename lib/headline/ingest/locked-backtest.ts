@@ -1,7 +1,7 @@
 import "server-only";
 import { type AppConfig, getConfig } from "@/lib/config/config";
 import type { BacktestResponse } from "@/lib/headline/api";
-import { lockRule } from "@/lib/headline/lock/lock-rule";
+import { lockRule } from "@/lib/headline/rule-lock/lock-rule";
 import type { Rule } from "@/lib/headline/types";
 import { buildBacktest } from "./build-backtest";
 

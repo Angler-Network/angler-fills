@@ -1,6 +1,6 @@
 import { formatCount } from "@/lib/shared/format";
 import { CALL_BUDGET_REACHED } from "@/lib/coingecko/errors";
-import type { WalletReport } from "../ingest/report-schema";
+import type { WalletReport } from "../report-schema";
 
 export type PartialSummary = {
   /** "Partial: 12 of 189 fees read, 10 swaps not priced". */

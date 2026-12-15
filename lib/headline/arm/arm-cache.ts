@@ -4,7 +4,7 @@ import type { AppConfig } from "@/lib/config/config";
 import { SiteLimitError } from "@/lib/coingecko/site-limit";
 import type { GuardInputs } from "@/lib/headline/arm/api";
 import type { NewsProfile } from "@/lib/headline/profile";
-import type { TokenRead } from "./read-market";
+import type { TokenRead } from "../ingest/read-market";
 import { MS_PER_SECOND } from "@/lib/shared/time";
 
 type ArmCaches = {

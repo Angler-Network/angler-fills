@@ -1,6 +1,6 @@
 import { backtestQuerySchema, backtestResponseSchema } from "@/lib/headline/api";
 import { mainPoolSchema, poolQuerySchema } from "@/lib/pretrade/api";
-import { walletReportSchema } from "@/lib/report/ingest/report-schema";
+import { walletReportSchema } from "@/lib/report/report-schema";
 import { readRouteDocs } from "./api-docs-read";
 import type { ApiRouteDoc, ExampleInputs } from "./api-docs-types";
 import { BACKTEST_FIELDS, MAIN_POOL_FIELDS, REPORT_FIELDS } from "./field-docs";

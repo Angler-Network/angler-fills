@@ -9,7 +9,7 @@ vi.mock("@/lib/angler/news", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/angler/news")>()),
   getNews,
 }));
-vi.mock("./read-market", () => ({
+vi.mock("../ingest/read-market", () => ({
   readTokenCoin: async () => ({
     pool: {},
     poolNotice: undefined,

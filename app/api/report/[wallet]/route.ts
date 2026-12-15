@@ -6,7 +6,7 @@ import { limitReportRequest } from "@/lib/rate-limit/report-limit";
 import { isFillingFees } from "@/lib/report/ingest/fee-fill";
 import { cachedWalletReport, hasCachedReport } from "@/lib/report/ingest/report-cache";
 import { invalidWallet, toReportFailure } from "@/lib/report/ingest/report-error";
-import { walletReportSchema } from "@/lib/report/ingest/report-schema";
+import { walletReportSchema } from "@/lib/report/report-schema";
 
 export const dynamic = "force-dynamic";
 
