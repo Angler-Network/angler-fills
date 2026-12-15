@@ -2,9 +2,7 @@ import { ExternalLink } from "lucide-react";
 import type { ReactNode } from "react";
 import { type Severity, severityOf } from "@/lib/headline/severity";
 import { Badge } from "../../ui/badge";
-
-/** More coin tags than this on one headline are folded into "+n". */
-const COIN_TAGS_SHOWN = 5;
+import { CoinTags } from "@/components/ui/coin-tags";
 
 /** The 3px edge of a row: red for breaking, amber for important, none below. */
 const EDGE: Record<Severity, string> = {
@@ -39,22 +37,6 @@ type NewsRowProps = {
   /** A line under the title: why it matched or not. */
   children?: ReactNode;
 };
-
-function CoinTags({ coins }: { coins: readonly string[] }) {
-  const distinct = [...new Set(coins)];
-  const shown = distinct.slice(0, COIN_TAGS_SHOWN);
-  const folded = distinct.length - shown.length;
-  return (
-    <span className="mt-1.5 flex flex-wrap items-center gap-1" aria-label="Coins in the headline">
-      {shown.map((coin) => (
-        <Badge key={coin} tone="neutral">
-          {coin}
-        </Badge>
-      ))}
-      {folded > 0 && <span className="text-label text-app-faint">+{folded}</span>}
-    </span>
-  );
-}
 
 /**
  * A headline as Angler Trade and Angler News draw it: a severity edge on the left, the source line in 11px with the
@@ -119,7 +101,9 @@ export function NewsRow({
             </>
           )}
         </p>
-        {coins !== undefined && coins.length > 0 && <CoinTags coins={coins} />}
+        {coins !== undefined && coins.length > 0 && (
+          <CoinTags coins={coins} className="mt-1.5" foldClassName="text-label text-app-faint" />
+        )}
         {children}
       </div>
     </div>

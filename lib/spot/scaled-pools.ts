@@ -1,5 +1,5 @@
 import type { Candle } from "@/lib/coingecko/ohlcv";
-import { multiplierAt, toUiPrice } from "@/lib/solana/scaled-ui";
+import { multiplierAt, uiPrices } from "@/lib/solana/scaled-ui";
 import { decidePriceUnit, type PoolPricing, type PriceScaledUi } from "@/lib/solana/scaled-unit";
 import type { PoolView } from "./api";
 import { tokenSide } from "./pools";
@@ -30,14 +30,5 @@ export function withScaledUnits(
 export function candlesInWalletUnits(candles: readonly Candle[], scaledUi: PriceScaledUi | undefined): Candle[] {
   if (scaledUi?.unit !== "converted") return [...candles];
   const { config } = scaledUi;
-  return candles.map((candle) => {
-    const multiplier = multiplierAt(config, candle.time);
-    return {
-      ...candle,
-      open: toUiPrice(candle.open, multiplier),
-      high: toUiPrice(candle.high, multiplier),
-      low: toUiPrice(candle.low, multiplier),
-      close: toUiPrice(candle.close, multiplier),
-    };
-  });
+  return candles.map((candle) => ({ ...candle, ...uiPrices(candle, multiplierAt(config, candle.time)) }));
 }

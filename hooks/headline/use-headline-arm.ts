@@ -143,42 +143,53 @@ export function useHeadlineArm({
   const busy = lastTrigger.status === "checking" || sign.status === "signing";
   const trigger: TriggerState = shownTrigger(lastTrigger, checkedFor, rule, sign.status === "signing");
 
-  const replay = useCallback(() => {
-    // A replay must not take the place of a real trigger that is being checked or waits for the wallet.
-    if (rule === null || edge === null || rule.side === "sell" || checking.current || sign.status === "signing") return;
-    const fetchItem = async (): Promise<ArmNews> => {
-      const found = demoMode ? (await readArmAnswer(replayUrl(rule), new AbortController().signal)).items : headlines;
-      const [first] = matchNews(found, { minImportance: rule.minImportance, sinceMs: 0, seen: new Set() }).reverse();
-      if (first === undefined) {
-        throw new Error(
-          demoMode
-            ? "No recorded headline matches the rule."
-            : "No headline of the backtest result matches the rule. Run a backtest that lists trades.",
-        );
-      }
-      return first;
-    };
-    setReplayed(true);
-    void run(rule, edge, fetchItem, false);
-  }, [demoMode, edge, headlines, rule, run, sign.status]);
+  /** Replays the headline `fetchFor` finds through the matcher, a real quote and the guard, and never sends. */
+  const replayWith = useCallback(
+    (fetchFor: (ruleToRun: Rule) => Promise<ArmNews>) => {
+      // A replay must not take the place of a real trigger that is being checked or waits for the wallet.
+      if (rule === null || edge === null || rule.side === "sell" || checking.current || sign.status === "signing")
+        return;
+      setReplayed(true);
+      void run(rule, edge, () => fetchFor(rule), false);
+    },
+    [edge, rule, run, sign.status],
+  );
+
+  const replay = useCallback(
+    () =>
+      replayWith(async (ruleToRun) => {
+        const found = demoMode
+          ? (await readArmAnswer(replayUrl(ruleToRun), new AbortController().signal)).items
+          : headlines;
+        const [first] = matchNews(found, {
+          minImportance: ruleToRun.minImportance,
+          sinceMs: 0,
+          seen: new Set(),
+        }).reverse();
+        if (first === undefined) {
+          throw new Error(
+            demoMode
+              ? "No recorded headline matches the rule."
+              : "No headline of the backtest result matches the rule. Run a backtest that lists trades.",
+          );
+        }
+        return first;
+      }),
+    [demoMode, headlines, replayWith],
+  );
 
   /** Replays one headline of the backtest result, the one of a trade row, through the matcher, a real quote and the guard. */
   const replayItem = useCallback(
-    (newsId: string) => {
-      if (rule === null || edge === null || rule.side === "sell" || checking.current || sign.status === "signing")
-        return;
-      const fetchItem = async (): Promise<ArmNews> => {
+    (newsId: string) =>
+      replayWith(async (ruleToRun) => {
         const [first] = matchNews(
           headlines.filter((item) => String(item.id) === newsId),
-          { minImportance: rule.minImportance, sinceMs: 0, seen: new Set() },
+          { minImportance: ruleToRun.minImportance, sinceMs: 0, seen: new Set() },
         );
         if (first === undefined) throw new Error("This headline does not match the rule.");
         return first;
-      };
-      setReplayed(true);
-      void run(rule, edge, fetchItem, false);
-    },
-    [edge, headlines, rule, run, sign.status],
+      }),
+    [headlines, replayWith],
   );
 
   const matched = trigger.status === "decided" || trigger.status === "error" ? trigger.item : null;

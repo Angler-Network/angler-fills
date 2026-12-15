@@ -13,6 +13,7 @@ import { shortAddress, USDC } from "@/lib/solana/tokens";
 import { mainPool } from "@/lib/spot/main-pool";
 import { topLevelPrograms, unlistedPrograms } from "@/lib/swap/programs";
 import { prepareSwap } from "@/lib/swap/prepare";
+import { tokenAccountsSchema } from "@/lib/solana/balance";
 
 // Run with `COINGECKO_API_KEY=... pnpm simulate:swap [token mint] [size in USDC]`. It proves the swap of an armed rule
 // up to the signature, and spends nothing: a real Jupiter quote, the swap transaction Jupiter builds for it, that
@@ -32,21 +33,11 @@ async function rpc<T>(method: string, params: unknown[], schema: z.ZodType<T>): 
   return rpcCall(method, params, schema, config);
 }
 
-const tokenAccounts = z.object({
-  value: z.array(
-    z.object({
-      account: z.object({
-        data: z.object({ parsed: z.object({ info: z.object({ tokenAmount: z.object({ amount: z.string() }) }) }) }),
-      }),
-    }),
-  ),
-});
-
 async function usdcBalance(owner: string): Promise<bigint> {
   const accounts = await rpc(
     "getTokenAccountsByOwner",
     [owner, { mint: USDC.mint }, { encoding: "jsonParsed" }],
-    tokenAccounts,
+    tokenAccountsSchema,
   );
   return accounts.value.reduce((sum, item) => sum + BigInt(item.account.data.parsed.info.tokenAmount.amount), 0n);
 }

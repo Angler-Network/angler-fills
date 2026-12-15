@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { MinuteCandle } from "@/lib/shared/market/candle";
 import { Money, parsePositiveDecimal, toDecimalString } from "@/lib/shared/money";
 import { fromBaseUnits } from "@/lib/shared/base-units";
 
@@ -53,6 +54,29 @@ export function toUiAmount(rawAmount: string, multiplier: string): string {
 /** A price per raw token as the wallet's amount prices it: raw price / multiplier. The product with the UI amount is the same USD. */
 export function toUiPrice(rawPrice: string, multiplier: string): string {
   return toDecimalString(new Money(rawPrice).div(parsePositiveDecimal(multiplier)));
+}
+
+type CandlePrices = { open: string; high: string; low: string; close: string };
+
+/** The four prices of one candle in the wallet's units, by the multiplier of the candle's minute. */
+export function uiPrices(candle: CandlePrices, multiplier: string): CandlePrices {
+  return {
+    open: toUiPrice(candle.open, multiplier),
+    high: toUiPrice(candle.high, multiplier),
+    low: toUiPrice(candle.low, multiplier),
+    close: toUiPrice(candle.close, multiplier),
+  };
+}
+
+/**
+ * The candles of a converted swap's scaled token in the wallet's units: each candle's prices divided by the multiplier
+ * in force in its own minute, so the market price stays the price of the same token the amount counts.
+ */
+export function candlesInUiUnits(candles: readonly MinuteCandle[], config: ScaledUi): MinuteCandle[] {
+  return candles.map((candle) => ({
+    timestamp: candle.timestamp,
+    ...uiPrices(candle, multiplierAt(config, candle.timestamp)),
+  }));
 }
 
 /** Integer base units as the wallet shows them: `raw` is the on-chain amount, `ui` the one the wallet shows (equal without a multiplier). */

@@ -7,6 +7,7 @@ import { FEE_NOT_READ_LABEL, groupFeeNote, groupState } from "@/lib/report/view/
 import { groupFigures, type SwapGroup, venuesOf } from "@/lib/report/view/swap-groups";
 import { shortAddress } from "@/lib/solana/tokens";
 import { useCostTone } from "../cost-levels";
+import { Chevron } from "@/components/ui/chevron";
 
 /** Columns of the line, counting the one that opens the detail. */
 export const LINE_COLUMNS = 7;
@@ -45,23 +46,6 @@ type SwapLineProps = {
   highlighted: boolean;
   onToggle: () => void;
 };
-
-function Chevron({ expanded }: { expanded: boolean }) {
-  return (
-    <svg
-      aria-hidden
-      viewBox="0 0 12 12"
-      className={`size-3 shrink-0 text-app-muted transition-transform ${expanded ? "rotate-90" : ""}`}
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.6"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M4.5 2.5 8 6l-3.5 3.5" />
-    </svg>
-  );
-}
 
 /** One swap, or the swaps of one transaction, in one line. The first cell opens the inputs of its cost. */
 export function SwapLine({ group, symbols, expanded, detailId, highlighted, onToggle }: SwapLineProps) {
