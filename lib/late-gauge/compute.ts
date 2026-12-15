@@ -10,9 +10,9 @@ import { MS_PER_MINUTE, MS_PER_SECOND } from "@/lib/shared/time";
 import { unavailableReason } from "@/lib/report/ingest/latency/latency-news";
 import type { Gauge, GaugeReady } from "./api";
 import type { GaugeReads, NewsWindow } from "./reads";
-import { buildSample, gaugeParams, type Sample } from "./sample";
-import { newestNews } from "./select";
-import { summarize } from "./summary";
+import { buildSample, gaugeParams, type Sample } from "./math/sample";
+import { newestNews } from "./math/select";
+import { summarize } from "./math/summary";
 import { TtlCache } from "@/lib/shared/async/ttl-cache";
 
 /** What is read for the card's own token before any sample: its pool, its news and the newest item. */

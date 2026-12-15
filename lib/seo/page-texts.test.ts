@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { sampleReport } from "@/tests/support/report-sample";
-import { headlineMeta, landingMeta, reportMeta, swapMeta } from "./page-meta";
+import { headlineMeta, landingMeta, reportMeta, swapMeta } from "./page-texts";
 
 const WALLET = "FapKH9zrVMQzwA4zGkXEuj5z3BGpTCbfSfHXcbmFpBxS";
 const PROVENANCE = {

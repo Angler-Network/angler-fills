@@ -2,7 +2,7 @@ import { getBase64Encoder } from "@solana/kit";
 import { poolRuleOf } from "@/lib/spot/env";
 import { z } from "zod";
 import { fromBaseUnits, toBaseUnits } from "@/lib/shared/base-units";
-import { getPoolTrades } from "@/lib/coingecko/endpoints/pool-trades";
+import { getPoolTrades } from "@/scripts/record/pool-trades";
 import { tokenPools } from "@/lib/coingecko/endpoints/token-pools";
 import { getConfig } from "@/lib/config/config";
 import { fetchQuote, fetchSwapTransaction } from "@/lib/jupiter/client";

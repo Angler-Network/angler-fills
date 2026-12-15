@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { PoolTrade } from "@/lib/coingecko/endpoints/pool-trades";
+import type { PoolTrade } from "@/scripts/record/pool-trades";
 import type { WalletTrade } from "@/lib/coingecko/endpoints/wallet-trades";
 import {
   countLongTailSwaps,

@@ -1,7 +1,7 @@
 import type Decimal from "decimal.js";
 import { firstCandleOpeningAtOrAfter, type OpenCandle } from "@/lib/shared/market/entry-exit";
 import { BPS_SCALE, Money, parseDecimal } from "@/lib/shared/money";
-import type { GaugeParams, SampleItem } from "./types";
+import type { GaugeParams, SampleItem } from "../types";
 import { SECONDS_PER_MINUTE } from "@/lib/shared/time";
 
 export type PastMove =

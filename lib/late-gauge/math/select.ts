@@ -2,7 +2,7 @@ import type { NewsItem } from "@/lib/angler/news/news";
 import type { Pool, PoolToken } from "@/lib/coingecko/endpoints/pool";
 import { parseDecimal } from "@/lib/shared/money";
 import { MS_PER_SECOND, SECONDS_PER_MINUTE } from "@/lib/shared/time";
-import type { GaugeParams } from "./types";
+import type { GaugeParams } from "../types";
 
 export function seconds(time: string): number {
   return Date.parse(time) / MS_PER_SECOND;

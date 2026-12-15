@@ -3,7 +3,7 @@ import type { ApiErrorCode } from "@/lib/api/errors/error-codes";
 import { gaugeQuerySchema, gaugeSchema } from "@/lib/late-gauge/api";
 import { guardInputsSchema } from "@/lib/headline/arm/api";
 import { newsProfileSchema, profileQuerySchema } from "@/lib/headline/schema/profile";
-import { orderTimelineQuerySchema, orderTimelineSchema } from "@/lib/headline/timeline/order-api";
+import { orderTimelineQuerySchema, orderTimelineSchema } from "@/lib/headline/timeline/api";
 import { poolQuerySchema, pricesQuerySchema, tradePricesSchema } from "@/lib/pretrade/api";
 import { DEFAULT_TIMEFRAME } from "@/lib/spot/chart/intervals";
 import {

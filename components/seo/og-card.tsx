@@ -1,5 +1,5 @@
-import type { PageMeta } from "@/lib/seo/page-meta";
-import { SITE_NAME, SOURCE_LINE } from "@/lib/seo/page-meta";
+import type { PageMeta } from "@/lib/seo/page-texts";
+import { SITE_NAME, SOURCE_LINE } from "@/lib/seo/page-texts";
 
 // The tokens of app/globals.css (dark theme), as colours: the preview image is drawn outside the page's stylesheet.
 const COLORS = {

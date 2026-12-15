@@ -1,7 +1,7 @@
 "use client";
 
 import type { ArmNews } from "@/lib/headline/arm/api";
-import { type OrderTimeline, orderTimelineSchema, orderTimelineUrl } from "@/lib/headline/timeline/order-api";
+import { type OrderTimeline, orderTimelineSchema, orderTimelineUrl } from "@/lib/headline/timeline/api";
 import type { Side } from "@/lib/headline/types";
 import { type QueryState, useApiQuery } from "../use-api-query";
 import type { SubmitState } from "../swap/use-swap-submit";

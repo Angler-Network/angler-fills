@@ -5,7 +5,7 @@ import { networkPoolsSchema } from "./endpoints/network-pools";
 import { trendingPoolsSchema } from "./endpoints/trending-pools";
 import { poolOhlcvSchema } from "./endpoints/pool-ohlcv";
 import { poolListSchema, poolSchema } from "./endpoints/pool";
-import { poolTradesSchema } from "./endpoints/pool-trades";
+import { poolTradesSchema } from "@/scripts/record/pool-trades";
 import { searchPoolsSchema } from "./endpoints/search-pools";
 import { tokenPriceSchema } from "./endpoints/token-price";
 import { tokenPoolsSchema } from "./endpoints/token-pools";
