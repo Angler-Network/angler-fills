@@ -1,8 +1,7 @@
 import type { MinuteCandle } from "@/lib/shared/market/candle";
 import "server-only";
 import type { AppConfig } from "@/lib/config/config";
-import { candlesInUiUnits } from "@/lib/solana/scaled-ui";
-import { multiplierAt } from "@/lib/solana/scaled-ui";
+import { candlesInUiUnits, multiplierAt } from "@/lib/solana/scaled-ui";
 import { decidePriceUnit, type PoolPricing, type PriceScaledUi } from "@/lib/solana/scaled-unit";
 import { tokenSide } from "@/lib/spot/pools";
 
