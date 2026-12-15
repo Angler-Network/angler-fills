@@ -253,7 +253,7 @@ scripts/              fixture recorder (record/) and black-box checks of the bui
 tests/                integration tests (integration/) and the helpers of every test layer (support/)
 e2e/                  Playwright specs by feature (headline/, report/, swap/, spot/) and support/
 fixtures/             recorded responses for demo mode: coingecko/, angler/, solana/, manifest.json
-docs/                 architecture, deployment, roadmap, demo script
+docs/                 architecture, deployment, roadmap, demo script, screenshots
 ```
 
 Unit tests sit next to the file they test (`*.test.ts`).
