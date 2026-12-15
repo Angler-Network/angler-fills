@@ -15,6 +15,6 @@ export function GET(request: Request): Promise<Response> {
       const readAt = new Date();
       return { quote, provenance: quoteProvenance(readAt), networkFee: await networkFeeEstimate(quote, getConfig()) };
     },
-    onError: errorResponse,
+    onError: (error) => errorResponse(error),
   });
 }

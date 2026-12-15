@@ -8,6 +8,6 @@ export const dynamic = "force-dynamic";
 export function GET(request: Request): Promise<Response> {
   return queryRoute(request, poolsQuerySchema, {
     read: ({ token }) => readTokenPools(token),
-    onError: errorResponse,
+    onError: (error) => errorResponse(error),
   });
 }

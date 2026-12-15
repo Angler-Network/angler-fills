@@ -2,9 +2,8 @@ import { ImageResponse } from "next/og";
 import { OgCard } from "@/components/seo/og-card";
 import { HTTP_BAD_REQUEST, HTTP_INTERNAL_SERVER_ERROR } from "@/lib/shared/http-status";
 import { queryParams } from "@/lib/api/query-route";
-import { OG_IMAGE_SIZE } from "@/lib/seo/page-metadata";
+import { OG_IMAGE_SIZE, readPageMeta } from "@/lib/seo/page-metadata";
 import { pageTargetSchema } from "@/lib/seo/page-target";
-import { readPageMeta } from "@/lib/seo/read-page-meta";
 
 export const dynamic = "force-dynamic";
 

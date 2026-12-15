@@ -5,15 +5,23 @@ import { useState } from "react";
 import { RecordedTokens } from "@/components/spot/recorded-tokens";
 import { SwapCard } from "@/components/swap/swap-card";
 import type { QueryState } from "@/hooks/use-api-query";
-import { usePoolCandles } from "@/hooks/spot/use-pool-candles";
-import { useTokenPools } from "@/hooks/spot/use-token-pools";
+import { useLiveQuery } from "@/hooks/use-live-query";
 import { useTokenSearch } from "@/hooks/spot/use-token-search";
 import type { RecordedToken } from "@/lib/coingecko/manifest";
 import { NO_RECORDING_TEXT } from "@/lib/coingecko/no-recording";
 import type { OhlcvTimeframe } from "@/lib/coingecko/ohlcv";
 import type { ReportScope } from "@/lib/pretrade/own-cost";
 import type { Provenance } from "@/lib/shared/provenance";
-import { type CandlesAnswer, type PoolsAnswer, type PoolView, poolRuleOfAnswer } from "@/lib/spot/api";
+import {
+  type CandlesAnswer,
+  candlesResponseSchema,
+  candlesUrl,
+  type PoolsAnswer,
+  poolsResponseSchema,
+  poolsUrl,
+  type PoolView,
+  poolRuleOfAnswer,
+} from "@/lib/spot/api";
 import { newestRead } from "@/lib/shared/async/stale-read";
 import { DEFAULT_TIMEFRAME } from "@/lib/spot/intervals";
 import { poolHasToken, selectPool, tokenSide, tokenSymbol } from "@/lib/spot/pools";
@@ -75,7 +83,7 @@ export function SpotScreen({
 }: SpotScreenProps) {
   const router = useRouter();
   const search = useTokenSearch();
-  const loadedPools = useTokenPools(token.mint);
+  const loadedPools = useLiveQuery(poolsUrl(token.mint), poolsResponseSchema);
   const pools = demoMissing(loadedPools, recordedTokens);
   // The pool the user picked, with the provenance of the answer it came from: a search result is not a pool-list row.
   const [picked, setPicked] = useState<{ pool: PoolView; provenance: Provenance }>();
@@ -87,11 +95,10 @@ export function SpotScreen({
   const { pool, notice } = selectPool(poolList, token.mint, rule, picked?.pool, initialPoolAddress);
   const poolsProvenance = pools.status === "ready" ? pools.data.provenance : undefined;
   const priceProvenance = picked?.provenance ?? poolsProvenance;
-  const candles = usePoolCandles({
-    poolAddress: pool?.address,
-    timeframe,
-    side: pool ? tokenSide(pool, token.mint) : "base",
-  });
+  const candles = useLiveQuery(
+    pool ? candlesUrl(pool.address, timeframe, tokenSide(pool, token.mint)) : null,
+    candlesResponseSchema,
+  );
   const symbol = tokenSymbol(poolList, token.mint) ?? token.symbol;
   const seen = (state: QueryState<PoolsAnswer | CandlesAnswer>) =>
     state.status === "ready" ? { provenance: state.data.provenance, receivedAt: state.receivedAt } : undefined;

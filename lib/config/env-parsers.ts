@@ -1,3 +1,4 @@
+import { parseDecimal } from "@/lib/shared/money";
 import { z } from "zod";
 
 /** An env value is text: the number parsers coerce it, and a text that is not a whole number fails. */
@@ -31,3 +32,14 @@ export const booleanFromEnv = z
   .enum(["true", "false", ""])
   .optional()
   .transform((value) => value === "true");
+
+/** A decimal string above `floor`, kept as text so the gauge compares it with decimal.js. */
+export function decimalAbove(floor: number, label: string) {
+  return z.string().refine((value): boolean => {
+    try {
+      return parseDecimal(value).gt(floor);
+    } catch {
+      return false;
+    }
+  }, label);
+}
