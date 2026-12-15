@@ -3,6 +3,9 @@
 import type { ReactNode } from "react";
 import { SourceChip } from "@/components/ui/source-chip";
 import type { Provenance } from "@/lib/shared/provenance";
+import type { QueryState } from "@/hooks/use-api-query";
+import { balanceText, maxAmountText, type Holding } from "@/lib/swap/balance";
+import type { BalanceAnswer } from "@/lib/swap/balance-api";
 
 /** What the pay field says about the wallet's holding of the token it sells. */
 export type BalanceView =
@@ -18,6 +21,28 @@ export type BalanceView =
       /** Nothing to sell: Max would put a zero in the field. */
       maxDisabled: boolean;
     };
+
+/** The balance line of a holding: none without a wallet, then loading, unavailable or the amount with Max. */
+export function balanceViewOf(
+  address: string | null,
+  balance: QueryState<BalanceAnswer>,
+  holding: Holding | null,
+  symbol: string,
+  onAmount: (text: string) => void,
+): BalanceView {
+  if (address === null) return { status: "none" };
+  if (holding && balance.status === "ready") {
+    return {
+      status: "ready",
+      text: `${balanceText(holding)} ${symbol}`,
+      provenance: balance.data.provenance,
+      onMax: () => onAmount(maxAmountText(holding)),
+      maxDisabled: maxAmountText(holding) === "0",
+    };
+  }
+  if (balance.status === "error") return { status: "unavailable", message: balance.message };
+  return { status: "loading" };
+}
 
 type PayFieldProps = {
   amountText: string;
